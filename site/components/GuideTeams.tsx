@@ -9,7 +9,7 @@ import { GuideEditorLink } from "./GuideEditorLink";
 import { GuideBoardPositionEditor } from "./GuideBoardPositionEditor";
 import { GuidePoster } from "./GuidePoster";
 import { guideBoardKind, guideCorePlacement, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
-import { GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
+import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
 import { GuideBoardZoom } from "./GuideBoardZoom";
 import { UnitDetails } from "./UnitBrowser";
@@ -382,30 +382,15 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const comparisonTo = phaseSteps?.[boardPhaseIndex]?.label ?? guideBoardName(team);
   const comparisonBoard = showPlayerBoard ? shownBoard : team;
   const changed = prev ? Array.from({ length: 28 }, (_, i) => i).filter(pos => comparisonBoard.pieces.find(p => p.position === pos)?.unitId !== prev.pieces.find(p => p.position === pos)?.unitId) : [];
-  const added = prev ? diff(comparisonBoard, prev).map(piece => name(piece.unitId)) : [];
-  const removed = prev ? diff(prev, comparisonBoard).map(piece => name(piece.unitId)) : [];
-  const traitDiff = {
-    开出: [] as string[],
-    升档: [] as string[],
-    降档: [] as string[],
-    失去效果: [] as string[],
-  };
-  if (prev) {
-    const before = active(prev);
-    const tierLabel = (trait: (typeof counts)[number]) =>
-      `${trait.level}${trait.countMode === "stars" ? " 星" : ""} ${trait.name}`;
-    for (const next of counts) {
-      const old = before.find(trait => trait.id === next.id);
-      if (!old) traitDiff.开出.push(tierLabel(next));
-      else if (next.level > old.level) traitDiff.升档.push(`${tierLabel(old)}升到 ${tierLabel(next)}`);
-      else if (next.level < old.level) traitDiff.降档.push(`${tierLabel(old)}降到 ${tierLabel(next)}`);
-    }
-    for (const old of before) {
-      if (!counts.some(trait => trait.id === old.id)) traitDiff.失去效果.push(old.name);
-    }
-  }
-  const traitRows = Object.entries(traitDiff).filter(([, values]) => values.length > 0);
-  const hasChanges = !!comparisonFrom && !!(added.length || removed.length || traitRows.length);
+  const added = prev ? diff(comparisonBoard, prev) : [];
+  const removed = prev ? diff(prev, comparisonBoard) : [];
+  const previousTraits = prev ? active(prev) : [];
+  const changedTraits = prev ? [...counts, ...previousTraits.filter(old => !counts.some(trait => trait.id === old.id))]
+    .flatMap(trait => {
+      const before = previousTraits.find(old => old.id === trait.id)?.level ?? 0;
+      const after = counts.find(next => next.id === trait.id)?.level ?? 0;
+      return before === after ? [] : [{ trait, before, after }];
+    }) : [];
   const nextRoster = (nextAdded.length || nextRemoved.length) ? <div className="guide-next-roster">
     {!!nextAdded.length && <span><b>上</b> {nextAdded.map(piece => name(piece.unitId)).join("、")}</span>}
     {!!nextRemoved.length && <span><b>下</b> {nextRemoved.map(piece => name(piece.unitId)).join("、")}</span>}
@@ -588,19 +573,19 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       })}</GuideVariantList>
     </nav>;
   }
+  const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => teamPlacement(board, section, "fixed") ??
+    (heroGuide ? teamPlacement(board, section, "augment") : undefined), placementBatch) : [];
+  const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
+  const showPromotionComparison = !preferCoreComparison && allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
   function renderPromotionComparison() {
     if (!currentSystem) return null;
-    const allRows = guidePromotionRows(displayedSystemBoards, board => teamPlacement(board, section, "fixed") ??
-      (heroGuide ? teamPlacement(board, section, "augment") : undefined), placementBatch);
-    const rows = launchStats ? allRows.filter(row => row.mean !== undefined) : allRows;
-    const showComparison = !preferCoreComparison && allRows.length >= 2 && rows.some(row => row.games);
-    const visibleIds = new Set(showComparison ? rows.map(row => row.board.id) : []);
+    const visibleIds = new Set(showPromotionComparison ? promotionRows.map(row => row.board.id) : []);
     const fallbackChoices = [...new Set(sameLevelSwaps.filter(({ board, parent }) =>
       !visibleIds.has(board.id) || !visibleIds.has(parent.id)).flatMap(({ board, parent }) => [parent, board]))];
-    const comparison = showComparison && <section className="guide-promotion-comparison" aria-label="上人口与补卡对照">
+    const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label="上人口与补卡对照">
       <h3>上人口与补卡对照</h3>
       <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>
-      <ul role="list">{rows.map(({ board, level, label, stat, scope, source, games, mean, note }) => {
+      <ul role="list">{promotionRows.map(({ board, level, label, stat, scope, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;
         return <li key={board.id}>
           <button type="button" className="guide-variant-option" aria-pressed={current}
@@ -657,19 +642,28 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   </div>;
   const strategy = detailView && !guidePlaystyle(section, team) ? guideFacets(section, team, data) : undefined;
   const style = strategy?.styleLabel ?? strategy?.style;
+  const overviewClusterId = detailView && !heroGuide ? overall?.clusterId : undefined;
   const matchEvidence = showMatchStats ? guideMatchEvidence({
     team, teams: displayedSystemBoards, section, edition: data.id, augmentName: augment?.name, heroGuide, familyRows,
+    overviewClusterId,
   }) : undefined;
-  const matchStats = matchEvidence && (!launchStats || matchEvidence.populatedViews.length > 0) &&
+  const rating = matchEvidence?.selected.rating;
+  const compactFixed = detailView && !heroGuide && !oceanBoards && !preferCoreComparison && !!rating?.games &&
+    matchEvidence?.populatedViews.length === 1 && !matchEvidence.selected.formation;
+  const matchStats = compactFixed ? <GuideFixedMatchSummary rating={rating} team={team} sectionId={section.id} edition={data.id}
+    showPlacement={!showPromotionComparison || !promotionRows.some(row => row.board.id === team.id && row.mean !== undefined)} /> :
+    matchEvidence && (matchEvidence.populatedViews.length > 0 || !launchStats && overviewClusterId === undefined) &&
     <GuideMatchStats key={team.id} id={sampleId} team={team} teams={displayedSystemBoards} section={section}
       stage={inStage && !fixedStatsOnly} edition={data.id} heroGuide={heroGuide} evidence={matchEvidence}
       view={sampleView} onSelectView={setSampleView} onPickTeam={selectSampleTeam} />;
+  const sampleAnchorAtOverview = compactFixed || overviewClusterId !== undefined && !matchStats;
+  const localStatsLink = !!matchStats || sampleAnchorAtOverview;
   const headerTools = <>
     {style && <span className="guide-playstyle-tag" title="打法">{style}</span>}
     {overview && mean !== undefined ? <div className="guide-title-stats">
-      <a className="guide-title-mean" data-tone={tone} href={matchStats ? "#" + sampleId : overview.url}
-        onClick={matchStats ? openMatchStats : undefined} target={matchStats ? undefined : "_blank"}
-        rel={matchStats ? undefined : "noreferrer"} title={scope + " · " + patch + " · " + windowLabel}>
+      <a className="guide-title-mean" data-tone={tone} href={localStatsLink ? "#" + sampleId : overview.url}
+        onClick={matchStats ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
+        rel={localStatsLink ? undefined : "noreferrer"} title={scope + " · " + patch + " · " + windowLabel}>
         {meanLabel} <strong>{mean.toFixed(2)}</strong>
       </a>
       {topFour && <span>前四率 <strong>{topFour}</strong></span>}
@@ -677,19 +671,26 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     {boardActions}
     <OwnerEditFlag editor={ownerEditor} />
   </>;
-  const stageComparison = mainBoardActive && !showFlex && hasChanges && <details className="board-diff" key={"board-diff-" + team.id} aria-label="阶段变化">
-    <summary aria-label={comparisonFrom + "到" + comparisonTo + "的换人和羁绊"}>与{comparisonFrom}对比</summary>
-    {!!(added.length || removed.length) && <dl className="board-diff-roster">
-      {!!added.length && <><dt>上场</dt><dd>{added.join("、")}</dd></>}
-      {!!removed.length && <><dt>下场</dt><dd>{removed.join("、")}</dd></>}
-    </dl>}
-    {!!traitRows.length && <details className="board-diff-traits">
-      <summary>羁绊变化（{traitRows.reduce((count, [, values]) => count + values.length, 0)}）</summary>
-      <dl>{traitRows.map(([label, values]) => (
-        <Fragment key={label}><dt>{label}</dt><dd>{values.join("、")}</dd></Fragment>
-      ))}</dl>
-    </details>}
-  </details>;
+  const stageComparison = mainBoardActive && !showFlex && comparisonFrom && !!(added.length || removed.length || changedTraits.length) &&
+    <div className="guide-board-changes" role="group" aria-label={comparisonFrom + "到" + comparisonTo + "的换人和羁绊"}>
+      <span className="guide-board-change-from" title={comparisonFrom}>较{prev && usedPopulation(prev.pieces) !== usedPopulation(team.pieces)
+        ? comparisonFrom.split(" · ")[0] : comparisonFrom}</span>
+      {([["上场", added], ["下场", removed]] as const).map(([label, pieces]) => pieces.length > 0 &&
+        <div className="guide-board-change-units" key={label}>
+          <b>{label}</b>{pieces.map(piece => {
+            const character = boardData.units.find(unit => unit.id === piece.unitId);
+            return <span key={piece.instanceId}>
+              {character?.image && <Image src={character.image} alt="" width={22} height={22} unoptimized />}
+              {name(piece.unitId)}
+            </span>;
+          })}
+        </div>)}
+      {changedTraits.map(({ trait, before, after }) => {
+        const suffix = trait.countMode === "stars" ? "星" : "";
+        return <span className="guide-board-change-trait" key={trait.id}>{trait.name} <b>{before && after
+          ? `${before}${suffix} → ${after}${suffix}` : after ? `开 ${after}${suffix}` : "关闭"}</b></span>;
+      })}
+    </div>;
   const conditions = <>
     {equipmentConditions && <GuideEquipmentConditions conditions={equipmentConditions} guideHref={guideHref} editor={conditionEditor} />}
     {referenceConditions && <GuideEquipmentConditions conditions={referenceConditions} guideHref={guideHref}
@@ -715,7 +716,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       {stageCredit && <p>{stageCredit.label}<a href={stageCredit.href} target="_blank" rel="noreferrer"><strong>{stageCredit.name}</strong></a></p>}
       {!orderedBlocks && conditions}
     </section>;
-  const stats = (overview || matchStats || stageComparison) && <section className="guide-overview-card" aria-label="对局表现">
+  const stats = (overview || matchStats) && <section className="guide-overview-card" id={sampleAnchorAtOverview ? sampleId : undefined} aria-label="对局表现">
     {overview && <>
       <div className="guide-overview-head">
         <h3>对局表现快览</h3>
@@ -732,10 +733,14 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       </p>
     </>}
     {!launchStats && inStage && showMatchStats && !overview && !fixedStatsOnly && <p className="guide-overview-source">当前阶段暂无快览数据。</p>}
-    {matchStats && (!inStage || overview ? <details className="guide-match-details" ref={matchDetails}>
-      <summary>对局数据</summary>{matchStats}
+    {matchStats && (!inStage || overview || compactFixed ? <details className={"guide-match-details" + (compactFixed ? " guide-fixed-match" : "")}
+      key={compactFixed ? team.id : undefined} ref={matchDetails}>
+      {compactFixed ? <summary>
+        <span><strong>固定终盘</strong><span className="guide-fixed-match-board">{publicBoardName || guideBoardName(team)}</span></span>
+        <span className="guide-fixed-match-action">样本与口径 <ChevronDown size={13} aria-hidden /></span>
+      </summary> : <summary>对局数据</summary>}
+      {matchStats}
     </details> : matchStats)}
-    {stageComparison}
   </section>;
   const equipment = <GuideEquipment key={team.id + activeStage} team={shownBoard} data={boardData} roles={shownRoles} selectedPiece={selectedPiece}
     onSelectPiece={selectPiece} guideHref={guideHref} sectionId={section.id} guideStats={!showFlex && !showPlayerBoard} detailView={detailView} />;
@@ -812,6 +817,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         </div>
         {nextStageCard}
         {detailView && renderPromotionComparison()}
+        {stageComparison}
         {flexPreview && <div className="guide-flex-slot" aria-label="灵活位">
           <strong className="guide-flex-label">{showFlex ? "替换预览" : "灵活位"}</strong>
           <span className="guide-flex-swap">
@@ -836,7 +842,6 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             </button>
           </div>}
         </div>}
-        {!detailView && stageComparison}
         {!route && notes.stage && !stageTeams.length && <button className="guide-stage-toggle" type="button" aria-expanded={showStage} onClick={() => setStage(!showStage)}>八人口过渡</button>}
         {!currentSystem && !oceanBoards && !simpleStages && !!otherStages.length && stageOptions.length === 1 && <button type="button" className="guide-stage-toggle"
           onClick={() => pickTeam(stageOptions[0])}>{guideBoardName(stageOptions[0])}</button>}

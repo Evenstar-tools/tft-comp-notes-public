@@ -475,14 +475,27 @@ html[data-theme="dark"] .guide-placement.weak {color:#ff9ba3;}
 .guide-piece-head .piece-slot {font-size:.875rem;line-height:1.45;margin:2px 0 0;}
 .guide-piece-head button {display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:6px;}
 .guide-piece-head button:hover {background:var(--raised);}
-.board-diff {margin:8px 0;border-block-end:1px solid var(--line);font-size:.875rem;line-height:1.5;}
-.board-diff > summary {padding:5px 0 7px;color:var(--muted);font-weight:600;cursor:pointer;}
-.board-diff[open] {padding-block-end:6px;}
-.board-diff dl {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:5px 0 0;}
-.board-diff dt {font-weight:650;color:var(--accent);}
-.board-diff dd {margin:0;overflow-wrap:anywhere;}
-.board-diff-traits summary {width:fit-content;min-height:32px;line-height:32px;color:var(--accent);cursor:pointer;}
-.board-diff-traits dl {margin:0 0 4px;}
+.guide-board-changes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  min-height: 36px;
+  margin-top: 11px;
+  padding: 5px 10px;
+  border: 1px solid var(--guide-soft-line, var(--line));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  color: var(--text);
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+.guide-board-change-from { color: var(--muted); }
+.guide-board-change-units { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; color: var(--accent); }
+.guide-board-change-units span { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; }
+.guide-board-change-units img { width: 22px; height: 22px; object-fit: cover; border-radius: 4px; }
+.guide-board-change-trait { border-inline-start: 1px solid var(--line); padding-inline-start: 10px; }
+.guide-board-change-trait b { color: var(--accent); white-space: nowrap; }
 .preview-choices {border-block:1px solid var(--line);padding:10px 0;margin:12px 0;}
 .preview-choices label {display:grid;gap:4px;margin:8px 0;}
 .preview-choices fieldset {margin:8px 0;padding:6px 10px;border:1px solid var(--line);}
