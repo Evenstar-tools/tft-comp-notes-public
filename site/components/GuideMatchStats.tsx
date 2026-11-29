@@ -144,7 +144,10 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
 }) {
   const { evidenceFor, selected: { rating, related, carry, rows, rare, groups, formation, reference }, populatedViews, launch } = evidence;
   if (launch && !populatedViews.length) return null;
-  const viewLabel = (value: MatchStatsView) => value === "board" && heroGuide ? "强化样本" : views.find(([key]) => key === value)?.[1];
+  const viewLabel = (value: MatchStatsView, sample?: PlacementRating) => {
+    if (value === "board" && heroGuide) return sample?.referencesAugment ? "同装样本" : "强化样本";
+    return views.find(([key]) => key === value)?.[1];
+  };
   const visibleViews = populatedViews.length > 0 ? populatedViews : views;
   const order = authoredDirectoryRoute(section, team.id)?.preferCoreComparison
     ? ["carry", "board", "family"] as const : ["family", "board", "carry"] as const;
@@ -155,24 +158,24 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
     : activeView === "carry"
       ? "按棋子、星级或装备筛选，各组场数可能重叠。"
       : heroGuide
-        ? "携带该英雄强化的对应阵容结算样本。"
+        ? (rating?.referencesAugment ? "按主 C 的星级和实际出装筛选，未校验英雄强化。" : "携带该英雄强化的对应阵容结算样本。")
         : "按当前棋盘固定终盘名单与人口匹配的结算样本。";
   const oceanBoards = activeView === "board" ? rankedOceanBoards(teams, section) : undefined;
   const available = oceanBoards ? oceanBoards.flatMap(({ board, sample }) => {
     if (board.id === team.id || !sample?.games) return [];
     const count = number.format(sample.games) + " 场";
-    return [{ board, view: "board" as const, label: sample.mean === undefined ? count : sample.mean.toFixed(2) + " · " + count }];
+    return [{ board, view: "board" as const, label: sample.mean === undefined ? count : sample.mean.toFixed(2) + " · " + count, rating: sample }];
   }) : !groups[activeView].some(sample => sample.games > 0)
     ? teams.filter(board => board.id !== team.id).flatMap(board => {
-        const other = evidenceFor(board).groups;
+        const { groups: other, rating: otherRating } = evidenceFor(board);
         const nextView = [activeView, ...views.map(([type]) => type)].find(type => other[type].some(sample => sample.games > 0));
-        return nextView ? [{ board, view: nextView, label: countLabel(other[nextView]) }] : [];
+        return nextView ? [{ board, view: nextView, label: countLabel(other[nextView]), rating: otherRating }] : [];
       }) : [];
   const alternatives = !!available.length && <div className="guide-stat-alternatives">
     <h4>{oceanBoards ? "其他终盘样本" : "其他棋盘"}</h4>
     <ul>{available.map(next => <li key={next.board.id}>
       <button type="button" onClick={() => onPickTeam(next.board, next.view)}>
-        <span>{guideBoardName(next.board)}</span><small>{!oceanBoards && <>{viewLabel(next.view)} · </>}{next.label}</small>
+        <span>{guideBoardName(next.board)}</span><small>{!oceanBoards && <>{viewLabel(next.view, next.rating)} · </>}{next.label}</small>
       </button>
     </li>)}</ul>
   </div>;
@@ -191,7 +194,7 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
       {visibleViews.map(([value]) => {
         const total = value === "board" && rating?.games ? "" : countLabel(groups[value]);
         return <button key={value} type="button" aria-pressed={activeView === value} onClick={() => onSelectView(value)}>
-          <span>{viewLabel(value)}</span>
+          <span>{viewLabel(value, rating)}</span>
           {total && <small>{total}</small>}
         </button>;
       })}
