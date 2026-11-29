@@ -165,6 +165,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "sample-block-0281": { slug: "ranged-olaf", boards: {
     "00000000-0000-4000-8000-000000000051": "lv5",
     "00000000-0000-4000-8000-000000000097": "lv8",
+    "79d655ba-08a3-4bab-aa78-d0e79110e2f3": "lv8-ocean",
     "8408938c-f54a-44ab-948a-49ec8f8c00c1": "lv9-ocean",
   } },
   "sample-block-0258": { slug: "haymaker-sett", boards: {
@@ -242,6 +243,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "sample-block-1181": { slug: "heartsteel-aphelios", searchAliases: { "95-lv9": ["三心之钢三经纪月男 95"] }, boards: {
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
+  } },
+  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
+    "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
+    "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",
+    "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
   } },
   "arcanist-taliyah-vladimir": { slug: "arcanist-taliyah-vladimir", searchAliases: { "lv8": ["隆吸水", "法师编舞岩雀吸血鬼", "法师编舞师岩雀吸血鬼"], "lv9-nidalee": ["隆吸水九级"] }, boards: {
     "14d668d4-7d3a-4445-a5b5-bfcfc6aa555b": "lv8",

@@ -11,6 +11,7 @@ import { currentLaunchGuideFamily } from "@/domain/guide-variant-strip";
 import { displayGuideName } from "@/domain/trait-names.mjs";
 import type { Team } from "@/domain/types";
 import { fixedBoardPlacementDetail, type PlacementRating } from "@/domain/guide-placement";
+import { tierPerformance } from "@/domain/trait-performance";
 import { carryEvidence, GuideCarryStats } from "./GuideCarryStats";
 import { GuideDistribution, guideDistributionSamples } from "./GuideDistribution";
 import { currentFormationFamilyReference, formationEvidence, GuideFormationFamilyReference, GuideFormationStats } from "./GuideFormationStats";
@@ -21,6 +22,7 @@ const views = [["family", "体系战绩"], ["board", "固定终盘"], ["carry", 
 export type MatchStatsView = typeof views[number][0];
 const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
+const fixedPercent = new Intl.NumberFormat("zh-CN", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function FamilyStats({ rows, rare }: {
   rows: ReturnType<typeof guideFamilyRows>; rare: GuideFamilySmallSample[];
@@ -59,12 +61,40 @@ function PlacementSummary({ rating, stage = false }: { rating: PlacementRating; 
   </div>;
 }
 
+export function GuideFixedMatchSummary({ rating, team, sectionId, edition, showPlacement }: {
+  rating: PlacementRating; team: Team; sectionId: string; edition: string; showPlacement: boolean;
+}) {
+  const detail = fixedBoardPlacementDetail(rating);
+  const distribution = tierPerformance(detail.placementCounts);
+  const wins = distribution?.games === detail.games ? detail.placementCounts?.[0] : undefined;
+  const mean = showPlacement ? detail.mean : undefined;
+  const topFour = mean !== undefined ? detail.topFourRate : undefined;
+  const winRate = detail.mean !== undefined ? detail.winRate : undefined;
+  const smallSample = detail.games < placements.minGames;
+  const patch = detail.patch.replace(/^(?:PBE|Ranked)\s+/, "");
+  const windowLabel = detail.window.split(" · ").filter(part => part !== `${patch} 滚动`).join(" · ");
+  const period = [detail.sourcePeriod && "历史", detail.patch, windowLabel].filter(Boolean).join(" · ");
+  return <div className="guide-fixed-match-data">
+    <dl className="guide-overview-metrics" data-full={mean !== undefined || undefined}>
+      {mean !== undefined && <div><dt>均名</dt><dd>{mean.toFixed(2)}</dd></div>}
+      {topFour !== undefined && <div><dt>前四率</dt><dd>{fixedPercent.format(topFour)}</dd></div>}
+      <div><dt>{smallSample ? "少量样本" : "样本"}</dt><dd>{number.format(detail.games)} <small>场</small></dd></div>
+      {winRate !== undefined && <div><dt>登顶率</dt><dd>{fixedPercent.format(winRate)}{wins !== undefined && <> <small>{number.format(wins)} 场</small></>}</dd></div>}
+    </dl>
+    <p className="guide-overview-source guide-fixed-match-source">
+      <span>{period}</span>
+      <a href={detail.url} target="_blank" rel="noreferrer" title={detail.sampleScope}>MetaTFT 筛选 ↗</a>
+    </p>
+    <GuideDistribution team={team} sectionId={sectionId} ratings={[detail]} edition={edition} heroGuide={false} view="board" />
+  </div>;
+}
+
 type MatchEvidenceInput = {
   team: Team; teams: Team[]; section: Section; edition: string; augmentName?: string; heroGuide: boolean;
-  familyRows: ReturnType<typeof guideFamilyRows>;
+  familyRows: ReturnType<typeof guideFamilyRows>; overviewClusterId?: string | number;
 };
 
-export function guideMatchEvidence({ team, teams, section, edition, augmentName, heroGuide, familyRows }: MatchEvidenceInput) {
+export function guideMatchEvidence({ team, teams, section, edition, augmentName, heroGuide, familyRows, overviewClusterId }: MatchEvidenceInput) {
   const launch = guideStatsLaunch(edition);
   const matchingFamily = !launch || currentLaunchGuideFamily(family, edition, currentPatch);
   const rareRows = family.seasonId === edition && matchingFamily
@@ -72,15 +102,17 @@ export function guideMatchEvidence({ team, teams, section, edition, augmentName,
       (launch ? recommendationTier(stat) !== "review" && stat.games >= placements.minGames : stat.games > 0)) ?? [] : [];
   function evidenceFor(board: Team) {
     const fixedStatsOnly = section.reroll?.stages.some(stage => stage.teamId === board.id && stage.ownEvidenceOnly);
+    const overviewCluster = board.id === team.id ? overviewClusterId : undefined;
     const rating = teamPlacement(board, section, heroGuide ? "augment" : "fixed");
     const related = !heroGuide && !fixedStatsOnly ? [teamPlacement(board, section, "lineup"), teamPlacement(board, section, "core")]
       .filter((sample): sample is PlacementRating => !!sample?.games) : [];
     const carry = fixedStatsOnly ? { rows: [], builds: [] } : carryEvidence(edition, section.id, board, augmentName);
     const rows = matchingFamily && !fixedStatsOnly
-      ? familyRows.filter(row => row.boards.some(entry => entry.id === board.id) && familyRosterMatches(row.stat, board)) : [];
+      ? familyRows.filter(row => row.stat.clusterId !== overviewCluster &&
+        row.boards.some(entry => entry.id === board.id) && familyRosterMatches(row.stat, board)) : [];
     const rare = fixedStatsOnly ? [] : rareRows.filter(stat => (stat.teamId ?? teams[0]?.id) === board.id && familyRosterMatches(stat, board));
     const formation = !heroGuide && !fixedStatsOnly && !board.publishedRosterNeedsReview ? formationEvidence(board, edition) : undefined;
-    const candidateReference = !rows.length && !rare.length ? formation?.board.familyReference : undefined;
+    const candidateReference = overviewCluster === undefined && !rows.length && !rare.length ? formation?.board.familyReference : undefined;
     const reference = launch ? currentFormationFamilyReference(candidateReference) : candidateReference;
     function distributionGroups(view: "board" | "carry") {
       if (!launch && !authoredDirectoryRoute(section, board.id)?.preferCoreComparison) return [];
@@ -112,7 +144,10 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
 }) {
   const { evidenceFor, selected: { rating, related, carry, rows, rare, groups, formation, reference }, populatedViews, launch } = evidence;
   if (launch && !populatedViews.length) return null;
-  const viewLabel = (value: MatchStatsView) => value === "board" && heroGuide ? "强化样本" : views.find(([key]) => key === value)?.[1];
+  const viewLabel = (value: MatchStatsView, sample?: PlacementRating) => {
+    if (value === "board" && heroGuide) return sample?.referencesAugment ? "同装样本" : "强化样本";
+    return views.find(([key]) => key === value)?.[1];
+  };
   const visibleViews = populatedViews.length > 0 ? populatedViews : views;
   const order = authoredDirectoryRoute(section, team.id)?.preferCoreComparison
     ? ["carry", "board", "family"] as const : ["family", "board", "carry"] as const;
@@ -123,24 +158,24 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
     : activeView === "carry"
       ? "按棋子、星级或装备筛选，各组场数可能重叠。"
       : heroGuide
-        ? "携带该英雄强化的对应阵容结算样本。"
+        ? (rating?.referencesAugment ? "按主 C 的星级和实际出装筛选，未校验英雄强化。" : "携带该英雄强化的对应阵容结算样本。")
         : "按当前棋盘固定终盘名单与人口匹配的结算样本。";
   const oceanBoards = activeView === "board" ? rankedOceanBoards(teams, section) : undefined;
   const available = oceanBoards ? oceanBoards.flatMap(({ board, sample }) => {
     if (board.id === team.id || !sample?.games) return [];
     const count = number.format(sample.games) + " 场";
-    return [{ board, view: "board" as const, label: sample.mean === undefined ? count : sample.mean.toFixed(2) + " · " + count }];
+    return [{ board, view: "board" as const, label: sample.mean === undefined ? count : sample.mean.toFixed(2) + " · " + count, rating: sample }];
   }) : !groups[activeView].some(sample => sample.games > 0)
     ? teams.filter(board => board.id !== team.id).flatMap(board => {
-        const other = evidenceFor(board).groups;
+        const { groups: other, rating: otherRating } = evidenceFor(board);
         const nextView = [activeView, ...views.map(([type]) => type)].find(type => other[type].some(sample => sample.games > 0));
-        return nextView ? [{ board, view: nextView, label: countLabel(other[nextView]) }] : [];
+        return nextView ? [{ board, view: nextView, label: countLabel(other[nextView]), rating: otherRating }] : [];
       }) : [];
   const alternatives = !!available.length && <div className="guide-stat-alternatives">
     <h4>{oceanBoards ? "其他终盘样本" : "其他棋盘"}</h4>
     <ul>{available.map(next => <li key={next.board.id}>
       <button type="button" onClick={() => onPickTeam(next.board, next.view)}>
-        <span>{guideBoardName(next.board)}</span><small>{!oceanBoards && <>{viewLabel(next.view)} · </>}{next.label}</small>
+        <span>{guideBoardName(next.board)}</span><small>{!oceanBoards && <>{viewLabel(next.view, next.rating)} · </>}{next.label}</small>
       </button>
     </li>)}</ul>
   </div>;
@@ -159,7 +194,7 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
       {visibleViews.map(([value]) => {
         const total = value === "board" && rating?.games ? "" : countLabel(groups[value]);
         return <button key={value} type="button" aria-pressed={activeView === value} onClick={() => onSelectView(value)}>
-          <span>{viewLabel(value)}</span>
+          <span>{viewLabel(value, rating)}</span>
           {total && <small>{total}</small>}
         </button>;
       })}
