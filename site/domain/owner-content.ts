@@ -41,7 +41,22 @@ const homeFields = z.strictObject({
 });
 export type GuideFields = z.infer<typeof guideFields>;
 export type HomeFields = z.infer<typeof homeFields>;
-export type OwnerContentState = { revision: number; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields };
+export type HomeRecommendation = z.infer<typeof recommendation>;
+export type PreviousRecommendations = { build: string; published?: HomeRecommendation[]; draft?: HomeRecommendation[] };
+export type OwnerContentState = {
+  revision: number; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields;
+  previousRecommendations?: PreviousRecommendations;
+};
+
+export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: HomeRecommendation): HomeRecommendation[] {
+  const index = rows.findIndex(row => row.sectionId === previous.sectionId && row.teamId === previous.teamId);
+  const current = rows[index];
+  const next = { ...current, ...previous };
+  if (previous.override && previous.position === undefined) delete next.position;
+  if (!current) return [...rows, next];
+  if (current.override === next.override && current.position === next.position && current.timing === next.timing) return rows;
+  return rows.map((row, i) => i === index ? next : row);
+}
 
 const mutation = { revision: z.number().int().nonnegative(), publish: z.boolean() };
 export const ownerContentMutation = z.union([

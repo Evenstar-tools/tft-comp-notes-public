@@ -11,6 +11,8 @@ import { isVersionUpdate, versionUpdateLink } from "@/domain/version-updates";
 import { getPublishedPatchRecommendations, patchRecommendationLabels, readablePatchIntroduction, sectionsAfterPartialPublish } from "@/domain/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
 import type { DocumentDraft, Publication, Section } from "@/domain/document";
+import type { RestorePreview, WebEditEntry } from "@/domain/publication-review";
+import "./publication-manager.css";
 import { DocumentView } from "./DocumentView";
 import { request, jsonPost } from "./api";
 interface State {
@@ -18,6 +20,7 @@ interface State {
   live: Publication | null;
   history: { id: string; created_at: string }[];
   jobs: { id: string; kind: string; status: string; updated_at: string }[];
+  webDrafts: WebEditEntry[];
 }
 function PreviewChoices({ section, busy, save }: { section: Section; busy: boolean; save: (teamId: string, blockId: string, stages: string[]) => void }) {
   const teams = sectionTeams(section);
@@ -57,6 +60,7 @@ function PreviewChoices({ section, busy, save }: { section: Section; busy: boole
 }
 export function PublicationManager() {
   const requested = useSearchParams().get("section");
+  const [tab, setTab] = useState<"web" | "feishu" | "history">(requested ? "feishu" : "web");
   const [published, setPublished] = useState<string[]>([]);
   const [state, setState] = useState<State | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -66,13 +70,25 @@ export function PublicationManager() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [rollback, setRollback] = useState("");
-  async function refresh() {
-    const next = await request<State>("/api/publication");
-    setState(next);
-    return next;
-  }
+  const [impact, setImpact] = useState<RestorePreview | null>(null);
+  const [impactError, setImpactError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const liveId = state?.live?.id;
   useEffect(() => {
-    refresh().catch((error) => setError(error.message));
+    if (!rollback || rollback === liveId) return;
+    const controller = new AbortController();
+    request<RestorePreview>("/api/publication?restore=" + encodeURIComponent(rollback), { signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setImpact(result); })
+      .catch(error => { if (!controller.signal.aborted) setImpactError(error.message); });
+    return () => controller.abort();
+  }, [rollback, liveId, attempt]);
+  const restorePreview = impact?.snapshotId === rollback && rollback !== liveId ? impact : null;
+  useEffect(() => {
+    const controller = new AbortController();
+    request<State>("/api/publication", { signal: controller.signal })
+      .then(next => { if (!controller.signal.aborted) setState(next); })
+      .catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    return () => controller.abort();
   }, []);
   async function action(body: unknown, message: string) {
     setBusy(true);
@@ -81,7 +97,8 @@ export function PublicationManager() {
     setPublished([]);
     try {
       await request("/api/publication", jsonPost(body));
-      const next = await refresh();
+      const next = await request<State>("/api/publication");
+      setState(next);
       setSelected((ids) => ids.filter(id => {
         const current = next.draft?.sections.find(entry => entry.id === id && readableSection(entry) && !isEditorialSection(entry));
         const previous = state?.draft?.sections.find(entry => entry.id === id);
@@ -96,18 +113,37 @@ export function PublicationManager() {
       setBusy(false);
     }
   }
+  async function confirmRestore() {
+    if (!restorePreview || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const latest = await request<RestorePreview>("/api/publication?restore=" + encodeURIComponent(rollback));
+      if (latest.currentId === rollback) {
+        setState(await request<State>("/api/publication"));
+        setRollback("");
+        setStatus("所选快照已经生效。");
+        return;
+      }
+      if (JSON.stringify(latest) !== JSON.stringify(restorePreview)) {
+        setImpact(latest);
+        setStatus("当前发布内容已变化，请核对更新后的清单再恢复。");
+        return;
+      }
+      const next = await action({ action: "rollback", id: rollback }, "已恢复所选基础快照");
+      if (next) { setRollback(""); setImpact(null); }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "无法重新核对恢复范围");
+    } finally { setBusy(false); }
+  }
   const sections = state?.draft?.sections.filter(entry => readableSection(entry) && !isEditorialSection(entry)) ?? [];
   const liveSections = state?.live?.sections ?? [];
   const previousById = new Map(liveSections.map(entry => [entry.id, entry]));
   const differences = new Map(sections.map(entry => [entry.id, sectionChanges(entry, previousById.get(entry.id))]));
   const changed = sections.filter(entry => differences.get(entry.id)?.length);
   const current = sections.filter(entry => !differences.get(entry.id)?.length);
-  useEffect(() => {
-    if (!state?.draft) return;
-    const target = requested && findSection(sections, requested);
-    setPreview(previous => target ? target.id : sections.some(entry => entry.id === previous) ? previous : changed[0]?.id ?? "");
-  }, [state?.draft, requested]);
-  const section = sections.find(entry => entry.id === preview);
+  const section = sections.find(entry => entry.id === preview) ??
+    (requested ? findSection(sections, requested) : undefined) ?? changed[0];
   const issues = state?.draft ? reviewIssues(state.draft, liveSections) : undefined;
   function relevantIssues(id: string) {
     return (issues?.bySection.get(id) ?? []).filter(message =>
@@ -132,7 +168,7 @@ export function PublicationManager() {
     return <div className="publish-section" key={entry.id}>
       <input type="checkbox" disabled={busy} aria-label={"发布 " + chapterTitle(entry)} checked={selected.includes(entry.id)}
         onChange={event => setSelected(values => event.target.checked ? [...values, entry.id] : values.filter(id => id !== entry.id))} />
-      <button type="button" className={preview === entry.id ? "active" : ""} onClick={() => {
+      <button type="button" className={section?.id === entry.id ? "active" : ""} onClick={() => {
         setPreview(entry.id);
         if (window.matchMedia("(max-width: 760px)").matches) document.getElementById("draft-preview")?.scrollIntoView({ block: "start" });
       }}>
@@ -147,7 +183,7 @@ export function PublicationManager() {
     <>
       <div className="page-heading">
         <h1>发布管理</h1>
-        {!section && <a
+        {tab === "feishu" && !section && <a
           className="button"
           href={feishuSection(requested ?? undefined)}
           target="_blank"
@@ -156,7 +192,16 @@ export function PublicationManager() {
           打开飞书文档
         </a>}
       </div>
-      <div className="publish-toolbar">
+      <div className="publication-tabs" role="group" aria-label="发布管理栏目">
+        <button type="button" aria-pressed={tab === "web"} onClick={() => setTab("web")}>
+          网页草稿{state && <span>{state.webDrafts.length}</span>}
+        </button>
+        <button type="button" aria-pressed={tab === "feishu"} onClick={() => setTab("feishu")}>
+          飞书待发布章节{state?.draft && <span>{changed.length + missing.length}</span>}
+        </button>
+        <button type="button" aria-pressed={tab === "history"} onClick={() => setTab("history")}>发布历史</button>
+      </div>
+      {tab === "feishu" && <div className="publish-toolbar">
         <button
           className="primary"
           disabled={busy}
@@ -172,7 +217,7 @@ export function PublicationManager() {
               new Date(state.draft.syncedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })
             : "尚未同步"}
         </span>
-      </div>
+      </div>}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -183,24 +228,34 @@ export function PublicationManager() {
           {status}
         </p>
       )}
-      {requestedMissing && <p className="notice">此章节未列入当前发布草稿。</p>}
-      {!!published.length && <div className="flow-actions publication-result" role="status">
+      {tab === "feishu" && requestedMissing && <p className="notice">此章节未列入当前发布草稿。</p>}
+      {tab === "feishu" && !!published.length && <div className="flow-actions publication-result" role="status">
         <strong>{status}</strong>
         {published.map(id => {
           const entry = liveSections.find(section => section.id === id);
           return <a key={id} href={entry && isVersionUpdate(entry) ? versionUpdateLink(id) : guideLink(id)}>{entry ? chapterTitle(entry) : "查看攻略"}</a>;
         })}
       </div>}
-      <div className="publication-columns">
+      {tab === "web" && <section className="web-draft-list" aria-label="网页草稿">
+        {!state && !error && <p className="helper" role="status">正在读取网页草稿…</p>}
+        {state && !state.webDrafts.length && <p className="empty-inline">暂无已保存的网页草稿。</p>}
+        {state?.webDrafts.map((entry, index) => <div className="web-draft-row" key={entry.href ?? index}>
+          <div><strong>{entry.title}{entry.board && " / " + entry.board}</strong><small>{entry.fields.join("、")}</small></div>
+          {entry.href ? <a className="button" href={entry.href} aria-label={"继续编辑 " + entry.title + (entry.board ? " " + entry.board : "")}>继续编辑</a>
+            : <small>{entry.unavailable}</small>}
+        </div>)}
+      </section>}
+      {tab === "feishu" && <div className="publication-columns">
         <section id="publish-selection">
           <div className="section-heading">
-            <h2>待发布章节</h2>
+            <h2>章节变更</h2>
             <button type="button" disabled={busy || !changed.length} onClick={() => setSelected(changed.map(entry => entry.id))}>
               全选变更
             </button>
           </div>
           {changed.map(chapter)}
-          {state?.draft && !changed.length && <p className="empty-inline">暂无待发布变更</p>}
+          {state && !state.draft && <p className="empty-inline">同步飞书草稿后可预览和发布章节。</p>}
+          {state?.draft && !changed.length && !missing.length && <p className="empty-inline">暂无待发布变更</p>}
           {!!current.length && <details className="published-chapters"
             open={current.some(entry => entry.id === requested || selected.includes(entry.id)) || undefined}>
             <summary>已发布（{current.length}）</summary>
@@ -297,15 +352,16 @@ export function PublicationManager() {
             </div>
           )}
         </section>
-      </div>
-      <section className="history-panel">
-        <h2>发布历史与回退</h2>
+      </div>}
+      {tab === "history" && <section className="history-panel publication-history">
+        <h2>恢复基础快照</h2>
         <select
-          aria-label="选择回退版本"
+          aria-label="选择要恢复的基础快照"
+          disabled={!state?.history.length || busy}
           value={rollback}
-          onChange={(event) => setRollback(event.target.value)}
+          onChange={event => { setRollback(event.target.value); setImpact(null); setImpactError(""); }}
         >
-          <option value="">选择已发布版本</option>
+          <option value="">{state && !state.history.length ? "暂无历史快照" : "选择已发布版本"}</option>
           {state?.history.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {new Date(entry.created_at).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}
@@ -313,17 +369,25 @@ export function PublicationManager() {
             </option>
           ))}
         </select>
-        <button
-          disabled={busy || !rollback || rollback === state?.live?.id}
-          onClick={() =>
-            action(
-              { action: "rollback", id: rollback },
-              "网站已回退，飞书原文保持不变",
-            )
-          }
-        >
-          恢复此发布版本
-        </button>
+        {rollback && rollback !== liveId && !restorePreview && !impactError &&
+          <p className="helper" role="status">正在比对章节、棋盘和网页覆盖…</p>}
+        {impactError && <p className="error" role="alert">{impactError} <button type="button"
+          onClick={() => { setImpactError(""); setAttempt(n => n + 1); }}>重新比对</button></p>}
+        {restorePreview && <div className="restore-preview" aria-label="恢复影响">
+          <h3>基础快照变更 <span>{restorePreview.sections.length} 个章节</span></h3>
+          {restorePreview.sections.length ? <ul>{restorePreview.sections.map(section => <li key={section.id}>
+            <strong>{section.name}</strong> {section.changes.join("、")}
+            {!!section.boards.length && <ul>{section.boards.map(board => <li key={board.id}>{board.change}棋盘 · {board.name}</li>)}</ul>}
+          </li>)}</ul> : <p>章节与棋盘内容一致。</p>}
+          <h3>恢复后继续生效的网页修改</h3>
+          {restorePreview.webEdits.length ? <ul>{restorePreview.webEdits.map((entry, index) => <li key={index}>
+            <details><summary><strong>{entry.title}{entry.board && " / " + entry.board}</strong> · {entry.fields.join("、")}</summary>
+              <ul>{entry.details?.map((line, lineIndex) => <li key={lineIndex}>{line}</li>)}</ul>
+            </details>
+          </li>)}</ul> : <p>所选快照没有适用的网页覆盖。</p>}
+          <p className="helper">网页草稿独立保存，飞书原文保持原样。</p>
+        </div>}
+        {restorePreview && <button disabled={busy} onClick={confirmRestore}>{busy ? "正在核对与恢复…" : "确认恢复此快照"}</button>}
         <details>
           <summary>最近飞书写回记录</summary>
           {state?.jobs.map((job) => (
@@ -337,7 +401,7 @@ export function PublicationManager() {
             </p>
           ))}
         </details>
-      </section>
+      </section>}
     </>
   );
 }

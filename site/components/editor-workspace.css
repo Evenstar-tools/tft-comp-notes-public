@@ -335,6 +335,10 @@
 .matrix-dialog.editor-conditions-dialog { width: min(560px, calc(100% - 32px)); }
 .editor-conditions { display: grid; gap: 12px; padding: 14px 18px 18px; }
 .editor-conditions-board { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.editor-condition-scope { display: grid; gap: 4px; }
+.editor-condition-scope h3 { margin: 0; font-size: .9375rem; }
+.editor-condition-scope > small { color: var(--muted); }
+.editor-condition-scope a { color: var(--accent); font-size: .875rem; }
 .editor-condition-list { list-style: none; padding: 0; margin: 0; max-height: 206px; overflow: auto; }
 .editor-condition-list li {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto;
@@ -348,12 +352,13 @@
 .editor-condition-kind[data-required] { color: var(--accent); font-weight: 650; }
 .editor-condition-form { display: grid; gap: 10px; }
 .editor-condition-types, .editor-condition-actions, .editor-condition-kinds { display: flex; align-items: center; gap: 6px; }
+.editor-condition-types { flex-wrap: wrap; }
 .editor-condition-types .btn { flex: 1; }
 .editor-condition-form .btn { min-height: 34px; }
 .editor-condition-form .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .editor-condition-results {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
-  max-height: 150px; overflow: auto; overscroll-behavior: contain; margin-top: 5px;
+  max-height: 148px; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; margin-top: 5px;
 }
 .editor-condition-results .btn { justify-content: flex-start; min-width: 0; white-space: normal; text-align: left; }
 .editor-condition-results .btn > :first-child { flex: none; }

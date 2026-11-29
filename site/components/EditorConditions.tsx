@@ -7,6 +7,7 @@ import { augmentArtPath } from "@/data/augment-art";
 import augmentCatalog from "@/data/augment-catalog.json";
 import { conditionEquipmentCategories, conditionItemCategory, conditionKey } from "@/domain/guide-equipment-conditions";
 import type { Team, TeamCondition } from "@/domain/types";
+import type { GuideConditionContext } from "./guide-board-transfer";
 import { ItemIcon } from "./ItemIcon";
 import { MatrixDialog } from "./MatrixDetails";
 
@@ -15,6 +16,7 @@ const tabs = [
   ["augment", "海克斯"],
   ["emblem", conditionEquipmentCategories.emblem],
   ["radiant", conditionEquipmentCategories.radiant],
+  ["team-size", conditionEquipmentCategories["team-size"]],
 ] as const;
 type Category = (typeof tabs)[number][0];
 
@@ -24,6 +26,7 @@ const choices = {
   artifact: season.items.filter(item => item.category === "artifact"),
   emblem: season.items.filter(item => item.category === "emblem"),
   radiant: season.items.filter(item => item.category === "radiant"),
+  "team-size": season.items.filter(item => item.category === "team-size"),
 };
 
 function ConditionIcon({ id, augment, size = 26 }: { id: string; augment: boolean; size?: number }) {
@@ -34,11 +37,15 @@ function ConditionIcon({ id, augment, size = 26 }: { id: string; augment: boolea
     : <span className="item-icon is-fallback" aria-hidden style={{ width: size, height: size }}>{entry?.name.slice(0, 1) ?? "?"}</span>;
 }
 
-export function EditorConditions({ team, rows, sharedRows, onChange, onClose }: {
+type Scope = "board" | "guide";
+
+export function EditorConditions({ team, rows, sharedRows, context, onChange, onChangeShared, onClose }: {
   team: Team;
   rows: TeamCondition[];
   sharedRows: TeamCondition[];
+  context?: GuideConditionContext;
   onChange: (conditions: TeamCondition[]) => void;
+  onChangeShared?: (conditions: TeamCondition[]) => void;
   onClose: () => void;
 }) {
   const roster = new Map<string, Set<string>>();
@@ -54,10 +61,13 @@ export function EditorConditions({ team, rows, sharedRows, onChange, onClose }: 
   const [tab, setTab] = useState<Category>("artifact");
   const [kind, setKind] = useState<TeamCondition["kind"]>("required");
   const [choice, setChoice] = useState("");
-  const [recipient, setRecipient] = useState(roster.size === 1 ? roster.keys().next().value ?? "" : "");
+  const [recipient, setRecipient] = useState("");
   const [replaces, setReplaces] = useState("");
   const [query, setQuery] = useState("");
+  const [scope, setScope] = useState<Scope>(onChangeShared && sharedRows.length && !rows.length ? "guide" : "board");
   const [editing, setEditing] = useState<number | null>(null);
+  const currentRows = scope === "guide" ? sharedRows : rows;
+  const changeRows = scope === "guide" ? onChangeShared : onChange;
   const needle = query.trim().toLocaleLowerCase();
   const results = choices[tab].filter(option => !needle || option.name.toLocaleLowerCase().includes(needle)).slice(0, 12);
   const isAugment = tab === "augment";
@@ -66,16 +76,18 @@ export function EditorConditions({ team, rows, sharedRows, onChange, onClose }: 
   const replacementIds = [...(roster.get(recipient) ?? [])].filter(id => id !== choice && itemMap.has(id));
   if (replaces && replaces !== choice && !replacementIds.includes(replaces)) replacementIds.push(replaces);
   const next: TeamCondition | undefined = !choiceName ? undefined : isAugment
-    ? { augmentId: choice, kind } : recipient ? { itemId: choice, recipientId: recipient, replaces: replaces || undefined, kind } : undefined;
-  const duplicate = next && rows.some((row, index) => index !== editing && conditionKey(row) === conditionKey(next));
+    ? { augmentId: choice, kind } : { itemId: choice, recipientId: recipient || undefined, replaces: recipient && replaces || undefined, kind };
+  const duplicate = next && currentRows.some((row, index) => index !== editing && conditionKey(row) === conditionKey(next));
 
   function finishEdit() {
     setEditing(null);
     setChoice("");
     setQuery("");
     setReplaces("");
+    setRecipient("");
   }
-  function edit(row: TeamCondition, index: number) {
+  function edit(row: TeamCondition, index: number, rowScope: Scope) {
+    setScope(rowScope);
     setEditing(index);
     setKind(row.kind);
     setQuery("");
@@ -86,28 +98,28 @@ export function EditorConditions({ team, rows, sharedRows, onChange, onClose }: 
     } else {
       setTab(conditionItemCategory(itemMap.get(row.itemId)) ?? "artifact");
       setChoice(row.itemId);
-      setRecipient(row.recipientId);
+      setRecipient(row.recipientId ?? "");
       setReplaces(row.replaces ?? "");
     }
   }
 
-  function renderRows(list: TeamCondition[], shared = false) {
+  function renderRows(list: TeamCondition[], rowScope: Scope, change?: (next: TeamCondition[]) => void) {
     return list.map((row, index) => {
       const augment = "augmentId" in row;
       const id = augment ? row.augmentId : row.itemId;
       const name = (augment ? augments.get(id)?.name : itemMap.get(id)?.name) ?? id;
-      const wearer = !augment && unitMap.get(row.recipientId)?.name;
+      const wearer = !augment && row.recipientId && unitMap.get(row.recipientId)?.name;
       const replacement = !augment && row.replaces && itemMap.get(row.replaces)?.name;
-      return <li key={conditionKey(row)} data-editing={!shared && editing === index || undefined}>
+      return <li key={conditionKey(row)} data-editing={!!change && scope === rowScope && editing === index || undefined}>
         <ConditionIcon id={id} augment={augment} />
         <div><strong>{name}</strong>{wearer && <small>{wearer}{replacement && ` · 替换${replacement}`}</small>}</div>
         <span className="editor-condition-kind" data-required={row.kind === "required" || undefined}>{row.kind === "required" ? "定阵" : row.kind === "upgrade" ? "升档" : "可选"}</span>
-        {!shared && <>
-          <button type="button" className="btn ghost icon sm" aria-label={`编辑${name}`} onClick={() => edit(row, index)}><Pencil size={15} aria-hidden /></button>
+        {change && <>
+          <button type="button" className="btn ghost icon sm" aria-label={`编辑${name}`} onClick={() => edit(row, index, rowScope)}><Pencil size={15} aria-hidden /></button>
           <button type="button" className="btn ghost icon sm" aria-label={`移除${name}`} onClick={() => {
-            onChange(rows.filter((_, current) => current !== index));
-            if (editing === index) finishEdit();
-            else if (editing !== null && index < editing) setEditing(editing - 1);
+            change(list.filter((_, current) => current !== index));
+            if (scope === rowScope && editing === index) finishEdit();
+            else if (scope === rowScope && editing !== null && index < editing) setEditing(editing - 1);
           }}><Trash2 size={15} aria-hidden /></button>
         </>}
       </li>;
@@ -117,17 +129,30 @@ export function EditorConditions({ team, rows, sharedRows, onChange, onClose }: 
   return <MatrixDialog title="定阵条件" className="editor-conditions-dialog" closeLabel="关闭定阵条件" onClose={onClose}>
     <div className="editor-conditions">
       <div className="editor-conditions-board">{team.name}</div>
-      {sharedRows.length > 0 && <div>
-        <div className="editor-conditions-board">攻略共用</div>
-        <ul className="editor-condition-list" data-shared aria-label="攻略共用条件">{renderRows(sharedRows, true)}</ul>
-      </div>}
-      {rows.length > 0 && <ul className="editor-condition-list" aria-label="已添加的条件">{renderRows(rows)}</ul>}
+      {(context || sharedRows.length > 0) && <section className="editor-condition-scope">
+        <h3>整套攻略</h3>
+        {context && !onChangeShared && <a href={context.source.href} target="_blank" rel="noreferrer">到主盘修改 · {context.source.title} ↗</a>}
+        {sharedRows.length ? <ul className="editor-condition-list" data-shared={!onChangeShared || undefined} aria-label="整套攻略条件">{renderRows(sharedRows, "guide", onChangeShared)}</ul> : <small>暂无共用条件</small>}
+      </section>}
+      <section className="editor-condition-scope"><h3>仅当前盘</h3>
+        {rows.length ? <ul className="editor-condition-list" aria-label="当前盘条件">{renderRows(rows, "board", onChange)}</ul> : <small>暂无单盘条件</small>}
+      </section>
+      {context?.reference && <section className="editor-condition-scope"><h3>引用棋盘</h3>
+        <a href={context.reference.href} target="_blank" rel="noreferrer">{context.reference.title} ↗</a>
+        <ul className="editor-condition-list" data-shared aria-label="引用棋盘条件">{renderRows(context.reference.rows, "board")}</ul>
+      </section>}
       <form className="editor-condition-form" onSubmit={event => {
         event.preventDefault();
-        if (!next || duplicate) return;
-        onChange(editing === null ? [...rows, next] : rows.map((row, index) => index === editing ? next : row));
+        if (!next || duplicate || !changeRows) return;
+        changeRows(editing === null ? [...currentRows, next] : currentRows.map((row, index) => index === editing ? next : row));
         finishEdit();
       }}>
+        {onChangeShared && <div className="editor-condition-types" role="group" aria-label="设置条件范围">
+          <strong>作用范围</strong>
+          {(["guide", "board"] as const).map(value => <button type="button" key={value} className="btn secondary sm"
+            aria-pressed={scope === value} disabled={editing !== null && scope !== value}
+            onClick={() => setScope(value)}>{value === "guide" ? "整套攻略" : "仅当前盘"}</button>)}
+        </div>}
         <div className="editor-condition-types" role="group" aria-label="条件类型">
           {tabs.map(([category, name]) => <button key={category} type="button" className="btn secondary sm" aria-pressed={tab === category}
             onClick={() => {
@@ -157,9 +182,9 @@ export function EditorConditions({ team, rows, sharedRows, onChange, onClose }: 
           </div>
         </div>}
         {!isAugment && <div className="editor-condition-fields">
-          <label>给谁
+          <label>持有人
             <select value={recipient} onChange={event => { setRecipient(event.target.value); setReplaces(""); }}>
-              <option value="">{roster.size ? "选择棋子" : "棋盘无棋子"}</option>
+              <option value="">不指定棋子</option>
               {recipient && !roster.has(recipient) && <option value={recipient}>{unitMap.get(recipient)?.name ?? recipient}</option>}
               {[...roster.keys()].map(id => <option key={id} value={id}>{unitMap.get(id)?.name ?? id}</option>)}
             </select>

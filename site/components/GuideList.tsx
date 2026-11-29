@@ -221,11 +221,14 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   useEffect(() => {
     const hash = window.location.hash;
     if (hash === "#comp-trends" && !showingTrends) return;
+    const url = new URL(home, window.location.href);
+    if (new URLSearchParams(window.location.search).get("ownerEdit") === "1") url.searchParams.set("ownerEdit", "1");
     if (homeUrl.current !== home && hash.startsWith("#guide-card-")) {
-      window.history.replaceState(window.history.state, "", home);
+      url.hash = "";
     } else {
-      window.history.replaceState(window.history.state, "", home + hash);
+      url.hash = hash;
     }
+    window.history.replaceState(window.history.state, "", url);
     homeUrl.current = home;
     window.dispatchEvent(new Event(guideNavigationChange));
   }, [home, showingTrends]);
@@ -1224,7 +1227,11 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   </section>;
   const homeOrder = preview?.blocks ?? ownerHome?.blocks ?? homeContentBlocks;
   const editingRecommendations = ownerEditor.active?.kind === "recommendations" || ownerEditor.active?.kind === "addRecommendation";
-  const recommendationChoices = editingRecommendations ? homeEntries.flatMap(entry => entry.teams.flatMap(team => {
+  const needsBoardNames = editingRecommendations || ownerEditor.active?.kind === "review" || ownerEditor.active?.kind === "compare";
+  const sourceBatch = ownerHome?.recommendations ? baseRecommendations : publishedRecommendations;
+  const timings = new Map(needsBoardNames && sourceBatch?.build === patch?.build
+    ? sourceBatch?.entries.map(row => [row.teamId, row.timing] as const) : []);
+  const recommendationChoices = needsBoardNames ? homeEntries.flatMap(entry => entry.teams.flatMap(team => {
     const group = team.pieces.length && homeRouteContext(entry, team, true)?.group;
     const boardTitle = guideBoardName(team);
     const title = guideTitleWithoutPlaystyle(displayGuideName(entry.section.title), entry.playstyle);
@@ -1233,7 +1240,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       ?? team.pieces.find(piece => piece.items.length === 3)?.unitId ?? team.pieces[0]?.unitId;
     return group ? [{
       sectionId: entry.section.id, teamId: team.id, title, boardTitle, group,
-      image: entry.data.units.find(unit => unit.id === carry)?.image,
+      image: entry.data.units.find(unit => unit.id === carry)?.image, inheritedTiming: timings.get(team.id),
       names: [title, boardTitle, ...guideBoardSearchAliases(entry.section.id, team.id), ...entry.rows.filter(row => row.boards.some(board => board.id === team.id))
         .flatMap(row => [row.stat.name, ...(row.stat.aliases ?? [])])].map(guideSearchKey),
     }] : [];
@@ -1243,7 +1250,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       : <HomeGuideBanner patch={patch} />}
     <OwnerEditBar editor={ownerEditor}
       onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
-    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
+    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} build={patch?.build} choices={recommendationChoices}
       project={projectPlacements} onPlaced={showPlacement} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">

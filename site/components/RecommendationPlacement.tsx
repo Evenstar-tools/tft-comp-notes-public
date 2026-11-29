@@ -7,7 +7,7 @@ import { guideSearchKey } from "@/domain/guide-search";
 import type { HomeFields } from "@/domain/owner-content";
 
 export type RecommendationSlot = { sectionId: string; teamId: string; group: RecommendationGroup; title: string };
-export type RecommendationChoice = RecommendationSlot & { boardTitle: string; image?: string; names: string[] };
+export type RecommendationChoice = RecommendationSlot & { boardTitle: string; image?: string; names: string[]; inheritedTiming?: string };
 export type RecommendationRows = NonNullable<HomeFields["recommendations"]>;
 export type ProjectPlacements = (rows: RecommendationRows) => RecommendationSlot[];
 

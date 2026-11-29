@@ -11,7 +11,7 @@ const loadout = z.object({
   stars: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   items: z.array(identifier).max(3),
 });
-const target = z.object({ publication: identifier, section: identifier, team: identifier });
+const target = z.object({ publication: identifier.optional(), section: identifier, team: identifier });
 const submission = z.object({
   publicationId: identifier,
   sectionId: identifier,
@@ -30,7 +30,7 @@ const submission = z.object({
 const headers = { "Cache-Control": "no-store" };
 
 const formation = submission.extend({
-  team: teamBoardSchema.extend({ id: identifier, conditions: teamConditionsSchema }),
+  team: teamBoardSchema.extend({ id: identifier, conditions: teamConditionsSchema, guideConditions: teamConditionsSchema }),
 });
 
 export async function GET(request: Request) {
@@ -39,8 +39,8 @@ export async function GET(request: Request) {
     const parsed = target.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!parsed.success) throw new ApiError(400, "缺少发布版本、章节或棋盘");
     const { publication, section, team: id } = parsed.data;
-    const { team } = await editablePublishedBoard(publication, section, id);
-    return Response.json({ team }, { headers });
+    const { publication: current, team } = await editablePublishedBoard(publication, section, id);
+    return Response.json({ team, publicationId: current.id }, { headers });
   } catch (error) {
     return apiError(error);
   }

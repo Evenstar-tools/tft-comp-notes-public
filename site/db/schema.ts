@@ -31,3 +31,8 @@ export const ownerContent = sqliteTable("owner_content", {
   published: text("published").notNull(),
   drafts: text("drafts").notNull(),
 }, table => [primaryKey({ columns: [table.scope, table.target] })]);
+export const ownerRecommendationHistory = sqliteTable("owner_recommendation_history", {
+  scope: text("scope").notNull(),
+  build: integer("build").notNull(),
+  body: text("body").notNull(),
+}, table => [primaryKey({ columns: [table.scope, table.build] })]);

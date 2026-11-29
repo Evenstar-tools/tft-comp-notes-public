@@ -119,7 +119,7 @@ function PositionDialog({ publicationId, sectionId, teamId, title, href, onClose
     <footer>
       <button type="button" className="btn secondary" disabled={busy} onClick={close}>{published ? "查看公开棋盘" : dirty ? "放弃修改" : "取消"}</button>
       {!published && <button type="button" className="btn primary" disabled={!dirty || busy} onClick={() => void publish()}>
-        <Send size={15} aria-hidden />{busy ? "发布中…" : "保存并发布"}
+        <Send size={15} aria-hidden />{busy ? "发布中…" : "发布当前棋盘"}
       </button>}
     </footer>
   </dialog>;

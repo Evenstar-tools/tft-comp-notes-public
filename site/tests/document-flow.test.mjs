@@ -3,9 +3,25 @@ import assert from "node:assert/strict";
 import { attachBoundRegions, duplicatePublishedTeam, reviewIssues, sectionChanges, sameGeneratedSection, isBoardCaption, feishuBoardIssue, attachSectionTeam, findSection, readableSection, sectionTeams, splitSections } from "../domain/document-flow.ts";
 import { applyBoardOverrides, applyPublishedBoardEdits, applyPublishedBoardLayouts, boardLayout, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts } from "../domain/published-board-layout.ts";
 import { publicationWithBoardRevision } from "../domain/publication-record.ts";
+import { snapshotChanges } from "../domain/publication-review.ts";
 
 const entry = (id, level, title) => ({ id, level, title, content: { id, type: level ? "heading" : "text", text: title } });
 const team = (id, unit) => ({ id, name:id, pieces:[{unitId:unit}], revision:1 });
+
+test("snapshot review identifies the affected board even when only its alternate changes", () => {
+  const piece = { instanceId: "a", position: 5, unitId: "ezreal", stars: 2, items: [] };
+  const main = { id: "main", name: "八级成型", pieces: [piece] };
+  const stage = { ...main, id: "stage", name: "六级过渡" };
+  const chapter = { id: "guide", title: "阵容", category: "慢搜", kind: "guide", teams: [main, stage], blocks: [] };
+  const removed = { ...chapter, id: "retired", title: "旧阵容", teams: [] };
+  const current = { sections: [chapter, removed] };
+  const changed = { ...stage, pieces: [{ ...piece, alternate: { ...piece, instanceId: "b", unitId: "jinx" } }] };
+  const target = { sections: [{ ...chapter, teams: [main, changed] }] };
+  assert.deepEqual(snapshotChanges(current, current), []);
+  const [updated, dismissed] = snapshotChanges(current, target);
+  assert.deepEqual(updated.boards, [{ id: "stage", name: "六级过渡", change: "将更新" }]);
+  assert.deepEqual(dismissed.changes, ["将移除章节"]);
+});
 
 test("a published workspace edit updates only its source board and survives an unchanged chapter refresh", () => {
   const primary = { id: "main", pieces: [{instanceId:"one",unitId:"ezreal",position:23,stars:2,items:[]}] };
@@ -14,12 +30,13 @@ test("a published workspace edit updates only its source board and survives an u
   const section = { id: "guide", team: primary, teams: [primary, reroll], blocks: [] };
   const updated = { ...reroll, instrumentPositions: undefined,
     pieces: [{...reroll.pieces[0], position:26, stars:2, items:["red"]}],
-    conditions:[{kind:"option",augmentId:"small-squad"}] };
+    conditions:[{kind:"option",augmentId:"small-squad"}], guideConditions:[{kind:"required",itemId:"TFT_Item_ForceOfNature"}] };
   const edit = {sectionId:section.id, teamId:reroll.id, source:publishedBoardContent(reroll), content:publishedBoardContent(updated)};
   const publication = {sections:[section], boardEdits:JSON.parse(JSON.stringify([edit]))};
   const display = applyPublishedBoardEdits(publication,publication).sections[0];
   assert.equal(display.team, primary);
   assert.equal(display.teams[0], primary);
+  assert.deepEqual(display.teams[1].guideConditions, updated.guideConditions);
   assert.deepEqual(publishedBoardContent(display.teams[1]),publishedBoardContent(updated));
   assert.deepEqual(publishedBoardEdits([{...section,blocks:[{id:"note",type:"text",text:"更新正文"}]}],publication.boardEdits),publication.boardEdits);
   assert.deepEqual(publishedBoardEdits([{...section,teams:[primary,{...reroll,pieces:[{...reroll.pieces[0],items:["blue"]}]}]}],publication.boardEdits),[]);

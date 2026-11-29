@@ -5,29 +5,39 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
 import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
-import { request } from "./api";
+import { RequestError, request } from "./api";
+import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
+import currentPatch from "@/data/current-patch.json";
+import { RecommendationHistory } from "./RecommendationHistory";
 import "./owner-page-editor.css";
 
-type Fields = GuideFields | HomeFields;
-type ContentSnapshot<T extends Fields> = { revision: number; published: T; draft?: T };
-type RecordState<T extends Fields> = ContentSnapshot<T> & { working: T };
-type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" | "review";
+type Fields = PageFields;
+type RecordState<T extends Fields> = PageSnapshot<T> & { working: T; conflicts?: FieldConflict<T>[]; stale?: boolean };
+type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" | "review" | "compare" | "discard";
 type Recommendation = NonNullable<HomeFields["recommendations"]>[number];
 
 const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", conditions: "定阵条件", stats: "对局表现" } as const;
 const homeBlocks = { intro: "首页介绍", recommendations: "本版推荐" } as const;
 const headings = {
   identity: "攻略名称", board: "棋盘名称", copy: "攻略文案", layout: "区块顺序",
-  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "发布本页",
+  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？",
 };
 
 function targetKey(target?: OwnerContentTarget) {
   return !target ? "" : "home" in target ? "home" : target.sectionId + ":" + target.teamId;
 }
 
+function markEditingInUrl(enabled: boolean) {
+  const url = new URL(location.href);
+  if (enabled) url.searchParams.set("ownerEdit", "1");
+  else url.searchParams.delete("ownerEdit");
+  window.history.replaceState(window.history.state, "", url);
+}
+
 export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget) {
   const router = useRouter();
   const key = targetKey(target);
+  const cacheKey = "tftnotes:owner-page:" + currentPatch.build + ":" + key;
   const query = !target ? "" : "home" in target ? "home=1" : new URLSearchParams({ section: target.sectionId, team: target.teamId }).toString();
   const [mode, setMode] = useState<"read" | "edit" | "preview">("read");
   const [records, setRecords] = useState<Record<string, RecordState<T>>>({});
@@ -35,6 +45,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   const [feedback, setFeedback] = useState<{ key: string; error?: string; status?: string }>();
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
+  const panelStart = useRef<T | undefined>(undefined);
   const saving = useRef(false);
   const enabled = mode !== "read" && !!key;
   const editing = mode === "edit" && !!key;
@@ -42,47 +53,103 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   const needsLoad = enabled && !record;
   const localError = feedback?.key === key ? feedback.error : undefined;
   const localStatus = feedback?.key === key ? feedback.status : undefined;
-  const active = editing && panel?.key === key ? panel : undefined;
+  const active = enabled && panel?.key === key ? panel : undefined;
+
+  useEffect(() => {
+    if (key && new URLSearchParams(location.search).get("ownerEdit") === "1") setMode("edit");
+  }, [key]);
 
   useEffect(() => {
     if (!needsLoad) return;
     const controller = new AbortController();
-    request<ContentSnapshot<T>>("/api/owner/content?" + query, { signal: controller.signal, cache: "no-store" })
-      .then(result => setRecords(previous => ({ ...previous, [key]: { ...result, working: result.draft ?? result.published } })))
+    request<PageSnapshot<T>>("/api/owner/content?" + query, { signal: controller.signal, cache: "no-store" })
+      .then(result => {
+        if (controller.signal.aborted) return;
+        const saved = readRecovery<T>(cacheKey);
+        const next = saved ? reconcilePage(saved, result) : { ...result, working: result.draft ?? result.published };
+        setRecords(previous => ({ ...previous, [key]: next }));
+        if (saved) setFeedback({ key, status: "已找回此标签页的修改" });
+      })
       .catch(error => {
         if (!controller.signal.aborted) setFeedback({ key, error: error.message });
       });
     return () => controller.abort();
-  }, [key, needsLoad, query, retry]);
+  }, [key, cacheKey, needsLoad, query, retry]);
 
   function open(kind: Panel, entry?: string) {
-    if (editing && !busy) setPanel({ key, kind, entry });
+    if (!enabled || busy || (!editing && kind !== "review" && kind !== "compare")) return;
+    panelStart.current = record?.working;
+    setPanel({ key, kind: record?.conflicts?.length ? "compare" : kind, entry });
+  }
+
+  function remember(current: PageSnapshot<T>, working: T) {
+    const base = current.draft ?? current.published;
+    const saved = changedFields(base, working).length ? { revision: current.revision, base, working } : undefined;
+    return storeRecovery(cacheKey, saved);
   }
 
   function change(fields: Partial<T>) {
-    if (!record || busy) return;
-    setRecords(previous => ({ ...previous, [key]: { ...previous[key], working: { ...previous[key].working, ...fields } } }));
-    setFeedback(undefined);
+    if (!record || busy || record.conflicts?.length) return;
+    const working = { ...record.working, ...fields };
+    const kept = remember(record, working);
+    setRecords(previous => ({ ...previous, [key]: { ...record, working } }));
+    setFeedback(kept ? undefined : { key, error: "浏览器暂时无法留存输入，请在离开前保存草稿。" });
+  }
+
+  async function compareLatest() {
+    if (!record || saving.current) return;
+    if (record.conflicts?.length) { setPanel({ key, kind: "compare" }); return; }
+    saving.current = true;
+    setBusy(true);
+    try {
+      const latest = await request<PageSnapshot<T>>("/api/owner/content?" + query, { cache: "no-store" });
+      const next = reconcilePage({ revision: record.revision, base: record.draft ?? record.published, working: record.working }, latest);
+      setRecords(previous => ({ ...previous, [key]: next }));
+      if (next.conflicts.length) { setPanel({ key, kind: "compare" }); setFeedback(undefined); }
+      else {
+        remember(next, next.working);
+        setPanel(undefined);
+        setFeedback({ key, status: "已读取新版并合并修改" });
+      }
+    } catch (error) { setFeedback({ key, error: error instanceof Error ? error.message : "读取新版失败" }); }
+    finally { saving.current = false; setBusy(false); }
+  }
+
+  function resolveConflict(useCloud: ReadonlySet<string>) {
+    if (!record?.conflicts?.length) return;
+    const working = { ...record.working };
+    for (const field of record.conflicts) if (useCloud.has(String(field.name))) working[field.name] = field.cloud;
+    remember(record, working);
+    setRecords(previous => ({ ...previous, [key]: { ...record, working, conflicts: undefined } }));
+    setPanel(undefined);
+    setFeedback({ key, status: "已应用比较结果" });
   }
 
   async function persist(publish: boolean) {
-    if (!target || !record || saving.current) return;
+    if (!target || !record || record.stale || record.conflicts?.length || saving.current) return;
     saving.current = true;
     setBusy(true);
     setFeedback(undefined);
     try {
-      const result = await request<ContentSnapshot<T>>("/api/owner/content", {
+      const result = await request<PageSnapshot<T>>("/api/owner/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target, revision: record.revision, fields: record.working, publish }),
       });
       setRecords(previous => ({ ...previous, [key]: { ...result, working: result.draft ?? result.published } }));
-      setFeedback({ key, status: publish ? "已发布" : "草稿已保存" });
+      storeRecovery(cacheKey);
+      panelStart.current = result.draft ?? result.published;
+      setFeedback({ key, status: publish ? "已发布" : result.draft ? "草稿已保存" : "已与公开版一致" });
       if (publish) {
         setPanel(undefined);
+        setMode("edit");
         router.refresh();
       }
     } catch (error) {
+      if (error instanceof RequestError && error.status === 409) {
+        setRecords(previous => ({ ...previous, [key]: { ...previous[key], stale: true } }));
+        setPanel(undefined);
+      }
       setFeedback({ key, error: error instanceof Error ? error.message : "保存失败" });
     } finally {
       saving.current = false;
@@ -100,10 +167,19 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   return {
     available: !!key, enabled, editing, previewing: mode === "preview" && !!key, active, working, published: record?.published, changed, unsaved,
     previewFields, authoringMode: mode === "edit",
-    busy, error: localError, status: localStatus, open, change, persist,
+    busy, error: localError, status: localStatus, open, change, persist, compareLatest, resolveConflict,
+    hasCloudDraft: !!record?.draft, conflict: !!record?.stale || !!record?.conflicts?.length, conflicts: record?.conflicts,
+    previousRecommendations: record?.previousRecommendations,
+    discardPanel: () => { if (panelStart.current) change(panelStart.current); setPanel(undefined); },
+    discardLocal: () => { if (record) change(record.draft ?? record.published); setPanel(undefined); },
+    panelChanged: !!(record && panelStart.current && changedFields(record.working, panelStart.current).length),
     retry: () => { setFeedback(undefined); setRetry(value => value + 1); },
     close: () => setPanel(undefined),
-    toggle: () => { setMode(enabled ? "read" : "edit"); setPanel(undefined); },
+    toggle: () => { markEditingInUrl(!enabled); setMode(enabled ? "read" : "edit"); setPanel(undefined); },
+    viewPublished: () => {
+      markEditingInUrl(false);
+      setPanel(undefined); setMode("read"); router.refresh();
+    },
     preview: () => { setMode(mode === "preview" ? "edit" : "preview"); setPanel(undefined); },
   };
 }
@@ -115,7 +191,7 @@ export function OwnerEditFlag<T extends Fields>({ editor }: { editor: Editor<T> 
   const label = editor.enabled ? "退出页面编辑" : "编辑页面";
   return <button type="button" className="owner-page-flag" title={label} aria-label={label}
     aria-pressed={editor.enabled} disabled={editor.busy} onClick={editor.toggle}>
-    {editor.enabled ? <X size={16} aria-hidden /> : <Pencil size={16} aria-hidden />}
+    {editor.enabled ? <X size={15} aria-hidden /> : <Pencil size={15} aria-hidden />}<span>{editor.enabled ? "退出编辑" : "编辑本页"}</span>
   </button>;
 }
 
@@ -130,18 +206,26 @@ export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation }: 
 }) {
   if (!editor.enabled) return null;
   return <div className="owner-page-bar" aria-label="页面编辑操作">
-    <span role="status">{editor.previewing ? "草稿预览" : editor.status ?? (editor.unsaved ? "草稿未保存" : "编辑模式")}</span>
+    <span role="status">{editor.previewing ? "草稿预览" : editor.status ?? (editor.unsaved ? "仅在此标签页" : editor.hasCloudDraft ? "云端草稿 · 待发布" : "编辑模式")}</span>
     {editor.error && <span role="alert" className="owner-page-error">{editor.error}</span>}
     {!editor.working && editor.error && <button type="button" onClick={editor.retry}>重试</button>}
-    {editor.editing && <button type="button" className="owner-page-layout" title="调整区块" aria-label="调整区块"
-      disabled={!editor.working} onClick={() => editor.open("layout")}><LayoutList size={16} aria-hidden /></button>}
-    <button type="button" disabled={!editor.working || editor.busy} onClick={editor.preview}>{editor.previewing ? "返回编辑" : "预览草稿"}</button>
-    {editor.editing && <>
-      {onAddRecommendation && <button type="button" className="owner-add-recommendation"
-        disabled={!editor.working || editor.busy} onClick={onAddRecommendation}><Plus size={16} aria-hidden />添加阵容</button>}
-      <button type="button" disabled={!editor.unsaved || editor.busy} onClick={() => void editor.persist(false)}>保存草稿</button>
-      <button type="button" className="owner-page-primary" disabled={!editor.changed || editor.busy} onClick={() => editor.open("review")}>发布</button>
-    </>}
+    {editor.conflict && <button type="button" disabled={editor.busy} onClick={() => void editor.compareLatest()}>读取最新版并比较</button>}
+    {editor.status === "已发布" && <button type="button" onClick={editor.viewPublished}>查看公开页面</button>}
+    {editor.editing && <div className="owner-bar-actions">
+      {onAddRecommendation && <>
+        <button type="button" className="owner-add-recommendation" disabled={!editor.working || editor.busy}
+          onClick={onAddRecommendation}><Plus size={16} aria-hidden />添加阵容</button>
+        <button type="button" disabled={!editor.working || editor.busy} onClick={() => editor.open("recommendations")}>管理推荐</button>
+      </>}
+      <button type="button" className="owner-page-layout" title="调整区块" aria-label="调整区块"
+        disabled={!editor.working || editor.conflict || editor.busy} onClick={() => editor.open("layout")}><LayoutList size={16} aria-hidden />区块顺序</button>
+    </div>}
+    <div className="owner-bar-actions">
+      <button type="button" disabled={!editor.working || editor.busy} onClick={editor.preview}>{editor.previewing ? "返回编辑" : "预览草稿"}</button>
+      {editor.editing && <button type="button" disabled={!editor.unsaved || editor.busy || editor.conflict} onClick={() => void editor.persist(false)}>保存草稿</button>}
+      <button type="button" className="owner-page-primary" disabled={!editor.changed || editor.busy || editor.conflict} onClick={() => editor.open("review")}>发布</button>
+    </div>
+    {editor.editing && editor.unsaved && !editor.conflict && <button type="button" className="owner-bar-discard" disabled={editor.busy} onClick={() => editor.open("discard")}>放弃未存修改</button>}
   </div>;
 }
 
@@ -190,8 +274,9 @@ function RecommendationFields({ fields, choices, selected, select, update, place
         <option value="">自动</option><option value="pin">置顶</option><option value="include">手动补入</option><option value="exclude">撤下</option>
       </select></label>
       {current?.override !== "exclude" && <button type="button" onClick={() => place(id(choice))}>调整摆放位置</button>}
-      <label>进场时机<textarea rows={3} maxLength={240} value={current?.timing ?? ""}
-        onChange={event => edit({ timing: event.target.value || undefined })} /></label>
+      <label>进场时机<textarea rows={3} maxLength={240} value={current?.timing ?? ""} placeholder={choice.inheritedTiming}
+        onChange={event => edit({ timing: event.target.value || undefined })} />
+        <small>{choice.inheritedTiming ? "留空沿用本版推荐原文。" : "留空时不显示进场时机。"}</small></label>
     </>}
   </>;
 }
@@ -211,13 +296,82 @@ function OwnerDrawer({ label, close, children, footer }: { label: string; close:
   </dialog>;
 }
 
+const blockNames: Record<string, string> = { ...homeBlocks, ...guideBlocks };
+
+function fieldLabel(name: string, guide: boolean) {
+  return name === "blocks" ? (guide ? "当前棋盘 · 区块顺序" : "首页区块顺序") : fieldNames[name] ?? name;
+}
+
+function rowDescription(row: Recommendation) {
+  const placement = row.position ? "组内第 " + row.position + " 位" : "";
+  const action = row.override && { pin: "置顶", include: "补入推荐", exclude: "撤下推荐" }[row.override];
+  return [action, placement, row.timing && "时机：" + row.timing].filter(Boolean).join(" · ") || "自动";
+}
+
+function explainValue(name: string, value: unknown, choices: RecommendationChoice[]) {
+  if (name === "blocks" && Array.isArray(value)) return value.map(id => blockNames[id]).join(" → ");
+  if (name === "recommendations" && Array.isArray(value)) return value.map((row: Recommendation) => {
+    const choice = choices.find(c => c.teamId === row.teamId);
+    return (choice?.boardTitle || choice?.title || "已归档棋盘") + " · " + rowDescription(row);
+  }).join("\n") || "自动推荐";
+  return String(value ?? "") || "空白";
+}
+
+function ConflictFields({ conflicts, guide, choices, resolve, close }: {
+  conflicts: { name: string; local: unknown; cloud: unknown }[]; guide: boolean; choices: RecommendationChoice[];
+  resolve: (cloud: Set<string>) => void; close: () => void;
+}) {
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  return <div className="owner-conflict-review">
+    <p>两边都改了以下内容。为每项选一个版本，其余修改已合并。</p>
+    {conflicts.map(({ name, local, cloud }) => <fieldset key={name}><legend>{fieldLabel(name, guide)}</legend>
+      {([["local", "此标签页", local], ["cloud", "云端最新版", cloud]] as const).map(([id, title, value]) =>
+        <label key={id}><input type="radio" name={"compare-" + name} checked={picks[name] === id}
+          onChange={() => setPicks({ ...picks, [name]: id })} /><span><strong>{title}</strong><span>{explainValue(name, value, choices)}</span></span></label>)}
+    </fieldset>)}
+    <div className="owner-compare-actions"><button type="button" onClick={close}>稍后处理</button>
+      <button type="button" className="owner-page-primary" disabled={conflicts.some(f => !picks[f.name])}
+        onClick={() => resolve(new Set(Object.keys(picks).filter(key => picks[key] === "cloud")))}>应用选择</button></div>
+  </div>;
+}
+
+function PublishChanges({ published, working, scope, choices }: {
+  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[];
+}) {
+  const guide = "boardTitle" in working;
+  const names = changedFields(published, working) as string[];
+  const changes: [string, string][] = [];
+  for (const name of names) {
+    if (name === "recommendations") {
+      const before = (published as HomeFields).recommendations ?? [];
+      const after = (working as HomeFields).recommendations ?? [];
+      for (const id of new Set([...after, ...before].map(row => row.teamId))) {
+        const old = before.find(row => row.teamId === id);
+        const next = after.find(row => row.teamId === id);
+        if (JSON.stringify(old) === JSON.stringify(next)) continue;
+        const board = choices.find(c => c.teamId === id);
+        changes.push([board?.boardTitle || board?.title || "已归档棋盘", next ? rowDescription(next) : "恢复自动推荐"]);
+      }
+      if (!changes.length) changes.push(["本版推荐", "更新推荐顺序"]);
+    } else changes.push([fieldLabel(name, guide), explainValue(name, working[name as keyof Fields], choices)]);
+  }
+  return <><p className="owner-review-scope">{scope}</p>
+    <dl className="owner-publish-diff">{changes.map(([title, detail], i) => <div key={i}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>
+    {guide && <small>此次发布更新攻略页面。站位和配装在对应棋盘单独发布。</small>}</>;
+}
+
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; build?: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
   const panel = editor.active;
   if (!panel || !editor.working) return null;
   let body: ReactNode;
-  if (panel.kind === "review") {
-    body = <><p>{props.scope}</p><p>确认将草稿应用到公开页面。</p></>;
+  if (panel.kind === "discard") {
+    body = <p>{editor.hasCloudDraft ? "将恢复到上次保存的云端草稿。" : "将恢复到当前公开版。"}</p>;
+  } else if (panel.kind === "compare") {
+    body = <ConflictFields conflicts={editor.conflicts ?? []} guide={props.kind === "guide"} choices={props.kind === "home" ? props.choices : []}
+      resolve={editor.resolveConflict} close={editor.close} />;
+  } else if (panel.kind === "review" && editor.published) {
+    body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []} />;
   } else if (props.kind === "guide") {
     const fields = editor.working as GuideFields;
     const change = editor.change as (fields: Partial<GuideFields>) => void;
@@ -236,9 +390,10 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       <label>标题<input maxLength={120} value={fields.introTitle} onChange={event => change({ introTitle: event.target.value })} /></label>
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
     </>;
-    if (panel.kind === "recommendations") body = <RecommendationFields
+    if (panel.kind === "recommendations") body = <><RecommendationHistory build={props.build} history={editor.previousRecommendations}
+      rows={fields.recommendations ?? []} choices={props.choices} onChange={recommendations => change({ recommendations })} /><RecommendationFields
       fields={fields} choices={props.choices} selected={panel.entry} select={entry => editor.open(panel.kind, entry)}
-      update={change} place={entry => editor.open("addRecommendation", entry)} />;
+      update={change} place={entry => editor.open("addRecommendation", entry)} /></>;
     if (panel.kind === "addRecommendation") body = <RecommendationPlacement choices={props.choices} rows={fields.recommendations ?? []}
       initialTeam={props.choices.find(choice => choice.sectionId + ":" + choice.teamId === panel.entry)?.teamId} project={props.project}
       close={editor.close} apply={(recommendations, teamId) => { change({ recommendations }); editor.close(); props.onPlaced(teamId); }} />;
@@ -246,12 +401,15 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       onChange={blocks => change({ blocks: blocks as HomeFields["blocks"] })} />;
   }
   return <OwnerDrawer key={panel.key + panel.kind} label={headings[panel.kind]} close={editor.close} footer={
-    panel.kind === "review" ? <>
+    panel.kind === "discard" ? <>
+      <button type="button" onClick={editor.close}>返回</button><button type="button" onClick={editor.discardLocal}>确认放弃</button>
+    </> : panel.kind === "review" ? <>
       <button type="button" disabled={editor.busy} onClick={editor.close}>返回</button>
       <button type="button" className="owner-page-primary" disabled={editor.busy} onClick={() => void editor.persist(true)}>发布到公开站</button>
-    </> : panel.kind === "addRecommendation" ? null : <>
-      <button type="button" onClick={editor.close}>完成</button>
-      <button type="button" className="owner-page-primary" disabled={!editor.unsaved || editor.busy} onClick={() => void editor.persist(false)}>保存草稿</button>
+    </> : panel.kind === "addRecommendation" || panel.kind === "compare" ? null : <>
+      {editor.panelChanged && <button type="button" className="owner-discard" onClick={editor.discardPanel} disabled={editor.busy}>放弃本次编辑</button>}
+      <button type="button" onClick={editor.close}>收起</button>
+      <button type="button" className="owner-page-primary" disabled={!editor.unsaved || editor.busy || editor.conflict} onClick={() => void editor.persist(false)}>保存草稿</button>
     </>
   }>
     {body}

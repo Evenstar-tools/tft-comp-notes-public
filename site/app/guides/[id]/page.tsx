@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { publicGuidePublication } from "@/server/publication";
 import { DocumentView } from "@/components/DocumentView";
+import { OwnerGate } from "@/components/OwnerGate";
 import { familyVariants, groupGuides } from "@/domain/guide-families";
 import { teamPlacement } from "@/components/GuidePlacement";
 import { recommendationTier } from "@/domain/guide-family-stats";
@@ -30,13 +31,14 @@ export default async function Guide({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const { team, stage, flex, poster, posterFormat, posterStages, from, stats } = await searchParams;
+  const { team, stage, flex, poster, posterFormat, posterStages, from, stats, ownerEdit } = await searchParams;
   const returnTo = validHomeReturn(from) ?? validAugmentReturn(from) ?? validVersionReturn(from) ?? validHeroReturn(from) ?? validItemLibraryReturn(from);
   const initialStage = boardStages.find(option => option === stage);
   const initialFlex = typeof flex === "string" ? flex : undefined;
   const posterShare = readPosterShare(posterFormat, posterStages);
   const live = await publicGuidePublication();
   const linkParams = {
+    ...(ownerEdit === "1" && { ownerEdit: "1" }),
     stage: initialStage, flex: initialFlex, poster: poster === "1" ? poster : undefined,
     posterFormat: posterShare.format, posterStages: typeof posterStages === "string" ? posterStages : undefined,
     from: returnTo, stats: typeof stats === "string" ? stats : undefined,
@@ -76,7 +78,7 @@ export default async function Guide({
     teamId: entry.teamId, note: entry.note, label: "本版 · " + patchRecommendationLabels[entry.status],
     href: versionUpdateLink(currentPatch.updateId, { anchor: entry.sources?.length ? "patch-recommendations" : undefined }),
   }));
-  return (
+  const content = (
     <div className="reading-page guide-detail-page">
       <DocumentView section={section} gameData={section.gameData ?? live.season} publicationId={live.id}
         initialTeam={teamId} defaultTeam={defaultTeam}
@@ -85,4 +87,6 @@ export default async function Guide({
         initialPosterShare={poster === "1" ? posterShare : undefined} patchAdvice={patchAdvice} />
     </div>
   );
+  return ownerEdit === "1" ? <OwnerGate resumeTitle={"编辑 · " + section.title}
+    readerHref={canonicalGuidePath(section.id, teamId, { ...linkParams, ownerEdit: undefined })}>{content}</OwnerGate> : content;
 }

@@ -16,7 +16,7 @@ export type PublishedBoardLayout = {
   layout: BoardLayout;
 };
 
-export type PublishedBoardContent = BoardSetup & Pick<Team, "conditions">;
+export type PublishedBoardContent = BoardSetup & Pick<Team, "conditions" | "guideConditions">;
 
 export type PublishedBoardEdit = {
   sectionId: string;
@@ -31,13 +31,13 @@ function loadout({ instanceId, unitId, stars, items }: PieceLoadout): PieceLoado
   return { instanceId, unitId, stars, items };
 }
 
-export function publishedBoardContent({ pieces, instrumentPositions, conditions }: PublishedBoardContent): PublishedBoardContent {
+export function publishedBoardContent({ pieces, instrumentPositions, conditions, guideConditions }: PublishedBoardContent): PublishedBoardContent {
   return {
     pieces: pieces.map(piece => ({
       ...loadout(piece), position: piece.position, alternate: piece.alternate && loadout(piece.alternate),
     })).sort((a, b) => a.position - b.position),
     instrumentPositions: Object.keys(instrumentPositions ?? {}).length ? instrumentPositions : undefined,
-    conditions,
+    conditions, ...(guideConditions !== undefined && { guideConditions }),
   };
 }
 

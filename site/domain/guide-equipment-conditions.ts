@@ -5,6 +5,7 @@ import augmentCatalog from "@/data/augment-catalog.json";
 import currentPatch from "@/data/current-patch.json";
 import { augmentHref } from "./augment-library";
 import type { Section } from "./document";
+import { sectionTeams } from "./document-flow";
 import { heroAugmentForGuide } from "./hero-augments";
 import { itemLink } from "./links";
 import { authoredDirectoryRoutes } from "./reroll-stages";
@@ -32,18 +33,18 @@ export type GuideCondition = {
   detail?: string;
 } & Pick<ConditionRule, "kind" | "action" | "games" | "featured">;
 
-type GuideConditions = { rows: GuideCondition[]; board?: Team; guideWide?: boolean; label?: string; wearer?: Unit; source?: string };
+type GuideConditions = { rows: GuideCondition[]; boardRows: GuideCondition[]; sharedRows: GuideCondition[]; board?: Team; guideWide?: boolean; label?: string; wearer?: Unit; source?: string };
 
-export const conditionEquipmentCategories = { artifact: "神器", radiant: "光明装", emblem: "转职" } as const;
+export const conditionEquipmentCategories = { artifact: "神器", radiant: "光明装", emblem: "转职", "team-size": "人口装" } as const;
 const augmentById = new Map(augmentCatalog.rows.map(augment => [augment.id, augment]));
 
 export function conditionItemCategory(item?: Item) {
   const category = item?.category;
-  if (category === "artifact" || category === "radiant" || category === "emblem") return category;
+  if (category === "artifact" || category === "radiant" || category === "emblem" || category === "team-size") return category;
 }
 
 export function conditionKey(condition: TeamCondition) {
-  return "augmentId" in condition ? condition.augmentId : `${condition.itemId}:${condition.recipientId}`;
+  return "augmentId" in condition ? condition.augmentId : `${condition.itemId}:${condition.recipientId ?? ""}`;
 }
 
 export function guideConditionTag(row: GuideCondition) {
@@ -125,13 +126,26 @@ export function sharedGuideEditorConditions(boards: Team[], sectionId: string | 
 
 function authoredCondition(rule: TeamCondition, data: Season): GuideCondition | undefined {
   if ("augmentId" in rule) return augmentCondition(rule.augmentId, rule);
-  const item = data.items.find(item => item.id === rule.itemId);
+  const current = sameEdition(data.id, currentPatch.seasonId);
+  const item = (current ? itemMap.get(rule.itemId) : undefined) ?? data.items.find(item => item.id === rule.itemId);
   const category = conditionItemCategory(item);
-  const recipient = data.units.find(unit => unit.id === rule.recipientId);
-  if (!item || !category || !recipient) return;
+  const recipient = rule.recipientId ? data.units.find(unit => unit.id === rule.recipientId) ?? (current ? unitMap.get(rule.recipientId) : undefined) : undefined;
+  if (!item || !category || (rule.recipientId && !recipient)) return;
   const replaced = data.items.find(item => item.id === rule.replaces);
   return { ...rule, id: item.id, name: item.name, category: conditionEquipmentCategories[category],
-    item, replaced, recipient, href: itemLink(item.id, recipient.id) };
+    item, replaced, recipient, href: itemLink(item.id, recipient?.id) };
+}
+
+export function sharedConditionBoard(section: Section, teams: Team[]) {
+  const sourceBoards = sectionTeams(section);
+  const authored = sourceBoards.find(board => board.guideConditions !== undefined) ?? teams.find(board => board.guideConditions !== undefined);
+  const id = authored?.id ?? section.reroll?.entryTeamId ?? section.primaryTeamId ?? sourceBoards[0]?.id ?? teams[0]?.id;
+  return teams.find(board => board.id === id) ?? sourceBoards.find(board => board.id === id) ?? teams[0];
+}
+
+export function conditionFromReader(row: GuideCondition, wearer?: Unit): TeamCondition {
+  if (!row.item) return { augmentId: row.id, kind: row.kind };
+  return { itemId: row.id, recipientId: row.recipient?.id ?? wearer?.id, replaces: row.replaced?.id, kind: row.kind };
 }
 
 export function guideEquipmentConditions(section: Section, teams: Team[], data: Season,
@@ -163,21 +177,24 @@ export function guideEquipmentConditions(section: Section, teams: Team[], data: 
       detail: recipient || category === "人口装" ? condition.action : undefined,
       href: itemLink(item.id, recipient?.id ?? wearer?.id), category }];
   }) : [];
-  const authoredRows = board.conditions?.flatMap(rule => {
-    const row = authoredCondition(rule, data);
-    if (!row) return [];
-    const previous = legacyRows.find(legacy => legacy.id === row.id && legacy.category === row.category &&
-      (!row.item || ((legacy.recipient?.id ?? wearer?.id) === row.recipient?.id && legacy.replaced?.id === row.replaced?.id)));
-    return previous ? [{ ...row, action: previous.action, detail: previous.action, games: previous.games, featured: previous.featured }] : [row];
-  });
-  const rows = authoredRows ?? legacyRows;
-  if (guideWide && authoredRows) rows.push(...legacyRows.filter(legacy => !authoredRows.some(row => row.id === legacy.id)));
+  function resolve(rules: TeamCondition[] | undefined, defaults: GuideCondition[]) {
+    return rules?.flatMap(rule => {
+      const row = authoredCondition(rule, data);
+      if (!row) return [];
+      const previous = defaults.find(legacy => legacy.id === row.id && legacy.category === row.category &&
+        (!row.item || ((legacy.recipient?.id ?? wearer?.id) === row.recipient?.id && legacy.replaced?.id === row.replaced?.id)));
+      return previous ? [{ ...previous, ...row, detail: previous.detail ?? previous.action }] : [row];
+    }) ?? defaults;
+  }
+  const boardRows = resolve(board.conditions, guideWide ? [] : legacyRows);
+  const sharedRows = resolve(sharedConditionBoard(section, teams)?.guideConditions, [...heroRows, ...(guideWide ? legacyRows : [])]);
+  const visibleShared = sharedRows.filter(row => !boardRows.some(local => local.id === row.id && local.recipient?.id === row.recipient?.id));
+  const rows = [...visibleShared, ...boardRows];
   if (rows.length) return {
-    board, guideWide, wearer: board.conditions ? undefined : wearer,
-    rows: [...heroRows.filter(row => !rows.some(other => other.id === row.id)), ...rows], label: reference?.label,
+    board, guideWide: guideWide || visibleShared.some(row => row.item), wearer: board.conditions ? undefined : wearer,
+    rows, boardRows, sharedRows, label: reference?.label,
     source: rows.some(rule => rule.item && rule.games) ? reference?.source : undefined,
   };
-  if (hero) return { rows: heroRows };
 }
 
 export function guideReferenceConditions(section: Section, teams: Team[], data: Season, selectedBoard: Team) {
@@ -190,7 +207,6 @@ export function guideReferenceConditions(section: Section, teams: Team[], data: 
   if (!board) return;
   const conditions = guideEquipmentConditions(section, teams, data, undefined, board);
   if (!conditions?.label) return;
-  const hero = heroAugmentForGuide(section);
-  const rows = conditions.rows.filter(row => row.id !== hero?.id);
+  const rows = conditions.boardRows;
   return rows.length ? { ...conditions, board, label: conditions.label, rows } : undefined;
 }
