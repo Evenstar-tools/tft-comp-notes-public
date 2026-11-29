@@ -260,6 +260,7 @@ function RecommendationFields({ fields, choices, selected, select, update, place
   const choice = choices.find(item => id(item) === selected);
   const rows = fields.recommendations ?? [];
   const current = rows.find(row => id(row) === selected);
+  const removed = current?.override === "exclude";
   function edit(option: RecommendationChoice, patch: Partial<Recommendation>, feature = false) {
     const previous = rows.find(row => id(row) === id(option));
     const next: Recommendation = { sectionId: option.sectionId, teamId: option.teamId, ...previous, ...patch };
@@ -273,6 +274,15 @@ function RecommendationFields({ fields, choices, selected, select, update, place
     update({ recommendations: revised });
   }
   return <>
+    {choice && <div className="owner-recommendation-target">
+      <strong>{choice.boardTitle || choice.title}</strong>
+      {removed ? <button type="button" onClick={() => edit(choice, { override: "include" })}>恢复推荐</button>
+        : <div className="owner-recommendation-actions">
+          <button type="button" onClick={() => place(id(choice))}>调整摆放位置</button>
+          <button type="button" className="owner-recommendation-remove"
+            onClick={() => edit(choice, { override: "exclude", position: undefined })}>移出本版推荐</button>
+        </div>}
+    </div>}
     <RecommendationGuidePicker choices={choices} selected={choice} onSelect={option => select(id(option))} />
     {choice && <>
       <fieldset className="owner-recommendation-options">
@@ -290,12 +300,11 @@ function RecommendationFields({ fields, choices, selected, select, update, place
           <button type="button" aria-pressed={!current?.tier} onClick={() => edit(choice, { tier: undefined })}>无评级</button>
         </div>
       </fieldset>
-      <label>本版推荐<select value={current?.override ?? ""} onChange={event => edit(choice, {
+      {!removed && <label>本版推荐<select value={current?.override ?? ""} onChange={event => edit(choice, {
         override: (event.target.value || undefined) as Recommendation["override"], position: undefined,
       })}>
-        <option value="">自动</option><option value="pin">置顶</option><option value="include">手动补入</option><option value="exclude">撤下</option>
-      </select></label>
-      {current?.override !== "exclude" && <button type="button" onClick={() => place(id(choice))}>调整摆放位置</button>}
+        <option value="">自动</option><option value="pin">置顶</option><option value="include">手动补入</option>
+      </select></label>}
       <label>进场时机<textarea rows={3} maxLength={240} value={current?.timing ?? ""} placeholder={choice.inheritedTiming}
         onChange={event => edit(choice, { timing: event.target.value || undefined })} />
         <small>{choice.inheritedTiming ? "留空沿用本版推荐原文。" : "留空时不显示进场时机。"}</small></label>

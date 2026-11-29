@@ -104,7 +104,6 @@
 .home-patch-mean-label, .home-patch-win-rate { color: var(--muted); font-size: .75rem; }
 .home-patch-mean-row b { font-size: 1.25rem; }
 .home-patch-win-rate b { color: var(--text); font-weight: 650; }
-.home-patch-sample-count {color: var(--muted); font-size: .75rem; white-space: nowrap;}
 .home-patch-card-copy p { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .home-patch-advice {
   display: grid; grid-template-columns: max-content minmax(0, 1fr);

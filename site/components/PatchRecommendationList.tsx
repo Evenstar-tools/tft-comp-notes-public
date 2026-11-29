@@ -161,7 +161,6 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
                 <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
                 {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}
-                {coreMean && <small className="home-patch-sample-count">{formatGameCount(rating.games)} 场</small>}
               </span>;
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
