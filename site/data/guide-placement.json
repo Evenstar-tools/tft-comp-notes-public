@@ -7988,6 +7988,52 @@
     },
     {
       "sectionId": "juggernaut-taliyah",
+      "population": 9,
+      "roster": [
+        "annie",
+        "braum",
+        "mel",
+        "taliyah",
+        "taric",
+        "vi",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "games": 1443,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Taliyah19-1&unit=DA_Zac19-1&unit=DA_Yuumi19-1&unit=DA_Taric19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "6主宰 · 3海之歌 · 塔莉垭、扎克、悠米、塔里克同场 · 不限结算人口 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "core",
+        "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "coreRoster": [
+          "taliyah",
+          "taric",
+          "yuumi",
+          "zac"
+        ],
+        "traits": {
+          "juggernaut": 6,
+          "beach-pop": 3
+        }
+      },
+      "placementCounts": [
+        193,
+        256,
+        226,
+        231,
+        172,
+        170,
+        119,
+        76
+      ],
+      "mean": 3.9,
+      "topFourRate": 0.6278586278586279,
+      "winRate": 0.13374913374913375
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
       "population": 8,
       "roster": [
         "annie",

@@ -223,14 +223,13 @@ function guideHit(guide: SearchGuide, team: Team, detail?: string, unit?: Unit):
   };
 }
 
-function namedGuides(context: Context, term: string, items: Item[]) {
-  const gearQuery = items.length > 0;
+function namedGuides(context: Context, term: string, exactTitleOnly: boolean) {
   const titleTerm = key(displayGuideName(term));
   const rankTitle = (name: string) => Math.max(searchNameRank(term, [name]), searchNameRank(titleTerm, [displayGuideName(name)]));
   return context.guides.flatMap(guide => {
     const { section, teams, familiesByBoard } = guide;
     const titleRank = rankTitle(section.title);
-    if (!teams.length || (gearQuery && titleRank !== 3)) return [];
+    if (!teams.length || (exactTitleOnly && titleRank !== 3)) return [];
     const augment = heroAugmentForGuide(section);
     return teams.flatMap(team => {
       const name = guideBoardName(team);
@@ -504,27 +503,26 @@ export async function performSiteSearch(input: string, exclude?: string, publica
   const heroes = exactHeroes.length ? exactHeroes : heroRows;
   const traits = searchRows(traitIndex, term);
   const augmentRows = searchRows(augmentIndex, term);
+  // A bare trait can match its emblem and the names of published guides.
+  const bareTrait = extra.intent === "browse" && !explicitEmblems.size && knownGear.some(item => item.traitId) && traits.length > 0;
   const gear: SiteSearchGroup = {
     kind:"gear",title:"装备与纹章",
     hits:gearRows.slice(0,limit).map(({hit,item,rank}) => ({
       ...hit,
       href:item.traitId ? emblemLink(item.traitId,undefined,context.exclusion) : itemLink(item.id),
-      gear: rank === 3 && (singleGear.length === 1 || extra.intent !== "browse") ? gearDetails(item,context) : undefined,
+      gear: !bareTrait && rank === 3 && (singleGear.length === 1 || extra.intent !== "browse") ? gearDetails(item,context) : undefined,
     })),
   };
   const guideHits = exactHeroes.length || (guideIntent.scope !== "all" && heroes.length)
     ? heroGuides(context, guideIntent, heroes.length === 1 ? unitMap.get(heroes[0].hit.id) : undefined)
-    : guideIntent.scope === "all" ? namedGuides(context, term, knownGear) : [];
+    : guideIntent.scope === "all" ? namedGuides(context, term, knownGear.length > 0 && !bareTrait) : [];
   const guideGroup: SiteSearchGroup = { kind:"guides",title:"阵容攻略",hits:guideHits };
   const traitGroup: SiteSearchGroup = { kind:"traits",title:"羁绊",hits:traits.slice(0,limit).map(row => row.hit) };
   const heroGroup: SiteSearchGroup = { kind:"heroes",title:"棋子",hits:heroes.slice(0,limit).map(row => row.hit) };
   const augmentGroup: SiteSearchGroup = { kind:"augments",title:"海克斯",hits:augmentRows.slice(0,limit).map(row => row.hit) };
-  // Bare trait names may also denote an emblem. Offer both directly so no query silently changes meaning.
-  const bareTrait = Boolean(!explicitEmblems.size && knownGear.some(item => item.traitId) && traits.length);
   const directHero = extra.intent === "browse" && guideIntent.scope === "all" && !stars?.size && heroes[0]?.rank === 3;
-  if (bareTrait && extra.intent === "browse") gear.hits.forEach(hit => { hit.gear = undefined; });
   const groups = knownGear.length
-    ? (bareTrait && extra.intent === "browse" ? [traitGroup, gear, guideGroup, heroGroup, augmentGroup]
+    ? (bareTrait ? [traitGroup, gear, guideGroup, heroGroup, augmentGroup]
       : [gear, guideGroup, heroGroup, traitGroup, augmentGroup])
     : directHero ? [heroGroup,guideGroup,traitGroup,gear,augmentGroup]
     : [guideGroup,heroGroup,traitGroup,gear,augmentGroup];
