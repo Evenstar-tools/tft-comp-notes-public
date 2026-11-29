@@ -729,10 +729,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const strategy = guideStrategyLabel(section, team, data, entry.teams[0]);
     const decision = activeDecisions.get(`${section.id}:${team.id}`);
     const inferredGroup = recommendationGroup(entry.playstyle ?? strategy ?? facet.style, facet.costs, guideRollLevel(section, team));
-    const group = decision?.group === "featured" ? "featured" : isHero ? "heroAugment" : decision?.group ?? inferredGroup ??
+    const assignedGroup = decision?.group === "featured" ? undefined : decision?.group;
+    const defaultGroup = isHero ? "heroAugment" : assignedGroup ?? inferredGroup ??
       (manual ? usedPopulation(team.pieces) >= 9 ? "fast9" : "fast8" : undefined);
-    if (!group || (!isHero && group === "heroAugment")) return;
-    return { group, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
+    if (!defaultGroup || (!isHero && defaultGroup === "heroAugment")) return;
+    const group = decision?.group === "featured" ? "featured" : defaultGroup;
+    return { group, defaultGroup, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
   }
 
   function homeRouteCandidates(batch: GuideFamilySnapshot | undefined, entries: HomeEntry[], useOwnerOverrides: boolean, activeRules = rules): HomeSelection[] {
@@ -1263,12 +1265,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const timings = new Map(needsBoardNames && sourceBatch?.build === patch?.build
     ? sourceBatch?.entries.map(row => [row.teamId, row.timing] as const) : []);
   const recommendationChoices = needsBoardNames ? homeEntries.flatMap(entry => entry.teams.flatMap(team => {
-    const group = team.pieces.length && homeRouteContext(entry, team, true)?.group;
+    const route = team.pieces.length ? homeRouteContext(entry, team, true) : undefined;
     const boardTitle = guideBoardName(team);
     const title = guideTitleWithoutPlaystyle(displayGuideName(entry.section.title), entry.playstyle);
     const roster = new Set(team.pieces.map(piece => piece.unitId));
-    return group ? [{
-      sectionId: entry.section.id, teamId: team.id, title, boardTitle, group,
+    return route ? [{
+      sectionId: entry.section.id, teamId: team.id, title, boardTitle, group: route.group, defaultGroup: route.defaultGroup,
       inheritedTiming: timings.get(team.id),
       tier: decisions.get(`${entry.section.id}:${team.id}`)?.tier,
       names: [entry.section.title, title, boardTitle,
@@ -1445,7 +1447,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         cards={recommendationCards} home={home} quietUnrated={launchTransition}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
-        onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation", undefined, true) : undefined}
+        onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation") : undefined}
         onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
         onEdit={editRecommendation} placedTeam={ownerEditor.editing && ownerEditor.changed ? placementFocus?.teamId : undefined} />
       {homeOrder[0] === "recommendations" && intro}

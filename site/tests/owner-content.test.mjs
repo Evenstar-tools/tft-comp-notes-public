@@ -252,7 +252,7 @@ test("owner drawer can move a selected card to featured, grade it in position, a
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
     ["@/data/current-patch.json", { default: read("current-patch") }],
     ["./owner-page-recovery", {}], ["./RecommendationPlacement", {}], ["./RecommendationHistory", {}],
-    ["./RecommendationBoardPicker", { RecommendationBoardPicker: "board-picker" }],
+    ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
   ]);
   const require = createRequire(import.meta.url);
   const exports = {};

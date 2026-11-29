@@ -1,7 +1,7 @@
 "use client";
 
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
-import { RecommendationBoardPicker, type BoardChoice } from "./RecommendationBoardPicker";
+import { RecommendationGuidePicker, type BoardChoice } from "./RecommendationGuidePicker";
 import { useMemo, useState } from "react";
 import { homeRecommendationGroupLimit, recommendationGroups, recommendationTiers,
   type RecommendationGroup, type RecommendationStrengthTier } from "@/domain/guide-family-stats";
@@ -46,21 +46,22 @@ export function reorderRecommendation(rows: RecommendationRows, slots: Recommend
   return insertBoard(rows, source, group.filter(slot => slot.teamId !== from), target + 1, [...choices, ...slots]);
 }
 
-export function RecommendationPlacement({ choices, rows, initialTeam, group: targetGroup, project, apply, close }: {
-  choices: RecommendationChoice[]; rows: RecommendationRows; initialTeam?: string; group?: RecommendationGroup;
+export function RecommendationPlacement({ choices, rows, initialTeam, project, apply, close }: {
+  choices: RecommendationChoice[]; rows: RecommendationRows; initialTeam?: string;
   project: ProjectPlacements; apply: (rows: RecommendationRows, teamId: string) => void; close: () => void;
 }) {
   const [teamId, setTeamId] = useState(initialTeam ?? "");
   const [reordered, setReordered] = useState<RecommendationRows>();
+  const [selectedGroup, setSelectedGroup] = useState<"auto" | "featured">();
   const [selectedTier, setSelectedTier] = useState<RecommendationStrengthTier | "">();
   const selected = choices.find(option => option.teamId === teamId);
   const savedRow = rows.find(row => row.teamId === teamId);
   const before = useMemo(() => project(rows), [project, rows]);
   const beforeSlot = before.find(slot => slot.teamId === teamId);
+  const placementGroup = selectedGroup ?? (teamId === initialTeam && (savedRow?.group ?? beforeSlot?.group) === "featured" ? "featured" : "auto");
   const choice = useMemo(() => selected && {
-    ...selected,
-    group: targetGroup ?? savedRow?.group ?? beforeSlot?.group ?? selected.group,
-  }, [selected, targetGroup, savedRow?.group, beforeSlot?.group]);
+    ...selected, group: placementGroup === "featured" ? "featured" as const : selected.defaultGroup,
+  }, [selected, placementGroup]);
   const existing = beforeSlot?.group === choice?.group ? beforeSlot : undefined;
   const initialTier = savedRow?.tier ?? choice?.tier ?? "";
   const tierChanged = selectedTier !== undefined && selectedTier !== initialTier;
@@ -91,6 +92,7 @@ export function RecommendationPlacement({ choices, rows, initialTeam, group: tar
   function select(id: string) {
     if (id === teamId) return;
     setTeamId(id);
+    setSelectedGroup(undefined);
     setReordered(undefined);
     setSelectedTier(undefined);
   }
@@ -99,9 +101,18 @@ export function RecommendationPlacement({ choices, rows, initialTeam, group: tar
     if (ready && draft && choice) apply(draft, choice.teamId);
   }}>
     <div className="owner-placement-body">
-      <RecommendationBoardPicker choices={choices} selected={selected} onSelect={option => select(option.teamId)} />
+      <RecommendationGuidePicker choices={choices} selected={selected} onSelect={option => select(option.teamId)} />
     {choice && <section className="owner-placement-order">
       <h3>{recommendationGroups.find(item => item.id === choice.group)?.label} · 推荐顺序{group.length > 1 && available && <small>拖动排序</small>}</h3>
+      <label className="owner-placement-tier">推荐分组
+        <select value={placementGroup} onChange={event => {
+          setSelectedGroup(event.target.value === "featured" ? "featured" : "auto");
+          setReordered(undefined);
+        }}>
+          <option value="auto">按打法 · {recommendationGroups.find(item => item.id === choice.defaultGroup)?.label}</option>
+          <option value="featured">独立「推荐」栏位</option>
+        </select>
+      </label>
       <label className="owner-placement-tier">强度评级
         <select value={selectedTier ?? initialTier} onChange={event =>
           setSelectedTier(recommendationTiers.find(tier => tier === event.target.value) ?? "")}>

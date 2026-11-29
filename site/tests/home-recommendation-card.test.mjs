@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as reading from "../domain/guide-reading.ts";
 import * as stats from "../domain/guide-family-stats.ts";
+import * as search from "../domain/guide-search.ts";
 import * as time from "../lib/beijing-time.ts";
 import * as gameCount from "../lib/game-count.ts";
 import * as position from "../lib/home-position.ts";
@@ -15,14 +16,14 @@ const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
-  ["@/domain/guide-search", {}],
+  ["@/domain/guide-search", search], ["./recommendation-board-picker.css", {}],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
-  ["./RecommendationBoardPicker", { RecommendationBoardPicker: "board-picker" }],
+  ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
 function loadComponent(name) {
   const source = readFileSync(new URL(`../components/${name}.tsx`, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } });
   const exports = {};
   new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
   return exports;
@@ -30,6 +31,26 @@ function loadComponent(name) {
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
 const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
 const { reorderRecommendation } = loadComponent("RecommendationPlacement");
+
+test("searching a phase or an alias still selects the whole guide's eight-level main board", () => {
+  const { matchingRecommendationGuides } = loadComponent("RecommendationGuidePicker");
+  const { sections } = JSON.parse(readFileSync(new URL("../data/public-preview.json", import.meta.url), "utf8"));
+  const guide = sections.find(section => section.id === "juggernaut-taliyah");
+  const main = guide.teams.find(board => board.id === guide.primaryTeamId);
+  assert.equal(main.pieces.length, 8);
+  assert.equal(reading.guidePlaystyle(guide), "84");
+  assert.equal(guide.stageTeamIds.length, 2);
+  assert.ok(guide.stageTeamIds.every(id => guide.teams.find(board => board.id === id).pieces.length === 9));
+
+  const choices = guide.teams.map(board => ({
+    sectionId: guide.id, teamId: board.id, title: guide.title, boardTitle: board.name, defaultGroup: "fast8",
+    names: [guide.title, board.name, board === main ? "岩雀主宰" : ""].map(search.guideSearchKey),
+  }));
+  const [entry] = choices;
+  for (const query of ["", "主宰", "岩雀主宰", "岩雀 补弗拉基米尔"]) {
+    assert.deepEqual(matchingRecommendationGuides(choices, query), [entry]);
+  }
+});
 
 test("dragging tiered featured cards preserves their ratings and does not move regular or other featured siblings", () => {
   const slot = (teamId, sectionId, group, tier) => ({ teamId, sectionId, title: teamId, group, tier });

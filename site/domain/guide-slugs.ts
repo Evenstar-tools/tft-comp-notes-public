@@ -244,7 +244,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
   } },
-  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
+  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
     "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",
     "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
