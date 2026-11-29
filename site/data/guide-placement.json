@@ -6303,6 +6303,211 @@
       }
     },
     {
+      "sectionId": "true-damage-senna",
+      "population": 7,
+      "roster": [
+        "annie",
+        "ekko",
+        "galio",
+        "kennen",
+        "lucian",
+        "senna",
+        "swain"
+      ],
+      "games": 10,
+      "placementCounts": [
+        1,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.*_3&unit=DA_Ekko19-1_.*_3&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Annie19-1&trait=DA_TrueDamage19_1&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-29",
+      "mean": 5.3,
+      "topFourRate": 0.3,
+      "winRate": 0.1,
+      "sampleScope": "3真实伤害 · 至少2爵士 · 加里奥、斯维因、安妮同场 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "conditions": {
+        "teamId": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+        "kind": "core",
+        "coreRoster": [
+          "annie",
+          "ekko",
+          "galio",
+          "senna",
+          "swain"
+        ],
+        "traits": {
+          "true-damage": 3,
+          "jazz": 2
+        },
+        "units": [
+          {
+            "unitId": "senna",
+            "items": 3
+          },
+          {
+            "unitId": "ekko",
+            "items": 3
+          }
+        ]
+      }
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "population": 7,
+      "roster": [
+        "annie",
+        "ekko",
+        "galio",
+        "kennen",
+        "lucian",
+        "senna",
+        "swain"
+      ],
+      "games": 1,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Senna19-1_.*_3&unit=DA_Ekko19-1_.*_3&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Annie19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&trait=DA_TrueDamage19_1&trait=DA_Jazz19_1&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&level=7&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-29",
+      "mean": 8,
+      "topFourRate": 0,
+      "winRate": 0,
+      "sampleScope": "7级结算 · 3真实伤害和2爵士 · 固定凯南盘 · 赛娜和艾克各三件 · 不限星级 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "teamId": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+        "kind": "full",
+        "population": 7,
+        "traits": {
+          "true-damage": 3,
+          "jazz": 2
+        },
+        "units": [
+          {
+            "unitId": "senna",
+            "items": 3
+          },
+          {
+            "unitId": "ekko",
+            "items": 3
+          }
+        ]
+      }
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "population": 9,
+      "roster": [
+        "akali-true-damage",
+        "braum",
+        "dr-mundo",
+        "ekko",
+        "kennen",
+        "leona",
+        "miss-fortune",
+        "senna",
+        "yasuo"
+      ],
+      "games": 4038,
+      "placementCounts": [
+        495,
+        487,
+        594,
+        611,
+        617,
+        543,
+        447,
+        244
+      ],
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.*_3&unit=DA_Ekko19-1_.*_3&trait=DA_TrueDamage19_2&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-29",
+      "mean": 4.24,
+      "topFourRate": 0.5416047548291233,
+      "winRate": 0.1225854383358098,
+      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "conditions": {
+        "teamId": "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
+        "kind": "core",
+        "coreRoster": [
+          "ekko",
+          "senna"
+        ],
+        "trait": {
+          "id": "true-damage",
+          "level": 5
+        },
+        "units": [
+          {
+            "unitId": "senna",
+            "items": 3
+          },
+          {
+            "unitId": "ekko",
+            "items": 3
+          }
+        ]
+      }
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "population": 9,
+      "roster": [
+        "akali-true-damage",
+        "braum",
+        "dr-mundo",
+        "ekko",
+        "kennen",
+        "leona",
+        "miss-fortune",
+        "senna",
+        "yasuo"
+      ],
+      "games": 24,
+      "placementCounts": [
+        5,
+        7,
+        2,
+        6,
+        3,
+        1,
+        0,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Senna19-1_.*_3&unit=DA_Ekko19-1_.*_3&unit=DA_Akali_TrueDamage19-1&unit=DA_Braum19-1&unit=DA_DrMundo19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_MissFortune19-1&unit=DA_Yasuo19-1&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&level=9&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-29",
+      "mean": 2.92,
+      "topFourRate": 0.8333333333333334,
+      "winRate": 0.20833333333333334,
+      "sampleScope": "9级结算 · 固定蒙多盘 · 赛娜和艾克各三件 · 不限星级 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "teamId": "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
+        "kind": "full",
+        "population": 9,
+        "units": [
+          {
+            "unitId": "senna",
+            "items": 3
+          },
+          {
+            "unitId": "ekko",
+            "items": 3
+          }
+        ]
+      }
+    },
+    {
       "sectionId": "jazz-bard",
       "population": 7,
       "roster": [
@@ -8087,8 +8292,11 @@
     {
       "sectionId": "true-damage-senna",
       "coreRoster": [
+        "akali-true-damage",
         "ekko",
-        "senna"
+        "kennen",
+        "senna",
+        "yasuo"
       ],
       "samples": [
         {
@@ -8105,6 +8313,37 @@
             133,
             67,
             24
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "teamId": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+      "coreRoster": [
+        "annie",
+        "ekko",
+        "galio",
+        "kennen",
+        "lucian",
+        "senna",
+        "swain"
+      ],
+      "samples": [
+        {
+          "label": "双三星各三件",
+          "scope": "3真实伤害 · 至少2爵士 · 赛娜和艾克均三星各三件 · 不限结算人口",
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_3_3&unit=DA_Ekko19-1_3_3&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Annie19-1&trait=DA_TrueDamage19_1&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&queue=PBE&patch=19.1&b_patch=c&days=3",
+          "observedOn": "2026-11-29",
+          "placementCounts": [
+            1,
+            0,
+            0,
+            2,
+            1,
+            1,
+            0,
+            0
           ]
         }
       ]
