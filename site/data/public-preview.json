@@ -8990,11 +8990,11 @@
         {
           "id": "choreographer-draven-viego-cap",
           "type": "text",
-          "text": "调音台攻击力和生命值各分 5 分贝。追出三星后升八开三花式。",
+          "text": "调音台攻击力、生命值各分 5 分贝。七级追出三星再升八，看崔斯特能否来开四花式。",
           "elements": [
             {
               "text_run": {
-                "content": "调音台攻击力和生命值各分 5 分贝。追出三星后升八开三花式。"
+                "content": "调音台攻击力、生命值各分 5 分贝。七级追出三星再升八，看崔斯特能否来开四花式。"
               }
             }
           ]
@@ -9014,19 +9014,39 @@
         {
           "id": "choreographer-draven-viego-lv8-tempo",
           "type": "text",
-          "text": "有崔斯特就替掉卡莎，继续开三花式。",
+          "text": "崔斯特没来先用卡莎开三花式，有崔斯特再换下盖伦。",
           "elements": [
             {
               "text_run": {
-                "content": "有崔斯特就替掉卡莎，继续开三花式。"
+                "content": "崔斯特没来先用卡莎开三花式，有崔斯特再换下盖伦。"
               }
             }
           ]
         },
         {
+          "id": "choreographer-draven-viego-lv8-tf-heading",
+          "type": "heading",
+          "text": "八级 · 崔斯特四花式"
+        },
+        {
+          "id": "choreographer-draven-viego-lv8-tf-tempo",
+          "type": "text",
+          "text": "有崔斯特就下盖伦、留卡莎开四花式。崔斯特靠德莱文一侧站，探戈补灼烧和重伤。"
+        },
+        {
+          "id": "choreographer-draven-viego-lv9-heading",
+          "type": "heading",
+          "text": "九级 · 补盖伦"
+        },
+        {
+          "id": "choreographer-draven-viego-lv9-tempo",
+          "type": "text",
+          "text": "三星追齐、血量稳住再升九。补盖伦开回双编舞，有多的肉装再给他。"
+        },
+        {
           "id": "choreographer-draven-viego-credit",
           "type": "text",
-          "text": "阵容原创：琴吹唯（koyui）"
+          "text": "阵容原创：琴吹唯（koyui） · 四花式构筑参考 TFT Academy"
         },
         {
           "id": "choreographer-draven-viego-loadouts",
@@ -9049,6 +9069,16 @@
               }
             }
           ]
+        },
+        {
+          "id": "choreographer-draven-viego-lv8-tf-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 崔斯特四花式\n主C：德莱文。蓝霸符、最后的轻语、无尽之刃。\n主C：佛耶戈。无尽之刃、斯特拉克的挑战护手、夜之锋刃。\n主坦：布隆。石像鬼石板甲、冕卫、狂徒铠甲。"
+        },
+        {
+          "id": "choreographer-draven-viego-lv9-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补盖伦\n主C：德莱文。蓝霸符、最后的轻语、无尽之刃。\n主C：佛耶戈。无尽之刃、斯特拉克的挑战护手、夜之锋刃。\n主坦：布隆。石像鬼石板甲、冕卫、狂徒铠甲。"
         }
       ],
       "kind": "guide",
@@ -9204,6 +9234,171 @@
             }
           ],
           "boardRole": "stage"
+        },
+        {
+          "id": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+          "name": "八级 · 崔斯特四花式",
+          "category": "慢搜阵容",
+          "notes": "有崔斯特就下盖伦、留卡莎开四花式。崔斯特靠德莱文一侧站，探戈补灼烧和重伤。",
+          "revision": 0,
+          "updatedAt": "2026-11-29T14:14:31.043Z",
+          "sectionId": "choreographer-draven-viego",
+          "pieces": [
+            {
+              "instanceId": "2de79b1f-5e3b-4811-9b4f-7339177a69da",
+              "unitId": "braum",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "68b6e0fc-65aa-4c6b-8613-6933d9a40e7e",
+              "unitId": "yorick",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "920a4b30-4b24-4ba3-aa91-79ec746e7559",
+              "unitId": "yone",
+              "position": 19,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "bf7b6f38-552f-4a2c-9274-44cba93f5ba5",
+              "unitId": "viego",
+              "position": 20,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "86aea70f-84b6-4556-afa6-c5e7aac524ed",
+              "unitId": "gnar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4a157ee4-1498-4d68-bba3-ab8a12bbe75f",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f3b014da-d18c-420d-83a3-338668eb3f2a",
+              "unitId": "draven",
+              "position": 26,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_LastWhisper",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "e5994c92-a04a-4ece-804c-247310f9c466",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
+          "name": "九级 · 补盖伦",
+          "category": "慢搜阵容",
+          "notes": "三星追齐、血量稳住再升九。补盖伦开回双编舞，有多的肉装再给他。",
+          "revision": 0,
+          "updatedAt": "2026-11-29T14:14:31.043Z",
+          "sectionId": "choreographer-draven-viego",
+          "pieces": [
+            {
+              "instanceId": "dcbda5a5-34b6-4329-8d3d-cd58b06c7084",
+              "unitId": "braum",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "0d4c1d5d-8298-474a-b741-bab2c6a40044",
+              "unitId": "garen",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "09b5957f-013f-44aa-b337-b587e6045c66",
+              "unitId": "yorick",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "efaf9d1e-d58b-4341-8bd6-194784c616a7",
+              "unitId": "yone",
+              "position": 19,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d27e28a3-f7f7-4a6a-9ea1-ef7657cd3e12",
+              "unitId": "viego",
+              "position": 20,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "82f04639-0e6b-4f42-8107-f06c2c467b10",
+              "unitId": "gnar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a2f57a56-593c-42ca-b8a9-3fd81572ec4a",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2603fe4c-0758-4d49-a05e-b05656b58089",
+              "unitId": "draven",
+              "position": 26,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_LastWhisper",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "341b46a5-5116-43f1-bf9d-def4d0cb683f",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {
@@ -9280,7 +9475,9 @@
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000001177",
       "stageTeamIds": [
-        "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1"
+        "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1",
+        "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "8f034ab3-54b3-4d12-8223-5bd0bfffb799"
       ],
       "summaryBlockId": "choreographer-draven-viego-start"
     },

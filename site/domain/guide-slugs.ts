@@ -81,6 +81,8 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "choreographer-draven-viego": { slug: "choreographer-draven-viego", searchAliases: { "lv7": ["德莱文佛爷", "佛爷德莱文", "德莱文佛耶戈", "佛耶戈德莱文", "琴吹唯德莱文", "琴吹唯"] }, boards: {
     "00000000-0000-4000-8000-000000001177": "lv7",
     "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1": "lv8-kaisa",
+    "15ba1611-9075-4e8d-8a51-50de11fb1a1c": "lv8-twisted-fate",
+    "8f034ab3-54b3-4d12-8223-5bd0bfffb799": "lv9-garen",
   } },
   "sample-block-0327": { slug: "ocean-ashe", searchAliases: { "lv8-zac-vi": ["鳄鱼艾希双追", "艾希鳄鱼双追"] }, boards: {
     "00000000-0000-4000-8000-000000000020": "lv6",

@@ -46,5 +46,17 @@
     "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c",
     "positions": {"shyvana": 3, "swain": 12, "olaf": 13, "pyke": 14, "locke": 16, "camille": 17, "vayne": 21, "samira": 23, "varus": 27},
     "checks": [{"rule": "melee-flank", "unitId": "pyke"}]
+  },
+  {
+    "sectionId": "choreographer-draven-viego",
+    "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+    "positions": {"braum": 4, "yorick": 15, "yone": 19, "viego": 20, "gnar": 21, "kai-sa": 22, "draven": 26, "twisted-fate": 27},
+    "checks": [{"rule": "melee-flank", "unitId": "viego"}]
+  },
+  {
+    "sectionId": "choreographer-draven-viego",
+    "teamId": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
+    "positions": {"braum": 4, "garen": 9, "yorick": 15, "yone": 19, "viego": 20, "gnar": 21, "kai-sa": 22, "draven": 26, "twisted-fate": 27},
+    "checks": [{"rule": "melee-flank", "unitId": "viego"}]
   }
 ]
