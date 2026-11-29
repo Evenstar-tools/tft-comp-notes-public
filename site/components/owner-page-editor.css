@@ -25,8 +25,9 @@
 .owner-home-intro {margin-block: 0 14px; padding-block: 9px 12px; border-block-end: 1px solid var(--line);}
 .owner-home-intro h2 {font-size: 1rem;}
 .owner-home-intro p,.owner-page-guide-copy {white-space: pre-line; overflow-wrap: anywhere;}
-.home-patch-card[data-owner-editing] {position: relative;}
+:is(.home-patch-card,.guide-result)[data-owner-editing] {position: relative;}
 .home-patch-card[data-owner-editing] .home-patch-card-link {padding-inline-end: 46px;}
+.guide-result[data-owner-editing] .guide-title-row {padding-inline-end: 32px;}
 .owner-home-card-action {position: absolute; inset: 3px 3px auto auto;}
 .owner-page-board-name {font-size: .875rem; color: var(--muted); margin-block: 2px 6px;}
 .owner-page-conditions {min-width: 0;}
@@ -67,7 +68,7 @@
 .owner-page-order li > span {flex: 1;}
 @media (hover:hover) and (pointer:fine) {
   .owner-page-pencil {opacity: 0;}
-  :is(.owner-page-anchor,.home-patch-card):is(:hover,:focus-within,[data-owner-selected]) .owner-page-pencil {
+  :is(.owner-page-anchor,.home-patch-card,.guide-result):is(:hover,:focus-within,[data-owner-selected]) .owner-page-pencil {
     opacity: 1;
   }
 }
