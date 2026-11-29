@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PatchRecommendation, PatchRecommendationBatch } from "./patch-recommendations.ts";
+import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
 
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
 export const homeContentBlocks = ["intro", "recommendations"] as const;
@@ -21,6 +21,8 @@ const recommendation = z.strictObject({
   sectionId, teamId,
   timing: z.string().trim().max(240).optional(),
   override: z.enum(["pin", "include", "exclude"]).optional(),
+  group: z.literal("featured").optional(),
+  tier: z.enum(recommendationTiers).optional(),
 });
 const guideFields = z.strictObject({
   title: z.string().trim().min(1).max(120),
@@ -59,11 +61,11 @@ export function applyOwnerHomeRecommendations(
   const key = ({ sectionId, teamId }: { sectionId: string; teamId: string }) => JSON.stringify([sectionId, teamId]);
   const entries = new Map<string, PatchRecommendation>();
   for (const entry of batch?.entries ?? []) {
-    const { override, pinOrder, ...data } = entry;
-    entries.set(key(entry), data);
+    const { override, pinOrder, group, tier, ...data } = entry;
+    entries.set(key(entry), { ...data, ...(group && group !== "featured" && { group }) });
   }
   rows.forEach((row, index) => {
-    if (!row.override && row.timing === undefined) return;
+    if (!row.override && !row.group && !row.tier && row.timing === undefined) return;
     const id = key(row);
     const entry = entries.get(id) ?? { sectionId: row.sectionId, teamId: row.teamId, status: "recommended", note: "" };
     entries.set(id, {
@@ -71,6 +73,8 @@ export function applyOwnerHomeRecommendations(
       ...(row.timing !== undefined && { timing: row.timing }),
       ...(row.override && { override: row.override }),
       ...(row.override === "pin" && { pinOrder: index }),
+      ...(row.group && { group: row.group }),
+      ...(row.tier && { tier: row.tier }),
     });
   });
   return {

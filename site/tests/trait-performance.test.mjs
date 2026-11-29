@@ -14,6 +14,10 @@ test("comparing a board's trait retains population, exact unit equipment and any
   const exact = url + "&tactician_item_count=0&emblem_count=0&duplicate_unit_count=0";
   assert.equal(traitScopeKey(exact, ["Bodyguard_2"]),
     "8,Nasus-1,Renata-1_3_3,KDA_4,duplicate_unit_count=0,emblem_count=0,tactician_item_count=0");
+  const alternatives = url + "&trait=Jazz_1%2CJazz_2";
+  assert.equal(traitScopeKey(alternatives), "8,Nasus-1,Renata-1_3_3,Bodyguard_2,Jazz_1%2CJazz_2,KDA_4");
+  assert.equal(traitScopeKey(alternatives, ["Jazz_1", "Jazz_2"]), traitScopeKey(url));
+  assert.notEqual(traitScopeKey(alternatives), traitScopeKey(url + "&trait=Jazz_1&trait=Jazz_2"));
   assert.equal(traitScopeKey(url.replace("TFTSet19", "TFTSet18")), undefined);
   const query = new URL(boardTraitLink("bodyguard", 6, "guideA", "alternateB"), "https://example.org").searchParams;
   assert.deepEqual(Object.fromEntries(query), { trait: "bodyguard", tier: "6", guide: "guideA", team: "alternateB" });

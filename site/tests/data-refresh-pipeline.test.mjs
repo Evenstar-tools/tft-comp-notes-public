@@ -415,6 +415,39 @@ test("guide-placement refresh preserves existing stats on transient single-board
   assert.equal(res.status, 0, res.stderr || res.stdout);
 });
 
+test("trait refresh preserves the alternatives and any-star three-item filters from Senna's guide", () => {
+  const candidates = process.platform === "win32" ? [["py", "-3"], ["python"], ["python3"]] : [["python3"], ["python"]];
+  const python = candidates.find(([cmd, ...flags]) =>
+    spawnSync(cmd, [...flags, "-c", "import sys"], { stdio: "ignore" }).status === 0);
+  assert.ok(python, "Python 3 required");
+  const [cmd, ...flags] = python;
+  const script = [
+    "import importlib.util, sys",
+    "sys.path.insert(0, 'scripts')",
+    "spec = importlib.util.spec_from_file_location('trait_refresh', 'scripts/refresh-trait-stats.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "jazz = 'DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3'",
+    "damage = 'DA_TrueDamage19_1'",
+    "wildcard = 'DA_Senna19-1_.*_3'",
+    "mapping = {damage: ('true-damage', '3'), **{tier: ('jazz', str(n)) for n, tier in enumerate(jazz.split(','), 2)}}",
+    "query = mod.urlencode([('set', 'TFTSet19'), ('tab', 'units'), ('unit', wildcard), ('trait', damage), ('trait', jazz)])",
+    "mod.load = lambda _: {'records': [{'url': 'https://www.metatft.com/explorer?' + query}]}",
+    "scopes = mod.published_scopes(mapping, 'TFTSet19')",
+    "assert sorted(tuple(scope[2]) for scope in scopes.values()) == sorted([(jazz,), (damage,), (jazz, damage)])",
+    "job = next(job for job in scopes.items() if set(job[1][2]) == {jazz, damage})",
+    "assert jazz.replace(',', '%2C') in job[0]",
+    "observed = []",
+    "mod.placements = lambda window, params: observed.extend(params) or {}",
+    "_, sample = mod.guide_scope(job, mapping, {'DA_Senna19': '赛娜'}, {}, {'jazz': '爵士乐', 'true-damage': '真实伤害'}, 'TFTSet19')",
+    "assert ('unit_tier_numitems_unique', wildcard) in observed",
+    "assert ('trait', jazz) in observed and all(('trait', pin) not in observed for pin in jazz.split(','))",
+    "assert '赛娜3件装' in sample['labels'] and '2/3/4爵士乐' in sample['labels']",
+  ].join("\n");
+  const result = spawnSync(cmd, [...flags, "-X", "utf8", "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
 test("daily dry-run lists every step in order and leaves the checkout unchanged", t => {
   const cwd = fixture(t);
   const baseline = snapshot(cwd);

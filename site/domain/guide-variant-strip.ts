@@ -213,7 +213,7 @@ export function guideSystemSample(stat: Pick<PlacementRating, "mean" | "topFourR
 }
 
 function boardSample(rating: PlacementRating | undefined) {
-  if (!rating?.games) return;
+  if (!rating) return;
   const kind = placementEvidenceKind(rating);
   if (kind === "fixed" || (kind === "augment" && rating.conditions?.kind !== "core")) return fixedBoardPlacementDetail(rating);
 }
@@ -240,14 +240,16 @@ export function guidePromotionRows(boards: Team[], rate: (board: Team) => Placem
     const stop = level < levels[0];
     const sample = boardSample(rate(board));
     const mean = sample && sample.games > 50 ? sample.mean : undefined;
-    const small = !!sample && sample.games < batch.minGames;
+    const small = !!sample && sample.games > 0 && sample.games < batch.minGames;
     const topFour = sample && mean !== undefined && sample.topFourRate !== undefined && !sample.referencesAugment;
     const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${frequency.format(sample.games)}场`, small && "少量样本"]
       .filter(Boolean).join(" · ") : "暂无数据";
+    const sampleType = sample?.referencesAugment ? "同装" : sample?.conditions?.augmentId ? "实选强化" : undefined;
+    const scope = [sample?.sourcePeriod && "历史", sampleType].filter(Boolean).join(" · ") || undefined;
     return { board, level, stop, label: stop ? `停在${level}级` : `${level}级补卡`,
       stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
       mean, games: sample?.games, source: sample && [sample.referencesAugment ? "同装样本" : "固定结算", sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
-      scope: sample?.sourcePeriod ? "历史" : sample?.referencesAugment ? "同装" : undefined,
+      scope,
       note: sample?.sampleNote };
   }).sort((a, b) => b.level - a.level || (a.mean ?? Infinity) - (b.mean ?? Infinity));
   return rows;

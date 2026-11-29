@@ -21,7 +21,9 @@ export function traitScopeKey(url?: string, released: readonly string[] = []) {
   if (!url) return;
   const params = new URL(url).searchParams;
   if (params.get("set") !== "TFTSet19") return;
-  const fixed = Array.from(new Set(params.getAll("trait"))).filter(pin => !released.includes(pin)).sort();
+  const fixed = Array.from(new Set(params.getAll("trait")))
+    .filter(pin => !pin.split(",").every(tier => released.includes(tier)))
+    .sort().map(pin => pin.replaceAll(",", "%2C"));
   const restrictions = ["duplicate_unit_count", "emblem_count", "tactician_item_count"].flatMap(key => {
     const values = params.getAll(key);
     return values.map(value => key + "=" + value);

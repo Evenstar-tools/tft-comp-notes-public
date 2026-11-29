@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
+import { createRequire, registerHooks } from "node:module";
 import test from "node:test";
+import { isValidElement } from "react";
+import ts from "typescript";
 import { newOwnerSession, ownerCookieName } from "../server/owner-session.ts";
 import { getDatabaseClient } from "../server/runtime-db.ts";
 
@@ -32,6 +34,10 @@ test("owner guide content isolates draft, verifies authorization and publishes w
   process.env.DATABASE_URL = "file::memory:";
   process.env.OWNER_ACCESS_CODE = "owner-content-test";
   globalThis.ownerContentTestPublication = original;
+  const current = read("current-patch");
+  const baseRecommendations = [{ sectionId, teamId: boardId, tier: "A" }, { sectionId, teamId: stageId, group: "featured" }];
+  globalThis.ownerContentTestRecommendations = { ...current, reviewedAt: current.effectiveAt,
+    entries: baseRecommendations.map(row => ({ ...row, status: "conditional", note: "原推荐条件" })) };
   const hooks = registerHooks({
     resolve(specifier, context, next) {
       if (specifier === "next/headers") return next(module(
@@ -39,6 +45,9 @@ test("owner guide content isolates draft, verifies authorization and publishes w
       ), context);
       if (specifier === "@/server/publication") return next(module(
         "export const ownerContentBasePublication = () => globalThis.ownerContentTestPublication;"
+      ), context);
+      if (specifier === "@/data/patch-recommendations.json") return next(module(
+        "export default globalThis.ownerContentTestRecommendations;"
       ), context);
       const target = specifier.startsWith("@/") ? new URL("../" + specifier.slice(2), import.meta.url).href : specifier;
       try { return next(target, context); } catch (error) {
@@ -89,13 +98,18 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     assert.deepEqual(changed.sections[0].teams[0].pieces, original.sections[0].teams[0].pieces);
     assert.deepEqual(changed.sections[0].teams[1], original.sections[0].teams[1]);
     const home = await (await GET(request("?home=1"))).json();
+    assert.deepEqual(home.published.recommendations, baseRecommendations);
     const homeFields = {
       ...home.published, introTitle: "开服说明", intro: "开服欢迎", blocks: ["recommendations", "intro"],
-      recommendations: [{ sectionId, teamId: boardId, override: "pin" }],
+      recommendations: [{ sectionId, teamId: boardId, override: "pin", group: "featured", tier: "OP" }],
     };
     assert.equal((await PUT(request("", {
       target: { home: true }, revision: home.revision - 24 * 60 * 60 * 1000, fields: homeFields, publish: true,
     }))).status, 409);
+    for (const invalid of [{ group: "fast8" }, { tier: "C" }, { tier: null }]) {
+      const fields = { ...homeFields, recommendations: [{ ...homeFields.recommendations[0], ...invalid }] };
+      assert.equal((await PUT(request("", { target: { home: true }, revision: home.revision, fields, publish: true }))).status, 400);
+    }
     const homePublish = await PUT(request("", { target: { home: true }, revision: home.revision, fields: homeFields, publish: true }));
     assert.equal(homePublish.status, 200);
     assert.deepEqual((await applyPublishedOwnerContent(original)).ownerHome, homeFields);
@@ -133,6 +147,7 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     hooks.deregister();
     delete globalThis.ownerContentTestCookie;
     delete globalThis.ownerContentTestPublication;
+    delete globalThis.ownerContentTestRecommendations;
     delete process.env.DATABASE_URL;
     delete process.env.OWNER_ACCESS_CODE;
   }
@@ -141,15 +156,72 @@ test("owner guide content isolates draft, verifies authorization and publishes w
 test("website recommendation edits replace only manual choices within the current build", async () => {
   const { applyOwnerHomeRecommendations } = await import("../domain/owner-content.ts");
   const patch = read("current-patch");
-  const first = { sectionId, teamId: boardId, status: "recommended", timing: "原入场", note: "保留数据说明", override: "pin" };
+  const first = { sectionId, teamId: boardId, status: "recommended", timing: "原入场", note: "保留数据说明",
+    override: "pin", group: "featured", tier: "S-" };
   const second = { sectionId, teamId: stageId, status: "conditional", note: "原条件", upgrade: "升八" };
   const base = { ...patch, reviewedAt: patch.effectiveAt, entries: [first, second] };
   const entries = applyOwnerHomeRecommendations(base, [{ ...second, timing: "新入场", override: "include" }], patch).entries;
   assert.equal(entries[0].override, undefined);
+  assert.equal(entries[0].group, undefined);
+  assert.equal(entries[0].tier, undefined);
   assert.equal(entries[0].timing, first.timing);
   assert.equal(entries[0].note, first.note);
   assert.equal(entries[1].override, "include");
   assert.equal(entries[1].timing, "新入场");
   assert.equal(entries[1].upgrade, second.upgrade);
+  const changes = applyOwnerHomeRecommendations(base, [
+    { sectionId, teamId: boardId, tier: "B" }, { sectionId, teamId: stageId, group: "featured" },
+  ], patch).entries;
+  assert.equal(changes[0].tier, "B");
+  assert.equal(changes[0].group, undefined);
+  assert.equal(changes[1].group, "featured");
+  assert.equal(changes[1].override, undefined);
+  assert.equal(changes[1].upgrade, second.upgrade);
+  const excluded = applyOwnerHomeRecommendations(undefined, [{ sectionId, teamId: stageId, group: "featured", override: "exclude" }], patch).entries;
+  assert.equal(excluded[0].override, "exclude");
   assert.deepEqual(applyOwnerHomeRecommendations(base, undefined, patch), base);
+});
+
+test("owner drawer preselects featured on add, toggles tiers, and restores automatic grouping", async () => {
+  const source = readFileSync(new URL("../components/OwnerPageEditor.tsx", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
+  const dependencies = new Map([
+    ["@/domain/owner-content", {}], ["next/navigation", {}], ["./api", {}], ["./owner-page-editor.css", {}],
+    ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
+  ]);
+  const require = createRequire(import.meta.url);
+  const exports = {};
+  new Function("require", "exports", outputText)(id => dependencies.get(id) ?? require(id), exports);
+  const choice = { sectionId, teamId: boardId, label: "攻略棋盘" };
+  const editor = {
+    active: { key: "home", kind: "recommendations", addingFeatured: true },
+    working: { recommendations: [{ sectionId, teamId: boardId, override: "exclude" }] },
+    open(kind, entry) { this.active = { key: "home", kind, entry }; },
+    change(fields) { Object.assign(this.working, fields); },
+  };
+  editor.open = editor.open.bind(editor);
+  editor.change = editor.change.bind(editor);
+  const elements = node => Array.isArray(node) ? node.flatMap(elements)
+    : isValidElement(node) ? [node, ...elements(node.props.children)] : [];
+  const controls = () => {
+    const drawer = exports.OwnerPageDrawer({ editor, kind: "home", choices: [choice] });
+    const fields = drawer.props.children[0];
+    return elements(fields.type(fields.props));
+  };
+  const button = label => controls().find(node => node.type === "button" &&
+    (node.props["aria-label"] === label || node.props.children === label));
+  controls().find(node => node.type === "select").props.onChange({ target: { value: `${sectionId}:${boardId}` } });
+  assert.deepEqual(editor.working.recommendations, [{ sectionId, teamId: boardId, override: "include", group: "featured" }]);
+  assert.equal(button("独立「推荐」栏位").props["aria-pressed"], true);
+  button("OP").props.onClick();
+  assert.equal(editor.working.recommendations[0].tier, "OP");
+  assert.equal(button("OP").props["aria-pressed"], true);
+  button("OP").props.onClick();
+  assert.equal(button("无评级").props["aria-pressed"], true);
+  button("S-").props.onClick();
+  assert.equal(button("S-").props.children.props.children, "S–");
+  button("无评级").props.onClick();
+  button("自动分组（按打法）").props.onClick();
+  assert.equal(editor.working.recommendations[0].group, undefined);
+  assert.equal(button("自动分组（按打法）").props["aria-pressed"], true);
 });

@@ -69,3 +69,76 @@ test("an unsampled recommendation shows the owner label and reason without a pla
   assert.match(mixed, /站主推荐<\/span>/);
   assert.match(renderCards([{ ...card, manualBadge: "版本首发" }]), /aria-label="版本首发 · 七级来牌特别顺才走">版本首发<\/span>/);
 });
+
+function recommendation(group, id, tier) {
+  return { group, tier, title: id, team: { id }, rating: { sectionId: id }, avatars: [], stages: [] };
+}
+
+test("featured renders first, visitor empties disappear, and owners can add from the empty header", () => {
+  const reroll = recommendation("reroll", "赌狗阵容");
+  const featured = recommendation("featured", "推荐阵容");
+  const add = { onAddFeatured: () => {} };
+  assert.equal(renderCards([]), "");
+  assert.doesNotMatch(renderCards([reroll]), /home-patch-featured|添加推荐阵容/);
+  const emptyEditor = renderCards([], undefined, add);
+  assert.match(emptyEditor, /<h2 id="home-patch-featured">推荐<\/h2><button[^>]*><span[^>]*>\+<\/span> 添加推荐阵容<\/button>/);
+  assert.doesNotMatch(emptyEditor, /href="#home-patch-featured"|home-patch-cards/);
+  const filled = renderCards([reroll, featured], undefined, add);
+  assert.match(filled, /<nav[^>]*><a href="#home-patch-featured">推荐<\/a><a href="#home-patch-reroll">赌狗<\/a>/);
+  assert.match(filled, /<h2 id="home-patch-featured">推荐<\/h2>.*添加推荐阵容.*<h2 id="home-patch-reroll">/);
+  assert.match(renderCards([featured]), /href="#home-patch-featured"/);
+});
+
+test("each optional strength tier is an unboxed SVG with an accessible label and a unique gradient", () => {
+  const tiers = ["OP", "S+", "A", "B", "A-"];
+  const html = renderCards(tiers.map((tier, index) => recommendation("featured", `board-${index}`, tier)));
+  const marks = [...html.matchAll(/<svg\b[^>]*class="home-patch-tier-mark".*?<\/svg>/g)].map(match => match[0]);
+  assert.equal(marks.length, tiers.length);
+  const gradients = new Set();
+  for (const [index, tier] of tiers.entries()) {
+    const mark = marks[index];
+    assert.ok(mark.includes(`aria-label="强度评级 ${tier}"`));
+    const gradient = mark.match(/<linearGradient id="([^"]+)"/)[1];
+    gradients.add(gradient);
+    assert.ok(mark.includes(`fill="url(#${gradient})"`));
+    const renderedGlyph = [...mark.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]).join("");
+    assert.equal(renderedGlyph, tier.replace("-", "–"));
+    assert.match(mark, /stroke="var\(--tier-edge\)" stroke-width="0\.55"/);
+    assert.doesNotMatch(mark, /<rect\b/);
+    assert.equal(mark.includes("home-patch-tier-star"), tier === "OP");
+  }
+  assert.equal(gradients.size, tiers.length);
+  assert.doesNotMatch(renderCards([recommendation("featured", "unrated")]), /home-patch-tier-mark|data-tier/);
+});
+
+test("tier filter bar hides when no card is rated and only shows present merged tier buckets", () => {
+  assert.doesNotMatch(renderCards([recommendation("fast8", "plain")]), /home-patch-tier-filter/);
+  const cards = [
+    recommendation("featured", "op-card", "OP"),
+    recommendation("reroll", "s-plus", "S+"),
+    recommendation("fast8", "s-minus", "S-"),
+    recommendation("fast8", "a-plus", "A+"),
+    recommendation("fast9", "a-minus", "A-"),
+  ];
+  const all = renderCards(cards);
+  assert.match(all, /aria-label="按评级筛选推荐阵容"/);
+  assert.match(all, /data-tier="OP"/);
+  assert.match(all, /data-tier="S"/);
+  assert.match(all, /data-tier="A"/);
+  assert.doesNotMatch(all, /aria-label="仅看 B 级"/);
+
+  const onlyS = renderCards(cards, undefined, { initialTierGroup: "S" });
+  assert.match(onlyS, /s-plus/);
+  assert.match(onlyS, /s-minus/);
+  assert.doesNotMatch(onlyS, /op-card|a-plus|a-minus|home-patch-featured|home-patch-fast9/);
+
+  const onlyA = renderCards(cards, undefined, { initialTierGroup: "A" });
+  assert.match(onlyA, /a-plus/);
+  assert.match(onlyA, /a-minus/);
+  assert.doesNotMatch(onlyA, /s-plus|s-minus|op-card/);
+
+  const missingB = renderCards(cards, undefined, { initialTierGroup: "B" });
+  assert.match(missingB, /op-card/);
+  assert.match(missingB, /s-plus/);
+  assert.match(missingB, /a-minus/);
+});

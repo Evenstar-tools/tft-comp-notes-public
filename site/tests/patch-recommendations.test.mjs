@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
+import { recommendationGroups, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
 
 // Vinext resolves these existing extensionless domain imports; use the same
 // resolution for the small dependency graph under Node's native TS test runner.
@@ -69,7 +70,7 @@ test("Feishu notes opt in explicitly, keep order, resolve rich links, and can cl
 test("homepage owner actions expire at the build boundary and carry configured recommendations into the public feed", () => {
   const published = parse([intro(header, entry()), guide()]).batch;
   const override = { sectionId: guideId, teamId: board, status: "recommended", override: "pin",
-    pinOrder: 2, manualBadge: "站主推荐", note: "开局有羊刀再进。" };
+    pinOrder: 2, manualBadge: "站主推荐", group: "featured", tier: "OP", note: "开局有羊刀再进。" };
   const configured = { ...published, entries: [override] };
   assert.deepEqual(activeHomeRecommendationOverrides(configured, { seasonId: edition, build }), [override]);
   assert.deepEqual(activeHomeRecommendationOverrides(configured, { seasonId: edition, build: "next" }), []);
@@ -78,7 +79,42 @@ test("homepage owner actions expire at the build boundary and carry configured r
   assert.equal(merged.override, "pin");
   assert.equal(merged.pinOrder, 2);
   assert.equal(merged.note, override.note);
+  assert.equal(merged.group, "featured");
+  assert.equal(merged.tier, "OP");
   assert.deepEqual(applyHomeRecommendationOverrides({ ...published, build: "next" }, configured), published.entries);
+  const tierOnly = { ...published.entries[0], tier: "A-" };
+  const featuredOnly = { ...published.entries[0], teamId: alternate, group: "featured" };
+  assert.deepEqual(applyHomeRecommendationOverrides(published, { ...configured, entries: [tierOnly, featuredOnly] }),
+    [tierOnly, featuredOnly]);
+});
+
+test("featured has nine independent slots, admits unsampled and hero boards, and claims boards and families first", () => {
+  assert.deepEqual(recommendationGroups[0], { id: "featured", label: "推荐" });
+  const route = (group, id, mean = 4.1) => ({
+    group, familyId: id, rating: { sectionId: id, teamId: id, name: id, mean, games: 100 },
+  });
+  const regular = [
+    ...Array.from({ length: 8 }, (_, index) => route("fast8", `eight-${index}`)),
+    ...Array.from({ length: 2 }, (_, index) => route("reroll", `reroll-${index}`)),
+    ...Array.from({ length: 2 }, (_, index) => route("heroAugment", `hero-${index}`)),
+  ];
+  const hero = { ...route("featured", "featured-hero", 5.2), override: "pin" };
+  const unsampled = { ...route("featured", "special"), override: "include", relatedFamilyIds: ["linked-family"],
+    rating: { sectionId: "special", teamId: "special", name: "特殊条件" } };
+  const featured = Array.from({ length: 9 }, (_, index) => route("featured", `featured-${index}`, 5.4));
+  const sameHero = { ...hero, group: "heroAugment", rating: { ...hero.rating, mean: 3.1 } };
+  const sameBoard = { ...route("reroll", "same-board", 3.1), rating: { ...unsampled.rating, mean: 3.1, games: 100 } };
+  const alternateRoute = route("fast8", "alternative", 3.1);
+  const sameFamily = { ...alternateRoute, familyId: hero.familyId, rating: { ...alternateRoute.rating, sectionId: regular[0].rating.sectionId } };
+  const relatedFamily = { ...route("fast9", "related-board", 3.1), familyId: "linked-family" };
+  const excluded = { ...route("featured", "excluded", 1.5), override: "exclude" };
+  const selected = selectRecommendationRoutes([sameHero, sameBoard, sameFamily, relatedFamily, excluded, ...regular, ...featured, unsampled, hero]);
+  assert.equal(selected.length, 21);
+  assert.equal(selected[0], hero);
+  assert.ok(selected.slice(0, 9).every(row => row.group === "featured"));
+  assert.ok(selected.includes(unsampled));
+  assert.deepEqual(new Set(selected.slice(9)), new Set(regular));
+  assert.ok(!selected.includes(excluded));
 });
 
 test("the new secondary label and previously published label select the same category", () => {

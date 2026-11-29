@@ -151,6 +151,7 @@ export function compareGuideFamilyPerformance(
 }
 
 export const recommendationGroups = [
+  { id: "featured", label: "推荐" },
   { id: "reroll", label: "赌狗（1–3 费）" },
   { id: "fast8", label: "84" },
   { id: "fast9", label: "95" },
@@ -158,6 +159,28 @@ export const recommendationGroups = [
 ] as const;
 
 export type RecommendationGroup = typeof recommendationGroups[number]["id"];
+
+export const recommendationTiers = ["OP", "S+", "S", "S-", "A+", "A", "A-", "B"] as const;
+export type RecommendationStrengthTier = typeof recommendationTiers[number];
+export const recommendationTierGroups = ["OP", "S", "A", "B"] as const;
+export type RecommendationTierGroup = typeof recommendationTierGroups[number];
+
+export function recommendationTierGroup(tier?: RecommendationStrengthTier): RecommendationTierGroup | undefined {
+  if (!tier) return undefined;
+  if (tier === "OP") return "OP";
+  if (tier.startsWith("S")) return "S";
+  if (tier.startsWith("A")) return "A";
+  return "B";
+}
+
+export function availableRecommendationTierGroups(tiers: Iterable<RecommendationStrengthTier | undefined>): RecommendationTierGroup[] {
+  const present = new Set<RecommendationTierGroup>();
+  for (const tier of tiers) {
+    const group = recommendationTierGroup(tier);
+    if (group) present.add(group);
+  }
+  return recommendationTierGroups.filter(group => present.has(group));
+}
 
 export type RecommendationStat = Pick<GuideFamilyStat, "sectionId" | "name" | "games" | "mean" | "url"> & {
   teamId: string;
@@ -176,6 +199,7 @@ const homeRecommendationCutoff = 4.40;
 const homeMaxVisible = 12;
 const homeMaxPerGroup = 8;
 const homeMaxHeroAugment = 2;
+const homeMaxFeatured = 9;
 
 type HomeRecommendationSample = Pick<GuideFamilyStat, "games" | "mean">;
 
@@ -224,6 +248,7 @@ export function recommendationGroup(style: string, carryCosts: number[], rollLev
 type HomeRecommendationCandidate = {
   group: RecommendationGroup;
   familyId: string;
+  relatedFamilyIds?: string[];
   rating: HomeRecommendationRating;
   override?: OwnerRecommendationOverride;
   pinOrder?: number;
@@ -251,10 +276,30 @@ function homeSelectionPriority(route: HomeRecommendationCandidate) {
 }
 
 export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[]) {
+  const groups: Record<RecommendationGroup, T[]> = { featured: [], reroll: [], fast8: [], fast9: [], heroAugment: [] };
+  const families = new Set<string>();
+  const boards = new Set<string>();
+  const rank = (a: T, b: T) => homeSelectionPriority(a) - homeSelectionPriority(b) || compareHomeRoutes(a, b);
+  const isClaimed = (route: T) => boards.has(route.rating.teamId) || families.has(route.familyId) ||
+    route.relatedFamilyIds?.some(id => families.has(id));
+  function claim(route: T) {
+    groups[route.group].push(route);
+    boards.add(route.rating.teamId);
+    families.add(route.familyId);
+    for (const id of route.relatedFamilyIds ?? []) families.add(id);
+  }
+
+  const featured = candidates.filter(route => route.group === "featured" && route.override !== "exclude");
+  for (const route of featured.sort(rank)) {
+    if (groups.featured.length === homeMaxFeatured) break;
+    if (!isClaimed(route)) claim(route);
+  }
+
   const bestByGuideGroup = new Map<string, T>();
   for (const candidate of candidates) {
     const { override, group, rating } = candidate;
-    if (override === "exclude" || (!override && !homeRecommendationEligible(rating))) continue;
+    if (group === "featured" || override === "exclude" || isClaimed(candidate) ||
+        (!override && !homeRecommendationEligible(rating))) continue;
 
     const key = `${group}:${rating.sectionId}`;
     const current = bestByGuideGroup.get(key);
@@ -263,21 +308,13 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
     if (!current || (launchPriority || compareHomeRoutes(candidate, current)) < 0) bestByGuideGroup.set(key, candidate);
   }
 
-  const ranked = [...bestByGuideGroup.values()].sort((a, b) =>
-    homeSelectionPriority(a) - homeSelectionPriority(b) || compareHomeRoutes(a, b));
-  const groups: Record<RecommendationGroup, T[]> = { reroll: [], fast8: [], fast9: [], heroAugment: [] };
-  const families = new Set<string>();
-  const boards = new Set<string>();
   let remaining = homeMaxVisible;
-  for (const route of ranked) {
+  for (const route of [...bestByGuideGroup.values()].sort(rank)) {
     if (remaining === 0) break;
     const selected = groups[route.group];
     const groupLimit = route.group === "heroAugment" ? homeMaxHeroAugment : homeMaxPerGroup;
-    if (selected.length >= groupLimit || families.has(route.familyId) || boards.has(route.rating.teamId)) continue;
-
-    selected.push(route);
-    families.add(route.familyId);
-    boards.add(route.rating.teamId);
+    if (selected.length >= groupLimit || isClaimed(route)) continue;
+    claim(route);
     remaining--;
   }
   return recommendationGroups.flatMap(({ id }) => groups[id].sort(compareHomeRoutes));
