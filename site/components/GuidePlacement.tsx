@@ -45,9 +45,10 @@ export function currentGuidePlacementBatch(edition: string) {
     placementBatch.patch === "Ranked " + metaTftPatch.patch + (metaTftPatch.bPatch ?? "");
 }
 
-export function teamPlacement(team: Team, section: Section, scope?: PlacementScope) {
+export function teamPlacement(team: Team, section: Section, scope?: PlacementScope, { includeEmpty = false } = {}) {
   const augment = heroAugmentForGuide(section);
   if ((section.category === heroAugmentCategory && !augment) || (team.publishedRosterNeedsReview && scope !== "augment")) return;
+  const augmentId = scope === "fixed" ? undefined : augment?.name;
   const data = section.gameData ?? season;
   const traitLevels = Object.fromEntries(traitCounts(team.pieces, data.units, data.traits, data.items).map(({ id, level }) => [id, level]));
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;
@@ -59,12 +60,13 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   } : samples;
   return findPlacement(visibleSamples, team.pieces.map(piece => piece.unitId), usedPopulation(team.pieces), {
     edition: data.id,
-    augmentId: augment?.name,
+    augmentId,
     teamId: team.id,
     requireBoundFull: section.reroll?.added.includes(team.id),
     preferBoundCore: scope === "core",
+    includeEmpty,
     traitLevels,
-    completedItems: augment ? new Set(data.items.filter(item => completedCategories.has(item.category ?? "") &&
+    completedItems: augmentId ? new Set(data.items.filter(item => completedCategories.has(item.category ?? "") &&
       !/ThiefsGloves/i.test(item.id)).map(item => item.id)) : undefined,
     pieces: team.pieces,
   });

@@ -79,6 +79,16 @@ test("the fixed-board detail can show a small sample with a complete placement d
   assert.equal(fixedBoardPlacementDetail(coOccurrence), coOccurrence);
 });
 
+test("a recorded zero stays distinct from a missing exact-board sample", () => {
+  const record = { population: 1, roster: ["renekton"], games: 0,
+    url: "https://www.metatft.com/explorer?tab=comps&level=1", conditions: { kind: "full", teamId: "a" } };
+  const batch = { patch: "PBE 19.1c", window: "近三天", minGames: 100, records: [record] };
+  const board = { teamId: "a", pieces: [{ unitId: "renekton", stars: 2, items: [] }] };
+  assert.equal(findPlacement(batch, record.roster, 1, board), undefined);
+  assert.equal(findPlacement(batch, record.roster, 1, { ...board, includeEmpty: true })?.games, 0);
+  assert.equal(findPlacement(batch, record.roster, 1, { ...board, teamId: "b", includeEmpty: true }), undefined);
+});
+
 test("edition and explicit core conditions prevent attaching the reroll sample to the wrong board", () => {
   const batch = { edition:"s19-pbe-19.1", patch:"PBE 19.1", window:"24 小时", date:"2026-11-19",
     minGames:100, greenThrough:3.4, redFrom:4.25, records:[

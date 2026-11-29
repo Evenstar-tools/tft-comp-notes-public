@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { homeRecommendationGroupLimit } from "./guide-family-stats.ts";
-import type { PatchRecommendation, PatchRecommendationBatch } from "./patch-recommendations.ts";
+import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
 
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
 export const homeContentBlocks = ["intro", "recommendations"] as const;
@@ -21,8 +21,10 @@ const homeBlocks = z.array(z.enum(homeContentBlocks)).length(homeContentBlocks.l
 const recommendation = z.strictObject({
   sectionId, teamId,
   timing: z.string().trim().max(240).optional(),
-  position: z.number().int().min(1).max(homeRecommendationGroupLimit("fast8")).optional(),
+  position: z.number().int().min(1).max(homeRecommendationGroupLimit("featured")).optional(),
   override: z.enum(["pin", "include", "exclude"]).optional(),
+  group: z.literal("featured").optional(),
+  tier: z.enum(recommendationTiers).optional(),
 });
 const guideFields = z.strictObject({
   title: z.string().trim().min(1).max(120),
@@ -52,9 +54,10 @@ export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: Ho
   const index = rows.findIndex(row => row.sectionId === previous.sectionId && row.teamId === previous.teamId);
   const current = rows[index];
   const next = { ...current, ...previous };
-  if (previous.override && previous.position === undefined) delete next.position;
+  if ((previous.override || previous.group) && previous.position === undefined) delete next.position;
   if (!current) return [...rows, next];
-  if (current.override === next.override && current.position === next.position && current.timing === next.timing) return rows;
+  if (current.override === next.override && current.position === next.position && current.timing === next.timing &&
+      current.group === next.group && current.tier === next.tier) return rows;
   return rows.map((row, i) => i === index ? next : row);
 }
 
@@ -76,11 +79,11 @@ export function applyOwnerHomeRecommendations(
   const key = ({ sectionId, teamId }: { sectionId: string; teamId: string }) => JSON.stringify([sectionId, teamId]);
   const entries = new Map<string, PatchRecommendation>();
   for (const entry of batch?.entries ?? []) {
-    const { override, pinOrder, position, ...data } = entry;
-    entries.set(key(entry), data);
+    const { override, pinOrder, position, group, tier, ...data } = entry;
+    entries.set(key(entry), { ...data, ...(group && group !== "featured" && { group }) });
   }
   rows.forEach((row, index) => {
-    if (!row.override && row.timing === undefined) return;
+    if (!row.override && !row.group && !row.tier && row.timing === undefined) return;
     const id = key(row);
     const entry = entries.get(id) ?? { sectionId: row.sectionId, teamId: row.teamId, status: "recommended", note: "" };
     entries.set(id, {
@@ -89,6 +92,8 @@ export function applyOwnerHomeRecommendations(
       ...(row.override && { override: row.override }),
       ...(row.override === "pin" && { pinOrder: index }),
       ...((row.override === "pin" || row.override === "include") && { position: row.position }),
+      ...(row.group && { group: row.group }),
+      ...(row.tier && { tier: row.tier }),
     });
   });
   return {

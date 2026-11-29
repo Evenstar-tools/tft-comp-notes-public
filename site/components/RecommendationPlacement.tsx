@@ -20,15 +20,16 @@ function insertBoard(rows: RecommendationRows, choice: RecommendationSlot, peers
     if (row.teamId === choice.teamId) return [];
     // A guide has one seat per group. Keep a sibling board's copy and remove its competing manual seat.
     if (row.sectionId === choice.sectionId && row.override && row.override !== "exclude" &&
-        choices.some(other => other.teamId === row.teamId && other.group === choice.group)) {
-      return row.timing ? [{ sectionId: row.sectionId, teamId: row.teamId, timing: row.timing }] : [];
+        (row.group ?? choices.find(other => other.teamId === row.teamId)?.group) === choice.group) {
+      const { group, override, position, ...settings } = row;
+      return settings.timing || settings.tier ? [settings] : [];
     }
     const index = order.indexOf(row.teamId);
     return [row.position !== undefined && index >= 0
       ? { ...row, position: Math.min(index + 1, homeRecommendationGroupLimit(choice.group)) } : row];
   });
   return [...next, { ...existing, sectionId: choice.sectionId, teamId: choice.teamId,
-    override: existing?.override === "pin" ? "pin" : "include", position }];
+    override: existing?.override === "pin" ? "pin" : "include", ...(choice.group === "featured" && { group: "featured" as const }), position }];
 }
 
 export function reorderRecommendation(rows: RecommendationRows, slots: RecommendationSlot[], from: string, to: string,

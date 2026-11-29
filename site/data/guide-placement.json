@@ -5893,6 +5893,148 @@
       "population": 8,
       "roster": [
         "ashe",
+        "graves",
+        "illaoi",
+        "jax",
+        "renekton",
+        "syndra",
+        "taric",
+        "zac"
+      ],
+      "games": 1,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&queue=PBE&patch=19.1&b_patch=c&days=3&unit=DA_Ashe19-1&unit=DA_Graves19-1&unit=DA_Illaoi19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Zac19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "8级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000002",
+        "population": 8
+      },
+      "querySignature": "[8,[\"ashe\",\"graves\",\"illaoi\",\"jax\",\"renekton\",\"syndra\",\"taric\",\"zac\"]]",
+      "build": "6045507",
+      "mean": 8.0,
+      "topFourRate": 0.0,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "sample-block-0171",
+      "population": 8,
+      "roster": [
+        "ashe",
+        "illaoi",
+        "jax",
+        "renekton",
+        "seraphine",
+        "syndra",
+        "taric",
+        "zac"
+      ],
+      "games": 0,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&queue=PBE&patch=19.1&b_patch=c&days=3&unit=DA_Ashe19-1&unit=DA_Illaoi19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Zac19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "8级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000100",
+        "population": 8
+      },
+      "querySignature": "[8,[\"ashe\",\"illaoi\",\"jax\",\"renekton\",\"seraphine\",\"syndra\",\"taric\",\"zac\"]]",
+      "build": "6045507"
+    },
+    {
+      "sectionId": "sample-block-0171",
+      "population": 6,
+      "roster": [
+        "ashe",
+        "illaoi",
+        "jax",
+        "olaf",
+        "renekton",
+        "taric"
+      ],
+      "games": 1,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=6&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&queue=PBE&patch=19.1&b_patch=c&days=3&unit=DA_Ashe19-1&unit=DA_Illaoi19-1&unit=DA_Jax19-1&unit=DA_Olaf19-1&unit=DA_Renekton19-1&unit=DA_Taric19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "6级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000079",
+        "population": 6
+      },
+      "querySignature": "[6,[\"ashe\",\"illaoi\",\"jax\",\"olaf\",\"renekton\",\"taric\"]]",
+      "build": "6045507",
+      "mean": 5.0,
+      "topFourRate": 0.0,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "sample-block-0171",
+      "population": 6,
+      "roster": [
+        "ashe",
+        "illaoi",
+        "jax",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "games": 0,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=6&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&queue=PBE&patch=19.1&b_patch=c&days=3&unit=DA_Ashe19-1&unit=DA_Illaoi19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "6级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000032",
+        "population": 6
+      },
+      "querySignature": "[6,[\"ashe\",\"illaoi\",\"jax\",\"renekton\",\"seraphine\",\"taric\"]]",
+      "build": "6045507"
+    },
+    {
+      "sectionId": "sample-block-0171",
+      "population": 8,
+      "roster": [
+        "ashe",
         "galio",
         "illaoi",
         "renekton",
@@ -5952,29 +6094,30 @@
         "zac",
         "zoe"
       ],
-      "games": 1036,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&unit=DA_Swain19-1&unit=DA_Taric19-1&unit=DA_Zac19-1&unit=DA_Zoe19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "observedOn": "2026-11-28",
-      "sampleScope": "8级无转职固定8人 · 鳄鱼艾希双C",
-      "conditions": {
-        "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
-        "kind": "fixed",
-        "population": 8,
-        "emblems": 0
-      },
+      "games": 1055,
       "placementCounts": [
         20,
-        116,
-        271,
-        265,
-        212,
-        100,
-        36,
-        16
+        124,
+        293,
+        255,
+        204,
+        106,
+        39,
+        14
       ],
-      "mean": 4.02,
-      "topFourRate": 0.6486486486486487,
-      "winRate": 0.019305019305019305
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&queue=PBE&patch=19.1&b_patch=c&days=3&unit=DA_Ashe19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&unit=DA_Swain19-1&unit=DA_Taric19-1&unit=DA_Zac19-1&unit=DA_Zoe19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "8级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "full",
+        "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+        "population": 8
+      },
+      "querySignature": "[8,[\"ashe\",\"galio\",\"illaoi\",\"renekton\",\"swain\",\"taric\",\"zac\",\"zoe\"]]",
+      "build": "6045507",
+      "mean": 3.99,
+      "topFourRate": 0.6559241706161137,
+      "winRate": 0.018957345971563982
     },
     {
       "sectionId": "true-damage-senna",
@@ -7985,6 +8128,52 @@
       "topFourRate": 0.8035714285714286,
       "winRate": 0.22857142857142856,
       "observedOn": "2026-11-28"
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "population": 9,
+      "roster": [
+        "annie",
+        "braum",
+        "mel",
+        "taliyah",
+        "taric",
+        "vi",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "games": 1443,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Taliyah19-1&unit=DA_Zac19-1&unit=DA_Yuumi19-1&unit=DA_Taric19-1",
+      "observedOn": "2026-11-29",
+      "sampleScope": "6主宰 · 3海之歌 · 塔莉垭、扎克、悠米、塔里克同场 · 不限结算人口 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "core",
+        "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "coreRoster": [
+          "taliyah",
+          "taric",
+          "yuumi",
+          "zac"
+        ],
+        "traits": {
+          "juggernaut": 6,
+          "beach-pop": 3
+        }
+      },
+      "placementCounts": [
+        193,
+        256,
+        226,
+        231,
+        172,
+        170,
+        119,
+        76
+      ],
+      "mean": 3.9,
+      "topFourRate": 0.6278586278586279,
+      "winRate": 0.13374913374913375
     },
     {
       "sectionId": "juggernaut-taliyah",

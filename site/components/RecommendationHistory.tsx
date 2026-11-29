@@ -32,6 +32,8 @@ export function RecommendationHistory({ build, history, choices, rows, onChange 
               {choice && choice.title !== choice.boardTitle && <small>{choice.title}</small>}
               {!choice && <small>{record.sectionId} · {record.teamId.slice(-8)}</small>}
               {record.override && <span>{actions[record.override]}{record.position !== undefined && ` · 组内第 ${record.position} 位`}</span>}
+              {record.group === "featured" && <span>独立推荐</span>}
+              {record.tier && <span>评级 {record.tier}</span>}
               {record.timing !== undefined && <p>{record.timing ? "进场时机 · " + record.timing : "清空进场时机"}</p>}
             </div>
             <button type="button" disabled={!choice || applied} onClick={() => onChange(next)}

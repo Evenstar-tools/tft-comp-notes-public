@@ -7,6 +7,7 @@ type SampleBoard = {
   teamId?: string;
   requireBoundFull?: boolean;
   preferBoundCore?: boolean;
+  includeEmpty?: boolean;
   traitLevels?: Record<string, number>;
   completedItems?: ReadonlySet<string>;
   pieces: { unitId: string; stars: number; items: string[] }[];
@@ -246,7 +247,8 @@ export function findPlacement(batch: PlacementBatch, roster: string[], populatio
     Number(a.conditions?.kind === "core") - Number(b.conditions?.kind === "core"));
   const fresh = candidates.filter(entry => !entry.sourcePeriod);
   const period = fresh.length ? fresh : candidates;
-  const record = period.find(hasMean) ?? period.find(entry => entry.games > 0);
+  const record = period.find(hasMean) ?? period.find(entry => entry.games > 0) ??
+    (board?.includeEmpty ? period.find(entry => entry.games === 0) : undefined);
   if (!record) return;
   const mean = hasMean(record) ? record.mean : undefined;
   const tone = mean === undefined || record.games < batch.minGames || record.referencesAugment || record.sourcePeriod ? "limited"

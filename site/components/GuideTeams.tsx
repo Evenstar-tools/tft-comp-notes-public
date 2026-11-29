@@ -573,8 +573,11 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       })}</GuideVariantList>
     </nav>;
   }
-  const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => teamPlacement(board, section, "fixed") ??
-    (heroGuide ? teamPlacement(board, section, "augment") : undefined), placementBatch) : [];
+  const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => {
+    const enhanced = heroGuide ? teamPlacement(board, section, "augment") : undefined;
+    if (enhanced?.games && enhanced.conditions?.kind !== "core") return enhanced;
+    return teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
+  }, placementBatch) : [];
   const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
   const showPromotionComparison = !preferCoreComparison && allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
   function renderPromotionComparison() {
@@ -584,7 +587,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       !visibleIds.has(board.id) || !visibleIds.has(parent.id)).flatMap(({ board, parent }) => [parent, board]))];
     const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label="上人口与补卡对照">
       <h3>上人口与补卡对照</h3>
-      <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>
+      {!heroGuide && <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>}
       <ul role="list">{promotionRows.map(({ board, level, label, stat, scope, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;
         return <li key={board.id}>
@@ -599,7 +602,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
               <strong>{guideBoardName(board)}</strong>{current && <small className="guide-variant-current">当前</small>}
               {note && <small className="guide-promotion-note">{note}</small>}
             </span>
-            {optionStats(stat, scope, source, !!games && mean === undefined)}
+            {optionStats(stat, scope, source, games !== undefined && mean === undefined)}
           </button>
         </li>;
       })}</ul>

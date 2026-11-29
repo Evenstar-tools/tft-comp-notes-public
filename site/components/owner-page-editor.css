@@ -29,6 +29,11 @@
 .home-patch-card[data-owner-editing] .home-patch-card-link {grid-template-columns:minmax(0,1fr) max-content 28px;}
 .guide-result[data-owner-editing] .guide-title-row {padding-inline-end: 32px;}
 .owner-home-card-action {position: absolute; inset: 3px 3px auto auto;}
+.owner-add-featured {
+  margin-inline-start: auto; min-height: 34px; padding: 4px 10px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--panel); color: var(--accent); font: inherit; font-size: .875rem;
+}
+.owner-add-featured:is(:hover,:focus-visible) {background: var(--raised); border-color: var(--accent);}
 .owner-page-board-name {font-size: .875rem; color: var(--muted); margin-block: 2px 6px;}
 .owner-page-conditions {min-width: 0;}
 .owner-page-conditions .guide-equipment-conditions {margin-block-start: 0;}
@@ -66,6 +71,18 @@
 .owner-page-fields label {display: grid; gap: 5px;}
 .owner-page-fields :is(input,textarea,select) {min-width: 0; width: 100%; padding: 8px 9px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text);}
 .owner-page-fields textarea {resize: vertical;}
+.owner-recommendation-options {min-width: 0; margin: 0; padding: 0; border: 0;}
+.owner-recommendation-options legend {padding: 0; margin-block-end: 5px;}
+.owner-recommendation-groups,.owner-recommendation-tiers {display: grid; gap: 6px;}
+.owner-recommendation-groups {grid-template-columns: repeat(2,minmax(0,1fr));}
+.owner-recommendation-tiers {grid-template-columns: repeat(3,minmax(0,1fr));}
+.owner-recommendation-options button {min-height: 40px;}
+.owner-recommendation-options button[aria-pressed="true"] {border-color: var(--accent); background: var(--raised);}
+.owner-recommendation-options button:hover {border-color: var(--accent);}
+.owner-recommendation-tiers button[data-tier] {color: var(--tier-metal, var(--text)); font: 700 1.4rem var(--tier-font);}
+.owner-recommendation-tiers button[data-tier="OP"] span {
+  background-image: var(--tier-prism); background-clip: text; color: transparent;
+}
 .owner-page-order {display: grid; gap: 6px; margin: 0; padding: 0; list-style: none;}
 .owner-page-order li {display: flex; align-items: center; gap: 4px; padding-block-end: 5px; border-block-end: 1px solid var(--line);}
 .owner-page-order li > span {flex: 1;}
@@ -122,12 +139,11 @@
 .owner-conflict-review label strong {font-size:.82rem; color:var(--muted);}
 .owner-compare-actions {display:flex; justify-content:flex-end; gap:8px;}
 @media (max-width:600px) {
-  .owner-page-flag,.owner-page-pencil {height: 40px;}
-  .owner-page-pencil {width:40px;}
+  .owner-page-flag,.owner-page-pencil {width: 40px; height: 40px;}
   .guide-page-heading:has(> .owner-page-flag) {padding-inline-end: 6rem;}
   .owner-page-bar {justify-content:flex-start;}
   .owner-page-bar > [role=status] {flex-basis:100%;}
-  .owner-page-bar button {min-height: 40px;}
+  .owner-page-bar button,.owner-add-featured {min-height: 40px;}
   .owner-page-drawer {width: 100%; border: 0;}
   .owner-page-drawer footer {padding-block-end: max(14px,env(safe-area-inset-bottom));}
 }

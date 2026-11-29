@@ -7,7 +7,7 @@ import { season as currentSeason } from "@/data";
 import familyData from "@/data/guide-family-stats.json";
 import coreData from "@/data/patch-recommendation-stats.json";
 import { displayGuideName, displayTraitNames } from "@/domain/trait-names.mjs";
-import { canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
+import { canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
@@ -390,7 +390,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const key = `${section.id}:${team.id}`;
     if (activeRules.homeOverrides.get(key)?.override === "exclude") return false;
     const status = activeRules.decisions.get(key)?.status;
-    return activeRules.webSelections.has(key) || (status !== "review" && status !== "avoid");
+    return activeRules.homeOverrides.get(key)?.group === "featured" || activeRules.webSelections.has(key) || (status !== "review" && status !== "avoid");
   }
   const nextSelections = (target: View) => {
     if (target === "comp-trends") return emptyFilters;
@@ -714,6 +714,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   type HomeEntry = typeof library.regular[number] & { matches?: Candidate["matches"] };
   type HomeSelection = {
     entry: HomeEntry; team: Team; group: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
+    relatedFamilyIds?: string[];
     strategy?: string; exact?: Candidate["matches"][number]; decision?: PatchRecommendation;
     override?: PatchRecommendation["override"]; pinOrder?: number; position?: number; launchOrder?: number; upgradeTeam?: Team;
   };
@@ -726,10 +727,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const strategy = guideStrategyLabel(section, team, data, entry.teams[0]);
     const decision = activeDecisions.get(`${section.id}:${team.id}`);
     const inferredGroup = recommendationGroup(entry.playstyle ?? strategy ?? facet.style, facet.costs, guideRollLevel(section, team));
-    const group = isHero ? "heroAugment" : decision?.group ?? inferredGroup ??
+    const group = decision?.group === "featured" ? "featured" : isHero ? "heroAugment" : decision?.group ?? inferredGroup ??
       (manual ? usedPopulation(team.pieces) >= 9 ? "fast9" : "fast8" : undefined);
     if (!group || (!isHero && group === "heroAugment")) return;
-    return { group, strategy: !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
+    return { group, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
   }
 
   function homeRouteCandidates(batch: GuideFamilySnapshot | undefined, entries: HomeEntry[], useOwnerOverrides: boolean, activeRules = rules): HomeSelection[] {
@@ -741,9 +742,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const allows = (board: Team) => canShowBoard(section, board, activeRules, true) &&
         (!entry.matches || entry.matches.some(match => match.board.id === board.id));
       function ownerOverride(board: Team) {
-        if (!useOwnerOverrides) return;
         const key = `${section.id}:${board.id}`;
         const record = homeOverrides.get(key);
+        if (record?.group === "featured" && record.override !== "exclude") return record;
+        if (!useOwnerOverrides) return;
         if (record?.override !== "pin" && record?.override !== "include") return;
         if (webSelections.has(key)) return record;
         // A native landing board can be a formation even if the share route calls it a phase.
@@ -751,39 +753,51 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             !entry.rows.some(row => row.stat.landingTeamId === board.id)) return;
         return record;
       }
+      function featuredFamilyIds(team: Team) {
+        const snapshot = batch ?? homeFamilyStats;
+        if (snapshot.seasonId !== data.id) return [];
+        return [...snapshot.rows, ...(snapshot.smallSamples ?? [])].filter(stat =>
+          stat.sectionId === section.id && isHero === Boolean(stat.heroAugment) &&
+          familyBoardIds(stat, entry.teams[0]?.id).includes(team.id)).map(stat => String(stat.clusterId));
+      }
 
       const routes = families.flatMap<HomeSelection>(({ stat, team: anchor, boards }) => {
         if (isHero !== Boolean(stat.heroAugment) || !canShowBoard(section, anchor, activeRules, true) ||
             boards.some(board => board.id === stat.landingTeamId && !canShowBoard(section, board, activeRules, true))) return [];
         const eligible = boards.filter(board => allows(board) && families.filter(row =>
           row.boards.some(option => option.id === board.id)).length === 1);
-        const team = eligible.filter(board => ownerOverride(board)?.position !== undefined)
+        const featured = eligible.filter(board => ownerOverride(board)?.group === "featured");
+        const regular = eligible.filter(board => !featured.includes(board));
+        const regularBoard = regular.filter(board => ownerOverride(board)?.position !== undefined)
           .sort((a, b) => ownerOverride(a)!.position! - ownerOverride(b)!.position!)[0] ??
-          eligible.filter(board => ownerOverride(board)?.override === "pin")
+          regular.filter(board => ownerOverride(board)?.override === "pin")
           .sort((a, b) => (ownerOverride(a)?.pinOrder ?? 0) - (ownerOverride(b)?.pinOrder ?? 0))[0] ??
-          eligible.find(board => ownerOverride(board)?.override === "include") ??
-          eligible.find(board => {
+          regular.find(board => ownerOverride(board)?.override === "include") ??
+          regular.find(board => {
             const status = decisions.get(`${section.id}:${board.id}`)?.status;
             return status === "recommended" || status === "conditional";
-          }) ?? eligible[0];
-        if (!team) return [];
-        const override = ownerOverride(team);
-        const context = homeRouteContext(entry, team, !!override, decisions);
-        if (!context) return [];
-        const rating = { ...stat, teamId: team.id, carryId: stat.carryIds[0] };
-        const upgradeTeam = context.group === "fast8" && stat.landingTeamId === team.id && eligible.includes(anchor) &&
-          usedPopulation(anchor.pieces) > usedPopulation(team.pieces) ? anchor : undefined;
-        return [{ entry, team, rating, familyId: String(stat.clusterId), ...context,
-          override: override?.override, pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id), upgradeTeam }];
+          }) ?? regular[0];
+        return (regularBoard ? [...featured, regularBoard] : featured).flatMap(team => {
+          const override = ownerOverride(team);
+          const context = homeRouteContext(entry, team, !!override, decisions);
+          if (!context) return [];
+          const rating = { ...stat, teamId: team.id, carryId: stat.carryIds[0] };
+          const upgradeTeam = context.group === "fast8" && stat.landingTeamId === team.id && eligible.includes(anchor) &&
+            usedPopulation(anchor.pieces) > usedPopulation(team.pieces) ? anchor : undefined;
+          return [{ entry, team, rating, familyId: String(stat.clusterId), ...context,
+            relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
+            override: override?.override, pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id), upgradeTeam }];
+        });
       });
 
-      if (useOwnerOverrides) for (const team of entry.teams) {
+      for (const team of entry.teams) {
         const override = ownerOverride(team);
         if (!override || !allows(team) || routes.some(route => route.team.id === team.id)) continue;
         const context = homeRouteContext(entry, team, true, decisions);
         if (!context) continue;
         const rating = { sectionId: section.id, teamId: team.id, name: boardTitle(section, team) };
         routes.push({ entry, team, rating, familyId: team.id, ...context, override: override.override,
+          relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
           pinOrder: override.pinOrder, position: override.position, launchOrder: openingOrder?.get(team.id) });
       }
       return routes;
@@ -795,7 +809,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const currentHomeCandidates = recommended || showingTrends
     ? homeRouteCandidates(currentHomeEvidence ? homeFamilyStats : undefined, homeEntries, true) : [];
   const currentHomeRoutes = selectRecommendationRoutes(currentHomeCandidates);
-  const currentHomeReady = currentHomeEvidence || currentHomeRoutes.length > 0;
+  const currentHomeReady = currentHomeEvidence || currentHomeRoutes.some(route => route.group !== "featured");
   const recommendationSnapshot = currentHomeReady ? (currentHomeEvidence ? homeFamilyStats : undefined)
     : previousDeadline !== undefined ? previousFamilyStats : undefined;
   const filteredHome = Boolean(cost || style);
@@ -905,14 +919,14 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const conditions = guideEquipmentConditions(section, entry.teams, data, patch?.build, team)?.rows
       .filter(condition => team.conditions || condition.featured || condition.kind === "required");
     return {
-      group, rating: shownRating, team,
+      group, tier: decision?.tier, rating: shownRating, team,
       title: cardTitle(entry, team, rating.name),
       coreMean: shownRating !== rating, avatars, opening: displayOpening(opening),
       manualBadge: decision?.manualBadge,
       manualReason: !hasHomeRecommendationSample(rating) && decision ? displayTraitNames(decision.note) : undefined,
       timing: decision?.timing && displayTraitNames(decision.timing),
       upgrade: decision?.upgrade && displayTraitNames(decision.upgrade),
-      entryTeamId: !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
+      entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
         ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],
       conditions,
@@ -1425,6 +1439,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         cards={recommendationCards} home={home} quietUnrated={launchTransition}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
+        onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("recommendations", undefined, true) : undefined}
         onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
         onEdit={editRecommendation} placedTeam={ownerEditor.editing && ownerEditor.changed ? placementFocus?.teamId : undefined} />
       {homeOrder[0] === "recommendations" && intro}
