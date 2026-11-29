@@ -58,5 +58,29 @@
     "teamId": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
     "positions": {"braum": 4, "garen": 9, "yorick": 15, "yone": 19, "viego": 20, "gnar": 21, "kai-sa": 22, "draven": 26, "twisted-fate": 27},
     "checks": [{"rule": "melee-flank", "unitId": "viego"}]
+  },
+  {
+    "sectionId": "jazz-vladimir-zeri",
+    "teamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+    "positions": {
+      "rell": 1,
+      "smeech": 2,
+      "swain": 3,
+      "galio": 4,
+      "nasus": 5,
+      "k-sante": 6,
+      "vladimir": 17,
+      "zeri": 21,
+      "bard": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
   }
 ]

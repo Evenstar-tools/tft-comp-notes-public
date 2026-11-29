@@ -247,6 +247,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
   } },
+  "jazz-vladimir-zeri": { slug: "jazz-vladimir-zeri", searchAliases: { "lv9": ["爵士吸血鬼", "爵士弗拉基米尔", "吸血鬼泽丽", "Vlad Romance"], "lv8": ["爵士吸血鬼八级"] }, boards: {
+    "4de5a5f1-f428-4fa0-a6dd-f50bc407f265": "lv9",
+    "c19618a3-8e1f-4c56-9468-9c49d1d819a8": "lv8",
+  } },
   "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
     "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",

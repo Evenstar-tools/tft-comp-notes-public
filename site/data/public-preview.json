@@ -30602,6 +30602,413 @@
         "e44b90c4-8435-4f5e-b46c-e1b26fac6c05"
       ],
       "summaryBlockId": "juggernaut-taliyah-start"
+    },
+    {
+      "id": "jazz-vladimir-zeri",
+      "title": "三爵士吸血鬼",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "jazz-vladimir-zeri-start",
+          "type": "text",
+          "text": "前期两星牌能连胜，水滴、大棒能先做蓝霸符和法爆，才走速九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前期两星牌能连胜，水滴、大棒能先做蓝霸符和法爆，才走速九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-credit",
+          "type": "text",
+          "text": "阵容原创：TFT Academy",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阵容原创：TFT Academy"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-rhythm",
+          "type": "heading",
+          "level": 3,
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-early",
+          "type": "bullet",
+          "text": "佐伊先带法装，雷克顿或内瑟斯谁先两星谁带肉装。物理散件够的话，让卢锡安先带青龙刀和无尽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "佐伊先带法装，雷克顿或内瑟斯谁先两星谁带肉装。物理散件够的话，让卢锡安先带青龙刀和无尽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-unlock-vlad",
+          "type": "bullet",
+          "text": "八级把前两排合计只留一名棋子打一轮，解锁弗拉基米尔后把法装换给他。八级主要借两星打工卡保血，把钱留到九级。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级把前两排合计只留一名棋子打一轮，解锁弗拉基米尔后把法装换给他。八级主要借两星打工卡保血，把钱留到九级。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-unlock-smeech",
+          "type": "bullet",
+          "text": "上九前留伊泽瑞尔、卢锡安和赛娜。九级用这三张配内瑟斯、加里奥、奎桑提、斯维因、芮尔和弗拉基米尔开九个非唯一羁绊。史密奇买到后，这三张换成巴德、泽丽和史密奇。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "上九前留伊泽瑞尔、卢锡安和赛娜。九级用这三张配内瑟斯、加里奥、奎桑提、斯维因、芮尔和弗拉基米尔开九个非唯一羁绊。史密奇买到后，这三张换成巴德、泽丽和史密奇。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-roll",
+          "type": "bullet",
+          "text": "连胜留住血量时，5-1 或 5-2 拉九。优先搜两星弗拉基米尔和芮尔，剩下的物理装给泽丽，饮血和血手留给史密奇。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "连胜留住血量时，5-1 或 5-2 拉九。优先搜两星弗拉基米尔和芮尔，剩下的物理装给泽丽，饮血和血手留给史密奇。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-loadout",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-loadout-eight",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 解锁后过渡\n主C：弗拉基米尔。蓝霸符、莫雷洛秘典、珠光护手。\n主坦：芮尔。石像鬼石板甲、冕卫、圣盾使的誓约。\n副C：泽丽。朔极之矛、无尽之刃、最后的轻语。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 解锁后过渡\n主C：弗拉基米尔。蓝霸符、莫雷洛秘典、珠光护手。\n主坦：芮尔。石像鬼石板甲、冕卫、圣盾使的誓约。\n副C：泽丽。朔极之矛、无尽之刃、最后的轻语。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-vladimir-zeri-loadout-nine",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 三爵士双C\n主C：弗拉基米尔。蓝霸符、莫雷洛秘典、珠光护手。\n主坦：芮尔。石像鬼石板甲、冕卫、圣盾使的誓约。\n副C：泽丽。朔极之矛、无尽之刃、最后的轻语。\n副C：史密奇。饮血剑、斯特拉克的挑战护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 三爵士双C\n主C：弗拉基米尔。蓝霸符、莫雷洛秘典、珠光护手。\n主坦：芮尔。石像鬼石板甲、冕卫、圣盾使的誓约。\n副C：泽丽。朔极之矛、无尽之刃、最后的轻语。\n副C：史密奇。饮血剑、斯特拉克的挑战护手。"
+              }
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+        "name": "九级 · 三爵士双C",
+        "category": "高费阵容",
+        "notes": "史密奇跟带轻语的泽丽打同侧，芮尔顶住第一轮。",
+        "revision": 1,
+        "updatedAt": "2026-11-29T13:57:50.242Z",
+        "sectionId": "jazz-vladimir-zeri",
+        "pieces": [
+          {
+            "instanceId": "81825b98-f683-49e6-a9e9-bd20c9bfa30a",
+            "unitId": "rell",
+            "position": 1,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Crownguard",
+              "TFT_Item_FrozenHeart"
+            ]
+          },
+          {
+            "instanceId": "10484f4d-0d52-4072-9758-aebdaa06a00b",
+            "unitId": "smeech",
+            "position": 2,
+            "stars": 2,
+            "items": [
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_SteraksGage"
+            ]
+          },
+          {
+            "instanceId": "5f8cf163-e4c1-4c43-966f-7939ecebc4e8",
+            "unitId": "swain",
+            "position": 3,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "a945f9d8-f540-488f-a5eb-e823907b75f4",
+            "unitId": "galio",
+            "position": 4,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "c2ce703d-b6ad-4c99-97db-7b1ff1954655",
+            "unitId": "nasus",
+            "position": 5,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "96a064c3-22c4-4640-acc9-d90422664f18",
+            "unitId": "k-sante",
+            "position": 6,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "9c692c82-cd3e-4f2d-9343-90c2f6c2d449",
+            "unitId": "vladimir",
+            "position": 17,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          },
+          {
+            "instanceId": "1d003342-2f4b-4902-9845-5fa2fffd5184",
+            "unitId": "zeri",
+            "position": 21,
+            "stars": 1,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_LastWhisper"
+            ]
+          },
+          {
+            "instanceId": "6422727f-6812-48b9-beb1-9c019a1f8d9b",
+            "unitId": "bard",
+            "position": 27,
+            "stars": 1,
+            "items": []
+          }
+        ]
+      },
+      "teams": [
+        {
+          "id": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+          "name": "九级 · 三爵士双C",
+          "category": "高费阵容",
+          "notes": "史密奇跟带轻语的泽丽打同侧，芮尔顶住第一轮。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T13:57:50.242Z",
+          "sectionId": "jazz-vladimir-zeri",
+          "pieces": [
+            {
+              "instanceId": "81825b98-f683-49e6-a9e9-bd20c9bfa30a",
+              "unitId": "rell",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_FrozenHeart"
+              ]
+            },
+            {
+              "instanceId": "10484f4d-0d52-4072-9758-aebdaa06a00b",
+              "unitId": "smeech",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "5f8cf163-e4c1-4c43-966f-7939ecebc4e8",
+              "unitId": "swain",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a945f9d8-f540-488f-a5eb-e823907b75f4",
+              "unitId": "galio",
+              "position": 4,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "c2ce703d-b6ad-4c99-97db-7b1ff1954655",
+              "unitId": "nasus",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "96a064c3-22c4-4640-acc9-d90422664f18",
+              "unitId": "k-sante",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9c692c82-cd3e-4f2d-9343-90c2f6c2d449",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "1d003342-2f4b-4902-9845-5fa2fffd5184",
+              "unitId": "zeri",
+              "position": 21,
+              "stars": 1,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "6422727f-6812-48b9-beb1-9c019a1f8d9b",
+              "unitId": "bard",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "c19618a3-8e1f-4c56-9468-9c49d1d819a8",
+          "name": "八级 · 解锁后过渡",
+          "category": "高费阵容",
+          "notes": "解锁后恢复正常前排。泽丽或芮尔没来，先让两星卢锡安或两星蕾欧娜接对应装备。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T13:57:50.242Z",
+          "sectionId": "jazz-vladimir-zeri",
+          "pieces": [
+            {
+              "instanceId": "64d5db94-e896-481d-a6ea-37cb42116fe3",
+              "unitId": "rell",
+              "position": 1,
+              "stars": 1,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_FrozenHeart"
+              ]
+            },
+            {
+              "instanceId": "4c62fb4e-e94c-4d0d-8461-12cc875950d3",
+              "unitId": "swain",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "74a6a48c-9d37-4137-91bc-4244bff8d92e",
+              "unitId": "galio",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "bae8e2ec-8608-48b9-b4d2-ced683ac8079",
+              "unitId": "nasus",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "302fd122-db64-46da-a405-fddb7ecafe00",
+              "unitId": "k-sante",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "275d5f66-56f1-41cf-912f-75699bb8136d",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 1,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "59fe1a53-adde-4f59-b28b-b30d8b70916b",
+              "unitId": "zeri",
+              "position": 21,
+              "stars": 1,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "945ebf30-c778-45c0-8091-16a6cd3554d2",
+              "unitId": "bard",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ],
+      "primaryTeamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+      "stageTeamIds": [
+        "c19618a3-8e1f-4c56-9468-9c49d1d819a8"
+      ],
+      "summaryBlockId": "jazz-vladimir-zeri-start"
     }
   ],
   "season": {

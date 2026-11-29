@@ -8788,6 +8788,226 @@
       "mean": 8.0,
       "topFourRate": 0.0,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "jazz-vladimir-zeri",
+      "population": 9,
+      "roster": [
+        "bard",
+        "galio",
+        "k-sante",
+        "nasus",
+        "rell",
+        "smeech",
+        "swain",
+        "vladimir",
+        "zeri"
+      ],
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&duplicate_unit_count=0&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1&unit=DA_Vladimir19-1&unit=DA_Galio19-1&unit=DA_Bard19-1",
+      "games": 11324,
+      "placementCounts": [
+        2350,
+        1311,
+        1170,
+        1238,
+        1327,
+        1470,
+        1437,
+        1021
+      ],
+      "observedOn": "2026-11-29",
+      "mean": 4.16,
+      "topFourRate": 0.5359413634758036,
+      "winRate": 0.20752384316495937,
+      "conditions": {
+        "kind": "core",
+        "teamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "galio"
+        ],
+        "traits": {
+          "classical": 2,
+          "jazz": 3
+        }
+      },
+      "sampleScope": "2古典乐 · 2–4爵士乐 · 弗拉基米尔、巴德、加里奥同场 · 不限结算人口、纹章与人口装"
+    },
+    {
+      "sectionId": "jazz-vladimir-zeri",
+      "population": 8,
+      "roster": [
+        "bard",
+        "galio",
+        "k-sante",
+        "nasus",
+        "rell",
+        "swain",
+        "vladimir",
+        "zeri"
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&duplicate_unit_count=0&level=8&unit=DA_Nasus19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Swain19-1&unit=DA_Rell19-1&unit=DA_Vladimir19-1&unit=DA_Zeri19-1",
+      "games": 83,
+      "placementCounts": [
+        0,
+        0,
+        3,
+        4,
+        13,
+        18,
+        28,
+        17
+      ],
+      "observedOn": "2026-11-29",
+      "mean": 6.39,
+      "topFourRate": 0.08433734939759036,
+      "winRate": 0,
+      "build": "6045507",
+      "querySignature": "[8,[\"bard\",\"galio\",\"k-sante\",\"nasus\",\"rell\",\"swain\",\"vladimir\",\"zeri\"]]",
+      "conditions": {
+        "kind": "full",
+        "teamId": "c19618a3-8e1f-4c56-9468-9c49d1d819a8",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 无重复棋子 · 纹章、人口装不限"
+    },
+    {
+      "sectionId": "jazz-vladimir-zeri",
+      "population": 9,
+      "roster": [
+        "bard",
+        "galio",
+        "k-sante",
+        "nasus",
+        "rell",
+        "smeech",
+        "swain",
+        "vladimir",
+        "zeri"
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&duplicate_unit_count=0&level=9&unit=DA_Nasus19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Swain19-1&unit=DA_Rell19-1&unit=DA_Vladimir19-1&unit=DA_Zeri19-1&unit=DA_Smeech19-1",
+      "games": 1016,
+      "placementCounts": [
+        241,
+        160,
+        166,
+        158,
+        120,
+        94,
+        59,
+        18
+      ],
+      "observedOn": "2026-11-29",
+      "mean": 3.36,
+      "topFourRate": 0.7135826771653543,
+      "winRate": 0.2372047244094488,
+      "build": "6045507",
+      "querySignature": "[9,[\"bard\",\"galio\",\"k-sante\",\"nasus\",\"rell\",\"smeech\",\"swain\",\"vladimir\",\"zeri\"]]",
+      "conditions": {
+        "kind": "full",
+        "teamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 无重复棋子 · 纹章、人口装不限"
+    },
+    {
+      "sectionId": "jazz-vladimir-zeri",
+      "population": 8,
+      "roster": [
+        "bard",
+        "galio",
+        "k-sante",
+        "nasus",
+        "rell",
+        "swain",
+        "vladimir",
+        "zeri"
+      ],
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&duplicate_unit_count=0&level=8&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1&unit=DA_Vladimir19-1&unit=DA_Galio19-1&unit=DA_Bard19-1",
+      "games": 1139,
+      "placementCounts": [
+        4,
+        3,
+        19,
+        51,
+        127,
+        219,
+        342,
+        374
+      ],
+      "observedOn": "2026-11-29",
+      "mean": 6.68,
+      "topFourRate": 0.06760316066725197,
+      "winRate": 0.003511852502194908,
+      "detailOnly": true,
+      "promotionCore": true,
+      "conditions": {
+        "kind": "core",
+        "teamId": "c19618a3-8e1f-4c56-9468-9c49d1d819a8",
+        "population": 8,
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "galio"
+        ],
+        "traits": {
+          "classical": 2,
+          "jazz": 2
+        }
+      },
+      "sampleScope": "8级结算 · 2古典乐、2–4爵士乐 · 弗拉基米尔、巴德、加里奥同场 · 纹章、人口装不限",
+      "sampleNote": "核心分层 · 2古典乐、2–4爵士乐，三张核心同场"
+    },
+    {
+      "sectionId": "jazz-vladimir-zeri",
+      "population": 9,
+      "roster": [
+        "bard",
+        "galio",
+        "k-sante",
+        "nasus",
+        "rell",
+        "smeech",
+        "swain",
+        "vladimir",
+        "zeri"
+      ],
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&duplicate_unit_count=0&level=9&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1&unit=DA_Vladimir19-1&unit=DA_Galio19-1&unit=DA_Bard19-1&unit=DA_Smeech19-1",
+      "games": 2443,
+      "placementCounts": [
+        502,
+        339,
+        358,
+        349,
+        313,
+        300,
+        201,
+        81
+      ],
+      "observedOn": "2026-11-29",
+      "mean": 3.71,
+      "topFourRate": 0.6336471551371264,
+      "winRate": 0.2054850593532542,
+      "detailOnly": true,
+      "promotionCore": true,
+      "conditions": {
+        "kind": "core",
+        "teamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+        "population": 9,
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "galio",
+          "smeech"
+        ],
+        "traits": {
+          "classical": 2,
+          "jazz": 3
+        }
+      },
+      "sampleScope": "9级结算 · 2古典乐、2–4爵士乐 · 弗拉基米尔、巴德、加里奥同场，九级加史密奇 · 纹章、人口装不限",
+      "sampleNote": "核心分层 · 2古典乐、2–4爵士乐，三张核心同场，九级加史密奇"
     }
   ],
   "edition": "s19-pbe-19.1",
