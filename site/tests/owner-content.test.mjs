@@ -187,12 +187,13 @@ test("owner drawer preselects featured on add, toggles tiers, and restores autom
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
   const dependencies = new Map([
     ["@/domain/owner-content", {}], ["next/navigation", {}], ["./api", {}], ["./owner-page-editor.css", {}],
+    ["./RecommendationBoardPicker", { RecommendationBoardPicker: "board-picker" }],
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
   ]);
   const require = createRequire(import.meta.url);
   const exports = {};
   new Function("require", "exports", outputText)(id => dependencies.get(id) ?? require(id), exports);
-  const choice = { sectionId, teamId: boardId, label: "攻略棋盘" };
+  const choice = { sectionId, teamId: boardId, title: "测试攻略", boardTitle: "八级成型", names: [] };
   const editor = {
     active: { key: "home", kind: "recommendations", addingFeatured: true },
     working: { recommendations: [{ sectionId, teamId: boardId, override: "exclude" }] },
@@ -210,7 +211,7 @@ test("owner drawer preselects featured on add, toggles tiers, and restores autom
   };
   const button = label => controls().find(node => node.type === "button" &&
     (node.props["aria-label"] === label || node.props.children === label));
-  controls().find(node => node.type === "select").props.onChange({ target: { value: `${sectionId}:${boardId}` } });
+  controls().find(node => node.type === "board-picker").props.onSelect(choice);
   assert.deepEqual(editor.working.recommendations, [{ sectionId, teamId: boardId, override: "include", group: "featured" }]);
   assert.equal(button("独立「推荐」栏位").props["aria-pressed"], true);
   button("OP").props.onClick();

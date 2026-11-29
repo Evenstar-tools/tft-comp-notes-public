@@ -15,6 +15,8 @@ import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-famili
 import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
 import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
 import { activeHomeRecommendationOverrides, patchRecommendationLabels, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
+import { guideBoardSearchAliases } from "@/domain/guide-slugs";
+import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
 import { itemAliases } from "@/domain/roster-import";
@@ -1194,9 +1196,16 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   </section>;
   const homeOrder = preview?.blocks ?? ownerHome?.blocks ?? homeContentBlocks;
   const recommendationChoices = ownerEditor.active?.kind === "recommendations"
-    ? homeEntries.flatMap(({ section, teams }) => teams.map(team => ({
-      sectionId: section.id, teamId: team.id, label: section.title + " · " + guideBoardName(team),
-    }))) : [];
+    ? homeEntries.flatMap(({ section, teams, data, rows, playstyle }) => teams.map(team => {
+      const title = guideTitleWithoutPlaystyle(displayGuideName(section.title), playstyle);
+      const boardTitle = guideBoardName(team);
+      const roster = new Set(team.pieces.map(piece => piece.unitId));
+      return { sectionId: section.id, teamId: team.id, title, boardTitle,
+        names: [section.title, title, boardTitle, ...guideBoardSearchAliases(section.id, team.id),
+          ...rows.filter(row => row.boards.some(board => board.id === team.id)).flatMap(row => [row.stat.name, ...(row.stat.aliases ?? [])]),
+          ...data.units.filter(unit => roster.has(unit.id)).flatMap(unitSearchNames)].map(guideSearchKey),
+      };
+    })) : [];
   return <div ref={libraryRoot} className="home-guide-library" data-archive={view === "regular" && !recommended || undefined} data-trends={showingTrends || undefined} onClickCapture={handleLibraryClickCapture}>
     {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
       : <HomeGuideBanner patch={patch} />}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
 import { recommendationTiers } from "@/domain/patch-recommendations";
+import { RecommendationBoardPicker, type BoardChoice } from "./RecommendationBoardPicker";
 import { request } from "./api";
 import "./owner-page-editor.css";
 
@@ -12,7 +13,7 @@ type Fields = GuideFields | HomeFields;
 type ContentSnapshot<T extends Fields> = { revision: number; published: T; draft?: T };
 type RecordState<T extends Fields> = ContentSnapshot<T> & { working: T };
 type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "review";
-export type RecommendationChoice = { sectionId: string; teamId: string; label: string };
+type RecommendationChoice = BoardChoice;
 type Recommendation = NonNullable<HomeFields["recommendations"]>[number];
 
 const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", conditions: "定阵条件", stats: "对局表现" } as const;
@@ -181,15 +182,10 @@ function RecommendationFields({ fields, choices, selected, addingFeatured, selec
     update({ recommendations: revised });
   }
   return <>
-    <label>攻略棋盘<select value={choice ? selected : ""} onChange={event => {
-      const value = event.target.value;
-      const option = addingFeatured && choices.find(item => id(item) === value);
-      if (option) edit(option, {}, true);
-      select(value);
-    }}>
-      <option value="">选择棋盘</option>
-      {choices.map(option => <option key={id(option)} value={id(option)}>{option.label}</option>)}
-    </select></label>
+    <RecommendationBoardPicker choices={choices} selected={choice} onSelect={option => {
+      if (addingFeatured) edit(option, {}, true);
+      select(id(option));
+    }} />
     {choice && <>
       <fieldset className="owner-recommendation-options">
         <legend>推荐栏位</legend>
