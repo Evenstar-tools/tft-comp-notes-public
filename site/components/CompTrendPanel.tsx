@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
+import { formatGameCount } from "@/lib/game-count";
 import type { Observation, PlotLine } from "./CompTrendChart";
 import { selectTrendWindow, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
 import { beijingDateTime } from "@/lib/beijing-time";
@@ -13,7 +14,6 @@ const CompTrendChart = dynamic(() => import("./CompTrendChart").then(module => m
   loading: () => <p className="comp-trend-loading" role="status">正在加载趋势图…</p>,
 });
 const tftableUrl = "https://tftable.cc/meta";
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const archiveDay = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", timeZone: "UTC" });
 const beijingDay = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", timeZone: "Asia/Shanghai" });
@@ -87,7 +87,7 @@ function DiscoveryCard({ item }: { item: TrendDiscovery }) {
     {(typeof item.games === "number" || typeof item.mean === "number") && <small>
       {typeof item.mean === "number" && "均名 " + item.mean.toFixed(2)}
       {typeof item.mean === "number" && typeof item.games === "number" && " · "}
-      {typeof item.games === "number" && number.format(item.games) + " 场"}
+      {typeof item.games === "number" && formatGameCount(item.games) + " 场"}
     </small>}
   </li>;
 }
@@ -220,7 +220,7 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
                   <small className="comp-trend-track-cost" title={track.cost !== undefined ? "首位主 C 费用" : undefined}>
                     {track.cost !== undefined && track.cost + "费"}
                   </small>
-                  <b title={point ? number.format(point.games) + " 场 · " + point.patch : "当天无样本"}>
+                  <b title={point ? formatGameCount(point.games) + " 场 · " + point.patch : "当天无样本"}>
                     {point?.strength.toFixed(2) ?? "—"}
                   </b>
                 </button>
@@ -244,7 +244,7 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
                 <div><dt>均名</dt><dd>{pinnedPoint.mean.toFixed(2)}</dd></div>
                 <div><dt>前四率</dt><dd>{percent.format(pinnedPoint.topFourRate)}</dd></div>
                 <div><dt>登顶率</dt><dd>{percent.format(pinnedPoint.winRate)}</dd></div>
-                <div><dt>场数</dt><dd>{number.format(pinnedPoint.games)}</dd></div>
+                <div><dt>场数</dt><dd>{formatGameCount(pinnedPoint.games)}</dd></div>
                 <div><dt>补丁</dt><dd>{pinnedPoint.patch}</dd></div>
               </dl>
             </> : <span>当天无样本</span>}

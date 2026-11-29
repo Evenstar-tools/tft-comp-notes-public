@@ -11,13 +11,13 @@ import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import { itemLink } from "@/domain/links";
 import { withStatPeriod } from "@/domain/stat-periods";
 import type { Unit } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import { ConditionalGear } from "./ConditionalGear";
 import { HeroItemPlacementDelta, heroItemDeltaHint } from "./HeroItemPlacementDelta";
 import { ItemIcon } from "./ItemIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import "./hero-loadout.css";
 
-const number = new Intl.NumberFormat("zh-CN");
 const ratio = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const sourceItems: Readonly<Record<string, { pbeId?: string }>> = itemReference.items;
 const lockableItems = [...itemMap.values()].filter(item =>
@@ -96,7 +96,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
                 <ArrowUpRight size={13} aria-hidden />
               </a>
             </div></th>
-            <td>{number.format(games)}</td>
+            <td>{formatGameCount(games)}</td>
             <td>{mean?.toFixed(2) ?? "—"}</td>
             {hasPlacementDelta && <td>{placementDelta === undefined ? "—" : <HeroItemPlacementDelta value={placementDelta} />}</td>}
             <td>{typeof rate === "number" ? ratio.format(rate) : "—"}</td>

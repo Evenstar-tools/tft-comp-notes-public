@@ -14,6 +14,7 @@ import {
 import { guideLink } from "@/domain/guide-reading";
 import { heroAugmentsById, heroAugmentProfileLink } from "@/domain/hero-augments";
 
+import { formatGameCount } from "@/lib/game-count";
 import { AugmentBoardBuilds } from "./AugmentBoardBuilds";
 import { HeroAugmentGear, HeroSkill } from "./HeroAugmentDetails";
 import { AugmentStats, augmentUrl, pageSize, useAugmentFilters, type AugmentParams } from "./AugmentStats";
@@ -98,7 +99,7 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
             {(pick?.grade || mean != null) && <strong>{[pick?.grade, mean?.toFixed(2)].filter(Boolean).join(" · ")}</strong>}
             {pick?.top4 != null && <span>前四 {pick.top4}%</span>}
           </span>
-          {boardMean != null && sample && <span className="aug-card-stat-note">{sample.games.toLocaleString("zh-CN")} 场</span>}
+          {boardMean != null && sample && <span className="aug-card-stat-note">{formatGameCount(sample.games)} 场</span>}
         </span>}
         <ChevronDown className="aug-chevron" size={15} aria-hidden="true"/>
       </span>
@@ -151,7 +152,7 @@ function Detail({ entry, guide, samples, results, returnTo }: {
         <ul>{results.map(row => <li key={row.round || "all"}><b>{row.round && row.round !== "all" ? row.round : "全回合"}</b>
             {row.mean != null && <span>均名 {row.mean.toFixed(2)}</span>}{row.top4 != null && <span>前四率 {row.top4}%</span>}
             {row.win != null && <span>登顶率 {row.win}%</span>}{row.grade && <span>评级 {row.grade}</span>}
-            <span>{row.games == null ? "场数未公开" : row.games.toLocaleString("zh-CN") + " 场"}</span></li>)}</ul>
+            <span>{row.games == null ? "场数未公开" : formatGameCount(row.games) + " 场"}</span></li>)}</ul>
         <a href={augmentUrl({view:"stats",q:entry.name})}>查看选取榜</a>
       </section>}
       {panel === "boards" && hasBoards && <section className="aug-board-samples" aria-label="按主 C 出装识别的阵容战绩">

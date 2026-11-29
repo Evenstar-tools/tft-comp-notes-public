@@ -24,6 +24,7 @@ import { currentOwner } from "@/server/access";
 import placement from "@/data/guide-placement.json";
 import { PlacementBadge } from "@/components/GuidePlacement";
 import type { PlacementBatch } from "@/domain/guide-placement";
+import { formatGameCount } from "@/lib/game-count";
 import "./patch-notes.css";
 
 export const metadata = { title: "版本更新" };
@@ -179,7 +180,7 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
                 <caption>热补后首批体系战绩</caption>
                 <thead><tr><th scope="col">阵容</th><th scope="col">场数</th><th scope="col">均名</th></tr></thead>
                 <tbody>{observationStats.map(({ name, games, mean }) => <tr key={name}>
-                  <th scope="row">{name}</th><td>{games.toLocaleString("zh-CN")}</td><td>{mean.toFixed(2)}</td>
+                  <th scope="row">{name}</th><td>{formatGameCount(games)}</td><td>{mean.toFixed(2)}</td>
                 </tr>)}</tbody>
               </table>}
               {observations.map(line => <p key={line}>{line}</p>)}</section>}

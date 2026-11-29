@@ -13,6 +13,7 @@ import { guideLink } from "@/domain/guide-reading";
 import { emblemItemId } from "@/domain/links";
 import type { Item } from "@/domain/types";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
+import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import { EmblemEntryPosition } from "./EmblemEntryPosition";
 import { usePageReturnView } from "./usePageReturnView";
@@ -32,7 +33,6 @@ const duringLaunch = isLiveLaunchTransition(currentPatch);
 const catalogIds = [...itemMap.values()].flatMap(item => item.category === "emblem" && item.traitId ? [item.traitId] : []);
 const visitKey = "emblemLibraryVisit";
 
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const updatedAt = snapshot.updatedAt ?? "";
 const time = Number.isFinite(Date.parse(updatedAt)) ? new Intl.DateTimeFormat("zh-CN", {
@@ -116,7 +116,7 @@ function Holders({ traitId, item, entry, highlight, guideHref, options, onOption
           data-small-sample={isSmallSample(row) || undefined}>
           <th scope="row"><Wearer id={row.unitId} /></th>
           <td><Mean sample={row} /></td><td><Win sample={row} /></td>
-          <td>{number.format(row.games)}{isSmallSample(row) && <span className="emblem-small-sample">少样本</span>}</td>
+          <td>{formatGameCount(row.games)}{isSmallSample(row) && <span className="emblem-small-sample">少样本</span>}</td>
           <td>{deltaLabel(row.delta)}</td>
         </tr>)}</tbody>
       </table> : <p className="emblem-empty">暂无符合条件的携带记录</p>}
@@ -293,13 +293,13 @@ export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guid
               </span>
               {sample && <><span className="emblem-metric"><Mean sample={sample} /><small>均名</small></span>
               <span className="emblem-metric"><Win sample={sample} /><small>登顶率</small></span>
-              <span className="emblem-count">{number.format(sample.games)}<small className={smallSample ? "sr-only" : undefined}>场数</small>
+              <span className="emblem-count">{formatGameCount(sample.games)}<small className={smallSample ? "sr-only" : undefined}>场数</small>
                 {smallSample && <span className="emblem-small-sample">少样本</span>}
               </span>
               {!expanded && !selectedUnit && <span className="emblem-best">
                 <small className="sr-only">最佳使用者</small>
                 {best.length ? best.map(holder => <span key={holder.unitId} className="emblem-best-entry">
-                  <Wearer id={holder.unitId} /><span className="emblem-best-mean"><b>{holder.mean.toFixed(2)}</b><small>{number.format(holder.games)} 场</small></span>
+                  <Wearer id={holder.unitId} /><span className="emblem-best-mean"><b>{holder.mean.toFixed(2)}</b><small>{formatGameCount(holder.games)} 场</small></span>
                 </span>) : <span className="emblem-best-empty" title={`暂无满 ${displayMinimum} 场的使用者`} aria-label={`暂无满 ${displayMinimum} 场的使用者`}>—</span>}
               </span>}</>}
               <ChevronDown size={15} className="emblem-chevron" aria-hidden />

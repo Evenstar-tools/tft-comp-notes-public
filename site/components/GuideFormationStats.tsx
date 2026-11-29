@@ -4,6 +4,7 @@ import { formationComparisonFor, formationSourcePeriod, remainingPlacements, typ
 import { usedPopulation } from "@/domain/team";
 import { tierPerformance } from "@/domain/trait-performance";
 import type { Team } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import { guideStatsLaunch } from "./GuidePlacement";
 
 const stats = batch as PlacementBatch;
@@ -12,7 +13,6 @@ const currentPeriod = {
   patch: metaTftPatch.patch + (metaTftPatch.bPatch ?? ""),
   build: currentPatch.build,
 };
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const checkedDate = new Intl.DateTimeFormat("zh-CN", {
   month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Shanghai",
@@ -69,7 +69,7 @@ export function GuideFormationFamilyReference({ sample }: { sample: FormationFam
   const period = formationSourcePeriod(sample, currentPeriod);
   return <div className="guide-carry-samples">
     <ul><li>
-      <div className="carry-sample-head"><strong>{sample.name}</strong><span>均名 <b>{result.mean.toFixed(2)}</b> · {number.format(result.games)} 场</span></div>
+      <div className="carry-sample-head"><strong>{sample.name}</strong><span>均名 <b>{result.mean.toFixed(2)}</b> · {formatGameCount(result.games)} 场</span></div>
       <p>前四 {percent.format(result.top4)} · 登顶 {percent.format(result.win)}</p>
       <div className="carry-source"><a href={sample.url} target="_blank" rel="noreferrer">
         {period.historical && "历史 · "}{period.patch} 阵容榜 · {period.window} · {checkedDate.format(new Date(sample.checkedAt))} 北京时间 ↗
@@ -89,7 +89,7 @@ function ComparisonTable({ rows, caption }: { rows: Row[]; caption: string }) {
       const enough = result && result.games >= stats.minGames;
       return <tr key={row.name}>
         <th scope="row">{row.url ? <a href={row.url} target="_blank" rel="noreferrer">{row.name} ↗</a> : row.name}</th>
-        <td>{number.format(result?.games ?? 0)}</td>
+        <td>{formatGameCount(result?.games ?? 0)}</td>
         <td>{enough ? result.mean.toFixed(2) : <span title="样本不足">—</span>}</td>
         <td>{enough ? percent.format(result.top4) : <span title="样本不足">—</span>}</td>
       </tr>;
@@ -115,7 +115,7 @@ export function GuideFormationStats({ evidence }: { evidence: NonNullable<Return
     <summary>{period.historical && "历史 · "}同条件阵容对照</summary>
     <p>{group.population} 级结算 · {group.condition} · {group.exclusions}</p>
     {core && coreResult && coreResult.games >= stats.minGames && <p>
-      <a href={core.url} target="_blank" rel="noreferrer">{core.label} ↗</a> · 恰好九张不同棋子 · 均名 {coreResult.mean.toFixed(2)} · {number.format(coreResult.games)} 场
+      <a href={core.url} target="_blank" rel="noreferrer">{core.label} ↗</a> · 恰好九张不同棋子 · 均名 {coreResult.mean.toFixed(2)} · {formatGameCount(coreResult.games)} 场
     </p>}
     {(!launch || rows.length > 0) && <ComparisonTable rows={rows} caption={group.condition} />}
     {!!subsetRows.length && <ComparisonTable caption={board.name + " · 同盘成型对照"} rows={subsetRows} />}

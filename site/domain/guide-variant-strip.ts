@@ -1,3 +1,4 @@
+import { formatGameCount } from "../lib/game-count.ts";
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
 import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, recommendationTier, type GuideFamilyBatch, type GuideFamilyStat } from "./guide-family-stats.ts";
@@ -13,7 +14,6 @@ export type GuideSystem = { sectionId: string; teamId: string; boardIds: string[
 type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
 type Thresholds = Pick<PlacementBatch, "minGames" | "greenThrough" | "redFrom">;
 type Phase = { team?: Team; label: string; text: string; detail?: string };
-const frequency = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const population = (board: Team) => usedPopulation(board.pieces);
 
@@ -209,7 +209,7 @@ export function guideSystemSample(stat: Pick<PlacementRating, "mean" | "topFourR
   if (!stat || stat.mean === undefined) return { mean: "—", tone: "limited", sample: "暂无体系数据" };
   const topFour = stat.topFourRate === undefined ? [] : [`前四 ${percent.format(stat.topFourRate)}`];
   return { mean: stat.mean.toFixed(2), tone: systemMeanTone(stat.mean),
-    sample: [...topFour, `${frequency.format(stat.games)}场`].join(" · ") };
+    sample: [...topFour, `${formatGameCount(stat.games)}场`].join(" · ") };
 }
 
 function boardSample(rating: PlacementRating | undefined) {
@@ -242,7 +242,7 @@ export function guidePromotionRows(boards: Team[], rate: (board: Team) => Placem
     const mean = sample && sample.games > 50 ? sample.mean : undefined;
     const small = !!sample && sample.games > 0 && sample.games < batch.minGames;
     const topFour = sample && mean !== undefined && sample.topFourRate !== undefined && !sample.referencesAugment;
-    const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${frequency.format(sample.games)}场`, small && "少量样本"]
+    const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${formatGameCount(sample.games)}场`, small && "少量样本"]
       .filter(Boolean).join(" · ") : "暂无数据";
     const sampleType = sample?.referencesAugment ? "同装" : sample?.conditions?.augmentId ? "实选强化" : undefined;
     const scope = [sample?.sourcePeriod && "历史", sampleType].filter(Boolean).join(" · ") || undefined;

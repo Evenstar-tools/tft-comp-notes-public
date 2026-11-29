@@ -25,6 +25,7 @@ import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
 import { guideNavigationChange, guideNavigationHref } from "@/domain/guide-navigation";
+import { formatGameCount } from "@/lib/game-count";
 import { HomeGuideBanner } from "./GuideNavigation";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 import { siteSearchIntent, type SiteSearchResponse } from "@/domain/site-search";
@@ -1065,7 +1066,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
               title={[ratingSource, showMean && rating.topFourRate !== undefined && ("前四 " + (100 * rating.topFourRate).toFixed(1) + "%"),
                 showMean && rating.winRate !== undefined && ("吃鸡 " + (100 * rating.winRate).toFixed(1) + "%")].filter(Boolean).join(" · ")}>
               {showMean && <><span>{meanLabel}</span> <strong>{core ? rating.mean.toFixed(2) : formatRecommendationMean(rating.mean)}</strong></>}
-              <small>{rating.games.toLocaleString("zh-CN")} 场{core ? " · 少量样本" : formation ? " · 跨人口样本" : ""}</small>
+              <small>{formatGameCount(rating.games)} 场{core ? " · 少量样本" : formation ? " · 跨人口样本" : ""}</small>
             </span>}
           </div>
           {description && <small className="guide-result-meta" id={conditionId}>
@@ -1077,7 +1078,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             </span> : description}
           </small>}
           {formation && <small className="guide-result-meta">
-            {formation.label} <b>{formation.mean.toFixed(2)}</b> · {formation.games.toLocaleString("zh-CN")} 场
+            {formation.label} <b>{formation.mean.toFixed(2)}</b> · {formatGameCount(formation.games)} 场
           </small>}
           {gearMatches.length > 0 && <small className="guide-result-meta">带 {gearMatches.map(item => item.name).join("、")}</small>}
           {opening && <p>{opening}</p>}

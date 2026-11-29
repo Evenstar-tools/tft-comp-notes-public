@@ -4,10 +4,10 @@ import batch from "@/data/guide-placement.json";
 import { placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
 import type { Team } from "@/domain/types";
 import { usedPopulation } from "@/domain/team";
+import { formatGameCount } from "@/lib/game-count";
 import { currentGuidePlacementBatch, guideStatsLaunch } from "./GuidePlacement";
 import "./guide-distribution.css";
 
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const stats = batch as PlacementBatch;
 
@@ -18,9 +18,9 @@ function DistributionChart({ sample, recentGames, showCaption, ceiling }: { samp
   const games = counts.reduce((a,b)=>a+b,0);
   const mean = counts.reduce((a,n,i)=>a+(i+1)*n,0) / games;
   return <>
-    {showCaption && <div className="distribution-caption"><strong>{scope}</strong><span>{number.format(games)} 场 · 均名 {mean.toFixed(2)}</span></div>}
+    {showCaption && <div className="distribution-caption"><strong>{scope}</strong><span>{formatGameCount(games)} 场 · 均名 {mean.toFixed(2)}</span></div>}
     <ol className="distribution-bars" aria-label="第一至第八名占比">{counts.map((n,i)=>
-      <li key={i} aria-label={`第 ${i+1} 名，${number.format(n)} 场，${percent.format(n/games)}`} title={`第 ${i+1} 名 · ${number.format(n)} 场`}>
+      <li key={i} aria-label={`第 ${i+1} 名，${formatGameCount(n)} 场，${percent.format(n/games)}`} title={`第 ${i+1} 名 · ${formatGameCount(n)} 场`}>
         <div className="distribution-track" aria-hidden="true"><b>{percent.format(n/games)}</b><i style={{height:(n/games/ceiling*58)+"px"}} /></div>
         <span aria-hidden="true">第{i+1}名</span>
       </li>)}</ol>

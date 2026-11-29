@@ -8,6 +8,7 @@ import ts from "typescript";
 import * as reading from "../domain/guide-reading.ts";
 import * as stats from "../domain/guide-family-stats.ts";
 import * as time from "../lib/beijing-time.ts";
+import * as gameCount from "../lib/game-count.ts";
 import * as position from "../lib/home-position.ts";
 
 const source = readFileSync(new URL("../components/PatchRecommendationList.tsx", import.meta.url), "utf8");
@@ -15,7 +16,7 @@ const { outputText } = ts.transpileModule(source, { compilerOptions: { module: t
 const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
-  ["@/lib/beijing-time", time], ["@/lib/home-position", position],
+  ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
@@ -28,21 +29,21 @@ function renderCards(cards, stats, editor = {}) {
   return renderToStaticMarkup(createElement(exports.PatchRecommendationList, { home: "/", stats, cards, ...editor }));
 }
 
-test("the recommendation card shows mean placement and win rate with the full sample in its label", () => {
+test("the recommendation card shows mean placement and win rate with a compact game count in its label", () => {
   const html = renderCards([{
     group: "fast9", title: "速九阵容", team: { id: "board" },
     rating: { sectionId: "guide", mean: 3.41, games: 1234, topFourRate: .681, winRate: .215, sampleScope: "9 级结算" },
     manualBadge: "不应显示", timing: "血量和经济都高再上九。", upgrade: "经济足够时升九。", avatars: [], stages: [],
   }], sampledBatch);
-  assert.match(html, /title="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1,234 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
-  assert.match(html, /aria-label="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1,234 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
+  assert.match(html, /title="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
+  assert.match(html, /aria-label="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
   assert.match(html, /<span class="home-patch-mean-label">均名<\/span> <b>3\.41<\/b><\/span>/);
   assert.match(html, /<span class="home-patch-win-rate">夺冠率 <b>21\.5%<\/b><\/span>/);
   const visibleText = html.replace(/<[^>]+>/g, "");
   assert.match(visibleText, /采样窗口跨热补/);
   assert.match(visibleText, /时机血量和经济都高再上九/);
   assert.match(html, /<dt>升等<\/dt><dd>经济足够时升九。<\/dd>/);
-  assert.doesNotMatch(visibleText, /提档|不应显示|前四|登顶|[\d,]+\s*场/);
+  assert.doesNotMatch(visibleText, /提档|不应显示|前四|登顶|\d+(?:\.\d+)?K?\s*场/);
 });
 
 test("an unsampled recommendation shows the owner label and reason without a placement metric", () => {

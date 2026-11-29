@@ -1,10 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import type { SiteSearchHit } from "@/domain/site-search";
+import { formatGameCount } from "@/lib/game-count";
 import { TraitBadge } from "./Glyphs";
 import "./hero-augment-search-card.css";
 
 function Sample({ label, games, mean }: { label: string; games: number; mean?: number }) {
-  return <span className="hero-augment-search-sample">{label} · {games.toLocaleString("zh-CN")} 场
+  return <span className="hero-augment-search-sample">{label} · {formatGameCount(games)} 场
     {mean !== undefined && <strong>均名 {mean.toFixed(2)}</strong>}
   </span>;
 }
