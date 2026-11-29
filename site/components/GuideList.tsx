@@ -36,7 +36,7 @@ import { PatchRecommendationList, type RecommendationCard } from "./PatchRecomme
 import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { applyOwnerHomeRecommendations, homeContentBlocks, type HomeFields } from "@/domain/owner-content";
-import type { RecommendationSlot } from "./RecommendationPlacement";
+import { reorderRecommendation, type RecommendationSlot } from "./RecommendationPlacement";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
@@ -819,6 +819,19 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       sectionId: entry.section.id, teamId: team.id, group, title: cardTitle(entry, team, rating.name),
     }));
   }
+  function reorderHome(from: string, to: string) {
+    if (!ownerEditor.working) return;
+    const rows = ownerEditor.working.recommendations ?? [];
+    const slots = projectPlacements(rows);
+    const sectionId = slots.find(slot => slot.teamId === from)?.sectionId;
+    const entry = homeEntries.find(option => option.section.id === sectionId);
+    if (!entry) return;
+    const siblings = entry.teams.flatMap(team => {
+      const group = homeRouteContext(entry, team, true)?.group;
+      return group ? [{ teamId: team.id, group }] : [];
+    });
+    ownerEditor.change({ recommendations: reorderRecommendation(rows, slots, from, to, siblings) });
+  }
   const recommendationCards: RecommendationCard[] = homeSelections.map(({ entry, exact, team, group, rating, strategy, decision, upgradeTeam, familyId }) => {
     const { section, data } = entry;
     const directoryRoute = authoredDirectoryRoute(section, team.id);
@@ -1413,6 +1426,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         cards={recommendationCards} home={home} quietUnrated={launchTransition}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
+        onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
         onEdit={editRecommendation} placedTeam={ownerEditor.editing && ownerEditor.changed ? placementFocus?.teamId : undefined} />
       {homeOrder[0] === "recommendations" && intro}
       {!displayedCount && !crossTab.length && !showLookup && !searching && (needle || hasFilter ? emptyState : <div className="empty-inline">{!launchTransition && <p>{currentHomeEvidence ? "暂无符合条件的本版推荐" : "本版体系数据待更新"}</p>}

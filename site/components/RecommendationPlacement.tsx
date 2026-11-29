@@ -1,5 +1,6 @@
 "use client";
 
+import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { Check, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { homeRecommendationGroupLimit, recommendationGroups, type RecommendationGroup } from "@/domain/guide-family-stats";
@@ -11,8 +12,8 @@ export type RecommendationChoice = RecommendationSlot & { boardTitle: string; im
 export type RecommendationRows = NonNullable<HomeFields["recommendations"]>;
 export type ProjectPlacements = (rows: RecommendationRows) => RecommendationSlot[];
 
-function insertBoard(rows: RecommendationRows, choice: RecommendationChoice, peers: RecommendationSlot[], position: number,
-  choices: RecommendationChoice[]): RecommendationRows {
+function insertBoard(rows: RecommendationRows, choice: RecommendationSlot, peers: RecommendationSlot[], position: number,
+  choices: Pick<RecommendationSlot, "teamId" | "group">[]): RecommendationRows {
   const order = peers.map(row => row.teamId);
   order.splice(position - 1, 0, choice.teamId);
   const existing = rows.find(row => row.teamId === choice.teamId);
@@ -31,13 +32,23 @@ function insertBoard(rows: RecommendationRows, choice: RecommendationChoice, pee
     override: existing?.override === "pin" ? "pin" : "include", position }];
 }
 
+export function reorderRecommendation(rows: RecommendationRows, slots: RecommendationSlot[], from: string, to: string,
+  choices: Pick<RecommendationSlot, "teamId" | "group">[]) {
+  const source = slots.find(slot => slot.teamId === from);
+  if (!source || from === to) return rows;
+  const group = slots.filter(slot => slot.group === source.group);
+  const target = group.findIndex(slot => slot.teamId === to);
+  if (target < 0) return rows;
+  return insertBoard(rows, source, group.filter(slot => slot.teamId !== from), target + 1, choices);
+}
+
 export function RecommendationPlacement({ choices, rows, initialTeam, project, apply, close }: {
   choices: RecommendationChoice[]; rows: RecommendationRows; initialTeam?: string;
   project: ProjectPlacements; apply: (rows: RecommendationRows, teamId: string) => void; close: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [teamId, setTeamId] = useState(initialTeam ?? "");
-  const [beforeId, setBeforeId] = useState<string>();
+  const [reordered, setReordered] = useState<RecommendationRows>();
   const results = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const list = results.current;
@@ -62,19 +73,17 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
     const trial = insertBoard(rows, choice, siblings, 1, choices);
     return project(trial).filter(slot => slot.group === choice.group && slot.teamId !== choice.teamId);
   }, [before, choice, choices, project, rows]);
-  const currentIndex = existing && before.filter(slot => slot.group === existing.group).indexOf(existing);
-  const anchor = beforeId ?? (currentIndex !== undefined ? peers[currentIndex]?.teamId : undefined);
-  const anchorIndex = peers.findIndex(slot => slot.teamId === anchor);
-  const position = Math.min(anchorIndex < 0 ? peers.length + 1 : anchorIndex + 1, homeRecommendationGroupLimit(choice?.group ?? "reroll"));
-  const draft = useMemo(() => choice ? insertBoard(rows, choice, peers, position, choices) : undefined,
-    [rows, choice, peers, position, choices]);
+  const original = before.filter(slot => slot.group === choice?.group);
+  const currentIndex = original.findIndex(slot => slot.teamId === teamId);
+  const draft = reordered ?? (choice && (existing ? rows : insertBoard(rows, choice, peers,
+    Math.min(peers.length + 1, homeRecommendationGroupLimit(choice.group)), choices)));
   const after = useMemo(() => draft ? project(draft) : [], [draft, project]);
   const group = after.filter(slot => slot.group === choice?.group);
   const landed = group.findIndex(slot => slot.teamId === choice?.teamId);
-  const available = Boolean(choice && draft && landed === position - 1);
-  const ready = available && currentIndex !== landed;
+  const available = landed >= 0;
+  const ready = available && (group.length !== original.length || group.some((slot, i) => slot.teamId !== original[i]?.teamId));
   const displaced = before.filter(slot => !after.some(other => other.teamId === slot.teamId));
-  function select(id: string) { setTeamId(id); setBeforeId(undefined); }
+  function select(id: string) { setTeamId(id); setReordered(undefined); }
   return <form className="owner-placement" onSubmit={event => {
     event.preventDefault();
     if (ready && draft && choice) apply(draft, choice.teamId);
@@ -94,20 +103,20 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
       {!matches.length && <p role="status">没有匹配的攻略或棋盘</p>}</div>
     </fieldset>
     {choice && <section className="owner-placement-order">
-      <h3>{recommendationGroups.find(item => item.id === choice.group)?.label} · 推荐顺序</h3>
-      <label>摆放位置<select value={anchorIndex >= 0 ? peers[anchorIndex].teamId : ""} onChange={event => setBeforeId(event.target.value)}>
-        {peers.map(slot => <option key={slot.teamId} value={slot.teamId}>放在「{slot.title}」前面</option>)}
-        <option value="">组末</option>
-      </select></label>
-      <ol aria-label="摆放后组内顺序">{group.map((slot, index) => <li key={slot.teamId} data-selected={slot.teamId === teamId || undefined}>
-        <span>{index + 1}</span><strong>{slot.title}</strong>
-        {slot.teamId === teamId && <small>{existing ? currentIndex === landed ? "当前位置" : "移至此处" : "新加入"}</small>}
-      </li>)}</ol>
+      <h3>{recommendationGroups.find(item => item.id === choice.group)?.label} · 推荐顺序{group.length > 1 && available && <small>拖动排序</small>}</h3>
+      <RecommendationSort as="ol" label="摆放后组内顺序" move={draft && available && group.length > 1
+        ? (from, to) => setReordered(reorderRecommendation(draft, group, from, to, choices)) : undefined}>
+        {group.map((slot, index) => <li key={slot.teamId} data-sort-id={slot.teamId} data-sort-title={slot.title} data-selected={slot.teamId === teamId || undefined}>
+          {group.length > 1 && available && <SortHandle title={slot.title} />}
+          <span>{index + 1}</span><strong>{slot.title}</strong>
+          {slot.teamId === teamId && !existing && <small>新加入</small>}
+        </li>)}
+      </RecommendationSort>
       {displaced.length > 0 && <p className="owner-placement-impact">移出本版推荐：{displaced.map(slot => slot.title).join("、")}</p>}
-      {!available && <p role="status">这个位置已被其他手动推荐占用，请换一个位置或先调整现有推荐。</p>}
+      {!available && <p role="status">这个位置已被其他手动推荐占用，请先移出一套已推荐的阵容。</p>}
     </section>}</div>
     <footer><button type="button" onClick={close}>取消</button><button className="owner-page-primary" disabled={!ready} type="submit">
-      {existing ? "移动到第 " + position + " 位" : "加入推荐草稿"}
+      {existing ? currentIndex === landed ? "应用顺序" : "移动到第 " + (landed + 1) + " 位" : "加入推荐草稿"}
     </button></footer>
   </form>;
 }
