@@ -3,7 +3,14 @@
 import { GripVertical } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
-type Move = (from: string, to: string) => void;
+import { recommendationGroups, type RecommendationGroup } from "@/domain/guide-family-stats";
+
+type Move = (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
+type Drop = { node: HTMLElement; group?: RecommendationGroup; after: boolean };
+function groupOf(node: Element) {
+  const id = node.closest<HTMLElement>("[data-sort-group]")?.dataset.sortGroup;
+  return recommendationGroups.find(group => group.id === id);
+}
 type Gesture = { pointer: number; source: HTMLElement; x: number; y: number; active: boolean };
 
 export function SortHandle({ title }: { title: string }) {
@@ -11,11 +18,11 @@ export function SortHandle({ title }: { title: string }) {
     title="拖动排序，也可点选后再点目标位置，或使用方向键"><GripVertical size={18} aria-hidden /></button>;
 }
 
-export function RecommendationSort({ as: Tag = "div", className, label, move, children }: {
-  as?: "div" | "ol"; className?: string; label?: string; move?: Move; children: ReactNode;
+export function RecommendationSort({ as: Tag = "div", className, label, move, canDrop, children }: {
+  as?: "div" | "ol"; className?: string; label?: string; move?: Move; canDrop?: (teamId: string, group: RecommendationGroup) => boolean; children: ReactNode;
 }) {
   const gesture = useRef<Gesture | null>(null);
-  const target = useRef<HTMLElement | null>(null);
+  const target = useRef<Drop | null>(null);
   const ghost = useRef<HTMLSpanElement | null>(null);
   const frame = useRef(0);
   const skipClick = useRef(false);
@@ -24,7 +31,7 @@ export function RecommendationSort({ as: Tag = "div", className, label, move, ch
   function stop() {
     cancelAnimationFrame(frame.current);
     if (gesture.current) delete gesture.current.source.dataset.moving;
-    if (target.current) delete target.current.dataset.drop;
+    if (target.current) delete target.current.node.dataset.drop;
     ghost.current?.remove();
     ghost.current = null;
     gesture.current = null;
@@ -47,7 +54,7 @@ export function RecommendationSort({ as: Tag = "div", className, label, move, ch
     if (!picked) return;
     picked.dataset.picked = "true";
     function outside(event: globalThis.PointerEvent) {
-      if (!picked?.parentElement?.contains(event.target as Node)) setPicked(null);
+      if (!picked?.closest("[data-sortable]")?.contains(event.target as Node)) setPicked(null);
     }
     document.addEventListener("pointerdown", outside, true);
     return () => { delete picked.dataset.picked; document.removeEventListener("pointerdown", outside, true); };
@@ -55,37 +62,53 @@ export function RecommendationSort({ as: Tag = "div", className, label, move, ch
 
   function item(element: Element | null, list: Element) {
     const row = element?.closest<HTMLElement>("[data-sort-id]");
-    return row?.parentElement === list ? row : null;
+    return row?.closest("[data-sortable]") === list ? row : null;
   }
-  function point(list: HTMLElement, x: number, y: number) {
+  function destination(hit: Element | null, list: HTMLElement) {
+    if (!hit || !list.contains(hit)) return null;
+    return item(hit, list) ?? hit.closest<HTMLElement>("[data-sort-end]");
+  }
+  function point(list: HTMLElement, x: number, y: number, source: HTMLElement): Drop | null {
     const hit = document.elementFromPoint(x, y);
-    let row = item(hit, list);
-    // The gutter between cards is also a valid drop location.
-    if (hit === list) {
+    if (!hit || !list.contains(hit)) return null;
+    let row = destination(hit, list);
+    // Hit the nearest card when the pointer is in the grid gutter.
+    if (!row && (hit === list || (hit instanceof HTMLElement && hit.hasAttribute("data-sort-list")))) {
       let nearest = Infinity;
-      for (const child of list.children) {
+      for (const child of hit.children) {
         if (!(child instanceof HTMLElement) || !child.dataset.sortId) continue;
         const b = child.getBoundingClientRect();
         const distance = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
         if (distance < nearest) { nearest = distance; row = child; }
       }
     }
-    return row;
+    if (!row || row === source) return null;
+    const group = groupOf(row)?.id;
+    if (group && canDrop && !canDrop(source.dataset.sortId!, group)) return null;
+    const crossGroup = group && groupOf(source)?.id !== group;
+    const bounds = row.getBoundingClientRect();
+    const column = row.parentElement?.getBoundingClientRect().width === bounds.width;
+    const after = crossGroup ? (column ? y >= bounds.top + bounds.height / 2 : x >= bounds.left + bounds.width / 2)
+      : Boolean(source.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return { node: row, group, after };
   }
   function aim(list: HTMLElement, x: number, y: number) {
-    const row = point(list, x, y);
-    if (row === target.current) return;
-    if (target.current) delete target.current.dataset.drop;
-    target.current = row;
     const source = gesture.current?.source;
-    if (row && source && source !== row) {
-      row.dataset.drop = source.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING ? "after" : "before";
-    }
+    if (!source) return;
+    const drop = point(list, x, y, source);
+    if (drop?.node === target.current?.node && drop?.after === target.current?.after) return;
+    if (target.current) delete target.current.node.dataset.drop;
+    target.current = drop;
+    if (drop) drop.node.dataset.drop = drop.node.dataset.sortId ? drop.after ? "after" : "before" : "group";
   }
-  function moveTo(source: HTMLElement, destination: HTMLElement) {
-    if (source !== destination && source.dataset.sortId && destination.dataset.sortId) {
-      move?.(source.dataset.sortId, destination.dataset.sortId);
-      setMessage(source.dataset.sortTitle + "，移至第 " + (Array.from(destination.parentElement!.children).indexOf(destination) + 1) + " 位");
+  function moveTo(source: HTMLElement, destination: HTMLElement, group?: RecommendationGroup, after = false) {
+    const id = source.dataset.sortId;
+    const targetId = destination.dataset.sortId;
+    if (source !== destination && id && (targetId || group) && (!group || !canDrop || canDrop(id, group))) {
+      const moved = move?.(id, targetId, group, after);
+      const label = groupOf(destination)?.label;
+      setMessage(moved === false ? "这个位置无法移入，请换一个位置" :
+        (source.dataset.sortTitle ?? "") + (label ? "已移到 " + label : "已调整位置"));
     }
     setPicked(null);
   }
@@ -142,21 +165,21 @@ export function RecommendationSort({ as: Tag = "div", className, label, move, ch
     onPointerUp={event => {
       const g = gesture.current;
       if (!g || g.pointer !== event.pointerId) return;
-      const row = point(event.currentTarget, event.clientX, event.clientY);
+      const drop = g.active ? point(event.currentTarget, event.clientX, event.clientY, g.source) : null;
       skipClick.current = g.active;
       stop();
-      if (g.active && row) moveTo(g.source, row);
+      if (drop) moveTo(g.source, drop.node, drop.group, drop.after);
     }}
     onLostPointerCapture={stop} onPointerCancel={stop}
     onClickCapture={event => {
-      const row = item(event.target as Element, event.currentTarget);
+      const row = picked ? destination(event.target as Element, event.currentTarget) : item(event.target as Element, event.currentTarget);
       if (skipClick.current && event.detail) { event.preventDefault(); event.stopPropagation(); skipClick.current = false; return; }
       if (!row) return;
       const handle = (event.target as Element).closest("[data-sort-handle]");
-      if (!handle && (!picked || (event.target as Element).closest("button,nav"))) return;
+      if (!handle && (!picked || (event.target as Element).closest("button,nav") && !row.matches("button[data-sort-end]"))) return;
       event.preventDefault(); event.stopPropagation();
-      if (picked) moveTo(picked, row);
-      else { setPicked(row); setMessage("点选组内目标位置，或按方向键移动"); }
+      if (picked) moveTo(picked, row, groupOf(row)?.id);
+      else { setPicked(row); setMessage("点选目标位置，或按方向键移动"); }
     }}
     onKeyDown={event => {
       if (!(event.target as Element).closest("[data-sort-handle]")) return;
@@ -166,5 +189,5 @@ export function RecommendationSort({ as: Tag = "div", className, label, move, ch
       const adjacent = ["ArrowLeft","ArrowUp"].includes(event.key) ? row.previousElementSibling : row.nextElementSibling;
       if (adjacent instanceof HTMLElement) { moveTo(row, adjacent); requestAnimationFrame(() => row.querySelector<HTMLElement>("[data-sort-handle]")?.focus()); }
     }}>{children}</Tag>
-    <span className={picked ? "recommendation-sort-hint" : "sr-only"} role="status">{message}</span></>;
+    <span className={picked || message.startsWith("这个位置") ? "recommendation-sort-hint" : "sr-only"} role="status">{message}</span></>;
 }

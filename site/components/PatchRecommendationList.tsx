@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { availableRecommendationTierGroups, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -12,6 +12,7 @@ import { OwnerInlineEdit } from "./OwnerPageEditor";
 
 export type RecommendationCard = {
   group: RecommendationGroup;
+  isHeroAugment?: boolean;
   tier?: RecommendationTier;
   rating: HomeRecommendationRating;
   team: Team;
@@ -88,7 +89,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   quietUnrated?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
   onAddFeatured?: () => void;
-  onReorder?: (from: string, to: string) => void;
+  onReorder?: (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
   selectedEntry?: string;
   placedTeam?: string;
   initialTierGroup?: RecommendationTierGroup;
@@ -97,10 +98,11 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   if (!cards.length && !onAddFeatured) return null;
   const tierGroups = availableRecommendationTierGroups(cards.map(card => card.tier));
   const activeTierGroup = selectedTierGroup && tierGroups.includes(selectedTierGroup) ? selectedTierGroup : undefined;
+  const reorder = !activeTierGroup ? onReorder : undefined;
   const visibleCards = activeTierGroup ? cards.filter(card => recommendationTierGroup(card.tier) === activeTierGroup) : cards;
   const groups = recommendationGroups.map(group => ({
     ...group, entries: visibleCards.filter(card => card.group === group.id),
-  })).filter(group => group.entries.length > 0 || (group.id === "featured" && onAddFeatured && !activeTierGroup));
+  })).filter(group => group.entries.length > 0 || reorder || (group.id === "featured" && onAddFeatured && !activeTierGroup));
   const jumpGroups = groups.filter(group => group.entries.length > 0);
   const showJumps = jumpGroups.length > 1 || jumpGroups[0]?.id === "featured";
   const showTierFilter = tierGroups.length > 0;
@@ -127,18 +129,21 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
         {jumpGroups.map(({ id, label }) => <a key={id} href={"#home-patch-" + id}>{id === "reroll" ? "赌狗" : label}</a>)}
       </nav>}
     </div>}
+    <RecommendationSort className="home-patch-groups" move={reorder} canDrop={(teamId, group) =>
+      recommendationGroupAllowsGuide(group, Boolean(cards.find(card => card.team.id === teamId)?.isHeroAugment))}>
     {groups.map(({ id: group, label, entries }, index) => {
       const heading = "home-patch-" + group;
-      const reorderGroup = !activeTierGroup && entries.length > 1 ? onReorder : undefined;
-      return <section key={group} className="home-patch-group" aria-labelledby={heading}>
-        <div className="home-patch-group-head">
+      return <section key={group} className="home-patch-group" aria-labelledby={heading} data-sort-group={reorder ? group : undefined}>
+        <div className="home-patch-group-head" data-sort-end={reorder ? true : undefined}>
           <h2 id={heading}>{label}</h2>
           {!showMeta && jumpGroups[0]?.id === group && updatedSample}
           {group === "featured" && onAddFeatured && <button type="button" className="owner-add-featured" onClick={onAddFeatured}>
             <span aria-hidden="true">+</span> 添加推荐阵容
           </button>}
         </div>
-        {entries.length > 0 && <RecommendationSort className="home-patch-cards" move={reorderGroup}>
+        {entries.length === 0 && reorder && group !== "featured" && <button className="recommendation-empty-drop" type="button"
+          data-sort-end>拖入阵容</button>}
+        {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
           {entries.map(({ tier, rating, team, title, opening, coreMean, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
@@ -168,8 +173,8 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </span>;
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
-            return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorderGroup ? team.id : undefined}
-              data-sort-title={reorderGroup ? title : undefined} data-owner-editing={!!onEdit || undefined}
+            return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorder ? team.id : undefined}
+              data-sort-title={reorder ? title : undefined} data-owner-editing={!!onEdit || undefined}
               data-owner-selected={!!onEdit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={id + "-title"} aria-describedby={[id + "-roles", shownStrategy && id + "-strategy",
@@ -200,7 +205,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </a>
               {onEdit && <div className="owner-home-card-action"><OwnerInlineEdit label={"调整" + title + "的推荐"}
                 onClick={() => onEdit(rating.sectionId, team.id)} />
-                {reorderGroup && <SortHandle title={title} />}</div>}
+                {reorder && <SortHandle title={title} />}</div>}
               {!!conditions?.length && <div className="guide-featured-conditions home-patch-conditions" aria-label="定阵条件">
                 <span>定阵条件</span>
                 {conditions.map(condition => <a key={condition.id + ":" + (condition.recipient?.id ?? "")}
@@ -214,8 +219,9 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </nav>}
             </article>;
           })}
-        </RecommendationSort>}
+        </div>}
       </section>;
     })}
+    </RecommendationSort>
   </div>;
 }

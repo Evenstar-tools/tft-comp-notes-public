@@ -1,6 +1,8 @@
 import currentPatch from "@/data/current-patch.json";
 import statHistory from "@/data/stats-history.json";
 import type { ContentBlock, Publication, Section } from "@/domain/document";
+import { recommendationGroupAllowsGuide, recommendationGroups } from "@/domain/guide-family-stats";
+import { heroAugmentCategory } from "@/domain/hero-augments";
 import { sectionTeams } from "@/domain/document-flow";
 import { authoredParagraphs, guideBoardName, isEditorialSection, readingNotes, sourceSummary } from "@/domain/guide-reading";
 import { boardPublicSlug, canonicalGuidePath, guidePublicSlug } from "@/domain/guide-slugs";
@@ -197,9 +199,14 @@ async function saveRow(
 function validateRecommendationTargets(publication: Publication, rows: HomeFields["recommendations"]) {
   if (!rows?.length) return;
   const eligible = new Map(publication.sections.filter(editableGuide).map(section =>
-    [section.id, new Set(sectionTeams(section).filter(team => team.pieces.length).map(team => team.id))]));
-  if (rows.some(row => !eligible.get(row.sectionId)?.has(row.teamId)))
-    throw new ApiError(400, "推荐名单包含不可用的阵容棋盘");
+    [section.id, { boards: new Set(sectionTeams(section).filter(team => team.pieces.length).map(team => team.id)),
+      heroAugment: section.category === heroAugmentCategory }]));
+  for (const row of rows) {
+    const guide = eligible.get(row.sectionId);
+    if (!guide?.boards.has(row.teamId)) throw new ApiError(400, "推荐名单包含不可用的阵容棋盘");
+    if (row.group && !recommendationGroupAllowsGuide(row.group, guide.heroAugment))
+      throw new ApiError(400, "该阵容不适用这个推荐分组");
+  }
 }
 
 export async function saveOwnerContent(publication: Publication, mutation: OwnerContentMutation): Promise<OwnerContentState> {
@@ -304,7 +311,7 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
       if (!section || !board) return [];
       return [[row.override && { pin: "置顶", include: "补入", exclude: "撤下" }[row.override],
         section.title + " / " + (guideBoardName(board) || board.name),
-        row.group === "featured" && "独立推荐", row.tier, row.position && "组内第 " + row.position + " 位", row.timing]
+        row.group === "featured" ? "独立推荐" : recommendationGroups.find(group => group.id === row.group)?.label, row.tier, row.position && "组内第 " + row.position + " 位", row.timing]
         .filter(Boolean).join(" · ")];
     });
     details.push(...(recommendations.length ? recommendations : ["本版推荐没有适用的人工调整"]));

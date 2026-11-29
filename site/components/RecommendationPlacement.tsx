@@ -3,7 +3,7 @@
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { RecommendationGuidePicker, type BoardChoice } from "./RecommendationGuidePicker";
 import { useMemo, useState } from "react";
-import { homeRecommendationGroupLimit, recommendationGroups, recommendationTiers,
+import { homeRecommendationGroupLimit, recommendationGroupAllowsGuide, recommendationGroups, recommendationTiers,
   type RecommendationGroup, type RecommendationStrengthTier } from "@/domain/guide-family-stats";
 import type { HomeFields } from "@/domain/owner-content";
 
@@ -13,7 +13,7 @@ export type RecommendationRows = NonNullable<HomeFields["recommendations"]>;
 export type ProjectPlacements = (rows: RecommendationRows) => RecommendationSlot[];
 
 function insertBoard(rows: RecommendationRows, choice: RecommendationSlot, peers: RecommendationSlot[], position: number,
-  choices: Pick<RecommendationSlot, "teamId" | "group">[]): RecommendationRows {
+  choices: Pick<RecommendationSlot, "teamId" | "group">[], groupOverride?: RecommendationGroup): RecommendationRows {
   const order = peers.map(row => row.teamId);
   order.splice(position - 1, 0, choice.teamId);
   const groups = new Map([...choices, ...peers].map(row => [row.teamId, row.group]));
@@ -32,18 +32,28 @@ function insertBoard(rows: RecommendationRows, choice: RecommendationSlot, peers
     return [{ ...row, position: index >= 0 && index < limit ? index + 1 : undefined }];
   });
   return [...next, { ...existing, sectionId: choice.sectionId, teamId: choice.teamId,
-    group: choice.group === "featured" ? "featured" : undefined, tier: existing?.tier ?? choice.tier,
+    group: groupOverride, tier: existing?.tier ?? choice.tier,
     override: existing?.override === "pin" ? "pin" : "include", position }];
 }
 
-export function reorderRecommendation(rows: RecommendationRows, slots: RecommendationSlot[], from: string, to: string,
-  choices: Pick<RecommendationSlot, "teamId" | "group">[]) {
+export function reorderRecommendation(rows: RecommendationRows, slots: RecommendationSlot[], from: string, to: string | undefined,
+  choices: Pick<RecommendationSlot, "teamId" | "group">[], targetGroup?: RecommendationGroup, after = false) {
   const source = slots.find(slot => slot.teamId === from);
   if (!source || from === to) return rows;
-  const group = slots.filter(slot => slot.group === source.group);
-  const target = group.findIndex(slot => slot.teamId === to);
+  const group = targetGroup ?? source.group;
+  const sameGroup = group === source.group;
+  const destination = slots.filter(slot => slot.group === group);
+  const target = to === undefined ? destination.length : destination.findIndex(slot => slot.teamId === to);
   if (target < 0) return rows;
-  return insertBoard(rows, source, group.filter(slot => slot.teamId !== from), target + 1, [...choices, ...slots]);
+  const originalPeers = slots.filter(slot => slot.group === source.group && slot.teamId !== from);
+  const sourcePositions = new Map(originalPeers.map((slot, index) => [slot.teamId, index + 1]));
+  const compacted = sameGroup ? rows : rows.map(row =>
+    row.position !== undefined && sourcePositions.has(row.teamId) ? { ...row, position: sourcePositions.get(row.teamId) } : row);
+  const peers = destination.filter(slot => slot.teamId !== from);
+  const slot = Math.min(homeRecommendationGroupLimit(group), peers.length + 1, target + 1 + Number(!sameGroup && after));
+  const previous = rows.find(row => row.teamId === from);
+  const explicitGroup = !sameGroup || group === "featured" ? group : previous?.group;
+  return insertBoard(compacted, { ...source, group }, peers, slot, [...choices, ...slots], explicitGroup);
 }
 
 export function RecommendationPlacement({ choices, rows, initialTeam, project, apply, close }: {
@@ -52,16 +62,17 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
 }) {
   const [teamId, setTeamId] = useState(initialTeam ?? "");
   const [reordered, setReordered] = useState<RecommendationRows>();
-  const [selectedGroup, setSelectedGroup] = useState<"auto" | "featured">();
+  const [selectedGroup, setSelectedGroup] = useState<"auto" | RecommendationGroup>();
   const [selectedTier, setSelectedTier] = useState<RecommendationStrengthTier | "">();
   const selected = choices.find(option => option.teamId === teamId);
   const savedRow = rows.find(row => row.teamId === teamId);
   const before = useMemo(() => project(rows), [project, rows]);
   const beforeSlot = before.find(slot => slot.teamId === teamId);
-  const placementGroup = selectedGroup ?? (teamId === initialTeam && (savedRow?.group ?? beforeSlot?.group) === "featured" ? "featured" : "auto");
+  const placementGroup = selectedGroup ?? (teamId === initialTeam ? savedRow?.group : undefined) ?? "auto";
+  const groupOverride = placementGroup === "auto" ? undefined : placementGroup;
   const choice = useMemo(() => selected && {
-    ...selected, group: placementGroup === "featured" ? "featured" as const : selected.defaultGroup,
-  }, [selected, placementGroup]);
+    ...selected, group: groupOverride ?? selected.defaultGroup,
+  }, [selected, groupOverride]);
   const existing = beforeSlot?.group === choice?.group ? beforeSlot : undefined;
   const initialTier = savedRow?.tier ?? choice?.tier ?? "";
   const tierChanged = selectedTier !== undefined && selectedTier !== initialTier;
@@ -70,13 +81,15 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
     const inGroup = before.filter(slot => slot.group === choice.group && slot.teamId !== choice.teamId &&
       (choice.group === "featured" || slot.sectionId !== choice.sectionId));
     // Let the homepage decide which families fit before offering insertion points.
-    const trial = insertBoard(rows, choice, inGroup, 1, [...choices, ...before]);
+    const trial = insertBoard(rows, choice, inGroup, 1, [...choices, ...before], groupOverride);
     return project(trial).filter(slot => slot.group === choice.group && slot.teamId !== choice.teamId);
-  }, [before, choice, choices, project, rows]);
+  }, [before, choice, choices, groupOverride, project, rows]);
   const original = before.filter(slot => slot.group === choice?.group);
   const currentIndex = original.findIndex(slot => slot.teamId === teamId);
-  const positioned = reordered ?? (choice && (existing ? rows : insertBoard(rows, choice, peers,
-    Math.min(peers.length + 1, homeRecommendationGroupLimit(choice.group)), [...choices, ...before])));
+  const groupChanged = Boolean(selectedGroup && groupOverride !== savedRow?.group);
+  const positioned = reordered ?? (choice && (existing && !groupChanged ? rows : insertBoard(rows, choice, peers,
+    existing ? currentIndex + 1 : Math.min(peers.length + 1, homeRecommendationGroupLimit(choice.group)),
+    [...choices, ...before], groupOverride)));
   const draft = useMemo(() => {
     if (!choice || !positioned || selectedTier === undefined) return positioned;
     const prior = positioned.find(row => row.teamId === choice.teamId);
@@ -87,7 +100,7 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
   const group = after.filter(slot => slot.group === choice?.group);
   const landed = group.findIndex(slot => slot.teamId === choice?.teamId);
   const available = landed >= 0;
-  const ready = available && (tierChanged || group.length !== original.length || group.some((slot, i) => slot.teamId !== original[i]?.teamId));
+  const ready = available && (tierChanged || groupChanged || group.length !== original.length || group.some((slot, i) => slot.teamId !== original[i]?.teamId));
   const displaced = before.filter(slot => !after.some(other => other.teamId === slot.teamId));
   function select(id: string) {
     if (id === teamId) return;
@@ -106,11 +119,12 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
       <h3>{recommendationGroups.find(item => item.id === choice.group)?.label} · 推荐顺序{group.length > 1 && available && <small>拖动排序</small>}</h3>
       <label className="owner-placement-tier">推荐分组
         <select value={placementGroup} onChange={event => {
-          setSelectedGroup(event.target.value === "featured" ? "featured" : "auto");
+          setSelectedGroup(recommendationGroups.find(group => group.id === event.target.value)?.id ?? "auto");
           setReordered(undefined);
         }}>
           <option value="auto">按打法 · {recommendationGroups.find(item => item.id === choice.defaultGroup)?.label}</option>
-          <option value="featured">独立「推荐」栏位</option>
+          {recommendationGroups.filter(group => recommendationGroupAllowsGuide(group.id, choice.defaultGroup === "heroAugment"))
+            .map(group => <option key={group.id} value={group.id}>{group.id === "featured" ? "独立「推荐」栏位" : group.label}</option>)}
         </select>
       </label>
       <label className="owner-placement-tier">强度评级

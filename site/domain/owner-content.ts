@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { homeRecommendationGroupLimit } from "./guide-family-stats.ts";
+import { homeRecommendationGroupLimit, recommendationGroups } from "./guide-family-stats.ts";
 import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
 
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
@@ -23,7 +23,7 @@ const recommendation = z.strictObject({
   timing: z.string().trim().max(240).optional(),
   position: z.number().int().min(1).optional(),
   override: z.enum(["pin", "include", "exclude"]).optional(),
-  group: z.literal("featured").optional(),
+  group: z.enum([recommendationGroups[0].id, ...recommendationGroups.slice(1).map(group => group.id)]).optional(),
   tier: z.enum(recommendationTiers).optional(),
 }).refine(({ group, position }) => position === undefined || position <= homeRecommendationGroupLimit(group ?? "fast8"), {
   path: ["position"],

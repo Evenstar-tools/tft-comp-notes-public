@@ -2,6 +2,7 @@
 .home-patch-tabs a { flex: none; white-space: nowrap; }
 .home-library:has(.home-guide-library[data-trends]) > .home-notes { display: none; }
 .home-patch-recommendations { display: grid; gap: 14px; }
+.home-patch-groups { display: grid; gap: inherit; }
 .home-patch-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
 .home-patch-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-start: auto; }
 .home-patch-jumps a {

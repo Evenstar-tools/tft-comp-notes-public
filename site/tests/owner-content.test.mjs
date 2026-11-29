@@ -121,7 +121,7 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     assert.equal((await PUT(request("", {
       target: { home: true }, revision: home.revision - 24 * 60 * 60 * 1000, fields: homeFields, publish: true,
     }))).status, 409);
-    for (const invalid of [{ group: "fast8" }, { tier: "C" }, { tier: null }, { position: 10 }, { group: undefined }]) {
+    for (const invalid of [{ group: "invalid" }, { group: "heroAugment", position: 2 }, { tier: "C" }, { tier: null }, { position: 10 }, { group: undefined }]) {
       const fields = { ...homeFields, recommendations: [{ ...homeFields.recommendations[0], ...invalid }] };
       assert.equal((await PUT(request("", { target: { home: true }, revision: home.revision, fields, publish: true }))).status, 400);
     }

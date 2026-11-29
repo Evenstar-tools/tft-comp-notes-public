@@ -328,7 +328,7 @@ function fieldLabel(name: string, guide: boolean) {
 function rowDescription(row: Recommendation) {
   const placement = row.position ? "组内第 " + row.position + " 位" : "";
   const action = row.override && { pin: "置顶", include: "补入推荐", exclude: "撤下推荐" }[row.override];
-  return [row.group === "featured" && "独立「推荐」", action, placement, row.timing && "时机：" + row.timing]
+  return [row.group === "featured" ? "独立「推荐」" : recommendationGroups.find(group => group.id === row.group)?.label, action, placement, row.timing && "时机：" + row.timing]
     .filter(Boolean).join(" · ") || "自动";
 }
 

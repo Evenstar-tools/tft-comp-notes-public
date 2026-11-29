@@ -188,3 +188,23 @@ test("tier filter bar hides when no card is rated and only shows present merged 
   assert.match(missingB, /s-plus/);
   assert.match(missingB, /a-minus/);
 });
+
+test("cross-group moves preserve tier and timing, compact the source, and support an empty target", () => {
+  const slot = (teamId, group, tier) => ({ teamId, sectionId: teamId, title: teamId, group, tier });
+  const slots = [slot("first", "fast9", "S"), slot("staying", "fast9"), slot("eighth", "fast8"), slot("last", "fast8")];
+  const rows = [
+    { teamId: "first", sectionId: "first", override: "pin", position: 1, tier: "S", timing: "进场条件" },
+    { teamId: "staying", sectionId: "staying", override: "include", position: 2 },
+    { teamId: "last", sectionId: "last", override: "include", position: 2 },
+  ];
+  const moved = reorderRecommendation(rows, slots, "first", "last", slots, "fast8");
+  assert.deepEqual(moved, [
+    { ...rows[1], position: 1 },
+    { ...rows[2], position: 3 },
+    { ...rows[0], group: "fast8", position: 2 },
+  ]);
+  const after = reorderRecommendation(rows, slots, "first", "last", slots, "fast8", true);
+  assert.equal(after.find(row => row.teamId === "first").position, 3);
+  const empty = reorderRecommendation(rows, slots, "first", undefined, slots, "featured");
+  assert.deepEqual(empty.find(row => row.teamId === "first"), { ...rows[0], group: "featured", position: 1 });
+});

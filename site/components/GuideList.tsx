@@ -7,7 +7,7 @@ import { season as currentSeason } from "@/data";
 import familyData from "@/data/guide-family-stats.json";
 import coreData from "@/data/patch-recommendation-stats.json";
 import { displayGuideName, displayTraitNames } from "@/domain/trait-names.mjs";
-import { canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
+import { canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, recommendationGroupAllowsGuide, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
@@ -730,10 +730,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const decision = activeDecisions.get(`${section.id}:${team.id}`);
     const inferredGroup = recommendationGroup(entry.playstyle ?? strategy ?? facet.style, facet.costs, guideRollLevel(section, team));
     const assignedGroup = decision?.group === "featured" ? undefined : decision?.group;
-    const defaultGroup = isHero ? "heroAugment" : assignedGroup ?? inferredGroup ??
+    const defaultGroup = isHero ? "heroAugment" : inferredGroup ?? assignedGroup ??
       (manual ? usedPopulation(team.pieces) >= 9 ? "fast9" : "fast8" : undefined);
     if (!defaultGroup || (!isHero && defaultGroup === "heroAugment")) return;
-    const group = decision?.group === "featured" ? "featured" : defaultGroup;
+    const group = decision?.group && recommendationGroupAllowsGuide(decision.group, isHero) ? decision.group : defaultGroup;
     return { group, defaultGroup, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
   }
 
@@ -839,18 +839,21 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       sectionId: entry.section.id, teamId: team.id, group, tier: decision?.tier, title: cardTitle(entry, team, rating.name),
     }));
   }
-  function reorderHome(from: string, to: string) {
+  function reorderHome(from: string, to: string | undefined, targetGroup?: RecommendationGroup, after?: boolean) {
     if (!ownerEditor.working) return;
     const rows = ownerEditor.working.recommendations ?? [];
     const slots = projectPlacements(rows);
     const sectionId = slots.find(slot => slot.teamId === from)?.sectionId;
     const entry = homeEntries.find(option => option.section.id === sectionId);
-    if (!entry) return;
+    if (!entry || (targetGroup && !recommendationGroupAllowsGuide(targetGroup, entry.section.category === heroAugmentCategory))) return;
     const siblings = entry.teams.flatMap(team => {
       const group = homeRouteContext(entry, team, true)?.group;
       return group ? [{ teamId: team.id, group }] : [];
     });
-    ownerEditor.change({ recommendations: reorderRecommendation(rows, slots, from, to, siblings) });
+    const moved = reorderRecommendation(rows, slots, from, to, siblings, targetGroup, after);
+    if (moved === rows || !projectPlacements(moved).some(slot => slot.teamId === from && (!targetGroup || slot.group === targetGroup))) return false;
+    ownerEditor.change({ recommendations: moved });
+    return true;
   }
   const recommendationCards: RecommendationCard[] = homeSelections.map(({ entry, exact, team, group, rating, strategy, decision, upgradeTeam, familyId }) => {
     const { section, data } = entry;
@@ -924,7 +927,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const conditions = guideEquipmentConditions(section, entry.teams, data, patch?.build, team)?.rows
       .filter(condition => team.conditions || condition.featured || condition.kind === "required");
     return {
-      group, tier: decision?.tier, rating: shownRating, team,
+      group, tier: decision?.tier, rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: shownRating !== rating, avatars, opening: displayOpening(opening),
       manualBadge: decision?.manualBadge,

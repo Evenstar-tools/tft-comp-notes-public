@@ -201,6 +201,10 @@ const homeMaxPerGroup = 8;
 const homeMaxHeroAugment = 2;
 const homeMaxFeatured = 9;
 
+export function recommendationGroupAllowsGuide(group: RecommendationGroup, heroAugment: boolean) {
+  return group === "featured" || (group === "heroAugment") === heroAugment;
+}
+
 export function homeRecommendationGroupLimit(group: RecommendationGroup) {
   return group === "featured" ? homeMaxFeatured : group === "heroAugment" ? homeMaxHeroAugment : homeMaxPerGroup;
 }
