@@ -82,7 +82,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001177": "lv7",
     "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1": "lv8-kaisa",
   } },
-  "sample-block-0327": { slug: "ocean-ashe", boards: {
+  "sample-block-0327": { slug: "ocean-ashe", searchAliases: { "lv8-zac-vi": ["鳄鱼艾希双追", "艾希鳄鱼双追"] }, boards: {
     "00000000-0000-4000-8000-000000000020": "lv6",
     "00000000-0000-4000-8000-000000000054": "lv6-jazz",
     "00000000-0000-4000-8000-000000000122": "lv8-zac-vi",
@@ -262,9 +262,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
   } },
-  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜"] }, boards: {
+  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"] }, boards: {
     "cfd4c9e6-f92d-4fd6-819b-486ec2461c03": "lv7",
     "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb": "lv8",
+    "51c9fe08-447f-41e6-9f1b-975cf5b6053e": "lv7-leona",
+    "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11": "lv7-jazz",
+    "1ea232ff-d861-4584-a1af-6f2eeacbdd75": "lv9-mundo",
   } },
   "jazz-bard": { slug: "jazz-bard", boards: {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",

@@ -27971,11 +27971,11 @@
         {
           "id": "true-damage-senna-start",
           "type": "text",
-          "text": "大剑水滴多、三阶段前嫖到两张以上赛娜或艾克再进；禁开 K/DA 阿卡丽，靠真伤攒 320 点珠光贵气开真伤阿卡丽补上限。",
+          "text": "大剑、水滴多，三阶段前嫖到两张以上赛娜或艾克再进。",
           "elements": [
             {
               "text_run": {
-                "content": "大剑水滴多、三阶段前嫖到两张以上赛娜或艾克再进；禁开 K/DA 阿卡丽，靠真伤攒 320 点珠光贵气开真伤阿卡丽补上限。"
+                "content": "大剑、水滴多，三阶段前嫖到两张以上赛娜或艾克再进。"
               }
             }
           ]
@@ -27995,11 +27995,11 @@
         {
           "id": "true-damage-senna-roll",
           "type": "text",
-          "text": "前期三真伤攒贵气，物理装先给卢锡安、肉装给凯南或艾克；4-1 拉七卡 50 金追三星赛娜与艾克，阿卡丽未开前用奇亚娜顶位。",
+          "text": "前期三真伤攒珠光贵气，物理装先给卢锡安，肉装先给凯南或艾克。4-1拉七卡利息追三星赛娜和艾克。五真伤路线先用奇亚娜顶位，另一形态阿卡丽尚未解锁时，攒够320点珠光贵气解锁真伤阿卡丽。",
           "elements": [
             {
               "text_run": {
-                "content": "前期三真伤攒贵气，物理装先给卢锡安、肉装给凯南或艾克；4-1 拉七卡 50 金追三星赛娜与艾克，阿卡丽未开前用奇亚娜顶位。"
+                "content": "前期三真伤攒珠光贵气，物理装先给卢锡安，肉装先给凯南或艾克。4-1拉七卡利息追三星赛娜和艾克。五真伤路线先用奇亚娜顶位，另一形态阿卡丽尚未解锁时，攒够320点珠光贵气解锁真伤阿卡丽。"
               }
             }
           ]
@@ -28007,11 +28007,53 @@
         {
           "id": "true-damage-senna-cap",
           "type": "text",
-          "text": "赛娜轻语换死刃或羊刀；双三后上八补蕾欧娜并换女枪替卢锡安，多余法装战士装给真伤阿卡丽。",
+          "text": "赛娜轻语可换死刃或羊刀。双三后上八补蕾欧娜，厄运小姐两星再换卢锡安。七级若已开真伤阿卡丽且艾克扛不住，可以先用蕾欧娜换卢锡安，八级补厄运小姐恢复双制作人。多余法装战士装给真伤阿卡丽。",
           "elements": [
             {
               "text_run": {
-                "content": "赛娜轻语换死刃或羊刀；双三后上八补蕾欧娜并换女枪替卢锡安，多余法装战士装给真伤阿卡丽。"
+                "content": "赛娜轻语可换死刃或羊刀。双三后上八补蕾欧娜，厄运小姐两星再换卢锡安。七级若已开真伤阿卡丽且艾克扛不住，可以先用蕾欧娜换卢锡安，八级补厄运小姐恢复双制作人。多余法装战士装给真伤阿卡丽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-jazz-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "七级 · 三真伤爵士"
+        },
+        {
+          "id": "true-damage-senna-jazz-entry",
+          "type": "text",
+          "text": "赛娜两星再接卢锡安的输出装。艾克星级没跟上时先补前排两星，稳住后再把肉装集中给艾克。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "赛娜两星再接卢锡安的输出装。艾克星级没跟上时先补前排两星，稳住后再把肉装集中给艾克。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-jazz-swap",
+          "type": "text",
+          "text": "七级上场的不同名真伤或舞者弈子合计达到6星，就能解锁亚索换凯南。真伤阿卡丽已解锁时也能接这个位置。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级上场的不同名真伤或舞者弈子合计达到6星，就能解锁亚索换凯南。真伤阿卡丽已解锁时也能接这个位置。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-jazz-cap",
+          "type": "text",
+          "text": "八级缺前排补奎桑提。巴德先来且前排扛得住，可以补巴德开三爵士。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级缺前排补奎桑提。巴德先来且前排扛得住，可以补巴德开三爵士。"
               }
             }
           ]
@@ -28042,6 +28084,18 @@
           ]
         },
         {
+          "id": "true-damage-senna-items-lv7-leona",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+              }
+            }
+          ]
+        },
+        {
           "id": "true-damage-senna-items-lv8",
           "type": "text",
           "text": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
@@ -28049,6 +28103,30 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-items-lv9-mundo",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-items-lv7-jazz",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -28214,6 +28292,249 @@
               ]
             }
           ]
+        },
+        {
+          "id": "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
+          "name": "七级 · 真伤双护卫",
+          "category": "待分类",
+          "notes": "真伤阿卡丽到场后，艾克扛不住就用蕾欧娜换卢锡安开双护卫。八级补厄运小姐，恢复双制作人。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T02:40:39.977Z",
+          "sectionId": "true-damage-senna",
+          "pieces": [
+            {
+              "instanceId": "0df39446-0b2a-418a-9f4f-1dc1c7ff0eb5",
+              "unitId": "ekko",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "52dd751a-9053-407e-a7f0-fe4af688c116",
+              "unitId": "braum",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3f706ee5-ba71-4cb2-8e2a-0da98521fc8b",
+              "unitId": "kennen",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "acdb191f-806d-4509-bbff-9c02a772b881",
+              "unitId": "leona",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7f60ca4d-9e6c-4831-98fd-1149cfb35e70",
+              "unitId": "yasuo",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0f78ddc5-3671-4093-92e7-192af7f503bd",
+              "unitId": "akali-true-damage",
+              "position": 13,
+              "stars": 1,
+              "items": [],
+              "alternate": {
+                "instanceId": "1b66ee4f-f32e-48f7-9e05-080b4c03259b",
+                "unitId": "qiyana",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "ef5e9990-e4f3-4bd8-bca9-e58e330cfbfc",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
+          "name": "九级 · 五真伤补蒙多",
+          "category": "待分类",
+          "notes": "八级双三星稳住后再升九。富余的肉装交给蒙多，前排站开给艾克留单顶的位置。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T03:01:47.888Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "58368ba4-13ae-4717-9c97-798e73490d69",
+              "unitId": "dr-mundo",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1087891e-5813-4376-8dd2-6f9e7078dfa9",
+              "unitId": "ekko",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "04794b8e-6b59-4acd-90dd-a4a664a3f7ba",
+              "unitId": "braum",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c13669a1-d0ca-4d5c-9a3c-c0840e8c8c86",
+              "unitId": "kennen",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2b481c0a-7595-4954-a6a3-a469ee9b50c4",
+              "unitId": "leona",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "05fe2ba3-68c6-4851-9992-b1d047207e9d",
+              "unitId": "yasuo",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "42289035-89d9-4af4-9252-308a4762dcd5",
+              "unitId": "akali-true-damage",
+              "position": 13,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "ca9e5547-ab08-4d29-b64b-69ec01c20a5d",
+              "unitId": "miss-fortune",
+              "position": 21,
+              "stars": 2,
+              "items": [],
+              "alternate": {
+                "instanceId": "67c56973-8585-4158-99c4-1b654d5a728f",
+                "unitId": "lucian",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "18a7fa06-47f1-4253-b2a1-a12ce43a7284",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+          "name": "七级 · 三真伤爵士",
+          "category": "待分类",
+          "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T03:01:47.888Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "b7403e73-e8c8-4cd5-b99b-baa2589ec181",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d9f5852f-07f6-4c98-b8ee-b72c7b208e55",
+              "unitId": "ekko",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "57c65e86-5fa6-415d-b8b6-0a2cc5e42cbd",
+              "unitId": "swain",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9a5e7370-cb90-46d7-bda5-8fccba163298",
+              "unitId": "annie",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "098b89b8-a2ae-4220-ac79-90159a3084b1",
+              "unitId": "kennen",
+              "position": 12,
+              "stars": 2,
+              "items": [],
+              "alternate": {
+                "instanceId": "96017f85-f0be-46de-9a19-628641a56f0f",
+                "unitId": "yasuo",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "9189bbd6-490d-4101-adb6-f7e4d93131bd",
+              "unitId": "lucian",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2f28cbc5-7b97-4413-abf4-1d6a316e1bca",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ]
         }
       ],
       "team": {
@@ -28292,7 +28613,9 @@
       },
       "primaryTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
       "stageTeamIds": [
-        "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb"
+        "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
+        "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
+        "1ea232ff-d861-4584-a1af-6f2eeacbdd75"
       ],
       "summaryBlockId": "true-damage-senna-start"
     },

@@ -63,6 +63,7 @@ test("catalog nicknames resolve a published board without intercepting generic s
     ["sample-block-0251", "四主宰男枪", "4-jugg-graves"],
     ["sample-block-0251", "闭环男枪", "lv8-pentakill-rock"],
     ["sample-block-0171", "救生员鳄鱼艾希", "lv8-ashe"],
+    ["sample-block-0327", "鳄鱼艾希双追", "lv8-zac-vi"],
   ];
   for (const [sectionId, query, slug] of cases) {
     const section = publication.sections.find(section => section.id === sectionId);

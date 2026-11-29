@@ -3639,5 +3639,45 @@
         ]
       }
     ]
+  },
+  {
+    "sectionId": "true-damage-senna",
+    "entryTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+    "stages": [
+      {
+        "teamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "7级追三",
+        "boardRole": "stage",
+        "notes": ""
+      },
+      {
+        "teamId": "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "8级补护卫与制作人",
+        "boardRole": "stage",
+        "notes": ""
+      },
+      {
+        "teamId": "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "7级双护卫",
+        "boardRole": "stage",
+        "notes": "真伤阿卡丽到场后，艾克扛不住就用蕾欧娜换卢锡安开双护卫。八级补厄运小姐，恢复双制作人。"
+      },
+      {
+        "teamId": "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "9级补蒙多",
+        "boardRole": "stage",
+        "notes": "八级双三星稳住后再升九。富余的肉装交给蒙多，前排站开给艾克留单顶的位置。"
+      },
+      {
+        "teamId": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "三真伤爵士",
+        "boardRole": "variant",
+        "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。"
+      }
+    ]
   }
 ]

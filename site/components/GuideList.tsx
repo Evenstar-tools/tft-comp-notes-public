@@ -636,6 +636,11 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           cardId: isFocus && !cards.some(card => card.cardId === route.section.id) ? route.section.id : route.section.id + "-family-" + match.stat.clusterId });
       }
       if (matches.some(match => includesBoard(match.boards, focus))) continue;
+      // A rated upgrade card already represents the explicitly authored route.
+      const ratedStageCoversFocus = focus && route.section.reroll?.stages.some(stage =>
+        stage.boardRole === "stage" && stage.parentTeamId === focus.id &&
+        cards.some(card => card.section.id === route.section.id && card.clusterId && card.team?.id === stage.teamId));
+      if (ratedStageCoversFocus) continue;
       const core = focus && archiveCorePlacements.get(focus.id);
       if (focus && route.familyBoards.has(focus.id) && !core) {
         if (!cards.length && route === entry) cards.push(primaryCard);
@@ -915,6 +920,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     {recommended && archiveLink}
   </div>;
 
+  const editRecommendation = ownerEditor.editing
+    ? (sectionId: string, teamId: string) => ownerEditor.open("recommendations", sectionId + ":" + teamId)
+    : undefined;
+
   const renderCards = (group: Card[], groupName: string, eager: boolean) => {
     const CardTitle = groupName ? "h3" : "h2";
     return <div className="guide-list reader-list">{group.map(({ section, data, team, teams, matches, augment, siblings, family, rating: matchedRating, core, routeName, clusterId, rows, routes, cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes }, index) => {
@@ -1008,7 +1017,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const cardConditions = curated && (team?.id === conditionBoard || routes?.some(board => board.id === conditionBoard))
         ? curated.rows.filter(row => row.featured || row.recipient) : [];
       const conditionHeading = curated?.guideWide || cardConditions.some(row => row.recipient) ? "定阵条件" : "顶级条件";
-      return <article key={cardId} className={"guide-result" + (expanded ? " is-quick-open" : "")} id={"guide-card-" + cardId}>
+      const ownerEntry = showTiers && team && editRecommendation ? section.id + ":" + team.id : undefined;
+      return <article key={cardId} className={"guide-result" + (expanded ? " is-quick-open" : "")} id={"guide-card-" + cardId}
+        data-owner-editing={!!ownerEntry || undefined}
+        data-owner-selected={!!ownerEntry && ownerEditor.active?.kind === "recommendations" && ownerEditor.active.entry === ownerEntry || undefined}>
         <a className="guide-result-main" href={link} data-home-board={team?.id} aria-labelledby={titleId} aria-describedby={detailsIds}>
           <div className="guide-title-row">
             <div className="guide-card-heading">
@@ -1039,6 +1051,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           {opening && <p>{opening}</p>}
           {needle && searchDetails && <small className="guide-result-meta">{displayTraitNames(searchDetails)}</small>}
         </a>
+        {ownerEntry && team && editRecommendation && <div className="owner-home-card-action">
+          <OwnerInlineEdit label={"调整" + title + "的推荐"} onClick={() => editRecommendation(section.id, team.id)} />
+        </div>}
         {cardConditions.length > 0 && conditionBoard && <div className="guide-featured-conditions" aria-label={conditionHeading}>
           <span>{conditionHeading}</span>{cardConditions.map(condition => <a key={condition.id}
             href={conditionLink(section.id, conditionBoard, cardId)} data-home-board={conditionBoard}>
@@ -1318,7 +1333,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         cards={recommendationCards} home={home} quietUnrated={launchTransition}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
-        onEdit={ownerEditor.editing ? (sectionId, teamId) => ownerEditor.open("recommendations", sectionId + ":" + teamId) : undefined} />
+        onEdit={editRecommendation} />
       {homeOrder[0] === "recommendations" && intro}
       {!displayedCount && !crossTab.length && !showLookup && !searching && (needle || hasFilter ? emptyState : <div className="empty-inline">{!launchTransition && <p>{currentHomeEvidence ? "暂无符合条件的本版推荐" : "本版体系数据待更新"}</p>}
         {archiveLink}

@@ -90,7 +90,7 @@ def fetch_counts(url, set_name):
             params.append((key, value))
             if key == "trait":
                 traits.add(value)
-        elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?)?", value):
+        elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?|_\.\*_[0-3])?", value):
             units.add(value.rsplit("-", 1)[0])
             suffix = value.rsplit("-", 1)[1]
             if suffix == "1":
