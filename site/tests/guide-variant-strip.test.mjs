@@ -148,23 +148,26 @@ test("other authored branches retain independent cores and choose the best valid
   assert.equal(rankGuideSystems([...zeri, sister])[0], sister);
 });
 
-test("Hyperpop branches keep separate population choices and retain existing board links", () => {
+test("Hyperpop shares one route across both nine-level boards and retains the old links", () => {
   const { section, systems, boards } = guide(hyperpopSeraphine);
-  const fourLead = ["lv6-4-lead", "lv7-4-lead", "lv9-4-lead"].map(slug => resolveBoardTeamId(section.id, slug));
-  const fiveHyperpop = ["lv5", "lv6", "lv9-choreo"].map(slug => resolveBoardTeamId(section.id, slug));
-  assert.deepEqual(systems.map(system => system.teamId), [fourLead[0], fiveHyperpop[1], id("0098")]);
-  assert.match(systems[1].title, /五高能三编舞/);
-  for (const [system, ids, populations] of [[systems[0], fourLead, [6, 7, 9]], [systems[1], fiveHyperpop, [5, 6, 9]]]) {
-    const branch = boards(system);
-    const entry = branch.find(board => board.id === system.teamId);
-    const final = branch.find(board => board.id === ids.at(-1));
-    const phases = guideSystemPhases(branch, entry, final, []);
-    assert.deepEqual(phases.map(phase => phase.team.id), ids);
-    assert.deepEqual(phases.map(phase => usedPopulation(phase.team.pieces)), populations);
+  const slugs = ["lv5", "lv6", "lv6-4-lead", "lv7-4-lead", "lv8-jazz", "lv9-choreo", "lv9-4-lead"];
+  const ids = Object.fromEntries(slugs.map(slug => [slug, resolveBoardTeamId(section.id, slug)]));
+  assert.equal(systems.length, 1);
+  const [system] = systems;
+  assert.equal(system.teamId, ids.lv6);
+  assert.equal(system.title, "高能流行芬妮&炸弹");
+  assert.equal(system.stat, undefined, "The four-lead cluster must not replace the shared core sample");
+  assert.equal(section.reroll.stages.find(stage => stage.teamId === ids["lv9-choreo"]).preferCoreComparison, true);
+  assert.deepEqual(new Set(system.boardIds), new Set(Object.values(ids)));
+  const branch = boards(system);
+  const threeChoreo = branch.find(board => board.id === ids["lv9-choreo"]);
+  const fourLead = branch.find(board => board.id === ids["lv9-4-lead"]);
+  assert.deepEqual(guideSameLevelSwaps(section, branch), [{ board: fourLead, parent: threeChoreo }]);
+  for (const board of [threeChoreo, fourLead]) {
+    assert.equal(usedPopulation(board.pieces), 9);
+    assert.equal(guideRoute(section, branch, board).phases.some(phase => phase.team?.id === ids.lv6), true);
   }
-  const actualPatchBatch = read("guide-family-stats");
-  const invalidBatch = { ...actualPatchBatch, rows: [] };
-  assert.equal(guide(hyperpopSeraphine, invalidBatch).systems.length, 3);
+  assert.equal(guide(hyperpopSeraphine, { ...family, rows: [] }).systems.length, 1);
 });
 
 test("authored upgrades and swaps remain accessible within their route", () => {

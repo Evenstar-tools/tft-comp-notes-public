@@ -13,7 +13,7 @@ import { currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibl
 import { boardTitle } from "@/domain/guide-families";
 import { currentRecommendationEvidence, guideDirectoryTier, guideFamilyRows, guideTierLabels, recommendationGroup, recommendationTier,
   type GuideFamilyBatch } from "@/domain/guide-family-stats";
-import { authoredDirectoryRoutes, isArchivedRerollBoard } from "@/domain/reroll-stages";
+import { authoredDirectoryRoute, isArchivedRerollBoard } from "@/domain/reroll-stages";
 import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideUnitMatch, isEditorialSection, primaryFirst, readingNotes, sourceSummary } from "@/domain/guide-reading";
 import { guideBoardBySearchAlias, guideSearchKey, guideTraitNames, guideWearerQuery, homeGuideFilter, openingSearch } from "@/domain/guide-search";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
@@ -214,7 +214,7 @@ function searchRows<T extends { hit: SiteSearchHit; terms: string[] }>(rows: T[]
 
 function guideHit(guide: SearchGuide, team: Team, detail?: string, unit?: Unit): BoardHit {
   const { section, boardLabels, teams } = guide;
-  const routeTitle = authoredDirectoryRoutes(section).find(route => route.teamId === team.id)?.directoryTitle;
+  const routeTitle = authoredDirectoryRoute(section, team.id)?.directoryTitle;
   const name = routeTitle ?? (guideBoardKind(section, team, teams[0]) === "过渡" ? section.title : boardTitle(section, team));
   const note = detail ?? team.webTitle;
   return {

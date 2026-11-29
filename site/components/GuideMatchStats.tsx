@@ -5,6 +5,7 @@ import familyData from "@/data/guide-family-stats.json";
 import placements from "@/data/guide-placement.json";
 import type { Section } from "@/domain/document";
 import { familyRosterMatches, guideFamilyRows, recommendationTier, type GuideFamilyBatch, type GuideFamilySmallSample } from "@/domain/guide-family-stats";
+import { authoredDirectoryRoute } from "@/domain/reroll-stages";
 import { guideBoardName } from "@/domain/guide-reading";
 import { currentLaunchGuideFamily } from "@/domain/guide-variant-strip";
 import { displayGuideName } from "@/domain/trait-names.mjs";
@@ -82,7 +83,7 @@ export function guideMatchEvidence({ team, teams, section, edition, augmentName,
     const candidateReference = !rows.length && !rare.length ? formation?.board.familyReference : undefined;
     const reference = launch ? currentFormationFamilyReference(candidateReference) : candidateReference;
     function distributionGroups(view: "board" | "carry") {
-      if (!launch) return [];
+      if (!launch && !authoredDirectoryRoute(section, board.id)?.preferCoreComparison) return [];
       return guideDistributionSamples({ team: board, sectionId: section.id, edition, heroGuide, view }).options
         .map(option => ({ games: option.counts.reduce((sum, count) => sum + count, 0) }));
     }
@@ -113,8 +114,9 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
   if (launch && !populatedViews.length) return null;
   const viewLabel = (value: MatchStatsView) => value === "board" && heroGuide ? "强化样本" : views.find(([key]) => key === value)?.[1];
   const visibleViews = populatedViews.length > 0 ? populatedViews : views;
-  const preferredView = view ?? (["family", "board", "carry"] as const)
-    .find(type => groups[type].some(sample => sample.games > 0)) ?? "board";
+  const order = authoredDirectoryRoute(section, team.id)?.preferCoreComparison
+    ? ["carry", "board", "family"] as const : ["family", "board", "carry"] as const;
+  const preferredView = view ?? order.find(type => groups[type].some(sample => sample.games > 0)) ?? "board";
   const activeView = visibleViews.some(([value]) => value === preferredView) ? preferredView : visibleViews[0][0];
   const scopeNote = activeView === "family"
     ? (heroGuide ? "该英雄强化体系的整体结算样本。" : "该体系在各结算人口的整体样本。")

@@ -12,6 +12,12 @@ export function authoredDirectoryRoutes(section: Section) {
   return section.reroll?.stages.filter(stage => stage.directoryTitle) ?? [];
 }
 
+export function authoredDirectoryRoute(section: Section, teamId: string) {
+  const routes = authoredDirectoryRoutes(section);
+  const stage = section.reroll?.stages.find(stage => stage.teamId === teamId && stage.boardRole !== "variant");
+  return routes.find(route => route.teamId === teamId) ?? routes.find(route => route.teamId === stage?.parentTeamId);
+}
+
 export function isArchivedRerollBoard(section: Section, teamId: string) {
   return section.reroll?.stages.some(stage => stage.teamId === teamId && stage.archived) ?? false;
 }

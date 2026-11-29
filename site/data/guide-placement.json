@@ -476,6 +476,57 @@
         "tristana",
         "ziggs"
       ],
+      "games": 69327,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "mean": 3.9040777763353383,
+      "topFourRate": 0.6085796298700362,
+      "winRate": 0.17604973531236026,
+      "sampleScope": "吉格斯、可酷伯三星 · 不限结算人口 · 其余棋子不限",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000042",
+        "coreRoster": [
+          "kobuko",
+          "ziggs"
+        ],
+        "units": [
+          {
+            "unitId": "ziggs",
+            "stars": 3
+          },
+          {
+            "unitId": "kobuko",
+            "stars": 3
+          }
+        ]
+      },
+      "observedOn": "2026-11-29",
+      "placementCounts": [
+        12205,
+        10490,
+        10254,
+        9242,
+        8481,
+        7703,
+        6496,
+        4456
+      ],
+      "sectionId": "sample-block-0420",
+      "build": "6045507"
+    },
+    {
+      "population": 9,
+      "roster": [
+        "garen",
+        "kobuko",
+        "lulu",
+        "nidalee",
+        "seraphine",
+        "swain",
+        "teemo",
+        "tristana",
+        "ziggs"
+      ],
       "games": 37588,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&unit=DA_Lulu19-1&unit=DA_Tristana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "mean": 3.55,
@@ -514,7 +565,11 @@
         3468,
         2925,
         1886
-      ]
+      ],
+      "sourcePeriod": {
+        "patch": "PBE 19.1c",
+        "window": "旧芬妮六人核心 · 近三天"
+      }
     },
     {
       "population": 8,
@@ -7948,6 +8003,48 @@
     ]
   },
   "boardComparisons": [
+    {
+      "sectionId": "sample-block-0420",
+      "label": "两张九人名单的实战分布",
+      "coreRoster": [
+        "ziggs",
+        "kobuko"
+      ],
+      "samples": [
+        {
+          "label": "芬妮三编舞名单",
+          "scope": "芬妮三编舞名单 · 吉格斯、可酷伯三星 · 其余棋子只要求上场",
+          "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Lulu19-1&unit=DA_Tristana19-1&unit=DA_Swain19-1&unit=DA_Teemo19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Garen19-1&unit=DA_Nidalee19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+          "observedOn": "2026-11-29",
+          "placementCounts": [
+            1779,
+            899,
+            509,
+            169,
+            58,
+            18,
+            3,
+            0
+          ]
+        },
+        {
+          "label": "四主唱名单",
+          "scope": "四主唱名单 · 吉格斯、可酷伯三星 · 其余棋子只要求上场",
+          "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Lulu19-1&unit=DA_Tristana19-1&unit=DA_Swain19-1&unit=DA_Teemo19-1&unit=DA_Shyvana19-1&unit=DA_Elise19-1&unit=DA_Yunara19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+          "observedOn": "2026-11-29",
+          "placementCounts": [
+            384,
+            516,
+            472,
+            287,
+            126,
+            49,
+            11,
+            3
+          ]
+        }
+      ]
+    },
     {
       "sectionId": "sample-block-0051",
       "teamId": "00000000-0000-4000-8000-000000000059",

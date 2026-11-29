@@ -13,6 +13,7 @@ export type RecommendationCard = {
   team: Team;
   title: string;
   opening: string;
+  coreMean?: boolean;
   timing?: string;
   upgrade?: string;
   manualBadge?: string;
@@ -62,7 +63,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
           {!showMeta && index === 0 && updatedSample}
         </div>
         <div className="home-patch-cards">
-          {entries.map(({ rating, team, title, opening, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
+          {entries.map(({ rating, team, title, opening, coreMean, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
             const back = homeGuideReturn(home, cardId, team.id);
@@ -80,12 +81,13 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               const mean = formatRecommendationMean(rating.mean);
               const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
                 rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
-              const sample = ["平均排名 " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
+              const meanLabel = coreMean ? "核心均名" : "均名";
+              const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
                 rating.games.toLocaleString("zh-CN") + " 场",
-                stats && `${stats.queue} ${stats.patch} · 近 ${stats.days} 天体系样本`, rating.sampleScope,
+                !coreMean && stats && `${stats.queue} ${stats.patch} · 近 ${stats.days} 天体系样本`, rating.sampleScope,
               ].filter(Boolean).join(" · ");
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
-                <span className="home-patch-mean-row"><span className="home-patch-mean-label">均名</span> <b>{mean}</b></span>
+                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
                 {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}
               </span>;
             }
