@@ -64,6 +64,7 @@ export interface Section {
       entry?: true;
       equivalentStageId?: string;
       directoryTitle?: string;
+      preferCoreComparison?: true;
       archived?: true;
       roles?: { label: string; units: string[] }[];
       ownEvidenceOnly?: true;

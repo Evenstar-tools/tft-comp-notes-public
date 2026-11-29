@@ -149,7 +149,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     const entry = preferred.map(id => boards.find(board => board.id === id)).find(Boolean) ?? anchor;
     const name = guideBoardName(anchor);
     const branch = name.replace(/^[一二三四五六七八九十\d]+(?:级|人口)(?:上限|成型|稳血)?\s*(?:[·｜]\s*)?/, "");
-    const title = directoryRoutes.find(route => route.teamId === entry.id)?.directoryTitle ??
+    const title = directoryRoutes.find(route => route.teamId === anchor.id || route.teamId === entry.id)?.directoryTitle ??
       (row?.name || branch || (anchor.id === primary.id ? section.title : name));
     const stat = validBatch ? row : undefined;
     return { sectionId: section.id, teamId: entry.id, boardIds: boards.map(board => board.id), title, ...(stat && { stat }) };

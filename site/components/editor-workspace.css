@@ -220,7 +220,7 @@
   outline: 2px solid var(--selection-ring);
   outline-offset: 1px;
 }
-.editor .board-alternate > .editor-icon-art { border-radius: 50%; pointer-events: none; }
+.editor .board-alternate > .editor-icon-art { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .editor .editor-unit-tray .unit-name {
   position: absolute;
   inset: auto 0 0;
@@ -318,8 +318,9 @@
 .editor .workspace .item-option-copy small { font-size: 10px; color: var(--gold); }
 .editor .workspace .item-groups { max-height: 180px; overscroll-behavior: contain; }
 .editor .editor-equip-preview { display: flex; align-items: center; gap: 5px; min-height: 28px; color: var(--gold); font-size: 12px; }
-.editor .workspace:not(.matrix-workspace) .editor-equip-preview:empty { display: none; }
+.editor .workspace:not(.matrix-workspace) .editor-equip-preview:empty:not([data-has-recipe]) { display: none; }
 .editor .editor-equip-preview > span { min-width: 0; }
+.editor .editor-equip-result { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor .editor-equip-preview > .btn { flex: none; }
 .editor .editor-dossier-actions {
   display: flex;

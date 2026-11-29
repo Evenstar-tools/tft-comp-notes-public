@@ -24,7 +24,7 @@ import placementBatch from "@/data/guide-placement.json";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
 import { guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
 import { guideEquipmentConditions, guideReferenceConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
-import { isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
+import { authoredDirectoryRoute, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
 import { boardTraitLink } from "@/domain/trait-performance";
 import { editorLink, itemLink, posterShareLink, readPosterShare, type PosterShare } from "@/domain/links";
 import { posterStageTitle } from "@/domain/poster";
@@ -194,6 +194,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const launchStats = guideStatsLaunch(data.id);
   const currentSystem = systems?.find(system => system.sectionId === section.id && system.boardIds.includes(team.id));
   const archived = isArchivedRerollBoard(section, team.id);
+  const preferCoreComparison = authoredDirectoryRoute(section, team.id)?.preferCoreComparison;
   const systemBoards = archived ? [team] : currentSystem ? teams.filter(board => currentSystem.boardIds.includes(board.id)) : teams;
   const systemEntry = currentSystem && systemBoards.find(board => board.id === currentSystem.teamId);
   const displayedSystemBoards = currentSystem ? guideSystemDisplayBoards(section, systemBoards, team) : systemBoards;
@@ -592,7 +593,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     const allRows = guidePromotionRows(displayedSystemBoards, board => teamPlacement(board, section, "fixed") ??
       (heroGuide ? teamPlacement(board, section, "augment") : undefined), placementBatch);
     const rows = launchStats ? allRows.filter(row => row.mean !== undefined) : allRows;
-    const showComparison = allRows.length >= 2 && rows.some(row => row.games);
+    const showComparison = !preferCoreComparison && allRows.length >= 2 && rows.some(row => row.games);
     const visibleIds = new Set(showComparison ? rows.map(row => row.board.id) : []);
     const fallbackChoices = [...new Set(sameLevelSwaps.filter(({ board, parent }) =>
       !visibleIds.has(board.id) || !visibleIds.has(parent.id)).flatMap(({ board, parent }) => [parent, board]))];
@@ -726,7 +727,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}
       <p className="guide-overview-source">
-        {showPlayerBoard && "官方原盘 · "}{scope} · {windowLabel} · {overview.games.toLocaleString("zh-CN")} 场
+        {showPlayerBoard && "官方原盘 · "}{preferCoreComparison && placement?.sampleScope ? placement.sampleScope : scope} · {windowLabel} · {overview.games.toLocaleString("zh-CN")} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
     </>}
