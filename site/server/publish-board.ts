@@ -1,5 +1,6 @@
 import { season } from "@/data";
 import { sectionTeams } from "@/domain/document-flow";
+import { sharedConditionBoard } from "@/domain/guide-equipment-conditions";
 import { isEditorialSection } from "@/domain/guide-reading";
 import { applyBoardLayout, boardContentVersion, boardLayout, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts, sameBoardLayout, type PublishedBoardContent } from "@/domain/published-board-layout";
 import type { RepositoryBoardRevision } from "@/domain/publication-record";
@@ -11,9 +12,9 @@ import { includeRerollBoards } from "./reroll-guides";
 import { migrateS19GuideSnapshot } from "./s19-guide-cleanup";
 import { validateBoard, validateTeamConditions } from "./validate-team";
 
-export async function editablePublishedBoard(publicationId: string, sectionId: string, teamId: string) {
+export async function editablePublishedBoard(publicationId: string | undefined, sectionId: string, teamId: string) {
   const { publication: snapshot, repository } = await publishedSnapshotSource();
-  if (snapshot.id !== publicationId) throw new ApiError(409, "公开棋盘已有新版本，请返回攻略后重新打开");
+  if (publicationId !== undefined && snapshot.id !== publicationId) throw new ApiError(409, "公开棋盘已有新版本，请返回攻略后重新打开");
   const migrated = migrateS19GuideSnapshot(snapshot);
   const section = migrated.sections.find(entry => entry.id === sectionId);
   if (!section || isEditorialSection(section))
@@ -30,7 +31,7 @@ export async function editablePublishedBoard(publicationId: string, sectionId: s
   const publication = snapshot.sections.includes(section) ? snapshot : migrated;
   const requireVersion = repository || generated;
   const useBoardOverride = requireVersion || !!publication.boardOverrides?.some(edit => edit.sectionId === sectionId && edit.teamId === teamId);
-  return { publication, source: source ?? team, team, repository, requireVersion, useBoardOverride, edition };
+  return { publication, source: source ?? team, team, repository, requireVersion, useBoardOverride, edition, sharedBoardId: renderedSection && sharedConditionBoard(renderedSection, sectionTeams(renderedSection))?.id };
 }
 
 type EditableBoard = Awaited<ReturnType<typeof editablePublishedBoard>>;
@@ -109,8 +110,11 @@ export async function publishBoardFormation(publicationId: string, sectionId: st
   if (!submitted.pieces.length) throw new ApiError(400, "棋盘至少需要一枚棋子");
   validateBoard(submitted);
   validateTeamConditions(submitted.conditions);
+  validateTeamConditions(submitted.guideConditions);
   checkPositions(submitted);
-  const content = publishedBoardContent(submitted);
+  if (submitted.guideConditions !== undefined && current.sharedBoardId !== team.id)
+    throw new ApiError(400, "整套攻略条件请从来源主盘发布。");
+  const content = publishedBoardContent({ ...submitted, guideConditions: submitted.guideConditions ?? team.guideConditions });
   if (boardContentVersion(content) === boardContentVersion(team)) return { publicationId, team };
   if (useBoardOverride) return publishBoardOverride(current, sectionId, content);
   const uneditedSections = publication.boardEdits?.length

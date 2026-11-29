@@ -3,15 +3,18 @@ import {
   ApiError,
   database,
   requireOwner,
-  setSetting,
 } from "@/server/access";
 import {
   draftDocument,
   editGuidePreview,
   livePublication,
+  ownerContentBasePublication,
   publishSections,
+  restorePublication,
   synchronizeDocument,
 } from "@/server/publication";
+import { listWebEdits } from "@/server/owner-content";
+import { snapshotChanges, type RestorePreview } from "@/domain/publication-review";
 import { z } from "zod";
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("sync") }),
@@ -22,11 +25,20 @@ const actionSchema = z.discriminatedUnion("action", [
     sectionIds: z.array(z.string().max(100)).max(500),
     removeIds: z.array(z.string().max(100)).max(500).default([]),
   }),
-  z.object({ action: z.literal("rollback"), id: z.string().uuid() }),
+  z.object({ action: z.literal("rollback"), id: z.string().uuid(), expectedCurrentId: z.string().min(1).max(160).optional() }),
 ]);
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await requireOwner();
+    const headers = { "Cache-Control": "no-store" };
+    const snapshotId = new URL(request.url).searchParams.get("restore");
+    if (snapshotId !== null) {
+      if (!z.string().uuid().safeParse(snapshotId).success) throw new ApiError(400, "发布版本无效");
+      const [current, target] = await Promise.all([ownerContentBasePublication(), ownerContentBasePublication(snapshotId)]);
+      const preview: RestorePreview = { currentId: current.id, snapshotId: target.id,
+        sections: snapshotChanges(current, target), webEdits: await listWebEdits(target, "published") };
+      return Response.json(preview, { headers });
+    }
     const history = await database()
       .prepare(
         "SELECT id,created_at FROM snapshots ORDER BY created_at DESC LIMIT 20",
@@ -43,8 +55,9 @@ export async function GET() {
         live: await livePublication(),
         history: history.results,
         jobs: jobs.results,
+        webDrafts: await listWebEdits(await ownerContentBasePublication(), "drafts"),
       },
-      { headers: { "Cache-Control": "no-store" } },
+      { headers },
     );
   } catch (error) {
     return apiError(error);
@@ -77,12 +90,7 @@ export async function POST(request: Request) {
       });
     }
     if (body.action === "rollback") {
-      const row = await database()
-        .prepare("SELECT id FROM snapshots WHERE id=?")
-        .bind(String(body.id))
-        .first();
-      if (!row) throw new ApiError(404, "发布版本不存在");
-      await setSetting("published_id", String(body.id));
+      await restorePublication(body.id, body.expectedCurrentId);
       return Response.json({ live: await livePublication() });
     }
     throw new ApiError(400, "未知操作");

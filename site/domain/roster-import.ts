@@ -121,11 +121,12 @@ export function copyBoard(board: { pieces: Placement[]; instrumentPositions?: Te
 }
 
 export function independentDraft(
-  source: Pick<Team, "name" | "category" | "notes" | "instrumentPositions" | "mainStage" | "stages" | "posterFormat" | "conditions"> & { pieces: Placement[] },
+  source: Pick<Team, "name" | "category" | "notes" | "instrumentPositions" | "mainStage" | "stages" | "posterFormat" | "conditions" | "guideConditions"> & { pieces: Placement[] },
   empty: Team,
 ): Team {
   const draft: Team = { ...empty, name: source.name, category: source.category, notes: source.notes, ...copyBoard(source) };
   if (source.conditions) draft.conditions = source.conditions.map(condition => ({ ...condition }));
+  if (source.guideConditions) draft.guideConditions = source.guideConditions.map(condition => ({ ...condition }));
   if (source.mainStage) draft.mainStage = source.mainStage;
   if (source.posterFormat) draft.posterFormat = source.posterFormat;
   for (const stage of ["early", "mid"] as const) {

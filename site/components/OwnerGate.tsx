@@ -6,7 +6,9 @@ import { useOwnerSession } from "./OwnerSession";
 import { jsonPost, request } from "./api";
 import "@/app/owner-login.css";
 
-export function OwnerGate({ children, fromSearch = false }: { children: ReactNode; fromSearch?: boolean }) {
+export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHref }: {
+  children: ReactNode; fromSearch?: boolean; resumeTitle?: string; readerHref?: string;
+}) {
   const { session, error: sessionError, refresh } = useOwnerSession();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -23,7 +25,12 @@ export function OwnerGate({ children, fromSearch = false }: { children: ReactNod
     try {
       await request("/api/session", jsonPost({ code }));
       form.reset();
-      if (fromSearch) window.location.assign(ownerEditorPath);
+      if (fromSearch && pathname?.startsWith("/guides/")) {
+        const state = { ...window.history.state };
+        delete state.siteSearchVisit;
+        window.history.replaceState(state, "");
+        window.location.reload();
+      } else if (fromSearch) window.location.assign(ownerEditorPath);
       else await refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "登录失败");
@@ -35,7 +42,7 @@ export function OwnerGate({ children, fromSearch = false }: { children: ReactNod
   if (session?.isOwner) return <>{children}</>;
   return (
     <section className={fromSearch ? "owner-login owner-login-in-search" : "empty-state owner-login"}>
-      {fromSearch ? <h2>站主登录</h2> : <h1>{pathname === "/manage" ? "发布管理" : "站主工作区"}</h1>}
+      {fromSearch ? <h2>站主登录</h2> : <h1>{resumeTitle ?? (pathname === "/manage" ? "发布管理" : "站主工作区")}</h1>}
       {!session ? (
         sessionError ? <button type="button" onClick={() => void refresh()}>重新读取登录状态</button> : <p>正在读取登录状态…</p>
       ) : session.loginConfigured ? (
@@ -46,7 +53,7 @@ export function OwnerGate({ children, fromSearch = false }: { children: ReactNod
         </form>
       ) : <p>站主口令尚未配置。</p>}
       {(error || sessionError) && <p role="alert">{error || sessionError}</p>}
-      {!fromSearch && <a href="/editor">返回游客编辑器</a>}
+      {!fromSearch && <a href={readerHref ?? "/editor"}>{readerHref ? "查看公开页面" : "返回游客编辑器"}</a>}
     </section>
   );
 }

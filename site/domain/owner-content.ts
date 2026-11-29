@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { homeRecommendationGroupLimit } from "./guide-family-stats.ts";
 import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
 
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
@@ -20,9 +21,12 @@ const homeBlocks = z.array(z.enum(homeContentBlocks)).length(homeContentBlocks.l
 const recommendation = z.strictObject({
   sectionId, teamId,
   timing: z.string().trim().max(240).optional(),
+  position: z.number().int().min(1).optional(),
   override: z.enum(["pin", "include", "exclude"]).optional(),
   group: z.literal("featured").optional(),
   tier: z.enum(recommendationTiers).optional(),
+}).refine(({ group, position }) => position === undefined || position <= homeRecommendationGroupLimit(group ?? "fast8"), {
+  path: ["position"],
 });
 const guideFields = z.strictObject({
   title: z.string().trim().min(1).max(120),
@@ -41,7 +45,24 @@ const homeFields = z.strictObject({
 });
 export type GuideFields = z.infer<typeof guideFields>;
 export type HomeFields = z.infer<typeof homeFields>;
-export type OwnerContentState = { revision: number; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields };
+export type HomeRecommendation = z.infer<typeof recommendation>;
+export type PreviousRecommendations = { build: string; published?: HomeRecommendation[]; draft?: HomeRecommendation[] };
+export type OwnerContentState = {
+  revision: number; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields;
+  previousRecommendations?: PreviousRecommendations;
+};
+
+export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: HomeRecommendation): HomeRecommendation[] {
+  const index = rows.findIndex(row => row.sectionId === previous.sectionId && row.teamId === previous.teamId);
+  const current = rows[index];
+  const next = { ...current, ...previous };
+  if (previous.override && previous.group === undefined) delete next.group;
+  if ((previous.override || current?.group !== next.group) && previous.position === undefined) delete next.position;
+  if (!current) return [...rows, next];
+  if (current.override === next.override && current.position === next.position && current.timing === next.timing &&
+      current.group === next.group && current.tier === next.tier) return rows;
+  return rows.map((row, i) => i === index ? next : row);
+}
 
 const mutation = { revision: z.number().int().nonnegative(), publish: z.boolean() };
 export const ownerContentMutation = z.union([
@@ -61,7 +82,7 @@ export function applyOwnerHomeRecommendations(
   const key = ({ sectionId, teamId }: { sectionId: string; teamId: string }) => JSON.stringify([sectionId, teamId]);
   const entries = new Map<string, PatchRecommendation>();
   for (const entry of batch?.entries ?? []) {
-    const { override, pinOrder, group, tier, ...data } = entry;
+    const { override, pinOrder, position, group, tier, ...data } = entry;
     entries.set(key(entry), { ...data, ...(group && group !== "featured" && { group }) });
   }
   rows.forEach((row, index) => {
@@ -75,6 +96,7 @@ export function applyOwnerHomeRecommendations(
       ...(row.override === "pin" && { pinOrder: index }),
       ...(row.group && { group: row.group }),
       ...(row.tier && { tier: row.tier }),
+      ...(row.position !== undefined && (row.override === "pin" || row.override === "include") && { position: row.position }),
     });
   });
   return {

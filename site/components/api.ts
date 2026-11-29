@@ -1,3 +1,7 @@
+export class RequestError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
 export async function request<T = any>(
   url: string,
   options?: RequestInit,
@@ -5,7 +9,7 @@ export async function request<T = any>(
   const response = await fetch(url, options);
   const body = await response.json();
   if (!response.ok)
-    throw new Error(
+    throw new RequestError(response.status,
       (body as { error?: string }).error ?? `请求失败（${response.status}）`,
     );
   return body as T;

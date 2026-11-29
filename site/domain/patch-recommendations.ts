@@ -21,6 +21,7 @@ export type PatchRecommendation = {
   tier?: RecommendationTier;
   override?: OwnerRecommendationOverride;
   pinOrder?: number;
+  position?: number;
   manualBadge?: string;
   launchEntry?: boolean;
   timing?: string;
@@ -72,6 +73,7 @@ export function applyHomeRecommendationOverrides(batch: PatchRecommendationBatch
       ...(override.group && { group: override.group }),
       ...(override.tier && { tier: override.tier }),
       ...(override.override && { override: override.override, pinOrder: override.pinOrder }),
+      ...(override.position !== undefined && { position: override.position }),
       ...(override.manualBadge && { manualBadge: override.manualBadge }),
       ...(override.launchEntry !== undefined && { launchEntry: override.launchEntry }),
       note: override.note,

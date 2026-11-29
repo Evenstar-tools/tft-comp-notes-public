@@ -116,6 +116,11 @@ body:has(.site-search-dialog[open]) {overflow:hidden}
 @media(min-width:941px){
   body:has(.guide-reader) .site-header {position:sticky;top:0;z-index:20}
 }
+@media (min-width:941px) and (max-width:1200px) {
+  .masthead-inner:has(.studio-nav[data-owner]) .task-nav > .task-reference-link:not([href="/updates"]) {display:none}
+  .masthead-inner:has(.studio-nav[data-owner]) .task-reference {display:block}
+  .masthead-inner:has(.studio-nav[data-owner]) .task-reference .task-menu-panel {grid-template-columns:repeat(2,max-content)}
+}
 @media(max-width:940px){
   body:has(.editor) .site-header {position:relative}
   .masthead-name {font-size:clamp(1rem,4.65vw,1.125rem)}

@@ -4,9 +4,15 @@ import { canonicalGuideHref } from "../domain/links.ts";
 export const guideBoardTransferKey = "tft-guide-board-transfer-v1";
 
 export type GuideBoardTarget = { publicationId: string; sectionId: string; teamId: string; expectedBoard?: string };
+export type GuideConditionContext = {
+  boardRows: TeamCondition[];
+  guideRows: TeamCondition[];
+  source: { teamId: string; title: string; href: string };
+  reference?: { title: string; href: string; rows: TeamCondition[] };
+};
 export type GuideBoardSource = {
-  draftId: string; title: string; href: string; target?: GuideBoardTarget; published?: string; sharedConditions?: TeamCondition[];
-  sourceGuide?: SourceGuide; officialBoard?: BoardSetup; restoredPlayerTeam?: boolean;
+  draftId: string; title: string; href: string; target?: GuideBoardTarget; published?: string; sharedConditions?: TeamCondition[]; conditionContext?: GuideConditionContext;
+  publishError?: string; sourceGuide?: SourceGuide; officialBoard?: BoardSetup; restoredPlayerTeam?: boolean;
 };
 
 function guideHref(href: unknown): href is string {
@@ -22,17 +28,17 @@ export function checkedSourceGuide(value: unknown): SourceGuide | undefined {
   }
 }
 
-export function readGuideBoardTransfer(id: string): { team: Team; title: string; href: string; focusUnit?: string; target?: GuideBoardTarget; sharedConditions?: TeamCondition[]; sourceGuide?: SourceGuide } | null {
+export function readGuideBoardTransfer(id: string): { team: Team; title: string; href: string; focusUnit?: string; target?: GuideBoardTarget; sharedConditions?: TeamCondition[]; conditionContext?: GuideConditionContext; sourceGuide?: SourceGuide } | null {
   try {
     const raw = sessionStorage.getItem(guideBoardTransferKey);
     if (!raw) return null;
     const payload = JSON.parse(raw);
     if (payload?.id !== id) return null;
-    const { team, title, href, focusUnit, target, sharedConditions, sourceGuide } = payload;
+    const { team, title, href, focusUnit, target, sharedConditions, conditionContext, sourceGuide } = payload;
     if (!team || !Array.isArray(team.pieces) || !team.pieces.length || typeof title !== "string" ||
         !guideHref(href)) return null;
     return { team, title, href: canonicalGuideHref(href), target, sourceGuide: checkedSourceGuide(sourceGuide),
-      sharedConditions: Array.isArray(sharedConditions) ? sharedConditions : undefined,
+      conditionContext, sharedConditions: Array.isArray(sharedConditions) ? sharedConditions : undefined,
       focusUnit: typeof focusUnit === "string" ? focusUnit : undefined };
   } catch {
     return null;

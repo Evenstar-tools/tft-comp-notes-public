@@ -31,7 +31,7 @@ const conditionKind = z.enum(["required", "option", "upgrade"]);
 const conditionId = z.string().min(1).max(180);
 const condition = z.union([
   z.object({ kind: conditionKind, augmentId: conditionId }).strict(),
-  z.object({ kind: conditionKind, itemId: conditionId, recipientId: conditionId, replaces: conditionId.optional() }).strict(),
+  z.object({ kind: conditionKind, itemId: conditionId, recipientId: conditionId.optional(), replaces: conditionId.optional() }).strict(),
 ]);
 export const teamConditionsSchema = z.array(condition).optional();
 const schema = z.object({
@@ -45,6 +45,7 @@ const schema = z.object({
   posterFormat: z.enum(["full", "quick"]).optional(),
   boardRole: z.enum(["variant", "stage"]).optional(),
   conditions: teamConditionsSchema,
+  guideConditions: teamConditionsSchema,
   mainStage: z.enum(boardStages).optional(),
   stages: z.object({ early: teamBoardSchema.optional(), mid: teamBoardSchema.optional() }).strict().optional(),
   ...teamBoardSchema.shape,
@@ -75,8 +76,8 @@ export function validateTeamConditions(conditions: Team["conditions"]) {
   if (conditions) {
     if (new Set(conditions.map(conditionKey)).size !== conditions.length) throw new ApiError(400, "定阵条件重复");
     if (conditions.some(rule => "augmentId" in rule ? !augmentIds.has(rule.augmentId) :
-      !conditionItemCategory(itemMap.get(rule.itemId)) || !unitIds.has(rule.recipientId) ||
-      (rule.replaces !== undefined && (!itemIds.has(rule.replaces) || rule.replaces === rule.itemId)))) {
+      !conditionItemCategory(itemMap.get(rule.itemId)) || (rule.recipientId !== undefined && !unitIds.has(rule.recipientId)) ||
+      (rule.replaces !== undefined && (!rule.recipientId || !itemIds.has(rule.replaces) || rule.replaces === rule.itemId)))) {
       throw new ApiError(400, "定阵条件中的海克斯、装备或棋子无效");
     }
   }
@@ -89,6 +90,7 @@ export function validateTeam(input: unknown) {
   const team = result.data;
   validateBoard(team);
   validateTeamConditions(team.conditions);
+  validateTeamConditions(team.guideConditions);
   const latest = team.mainStage ?? "late";
   for (const stage of ["early", "mid"] as const) {
     const snapshot = team.stages?.[stage];

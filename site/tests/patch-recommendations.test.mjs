@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
-import { recommendationGroups, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
+import { homeRecommendationGroupLimit, recommendationGroups, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
 
 // Vinext resolves these existing extensionless domain imports; use the same
 // resolution for the small dependency graph under Node's native TS test runner.
@@ -86,6 +86,17 @@ test("homepage owner actions expire at the build boundary and carry configured r
   const featuredOnly = { ...published.entries[0], teamId: alternate, group: "featured" };
   assert.deepEqual(applyHomeRecommendationOverrides(published, { ...configured, entries: [tierOnly, featuredOnly] }),
     [tierOnly, featuredOnly]);
+});
+
+test("the ninth featured position is sortable and comes before a higher-rated overflow card", () => {
+  const route = (index, position) => ({
+    group: "featured", familyId: String(index), position,
+    rating: { sectionId: "id", teamId: String(index), name: String(index), mean: position ? 5 : 2, games: 100 },
+  });
+  const positioned = Array.from({ length: 9 }, (_, index) => route(index, 9 - index));
+  const selected = selectRecommendationRoutes([route(9), ...positioned]);
+  assert.equal(homeRecommendationGroupLimit("featured"), 9);
+  assert.deepEqual(selected.map(row => row.rating.teamId), positioned.toReversed().map(row => row.rating.teamId));
 });
 
 test("featured has nine independent slots, admits unsampled and hero boards, and claims boards and families first", () => {

@@ -16,6 +16,7 @@ import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
 import { ArtifactTrendRanking } from "@/components/ArtifactTrendRanking";
 import { GuideList } from "@/components/GuideList";
+import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
 import { HomeGuideBanner } from "@/components/GuideNavigation";
 import { performSiteSearch } from "@/server/site-search";
@@ -49,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
   const homeSeason = live && sameEdition(live.season.id, currentSeason.id) ? currentSeason : live?.season;
-  return (
+  const content = (
     <div className="home-library">
       {live && homeSeason && guides.length ? (
         <>
@@ -77,4 +78,5 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       </nav>}
     </div>
   );
+  return query.ownerEdit === "1" ? <OwnerGate resumeTitle="编辑本版推荐" readerHref="/">{content}</OwnerGate> : content;
 }

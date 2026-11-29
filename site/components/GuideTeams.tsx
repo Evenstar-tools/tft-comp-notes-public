@@ -23,7 +23,7 @@ import { placementEvidenceKind } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
 import { guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
-import { guideEquipmentConditions, guideReferenceConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
+import { conditionFromReader, guideConditionsAnchor, guideEquipmentConditions, guideReferenceConditions, sharedConditionBoard } from "@/domain/guide-equipment-conditions";
 import { authoredDirectoryRoute, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
 import { boardTraitLink } from "@/domain/trait-performance";
 import { editorLink, itemLink, posterShareLink, readPosterShare, type PosterShare } from "@/domain/links";
@@ -616,24 +616,34 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       </div>}
     </>;
   }
-  const workspaceAccess = !!(cloudOwner && (!publicationId || ownerEditor.authoringMode));
-  const conditionEditor = canEditPositions && sourceGuide && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
+  const conditionSource = sharedConditionBoard(section, teams) ?? primary;
+  const conditionContext = {
+    boardRows: equipmentConditions?.boardRows.map(row => conditionFromReader(row, equipmentConditions.wearer)) ?? [],
+    guideRows: equipmentConditions?.sharedRows.map(row => conditionFromReader(row)) ?? [],
+    source: { teamId: conditionSource.id, title: guideBoardName(conditionSource), href: guideLink(section.id, conditionSource.id, returnTo) + "#" + guideConditionsAnchor },
+    reference: referenceConditions && { title: referenceConditions.label,
+      href: guideLink(section.id, referenceConditions.board.id, returnTo) + "#" + guideConditionsAnchor,
+      rows: referenceConditions.rows.map(row => conditionFromReader(row, referenceConditions.wearer)) },
+  };
+  const conditionEditor = canEditTarget && sourceGuide && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
     sourceGuide={sourceGuide} owner conditions
-    sharedConditions={sharedGuideEditorConditions(teams, section.id, team.id)}
+    conditionContext={conditionContext}
     target={{ publicationId, sectionId: section.id, teamId: team.id }} />;
-  const boardActions = <div className="guide-board-actions">
+  const boardActions = <div className="guide-board-actions" data-owner={cloudOwner || undefined}>
     <button type="button" className="guide-zoom-trigger guide-board-zoom" aria-label="放大棋盘" title="放大棋盘" aria-haspopup="dialog" onClick={() => setZoomed(true)}>
       <Maximize2 size={16} aria-hidden />{detailView && <span>放大棋盘</span>}
     </button>
     <button type="button" className="guide-zoom-trigger guide-board-poster" aria-label="阵容一图流" aria-haspopup="dialog" onClick={() => setShowPoster(true)}>
       <ImageDown size={16} aria-hidden /><span>一图流</span>
     </button>
-    {sourceGuide && currentEdition && <GuideEditorLink team={officialBoard} title={editorTitle}
-      href={cloudOwner && showFlex ? boardViewLink(activeStage) : sourceGuide.href}
-      sourceGuide={sourceGuide}
-      owner={workspaceAccess} secondary={!!canEditPositions} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]}
-      sharedConditions={sharedGuideEditorConditions(teams, section.id, canEditPositions || officialBoard.conditions ? team.id : undefined)}
-      target={canEditPositions ? { publicationId, sectionId: section.id, teamId: team.id } : undefined} />}
+    {canEditTarget && sourceGuide && <GuideEditorLink team={team} title={editorTitle} href={sourceGuide.href}
+      sourceGuide={sourceGuide} conditionContext={conditionContext} owner
+      focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId, sectionId: section.id, teamId: team.id }} />}
+    {cloudOwner && publicationId && currentEdition && (!mainBoardActive || showFlex) &&
+      <button type="button" className="guide-zoom-trigger guide-editor-link" onClick={() => { pickStage(mainStage); ownerEditor.toggle(); }}>返回原盘编辑</button>}
+    {sourceGuide && currentEdition && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
+      sourceGuide={sourceGuide} owner={!!cloudOwner} secondary={!!cloudOwner}
+      sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />}
     {canEditPositions && <GuideBoardPositionEditor key={team.id} publicationId={publicationId!}
       sectionId={section.id} teamId={team.id} title={editorTitle} href={guideHref!} />}
     {cloudOwner && !publicationId && mainBoardActive && !section.reroll?.added.includes(team.id) && <details className="guide-owner-menu">
