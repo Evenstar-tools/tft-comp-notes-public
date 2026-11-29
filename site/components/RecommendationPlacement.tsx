@@ -1,15 +1,14 @@
 "use client";
 
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
-import { Check, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { RecommendationBoardPicker, type BoardChoice } from "./RecommendationBoardPicker";
+import { useMemo, useState } from "react";
 import { homeRecommendationGroupLimit, recommendationGroups, recommendationTiers,
   type RecommendationGroup, type RecommendationStrengthTier } from "@/domain/guide-family-stats";
-import { guideSearchKey } from "@/domain/guide-search";
 import type { HomeFields } from "@/domain/owner-content";
 
 export type RecommendationSlot = { sectionId: string; teamId: string; group: RecommendationGroup; title: string; tier?: RecommendationStrengthTier };
-export type RecommendationChoice = RecommendationSlot & { boardTitle: string; image?: string; names: string[]; inheritedTiming?: string };
+export type RecommendationChoice = RecommendationSlot & BoardChoice & { inheritedTiming?: string };
 export type RecommendationRows = NonNullable<HomeFields["recommendations"]>;
 export type ProjectPlacements = (rows: RecommendationRows) => RecommendationSlot[];
 
@@ -51,25 +50,10 @@ export function RecommendationPlacement({ choices, rows, initialTeam, group: tar
   choices: RecommendationChoice[]; rows: RecommendationRows; initialTeam?: string; group?: RecommendationGroup;
   project: ProjectPlacements; apply: (rows: RecommendationRows, teamId: string) => void; close: () => void;
 }) {
-  const [query, setQuery] = useState("");
   const [teamId, setTeamId] = useState(initialTeam ?? "");
   const [reordered, setReordered] = useState<RecommendationRows>();
   const [selectedTier, setSelectedTier] = useState<RecommendationStrengthTier | "">();
-  const results = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const list = results.current;
-    const selected = list?.querySelector("input:checked")?.closest("label");
-    if (!list || !selected) return;
-    const frame = requestAnimationFrame(() => {
-      const bounds = list.getBoundingClientRect();
-      const row = selected.getBoundingClientRect();
-      if (row.top < bounds.top || row.bottom > bounds.bottom) list.scrollTop += row.top - bounds.top;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [teamId]);
-  const needle = guideSearchKey(query);
-  const matches = choices.filter(option => option.names.some(name => name.includes(needle)));
-  const selected = matches.find(option => option.teamId === teamId);
+  const selected = choices.find(option => option.teamId === teamId);
   const savedRow = rows.find(row => row.teamId === teamId);
   const before = useMemo(() => project(rows), [project, rows]);
   const beforeSlot = before.find(slot => slot.teamId === teamId);
@@ -105,6 +89,7 @@ export function RecommendationPlacement({ choices, rows, initialTeam, group: tar
   const ready = available && (tierChanged || group.length !== original.length || group.some((slot, i) => slot.teamId !== original[i]?.teamId));
   const displaced = before.filter(slot => !after.some(other => other.teamId === slot.teamId));
   function select(id: string) {
+    if (id === teamId) return;
     setTeamId(id);
     setReordered(undefined);
     setSelectedTier(undefined);
@@ -113,20 +98,8 @@ export function RecommendationPlacement({ choices, rows, initialTeam, group: tar
     event.preventDefault();
     if (ready && draft && choice) apply(draft, choice.teamId);
   }}>
-    <div className="owner-placement-body"><label className="owner-placement-search">搜索全部攻略
-      <span><Search size={16} aria-hidden /><input type="search" value={query} placeholder="输入阵容名、棋盘名或别名"
-        onChange={event => { setQuery(event.target.value); select(""); }} /></span>
-    </label>
-    <fieldset className="owner-placement-results" data-picked={choice ? true : undefined}><legend>选择棋盘</legend>
-      <div ref={results}>{matches.map(option => <label key={option.teamId} className="owner-placement-option">
-        <input type="radio" name="recommendation-board" checked={choice?.teamId === option.teamId} value={option.teamId}
-          onChange={() => select(option.teamId)} />
-        {option.image && <img src={option.image} width={32} height={32} loading="lazy" alt="" />}
-        <span><strong>{option.boardTitle}</strong><small>{option.title}</small></span>
-        {choice?.teamId === option.teamId && <Check size={16} aria-hidden />}
-      </label>)}
-      {!matches.length && <p role="status">没有匹配的攻略或棋盘</p>}</div>
-    </fieldset>
+    <div className="owner-placement-body">
+      <RecommendationBoardPicker choices={choices} selected={selected} onSelect={option => select(option.teamId)} />
     {choice && <section className="owner-placement-order">
       <h3>{recommendationGroups.find(item => item.id === choice.group)?.label} · 推荐顺序{group.length > 1 && available && <small>拖动排序</small>}</h3>
       <label className="owner-placement-tier">强度评级

@@ -15,6 +15,7 @@ const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/lib/beijing-time", time], ["@/lib/home-position", position], ["@/domain/guide-search", {}],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
+  ["./RecommendationBoardPicker", { RecommendationBoardPicker: "board-picker" }],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
 function loadComponent(name) {

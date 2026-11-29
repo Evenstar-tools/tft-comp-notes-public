@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
 import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
 import { recommendationTiers } from "@/domain/patch-recommendations";
+import { RecommendationBoardPicker } from "./RecommendationBoardPicker";
 import { RequestError, request } from "./api";
 import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
 import currentPatch from "@/data/current-patch.json";
@@ -273,10 +274,7 @@ function RecommendationFields({ fields, choices, selected, select, update, place
     update({ recommendations: revised });
   }
   return <>
-    <label>攻略棋盘<select value={choice ? selected : ""} onChange={event => select(event.target.value)}>
-      <option value="">选择棋盘</option>
-      {choices.map(option => <option key={id(option)} value={id(option)}>{option.title} · {option.boardTitle}</option>)}
-    </select></label>
+    <RecommendationBoardPicker choices={choices} selected={choice} onSelect={option => select(id(option))} />
     {choice && <>
       <fieldset className="owner-recommendation-options">
         <legend>推荐栏位</legend>
