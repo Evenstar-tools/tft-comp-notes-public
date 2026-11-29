@@ -39,7 +39,6 @@
 .owner-page-bar .owner-page-primary,.owner-page-drawer .owner-page-primary {background: var(--accent); color: var(--on-accent);}
 .owner-page-layout,.owner-add-recommendation {display: inline-flex; align-items: center;}
 .owner-page-bar .owner-add-recommendation {gap: 4px; color: var(--accent);}
-.owner-recommendation-confirm {justify-self: end;}
 .owner-page-error {font-size: .875rem; color: light-dark(#9a3837,#f2a3a6);}
 .owner-page-drawer {
   position: fixed;
@@ -68,6 +67,40 @@
 .owner-page-order {display: grid; gap: 6px; margin: 0; padding: 0; list-style: none;}
 .owner-page-order li {display: flex; align-items: center; gap: 4px; padding-block-end: 5px; border-block-end: 1px solid var(--line);}
 .owner-page-order li > span {flex: 1;}
+.owner-page-drawer:has(.owner-placement) {grid-template-rows:auto minmax(0,1fr); width:min(470px,100%);}
+.owner-page-fields:has(.owner-placement) {display:block; overflow:hidden; padding:0;}
+.owner-placement {height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto;}
+.owner-placement-body {padding:18px 20px; min-height:0; overflow:auto;}
+.owner-placement footer {display:flex; justify-content:flex-end; gap:8px; padding:12px 20px max(12px,env(safe-area-inset-bottom)); border-top:1px solid var(--line);}
+.owner-placement footer button {min-height:40px; padding-inline:14px;}
+.owner-placement-search,.owner-placement-results legend,.owner-placement-order label {font-size:.875rem; font-weight:600;}
+.owner-placement-search > span {position:relative; display:flex; align-items:center;}
+.owner-placement-search svg {position:absolute; left:11px; color:var(--muted); pointer-events:none;}
+.owner-placement-search input[type="search"] {padding-left:34px; font-weight:400; min-height:42px;}
+.owner-placement-results {margin:16px 0 0; padding:0; border:0; min-width:0;}
+.owner-placement-results legend {padding:0 0 6px;}
+.owner-placement-results > div {max-height:clamp(146px,28dvh,246px); overflow:auto; overscroll-behavior:contain; border-block:1px solid var(--line);}
+.owner-placement-results .owner-placement-option {display:flex; position:relative; gap:10px; align-items:center; min-height:50px; padding:6px 9px; cursor:pointer; border-bottom:1px solid var(--line);}
+.owner-placement-option:last-child {border-bottom:0;}
+.owner-placement-option:has(:checked),.owner-placement-order li[data-selected] {background:color-mix(in srgb,var(--accent) 9%,var(--panel)); box-shadow:inset 3px 0 var(--accent);}
+.owner-placement-option:focus-within {outline:2px solid var(--accent); outline-offset:-2px;}
+.owner-placement-option input[type="radio"] {position:absolute; width:1px; height:1px; padding:0; opacity:0;}
+.owner-placement-option img {flex:none; object-fit:cover; border-radius:5px;}
+.owner-placement-option > span {flex:1; min-width:0; display:grid; line-height:1.4;}
+.owner-placement-option small,.owner-placement-results p,.owner-placement-impact {color:var(--muted); font-size:.8125rem;}
+.owner-placement-results p {padding:12px;}
+.owner-placement-option svg,.owner-placement-order li[data-selected] {color:var(--accent);}
+.owner-placement-order {margin-top:21px;}
+.owner-placement-order h3 {font-size:1rem; margin:0 0 10px;}
+.owner-placement-order select {font-weight:400;}
+.owner-placement-order ol {margin:10px 0 0; padding:0; list-style:none;}
+.owner-placement-order li {display:flex; align-items:baseline; gap:10px; padding:6px 10px; line-height:1.45;}
+.owner-placement-order li > span {min-width:1.4ch; font-variant-numeric:tabular-nums; color:var(--muted);}
+.owner-placement-order li > strong {font-size:.9rem; font-weight:500;}
+.owner-placement-order li[data-selected] > strong {font-weight:700;}
+.owner-placement-order li small {margin-left:auto; flex:none;}
+.owner-placement-order .owner-placement-impact {margin-top:8px;}
+.owner-placement-receipt {display:block; color:var(--accent); margin-block:4px; font-weight:600;}
 @media (hover:hover) and (pointer:fine) {
   .owner-page-pencil {opacity: 0;}
   .home-patch-card[data-owner-editing] .owner-page-pencil {opacity: 1;}
@@ -76,6 +109,7 @@
   }
 }
 @media (max-width:600px) {
+  .owner-placement-results[data-picked] > div {max-height:116px;}
   .owner-page-flag,.owner-page-pencil {width: 40px; height: 40px;}
   .guide-page-heading:has(> .owner-page-flag) {padding-inline-end: 46px;}
   .owner-page-bar button {min-height: 40px;}

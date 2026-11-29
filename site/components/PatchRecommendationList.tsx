@@ -27,7 +27,7 @@ export type RecommendationCard = {
   hit?: string;
 };
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, selectedEntry }: {
+export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, selectedEntry, placedTeam }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
@@ -35,6 +35,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   quietUnrated?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
   selectedEntry?: string;
+  placedTeam?: string;
 }) {
   if (!cards.length) return null;
   const groups = recommendationGroups.map(group => ({
@@ -111,6 +112,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
                     <h3 id={id + "-title"}>{title}</h3>
                     {shownStrategy && <span id={id + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
                   </div>
+                  {placedTeam === team.id && <small className="owner-placement-receipt" role="status">推荐草稿 · 组内第 {cardIndex + 1} 位</small>}
                   {hasAdvice ? <dl id={id + "-note"} className="home-patch-advice">
                     {timing && <><dt>时机</dt><dd>{timing}</dd></>}
                     {upgrade && <><dt>升等</dt><dd>{upgrade}</dd></>}
