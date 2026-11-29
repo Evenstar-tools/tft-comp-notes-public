@@ -659,7 +659,7 @@ def check_sample_bindings(boards, current, errors):
             if (url.scheme != "https" or url.netloc != "www.metatft.com" or url.path != "/explorer"
                     or query.get("set") != ["TFTSet19"] or query.get("queue") != (["PBE"] if s19_pbe else ["1100"])
                     or not active_patch or query.get("patch") != [active_patch[1]] or query.get("b_patch") != [active_patch[2]]
-                    or any(query.get(key) != ["0"] for key in ("emblem_count", "tactician_item_count", "duplicate_unit_count"))
+                    or query.get("duplicate_unit_count") != ["0"]
                     or any(not re.fullmatch(r"[A-Za-z0-9_]+-1", token) for token in query.get("unit", []))):
                 errors.append(f"{path}：线上固定终盘的来源、版本或排除条件不符")
         roster = row.get("roster")

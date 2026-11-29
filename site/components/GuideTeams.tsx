@@ -576,7 +576,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => {
     const enhanced = heroGuide ? teamPlacement(board, section, "augment") : undefined;
     if (enhanced?.games && enhanced.conditions?.kind !== "core") return enhanced;
-    return teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
+    return teamPlacement(board, section, "promotion") ?? teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
   }, placementBatch) : [];
   const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
   const showPromotionComparison = !preferCoreComparison && allPromotionRows.length >= 2 && promotionRows.some(row => row.games);

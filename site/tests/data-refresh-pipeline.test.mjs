@@ -579,7 +579,9 @@ test("fast refresh rebuilds a published board query and preserves its old exact 
   const query = new URL(current.url).searchParams;
   assert.deepEqual(query.getAll("unit").sort(), [...board.units].sort());
   assert.equal(query.get("level"), "8");
-  for (const key of ["emblem_count", "tactician_item_count", "duplicate_unit_count"]) assert.equal(query.get(key), "0");
+  assert.equal(query.get("duplicate_unit_count"), "0");
+  assert.equal(query.get("emblem_count"), null);
+  assert.equal(query.get("tactician_item_count"), null);
   const historical = after.records.find(row => row.url === oldSample.url);
   assert.deepEqual(historical, { ...oldSample, sourcePeriod: { patch: before.patch, window: "旧棋盘 · " + before.window } });
 

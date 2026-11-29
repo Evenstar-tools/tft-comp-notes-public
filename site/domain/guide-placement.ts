@@ -27,6 +27,7 @@ export interface PlacementRecord {
   sampleNote?: string;
   sampleLabel?: string;
   detailOnly?: boolean;
+  promotionCore?: boolean;
   observedOn?: string;
   build?: string;
   windowHours?: number;
@@ -130,7 +131,8 @@ export type PlacementRating = PlacementRecord & {
 };
 
 export function fixedBoardPlacementDetail(rating: PlacementRating): PlacementRating {
-  if (rating.mean !== undefined || placementEvidenceKind(rating) !== "fixed") return rating;
+  const kind = placementEvidenceKind(rating);
+  if (rating.mean !== undefined || (kind !== "fixed" && !(rating.promotionCore && kind === "core"))) return rating;
   const result = tierPerformance(rating.placementCounts);
   if (!result || result.games !== rating.games) return rating;
   return { ...rating, mean: result.mean, topFourRate: result.top4, winRate: result.win };
