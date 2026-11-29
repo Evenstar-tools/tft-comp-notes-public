@@ -2,11 +2,15 @@ import type { ContentBlock, Section } from "./document";
 import { readableSection, sectionTeams } from "./document-flow";
 import { isEditorialSection } from "./guide-reading";
 import { resolveBoardTeamId, resolveGuideSectionId } from "./guide-slugs.ts";
-import type { OwnerRecommendationOverride, RecommendationGroup } from "./guide-family-stats";
+import {
+  availableRecommendationTierGroups, recommendationTierGroup, recommendationTierGroups, recommendationTiers,
+  type OwnerRecommendationOverride, type RecommendationGroup, type RecommendationStrengthTier, type RecommendationTierGroup,
+} from "./guide-family-stats";
 import { isVersionUpdate, sameEdition } from "./version-updates";
 
-export const recommendationTiers = ["OP", "S+", "S", "S-", "A+", "A", "A-", "B"] as const;
-export type RecommendationTier = typeof recommendationTiers[number];
+export { availableRecommendationTierGroups, recommendationTierGroup, recommendationTierGroups, recommendationTiers };
+export type RecommendationTier = RecommendationStrengthTier;
+export type { RecommendationTierGroup };
 
 export type PatchRecommendation = {
   sectionId: string;

@@ -110,3 +110,35 @@ test("each optional strength tier is an unboxed SVG with an accessible label and
   assert.equal(gradients.size, tiers.length);
   assert.doesNotMatch(renderCards([recommendation("featured", "unrated")]), /home-patch-tier-mark|data-tier/);
 });
+
+test("tier filter bar hides when no card is rated and only shows present merged tier buckets", () => {
+  assert.doesNotMatch(renderCards([recommendation("fast8", "plain")]), /home-patch-tier-filter/);
+  const cards = [
+    recommendation("featured", "op-card", "OP"),
+    recommendation("reroll", "s-plus", "S+"),
+    recommendation("fast8", "s-minus", "S-"),
+    recommendation("fast8", "a-plus", "A+"),
+    recommendation("fast9", "a-minus", "A-"),
+  ];
+  const all = renderCards(cards);
+  assert.match(all, /aria-label="按评级筛选推荐阵容"/);
+  assert.match(all, /data-tier="OP"/);
+  assert.match(all, /data-tier="S"/);
+  assert.match(all, /data-tier="A"/);
+  assert.doesNotMatch(all, /aria-label="仅看 B 级"/);
+
+  const onlyS = renderCards(cards, undefined, { initialTierGroup: "S" });
+  assert.match(onlyS, /s-plus/);
+  assert.match(onlyS, /s-minus/);
+  assert.doesNotMatch(onlyS, /op-card|a-plus|a-minus|home-patch-featured|home-patch-fast9/);
+
+  const onlyA = renderCards(cards, undefined, { initialTierGroup: "A" });
+  assert.match(onlyA, /a-plus/);
+  assert.match(onlyA, /a-minus/);
+  assert.doesNotMatch(onlyA, /s-plus|s-minus|op-card/);
+
+  const missingB = renderCards(cards, undefined, { initialTierGroup: "B" });
+  assert.match(missingB, /op-card/);
+  assert.match(missingB, /s-plus/);
+  assert.match(missingB, /a-minus/);
+});

@@ -1,8 +1,7 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { formatRecommendationMean, recommendationGroups, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup } from "@/domain/guide-family-stats";
-import type { RecommendationTier } from "@/domain/patch-recommendations";
+import { availableRecommendationTierGroups, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -79,7 +78,7 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
   </svg>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, onAddFeatured, selectedEntry }: {
+export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, onAddFeatured, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
@@ -88,14 +87,20 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   onEdit?: (sectionId: string, teamId: string) => void;
   onAddFeatured?: () => void;
   selectedEntry?: string;
+  initialTierGroup?: RecommendationTierGroup;
 }) {
+  const [selectedTierGroup, setSelectedTierGroup] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
   if (!cards.length && !onAddFeatured) return null;
+  const tierGroups = availableRecommendationTierGroups(cards.map(card => card.tier));
+  const activeTierGroup = selectedTierGroup && tierGroups.includes(selectedTierGroup) ? selectedTierGroup : undefined;
+  const visibleCards = activeTierGroup ? cards.filter(card => recommendationTierGroup(card.tier) === activeTierGroup) : cards;
   const groups = recommendationGroups.map(group => ({
-    ...group, entries: cards.filter(card => card.group === group.id),
-  })).filter(group => group.entries.length > 0 || (group.id === "featured" && onAddFeatured));
+    ...group, entries: visibleCards.filter(card => card.group === group.id),
+  })).filter(group => group.entries.length > 0 || (group.id === "featured" && onAddFeatured && !activeTierGroup));
   const jumpGroups = groups.filter(group => group.entries.length > 0);
   const showJumps = jumpGroups.length > 1 || jumpGroups[0]?.id === "featured";
-  const showMeta = showJumps || Boolean(previousBuild && stats);
+  const showTierFilter = tierGroups.length > 0;
+  const showMeta = showJumps || showTierFilter || Boolean(previousBuild && stats);
   const updatedSample = stats?.updatedAt && <p className="home-patch-sample">
     {previousBuild ? <>上一版参考 · {stats.queue} {stats.patch} · </> : "数据更新 "}
     <time dateTime={stats.updatedAt} title="北京时间">{beijingDateTime.format(new Date(stats.updatedAt))}</time>
@@ -105,6 +110,15 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   return <div className="home-patch-recommendations">
     {showMeta && <div className="home-patch-meta">
       {updatedSample}
+      {showTierFilter && <div className="home-patch-tier-filter" role="group" aria-label="按评级筛选推荐阵容">
+        <span className="home-patch-tier-filter-label">评级</span>
+        <button type="button" aria-pressed={!activeTierGroup} onClick={() => setSelectedTierGroup(undefined)}>全部</button>
+        {tierGroups.map(bucket => <button key={bucket} type="button" data-tier={bucket}
+          aria-label={"仅看 " + bucket + " 级"} aria-pressed={activeTierGroup === bucket}
+          onClick={() => setSelectedTierGroup(activeTierGroup === bucket ? undefined : bucket)}>
+          <span>{bucket}</span>
+        </button>)}
+      </div>}
       {showJumps && <nav className="home-patch-jumps" aria-label="跳到推荐分组">
         {jumpGroups.map(({ id, label }) => <a key={id} href={"#home-patch-" + id}>{id === "reroll" ? "赌狗" : label}</a>)}
       </nav>}
