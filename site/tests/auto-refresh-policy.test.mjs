@@ -10,7 +10,7 @@ import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
 import { completedLaunchWindow, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
-import { publishedBoardCatalog, publishedBoardQueries, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
+import { publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
 const current = {
   seasonId: "s19-pbe",
@@ -46,6 +46,30 @@ test("a fast refresh adds placement only when the published board query plan mat
   assert.deepEqual(changedDataFiles(` M ${path}\0`, "fast", { boardQueries: true }), [path]);
   assert.throws(() => verifyCollectedModules("fast", { profile: "fast", boardQueries: true,
     modules: ["guide-family-stats", "comp-trends"] }, {}), /guide-placement/);
+});
+
+test("the final board plan read retries a disconnect and keeps stale or unverifiable samples out of the candidate", async () => {
+  const board = { teamId: "edited-board", signature: "original" };
+  const plan = { seasonId: current.seasonId, build: current.build, boards: [board] };
+  const signals = [];
+  const reconnect = async (_url, { signal }) => {
+    signals.push(signal);
+    if (signals.length === 1) throw new TypeError("fetch failed");
+    return Response.json(plan);
+  };
+  assert.equal(await publishedBoardQueryConflict(current, plan, reconnect), null);
+  assert.equal(signals.length, 2);
+  assert.notEqual(signals[0], signals[1]);
+
+  const unavailable = await publishedBoardQueryConflict(current, plan, async () => {
+    throw new TypeError("fetch failed");
+  });
+  assert.match(unavailable, /无法复核/);
+  const updated = await publishedBoardQueryConflict(current, plan,
+    async () => Response.json({ ...plan, boards: [{ ...board, signature: "new" }] }));
+  assert.match(updated, /签名已变化/);
+  const cleared = await publishedBoardQueryConflict(current, plan, async () => Response.json({ ...plan, boards: [] }));
+  assert.match(cleared, /退出线上重查计划/);
 });
 
 test("the live catalog keeps published edits available after the targeted queue clears", async () => {
