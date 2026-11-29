@@ -78,7 +78,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
 
   function open(kind: Panel, entry?: string) {
     if (!enabled || busy || (!editing && kind !== "review" && kind !== "compare")) return;
-    panelStart.current = record?.working;
+    if (active?.kind !== kind) panelStart.current = record?.working;
     setPanel({ key, kind: record?.conflicts?.length ? "compare" : kind, entry });
   }
 
@@ -88,12 +88,15 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     return storeRecovery(cacheKey, saved);
   }
 
-  function change(fields: Partial<T>) {
-    if (!record || busy || record.conflicts?.length) return;
-    const working = { ...record.working, ...fields };
+  function replaceWorking(working?: T) {
+    if (!record || !working || busy || record.conflicts?.length) return;
     const kept = remember(record, working);
     setRecords(previous => ({ ...previous, [key]: { ...record, working } }));
     setFeedback(kept ? undefined : { key, error: "浏览器暂时无法留存输入，请在离开前保存草稿。" });
+  }
+
+  function change(fields: Partial<T>) {
+    if (record) replaceWorking({ ...record.working, ...fields });
   }
 
   async function compareLatest() {
@@ -139,7 +142,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
       setRecords(previous => ({ ...previous, [key]: { ...result, working: result.draft ?? result.published } }));
       storeRecovery(cacheKey);
       panelStart.current = result.draft ?? result.published;
-      setFeedback({ key, status: publish ? "已发布" : result.draft ? "草稿已保存" : "已与公开版一致" });
+      setFeedback({ key, status: publish ? "已发布" : result.draft ? "云端草稿 · 待发布" : "已与公开版一致" });
       if (publish) {
         setPanel(undefined);
         setMode("edit");
@@ -158,8 +161,8 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   }
 
   const working = record?.working;
-  const changed = Boolean(record && JSON.stringify(record.published) !== JSON.stringify(record.working));
-  const unsaved = Boolean(record && JSON.stringify(record.draft ?? record.published) !== JSON.stringify(record.working));
+  const changed = Boolean(record && changedFields(record.published, record.working).length);
+  const unsaved = Boolean(record && changedFields(record.draft ?? record.published, record.working).length);
   const previewFields = mode === "preview" && record && key ? Object.fromEntries(Object.keys(record.working).flatMap(field => {
     const name = field as keyof T;
     return JSON.stringify(record.published[name]) === JSON.stringify(record.working[name]) ? [] : [[field, record.working[name]]];
@@ -170,8 +173,8 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     busy, error: localError, status: localStatus, open, change, persist, compareLatest, resolveConflict,
     hasCloudDraft: !!record?.draft, conflict: !!record?.stale || !!record?.conflicts?.length, conflicts: record?.conflicts,
     previousRecommendations: record?.previousRecommendations,
-    discardPanel: () => { if (panelStart.current) change(panelStart.current); setPanel(undefined); },
-    discardLocal: () => { if (record) change(record.draft ?? record.published); setPanel(undefined); },
+    discardPanel: () => { replaceWorking(panelStart.current); setPanel(undefined); },
+    discardLocal: () => { replaceWorking(record?.draft ?? record?.published); setPanel(undefined); },
     panelChanged: !!(record && panelStart.current && changedFields(record.working, panelStart.current).length),
     retry: () => { setFeedback(undefined); setRetry(value => value + 1); },
     close: () => setPanel(undefined),
@@ -188,10 +191,10 @@ type Editor<T extends Fields> = ReturnType<typeof useOwnerPageEditor<T>>;
 
 export function OwnerEditFlag<T extends Fields>({ editor }: { editor: Editor<T> }) {
   if (!editor.available) return null;
-  const label = editor.enabled ? "退出页面编辑" : "编辑页面";
-  return <button type="button" className="owner-page-flag" title={label} aria-label={label}
+  const label = editor.enabled ? "退出编辑" : "编辑本页";
+  return <button type="button" className="owner-page-flag" title={label}
     aria-pressed={editor.enabled} disabled={editor.busy} onClick={editor.toggle}>
-    {editor.enabled ? <X size={15} aria-hidden /> : <Pencil size={15} aria-hidden />}<span>{editor.enabled ? "退出编辑" : "编辑本页"}</span>
+    {editor.enabled ? <X size={15} aria-hidden /> : <Pencil size={15} aria-hidden />}<span>{label}</span>
   </button>;
 }
 
@@ -217,7 +220,7 @@ export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation }: 
           onClick={onAddRecommendation}><Plus size={16} aria-hidden />添加阵容</button>
         <button type="button" disabled={!editor.working || editor.busy} onClick={() => editor.open("recommendations")}>管理推荐</button>
       </>}
-      <button type="button" className="owner-page-layout" title="调整区块" aria-label="调整区块"
+      <button type="button" className="owner-page-layout" title="区块顺序"
         disabled={!editor.working || editor.conflict || editor.busy} onClick={() => editor.open("layout")}><LayoutList size={16} aria-hidden />区块顺序</button>
     </div>}
     <div className="owner-bar-actions">
@@ -400,7 +403,8 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     if (panel.kind === "layout") body = <OrderFields order={fields.blocks ?? [...homeContentBlocks]} labels={homeBlocks}
       onChange={blocks => change({ blocks: blocks as HomeFields["blocks"] })} />;
   }
-  return <OwnerDrawer key={panel.key + panel.kind} label={headings[panel.kind]} close={editor.close} footer={
+  const heading = panel.kind === "addRecommendation" && panel.entry ? "调整摆放位置" : headings[panel.kind];
+  return <OwnerDrawer key={panel.key + panel.kind} label={heading} close={editor.close} footer={
     panel.kind === "discard" ? <>
       <button type="button" onClick={editor.close}>返回</button><button type="button" onClick={editor.discardLocal}>确认放弃</button>
     </> : panel.kind === "review" ? <>

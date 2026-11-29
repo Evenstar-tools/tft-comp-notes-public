@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { homeRecommendationGroupLimit, recommendationGroups, type RecommendationGroup } from "@/domain/guide-family-stats";
 import { guideSearchKey } from "@/domain/guide-search";
 import type { HomeFields } from "@/domain/owner-content";
@@ -38,6 +38,18 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
   const [query, setQuery] = useState("");
   const [teamId, setTeamId] = useState(initialTeam ?? "");
   const [beforeId, setBeforeId] = useState<string>();
+  const results = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = results.current;
+    const selected = list?.querySelector("input:checked")?.closest("label");
+    if (!list || !selected) return;
+    const frame = requestAnimationFrame(() => {
+      const bounds = list.getBoundingClientRect();
+      const row = selected.getBoundingClientRect();
+      if (row.top < bounds.top || row.bottom > bounds.bottom) list.scrollTop += row.top - bounds.top;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [teamId]);
   const needle = guideSearchKey(query);
   const matches = choices.filter(option => option.names.some(name => name.includes(needle)));
   const choice = matches.find(option => option.teamId === teamId);
@@ -59,7 +71,8 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
   const after = useMemo(() => draft ? project(draft) : [], [draft, project]);
   const group = after.filter(slot => slot.group === choice?.group);
   const landed = group.findIndex(slot => slot.teamId === choice?.teamId);
-  const ready = Boolean(choice && draft && landed === position - 1);
+  const available = Boolean(choice && draft && landed === position - 1);
+  const ready = available && currentIndex !== landed;
   const displaced = before.filter(slot => !after.some(other => other.teamId === slot.teamId));
   function select(id: string) { setTeamId(id); setBeforeId(undefined); }
   return <form className="owner-placement" onSubmit={event => {
@@ -71,7 +84,7 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
         onChange={event => { setQuery(event.target.value); select(""); }} /></span>
     </label>
     <fieldset className="owner-placement-results" data-picked={choice ? true : undefined}><legend>选择棋盘</legend>
-      <div>{matches.map(option => <label key={option.teamId} className="owner-placement-option">
+      <div ref={results}>{matches.map(option => <label key={option.teamId} className="owner-placement-option">
         <input type="radio" name="recommendation-board" checked={choice?.teamId === option.teamId} value={option.teamId}
           onChange={() => select(option.teamId)} />
         {option.image && <img src={option.image} width={32} height={32} loading="lazy" alt="" />}
@@ -88,13 +101,13 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
       </select></label>
       <ol aria-label="摆放后组内顺序">{group.map((slot, index) => <li key={slot.teamId} data-selected={slot.teamId === teamId || undefined}>
         <span>{index + 1}</span><strong>{slot.title}</strong>
-        {slot.teamId === teamId && <small>{existing ? "当前选择" : "新加入"}</small>}
+        {slot.teamId === teamId && <small>{existing ? currentIndex === landed ? "当前位置" : "移至此处" : "新加入"}</small>}
       </li>)}</ol>
       {displaced.length > 0 && <p className="owner-placement-impact">移出本版推荐：{displaced.map(slot => slot.title).join("、")}</p>}
-      {!ready && <p role="status">这个位置已被其他手动推荐占用，请换一个位置或先调整现有推荐。</p>}
+      {!available && <p role="status">这个位置已被其他手动推荐占用，请换一个位置或先调整现有推荐。</p>}
     </section>}</div>
     <footer><button type="button" onClick={close}>取消</button><button className="owner-page-primary" disabled={!ready} type="submit">
-      {existing ? "应用到推荐草稿" : "加入推荐草稿"}
+      {existing ? "移动到第 " + position + " 位" : "加入推荐草稿"}
     </button></footer>
   </form>;
 }

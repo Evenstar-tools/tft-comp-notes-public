@@ -130,8 +130,9 @@ export function PublicationManager() {
         setStatus("当前发布内容已变化，请核对更新后的清单再恢复。");
         return;
       }
-      const next = await action({ action: "rollback", id: rollback }, "已恢复所选基础快照");
+      const next = await action({ action: "rollback", id: rollback, expectedCurrentId: latest.currentId }, "已恢复所选基础快照");
       if (next) { setRollback(""); setImpact(null); }
+      else { setImpact(null); setAttempt(n => n + 1); }
     } catch (error) {
       setError(error instanceof Error ? error.message : "无法重新核对恢复范围");
     } finally { setBusy(false); }

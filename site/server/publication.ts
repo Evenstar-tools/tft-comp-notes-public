@@ -126,6 +126,18 @@ export async function publishedSnapshot(): Promise<Publication> {
   return (await publishedSnapshotSource()).publication;
 }
 
+export async function restorePublication(id: string, expectedCurrentId?: string) {
+  const db = database();
+  const target = await db.prepare("SELECT id FROM snapshots WHERE id=?").bind(id).first();
+  if (!target) throw new ApiError(404, "发布版本不存在");
+  const bundledId = (await bundlePreviewSnapshot()).id;
+  const expected = expectedCurrentId ?? (await publishedSnapshotId()) ?? bundledId;
+  const restored = await db.prepare(
+    "INSERT INTO settings (key,value) SELECT 'published_id',? WHERE COALESCE((SELECT value FROM settings WHERE key='published_id'),?)=? ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+  ).bind(id, bundledId, expected).run();
+  if (!restored.meta.changes) throw new ApiError(409, "基础快照已更新，请重新核对恢复范围。");
+}
+
 export async function publicationById(id: string): Promise<Publication | null> {
   return (await storedPublication(id))?.publication ?? null;
 }

@@ -3,7 +3,6 @@ import {
   ApiError,
   database,
   requireOwner,
-  setSetting,
 } from "@/server/access";
 import {
   draftDocument,
@@ -11,6 +10,7 @@ import {
   livePublication,
   ownerContentBasePublication,
   publishSections,
+  restorePublication,
   synchronizeDocument,
 } from "@/server/publication";
 import { listWebEdits } from "@/server/owner-content";
@@ -25,7 +25,7 @@ const actionSchema = z.discriminatedUnion("action", [
     sectionIds: z.array(z.string().max(100)).max(500),
     removeIds: z.array(z.string().max(100)).max(500).default([]),
   }),
-  z.object({ action: z.literal("rollback"), id: z.string().uuid() }),
+  z.object({ action: z.literal("rollback"), id: z.string().uuid(), expectedCurrentId: z.string().min(1).max(160).optional() }),
 ]);
 export async function GET(request: Request) {
   try {
@@ -90,12 +90,7 @@ export async function POST(request: Request) {
       });
     }
     if (body.action === "rollback") {
-      const row = await database()
-        .prepare("SELECT id FROM snapshots WHERE id=?")
-        .bind(String(body.id))
-        .first();
-      if (!row) throw new ApiError(404, "发布版本不存在");
-      await setSetting("published_id", String(body.id));
+      await restorePublication(body.id, body.expectedCurrentId);
       return Response.json({ live: await livePublication() });
     }
     throw new ApiError(400, "未知操作");
