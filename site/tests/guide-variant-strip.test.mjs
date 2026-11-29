@@ -335,6 +335,11 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   assert.equal(guidePromotionRows(three, () => undefined, placement).some(row => row.mean !== undefined), false);
   const tiny = { ...fixedSample, games: 2, placementCounts: [1, 0, 0, 0, 0, 0, 0, 1] };
   assert.deepEqual(summarize(tiny), { mean: "—", tone: "limited", sample: "2场 · 少量样本" });
+  const verifiedEmpty = { ...fixedSample, games: 0, placementCounts: Array(8).fill(0) };
+  assert.deepEqual(summarize(verifiedEmpty), { mean: "—", tone: "limited", sample: "0场" });
+  const rows = sample => guidePromotionRows(three, () => sample, placement);
+  assert.equal(rows(fixedSample)[0].scope, undefined);
+  assert.equal(rows({ ...fixedSample, conditions: { kind: "full", augmentId: "Lifeguard on Duty" } })[0].scope, "实选强化");
   const augment = { ...at51, mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
   assert.deepEqual(summarize(augment), { mean: "7.20", tone: "limited", sample: "51场 · 少量样本" });
   const noted = { ...fixedSample, sampleNote: "已排除 3★ 救生员鳄鱼赌狗（仅计 2★ 鳄鱼 + 2★ 男枪）" };
