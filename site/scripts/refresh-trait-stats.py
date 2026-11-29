@@ -15,10 +15,6 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from guide_stats_window import WINDOW_KEYS, current_cohort
-import requests
-from bs4 import BeautifulSoup
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ENDPOINT = "https://api-hc.metatft.com/tft-explorer-api/traits"
@@ -36,11 +32,26 @@ def load(path):
 
 
 def fetch(url, params=None):
+    import requests
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+
     with requests.Session() as session:
         session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, backoff_factor=0.6, status_forcelist=[429, 502, 503, 504])))
         response = session.get(url, params=params, timeout=(7, 30))
         response.raise_for_status()
         return response
+
+
+def trait_pin(pin, mapping):
+    members = pin.split(",")
+    if any(member not in mapping for member in members):
+        raise ValueError(f"Unknown board trait {pin}")
+    tiers = [mapping[member] for member in members]
+    trait = tiers[0][0]
+    if any(other != trait for other, _ in tiers):
+        raise ValueError(f"Board trait alternatives must refer to a single trait: {pin}")
+    return trait, "/".join(tier for _, tier in tiers)
 
 
 def published_scopes(mapping, set_name):
@@ -60,13 +71,13 @@ def published_scopes(mapping, set_name):
         if len({key for key, _ in restrictions}) != len(restrictions) or any(not value.isascii() or not value.isdecimal() for _, value in restrictions):
             raise ValueError(f"Invalid board restrictions: {url}")
         pins = sorted(set(v for k, v in parts if k == "trait"))
-        if any(pin not in mapping for pin in pins):
-            raise ValueError(f"Unknown board trait in {url}")
-        # Keep every other pin while comparing a particular trait's tiers.
-        compared_traits = {mapping[pin][0] for pin in pins}
-        variants = [pins, *([pin for pin in pins if mapping[pin][0] != compared] for compared in compared_traits)]
+        traits_by_pin = {pin: trait_pin(pin, mapping)[0] for pin in pins}
+        # Keep each comma-separated alternatives filter intact when releasing another trait.
+        compared_traits = set(traits_by_pin.values())
+        variants = [pins, *([pin for pin in pins if traits_by_pin[pin] != compared] for compared in compared_traits)]
         for fixed in variants:
-            key = ",".join([levels[0] if levels else "", *units, *fixed, *(f"{k}={v}" for k, v in restrictions)])
+            encoded_pins = [pin.replace(",", "%2C") for pin in fixed]
+            key = ",".join([levels[0] if levels else "", *units, *encoded_pins, *(f"{k}={v}" for k, v in restrictions)])
             groups[key] = levels, units, fixed, restrictions
     return groups
 
@@ -129,18 +140,18 @@ def guide_scope(job, mapping, names, window, trait_names, set_name):
     labels = [level + "级结算" for level in levels]
     labels.extend(BOARD_FILTERS[k][0] if v == "0" else BOARD_FILTERS[k][1] + " " + v for k, v in restrictions)
     for unit in units:
-        match = re.fullmatch(r"(.*)-1(?:_(\d)(?:_(\d))?)?", unit)
-        if not match or match[1] not in names:
+        match = re.fullmatch(r"(.*)-1(?:_(\d|\.\*)(?:_(\d))?)?", unit)
+        if not match or match[1] not in names or (match[2] == ".*" and not match[3]):
             raise ValueError(f"Unknown guide unit filter {unit}")
         name, star, item = names[match[1]], match[2], match[3]
         if star:
             params.append(("unit_tier_numitems_unique", unit if item else unit + "_.*"))
         else:
             params.append(("unit_unique", unit))
-        labels.append(name + (star + "星" if star else "") + (item + "件装" if item else ""))
+        labels.append(name + (star + "星" if star and star != ".*" else "") + (item + "件装" if item else ""))
     params.extend(("trait", pin) for pin in fixed)
     for pin in fixed:
-        trait, tier = mapping[pin]
+        trait, tier = trait_pin(pin, mapping)
         labels.append(tier + trait_names[trait])
     url = "https://www.metatft.com/explorer?" + urlencode([("set", set_name), ("tab", "traits"), *(("level", n) for n in levels), *(("unit", u) for u in units), *(("trait", pin) for pin in fixed), *restrictions, *window.items()])
     stats = summarize(placements(window, params), mapping)
@@ -148,6 +159,8 @@ def guide_scope(job, mapping, names, window, trait_names, set_name):
 
 
 def crosscheck():
+    from bs4 import BeautifulSoup
+
     page = BeautifulSoup(fetch(NOXU).content, "html.parser")
     title = page.select_one("h1").get_text(strip=True)
     match = re.search(r"第\s*(\d+)\s*赛季", title)
@@ -192,6 +205,8 @@ def crosscheck():
 
 
 def main():
+    import requests
+
     args = argparse.ArgumentParser()
     args.add_argument("--output", type=Path, default=DATA / "trait-stats.json")
     opts = args.parse_args()
