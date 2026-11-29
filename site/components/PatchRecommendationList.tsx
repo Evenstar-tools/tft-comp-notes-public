@@ -21,14 +21,11 @@ export type RecommendationCard = {
   coreMean?: boolean;
   timing?: string;
   upgrade?: string;
-  manualBadge?: string;
-  manualReason?: string;
   avatars: { unit: Unit; role?: "主C" | "主坦" | "副C"; context?: { label: string; title: string } }[];
   entryTeamId?: string;
   stages: { team: Team; label: string }[];
   conditions?: GuideCondition[];
   strategy?: string;
-  badgeLabel: string;
   hit?: string;
 };
 
@@ -81,17 +78,15 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
   </svg>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, onAddFeatured, onReorder, selectedEntry, placedTeam, initialTierGroup }: {
+export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onAddFeatured, onReorder, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
   previousBuild?: boolean;
-  quietUnrated?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
   onAddFeatured?: () => void;
   onReorder?: (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
   selectedEntry?: string;
-  placedTeam?: string;
   initialTierGroup?: RecommendationTierGroup;
 }) {
   const [selectedTierGroup, setSelectedTierGroup] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
@@ -144,20 +139,16 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
         {entries.length === 0 && reorder && group !== "featured" && <button className="recommendation-empty-drop" type="button"
           data-sort-end>拖入阵容</button>}
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
-          {entries.map(({ tier, rating, team, title, opening, coreMean, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
+          {entries.map(({ tier, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit }, cardIndex) => {
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
             const back = homeGuideReturn(home, cardId, team.id);
             const href = guideLink(rating.sectionId, entryTeamId ?? team.id, back);
-            const note = opening || (!strategy ? badgeLabel : "");
+            const note = opening;
             const hasAdvice = Boolean(timing || upgrade);
-            const ratingId = rating.mean === undefined && quietUnrated ? undefined : id + (rating.mean === undefined ? "-manual" : "-mean");
+            const ratingId = rating.mean === undefined ? undefined : id + "-mean";
             let placement;
-            if (rating.mean === undefined) {
-              const label = manualBadge?.trim() || "站主推荐";
-              placement = !quietUnrated && <span id={ratingId} className="home-patch-manual-badge" role="group" title={manualReason}
-                aria-label={manualReason ? label + " · " + manualReason : label}>{label}</span>;
-            } else {
+            if (rating.mean !== undefined) {
               const tone = rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle";
               const mean = formatRecommendationMean(rating.mean);
               const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
@@ -170,6 +161,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
                 <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
                 {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}
+                {coreMean && <small className="home-patch-sample-count">{formatGameCount(rating.games)} 场</small>}
               </span>;
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
@@ -194,7 +186,6 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
                     <h3 id={id + "-title"}>{title}</h3>
                     {shownStrategy && <span id={id + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
                   </div>
-                  {placedTeam === team.id && !activeTierGroup && <small className="owner-placement-receipt" role="status">推荐草稿 · 组内第 {cardIndex + 1} 位</small>}
                   {hasAdvice ? <dl id={id + "-note"} className="home-patch-advice">
                     {timing && <><dt>时机</dt><dd>{timing}</dd></>}
                     {upgrade && <><dt>升等</dt><dd>{upgrade}</dd></>}

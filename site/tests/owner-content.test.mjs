@@ -121,7 +121,7 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     assert.equal((await PUT(request("", {
       target: { home: true }, revision: home.revision - 24 * 60 * 60 * 1000, fields: homeFields, publish: true,
     }))).status, 409);
-    for (const invalid of [{ group: "invalid" }, { group: "heroAugment", position: 2 }, { tier: "C" }, { tier: null }, { position: 10 }, { group: undefined }]) {
+    for (const invalid of [{ group: "invalid" }, { group: "heroAugment", position: 2 }, { tier: "C" }, { tier: null }, { position: 10 }, { group: "fast8", position: 501 }]) {
       const fields = { ...homeFields, recommendations: [{ ...homeFields.recommendations[0], ...invalid }] };
       assert.equal((await PUT(request("", { target: { home: true }, revision: home.revision, fields, publish: true }))).status, 400);
     }
@@ -251,7 +251,7 @@ test("owner drawer can move a selected card to featured, grade it in position, a
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
     ["@/data/current-patch.json", { default: read("current-patch") }],
-    ["./owner-page-recovery", {}], ["./RecommendationPlacement", {}], ["./RecommendationHistory", {}],
+    ["./owner-page-recovery", {}], ["./RecommendationPlacement", {}],
     ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
   ]);
   const require = createRequire(import.meta.url);

@@ -78,7 +78,7 @@ test("the recommendation card shows mean placement and win rate with a compact g
   const html = renderCards([{
     group: "fast9", title: "速九阵容", team: { id: "board" },
     rating: { sectionId: "guide", mean: 3.41, games: 1234, topFourRate: .681, winRate: .215, sampleScope: "9 级结算" },
-    manualBadge: "不应显示", timing: "血量和经济都高再上九。", upgrade: "经济足够时升九。", avatars: [], stages: [],
+    timing: "血量和经济都高再上九。", upgrade: "经济足够时升九。", avatars: [], stages: [],
   }], sampledBatch);
   assert.match(html, /title="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
   assert.match(html, /aria-label="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
@@ -91,16 +91,14 @@ test("the recommendation card shows mean placement and win rate with a compact g
   assert.doesNotMatch(visibleText, /提档|不应显示|前四|登顶|\d+(?:\.\d+)?K?\s*场/);
 });
 
-test("an unsampled recommendation shows the owner label and reason without a placement metric", () => {
+test("an unsampled recommendation leaves the data slot empty; core samples show their own label and count", () => {
   const card = {
     group: "fast9", title: "探戈爵士卡牌", team: { id: "board" },
     rating: { sectionId: "guide", teamId: "board", name: "探戈爵士卡牌", carryId: "twistedfate" },
-    manualReason: "七级来牌特别顺才走", avatars: [], stages: [],
+    opening: "", avatars: [], stages: [],
   };
   const html = renderCards([card]);
   assert.match(html, /href="\/guides\/guide\?team=board/);
-  assert.match(html, /id="guide-card-patch-guide-board-manual" class="home-patch-manual-badge" role="group" title="七级来牌特别顺才走" aria-label="站主推荐 · 七级来牌特别顺才走">站主推荐<\/span>/);
-  assert.match(html, /aria-describedby="[^"]*guide-card-patch-guide-board-manual"/);
   assert.doesNotMatch(html, /均名|平均排名|前四|夺冠率|home-patch-mean|home-patch-sample|数据更新/);
   assert.doesNotMatch(html, /owner-home-card-action|data-owner-editing|调整探戈爵士卡牌的推荐/);
   const editing = renderCards([card], undefined, { onEdit: () => {}, selectedEntry: "guide:board" });
@@ -111,9 +109,14 @@ test("an unsampled recommendation shows the owner label and reason without a pla
   }], sampledBatch);
   assert.match(mixed, /采样窗口跨热补/);
   assert.match(mixed, /均名<\/span> <b>4\.12<\/b>/);
-  assert.doesNotMatch(mixed, /home-patch-win-rate|夺冠率/);
-  assert.match(mixed, /站主推荐<\/span>/);
-  assert.match(renderCards([{ ...card, manualBadge: "版本首发" }]), /aria-label="版本首发 · 七级来牌特别顺才走">版本首发<\/span>/);
+  assert.doesNotMatch(mixed, /home-patch-win-rate|夺冠率|站主推荐|推荐草稿|\d+ 人口/);
+  const sampledCore = renderCards([{ ...card, coreMean: true, rating: {
+    sectionId: "guide", mean: 3.90, games: 1443, winRate: .1337, sampleScope: "近三天 · 不限人口",
+  } }], sampledBatch);
+  assert.match(sampledCore, /核心均名<\/span> <b>3\.90<\/b>/);
+  assert.match(sampledCore, /夺冠率 <b>13\.4%<\/b>/);
+  assert.match(sampledCore, /home-patch-sample-count">1\.4K 场/);
+  assert.doesNotMatch(sampledCore, /体系样本/);
 });
 
 function recommendation(group, id, tier) {

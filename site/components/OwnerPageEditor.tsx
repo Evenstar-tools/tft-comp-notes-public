@@ -11,7 +11,6 @@ import { RequestError, request } from "./api";
 import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
 import currentPatch from "@/data/current-patch.json";
 import { recommendationGroups } from "@/domain/guide-family-stats";
-import { RecommendationHistory } from "./RecommendationHistory";
 import "./owner-page-editor.css";
 
 type Fields = PageFields;
@@ -410,7 +409,7 @@ function PublishChanges({ published, working, scope, choices, project }: {
 }
 
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; build?: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
   const panel = editor.active;
   if (!panel || !editor.working) return null;
   let body: ReactNode;
@@ -440,10 +439,9 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       <label>标题<input maxLength={120} value={fields.introTitle} onChange={event => change({ introTitle: event.target.value })} /></label>
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
     </>;
-    if (panel.kind === "recommendations") body = <><RecommendationHistory build={props.build} history={editor.previousRecommendations}
-      rows={fields.recommendations ?? []} choices={props.choices} onChange={recommendations => change({ recommendations })} /><RecommendationFields
+    if (panel.kind === "recommendations") body = <RecommendationFields
       fields={fields} choices={props.choices} selected={panel.entry} select={entry => editor.open(panel.kind, entry)}
-      update={change} place={entry => editor.open("addRecommendation", entry)} /></>;
+      update={change} place={entry => editor.open("addRecommendation", entry)} />;
     if (panel.kind === "addRecommendation") body = <RecommendationPlacement choices={props.choices} rows={fields.recommendations ?? []}
       initialTeam={props.choices.find(choice => choice.sectionId + ":" + choice.teamId === panel.entry)?.teamId} project={props.project}
       close={editor.close} apply={(recommendations, teamId) => { change({ recommendations }); editor.close(); props.onPlaced(teamId); }} />;

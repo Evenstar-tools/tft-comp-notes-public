@@ -715,7 +715,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
 
   type HomeEntry = typeof library.regular[number] & { matches?: Candidate["matches"] };
   type HomeSelection = {
-    entry: HomeEntry; team: Team; group: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
+    entry: HomeEntry; team: Team; group: RecommendationGroup; defaultGroup?: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
     relatedFamilyIds?: string[];
     strategy?: string; exact?: Candidate["matches"][number]; decision?: PatchRecommendation;
     override?: PatchRecommendation["override"]; pinOrder?: number; position?: number; launchOrder?: number; upgradeTeam?: Team;
@@ -859,18 +859,19 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const { section, data } = entry;
     const directoryRoute = authoredDirectoryRoute(section, team.id);
     const mergedAnchor = directoryRoute && entry.teams.find(board => board.id === directoryRoute.teamId && board.id !== team.id);
-    const sharedCore = mergedAnchor && currentHomeEvidence && rating.mean !== undefined
-      ? guideCorePlacement(section, [mergedAnchor], mergedAnchor.id, { boundOnly: true }) : undefined;
-    const shownRating = sharedCore?.mean !== undefined && rating.mean !== undefined ? {
+    const sharedCore = rating.mean === undefined
+      ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch).get(team.id)
+      : mergedAnchor && currentHomeEvidence && guideCorePlacement(section, [mergedAnchor], mergedAnchor.id, { boundOnly: true });
+    const shownRating = sharedCore && sharedCore.mean !== undefined ? {
       ...rating, ...sharedCore, mean: sharedCore.mean,
       sampleScope: [sharedCore.patch, sharedCore.window, sharedCore.sampleScope].filter(Boolean).join(" · "),
     } : rating;
     const notes = readingNotes(section, team, data);
     const primary = entry.teams[0]?.id === team.id;
     const [original, short] = shortOpenings[guideTitleWithoutPlaystyle(section.title, entry.playstyle)] ?? [];
-    const advice = decision?.status === "recommended" || decision?.status === "conditional" ? decision.note : undefined;
+    const advice = decision?.status === "recommended" || decision?.status === "conditional" ? decision.note.trim() : "";
     const authoredOpening = displayOpening(notes.opening);
-    const opening = advice ?? (primary && authoredOpening.trim() === original ? short : homeOpening(authoredOpening, rating.name));
+    const opening = advice || (primary && authoredOpening.trim() === original ? short : homeOpening(authoredOpening, rating.name));
     const roles = notes.roles;
     const roster = guideRoster(team, data, roles);
     const lineup: RecommendationCard["avatars"] = roster.map(({ unit, role }) => ({
@@ -930,8 +931,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       group, tier: decision?.tier, rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: shownRating !== rating, avatars, opening: displayOpening(opening),
-      manualBadge: decision?.manualBadge,
-      manualReason: !hasHomeRecommendationSample(rating) && decision ? displayTraitNames(decision.note) : undefined,
       timing: decision?.timing && displayTraitNames(decision.timing),
       upgrade: decision?.upgrade && displayTraitNames(decision.upgrade),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
@@ -939,7 +938,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       stages: [...stages.values()],
       conditions,
       strategy,
-      badgeLabel: route.find(phase => phase.team?.id === team.id)?.label || population + " 人口",
       hit: exact?.unitLabel ?? exact?.context,
     };
   });
@@ -1287,7 +1285,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       : <HomeGuideBanner patch={patch} />}
     <OwnerEditBar editor={ownerEditor}
       onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
-    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} build={patch?.build} choices={recommendationChoices}
+    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
       project={projectPlacements} onPlaced={showPlacement} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">
@@ -1447,12 +1445,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     {recommended && <>
       {homeOrder[0] === "intro" && intro}
       <PatchRecommendationList stats={!launchTransition || homeSelections.some(route => hasHomeRecommendationSample(route.rating)) ? recommendationSnapshot : undefined}
-        cards={recommendationCards} home={home} quietUnrated={launchTransition}
+        cards={recommendationCards} home={home}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
         onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation") : undefined}
         onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
-        onEdit={editRecommendation} placedTeam={ownerEditor.editing && ownerEditor.changed ? placementFocus?.teamId : undefined} />
+        onEdit={editRecommendation} />
       {homeOrder[0] === "recommendations" && intro}
       {!displayedCount && !crossTab.length && !showLookup && !searching && (needle || hasFilter ? emptyState : <div className="empty-inline">{!launchTransition && <p>{currentHomeEvidence ? "暂无符合条件的本版推荐" : "本版体系数据待更新"}</p>}
         {archiveLink}

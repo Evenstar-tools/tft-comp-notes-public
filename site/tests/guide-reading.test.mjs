@@ -460,7 +460,7 @@ test("home uses the exact 4.40 cutoff, leaving the archive tier at 4.50 and acce
   assert.equal(recommendationTier(highCap.rating), "recommended");
 });
 
-test("home selection shares twelve slots across regular, augment and manual recommendations", () => {
+test("home selection adds manual recommendations on top of the twelve automatic slots", () => {
   const reroll = [homeRoute("reroll", "reroll-b", 4.21), homeRoute("reroll", "reroll-a", 4.20)];
   const fastEight = Array.from({ length: 12 }, (_, i) => homeRoute("fast8", "eight-" + i, 3.90 + i / 100));
   const fastNine = [homeRoute("fast9", "nine-a", 4.22), homeRoute("fast9", "nine-b", 4.24)];
@@ -471,7 +471,14 @@ test("home selection shares twelve slots across regular, augment and manual reco
   assert.deepEqual(selectRecommendationRoutes(rows), [reroll[1], reroll[0], ...fastEight.slice(0, 8), ...augments.slice(0, 2)]);
   const manual = { ...homeRoute("reroll", "manual"), override: "include" };
   assert.deepEqual(selectRecommendationRoutes([manual, ...rows]),
-    [reroll[1], manual, ...fastEight.slice(0, 8), ...augments.slice(0, 2)]);
+    [reroll[1], reroll[0], manual, ...fastEight.slice(0, 8), ...augments.slice(0, 2)]);
+  const scoredManual = { ...fastEight[8], override: "include", position: 9 };
+  const moved = { ...fastEight[1], group: "fast9", defaultGroup: "fast8", override: "include", position: 1 };
+  assert.deepEqual(selectRecommendationRoutes([...rows, scoredManual]).map(row => row.rating.teamId),
+    [reroll[1], reroll[0], ...fastEight.slice(0, 9), ...augments.slice(0, 2)].map(row => row.rating.teamId));
+  const reclassified = selectRecommendationRoutes([...rows.filter(row => row !== fastEight[1]), moved]);
+  assert.equal(reclassified.length, 12);
+  assert.equal(reclassified.find(row => row.rating.teamId === moved.rating.teamId).group, "fast9");
 });
 
 test("home chooses the strongest branch for one guide slot and breaks ties by games then cluster ID", () => {

@@ -17,7 +17,7 @@ function insertBoard(rows: RecommendationRows, choice: RecommendationSlot, peers
   const order = peers.map(row => row.teamId);
   order.splice(position - 1, 0, choice.teamId);
   const groups = new Map([...choices, ...peers].map(row => [row.teamId, row.group]));
-  const limit = homeRecommendationGroupLimit(choice.group);
+  const limit = choice.group === "featured" ? homeRecommendationGroupLimit("featured") : order.length;
   const existing = rows.find(row => row.teamId === choice.teamId);
   const next = rows.flatMap(row => {
     if (row.teamId === choice.teamId) return [];
@@ -50,7 +50,8 @@ export function reorderRecommendation(rows: RecommendationRows, slots: Recommend
   const compacted = sameGroup ? rows : rows.map(row =>
     row.position !== undefined && sourcePositions.has(row.teamId) ? { ...row, position: sourcePositions.get(row.teamId) } : row);
   const peers = destination.filter(slot => slot.teamId !== from);
-  const slot = Math.min(homeRecommendationGroupLimit(group), peers.length + 1, target + 1 + Number(!sameGroup && after));
+  const limit = group === "featured" ? homeRecommendationGroupLimit(group) : peers.length + 1;
+  const slot = Math.min(limit, target + 1 + Number(!sameGroup && after));
   const previous = rows.find(row => row.teamId === from);
   const explicitGroup = !sameGroup || group === "featured" ? group : previous?.group;
   return insertBoard(compacted, { ...source, group }, peers, slot, [...choices, ...slots], explicitGroup);
@@ -88,7 +89,8 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
   const currentIndex = original.findIndex(slot => slot.teamId === teamId);
   const groupChanged = Boolean(selectedGroup && groupOverride !== savedRow?.group);
   const positioned = reordered ?? (choice && (existing && !groupChanged ? rows : insertBoard(rows, choice, peers,
-    existing ? currentIndex + 1 : Math.min(peers.length + 1, homeRecommendationGroupLimit(choice.group)),
+    existing ? currentIndex + 1 : choice.group === "featured"
+      ? Math.min(peers.length + 1, homeRecommendationGroupLimit("featured")) : peers.length + 1,
     [...choices, ...before], groupOverride)));
   const draft = useMemo(() => {
     if (!choice || !positioned || selectedTier === undefined) return positioned;

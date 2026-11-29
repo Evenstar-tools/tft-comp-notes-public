@@ -126,7 +126,6 @@
 .owner-placement-order li[data-selected] > strong {font-weight:700;}
 .owner-placement-order li small {margin-left:auto; flex:none;}
 .owner-placement-order .owner-placement-impact {margin-top:8px;}
-.owner-placement-receipt {display:block; color:var(--accent); margin-block:4px; font-weight:600;}
 .owner-page-drawer .owner-discard {margin-inline-end:auto; border-color:transparent; color:var(--muted);}
 .owner-review-scope {color:var(--muted); font-weight:600;}
 .owner-publish-diff {margin:0;}
