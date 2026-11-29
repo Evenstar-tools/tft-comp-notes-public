@@ -3897,7 +3897,11 @@
       ],
       "mean": 6.0,
       "topFourRate": 0.1424802110817942,
-      "winRate": 0.002638522427440633
+      "winRate": 0.002638522427440633,
+      "sourcePeriod": {
+        "patch": "PBE 19.1c",
+        "window": "旧棋盘 · 近三天 · 19.1c 滚动"
+      }
     },
     {
       "population": 8,
@@ -8550,6 +8554,122 @@
       "mean": 3.44,
       "topFourRate": 0.7277142857142858,
       "winRate": 0.14314285714285716
+    },
+    {
+      "sectionId": "sample-block-0338",
+      "population": 8,
+      "roster": [
+        "gnar",
+        "locke",
+        "olaf",
+        "pyke",
+        "shyvana",
+        "swain",
+        "vayne",
+        "yorick"
+      ],
+      "querySignature": "[8,[\"gnar\",\"locke\",\"olaf\",\"pyke\",\"shyvana\",\"swain\",\"vayne\",\"yorick\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000001283",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Gnar19-1&unit=DA_Locke19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        0,
+        0,
+        2,
+        2,
+        3,
+        2,
+        0,
+        1
+      ],
+      "games": 10,
+      "observedOn": "2026-11-29",
+      "mean": 4.9,
+      "topFourRate": 0.4,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "sample-block-0338",
+      "population": 9,
+      "roster": [
+        "camille",
+        "gnar",
+        "locke",
+        "olaf",
+        "pyke",
+        "swain",
+        "varus",
+        "vayne",
+        "yorick"
+      ],
+      "querySignature": "[9,[\"camille\",\"gnar\",\"locke\",\"olaf\",\"pyke\",\"swain\",\"varus\",\"vayne\",\"yorick\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000078",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Gnar19-1&unit=DA_Locke19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Swain19-1&unit=DA_Varus19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        521,
+        1120,
+        1638,
+        1629,
+        1236,
+        857,
+        475,
+        185
+      ],
+      "games": 7661,
+      "observedOn": "2026-11-29",
+      "mean": 3.96,
+      "topFourRate": 0.640647435060697,
+      "winRate": 0.06800678762563633
+    },
+    {
+      "sectionId": "sample-block-0338",
+      "population": 9,
+      "roster": [
+        "camille",
+        "locke",
+        "olaf",
+        "pyke",
+        "samira",
+        "shyvana",
+        "swain",
+        "varus",
+        "vayne"
+      ],
+      "querySignature": "[9,[\"camille\",\"locke\",\"olaf\",\"pyke\",\"samira\",\"shyvana\",\"swain\",\"varus\",\"vayne\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Locke19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Samira19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&unit=DA_Varus19-1&unit=DA_Vayne19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        233,
+        588,
+        797,
+        726,
+        516,
+        325,
+        188,
+        67
+      ],
+      "games": 3440,
+      "observedOn": "2026-11-29",
+      "mean": 3.8,
+      "topFourRate": 0.6813953488372093,
+      "winRate": 0.06773255813953488
     }
   ],
   "edition": "s19-pbe-19.1",

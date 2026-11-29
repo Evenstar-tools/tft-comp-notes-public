@@ -93,6 +93,7 @@ const guideConditions: Partial<Record<string, {
     { itemId: "emblem-prodigy", recipientId: "amumu", kind: "required", action: "七级给阿木木天才纹章。拉露恩到手后接替拉克丝，维持 5 天才。" },
   ],
 }, [GUIDE_SECTION_IDS.rockVayne]: {
+  boardId: "00000000-0000-4000-8000-000000000068",
   conditions: [
     { itemId: "emblem-rock", kind: "option", featured: true },
     { itemId: "TFT_Item_ForceOfNature", kind: "option", featured: true },

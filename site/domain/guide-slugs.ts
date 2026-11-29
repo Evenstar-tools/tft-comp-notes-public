@@ -203,6 +203,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000068": "lv10-nunu",
     "00000000-0000-4000-8000-000000000078": "lv9-pyke",
     "00000000-0000-4000-8000-000000001283": "lv8",
+    "afd26325-6c8d-4153-af37-de8310e5c48c": "lv9-shyvana",
   } },
   "sample-block-0411": { slug: "heartsteel-yone", boards: {
     "00000000-0000-4000-8000-000000000095": "lv8",

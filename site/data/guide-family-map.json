@@ -29,6 +29,29 @@
       ]
     },
     {
+      "clusterId": "429029",
+      "sourceName": "Rock Vayne Pyke",
+      "name": "七摇滚龙女莎弥拉",
+      "sectionId": "sample-block-0338",
+      "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c",
+      "carryIds": [
+        "vayne",
+        "pyke"
+      ],
+      "url": "https://www.metatft.com/pbe-comps#DA_DemonVision19-DA_Vayne19-DA_Swain19",
+      "representativeUnits": [
+        "DA_Camille19",
+        "DA_Locke19",
+        "DA_Olaf19",
+        "DA_Pyke19",
+        "DA_Samira19",
+        "DA_Shyvana19",
+        "DA_Swain19",
+        "DA_Varus19",
+        "DA_Vayne19"
+      ]
+    },
+    {
       "clusterId": "429028",
       "sourceName": "Beach Pop Zac Graves",
       "name": "七海洋扎克男枪",
