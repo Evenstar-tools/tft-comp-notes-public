@@ -220,7 +220,7 @@
   outline: 2px solid var(--selection-ring);
   outline-offset: 1px;
 }
-.editor .board-alternate > .editor-icon-art { border-radius: 50%; pointer-events: none; }
+.editor .board-alternate > .editor-icon-art { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .editor .editor-unit-tray .unit-name {
   position: absolute;
   inset: auto 0 0;
