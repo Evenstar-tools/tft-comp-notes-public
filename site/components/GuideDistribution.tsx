@@ -76,7 +76,7 @@ export function GuideDistribution({ ratings = [], ...input }: DistributionInput)
     showCaption={options.length > 1 || !ratings.length || ratings.some(rating => rating.conditions || rating.sampleScope)} />;
   return <details className="guide-distribution">
     <summary>{comparisons.length > 0 && options.length > 1
-      ? comparison?.teamId ? "名次分布与成型对照" : "名次分布与追三星对比"
+      ? comparison?.label ?? (comparison?.teamId ? "名次分布与成型对照" : "名次分布与追三星对比")
       : "名次分布"}</summary>
     {options.length === 1 ? chart(options[0]) : <fieldset className="distribution-scopes">
       <legend>名次统计范围</legend>

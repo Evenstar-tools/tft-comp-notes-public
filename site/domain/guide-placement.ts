@@ -55,6 +55,7 @@ export interface PlacementBatch {
   renataNasusReference?: { url: string; observedOn?: string; placementCounts?: number[] };
   boardComparisons?: {
     sectionId: string;
+    label?: string;
     teamId?: string;
     coreRoster: string[];
     samples: { label: string; scope: string; url: string; observedOn: string; placementCounts: number[] }[];

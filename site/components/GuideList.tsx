@@ -13,7 +13,7 @@ import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
 import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-families";
 import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
-import { authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
+import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
 import { activeHomeRecommendationOverrides, patchRecommendationLabels, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
 import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
@@ -29,7 +29,7 @@ import { HomeGuideBanner } from "./GuideNavigation";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 import { siteSearchIntent, type SiteSearchResponse } from "@/domain/site-search";
 import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
-import { guideBoardKind, guideDirectoryCorePlacements, type GuideCorePlacement } from "./GuidePlacement";
+import { guideBoardKind, guideCorePlacement, guideDirectoryCorePlacements, type GuideCorePlacement } from "./GuidePlacement";
 import { formationCoreResult } from "./GuideFormationStats";
 import { PatchRecommendationList, type RecommendationCard } from "./PatchRecommendationList";
 import { useOwnerSession } from "./OwnerSession";
@@ -608,13 +608,17 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const matches = hasCurrentStats ? matchingRows(route) : [];
       if (route.directoryRoutes.length) {
         for (const { teamId, directoryTitle } of route.directoryRoutes) {
-          const hit = route.matches.find(result => result.board.id === teamId);
+          const belongs = (board: Team) => authoredDirectoryRoute(route.section, board.id)?.teamId === teamId;
+          const hit = route.matches.find(result => result.board.id === teamId) ??
+            route.matches.find(result => belongs(result.board));
           if (!hit) continue;
+          const choices = route.teams.filter(board => belongs(board) && usedPopulation(board.pieces) === usedPopulation(hit.board.pieces));
           const core = archiveCorePlacements.get(teamId);
           const rating = matches.find(match => match.team.id === teamId)?.stat ??
             (core?.mean !== undefined ? { ...core, mean: core.mean } : undefined);
           cards.push({
             ...entry, ...route, team: hit.board, core, rating, routeName: directoryTitle,
+            routes: choices.length > 1 ? choices : undefined,
             cardId: route.section.id + "-" + teamId, rank: hit.rank, context: hit.context,
             unitLabel: hit.unitLabel, tier: boardTier(route.section, hit.board, rating),
           });
@@ -768,6 +772,14 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const homeSelections = homeCandidates === currentHomeCandidates ? currentHomeRoutes : selectRecommendationRoutes(homeCandidates);
   const recommendationCards: RecommendationCard[] = homeSelections.map(({ entry, exact, team, group, rating, strategy, decision, upgradeTeam, familyId }) => {
     const { section, data } = entry;
+    const directoryRoute = authoredDirectoryRoute(section, team.id);
+    const mergedAnchor = directoryRoute && entry.teams.find(board => board.id === directoryRoute.teamId && board.id !== team.id);
+    const sharedCore = mergedAnchor && currentHomeEvidence && rating.mean !== undefined
+      ? guideCorePlacement(section, [mergedAnchor], mergedAnchor.id, { boundOnly: true }) : undefined;
+    const shownRating = sharedCore?.mean !== undefined && rating.mean !== undefined ? {
+      ...rating, ...sharedCore, mean: sharedCore.mean,
+      sampleScope: [sharedCore.patch, sharedCore.window, sharedCore.sampleScope].filter(Boolean).join(" · "),
+    } : rating;
     const notes = readingNotes(section, team, data);
     const primary = entry.teams[0]?.id === team.id;
     const [original, short] = shortOpenings[guideTitleWithoutPlaystyle(section.title, entry.playstyle)] ?? [];
@@ -830,13 +842,15 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const conditions = guideEquipmentConditions(section, entry.teams, data, patch?.build, team)?.rows
       .filter(condition => team.conditions || condition.featured || condition.kind === "required");
     return {
-      group, rating, team, title: guideTitleWithoutPlaystyle(displayGuideName(rating.name), entry.playstyle), avatars, opening: displayOpening(opening),
+      group, rating: shownRating, team,
+      title: guideTitleWithoutPlaystyle(displayGuideName(directoryRoute?.directoryTitle ?? rating.name), entry.playstyle),
+      coreMean: shownRating !== rating, avatars, opening: displayOpening(opening),
       manualBadge: decision?.manualBadge,
       manualReason: !hasHomeRecommendationSample(rating) && decision ? displayTraitNames(decision.note) : undefined,
       timing: decision?.timing && displayTraitNames(decision.timing),
       upgrade: decision?.upgrade && displayTraitNames(decision.upgrade),
       entryTeamId: !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
-        ? rerollEntryTeamId(section, team.id) : undefined,
+        ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],
       conditions,
       strategy,
@@ -930,6 +944,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const playstyle = guidePlaystyle(section, team);
       const primary = teams[0];
       const kind = team && guideBoardKind(section, team, primary);
+      const sameLevelBranch = team && team.id !== primary.id && authoredDirectoryRoute(section, team.id)?.teamId === primary.id &&
+        usedPopulation(team.pieces) === usedPopulation(primary.pieces);
       const alternative = team && team.id !== primary.id;
       const review = reviewFor(section.id, team?.id);
       const belowCoreDisplay = !!core && core.games <= 500;
@@ -991,7 +1007,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const strategyDetail = strategy && (!styleTag || guideStyleKey(strategy) !== guideStyleKey(styleTag)) ? strategy : undefined;
       const description = augment ? [augment.round, augment.label || augment.name, strategyDetail].filter(Boolean).join(" · ")
         : alternative && team?.id !== family?.lead.team.id && kind && !title.includes(kind)
-          ? [kind, strategyDetail].filter(Boolean).join(" · ") : repeatedFormation ? "" : strategyDetail ?? (styleTag ? "" : facet.style);
+          ? [sameLevelBranch ? "变阵" : kind, strategyDetail].filter(Boolean).join(" · ") : repeatedFormation ? "" : strategyDetail ?? (styleTag ? "" : facet.style);
       const variants = [...new Map([{ section, teams, matches, rows }, ...siblings].flatMap(entry => {
         const options = directoryRoutes.length && entry.section.id === section.id ? []
           : needle ? entry.matches.filter(match => match.kind === "board").map(match => match.board) : entry.teams;
@@ -1082,6 +1098,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             const routeReview = board.id !== team?.id && reviewFor(section.id, board.id);
             const level = usedPopulation(board.pieces);
             let role = guideBoardKind(section, board, primary);
+            if (role === "过渡" && authoredDirectoryRoute(section, board.id)?.teamId === primary.id &&
+                level === usedPopulation(primary.pieces)) role = "变阵";
             if (landingBoard?.id === board.id) role = "主阵";
             else if (landingBoard && board.id === primary.id && level > usedPopulation(landingBoard.pieces)) role = "上限";
             return <a key={board.id} data-home-board={board.id}
