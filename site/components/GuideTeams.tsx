@@ -626,7 +626,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     sourceGuide={sourceGuide} owner conditions
     conditionContext={conditionContext}
     target={{ publicationId, sectionId: section.id, teamId: team.id }} />;
-  const boardActions = <div className="guide-board-actions">
+  const boardActions = <div className="guide-board-actions" data-owner={cloudOwner || undefined}>
     <button type="button" className="guide-zoom-trigger guide-board-zoom" aria-label="放大棋盘" title="放大棋盘" aria-haspopup="dialog" onClick={() => setZoomed(true)}>
       <Maximize2 size={16} aria-hidden />{detailView && <span>放大棋盘</span>}
     </button>

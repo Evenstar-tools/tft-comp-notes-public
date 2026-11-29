@@ -8,6 +8,7 @@ import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeField
 import { RequestError, request } from "./api";
 import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
 import currentPatch from "@/data/current-patch.json";
+import { recommendationGroups } from "@/domain/guide-family-stats";
 import { RecommendationHistory } from "./RecommendationHistory";
 import "./owner-page-editor.css";
 
@@ -338,8 +339,8 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
   </div>;
 }
 
-function PublishChanges({ published, working, scope, choices }: {
-  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[];
+function PublishChanges({ published, working, scope, choices, project }: {
+  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements;
 }) {
   const guide = "boardTitle" in working;
   const names = changedFields(published, working) as string[];
@@ -348,12 +349,33 @@ function PublishChanges({ published, working, scope, choices }: {
     if (name === "recommendations") {
       const before = (published as HomeFields).recommendations ?? [];
       const after = (working as HomeFields).recommendations ?? [];
+      const positions = (rows: typeof before) => {
+        const slots = project?.(rows) ?? [];
+        return new Map(recommendationGroups.flatMap(group => slots.filter(slot => slot.group === group.id)
+          .map((slot, i) => [slot.teamId, { title: slot.title, group: group.label, position: i + 1 }] as const)));
+      };
+      const previous = positions(before);
+      const updated = positions(after);
+      const reported = new Set<string>();
       for (const id of new Set([...after, ...before].map(row => row.teamId))) {
         const old = before.find(row => row.teamId === id);
         const next = after.find(row => row.teamId === id);
         if (JSON.stringify(old) === JSON.stringify(next)) continue;
         const board = choices.find(c => c.teamId === id);
-        changes.push([board?.boardTitle || board?.title || "已归档棋盘", next ? rowDescription(next) : "恢复自动推荐"]);
+        const start = previous.get(id), end = updated.get(id);
+        let detail = next ? rowDescription(next) : "恢复自动推荐";
+        if (end && next?.position && (old?.position !== next.position || old?.override !== next.override)) {
+          const placement = start && start.group === end.group && start.position !== end.position
+            ? `从第 ${start.position} 位移到第 ${end.position} 位`
+            : `${start ? "固定在" : "加入"}第 ${end.position} 位`;
+          detail = end.group + " · " + placement;
+          if (next.timing !== old?.timing) detail += " · " + (next.timing || "恢复默认进场时机");
+        }
+        changes.push([board?.boardTitle || board?.title || "已归档棋盘", detail]);
+        reported.add(id);
+      }
+      for (const [id, old] of previous) if (!updated.has(id) && !reported.has(id)) {
+        changes.push([old.title, old.group + " · 移出本版推荐"]);
       }
       if (!changes.length) changes.push(["本版推荐", "更新推荐顺序"]);
     } else changes.push([fieldLabel(name, guide), explainValue(name, working[name as keyof Fields], choices)]);
@@ -374,7 +396,8 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     body = <ConflictFields conflicts={editor.conflicts ?? []} guide={props.kind === "guide"} choices={props.kind === "home" ? props.choices : []}
       resolve={editor.resolveConflict} close={editor.close} />;
   } else if (panel.kind === "review" && editor.published) {
-    body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []} />;
+    body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
+      project={props.kind === "home" ? props.project : undefined} />;
   } else if (props.kind === "guide") {
     const fields = editor.working as GuideFields;
     const change = editor.change as (fields: Partial<GuideFields>) => void;

@@ -82,6 +82,9 @@
 .owner-placement-results {margin:16px 0 0; padding:0; border:0; min-width:0;}
 .owner-placement-results legend {padding:0 0 6px;}
 .owner-placement-results > div {max-height:clamp(146px,28dvh,246px); overflow:auto; overscroll-behavior:contain; border-block:1px solid var(--line);}
+@media (min-width:601px) and (min-height:800px) {
+  .owner-placement-results > div {max-height:min(40dvh,404px);}
+}
 .owner-placement-results .owner-placement-option {display:flex; position:relative; gap:10px; align-items:center; min-height:50px; padding:6px 9px; cursor:pointer; border-bottom:1px solid var(--line);}
 .owner-placement-option:last-child {border-bottom:0;}
 .owner-placement-option:has(:checked),.owner-placement-order li[data-selected] {background:color-mix(in srgb,var(--accent) 9%,var(--panel)); box-shadow:inset 3px 0 var(--accent);}
