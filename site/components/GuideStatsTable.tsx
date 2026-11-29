@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { guideTierLabels as tierLabels, formatRecommendationMean, placementCutoff, type RecommendationTier } from "@/domain/guide-family-stats";
+import { formatGameCount } from "@/lib/game-count";
 import "../app/guide-stats-table.css";
 
 export type GuideStatsMetric = "pickRate" | "mean" | "topFourRate" | "winRate";
@@ -22,7 +23,6 @@ const formats = {
   topFourRate: new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 }),
   winRate: new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 }),
 } satisfies Record<GuideStatsMetric, Intl.NumberFormat>;
-const gameFormat = new Intl.NumberFormat("zh-CN");
 
 export type GuideStatsTableRow = {
   id: string;
@@ -71,6 +71,7 @@ export function GuideStatsTable({ rows, metric, direction, onSort }: {
     <tbody role="rowgroup">
       {rows.map(row => {
         const sampleLimit = sampleLimits.find(limit => row.games < limit);
+        const gameCount = formatGameCount(row.games) + " 场";
         return <tr key={row.id} id={row.id} role="row">
           <th scope="row" role="rowheader" className="guide-stats-identity">
             <div className="guide-stats-title">
@@ -80,7 +81,7 @@ export function GuideStatsTable({ rows, metric, direction, onSort }: {
             </div>
             <div className="guide-stats-mobile-meta">
               <span data-tier={row.tier}>{tierLabels[row.tier]}</span>
-              <span>{gameFormat.format(row.games)} 场</span>
+              <span>{gameCount}</span>
             </div>
             {row.note && <p>{row.note}</p>}
           </th>
@@ -94,7 +95,8 @@ export function GuideStatsTable({ rows, metric, direction, onSort }: {
               <strong data-tier={meanTone}>
                 {value === null || !Number.isFinite(value) ? "—" : key === "mean" ? formatRecommendationMean(value) : formats[key].format(value)}
               </strong>
-              {key === "mean" && <small className="guide-stats-sample"><span>{tierLabels[row.tier]}</span><span>{gameFormat.format(row.games)} 场</span></small>}
+              {key === "mean" && <small className="guide-stats-sample">{tierLabels[row.tier]}</small>}
+              {key === "pickRate" && <small className="guide-stats-sample">{gameCount}</small>}
             </td>;
           })}
         </tr>;

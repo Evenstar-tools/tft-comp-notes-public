@@ -7,6 +7,7 @@ import {
   augmentTableRows, compareAugmentRows, normalizeAugmentQuery, rarityClass, tierOrder,
   type AugmentTableColumn, type AugmentTableRow, type SelectionSnapshot,
 } from "@/domain/augment-library";
+import { formatGameCount } from "@/lib/game-count";
 
 export type AugmentParams = Record<string, string | undefined>;
 export const pageSize = 30;
@@ -50,7 +51,7 @@ function shownValue(row: AugmentTableRow, key: AugmentTableColumn) {
   const value = row[key];
   if (value == null || value === "") return "—";
   if (typeof value === "string") return value;
-  if (key === "games") return value.toLocaleString("zh-CN");
+  if (key === "games") return formatGameCount(value);
   if (key === "top4" || key === "win") return value.toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + "%";
   return value.toFixed(2);
 }

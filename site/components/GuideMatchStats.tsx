@@ -12,6 +12,7 @@ import { displayGuideName } from "@/domain/trait-names.mjs";
 import type { Team } from "@/domain/types";
 import { fixedBoardPlacementDetail, placementEvidenceKind, type PlacementRating } from "@/domain/guide-placement";
 import { tierPerformance } from "@/domain/trait-performance";
+import { formatGameCount } from "@/lib/game-count";
 import { carryEvidence, GuideCarryStats } from "./GuideCarryStats";
 import { GuideDistribution, guideDistributionSamples } from "./GuideDistribution";
 import { currentFormationFamilyReference, formationEvidence, GuideFormationFamilyReference, GuideFormationStats } from "./GuideFormationStats";
@@ -20,7 +21,6 @@ import { guideStatsLaunch, PlacementBadge, PlacementMethod, PlacementRates, rank
 const family = familyData as GuideFamilyBatch;
 const views = [["family", "体系战绩"], ["board", "固定终盘"], ["carry", "核心与装备"]] as const;
 export type MatchStatsView = typeof views[number][0];
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const fixedPercent = new Intl.NumberFormat("zh-CN", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -38,10 +38,10 @@ function FamilyStats({ rows, rare }: {
         <div><dt>均名</dt><dd>{stat.mean.toFixed(2)}</dd></div>
         <div><dt>前四率</dt><dd>{percent.format(stat.topFourRate)}</dd></div>
         <div><dt>登顶率</dt><dd>{percent.format(stat.winRate)}</dd></div>
-        <div><dt>场数</dt><dd>{number.format(stat.games)}</dd></div>
+        <div><dt>场数</dt><dd>{formatGameCount(stat.games)}</dd></div>
       </dl>
     </li>)}</ul>}
-    {rare.map(stat => <p key={stat.clusterId}><a href={stat.url} target="_blank" rel="noreferrer">{displayGuideName(stat.name)} · {number.format(stat.games)} 场
+    {rare.map(stat => <p key={stat.clusterId}><a href={stat.url} target="_blank" rel="noreferrer">{displayGuideName(stat.name)} · {formatGameCount(stat.games)} 场
       {stat.games === 1 && stat.mean !== null && Number.isInteger(stat.mean) && stat.mean >= 1 && stat.mean <= 8 ? ` · 第 ${stat.mean} 名` : ""} ↗</a></p>)}
   </div>;
 }
@@ -49,7 +49,7 @@ function FamilyStats({ rows, rare }: {
 function countLabel(groups: { games: number }[]) {
   const samples = groups.filter(sample => sample.games > 0);
   if (!samples.length) return "";
-  return samples.length === 1 ? number.format(samples[0].games) + " 场" : samples.length + " 组";
+  return samples.length === 1 ? formatGameCount(samples[0].games) + " 场" : samples.length + " 组";
 }
 
 function PlacementSummary({ rating, stage = false, label }: { rating: PlacementRating; stage?: boolean; label?: string }) {
@@ -79,8 +79,8 @@ export function GuideFixedMatchSummary({ rating, team, sectionId, edition, showP
     <dl className="guide-overview-metrics" data-full={mean !== undefined || undefined}>
       {mean !== undefined && <div><dt>均名</dt><dd>{mean.toFixed(2)}</dd></div>}
       {topFour !== undefined && <div><dt>前四率</dt><dd>{fixedPercent.format(topFour)}</dd></div>}
-      <div><dt>{smallSample ? "少量样本" : "样本"}</dt><dd>{number.format(detail.games)} <small>场</small></dd></div>
-      {winRate !== undefined && <div><dt>登顶率</dt><dd>{fixedPercent.format(winRate)}{wins !== undefined && <> <small>{number.format(wins)} 场</small></>}</dd></div>}
+      <div><dt>{smallSample ? "少量样本" : "样本"}</dt><dd>{formatGameCount(detail.games)} <small>场</small></dd></div>
+      {winRate !== undefined && <div><dt>登顶率</dt><dd>{fixedPercent.format(winRate)}{wins !== undefined && <> <small>{formatGameCount(wins)} 场</small></>}</dd></div>}
     </dl>
     <p className="guide-overview-source guide-fixed-match-source">
       <span>{period}</span>
@@ -169,7 +169,7 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
   const oceanBoards = activeView === "board" ? rankedOceanBoards(teams, section) : undefined;
   const available = oceanBoards ? oceanBoards.flatMap(({ board, sample }) => {
     if (board.id === team.id || !sample?.games) return [];
-    const count = number.format(sample.games) + " 场";
+    const count = formatGameCount(sample.games) + " 场";
     return [{ board, view: "board" as const, label: sample.mean === undefined ? count : sample.mean.toFixed(2) + " · " + count, rating: sample }];
   }) : !groups[activeView].some(sample => sample.games > 0)
     ? teams.filter(board => board.id !== team.id).flatMap(board => {

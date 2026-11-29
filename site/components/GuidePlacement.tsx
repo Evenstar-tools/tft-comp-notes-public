@@ -13,15 +13,17 @@ import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments
 import type { Section } from "@/domain/document";
 import type { Team } from "@/domain/types";
 import { isLiveLaunchTransition, isOfficialEdition, sameEdition } from "@/domain/version-updates";
+import { formatGameCount } from "@/lib/game-count";
 
-const frequency = new Intl.NumberFormat("zh-CN");
 const placementBatch = batch as PlacementBatch;
 const metaTftPatch: { patch: string; bPatch?: string } = currentPatch.metaTftPatch;
-const placementScopes = ["fixed", "core", "lineup", "augment"] as const;
+const placementScopes = ["fixed", "core", "lineup", "augment", "promotion"] as const;
 type PlacementScope = typeof placementScopes[number];
 const scopedBatches = new Map(placementScopes.map(scope => [scope, {
   ...placementBatch,
-  records: placementBatch.records.filter(record => placementEvidenceKind(record) === scope && (scope !== "core" || !record.detailOnly)),
+  records: placementBatch.records.filter(record => scope === "promotion"
+    ? Boolean(record.promotionCore && record.detailOnly && placementEvidenceKind(record) === "core" && record.conditions?.population !== undefined && record.conditions?.teamId)
+    : placementEvidenceKind(record) === scope && (scope !== "core" || !record.detailOnly)),
 }]));
 const completedCategories = new Set(["completed", "artifact", "radiant", "support"]);
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
@@ -48,7 +50,7 @@ export function currentGuidePlacementBatch(edition: string) {
 export function teamPlacement(team: Team, section: Section, scope?: PlacementScope, { includeEmpty = false } = {}) {
   const augment = heroAugmentForGuide(section);
   if ((section.category === heroAugmentCategory && !augment) || (team.publishedRosterNeedsReview && scope !== "augment")) return;
-  const augmentId = scope === "fixed" ? undefined : augment?.name;
+  const augmentId = scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
   const data = section.gameData ?? season;
   const traitLevels = Object.fromEntries(traitCounts(team.pieces, data.units, data.traits, data.items).map(({ id, level }) => [id, level]));
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;
@@ -62,8 +64,8 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
     edition: data.id,
     augmentId,
     teamId: team.id,
-    requireBoundFull: section.reroll?.added.includes(team.id),
-    preferBoundCore: scope === "core",
+    requireBoundFull: scope !== "promotion" && section.reroll?.added.includes(team.id),
+    preferBoundCore: scope === "core" || scope === "promotion",
     includeEmpty,
     traitLevels,
     completedItems: augmentId ? new Set(data.items.filter(item => completedCategories.has(item.category ?? "") &&
@@ -139,7 +141,7 @@ export function rankedOceanBoards(teams: Team[], section: Section) {
 
 export function PlacementBadge({ rating, id }: { rating?: PlacementRating; id?: string }) {
   if (!rating?.games) return null;
-  const games = frequency.format(rating.games) + " 场";
+  const games = formatGameCount(rating.games) + " 场";
   const limited = rating.mean === undefined;
   const kind = placementEvidenceKind(rating);
   const smallFixedSample = kind === "fixed" && rating.games < placementBatch.minGames;

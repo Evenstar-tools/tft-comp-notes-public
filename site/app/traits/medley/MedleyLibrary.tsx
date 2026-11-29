@@ -9,6 +9,7 @@ import type { MedleyBoardPiece, MedleyGuideFit, MedleySyncMeta } from "@/domain/
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import type { Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
+import { formatGameCount } from "@/lib/game-count";
 
 const fixed = unitMap.get(catalog.fixedUnit)!;
 const collab = traitMap.get("collab")!;
@@ -139,7 +140,7 @@ function MedleyChecksStrip({ fit }: { fit: MedleyGuideFit }) {
             const item = itemMap.get(itemId);
             const row = handoff.evidence?.find(sample => sample.itemId === itemId);
             const title = row && item
-              ? `${item.name} · ${row.stars} 星 ${row.equipped.games.toLocaleString("zh-CN")} 场，均名 ${row.equipped.mean.toFixed(2)}。未带时 ${row.alternatives.mean.toFixed(2)}。`
+              ? `${item.name} · ${row.stars} 星 ${formatGameCount(row.equipped.games)} 场，均名 ${row.equipped.mean.toFixed(2)}。未带时 ${row.alternatives.mean.toFixed(2)}。`
               : item?.name;
             return item?.image
               ? <img key={`${itemId}-${idx}`} src={item.image} alt={item.name} title={title} width={20} height={20} loading="lazy" decoding="async" />

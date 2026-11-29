@@ -1,10 +1,10 @@
 import { itemMap, unitMap } from "@/data";
 import type { AugmentBoard } from "@/domain/guide-placement";
 import { itemAliases } from "@/domain/roster-import";
+import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import "./augment-board-builds.css";
 
-const number = new Intl.NumberFormat("zh-CN");
 const shortNames = new Map(Object.entries(itemAliases).map(([alias, name]) => [name, alias]));
 
 export function AugmentBoardBuilds({ boards, boardLinks }: {
@@ -42,7 +42,7 @@ export function AugmentBoardBuilds({ boards, boardLinks }: {
           <div className="augment-build-result">
             {build.sourcePeriod && <span title={build.sourcePeriod.patch + " · " + build.sourcePeriod.window}>历史{build.date && " · " + build.date.slice(5)}</span>}
             {build.games > 0 && build.mean !== undefined ? <>
-              <strong>均名 {build.mean.toFixed(2)}</strong><span>{number.format(build.games)} 场</span>
+              <strong>均名 {build.mean.toFixed(2)}</strong><span>{formatGameCount(build.games)} 场</span>
             </> : <span>暂无同装战绩</span>}
           </div>
         </li>)}</ul>

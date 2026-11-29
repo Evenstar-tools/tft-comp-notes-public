@@ -6,6 +6,7 @@ import { conditionalGearCohorts, conditionalGearItemNames, conditionalGearRows, 
 import { itemName } from "@/domain/gear-library";
 import { getStatPeriod } from "@/domain/stat-periods";
 import type { Item } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import "./conditional-gear.css";
@@ -174,7 +175,7 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
               const gear = itemMap.get(id) ?? { id, name: conditionalGearItemNames[id] ?? id, description: "" };
               return <span key={index}><ItemIcon item={gear} size={24} />{itemName(gear)}</span>;
             })}</div></td>
-            <td>{number.format(row.games)}</td>
+            <td>{formatGameCount(row.games)}</td>
             <td>{row.mean === null ? <span className="conditional-gear-small">—</span> : row.games < minGames
               ? <span className="conditional-gear-small"><small>少样本</small>{row.mean.toFixed(2)}</span>
               : row.mean.toFixed(2)}</td>

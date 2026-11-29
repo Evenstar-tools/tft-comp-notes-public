@@ -2,9 +2,17 @@ import { useId } from "react";
 import { ChevronDown } from "lucide-react";
 import { tierPerformance, type TraitBoardLink, type CrossTier, type TraitCrosscheck, type TraitScope } from "@/domain/trait-performance";
 import type { Trait } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 
 const pct = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
-const number = new Intl.NumberFormat("zh-CN");
+
+function formatNoxuGameCount(sample: string) {
+  const match = /^(\d+(?:\.\d+)?)([km])?$/i.exec(sample.trim().replace(/,/g, ""));
+  if (!match) return "—";
+  const unit = match[2]?.toUpperCase();
+  const multiplier = unit === "M" ? 1_000_000 : unit === "K" ? 1000 : 1;
+  return formatGameCount(Number(match[1]) * multiplier);
+}
 const toneLabels = { strong: "表现较好", middle: "表现居中", weak: "表现较弱", sparse: "小样本" };
 
 function meanTone(mean: number, games: number) {
@@ -23,7 +31,7 @@ function TierSample({ title, stat, labels, source }: {
       {stat && <span className="tier-mean" data-tone={meanTone(Number(mean), stat.games)}><span className="sr-only">均名 </span>{mean}</span>}
     </div>
     {stat
-      ? <p className="tier-sample-metrics">{number.format(stat.games)} 场 <span>前四 {pct.format(stat.top4)}</span><span>登顶 {pct.format(stat.win)}</span></p>
+      ? <p className="tier-sample-metrics">{formatGameCount(stat.games)} 场 <span>前四 {pct.format(stat.top4)}</span><span>登顶 {pct.format(stat.win)}</span></p>
       : <p className="tier-sample-metrics">暂无该档样本</p>}
     {!!labels?.length && <p className="tier-scope-note">{labels.join(" · ")}</p>}
     {stat && source && <a href={source} target="_blank" rel="noreferrer" aria-label={title + "的 MetaTFT 查询"}>原查询 ↗</a>}
@@ -88,7 +96,7 @@ export function TierResults({ trait, effects, overall, picked, onPick, links, co
       const mean = stat?.mean.toFixed(2);
       const tone = stat ? meanTone(Number(mean), stat.games) : undefined;
       const label = tierName(tier) + " · " + (stat && tone
-        ? `均名 ${mean} · ${toneLabels[tone]} · ${number.format(stat.games)} 场`
+        ? `均名 ${mean} · ${toneLabels[tone]} · ${formatGameCount(stat.games)} 场`
         : "暂无样本");
       const open = picked === tier;
       const guides = open ? links?.[tier] ?? [] : [];
@@ -99,7 +107,7 @@ export function TierResults({ trait, effects, overall, picked, onPick, links, co
           onClick={() => onPick(open ? undefined : tier)}>
           {single ? <span className="trait-stat-caption">均名</span> : <b>{tierName(tier)}</b>}
           <span className="tier-mean" data-tone={tone}>{mean ?? "—"}</span>
-          {stat && <small>{number.format(stat.games)} 场</small>}
+          {stat && <small>{formatGameCount(stat.games)} 场</small>}
           <ChevronDown size={12} aria-hidden />
         </button> : <b className="trait-tier-label">{tierName(tier)}</b>}
         {effect && <p className="trait-tier-effect">{effect}</p>}
@@ -132,7 +140,7 @@ export function SourceComparison({ data, filter, onFilter }: { data: TraitCrossc
     <p>MetaTFT {data.patch} 近三天；<span title={noxuScope}>NoxuTFT 口径略有差异。<span className="sr-only">{noxuScope}</span></span></p>
     <label>羁绊 <select value={chosen} onChange={e => onFilter(e.target.value)}>{available.map(n => <option key={n}>{n}</option>)}</select></label>
     <table><thead><tr><th>档位</th><th>MetaTFT 均名／场数</th><th>NoxuTFT 均名／场数</th></tr></thead>
-    <tbody>{rows.map(r => <tr key={r.tier}><th>{r.tier}</th><td>{r.metaMean.toFixed(2)} · {number.format(r.metaGames)}</td><td>{r.noxuMean.toFixed(2)} · {r.noxuGames}</td></tr>)}</tbody></table>
+    <tbody>{rows.map(r => <tr key={r.tier}><th>{r.tier}</th><td>{r.metaMean.toFixed(2)} · {formatGameCount(r.metaGames)}</td><td>{r.noxuMean.toFixed(2)} · {formatNoxuGameCount(r.noxuGames)}</td></tr>)}</tbody></table>
     <p>{data.on.slice(0, 10)} 采集　<a href={data.metaUrl} target="_blank" rel="noreferrer">MetaTFT ↗</a>　<a href={data.url + "#" + rows[0]?.id} target="_blank" rel="noreferrer">NoxuTFT ↗</a></p>
   </details>;
 }

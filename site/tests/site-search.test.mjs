@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import * as gameCount from "../lib/game-count.ts";
 import { boardSearchQuery } from "../domain/board-search-query.ts";
 import { guideBoardBySearchAlias, guideSearchKey } from "../domain/guide-search.ts";
 import { boardPublicSlug, canonicalGuidePath } from "../domain/guide-slugs.ts";
@@ -150,7 +151,11 @@ test("equipment lookup collapses to single column and compact footer when no car
   const source = readFileSync(new URL("../components/SiteSearchResults.tsx", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
   const require = createRequire(import.meta.url);
-  const stubs = new Map([["./HeroAugmentSearchCard", { HeroAugmentSearchCard: () => null }], ["./site-search-results.css", {}]]);
+  const stubs = new Map([
+    ["@/lib/game-count", gameCount],
+    ["./HeroAugmentSearchCard", { HeroAugmentSearchCard: () => null }],
+    ["./site-search-results.css", {}],
+  ]);
   const mod = {};
   new Function("require", "exports", outputText)(id => stubs.get(id) ?? require(id), mod);
   const holder = { id: "mel", name: "梅尔", href: "/units/mel", games: 2313, mean: 3.05 };
@@ -164,6 +169,8 @@ test("equipment lookup collapses to single column and compact footer when no car
   assert.match(collapsed, /data-single-column="true"/);
   assert.doesNotMatch(collapsed, /主 C 候选|阵容终盘/);
   assert.match(collapsed, /site-lookup-empty-route/);
+  assert.match(collapsed, /<small>45\.9K 场<\/small>/);
+  assert.match(collapsed, /<small>2\.3K<span class="sr-only"> 场<\/span><\/small>/);
   const fullHit = { ...baseHit, gear: { ...baseHit.gear, carries: [{ id: "sera", name: "萨勒芬妮", href: "/guides/kda", games: 312, mean: 3.92 }],
     examples: [{ id: "kda", name: "K/DA 萨勒芬妮", href: "/guides/kda", games: 312, mean: 3.92 }] } };
   const expanded = renderToStaticMarkup(createElement(mod.SiteSearchResults, {
@@ -172,4 +179,5 @@ test("equipment lookup collapses to single column and compact footer when no car
   assert.doesNotMatch(expanded, /data-single-column=/);
   assert.match(expanded, /主 C 候选/);
   assert.match(expanded, /阵容终盘/);
+  assert.match(expanded, /<small>312 场<\/small>/);
 });

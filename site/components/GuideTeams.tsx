@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
+import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
@@ -306,7 +307,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   }
   const performance = overall && <a className="guide-family-rating" href={showMatchStats ? "#" + sampleId : overall.url}
     onClick={() => setSampleView("family")} title={overall.sourceName + " · " + familyStats.patch + " · 近 " + familyStats.days + " 天"}>
-    <span>均名</span><strong>{overall.mean.toFixed(2)}</strong><small>{overall.games.toLocaleString("zh-CN")} 场</small>
+    <span>均名</span><strong>{overall.mean.toFixed(2)}</strong><small>{formatGameCount(overall.games)} 场</small>
   </a>;
   const routeBoardIds = new Set([...linkedPhases, ...linkedChoices].map(step => step.team?.id));
   const otherStages = stageTeams.filter(option => !routeBoardIds.has(option.id) &&
@@ -576,7 +577,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => {
     const enhanced = heroGuide ? teamPlacement(board, section, "augment") : undefined;
     if (enhanced?.games && enhanced.conditions?.kind !== "core") return enhanced;
-    return teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
+    return teamPlacement(board, section, "promotion") ?? teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
   }, placementBatch) : [];
   const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
   const showPromotionComparison = !preferCoreComparison && allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
@@ -741,7 +742,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}
       <p className="guide-overview-source">
-        {showPlayerBoard && "官方原盘 · "}{preferCoreComparison && placement?.sampleScope ? placement.sampleScope : scope} · {windowLabel} · {overview.games.toLocaleString("zh-CN")} 场
+        {showPlayerBoard && "官方原盘 · "}{preferCoreComparison && placement?.sampleScope ? placement.sampleScope : scope} · {windowLabel} · {formatGameCount(overview.games)} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
     </>}

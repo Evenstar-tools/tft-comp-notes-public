@@ -16,6 +16,7 @@ import { withStatPeriod } from "@/domain/stat-periods";
 import type { Item } from "@/domain/types";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { formatGameCount } from "@/lib/game-count";
 import { ConditionalGear } from "./ConditionalGear";
 import { ItemIcon } from "./ItemIcon";
 import { usePageReturnView } from "./usePageReturnView";
@@ -44,7 +45,6 @@ const categoryNames: Record<string, string> = {
 };
 const shortItemNames = new Map(Object.entries(itemAliases).filter(([alias, name]) => name.length > 6 && alias.length < name.length)
   .map(([alias, name]) => [name, alias]));
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const carryRateLabel = (rate: number) => rate > 0 && rate < 0.0005 ? "<0.1%" : percent.format(rate);
 const isGlossary = (line: string) => /^(?:灼烧|重伤|技能暴击|魔抗击碎|护甲击碎)[：:]/.test(line);
@@ -354,7 +354,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
               <span className="gear-rank-number" data-tone={placementTone(sample.mean, sample.games, rankedMinimum)}>{sample.mean?.toFixed(2)}</span>
               {hasWins && <span className="gear-rank-number">{sample.winRate != null && percent.format(sample.winRate)}</span>}
               {hasRate && <span className="gear-rank-number gear-wearer-rate">{rate != null && carryRateLabel(rate)}</span>}
-              <span className="gear-rank-number">{number.format(sample.games)}</span>
+              <span className="gear-rank-number">{formatGameCount(sample.games)}</span>
             </a>
             {open && <div className="gear-rank-detail">
               <ItemReading item={entry} wearer={reverseWearer.id} filters={filters} uses={examples[entry.id] ?? []} equipment={equipment} period={period?.id}
@@ -416,7 +416,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
                 </span>
                 <span className="gear-rank-number" data-tone={placementTone(mean, stats?.totalGames ?? 0, specialStats.minGames)}><small>均名</small><strong>{mean?.toFixed(2) ?? "—"}</strong></span>
                 <span className="gear-rank-number"><small>登顶率</small>{performance?.winRate != null ? percent.format(performance.winRate) : "—"}</span>
-                <span className="gear-rank-number"><small>场数</small>{stats?.totalGames !== undefined ? number.format(stats.totalGames) : "—"}</span>
+                <span className="gear-rank-number"><small>场数</small>{stats?.totalGames !== undefined ? formatGameCount(stats.totalGames) : "—"}</span>
               </a>
               <div className="gear-rank-holders" aria-label={commonOnly ? "常用使用者" : "最佳使用者、均名和携带场数"}>
                 {!!best.length && <span className="gear-pick-kind" data-kind={commonOnly ? "usual" : "best"} title={commonOnly ? "按携带场数排序" : "携带至少 " + minGames + " 场，按均名排序"}>{commonOnly ? "常用" : "最佳"}</span>}
@@ -427,7 +427,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
                     aria-current={open && wearer === unit.id ? "true" : undefined}
                     onClick={event => openWearer(event, entry.id, unit.id)}>
                     <img src={unit.image} alt="" width={25} height={25} loading="lazy" />
-                    <span>{unit.name}</span><small>{row.games >= minGames && row.mean !== undefined && row.mean.toFixed(2) + " · "}<span>{number.format(row.games)} 场</span></small>
+                    <span>{unit.name}</span><small>{row.games >= minGames && row.mean !== undefined && row.mean.toFixed(2) + " · "}<span>{formatGameCount(row.games)} 场</span></small>
                   </a>;
                 }) : <small className="gear-holder-empty">暂无使用者数据</small>}
               </div>
@@ -596,7 +596,7 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
           </div>
           {snapshot && (special || radiant) && <div className="gear-detail-placement">
             {placement !== undefined && <strong>均名 {placement.toFixed(2)}</strong>}
-            <small>{sampled?.totalGames === undefined ? "暂无数据" : number.format(sampled.totalGames) + " 场"}</small>
+            <small>{sampled?.totalGames === undefined ? "暂无数据" : formatGameCount(sampled.totalGames) + " 场"}</small>
           </div>}
         </header> : attributes}
         {!!parts.length && <section className="gear-recipe gear-visible-recipe" aria-label="合成配方">
@@ -656,7 +656,7 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
                       </a>
                     </div>
                   </th>
-                  <td className="gear-wearer-games"><span>{number.format(row.games)}</span>
+                  <td className="gear-wearer-games"><span>{formatGameCount(row.games)}</span>
                     <span className="gear-games-track" aria-hidden="true"><span style={{ inlineSize: `${row.games / maxWearerGames * 100}%` }} /></span>
                   </td>
                   {withRate && <td>{row.rate === undefined ? "—" : carryRateLabel(row.rate)}</td>}
