@@ -15,6 +15,7 @@ import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-famili
 import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
 import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
 import { activeHomeRecommendationOverrides, patchRecommendationLabels, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
+import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
 import { itemAliases } from "@/domain/roster-import";
@@ -1248,13 +1249,11 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const group = team.pieces.length && homeRouteContext(entry, team, true)?.group;
     const boardTitle = guideBoardName(team);
     const title = guideTitleWithoutPlaystyle(displayGuideName(entry.section.title), entry.playstyle);
-    const carry = readingNotes(entry.section, team, entry.data).roles.find(role => role.label === "主C" || role.label === "主输出")?.units[0]
-      ?? entry.rows.find(row => row.boards.some(board => board.id === team.id))?.stat.carryIds[0]
-      ?? team.pieces.find(piece => piece.items.length === 3)?.unitId ?? team.pieces[0]?.unitId;
+    const roster = new Set(team.pieces.map(piece => piece.unitId));
     return group ? [{
       sectionId: entry.section.id, teamId: team.id, title, boardTitle, group,
-      image: entry.data.units.find(unit => unit.id === carry)?.image, inheritedTiming: timings.get(team.id),
-      names: [title, boardTitle, ...guideBoardSearchAliases(entry.section.id, team.id), ...entry.rows.filter(row => row.boards.some(board => board.id === team.id))
+      inheritedTiming: timings.get(team.id),
+      names: [entry.section.title, title, boardTitle, ...entry.data.units.filter(unit => roster.has(unit.id)).flatMap(unitSearchNames), ...guideBoardSearchAliases(entry.section.id, team.id), ...entry.rows.filter(row => row.boards.some(board => board.id === team.id))
         .flatMap(row => [row.stat.name, ...(row.stat.aliases ?? [])])].map(guideSearchKey),
     }] : [];
   })) : [];
