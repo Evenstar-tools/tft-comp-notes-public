@@ -164,6 +164,9 @@ test("Hyperpop shares one route across both nine-level boards and retains the ol
   const threeChoreo = branch.find(board => board.id === ids["lv9-choreo"]);
   const fourLead = branch.find(board => board.id === ids["lv9-4-lead"]);
   assert.deepEqual(guideSameLevelSwaps(section, branch), [{ board: fourLead, parent: threeChoreo }]);
+  const sameLevelBoardIds = new Set([threeChoreo.id, fourLead.id]);
+  const rows = guidePromotionRows(branch, rate, placement, { sameLevelBoardIds, swapsOnly: true });
+  assert.deepEqual(new Set(rows.map(row => row.board.id)), sameLevelBoardIds);
   for (const board of [threeChoreo, fourLead]) {
     assert.equal(usedPopulation(board.pieces), 9);
     assert.equal(guideRoute(section, branch, board).phases.some(phase => phase.team?.id === ids.lv6), true);
@@ -317,6 +320,26 @@ test("a count-only cluster cannot claim another board or supply its preferred la
   assert.equal(systems[0].teamId, id("0075"));
 });
 
+test("the seven-level Senna swap keeps both small samples alongside the eight- and nine-level rows", () => {
+  const { section, systems, boards } = guide("true-damage-senna");
+  const lv7 = resolveBoardTeamId(section.id, "lv7");
+  const lv7Leona = resolveBoardTeamId(section.id, "lv7-leona");
+  const system = systems.find(system => system.boardIds.includes(lv7));
+  const branch = boards(system);
+  const current = branch.find(board => board.id === lv7);
+  const displayed = guideSystemDisplayBoards(section, branch, current);
+  const [swap] = guideSameLevelSwaps(section, displayed);
+  assert.deepEqual([swap.parent.id, swap.board.id], [lv7, lv7Leona]);
+  const sizes = new Map([[lv7, 10], [lv7Leona, 14]]);
+  const rows = guidePromotionRows(displayed, board => {
+    const games = sizes.get(board.id);
+    return games && { population: 7, games, mean: 4, topFourRate: 1, url: metatft };
+  }, placement, { sameLevelBoardIds: new Set(sizes.keys()) });
+  assert.deepEqual(rows.map(row => row.level), [9, 8, 7, 7]);
+  assert.deepEqual(rows.filter(row => row.level === 7).map(row => [row.board.id, row.mean, row.stat.sample]),
+    [[lv7, undefined, "10场 · 少量样本"], [lv7Leona, undefined, "14场 · 少量样本"]]);
+});
+
 test("promotion comparison only shows a mean above 50 games and keeps smaller counts", () => {
   const { systems, boards } = guide(GUIDE_SECTION_IDS.jazzJinx);
   const three = boards(systems[0]);
@@ -357,6 +380,7 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
     .find(row => row.board.id === id("1251"));
   assert.deepEqual(promoRow?.stat, { mean: "3.44", tone: "strong", sample: "前四 72.9% · 3.5K场" });
   assert.equal(promoRow?.games, 3500);
+  assert.equal(promoRow?.sampleUrl, promoCore.url);
   assert.deepEqual(summarize({ ...promoCore, detailOnly: false }), { mean: "—", tone: "limited", sample: "暂无数据" });
   assert.match(promoRow?.source ?? "", /^核心分层 · /);
 });
