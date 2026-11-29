@@ -4647,6 +4647,26 @@
       ]
     },
     {
+      "id": "sample-block-0338:afd26325-6c8d-4153-af37-de8310e5c48c",
+      "sectionId": "sample-block-0338",
+      "points": [
+        {
+          "batchId": "429|19.1c|3|2026-11-28T17:02:06.367Z",
+          "clusterId": "429029",
+          "mean": 4.388170729092975,
+          "topFourRate": 0.5274508542885931,
+          "winRate": 0.10783115741633974,
+          "games": 46647
+        }
+      ],
+      "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c",
+      "name": "七摇滚龙女莎弥拉",
+      "carryIds": [
+        "vayne",
+        "pyke"
+      ]
+    },
+    {
       "id": "sample-block-0407:00000000-0000-4000-8000-000000000029",
       "sectionId": "sample-block-0407",
       "points": [
@@ -6107,7 +6127,7 @@
       "batchId": "429|19.1c|3|2026-11-28T17:02:06.367Z",
       "clusterId": "429029",
       "kind": "new",
-      "name": "薇恩",
+      "name": "七摇滚龙女莎弥拉",
       "carryIds": [
         "vayne"
       ],
@@ -6115,8 +6135,10 @@
       "topFourRate": 0.5274508542885931,
       "winRate": 0.10783115741633974,
       "games": 46647,
-      "reason": "尚未关联攻略，核对是否补变阵",
-      "status": "待交叉核对"
+      "reason": "已核对代表名单并关联九级龙女变阵",
+      "status": "已关联变阵",
+      "sectionId": "sample-block-0338",
+      "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c"
     },
     {
       "id": "429|19.1c|3|2026-11-28T14:48:33.018Z:429029",

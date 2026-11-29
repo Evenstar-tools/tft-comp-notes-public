@@ -132,6 +132,25 @@
       "topFourRate": 0.6088390307098902
     },
     {
+      "clusterId": "429029",
+      "sourceName": "Rock Vayne Pyke",
+      "name": "七摇滚龙女莎弥拉",
+      "sectionId": "sample-block-0338",
+      "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c",
+      "carryIds": [
+        "vayne",
+        "pyke"
+      ],
+      "url": "https://www.metatft.com/pbe-comps#DA_DemonVision19-DA_Vayne19-DA_Swain19",
+      "boardSignatures": {
+        "afd26325-6c8d-4153-af37-de8310e5c48c": "[9,[\"camille\",\"locke\",\"olaf\",\"pyke\",\"samira\",\"shyvana\",\"swain\",\"varus\",\"vayne\"]]"
+      },
+      "games": 46647,
+      "mean": 4.388170729092975,
+      "winRate": 0.10783115741633974,
+      "topFourRate": 0.5274508542885931
+    },
+    {
       "clusterId": "429034",
       "sourceName": "Axe Crescendo Olaf",
       "name": "远程奥拉夫",
