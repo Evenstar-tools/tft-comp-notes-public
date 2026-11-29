@@ -10,8 +10,6 @@ import * as stats from "../domain/guide-family-stats.ts";
 import * as time from "../lib/beijing-time.ts";
 import * as position from "../lib/home-position.ts";
 
-const source = readFileSync(new URL("../components/PatchRecommendationList.tsx", import.meta.url), "utf8");
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
 const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
@@ -19,13 +17,20 @@ const imports = new Map([
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
-const exports = {};
-new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
+function loadComponent(name) {
+  const source = readFileSync(new URL(`../components/${name}.tsx`, import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
+  const exports = {};
+  new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
+  return exports;
+}
+imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
+const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
 
 const sampledBatch = { patch: "19.1c", queue: "PBE", updatedAt: "2026-11-26T00:00:00Z", days: 3, spansBuilds: true };
 
 function renderCards(cards, stats, editor = {}) {
-  return renderToStaticMarkup(createElement(exports.PatchRecommendationList, { home: "/", stats, cards, ...editor }));
+  return renderToStaticMarkup(createElement(PatchRecommendationList, { home: "/", stats, cards, ...editor }));
 }
 
 test("the recommendation card shows mean placement and win rate with the full sample in its label", () => {
