@@ -685,10 +685,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   type HomeSelection = {
     entry: HomeEntry; team: Team; group: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
     strategy?: string; exact?: Candidate["matches"][number]; decision?: PatchRecommendation;
-    override?: PatchRecommendation["override"]; pinOrder?: number; launchOrder?: number; upgradeTeam?: Team;
+    override?: PatchRecommendation["override"]; pinOrder?: number; position?: number; launchOrder?: number; upgradeTeam?: Team;
   };
 
-  function homeRouteContext(entry: HomeEntry, team: Team) {
+  function homeRouteContext(entry: HomeEntry, team: Team, manual = false) {
     const { section, data } = entry;
     const isHero = section.category === heroAugmentCategory;
     const exact = entry.matches?.find(match => match.board.id === team.id);
@@ -696,7 +696,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const strategy = guideStrategyLabel(section, team, data, entry.teams[0]);
     const decision = decisions.get(`${section.id}:${team.id}`);
     const inferredGroup = recommendationGroup(entry.playstyle ?? strategy ?? facet.style, facet.costs, guideRollLevel(section, team));
-    const group = isHero ? "heroAugment" : decision?.group ?? inferredGroup;
+    const group = isHero ? "heroAugment" : decision?.group ?? inferredGroup ??
+      (manual ? usedPopulation(team.pieces) >= 9 ? "fast9" : "fast8" : undefined);
     if (!group || (!isHero && group === "heroAugment")) return;
     return { group, strategy: !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
   }
@@ -725,7 +726,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             boards.some(board => board.id === stat.landingTeamId && !canShowBoard(section, board))) return [];
         const eligible = boards.filter(board => allows(board) && families.filter(row =>
           row.boards.some(option => option.id === board.id)).length === 1);
-        const team = eligible.filter(board => ownerOverride(board)?.override === "pin")
+        const team = eligible.filter(board => ownerOverride(board)?.position !== undefined)
+          .sort((a, b) => ownerOverride(a)!.position! - ownerOverride(b)!.position!)[0] ??
+          eligible.filter(board => ownerOverride(board)?.override === "pin")
           .sort((a, b) => (ownerOverride(a)?.pinOrder ?? 0) - (ownerOverride(b)?.pinOrder ?? 0))[0] ??
           eligible.find(board => ownerOverride(board)?.override === "include") ??
           eligible.find(board => {
@@ -733,24 +736,24 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             return status === "recommended" || status === "conditional";
           }) ?? eligible[0];
         if (!team) return [];
-        const context = homeRouteContext(entry, team);
-        if (!context) return [];
         const override = ownerOverride(team);
+        const context = homeRouteContext(entry, team, !!override);
+        if (!context) return [];
         const rating = { ...stat, teamId: team.id, carryId: stat.carryIds[0] };
         const upgradeTeam = context.group === "fast8" && stat.landingTeamId === team.id && eligible.includes(anchor) &&
           usedPopulation(anchor.pieces) > usedPopulation(team.pieces) ? anchor : undefined;
         return [{ entry, team, rating, familyId: String(stat.clusterId), ...context,
-          override: override?.override, pinOrder: override?.pinOrder, launchOrder: openingOrder?.get(team.id), upgradeTeam }];
+          override: override?.override, pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id), upgradeTeam }];
       });
 
       if (useOwnerOverrides) for (const team of entry.teams) {
         const override = ownerOverride(team);
         if (!override || !allows(team) || routes.some(route => route.team.id === team.id)) continue;
-        const context = homeRouteContext(entry, team);
+        const context = homeRouteContext(entry, team, true);
         if (!context) continue;
         const rating = { sectionId: section.id, teamId: team.id, name: boardTitle(section, team) };
         routes.push({ entry, team, rating, familyId: team.id, ...context, override: override.override,
-          pinOrder: override.pinOrder, launchOrder: openingOrder?.get(team.id) });
+          pinOrder: override.pinOrder, position: override.position, launchOrder: openingOrder?.get(team.id) });
       }
       return routes;
     });
@@ -1177,14 +1180,18 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     {introText && <p>{introText}</p>}
   </section>;
   const homeOrder = preview?.blocks ?? ownerHome?.blocks ?? homeContentBlocks;
-  const recommendationChoices = ownerEditor.active?.kind === "recommendations"
-    ? homeEntries.flatMap(({ section, teams }) => teams.map(team => ({
-      sectionId: section.id, teamId: team.id, label: section.title + " · " + guideBoardName(team),
-    }))) : [];
+  const editingRecommendations = ownerEditor.active?.kind === "recommendations" || ownerEditor.active?.kind === "addRecommendation";
+  const recommendationChoices = editingRecommendations ? homeEntries.flatMap(entry => entry.teams.flatMap(team => {
+    const group = homeRouteContext(entry, team, true)?.group;
+    return group ? [{
+      sectionId: entry.section.id, teamId: team.id, label: entry.section.title + " · " + guideBoardName(team), group,
+    }] : [];
+  })) : [];
   return <div ref={libraryRoot} className="home-guide-library" data-archive={view === "regular" && !recommended || undefined} data-trends={showingTrends || undefined} onClickCapture={handleLibraryClickCapture}>
     {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
       : <HomeGuideBanner patch={patch} />}
-    <OwnerEditBar editor={ownerEditor} />
+    <OwnerEditBar editor={ownerEditor}
+      onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
     <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">
@@ -1199,10 +1206,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           {(!launchTransition || trends) && <a href={homeLink("comp-trends", emptyFilters, sort)} aria-current={showingTrends ? "page" : undefined}
             onClick={event => changeView(event, "comp-trends")}>阵容趋势</a>}
         </nav>
-        {recommendationTab && ownerEditor.editing && <div className="owner-page-anchor"
-          data-owner-selected={ownerEditor.active?.kind === "recommendations" && !ownerEditor.active?.entry || undefined}>
-          <OwnerInlineEdit label="管理本版推荐" onClick={() => ownerEditor.open("recommendations")} />
-        </div>}
       </div>
       {!showingTrends && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
         <div className="guide-search-field" data-equipment={selectedGear ? true : undefined}>

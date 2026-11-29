@@ -177,6 +177,10 @@ const homeMaxVisible = 12;
 const homeMaxPerGroup = 8;
 const homeMaxHeroAugment = 2;
 
+export function homeRecommendationGroupLimit(group: RecommendationGroup) {
+  return group === "heroAugment" ? homeMaxHeroAugment : homeMaxPerGroup;
+}
+
 type HomeRecommendationSample = Pick<GuideFamilyStat, "games" | "mean">;
 
 export function hasHomeRecommendationSample(rating: HomeRecommendationRating): rating is RecommendationStat;
@@ -227,6 +231,7 @@ type HomeRecommendationCandidate = {
   rating: HomeRecommendationRating;
   override?: OwnerRecommendationOverride;
   pinOrder?: number;
+  position?: number;
   launchOrder?: number;
 };
 
@@ -246,8 +251,9 @@ function compareHomeRoutes(a: HomeRecommendationCandidate, b: HomeRecommendation
 }
 
 function homeSelectionPriority(route: HomeRecommendationCandidate) {
-  if (route.override === "pin") return 0;
-  return route.launchOrder !== undefined || (route.override === "include" && !hasHomeRecommendationSample(route.rating)) ? 1 : 2;
+  if (route.position !== undefined) return 0;
+  if (route.override === "pin") return 1;
+  return route.launchOrder !== undefined || (route.override === "include" && !hasHomeRecommendationSample(route.rating)) ? 2 : 3;
 }
 
 export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[]) {
@@ -258,9 +264,10 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
 
     const key = `${group}:${rating.sectionId}`;
     const current = bestByGuideGroup.get(key);
+    const positionPriority = Number(current?.position !== undefined) - Number(candidate.position !== undefined);
     const launchPriority = current && (candidate.launchOrder !== undefined || current.launchOrder !== undefined)
       ? homeSelectionPriority(candidate) - homeSelectionPriority(current) : 0;
-    if (!current || (launchPriority || compareHomeRoutes(candidate, current)) < 0) bestByGuideGroup.set(key, candidate);
+    if (!current || (positionPriority || launchPriority || compareHomeRoutes(candidate, current)) < 0) bestByGuideGroup.set(key, candidate);
   }
 
   const ranked = [...bestByGuideGroup.values()].sort((a, b) =>
@@ -272,15 +279,27 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
   for (const route of ranked) {
     if (remaining === 0) break;
     const selected = groups[route.group];
-    const groupLimit = route.group === "heroAugment" ? homeMaxHeroAugment : homeMaxPerGroup;
-    if (selected.length >= groupLimit || families.has(route.familyId) || boards.has(route.rating.teamId)) continue;
+    if (selected.length >= homeRecommendationGroupLimit(route.group) ||
+        families.has(route.familyId) || boards.has(route.rating.teamId)) continue;
 
     selected.push(route);
     families.add(route.familyId);
     boards.add(route.rating.teamId);
     remaining--;
   }
-  return recommendationGroups.flatMap(({ id }) => groups[id].sort(compareHomeRoutes));
+  return recommendationGroups.flatMap(({ id }) => {
+    const sorted = groups[id].sort(compareHomeRoutes);
+    const positioned = sorted.filter(route => route.position !== undefined)
+      .sort((a, b) => a.position! - b.position!);
+    const result = sorted.filter(route => route.position === undefined);
+    let nextIndex = 0;
+    for (const route of positioned) {
+      const index = Math.min(Math.max(route.position! - 1, nextIndex), result.length);
+      result.splice(index, 0, route);
+      nextIndex = index + 1;
+    }
+    return result;
+  });
 }
 
 export function familyBoardIds(stat: Pick<GuideFamilySmallSample, "teamId" | "landingTeamId" | "sharedTeamIds">, primaryTeamId?: string) {

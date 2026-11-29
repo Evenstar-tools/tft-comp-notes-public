@@ -31,7 +31,7 @@ function editableGuide(section: Section) {
 function activeHomeFields(publication: Publication): HomeFields {
   const recommendations = currentPatchRecommendations(publication)?.entries.filter(entry => entry.override)
     .sort((a, b) => (a.pinOrder ?? Infinity) - (b.pinOrder ?? Infinity))
-    .map(({ sectionId, teamId, timing, override }) => ({ sectionId, teamId, timing, override })) ?? [];
+    .map(({ sectionId, teamId, timing, override, position }) => ({ sectionId, teamId, timing, override, position })) ?? [];
   return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations };
 }
 

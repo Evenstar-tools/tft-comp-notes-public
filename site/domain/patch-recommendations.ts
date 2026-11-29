@@ -13,6 +13,7 @@ export type PatchRecommendation = {
   group?: RecommendationGroup;
   override?: OwnerRecommendationOverride;
   pinOrder?: number;
+  position?: number;
   manualBadge?: string;
   launchEntry?: boolean;
   timing?: string;
@@ -61,7 +62,7 @@ export function applyHomeRecommendationOverrides(batch: PatchRecommendationBatch
     const current = entries.get(id);
     entries.set(id, current ? {
       ...current, group: override.group ?? current.group,
-      override: override.override, pinOrder: override.pinOrder, manualBadge: override.manualBadge, launchEntry: override.launchEntry,
+      override: override.override, pinOrder: override.pinOrder, position: override.position, manualBadge: override.manualBadge, launchEntry: override.launchEntry,
       note: override.note, sources: override.sources ?? current.sources,
     } : override);
   }

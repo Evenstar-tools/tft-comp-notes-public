@@ -144,7 +144,8 @@ test("website recommendation edits replace only manual choices within the curren
   const first = { sectionId, teamId: boardId, status: "recommended", timing: "原入场", note: "保留数据说明", override: "pin" };
   const second = { sectionId, teamId: stageId, status: "conditional", note: "原条件", upgrade: "升八" };
   const base = { ...patch, reviewedAt: patch.effectiveAt, entries: [first, second] };
-  const entries = applyOwnerHomeRecommendations(base, [{ ...second, timing: "新入场", override: "include" }], patch).entries;
+  const entries = applyOwnerHomeRecommendations(base, [{ ...second, timing: "新入场", override: "include", position: 2 }], patch).entries;
+  assert.equal(entries[1].position, 2);
   assert.equal(entries[0].override, undefined);
   assert.equal(entries[0].timing, first.timing);
   assert.equal(entries[0].note, first.note);

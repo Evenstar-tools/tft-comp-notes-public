@@ -506,6 +506,17 @@ test("owner exceptions pin a branch, reject excluded boards, and display manual 
   assert.equal(hasHomeRecommendationSample(alternatePin.rating), true);
 });
 
+test("an owner placement selects the chosen branch and reserves its group position", () => {
+  const automatic = homeRoute("fast8", "default-branch", 3.75, 500, "shared-guide");
+  const manual = { ...homeRoute("fast8", "selected-board", 4.69, 500, "shared-guide"), override: "include", position: 2 };
+  const others = Array.from({ length: 8 }, (_, i) => homeRoute("fast8", "auto-" + i, 3.90 + i / 100));
+  assert.deepEqual(selectRecommendationRoutes([automatic, manual, ...others]),
+    [others[0], manual, ...others.slice(1, 7)]);
+  const only = { ...manual, position: 8 };
+  const nine = homeRoute("fast9", "nine", 4.20);
+  assert.deepEqual(selectRecommendationRoutes([only, others[0], nine]), [others[0], only, nine]);
+});
+
 test("the authoring-only introduction stays off the home index, and an introduction with reader content stays visible", () => {
   const editorTemplate = {
     id: "p",

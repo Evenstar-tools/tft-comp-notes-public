@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { homeRecommendationGroupLimit } from "./guide-family-stats.ts";
 import type { PatchRecommendation, PatchRecommendationBatch } from "./patch-recommendations.ts";
 
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
@@ -20,6 +21,7 @@ const homeBlocks = z.array(z.enum(homeContentBlocks)).length(homeContentBlocks.l
 const recommendation = z.strictObject({
   sectionId, teamId,
   timing: z.string().trim().max(240).optional(),
+  position: z.number().int().min(1).max(homeRecommendationGroupLimit("fast8")).optional(),
   override: z.enum(["pin", "include", "exclude"]).optional(),
 });
 const guideFields = z.strictObject({
@@ -59,7 +61,7 @@ export function applyOwnerHomeRecommendations(
   const key = ({ sectionId, teamId }: { sectionId: string; teamId: string }) => JSON.stringify([sectionId, teamId]);
   const entries = new Map<string, PatchRecommendation>();
   for (const entry of batch?.entries ?? []) {
-    const { override, pinOrder, ...data } = entry;
+    const { override, pinOrder, position, ...data } = entry;
     entries.set(key(entry), data);
   }
   rows.forEach((row, index) => {
@@ -71,6 +73,7 @@ export function applyOwnerHomeRecommendations(
       ...(row.timing !== undefined && { timing: row.timing }),
       ...(row.override && { override: row.override }),
       ...(row.override === "pin" && { pinOrder: index }),
+      ...((row.override === "pin" || row.override === "include") && { position: row.position }),
     });
   });
   return {
