@@ -10,22 +10,45 @@ import * as stats from "../domain/guide-family-stats.ts";
 import * as time from "../lib/beijing-time.ts";
 import * as position from "../lib/home-position.ts";
 
-const source = readFileSync(new URL("../components/PatchRecommendationList.tsx", import.meta.url), "utf8");
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
 const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
-  ["@/lib/beijing-time", time], ["@/lib/home-position", position],
+  ["@/lib/beijing-time", time], ["@/lib/home-position", position], ["@/domain/guide-search", {}],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
+  ["./RecommendationBoardPicker", { RecommendationBoardPicker: "board-picker" }],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
-const exports = {};
-new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
+function loadComponent(name) {
+  const source = readFileSync(new URL(`../components/${name}.tsx`, import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
+  const exports = {};
+  new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
+  return exports;
+}
+imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
+const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
+const { reorderRecommendation } = loadComponent("RecommendationPlacement");
+
+test("dragging tiered featured cards preserves their ratings and does not move regular or other featured siblings", () => {
+  const slot = (teamId, sectionId, group, tier) => ({ teamId, sectionId, title: teamId, group, tier });
+  const slots = [slot("rock", "guide", "featured", "OP"), slot("alternate", "guide", "featured", "A+"),
+    slot("standard", "guide", "fast8", "S")];
+  const rows = [
+    { teamId: "rock", sectionId: "guide", group: "featured", tier: "OP", position: 1, override: "include" },
+    { teamId: "alternate", sectionId: "guide", group: "featured", tier: "A+", position: 2, override: "pin" },
+    { teamId: "standard", sectionId: "guide", tier: "S", position: 1, override: "include" },
+  ];
+  const reordered = reorderRecommendation(rows, slots, "rock", "alternate", []);
+  assert.deepEqual(reordered.find(row => row.teamId === "rock"), { ...rows[0], position: 2 });
+  assert.deepEqual(reordered.find(row => row.teamId === "alternate"), { ...rows[1], position: 1 });
+  assert.deepEqual(reordered.find(row => row.teamId === "standard"), rows[2]);
+  assert.equal(reorderRecommendation(rows, slots, "rock", "standard", []), rows);
+});
 
 const sampledBatch = { patch: "19.1c", queue: "PBE", updatedAt: "2026-11-26T00:00:00Z", days: 3, spansBuilds: true };
 
 function renderCards(cards, stats, editor = {}) {
-  return renderToStaticMarkup(createElement(exports.PatchRecommendationList, { home: "/", stats, cards, ...editor }));
+  return renderToStaticMarkup(createElement(PatchRecommendationList, { home: "/", stats, cards, ...editor }));
 }
 
 test("the recommendation card shows mean placement and win rate with the full sample in its label", () => {

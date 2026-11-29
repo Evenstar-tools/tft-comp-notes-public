@@ -65,7 +65,7 @@ export interface Piece extends PieceLoadout {
 export type BoardInstrumentId = "maracas" | "rainstick" | "infernalIdol";
 export type BoardStage = "early" | "mid" | "late";
 export type TeamCondition = { kind: "required" | "option" | "upgrade" } &
-  ({ augmentId: string } | { itemId: string; recipientId: string; replaces?: string });
+  ({ augmentId: string } | { itemId: string; recipientId?: string; replaces?: string });
 export interface BoardSetup {
   pieces: Piece[];
   instrumentPositions?: Partial<Record<BoardInstrumentId, number>>;
@@ -89,6 +89,7 @@ export interface Team extends BoardSetup {
   posterFormat?: "full" | "quick";
   boardRole?: "variant" | "stage";
   conditions?: TeamCondition[];
+  guideConditions?: TeamCondition[];
   publishedRosterChanged?: true;
   publishedRosterNeedsReview?: true;
 }

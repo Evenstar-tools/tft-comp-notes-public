@@ -1,13 +1,16 @@
 import currentPatch from "@/data/current-patch.json";
+import statHistory from "@/data/stats-history.json";
 import type { ContentBlock, Publication, Section } from "@/domain/document";
 import { sectionTeams } from "@/domain/document-flow";
 import { authoredParagraphs, guideBoardName, isEditorialSection, readingNotes, sourceSummary } from "@/domain/guide-reading";
+import { boardPublicSlug, canonicalGuidePath, guidePublicSlug } from "@/domain/guide-slugs";
+import type { WebEditEntry } from "@/domain/publication-review";
 import {
   guideContentBlocks, homeContentBlocks,
-  type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget,
+  type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget, type PreviousRecommendations,
 } from "@/domain/owner-content";
 import type { Team } from "@/domain/types";
-import { isVersionUpdate, sameEdition } from "@/domain/version-updates";
+import { isOfficialEdition, isVersionUpdate, sameEdition } from "@/domain/version-updates";
 import { ApiError, database } from "./access";
 import { currentPatchRecommendations } from "./patch-recommendations";
 
@@ -32,9 +35,10 @@ function activeHomeFields(publication: Publication): HomeFields {
   const recommendations = currentPatchRecommendations(publication)?.entries
     .filter(entry => entry.override || entry.group === "featured" || entry.tier)
     .sort((a, b) => (a.pinOrder ?? Infinity) - (b.pinOrder ?? Infinity))
-    .map(({ sectionId, teamId, timing, override, group, tier }) => ({
+    .map(({ sectionId, teamId, timing, override, group, tier, position }) => ({
       sectionId, teamId, ...(timing !== undefined && { timing }), ...(override && { override }),
       ...(group === "featured" && { group }), ...(tier && { tier }),
+      ...(position !== undefined && { position }),
     })) ?? [];
   return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations };
 }
@@ -98,8 +102,39 @@ function contentState<T extends GuideFields | HomeFields>(row: ContentRow | null
     ...(Object.keys(draft).length && { draft: { ...published, ...draft } }),
   };
 }
-function homeContentState(row: ContentRow | null, published: HomeFields) {
-  return contentState(row, published, activeHomeEdits(storedDraft<HomeEdits>(row, homeTarget)), homeRevisionBase());
+// Older databases already tag both lists with their actual build, which can differ after a rollover.
+function storedRecommendationHistory(row: ContentRow | null) {
+  const history = new Map<string, PreviousRecommendations>();
+  const published = JSON.parse(row?.published ?? "{}") as HomeEdits;
+  const draft = storedDraft<HomeEdits>(row, homeTarget);
+  for (const [source, edits] of [["published", published], ["draft", draft]] as const) {
+    if (!edits.recommendations) continue;
+    const { build, rows } = edits.recommendations;
+    const entry = history.get(build) ?? { build };
+    entry[source] = rows;
+    history.set(build, entry);
+  }
+  return history;
+}
+
+async function homeContentState(row: ContentRow | null, published: HomeFields) {
+  const state = contentState(row, published, activeHomeEdits(storedDraft<HomeEdits>(row, homeTarget)), homeRevisionBase());
+  const stored = storedRecommendationHistory(row);
+  const archived = await database().prepare(
+    "SELECT body FROM owner_recommendation_history WHERE scope=? AND build<? ORDER BY build DESC LIMIT 1",
+  ).bind(homeScope(), Number(currentPatch.build)).first<{ body: string }>();
+  if (archived) {
+    const record = JSON.parse(archived.body) as PreviousRecommendations;
+    stored.set(record.build, record);
+  }
+  // A more recent build in this queue without a web record must not display an older build's adjustments.
+  const season = currentPatch.seasonId.split("-")[0];
+  const channel = isOfficialEdition(currentPatch.seasonId) ? "ranked" : "pbe";
+  const candidates = [...stored.keys(), ...statHistory.filter(period => period.season === season && period.channel === channel)
+    .map(period => period.build)];
+  const previous = Math.max(...candidates.map(Number).filter(id => id > 0 && id < Number(currentPatch.build)));
+  if (Number.isFinite(previous)) state.previousRecommendations = stored.get(String(previous)) ?? { build: String(previous) };
+  return state;
 }
 
 export async function readOwnerContent(publication: Publication, target: OwnerContentTarget): Promise<OwnerContentState> {
@@ -129,7 +164,7 @@ async function saveRow(
     published: mutation.publish ? JSON.stringify(published) : row?.published ?? "{}",
     drafts: JSON.stringify(drafts),
   };
-  const result = await database().prepare(
+  const write = database().prepare(
     `INSERT INTO owner_content (scope, target, revision, published_revision, published, drafts)
       SELECT ?, ?, ?, ?, ?, ?
       WHERE ?=0 OR EXISTS (SELECT 1 FROM owner_content WHERE scope=? AND target=?)
@@ -139,7 +174,22 @@ async function saveRow(
         published=excluded.published, drafts=excluded.drafts
       WHERE owner_content.revision=?`,
   ).bind(context.scope, context.target, proposed.revision, proposed.published === "{}" ? 0 : 1, proposed.published,
-    proposed.drafts, revision, context.scope, context.target, revision).run();
+    proposed.drafts, revision, context.scope, context.target, revision);
+  let result;
+  if ("home" in mutation.target) {
+    const history = storedRecommendationHistory(row);
+    history.set(currentPatch.build, storedRecommendationHistory(proposed).get(currentPatch.build) ?? { build: currentPatch.build });
+    // Archive legacy rows before overwriting them. The revision guard and content write share one transaction.
+    const archive = [...history.values()].map(entry => database().prepare(
+      `INSERT INTO owner_recommendation_history (scope, build, body) SELECT ?, ?, ?
+       WHERE COALESCE((SELECT revision FROM owner_content WHERE scope=? AND target=?), 0)=?
+       ON CONFLICT(scope,build) DO UPDATE SET body=excluded.body WHERE excluded.build=?`,
+    ).bind(context.scope, Number(entry.build), JSON.stringify(entry), context.scope, context.target, revision, Number(currentPatch.build)));
+    const results = await database().batch([...archive, write]);
+    result = results[archive.length];
+  } else {
+    result = await write.run();
+  }
   if (!result.meta.changes) throw new ApiError(409, "编辑内容已有新版本，请重新打开后再保存");
   return proposed;
 }
@@ -229,4 +279,79 @@ export async function applyPublishedOwnerContent(publication: Publication): Prom
   if (ownerHome.recommendations) ownerHome.recommendations = ownerHome.recommendations
     .filter(row => eligible.has(JSON.stringify([row.sectionId, row.teamId])));
   return { ...publication, sections, ownerHome };
+}
+
+const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
+  title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
+  blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐",
+};
+function editLabels(fields: object) {
+  return Object.keys(fields).filter(key => Object.hasOwn(fieldLabels, key)).map(key => fieldLabels[key as keyof typeof fieldLabels]);
+}
+
+function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, sections: Map<string, Section>) {
+  const blocks: Record<string, string> = { equipment: "核心配装", body: "节奏与解锁要点", conditions: "定阵条件",
+    stats: "对局表现", intro: "首页介绍", recommendations: "本版推荐" };
+  const details = Object.entries(fields).flatMap(([key, value]) => {
+    if (typeof value !== "string" || !Object.hasOwn(fieldLabels, key)) return [];
+    return [fieldLabels[key as keyof typeof fieldLabels] + " · " + (value || "已清空")];
+  });
+  if (fields.blocks) details.push(fields.blocks.map(key => blocks[key]).join(" → "));
+  if ("recommendations" in fields && fields.recommendations) {
+    const recommendations = fields.recommendations.flatMap(row => {
+      const section = sections.get(row.sectionId);
+      const board = section && sectionTeams(section).find(team => team.id === row.teamId);
+      if (!section || !board) return [];
+      return [[row.override && { pin: "置顶", include: "补入", exclude: "撤下" }[row.override],
+        section.title + " / " + (guideBoardName(board) || board.name),
+        row.group === "featured" && "独立推荐", row.tier, row.position && "组内第 " + row.position + " 位", row.timing]
+        .filter(Boolean).join(" · ")];
+    });
+    details.push(...(recommendations.length ? recommendations : ["本版推荐没有适用的人工调整"]));
+  }
+  return details;
+}
+
+export async function listWebEdits(publication: Publication, kind: "drafts" | "published"): Promise<WebEditEntry[]> {
+  const query = kind === "drafts"
+    ? "SELECT scope,target,drafts AS edits,published FROM owner_content WHERE drafts<>'{}' ORDER BY target"
+    : "SELECT scope,target,published AS edits,published FROM owner_content WHERE published_revision>0 AND published<>'{}' ORDER BY target";
+  const { results } = await database().prepare(query).all<{ scope: string; target: string; edits: string; published: string }>();
+  const entries: WebEditEntry[] = [];
+  const sections = new Map(publication.sections.filter(editableGuide).map(section => [section.id, section]));
+  for (const row of results) {
+    if (row.target === homeTarget) {
+      const active = row.scope === homeScope() && sameEdition(publication.season.id, currentPatch.seasonId);
+      if (!active && kind === "published") continue;
+      const saved = JSON.parse(row.edits);
+      const edits = activeHomeEdits(kind === "drafts" ? saved[homeTarget] ?? {} : saved);
+      const fields = editLabels(edits);
+      if (fields.length) entries.unshift({ title: "首页 · 本版推荐", fields,
+        ...(active ? { href: "/?ownerEdit=1" } : { unavailable: "原赛季首页已归档" }),
+        ...(kind === "published" && { details: publishedDetails(edits, sections) }) });
+      continue;
+    }
+    const section = sections.get(row.target);
+    const matchesSection = section && row.scope === (section.gameData ?? publication.season).id;
+    if (kind === "published" && !matchesSection) continue;
+    const published: GuideEdits = JSON.parse(row.published);
+    const title = published.title ?? section?.title ?? guidePublicSlug(row.target);
+    if (kind === "published") {
+      const fields = editLabels(published);
+      if (fields.length) entries.push({ title, fields, details: publishedDetails(published, sections) });
+    }
+    const edits = kind === "drafts" ? JSON.parse(row.edits) as Record<string, Partial<GuideFields>> : published.boards ?? {};
+    const boards = new Map((matchesSection ? sectionTeams(section) : []).map(team => [team.id, team]));
+    for (const [teamId, edit] of Object.entries(edits)) {
+      const board = boards.get(teamId);
+      if (kind === "published" && !board) continue;
+      const fields = editLabels(edit);
+      const editable = board?.pieces.length && sameEdition(row.scope, publication.season.id);
+      if (fields.length) entries.push({ title, board: published.boards?.[teamId]?.boardTitle ??
+        (board ? guideBoardName(board) || board.name : boardPublicSlug(row.target, teamId)), fields,
+        ...(kind === "published" ? { details: publishedDetails(edit, sections) } :
+          editable ? { href: canonicalGuidePath(row.target, teamId, { ownerEdit: "1" }) } : { unavailable: "当前版本没有可续改的原棋盘" }) });
+    }
+  }
+  return entries;
 }

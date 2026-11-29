@@ -7,15 +7,16 @@ import { createId } from "@/domain/id";
 import { ownerEditorPath } from "@/domain/links";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
 import { trackToolAction } from "@/lib/analytics";
-import { guideBoardTransferKey, type GuideBoardTarget } from "./guide-board-transfer";
+import { guideBoardTransferKey, type GuideBoardTarget, type GuideConditionContext } from "./guide-board-transfer";
 
-export function GuideEditorLink({ team, title, href, focusUnit, secondary = false, owner = false, target, sourceGuide, sharedConditions, conditions }: {
+export function GuideEditorLink({ team, title, href, focusUnit, secondary = false, owner = false, target, sourceGuide, sharedConditions, conditionContext, conditions }: {
   team: Team; title: string; href: string; focusUnit?: string; secondary?: boolean; owner?: boolean; target?: GuideBoardTarget;
   sourceGuide?: SourceGuide;
   sharedConditions?: TeamCondition[];
+  conditionContext?: GuideConditionContext;
   conditions?: boolean;
 }) {
-  const label = conditions ? "编辑定阵条件" : !owner ? "带入编辑器" : target ? "带入工作区" : "另存到工作区";
+  const label = conditions ? "编辑定阵条件" : !owner ? "带入编辑器" : target ? "编辑当前公开棋盘" : "另存云端副本";
   const help = !owner ? "带入编辑器，在此浏览器保存副本"
     : target ? "在站主工作区编辑，可发布到当前公开棋盘" : "带入站主工作区，可保存为独立草稿";
   const [error, setError] = useState("");
@@ -25,7 +26,7 @@ export function GuideEditorLink({ team, title, href, focusUnit, secondary = fals
   function openEditor() {
     try {
       const id = createId();
-      sessionStorage.setItem(guideBoardTransferKey, JSON.stringify({ id, team, title, href, focusUnit, target, sourceGuide, sharedConditions }));
+      sessionStorage.setItem(guideBoardTransferKey, JSON.stringify({ id, team, title, href, focusUnit, target, sourceGuide, sharedConditions, conditionContext }));
       setError("");
       if (!owner) {
         trackToolAction({

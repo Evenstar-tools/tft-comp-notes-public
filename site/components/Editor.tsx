@@ -42,7 +42,7 @@ import { feishuBoardIssue } from "@/domain/document-flow";
 import { draftCategoryLabel, draftCategoryValue, sourceSectionTitle } from "@/domain/source-category-display";
 import { guideLink } from "@/domain/guide-reading";
 import { moveBoardInstrument } from "@/domain/board-instruments";
-import { conditionKey, editableTeamConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
+import { editableTeamConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
 import { boardContentVersion, publishedBoardContent } from "@/domain/published-board-layout";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import { unlockText } from "@/domain/unlocks";
@@ -110,7 +110,7 @@ function compatiblePlayerBackup(team: Team) {
 function meaningful(team: Team) {
   return (
     team.pieces.length > 0 ||
-    !!team.stages || !!team.conditions?.length || !!team.posterFormat || !!team.webTitle ||
+    !!team.stages || !!team.conditions?.length || !!team.guideConditions?.length || !!team.posterFormat || !!team.webTitle ||
     !!team.notes.trim() ||
     team.name.trim() !== "未命名阵容" || team.category !== "待分类" || !!team.sectionId
   );
@@ -202,12 +202,13 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
   const [rightPane, setRightPane] = useState<"equipment" | "details">("equipment");
   const [notesOpen, setNotesOpen] = useState(false);
   const [conditionsOpen, setConditionsOpen] = useState(false);
-  const conditions = editableTeamConditions(guideTarget && draftTeam.conditions === undefined
+  const context = guideBoardSource?.conditionContext;
+  const canEditShared = !!guideTarget && guideTarget.teamId === context?.source.teamId;
+  const conditions = draftTeam.conditions ?? context?.boardRows ?? editableTeamConditions(guideTarget
     ? { ...draftTeam, id: guideTarget.teamId, sectionId: guideTarget.sectionId } : draftTeam);
-  const sharedConditions = (guideBoardSource?.sharedConditions ??
-    sharedGuideEditorConditions(saved ?? [], guideTarget?.sectionId ?? draftTeam.sectionId, guideTarget?.teamId ?? draftTeam.id))
-    .filter(row => !conditions.some(local => conditionKey(local) === conditionKey(row)));
-  const conditionCount = conditions.length + sharedConditions.length;
+  const sharedConditions = draftTeam.guideConditions ?? context?.guideRows ?? guideBoardSource?.sharedConditions ??
+    sharedGuideEditorConditions(saved ?? [], guideTarget?.sectionId ?? draftTeam.sectionId, guideTarget?.teamId ?? draftTeam.id);
+  const conditionCount = conditions.length + sharedConditions.length + (context?.reference?.rows.length ?? 0);
   const [mobileTool, setMobileTool] = useState<"units" | "gear" | "traits">("units");
   const workspaceSide = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -413,8 +414,10 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
     }
   }, [draftTeam, stage, guideBoardSource, draftChecked, importKey, ownerMode, params, notify]);
 
-  const guidePublished = !!guideBoardSource?.published &&
-    guideBoardSource.published === boardContentVersion(readTeamStage(draftTeam, "late"));
+  const draftBoardVersion = guideTarget && boardContentVersion(readTeamStage(draftTeam, "late"));
+  const guidePublished = !!guideBoardSource?.published && guideBoardSource.published === draftBoardVersion;
+  const matchesPublicBoard = !!draftBoardVersion && draftBoardVersion === guideTarget?.expectedBoard;
+  const pendingLabel = canEditShared && draftTeam.guideConditions !== undefined ? "当前棋盘及整套攻略条件待发布" : "当前棋盘待发布";
   const priorGuideCopy = guideTarget && !known && !history.length && saved?.find(entry =>
     entry.id !== draftTeam.id && !entry.sectionId && entry.name === draftTeam.name);
   const incomingGuideSource = pendingGuide?.source?.sourceGuide;
@@ -462,7 +465,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
       source = {
         draftId: draft.id, title: guide.title, href: guide.href,
         target: ownerMode && guide.target ? { ...guide.target, expectedBoard: boardContentVersion(board) } : undefined,
-        sharedConditions: guide.sharedConditions, sourceGuide: guide.sourceGuide,
+        conditionContext: guide.conditionContext, sharedConditions: guide.sharedConditions, sourceGuide: guide.sourceGuide,
         ...(!ownerMode && {
           officialBoard: { pieces: board.pieces, instrumentPositions: board.instrumentPositions },
           restoredPlayerTeam: !!playerGuideCopy,
@@ -800,31 +803,51 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
         throw new Error("先给阵容起个名字再保存。");
       await save();
       if (!ownerMode) trackToolAction({ action: "editor_save_local", surface: "editor" });
-      notify({ kind: "ok", text: ownerMode ? "已保存到云端" : "已保存到此浏览器" });
+      notify({ kind: "ok", text: ownerMode ? guideTarget ? "云端副本已保存。" : "已保存到云端" : "已保存到此浏览器" });
     });
   const publishGuideNow = () => run("save", async () => {
     if (!guideTarget || !guideBoardSource) return;
     const current = draftRef.current;
     if (stageRef.current !== "late") throw new Error("切回带入的后期盘再发布原棋盘。");
     if (!readTeamStage(current, "late").pieces.length) throw new Error("棋盘至少需要一枚棋子");
-    const saved = await save(current);
-    const board = publishedBoardContent(readTeamStage(saved, "late"));
-    const { publicationId, team: publishedTeam } = await request<{ publicationId: string; team: Team }>("/api/publication/board", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        publicationId: guideTarget.publicationId, sectionId: guideTarget.sectionId,
-        expectedBoard: guideTarget.expectedBoard,
-        team: { id: guideTarget.teamId, ...board },
-      }),
+    const saved = await save(current).catch(reason => {
+      throw new Error("云端副本保存未确认，尚未开始发布。" + (reason instanceof Error ? reason.message : ""));
     });
-    const source = { ...guideBoardSource,
-      target: { ...guideTarget, publicationId, expectedBoard: boardContentVersion(publishedTeam) },
-      published: boardContentVersion(board),
-    };
-    storeGuideBoardSource(source);
-    setGuideBoardSource(source);
-    notify({ kind: "ok", text: "已发布到原棋盘" });
+    const board = publishedBoardContent(readTeamStage(saved, "late"));
+    let publicationId = guideTarget.publicationId;
+    try {
+      if (guideBoardSource.publishError) {
+        const query = new URLSearchParams({ section: guideTarget.sectionId, team: guideTarget.teamId });
+        const latest = await request<{ publicationId: string; team: Team }>("/api/publication/board?" + query);
+        const currentVersion = boardContentVersion(latest.team);
+        if (currentVersion !== guideTarget.expectedBoard && currentVersion !== boardContentVersion(board))
+          throw new Error("原棋盘已有改动，请查看最新原盘并核对云端副本。");
+        publicationId = latest.publicationId;
+        if (currentVersion === boardContentVersion(board)) {
+          published(publicationId, latest.team);
+          return;
+        }
+      }
+      const result = await request<{ publicationId: string; team: Team }>("/api/publication/board", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ publicationId, sectionId: guideTarget.sectionId, expectedBoard: guideTarget.expectedBoard,
+          team: { id: guideTarget.teamId, ...board } }),
+      });
+      published(result.publicationId, result.team);
+    } catch (reason) {
+      const source = { ...guideBoardSource, publishError: reason instanceof Error ? reason.message : "发布请求未完成" };
+      storeGuideBoardSource(source);
+      setGuideBoardSource(source);
+    }
+    function published(id: string, publishedTeam: Team) {
+      const source = { ...guideBoardSource!, publishError: undefined,
+        target: { ...guideTarget!, publicationId: id, expectedBoard: boardContentVersion(publishedTeam) },
+        published: boardContentVersion(board),
+      };
+      storeGuideBoardSource(source);
+      setGuideBoardSource(source);
+      notify({ kind: "ok", text: "云端副本已保存，当前棋盘已发布。" });
+    }
   });
   function activate(next: Team, message: string) {
     setPendingOpen(null);
@@ -1051,7 +1074,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
       {guideBoardSource && <div className="editor-guide-source" data-mobile-open={sourceOpen || undefined}>
         <div className="editor-guide-source-title"><strong>来自{guideBoardSource.title}</strong><small aria-live="polite">{guideTarget
           ? publishOriginal
-            ? guidePublished ? "已发布到原棋盘" : known && !dirty ? "副本已保存 · 原棋盘待发布" : "原棋盘待发布"
+            ? guidePublished ? "已发布到原棋盘" : matchesPublicBoard ? "与当前公开棋盘一致" : known && !dirty ? "云端副本已保存 · " + pendingLabel : pendingLabel
             : known && !dirty ? "副本已保存到云端" : "云端副本草稿"
           : ownerMode ? known && !dirty ? "副本已保存到云端" : "云端副本草稿"
           : known && !dirty ? guideBoardSource.restoredPlayerTeam ? "· 已恢复本机站位" : "已保存在本机"
@@ -1065,11 +1088,16 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
             setGuideBoardSource(source);
             activate(priorGuideCopy, "已带入同名云端副本");
           }}>使用已存副本</button>}
-          {publishOriginal && <button type="button" className="btn ghost sm" disabled={!!busy || !team.name.trim()} onClick={saveNow}>仅保存副本</button>}
+          {publishOriginal && <button type="button" className="btn ghost sm" disabled={!!busy || !team.name.trim()} onClick={saveNow}>存云端副本</button>}
           <a href={guideBoardSource.href}>返回原棋盘</a>
           {!ownerMode && guideBoardSource.officialBoard && <button type="button" className="btn ghost sm" disabled={!!busy}
             onClick={resetGuideBoard}>重置为官方原盘</button>}
         </div>
+      </div>}
+      {publishOriginal && guideBoardSource?.publishError && <div className="banner" role="alert">
+        <span>云端副本已保存。「{guideBoardSource.title}」待发布。{guideBoardSource.publishError}</span>
+        <button type="button" className="btn secondary sm" onClick={publishGuideNow} disabled={!!busy}>重试发布</button>
+        <a href={guideBoardSource.href} target="_blank" rel="noreferrer">查看最新原盘 ↗</a>
       </div>}
       {copyQuery && copyError && <div className="banner" role="alert">{copyError}<button onClick={() => setRetryCopy(v => v + 1)}>重新读取棋盘</button></div>}
       {copyQuery && !incomingDraft && !copyError && <p role="status">正在读取所选发布棋盘…</p>}
@@ -1439,16 +1467,16 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
           className={`btn primary tb-save${publishOriginal ? " tb-publish-board" : ""}`}
           disabled={!!busy || !team.name.trim() || mixedForms(team.pieces)}
           onClick={publishOriginal ? publishGuideNow : saveNow}
-          aria-label={publishOriginal ? "保存并发布原棋盘" : undefined}
-          title={publishOriginal ? "更新攻略中的原棋盘" : ownerMode ? "保存到云端（Ctrl+S）" : "保存到此浏览器（Ctrl+S）"}
+          aria-label={publishOriginal ? "发布当前棋盘" : undefined}
+          title={publishOriginal ? canEditShared && draftTeam.guideConditions !== undefined ? "保存云端副本，发布当前棋盘及整套攻略条件" : "保存云端副本，发布当前攻略的这张棋盘" : ownerMode ? "保存到云端（Ctrl+S）" : "保存到此浏览器（Ctrl+S）"}
         >
           {busy === "save" ? (
             <LoaderCircle size={16} className="spin" aria-hidden />
           ) : (
             <Save size={16} aria-hidden />
           )}
-          {publishOriginal ? <><span className="guide-save-full">保存并发布原棋盘</span><span className="guide-save-compact">发布棋盘</span></>
-            : guideTarget ? "保存副本" : ownerMode ? "保存到云端" : "保存"}
+          {publishOriginal ? <><span className="guide-save-full">发布当前棋盘</span><span className="guide-save-compact">发布棋盘</span></>
+            : ownerMode ? "存云端副本" : "保存"}
         </button>
       </div>
 
@@ -1636,6 +1664,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
         {noteField}
       </MatrixDialog>}
       {conditionsOpen && <EditorConditions key={draftTeam.id} team={draftTeam} rows={conditions} sharedRows={sharedConditions}
+        context={context} onChangeShared={canEditShared ? next => commit(prev => ({ ...prev, guideConditions: next })) : undefined}
         onChange={next => commit(prev => ({ ...prev, conditions: next }))} onClose={() => setConditionsOpen(false)} />}
       <details className="editor-shortcuts">
         <summary>快捷键</summary>

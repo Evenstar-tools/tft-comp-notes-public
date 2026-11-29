@@ -100,6 +100,10 @@ async function storedPublication(id?: string): Promise<PublishedSource | null> {
 export async function publishedSnapshotSource(): Promise<PublishedSource> {
   const saved = hasDatabase() ? await storedPublication() : null;
   if (!saved) return { publication: await bundlePreviewSnapshot(), repository: true };
+  return normalizeSnapshot(saved);
+}
+
+function normalizeSnapshot(saved: PublishedSource): PublishedSource {
   const stored = saved.publication;
   const migratedOverrides = stored.boardOverrides?.map(edit => isS19LaunchUpgrade(edit.edition, season.id)
     ? { ...edit, edition: season.id } : edit);
@@ -122,6 +126,18 @@ export async function publishedSnapshot(): Promise<Publication> {
   return (await publishedSnapshotSource()).publication;
 }
 
+export async function restorePublication(id: string, expectedCurrentId?: string) {
+  const db = database();
+  const target = await db.prepare("SELECT id FROM snapshots WHERE id=?").bind(id).first();
+  if (!target) throw new ApiError(404, "发布版本不存在");
+  const bundledId = (await bundlePreviewSnapshot()).id;
+  const expected = expectedCurrentId ?? (await publishedSnapshotId()) ?? bundledId;
+  const restored = await db.prepare(
+    "INSERT INTO settings (key,value) SELECT 'published_id',? WHERE COALESCE((SELECT value FROM settings WHERE key='published_id'),?)=? ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+  ).bind(id, bundledId, expected).run();
+  if (!restored.meta.changes) throw new ApiError(409, "基础快照已更新，请重新核对恢复范围。");
+}
+
 export async function publicationById(id: string): Promise<Publication | null> {
   return (await storedPublication(id))?.publication ?? null;
 }
@@ -133,8 +149,10 @@ export async function livePublication(): Promise<Publication | null> {
   const publication = await publishedSnapshot();
   return publication ? prepareForReading(publication) : null;
 }
-export async function ownerContentBasePublication(): Promise<Publication> {
-  const publication = await publishedSnapshot();
+export async function ownerContentBasePublication(snapshotId?: string): Promise<Publication> {
+  const saved = snapshotId ? await storedPublication(snapshotId) : null;
+  if (snapshotId && !saved) throw new ApiError(404, "发布版本不存在");
+  const publication = saved ? normalizeSnapshot(saved).publication : await publishedSnapshot();
   const prepared = await prepareForReading(includeRerollBoards(migrateS19GuideSnapshot(publication), season));
   return {
     ...prepared,
@@ -209,12 +227,12 @@ function withGameData(section: Section, data: Season): Section {
   const snapshot = section.gameData ?? data;
   const pieces = teams.flatMap(team => [team, ...Object.values(team.stages ?? {})].flatMap(board => board.pieces))
     .flatMap(piece => piece.alternate ? [piece, piece.alternate] : [piece]);
-  const conditions = teams.flatMap(team => (team.conditions ?? []).filter(rule => "itemId" in rule));
+  const conditions = teams.flatMap(team => [...(team.conditions ?? []), ...(team.guideConditions ?? [])].filter(rule => "itemId" in rule));
   const unitIds = new Set(pieces.map(piece => piece.unitId));
   const currentEdition = sameEdition(snapshot.id, season.id);
   const executionUnits = currentEdition ? guideExecutionUnitIds(section.id, teams) : [];
   const availableUnits = new Map(snapshot.units.map(unit => [unit.id, unit]));
-  for (const id of [...unitIds, ...executionUnits, ...conditions.map(rule => rule.recipientId)]) {
+  for (const id of [...unitIds, ...executionUnits, ...conditions.flatMap(rule => rule.recipientId ? [rule.recipientId] : [])]) {
     unitIds.add(id);
     const current = currentEdition && unitMap.get(id);
     if (current && !availableUnits.has(id)) availableUnits.set(id, current);
@@ -370,9 +388,9 @@ export async function synchronizeDocument() {
   for (const row of bindingRows.results) {
     const binding = JSON.parse(row.value);
     const team = JSON.parse(row.body) as Team;
-    if (binding.team) bindings.push(team.conditions === undefined
+    if (binding.team) bindings.push(team.conditions === undefined && team.guideConditions === undefined
       ? binding
-      : { ...binding, team: { ...binding.team, conditions: team.conditions } });
+      : { ...binding, team: { ...binding.team, ...(team.conditions !== undefined && { conditions: team.conditions }), ...(team.guideConditions !== undefined && { guideConditions: team.guideConditions }) } });
   }
   const sectionIssues: NonNullable<DocumentDraft["sectionIssues"]> = [];
   attachBoundRegions(sections, bindings, issue => sectionIssues.push(issue)).forEach(warning => warnings.add(warning));

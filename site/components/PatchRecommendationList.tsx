@@ -6,6 +6,7 @@ import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
+import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
 export type RecommendationCard = {
@@ -78,7 +79,7 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
   </svg>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, onAddFeatured, selectedEntry, initialTierGroup }: {
+export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, onAddFeatured, onReorder, selectedEntry, placedTeam, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
@@ -86,7 +87,9 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   quietUnrated?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
   onAddFeatured?: () => void;
+  onReorder?: (from: string, to: string) => void;
   selectedEntry?: string;
+  placedTeam?: string;
   initialTierGroup?: RecommendationTierGroup;
 }) {
   const [selectedTierGroup, setSelectedTierGroup] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
@@ -125,6 +128,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
     </div>}
     {groups.map(({ id: group, label, entries }, index) => {
       const heading = "home-patch-" + group;
+      const reorderGroup = !activeTierGroup && entries.length > 1 ? onReorder : undefined;
       return <section key={group} className="home-patch-group" aria-labelledby={heading}>
         <div className="home-patch-group-head">
           <h2 id={heading}>{label}</h2>
@@ -133,7 +137,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
             <span aria-hidden="true">+</span> 添加推荐阵容
           </button>}
         </div>
-        {entries.length > 0 && <div className="home-patch-cards">
+        {entries.length > 0 && <RecommendationSort className="home-patch-cards" move={reorderGroup}>
           {entries.map(({ tier, rating, team, title, opening, coreMean, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
@@ -163,7 +167,8 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </span>;
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
-            return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-owner-editing={!!onEdit || undefined}
+            return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorderGroup ? team.id : undefined}
+              data-sort-title={reorderGroup ? title : undefined} data-owner-editing={!!onEdit || undefined}
               data-owner-selected={!!onEdit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={id + "-title"} aria-describedby={[id + "-roles", shownStrategy && id + "-strategy",
@@ -183,6 +188,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
                     <h3 id={id + "-title"}>{title}</h3>
                     {shownStrategy && <span id={id + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
                   </div>
+                  {placedTeam === team.id && !activeTierGroup && <small className="owner-placement-receipt" role="status">推荐草稿 · 组内第 {cardIndex + 1} 位</small>}
                   {hasAdvice ? <dl id={id + "-note"} className="home-patch-advice">
                     {timing && <><dt>时机</dt><dd>{timing}</dd></>}
                     {upgrade && <><dt>升等</dt><dd>{upgrade}</dd></>}
@@ -192,7 +198,8 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
                 {placement}
               </a>
               {onEdit && <div className="owner-home-card-action"><OwnerInlineEdit label={"调整" + title + "的推荐"}
-                onClick={() => onEdit(rating.sectionId, team.id)} /></div>}
+                onClick={() => onEdit(rating.sectionId, team.id)} />
+                {reorderGroup && <SortHandle title={title} />}</div>}
               {!!conditions?.length && <div className="guide-featured-conditions home-patch-conditions" aria-label="定阵条件">
                 <span>定阵条件</span>
                 {conditions.map(condition => <a key={condition.id + ":" + (condition.recipient?.id ?? "")}
@@ -206,7 +213,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </nav>}
             </article>;
           })}
-        </div>}
+        </RecommendationSort>}
       </section>;
     })}
   </div>;

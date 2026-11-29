@@ -637,6 +637,11 @@
   .guide-detail-page .guide-board-actions :is(.guide-board-zoom, .guide-board-poster) { background: transparent; }
   .guide-detail-page .guide-board-actions .guide-editor-link > span { display: inline; }
   .guide-detail-page .guide-board-actions .guide-editor-action { display: flex; }
+  .guide-detail-page .guide-page-heading:has(> .owner-page-flag) { padding-inline-end: 0; }
+  .guide-detail-page .guide-page-heading > .owner-page-flag { position: static; }
+  .guide-detail-page .guide-page-heading:has(> .owner-page-flag) > .guide-title-stats { order: 1; flex-basis: 100%; }
+  .guide-detail-page .guide-board-actions[data-owner] { order: 2; }
+  .guide-detail-page .guide-board-actions[data-owner] > * { flex: 1 0 auto; width: auto; }
   .guide-detail-page .guide-board-options .guide-phases > button + button::before { content: none; }
   .guide-detail-page :is(.guide-board-options, .guide-board-head) :is(.guide-phases, .guide-extra-phases) button { min-height: 40px; line-height: 1.45; }
   .guide-detail-page .reader-play { padding: 14px 10px 16px; }
