@@ -2,6 +2,7 @@
 .home-patch-tabs a { flex: none; white-space: nowrap; }
 .home-library:has(.home-guide-library[data-trends]) > .home-notes { display: none; }
 .home-patch-recommendations { display: grid; gap: 14px; }
+.home-patch-groups { display: grid; gap: inherit; }
 .home-patch-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
 .home-patch-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-start: auto; }
 .home-patch-jumps a {
@@ -91,8 +92,8 @@
 .home-patch-card-copy { display: contents; }
 .home-patch-title { grid-area: 1 / 1; }
 .home-patch-avatars { grid-area: 2 / 1; }
-.home-patch-card-link > :is(.home-patch-mean, .home-patch-manual-badge) { grid-area: 1 / 2 / span 2; }
-.home-patch-card-copy > :is(dl, p, .owner-placement-receipt) { grid-column: 1 / -1; }
+.home-patch-card-link > .home-patch-mean { grid-area: 1 / 2 / span 2; }
+.home-patch-card-copy > :is(dl, p) { grid-column: 1 / -1; }
 .home-patch-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
 .home-patch-card-copy h3 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 680; overflow-wrap: anywhere; }
 .home-patch-card-link:is(:hover, :focus-visible) h3 { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -103,10 +104,7 @@
 .home-patch-mean-label, .home-patch-win-rate { color: var(--muted); font-size: .75rem; }
 .home-patch-mean-row b { font-size: 1.25rem; }
 .home-patch-win-rate b { color: var(--text); font-weight: 650; }
-.home-patch-manual-badge {
-  justify-self: end; max-inline-size: min(8em, 24vw); padding: 2px 6px; border-radius: 4px;
-  background: var(--raised); color: var(--accent); font-size: .75rem; font-weight: 650; overflow-wrap: anywhere;
-}
+.home-patch-sample-count {color: var(--muted); font-size: .75rem; white-space: nowrap;}
 .home-patch-card-copy p { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .home-patch-advice {
   display: grid; grid-template-columns: max-content minmax(0, 1fr);
@@ -211,7 +209,7 @@
   .home-guide-library .home-patch-tabs a { padding-inline: 5px; }
   .home-patch-cards { gap: 9px; }
   .home-patch-card-link { gap: 7px 10px; padding: 12px; }
-  .home-patch-card-link > :is(.home-patch-mean, .home-patch-manual-badge) { grid-row: 1; }
+  .home-patch-card-link > .home-patch-mean { grid-row: 1; }
   .home-patch-avatars { grid-column: 1 / -1; gap: 6px; }
   .home-patch-advice, .home-patch-card-copy p { line-height: 1.55; }
   .home-patch-conditions { margin-inline: 10px; }

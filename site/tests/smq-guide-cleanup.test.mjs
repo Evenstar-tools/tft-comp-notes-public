@@ -119,7 +119,15 @@ test("guide entry boards follow the playable level and retain the family results
   assert.equal(steady.parentTeamId, anchor.id);
   assert.equal(usedPopulation(steady.pieces), 8);
   assert.equal(active(steady.pieces).find(trait => trait.id === "rock").level, 5);
-  assert.ok(!steady.pieces.some(piece => piece.unitId === "pyke"));
+  assert.deepEqual(steady.pieces.map(piece => piece.unitId).sort(),
+    ["gnar", "locke", "olaf", "pyke", "shyvana", "swain", "vayne", "yorick"]);
+  assert.equal(active(steady.pieces).find(trait => trait.id === "frontman").level, 2);
+  const variantBinding = map.rows.find(row => row.clusterId === "429029");
+  const variant = sectionTeams(vayne).find(team => team.id === variantBinding.teamId);
+  assert.equal(variant.boardRole, "variant");
+  assert.equal(active(variant.pieces).find(trait => trait.id === "rock").level, 7);
+  assert.deepEqual(variant.pieces.map(piece => piece.unitId).sort(),
+    ["camille", "locke", "olaf", "pyke", "samira", "shyvana", "swain", "varus", "vayne"]);
   const published = preview.boardEdits.find(edit => edit.teamId === anchor.id);
   assert.equal(usedPopulation(published.content.pieces), 9);
   assert.ok(published.content.pieces.some(piece => piece.unitId === "pyke"));

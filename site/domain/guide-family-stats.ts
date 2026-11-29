@@ -196,10 +196,14 @@ export type HomeRecommendationRating = RecommendationStat |
 export type OwnerRecommendationOverride = "pin" | "include" | "exclude";
 
 const homeRecommendationCutoff = 4.40;
-const homeMaxVisible = 12;
+const homeDefaultVisible = 12;
 const homeMaxPerGroup = 8;
 const homeMaxHeroAugment = 2;
 const homeMaxFeatured = 9;
+
+export function recommendationGroupAllowsGuide(group: RecommendationGroup, heroAugment: boolean) {
+  return group === "featured" || (group === "heroAugment") === heroAugment;
+}
 
 export function homeRecommendationGroupLimit(group: RecommendationGroup) {
   return group === "featured" ? homeMaxFeatured : group === "heroAugment" ? homeMaxHeroAugment : homeMaxPerGroup;
@@ -251,6 +255,7 @@ export function recommendationGroup(style: string, carryCosts: number[], rollLev
 
 type HomeRecommendationCandidate = {
   group: RecommendationGroup;
+  defaultGroup?: RecommendationGroup;
   familyId: string;
   relatedFamilyIds?: string[];
   rating: HomeRecommendationRating;
@@ -264,14 +269,16 @@ function compareHomeRoutes(a: HomeRecommendationCandidate, b: HomeRecommendation
   const aPinned = a.override === "pin", bPinned = b.override === "pin";
   if (aPinned !== bPinned) return aPinned ? -1 : 1;
   const pinDifference = aPinned ? (a.pinOrder ?? 0) - (b.pinOrder ?? 0) : 0;
-  if (pinDifference) return pinDifference;
+  return pinDifference || compareHomePerformance(a, b);
+}
 
+function compareHomePerformance(a: HomeRecommendationCandidate, b: HomeRecommendationCandidate) {
   const aSample = hasHomeRecommendationSample(a.rating) ? a.rating : undefined;
   const bSample = hasHomeRecommendationSample(b.rating) ? b.rating : undefined;
   if (aSample && !bSample) return -1;
   if (bSample && !aSample) return 1;
   const sampleDifference = aSample && bSample ? aSample.mean - bSample.mean || bSample.games - aSample.games : 0;
-  return sampleDifference || ((a.launchOrder ?? homeMaxVisible) - (b.launchOrder ?? homeMaxVisible)) ||
+  return sampleDifference || ((a.launchOrder ?? homeDefaultVisible) - (b.launchOrder ?? homeDefaultVisible)) ||
     (a.familyId < b.familyId ? -1 : Number(a.familyId > b.familyId));
 }
 
@@ -285,11 +292,14 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
   const groups: Record<RecommendationGroup, T[]> = { featured: [], reroll: [], fast8: [], fast9: [], heroAugment: [] };
   const families = new Set<string>();
   const boards = new Set<string>();
+  const guidesByGroup = new Set<string>();
+  const guideKey = (route: T, group = route.group) => group + ":" + route.rating.sectionId;
   const rank = (a: T, b: T) => homeSelectionPriority(a) - homeSelectionPriority(b) || compareHomeRoutes(a, b);
   const isClaimed = (route: T) => boards.has(route.rating.teamId) || families.has(route.familyId) ||
     route.relatedFamilyIds?.some(id => families.has(id));
   function claim(route: T) {
     groups[route.group].push(route);
+    guidesByGroup.add(guideKey(route));
     boards.add(route.rating.teamId);
     families.add(route.familyId);
     for (const id of route.relatedFamilyIds ?? []) families.add(id);
@@ -302,27 +312,40 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
     if (!isClaimed(route)) claim(route);
   }
 
-  const bestByGuideGroup = new Map<string, T>();
-  for (const candidate of candidates) {
-    const { override, group, rating } = candidate;
-    if (group === "featured" || override === "exclude" || isClaimed(candidate) ||
-        (!override && !homeRecommendationEligible(rating))) continue;
-
-    const key = `${group}:${rating.sectionId}`;
-    const current = bestByGuideGroup.get(key);
-    const positionPriority = Number(current?.position !== undefined) - Number(candidate.position !== undefined);
-    const launchPriority = current && (candidate.launchOrder !== undefined || current.launchOrder !== undefined)
-      ? homeSelectionPriority(candidate) - homeSelectionPriority(current) : 0;
-    if (!current || (positionPriority || launchPriority || compareHomeRoutes(candidate, current)) < 0) bestByGuideGroup.set(key, candidate);
+  const regular = candidates.filter(route => route.group !== "featured" && route.override !== "exclude" && !isClaimed(route));
+  // Rank the automatic slate before applying owner positions, so a manual addition cannot consume an automatic slot.
+  const automatic: T[] = [];
+  const automaticFamilies = new Set<string>();
+  const automaticBoards = new Set<string>();
+  const automaticGuides = new Set<string>();
+  const automaticCounts = new Map<RecommendationGroup, number>();
+  for (const route of regular.filter(route => homeRecommendationEligible(route.rating)).sort(compareHomePerformance)) {
+    if (automatic.length === homeDefaultVisible) break;
+    const group = route.override ? route.defaultGroup ?? route.group : route.group;
+    const key = guideKey(route, group);
+    const count = automaticCounts.get(group) ?? 0;
+    if (count >= homeRecommendationGroupLimit(group) || automaticGuides.has(key) ||
+        automaticBoards.has(route.rating.teamId) || automaticFamilies.has(route.familyId)) continue;
+    automatic.push(route);
+    automaticFamilies.add(route.familyId);
+    automaticBoards.add(route.rating.teamId);
+    automaticGuides.add(key);
+    automaticCounts.set(group, count + 1);
   }
-
-  let remaining = homeMaxVisible;
-  for (const route of [...bestByGuideGroup.values()].sort(rank)) {
-    if (remaining === 0) break;
-    const selected = groups[route.group];
-    if (selected.length >= homeRecommendationGroupLimit(route.group) || isClaimed(route)) continue;
+  const automaticByGuide = new Map(automatic.map(route => [guideKey(route), route]));
+  const automaticByBoard = new Map(automatic.map(route => [route.rating.teamId, route]));
+  const manual = regular.filter(route => route.override === "pin" || route.override === "include").sort(rank);
+  for (const route of manual) {
+    const key = guideKey(route);
+    const auto = automaticByGuide.get(key);
+    const sameBoard = automaticByBoard.get(route.rating.teamId);
+    if (isClaimed(route) || guidesByGroup.has(key) ||
+        (sameBoard && sameBoard.rating.sectionId !== route.rating.sectionId) ||
+        (auto && route.position === undefined && route.launchOrder === undefined && compareHomeRoutes(auto, route) < 0)) continue;
     claim(route);
-    remaining--;
+  }
+  for (const route of automatic) {
+    if (!isClaimed(route) && !guidesByGroup.has(guideKey(route))) claim(route);
   }
   return recommendationGroups.flatMap(({ id }) => {
     const sorted = groups[id].sort(compareHomeRoutes);

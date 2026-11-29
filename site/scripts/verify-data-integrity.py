@@ -56,7 +56,7 @@ RECOMMENDATION_TIERS = {"OP", "S+", "S", "S-", "A+", "A", "A-", "B"}
 RECOMMENDATION_STATUSES = ("recommended", "conditional", "avoid", "review")
 RECOMMENDATION_OVERRIDES = ("pin", "include", "exclude")
 HOME_MIN_GAMES, HOME_CUTOFF = 100, 4.40
-HOME_MIN_VISIBLE, HOME_MAX_VISIBLE, HOME_MAX_PER_GROUP, HOME_MAX_HERO = 4, 12, 8, 2
+HOME_MIN_VISIBLE, HOME_DEFAULT_VISIBLE, HOME_MAX_PER_GROUP, HOME_MAX_HERO = 4, 12, 8, 2
 HOME_MAX_FEATURED = 9
 UTC8 = timezone(timedelta(hours=8))
 
@@ -533,9 +533,6 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
             continue
         manual[key] = ("heroAugment" if is_hero else group if valid_group else None, override)
 
-    manual_hero = sum(group == "heroAugment" for group, _ in manual.values())
-    if len(manual) > HOME_MAX_VISIBLE or manual_hero > HOME_MAX_HERO:
-        errors.append(f"{name}：手动入榜合计最多 {HOME_MAX_VISIBLE} 套，其中英雄强化最多 {HOME_MAX_HERO} 套")
     if sum(group != "heroAugment" and override == "pin" for group, override in manual.values()) > 4:
         warnings.append(f"{name}：常规置顶超过 4 条，请复核是否仍需保留")
 
@@ -548,19 +545,20 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
             keys = {(section_id, board) for board in recommendation_board_ids(row, primaries.get(section_id))}
             if keys & featured:
                 featured_boards.update(keys)
-    candidates = {(section_id, group) for (section_id, team_id), (group, _) in manual.items()
-                  if (section_id, team_id) not in featured_boards}
-    if current_family:
-        candidates.update(qualified_home_guides(families, primaries, boards, decisions, excluded,
-                                                sections_by_id, featured))
+    manual_routes = {(section_id, group) for (section_id, team_id), (group, _) in manual.items()
+                     if (section_id, team_id) not in featured_boards}
+    candidates = set(qualified_home_guides(families, primaries, boards, decisions, excluded,
+                                           sections_by_id, featured)) if current_family else set()
+    manual_only = manual_routes - candidates
     # The reader infers the group from the guide when editorial metadata is absent.
     classified = {section_id for section_id, group in candidates if group is not None}
     by_group = Counter(group for section_id, group in candidates
                        if group is not None or section_id not in classified)
     unclassified = by_group.pop(None, 0)
     heroes = min(by_group.pop("heroAugment", 0), HOME_MAX_HERO)
-    total = min(len(featured), HOME_MAX_FEATURED) + min(HOME_MAX_VISIBLE, unclassified + heroes
+    total = min(len(featured), HOME_MAX_FEATURED) + min(HOME_DEFAULT_VISIBLE, unclassified + heroes
                 + sum(min(count, HOME_MAX_PER_GROUP) for count in by_group.values()))
+    total += len(manual_only)
     if total < HOME_MIN_VISIBLE:
         warnings.append(f"{name}：本版推荐达线及手动入榜仅 {total} 套（少于 {HOME_MIN_VISIBLE}），请复核")
 

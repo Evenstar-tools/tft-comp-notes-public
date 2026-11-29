@@ -3361,11 +3361,18 @@
     ],
     "stages": [
       {
+        "teamId": "00000000-0000-4000-8000-000000000068",
+        "name": "10人口 · 七摇滚转努努",
+        "notes": "",
+        "archived": true,
+        "boardRole": "variant"
+      },
+      {
         "teamId": "00000000-0000-4000-8000-000000001283",
         "parentTeamId": "00000000-0000-4000-8000-000000000078",
         "boardRole": "stage",
-        "name": "8级稳血",
-        "notes": "八级先搜薇恩、约里克两星，韦鲁斯留场补羁绊。",
+        "name": "8级 · 五摇滚双主唱",
+        "notes": "无摇滚转时，派克和希瓦娜到齐再换下卡蜜尔、韦鲁斯。八级薇恩和约里克两星后再考虑上九。",
         "pieces": [
           {
             "unitId": "yorick",
@@ -3375,6 +3382,22 @@
               "TFT_Item_GargoyleStoneplate",
               "TFT_Item_WarmogsArmor",
               "TFT_Item_SpectralGauntlet"
+            ]
+          },
+          {
+            "unitId": "shyvana",
+            "stars": 1,
+            "position": 3,
+            "items": []
+          },
+          {
+            "unitId": "pyke",
+            "stars": 1,
+            "position": 7,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_Bloodthirster"
             ]
           },
           {
@@ -3410,18 +3433,6 @@
             "stars": 2,
             "position": 23,
             "items": []
-          },
-          {
-            "unitId": "varus",
-            "stars": 1,
-            "position": 24,
-            "items": []
-          },
-          {
-            "unitId": "camille",
-            "stars": 1,
-            "position": 13,
-            "items": []
           }
         ],
         "roles": [
@@ -3437,15 +3448,28 @@
               "yorick"
             ]
           },
-          {"label": "功能装", "units": ["yorick"]}
+          {
+            "label": "副C",
+            "units": [
+              "pyke"
+            ]
+          },
+          {
+            "label": "功能装",
+            "units": [
+              "yorick"
+            ]
+          }
         ],
-        "instrumentPositions": {"infernalIdol": 4}
+        "instrumentPositions": {
+          "infernalIdol": 4
+        }
       }
     ],
     "edits": [
       {"teamId": "00000000-0000-4000-8000-000000000068", "originalPositions": {"vayne": 22}, "positions": {"vayne": 21, "swain": 3, "vi": 0, "olaf": 12, "camille": 8, "locke": 15, "nunu-willump": 7}, "instrumentMoves": {"infernalIdol": 5}},
       {"teamId": "00000000-0000-4000-8000-000000000068", "notes": "有纹章就让努努接转。九级靠冠冕上十、手里没转时，留韦鲁斯凑七摇滚恶魔。"},
-      {"teamId": "00000000-0000-4000-8000-000000000078", "originalName": "八级 · 五摇滚稳血", "name": "九级上限 · 补派克", "positions": {"olaf": 12, "camille": 13, "yorick": 2, "swain": 8, "pyke": 7}, "stoneplateHolder": "yorick", "originalPositions": {"yorick": 3, "swain": 1, "olaf": 2, "camille": 5}, "instrumentMoves": {"infernalIdol": 4}}
+      {"teamId": "00000000-0000-4000-8000-000000000078", "originalName": "八级 · 五摇滚稳血", "name": "九级上限 · 七摇滚约里克", "positions": {"olaf": 12, "camille": 13, "yorick": 2, "swain": 8, "pyke": 7}, "stoneplateHolder": "yorick", "originalPositions": {"yorick": 3, "swain": 1, "olaf": 2, "camille": 5}, "instrumentMoves": {"infernalIdol": 4}}
     ]
   },
   {
@@ -3720,18 +3744,18 @@
     "sectionId": "juggernaut-taliyah",
     "stages": [
       {
-        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
-        "name": "八级 · 岩雀过渡",
+        "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "name": "九级 · 补梅尔",
         "boardRole": "stage",
-        "parentTeamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
-        "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+        "parentTeamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "notes": "八级稳住再上九。蔚换艾克维持六主宰，梅尔接余法装。",
         "ownEvidenceOnly": true
       },
       {
         "teamId": "e44b90c4-8435-4f5e-b46c-e1b26fac6c05",
         "name": "九级 · 补弗拉基米尔",
         "boardRole": "stage",
-        "parentTeamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "parentTeamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
         "notes": "弗拉基米尔与安妮开双法，岩雀和悠米配齐后再给他法装。",
         "ownEvidenceOnly": true
       }

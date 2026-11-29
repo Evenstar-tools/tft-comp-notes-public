@@ -574,23 +574,26 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       })}</GuideVariantList>
     </nav>;
   }
+  const sameLevelBoardIds = new Set(sameLevelSwaps.flatMap(({ board, parent }) => [parent.id, board.id]));
   const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => {
     const enhanced = heroGuide ? teamPlacement(board, section, "augment") : undefined;
     if (enhanced?.games && enhanced.conditions?.kind !== "core") return enhanced;
     return teamPlacement(board, section, "promotion") ?? teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
-  }, placementBatch) : [];
+  }, placementBatch, { sameLevelBoardIds, swapsOnly: preferCoreComparison }) : [];
   const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
-  const showPromotionComparison = !preferCoreComparison && allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
+  const showPromotionComparison = allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
   function renderPromotionComparison() {
     if (!currentSystem) return null;
     const visibleIds = new Set(showPromotionComparison ? promotionRows.map(row => row.board.id) : []);
     const fallbackChoices = [...new Set(sameLevelSwaps.filter(({ board, parent }) =>
       !visibleIds.has(board.id) || !visibleIds.has(parent.id)).flatMap(({ board, parent }) => [parent, board]))];
-    const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label="上人口与补卡对照">
-      <h3>上人口与补卡对照</h3>
-      {!heroGuide && <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>}
+    const comparisonLabel = preferCoreComparison ? "同级换卡" : "上人口与补卡对照";
+    const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label={comparisonLabel}>
+      <h3>{comparisonLabel}</h3>
+      {!heroGuide && !preferCoreComparison && <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>}
       <ul role="list">{promotionRows.map(({ board, level, label, stat, scope, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;
+        const rowLabel = swapIds.has(board.id) ? level + "级换卡" : preferCoreComparison ? level + "级原盘" : label;
         return <li key={board.id}>
           <button type="button" className="guide-variant-option" aria-pressed={current}
             onClick={() => {
@@ -599,7 +602,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
               else if (!mainBoardActive) pickStage(mainStage);
             }}>
             <span className="guide-variant-option-copy">
-              <small className="guide-promotion-level">{swapIds.has(board.id) ? level + "级换卡" : label}</small>
+              <small className="guide-promotion-level">{rowLabel}</small>
               <strong>{guideBoardName(board)}</strong>{current && <small className="guide-variant-current">当前</small>}
               {note && <small className="guide-promotion-note">{note}</small>}
             </span>
@@ -664,8 +667,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const rating = matchEvidence?.selected.rating;
   const compactFixed = detailView && !heroGuide && !oceanBoards && !preferCoreComparison && !!rating?.games &&
     matchEvidence?.populatedViews.length === 1 && !matchEvidence.selected.formation;
+  const fixedPlacementShown = compactFixed && showPromotionComparison && promotionRows.some(row =>
+    row.board.id === team.id && row.mean !== undefined && row.sampleUrl === rating.url && row.games === rating.games);
   const matchStats = compactFixed ? <GuideFixedMatchSummary rating={rating} team={team} sectionId={section.id} edition={data.id}
-    showPlacement={!showPromotionComparison || !promotionRows.some(row => row.board.id === team.id && row.mean !== undefined)} /> :
+    showPlacement={!fixedPlacementShown} /> :
     matchEvidence && (matchEvidence.populatedViews.length > 0 || !launchStats && overviewClusterId === undefined) &&
     <GuideMatchStats key={team.id} id={sampleId} team={team} teams={displayedSystemBoards} section={section}
       stage={inStage && !fixedStatsOnly} edition={data.id} heroGuide={heroGuide} evidence={matchEvidence}

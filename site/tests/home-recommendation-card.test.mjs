@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as reading from "../domain/guide-reading.ts";
 import * as stats from "../domain/guide-family-stats.ts";
+import * as search from "../domain/guide-search.ts";
 import * as time from "../lib/beijing-time.ts";
 import * as gameCount from "../lib/game-count.ts";
 import * as position from "../lib/home-position.ts";
@@ -15,14 +16,14 @@ const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
-  ["@/domain/guide-search", {}],
+  ["@/domain/guide-search", search], ["./recommendation-board-picker.css", {}],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
-  ["./RecommendationBoardPicker", { RecommendationBoardPicker: "board-picker" }],
+  ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
 function loadComponent(name) {
   const source = readFileSync(new URL(`../components/${name}.tsx`, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } });
   const exports = {};
   new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
   return exports;
@@ -30,6 +31,26 @@ function loadComponent(name) {
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
 const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
 const { reorderRecommendation } = loadComponent("RecommendationPlacement");
+
+test("searching a phase or an alias still selects the whole guide's eight-level main board", () => {
+  const { matchingRecommendationGuides } = loadComponent("RecommendationGuidePicker");
+  const { sections } = JSON.parse(readFileSync(new URL("../data/public-preview.json", import.meta.url), "utf8"));
+  const guide = sections.find(section => section.id === "juggernaut-taliyah");
+  const main = guide.teams.find(board => board.id === guide.primaryTeamId);
+  assert.equal(main.pieces.length, 8);
+  assert.equal(reading.guidePlaystyle(guide), "84");
+  assert.equal(guide.stageTeamIds.length, 2);
+  assert.ok(guide.stageTeamIds.every(id => guide.teams.find(board => board.id === id).pieces.length === 9));
+
+  const choices = guide.teams.map(board => ({
+    sectionId: guide.id, teamId: board.id, title: guide.title, boardTitle: board.name, defaultGroup: "fast8",
+    names: [guide.title, board.name, board === main ? "岩雀主宰" : ""].map(search.guideSearchKey),
+  }));
+  const [entry] = choices;
+  for (const query of ["", "主宰", "岩雀主宰", "岩雀 补弗拉基米尔"]) {
+    assert.deepEqual(matchingRecommendationGuides(choices, query), [entry]);
+  }
+});
 
 test("dragging tiered featured cards preserves their ratings and does not move regular or other featured siblings", () => {
   const slot = (teamId, sectionId, group, tier) => ({ teamId, sectionId, title: teamId, group, tier });
@@ -57,7 +78,7 @@ test("the recommendation card shows mean placement and win rate with a compact g
   const html = renderCards([{
     group: "fast9", title: "速九阵容", team: { id: "board" },
     rating: { sectionId: "guide", mean: 3.41, games: 1234, topFourRate: .681, winRate: .215, sampleScope: "9 级结算" },
-    manualBadge: "不应显示", timing: "血量和经济都高再上九。", upgrade: "经济足够时升九。", avatars: [], stages: [],
+    timing: "血量和经济都高再上九。", upgrade: "经济足够时升九。", avatars: [], stages: [],
   }], sampledBatch);
   assert.match(html, /title="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
   assert.match(html, /aria-label="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 近 3 天体系样本 · 9 级结算"/);
@@ -70,16 +91,14 @@ test("the recommendation card shows mean placement and win rate with a compact g
   assert.doesNotMatch(visibleText, /提档|不应显示|前四|登顶|\d+(?:\.\d+)?K?\s*场/);
 });
 
-test("an unsampled recommendation shows the owner label and reason without a placement metric", () => {
+test("an unsampled recommendation leaves the data slot empty; core samples show their own label and count", () => {
   const card = {
     group: "fast9", title: "探戈爵士卡牌", team: { id: "board" },
     rating: { sectionId: "guide", teamId: "board", name: "探戈爵士卡牌", carryId: "twistedfate" },
-    manualReason: "七级来牌特别顺才走", avatars: [], stages: [],
+    opening: "", avatars: [], stages: [],
   };
   const html = renderCards([card]);
   assert.match(html, /href="\/guides\/guide\?team=board/);
-  assert.match(html, /id="guide-card-patch-guide-board-manual" class="home-patch-manual-badge" role="group" title="七级来牌特别顺才走" aria-label="站主推荐 · 七级来牌特别顺才走">站主推荐<\/span>/);
-  assert.match(html, /aria-describedby="[^"]*guide-card-patch-guide-board-manual"/);
   assert.doesNotMatch(html, /均名|平均排名|前四|夺冠率|home-patch-mean|home-patch-sample|数据更新/);
   assert.doesNotMatch(html, /owner-home-card-action|data-owner-editing|调整探戈爵士卡牌的推荐/);
   const editing = renderCards([card], undefined, { onEdit: () => {}, selectedEntry: "guide:board" });
@@ -90,9 +109,14 @@ test("an unsampled recommendation shows the owner label and reason without a pla
   }], sampledBatch);
   assert.match(mixed, /采样窗口跨热补/);
   assert.match(mixed, /均名<\/span> <b>4\.12<\/b>/);
-  assert.doesNotMatch(mixed, /home-patch-win-rate|夺冠率/);
-  assert.match(mixed, /站主推荐<\/span>/);
-  assert.match(renderCards([{ ...card, manualBadge: "版本首发" }]), /aria-label="版本首发 · 七级来牌特别顺才走">版本首发<\/span>/);
+  assert.doesNotMatch(mixed, /home-patch-win-rate|夺冠率|站主推荐|推荐草稿|\d+ 人口/);
+  const sampledCore = renderCards([{ ...card, coreMean: true, rating: {
+    sectionId: "guide", mean: 3.90, games: 1443, winRate: .1337, sampleScope: "近三天 · 不限人口",
+  } }], sampledBatch);
+  assert.match(sampledCore, /核心均名<\/span> <b>3\.90<\/b>/);
+  assert.match(sampledCore, /夺冠率 <b>13\.4%<\/b>/);
+  assert.match(sampledCore, /home-patch-sample-count">1\.4K 场/);
+  assert.doesNotMatch(sampledCore, /体系样本/);
 });
 
 function recommendation(group, id, tier) {
@@ -166,4 +190,24 @@ test("tier filter bar hides when no card is rated and only shows present merged 
   assert.match(missingB, /op-card/);
   assert.match(missingB, /s-plus/);
   assert.match(missingB, /a-minus/);
+});
+
+test("cross-group moves preserve tier and timing, compact the source, and support an empty target", () => {
+  const slot = (teamId, group, tier) => ({ teamId, sectionId: teamId, title: teamId, group, tier });
+  const slots = [slot("first", "fast9", "S"), slot("staying", "fast9"), slot("eighth", "fast8"), slot("last", "fast8")];
+  const rows = [
+    { teamId: "first", sectionId: "first", override: "pin", position: 1, tier: "S", timing: "进场条件" },
+    { teamId: "staying", sectionId: "staying", override: "include", position: 2 },
+    { teamId: "last", sectionId: "last", override: "include", position: 2 },
+  ];
+  const moved = reorderRecommendation(rows, slots, "first", "last", slots, "fast8");
+  assert.deepEqual(moved, [
+    { ...rows[1], position: 1 },
+    { ...rows[2], position: 3 },
+    { ...rows[0], group: "fast8", position: 2 },
+  ]);
+  const after = reorderRecommendation(rows, slots, "first", "last", slots, "fast8", true);
+  assert.equal(after.find(row => row.teamId === "first").position, 3);
+  const empty = reorderRecommendation(rows, slots, "first", undefined, slots, "featured");
+  assert.deepEqual(empty.find(row => row.teamId === "first"), { ...rows[0], group: "featured", position: 1 });
 });

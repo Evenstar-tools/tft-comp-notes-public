@@ -241,7 +241,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   writeFileSync(file, JSON.stringify({ ...batch, entries: twelve }));
   assert.equal(run(cwd, "--verify").status, 0);
   writeFileSync(file, JSON.stringify({ ...batch, entries: [...twelve, { ...regular[10], override: "pin" }] }));
-  assert.ok(JSON.parse(run(cwd, "--verify").stdout).errors.some(error => /合计最多 12 套/.test(error)));
+  assert.equal(run(cwd, "--verify").status, 0);
   const landing = sections.find(section => section.id === "sample-block-1110");
   const landingPin = { ...entry(landing, "fast8"), teamId: landing.stageTeamIds[0], override: "pin" };
   writeFileSync(file, JSON.stringify({ ...batch, entries: [...batch.entries, landingPin] }));
@@ -263,7 +263,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   assert.equal(invalid.status, 1);
   const { errors } = JSON.parse(invalid.stdout);
   for (const expected of [/\.timing/, /\.upgrade/, /\.override.*须为/, /\.pinOrder/, /\.manualBadge/,
-    /过渡盘/, /次选棋盘/, /合计最多 12 套，其中英雄强化最多 2 套/]) {
+    /过渡盘/, /次选棋盘/]) {
     assert.ok(errors.some(error => expected.test(error)), expected);
   }
 
@@ -535,8 +535,8 @@ test("fast refresh rebuilds a published board query and preserves its old exact 
   const teamId = "00000000-0000-4000-8000-000000001283";
   const oldSample = before.records.find(row => row.conditions?.kind === "full" && row.conditions.teamId === teamId &&
     new URL(row.url).searchParams.get("tab") === "comps" && !row.sourcePeriod);
-  assert.ok(oldSample?.roster.includes("varus"));
-  const roster = oldSample.roster.map(unit => unit === "varus" ? "bard" : unit);
+  assert.ok(oldSample?.roster.includes("shyvana"));
+  const roster = oldSample.roster.map(unit => unit === "shyvana" ? "bard" : unit);
   const board = {
     sectionId: "sample-block-0338", teamId, population: 8, roster,
     units: roster.map(unit => known[unit] + "-1"), signature: JSON.stringify([8, [...roster].sort()]),
@@ -568,7 +568,7 @@ test("fast refresh rebuilds a published board query and preserves its old exact 
   });
   const after = readJson(placementPath);
   assert.equal(after.date, before.date);
-  const refreshedSamples = after.records.filter(row => row.querySignature && row.conditions?.teamId === teamId);
+  const refreshedSamples = after.records.filter(row => row.querySignature && row.conditions?.teamId === teamId && !row.sourcePeriod);
   assert.equal(refreshedSamples.length, 1);
   assert.deepEqual(after.records.filter(row => row.querySignature && row.conditions?.teamId !== teamId),
     before.records.filter(row => row.querySignature && row.conditions?.teamId !== teamId));

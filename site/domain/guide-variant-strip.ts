@@ -233,10 +233,17 @@ export function guideHeaderCoreSample(
   return undefined;
 }
 
-export function guidePromotionRows(boards: Team[], rate: (board: Team) => PlacementRating | undefined, batch: Thresholds) {
+export function guidePromotionRows(
+  boards: Team[],
+  rate: (board: Team) => PlacementRating | undefined,
+  batch: Thresholds,
+  { sameLevelBoardIds, swapsOnly = false }: { sameLevelBoardIds?: ReadonlySet<string>; swapsOnly?: boolean } = {},
+) {
   const levels = [...new Set(boards.map(population))].sort((a, b) => b - a).slice(0, 2);
-  if (boards.length < 2) return [];
-  const rows = boards.filter(board => levels.includes(population(board))).map(board => {
+  const compared = boards.filter(board => sameLevelBoardIds?.has(board.id) ||
+    (!swapsOnly && levels.includes(population(board))));
+  if (compared.length < 2) return [];
+  const rows = compared.map(board => {
     const level = population(board);
     const stop = level < levels[0];
     const sample = boardSample(rate(board));
@@ -250,7 +257,8 @@ export function guidePromotionRows(boards: Team[], rate: (board: Team) => Placem
     const basis = sample?.referencesAugment ? "同装样本" : sample?.promotionCore ? "核心分层" : "固定结算";
     return { board, level, stop, label: stop ? `停在${level}级` : `${level}级补卡`,
       stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
-      mean, games: sample?.games, source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
+      mean, games: sample?.games, sampleUrl: sample?.url,
+      source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
       scope,
       note: sample?.sampleNote };
   }).sort((a, b) => b.level - a.level || (a.mean ?? Infinity) - (b.mean ?? Infinity));

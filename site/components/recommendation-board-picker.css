@@ -4,21 +4,18 @@
 .owner-board-search > svg {position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none;}
 .owner-board-picker .owner-board-search input {width: 100%; min-height: 40px; padding: 8px 9px 8px 34px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text);}
 .owner-board-picker-list {max-height: min(40dvh, 340px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-block: 1px solid var(--line);}
-.owner-board-group + .owner-board-group {border-block-start: 1px solid var(--line);}
-.owner-board-picker .owner-board-guide,.owner-board-picker .owner-board-stages button {
+.owner-board-guide + .owner-board-guide {border-block-start: 1px solid var(--line);}
+.owner-board-picker .owner-board-guide {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 8px;
   text-align: start; border: 0; border-radius: 0; background: transparent; font: inherit; color: var(--text);
 }
-.owner-board-guide strong,.owner-board-stages span {flex: 1; min-width: 0; overflow-wrap: anywhere;}
+.owner-board-guide strong {flex: 1; min-width: 0; overflow-wrap: anywhere;}
 .owner-board-guide small,.owner-board-current {color: var(--muted);}
-.owner-board-guide svg,.owner-board-stages svg {flex: none;}
-.owner-board-guide[aria-expanded="true"] svg {transform: rotate(180deg);}
-.owner-board-picker .owner-board-stages {margin-inline-start: 12px; border-inline-start: 2px solid var(--line);}
-.owner-board-picker .owner-board-stages button {padding-inline-start: 12px; font-size: .9rem;}
+.owner-board-guide svg {flex: none;}
 .owner-board-picker button:hover,.owner-board-picker button[aria-pressed="true"] {background: var(--raised); color: var(--accent);}
 .owner-board-picker button:focus-visible {outline: 2px solid var(--accent); outline-offset: -2px;}
 .owner-board-picker-list p {margin: 12px 8px; color: var(--muted);}
 .owner-placement .owner-board-picker[data-selected] .owner-board-picker-list {max-height: min(24dvh, 232px);}
 @media (pointer: coarse) {
-  .owner-board-picker .owner-board-guide,.owner-board-picker .owner-board-stages button {min-height: 44px;}
+  .owner-board-picker .owner-board-guide {min-height: 44px;}
 }
