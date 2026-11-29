@@ -8403,6 +8403,54 @@
         "label": "九级 · 六主宰三海之歌",
         "kind": "guide"
       }
+    },
+    {
+      "sectionId": "sample-block-1004",
+      "population": 9,
+      "roster": [
+        "annie",
+        "graves",
+        "nidalee",
+        "renekton",
+        "syndra",
+        "taliyah",
+        "taric",
+        "zac",
+        "zoe"
+      ],
+      "games": 1423,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_OceanSong19_3&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Zoe19-1_3",
+      "observedOn": "2026-11-29",
+      "sampleScope": "天然7海之歌 · 佐伊三星 · 不限结算人口 · 无纹章、人口装或重复棋子",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000001085",
+        "coreRoster": [
+          "zoe"
+        ],
+        "traits": {
+          "beach-pop": 7
+        },
+        "units": [
+          {
+            "unitId": "zoe",
+            "stars": 3
+          }
+        ]
+      },
+      "placementCounts": [
+        132,
+        246,
+        292,
+        253,
+        194,
+        158,
+        101,
+        47
+      ],
+      "mean": 3.87,
+      "topFourRate": 0.6486296556570625,
+      "winRate": 0.09276177090653549
     }
   ],
   "edition": "s19-pbe-19.1",
