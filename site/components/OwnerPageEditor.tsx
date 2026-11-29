@@ -6,12 +6,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
 import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
 import { recommendationTiers } from "@/domain/patch-recommendations";
-import { RecommendationBoardPicker } from "./RecommendationBoardPicker";
+import { RecommendationGuidePicker } from "./RecommendationGuidePicker";
 import { RequestError, request } from "./api";
 import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
 import currentPatch from "@/data/current-patch.json";
 import { recommendationGroups } from "@/domain/guide-family-stats";
-import { RecommendationHistory } from "./RecommendationHistory";
 import "./owner-page-editor.css";
 
 type Fields = PageFields;
@@ -44,7 +43,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   const query = !target ? "" : "home" in target ? "home=1" : new URLSearchParams({ section: target.sectionId, team: target.teamId }).toString();
   const [mode, setMode] = useState<"read" | "edit" | "preview">("read");
   const [records, setRecords] = useState<Record<string, RecordState<T>>>({});
-  const [panel, setPanel] = useState<{ key: string; kind: Panel; entry?: string; addingFeatured?: boolean }>();
+  const [panel, setPanel] = useState<{ key: string; kind: Panel; entry?: string }>();
   const [feedback, setFeedback] = useState<{ key: string; error?: string; status?: string }>();
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -79,10 +78,10 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     return () => controller.abort();
   }, [key, cacheKey, needsLoad, query, retry]);
 
-  function open(kind: Panel, entry?: string, addingFeatured?: boolean) {
+  function open(kind: Panel, entry?: string) {
     if (!enabled || busy || (!editing && kind !== "review" && kind !== "compare")) return;
     if (active?.kind !== kind) panelStart.current = record?.working;
-    setPanel({ key, kind: record?.conflicts?.length ? "compare" : kind, entry, addingFeatured });
+    setPanel({ key, kind: record?.conflicts?.length ? "compare" : kind, entry });
   }
 
   function remember(current: PageSnapshot<T>, working: T) {
@@ -274,7 +273,7 @@ function RecommendationFields({ fields, choices, selected, select, update, place
     update({ recommendations: revised });
   }
   return <>
-    <RecommendationBoardPicker choices={choices} selected={choice} onSelect={option => select(id(option))} />
+    <RecommendationGuidePicker choices={choices} selected={choice} onSelect={option => select(id(option))} />
     {choice && <>
       <fieldset className="owner-recommendation-options">
         <legend>推荐栏位</legend>
@@ -328,7 +327,7 @@ function fieldLabel(name: string, guide: boolean) {
 function rowDescription(row: Recommendation) {
   const placement = row.position ? "组内第 " + row.position + " 位" : "";
   const action = row.override && { pin: "置顶", include: "补入推荐", exclude: "撤下推荐" }[row.override];
-  return [row.group === "featured" && "独立「推荐」", action, placement, row.timing && "时机：" + row.timing]
+  return [row.group === "featured" ? "独立「推荐」" : recommendationGroups.find(group => group.id === row.group)?.label, action, placement, row.timing && "时机：" + row.timing]
     .filter(Boolean).join(" · ") || "自动";
 }
 
@@ -410,7 +409,7 @@ function PublishChanges({ published, working, scope, choices, project }: {
 }
 
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; build?: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
   const panel = editor.active;
   if (!panel || !editor.working) return null;
   let body: ReactNode;
@@ -440,19 +439,17 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       <label>标题<input maxLength={120} value={fields.introTitle} onChange={event => change({ introTitle: event.target.value })} /></label>
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
     </>;
-    if (panel.kind === "recommendations") body = <><RecommendationHistory build={props.build} history={editor.previousRecommendations}
-      rows={fields.recommendations ?? []} choices={props.choices} onChange={recommendations => change({ recommendations })} /><RecommendationFields
+    if (panel.kind === "recommendations") body = <RecommendationFields
       fields={fields} choices={props.choices} selected={panel.entry} select={entry => editor.open(panel.kind, entry)}
-      update={change} place={entry => editor.open("addRecommendation", entry)} /></>;
+      update={change} place={entry => editor.open("addRecommendation", entry)} />;
     if (panel.kind === "addRecommendation") body = <RecommendationPlacement choices={props.choices} rows={fields.recommendations ?? []}
-      group={panel.addingFeatured ? "featured" : undefined}
       initialTeam={props.choices.find(choice => choice.sectionId + ":" + choice.teamId === panel.entry)?.teamId} project={props.project}
       close={editor.close} apply={(recommendations, teamId) => { change({ recommendations }); editor.close(); props.onPlaced(teamId); }} />;
     if (panel.kind === "layout") body = <OrderFields order={fields.blocks ?? [...homeContentBlocks]} labels={homeBlocks}
       onChange={blocks => change({ blocks: blocks as HomeFields["blocks"] })} />;
   }
   const heading = panel.kind === "addRecommendation"
-    ? panel.addingFeatured ? "添加推荐阵容" : panel.entry ? "调整摆放位置" : headings[panel.kind]
+    ? panel.entry ? "调整摆放位置" : headings[panel.kind]
     : headings[panel.kind];
   return <OwnerDrawer key={panel.key + panel.kind} label={heading} close={editor.close} footer={
     panel.kind === "discard" ? <>

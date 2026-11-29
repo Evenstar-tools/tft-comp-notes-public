@@ -3744,18 +3744,18 @@
     "sectionId": "juggernaut-taliyah",
     "stages": [
       {
-        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
-        "name": "八级 · 岩雀过渡",
+        "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "name": "九级 · 补梅尔",
         "boardRole": "stage",
-        "parentTeamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
-        "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+        "parentTeamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "notes": "八级稳住再上九。蔚换艾克维持六主宰，梅尔接余法装。",
         "ownEvidenceOnly": true
       },
       {
         "teamId": "e44b90c4-8435-4f5e-b46c-e1b26fac6c05",
         "name": "九级 · 补弗拉基米尔",
         "boardRole": "stage",
-        "parentTeamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "parentTeamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
         "notes": "弗拉基米尔与安妮开双法，岩雀和悠米配齐后再给他法装。",
         "ownEvidenceOnly": true
       }

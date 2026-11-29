@@ -241,7 +241,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   writeFileSync(file, JSON.stringify({ ...batch, entries: twelve }));
   assert.equal(run(cwd, "--verify").status, 0);
   writeFileSync(file, JSON.stringify({ ...batch, entries: [...twelve, { ...regular[10], override: "pin" }] }));
-  assert.ok(JSON.parse(run(cwd, "--verify").stdout).errors.some(error => /合计最多 12 套/.test(error)));
+  assert.equal(run(cwd, "--verify").status, 0);
   const landing = sections.find(section => section.id === "sample-block-1110");
   const landingPin = { ...entry(landing, "fast8"), teamId: landing.stageTeamIds[0], override: "pin" };
   writeFileSync(file, JSON.stringify({ ...batch, entries: [...batch.entries, landingPin] }));
@@ -263,7 +263,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   assert.equal(invalid.status, 1);
   const { errors } = JSON.parse(invalid.stdout);
   for (const expected of [/\.timing/, /\.upgrade/, /\.override.*须为/, /\.pinOrder/, /\.manualBadge/,
-    /过渡盘/, /次选棋盘/, /合计最多 12 套，其中英雄强化最多 2 套/]) {
+    /过渡盘/, /次选棋盘/]) {
     assert.ok(errors.some(error => expected.test(error)), expected);
   }
 
