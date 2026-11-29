@@ -40,7 +40,7 @@ export function guideDistributionSamples({ team, sectionId, ratings = [], editio
         (launch && (rating.sourcePeriod || rating.games < (placementEvidenceKind(rating) === "augment" ? 1 : stats.minGames)))) return [];
     const kind = placementEvidenceKind(rating);
     const label = { core: "指定核心同场", lineup: "名单共现", fixed: `${rating.population} 级 · 固定名单`, augment: "英雄强化样本" }[kind];
-    return [{ label, counts, scope: kind === "lineup" ? label : rating.sampleScope || label,
+    return [{ label, counts, scope: rating.sampleScope || label,
       date: rating.date, url: rating.url, recentGames: !!rating.referencesAugment, patch: rating.patch, window: rating.window }];
   });
   const ref = stats.renataNasusReference;
