@@ -51,11 +51,13 @@ ISO_TIME = re.compile(
 )
 PRIVATE_ID = re.compile(r"\bdoxc[a-z0-9_]+", re.I)
 REGULAR_GROUPS = {"reroll", "fast8", "fast9"}
-RECOMMENDATION_GROUPS = REGULAR_GROUPS | {"heroAugment"}
+RECOMMENDATION_GROUPS = REGULAR_GROUPS | {"heroAugment", "featured"}
+RECOMMENDATION_TIERS = {"OP", "S+", "S", "S-", "A+", "A", "A-", "B"}
 RECOMMENDATION_STATUSES = ("recommended", "conditional", "avoid", "review")
 RECOMMENDATION_OVERRIDES = ("pin", "include", "exclude")
 HOME_MIN_GAMES, HOME_CUTOFF = 100, 4.40
 HOME_MIN_VISIBLE, HOME_MAX_VISIBLE, HOME_MAX_PER_GROUP, HOME_MAX_HERO = 4, 12, 8, 2
+HOME_MAX_FEATURED = 9
 UTC8 = timezone(timedelta(hours=8))
 
 
@@ -472,7 +474,7 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
             families.append(row)
     landing_boards = {(row["sectionId"], row.get("landingTeamId")) for row in families
                       if isinstance(row.get("landingTeamId"), str)}
-    decisions, excluded, manual = {}, set(), {}
+    decisions, excluded, manual, featured = {}, set(), {}, set()
     seen = set()
     for index, entry in enumerate(entries):
         if not isinstance(entry, dict):
@@ -482,6 +484,9 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
         valid_group = isinstance(group, str) and group in RECOMMENDATION_GROUPS
         if "group" in entry and not valid_group:
             errors.append(f"{path}.group：未知推荐分组")
+        tier = entry.get("tier")
+        if "tier" in entry and (not isinstance(tier, str) or tier not in RECOMMENDATION_TIERS):
+            errors.append(f"{path}.tier：未知强度评级")
         if status not in RECOMMENDATION_STATUSES:
             errors.append(f"{path}.status：未知推荐状态")
         for key in ("note", "timing", "upgrade"):
@@ -500,12 +505,16 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
         seen.add(key)
         section = sections_by_id[section_id]
         is_hero = section.get("category") == "英雄强化阵容"
-        if valid_group and is_hero != (group == "heroAugment"):
+        if valid_group and group != "featured" and is_hero != (group == "heroAugment"):
             errors.append(f"{path}.group：与公开攻略的英雄强化分类不匹配")
         if active:
             decisions[key] = (group if valid_group else None, status)
-            if status in ("avoid", "review") or override == "exclude":
+            if override == "exclude" or (group != "featured" and status in ("avoid", "review")):
                 excluded.add(key)
+        if group == "featured":
+            if active and override != "exclude":
+                featured.add(key)
+            continue
         if override not in ("pin", "include"):
             continue
         if key in excluded:
@@ -532,16 +541,25 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
 
     if not patch_ready:
         return
-    candidates = {(section_id, group) for (section_id, _), (group, _) in manual.items()}
+    featured_boards = set()
+    if current_family and featured:
+        for row in families:
+            section_id = row["sectionId"]
+            keys = {(section_id, board) for board in recommendation_board_ids(row, primaries.get(section_id))}
+            if keys & featured:
+                featured_boards.update(keys)
+    candidates = {(section_id, group) for (section_id, team_id), (group, _) in manual.items()
+                  if (section_id, team_id) not in featured_boards}
     if current_family:
-        candidates.update(qualified_home_guides(families, primaries, boards, decisions, excluded, sections_by_id))
+        candidates.update(qualified_home_guides(families, primaries, boards, decisions, excluded,
+                                                sections_by_id, featured))
     # The reader infers the group from the guide when editorial metadata is absent.
     classified = {section_id for section_id, group in candidates if group is not None}
     by_group = Counter(group for section_id, group in candidates
                        if group is not None or section_id not in classified)
     unclassified = by_group.pop(None, 0)
     heroes = min(by_group.pop("heroAugment", 0), HOME_MAX_HERO)
-    total = min(HOME_MAX_VISIBLE, unclassified + heroes
+    total = min(len(featured), HOME_MAX_FEATURED) + min(HOME_MAX_VISIBLE, unclassified + heroes
                 + sum(min(count, HOME_MAX_PER_GROUP) for count in by_group.values()))
     if total < HOME_MIN_VISIBLE:
         warnings.append(f"{name}：本版推荐达线及手动入榜仅 {total} 套（少于 {HOME_MIN_VISIBLE}），请复核")
@@ -553,7 +571,7 @@ def board_population(board):
                for piece in pieces if isinstance(piece, dict)) if isinstance(pieces, list) else 0
 
 
-def qualified_home_guides(families, primaries, boards, decisions, excluded, sections_by_id):
+def qualified_home_guides(families, primaries, boards, decisions, excluded, sections_by_id, featured):
     comparable = [row for row in families if type(row.get("games")) is int and row["games"] >= HOME_MIN_GAMES
                   and type(row.get("mean")) in (int, float) and 1 <= row["mean"] <= 8]
     linked = [(row, dict.fromkeys(recommendation_board_ids(row, primaries.get(row["sectionId"]))))
@@ -561,6 +579,8 @@ def qualified_home_guides(families, primaries, boards, decisions, excluded, sect
     counts = Counter((row["sectionId"], board) for row, keys in linked for board in keys)
     for row, keys in linked:
         section_id = row["sectionId"]
+        if any((section_id, board) in featured for board in keys):
+            continue
         is_hero = sections_by_id[section_id].get("category") == "英雄强化阵容"
         if is_hero != bool(row.get("heroAugment")) or row["mean"] > HOME_CUTOFF:
             continue

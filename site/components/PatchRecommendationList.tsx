@@ -1,6 +1,7 @@
+import { useId, useState } from "react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { formatRecommendationMean, recommendationGroups, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup } from "@/domain/guide-family-stats";
+import { availableRecommendationTierGroups, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -9,6 +10,7 @@ import { OwnerInlineEdit } from "./OwnerPageEditor";
 
 export type RecommendationCard = {
   group: RecommendationGroup;
+  tier?: RecommendationTier;
   rating: HomeRecommendationRating;
   team: Team;
   title: string;
@@ -27,21 +29,78 @@ export type RecommendationCard = {
   hit?: string;
 };
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, selectedEntry }: {
+function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: string }) {
+  const gradientId = useId();
+  const isOP = tier === "OP";
+  const hasSign = !isOP && tier.length === 2;
+  const width = isOP ? 58 : hasSign ? 44 : 34;
+  const height = 38;
+  const fontSize = isOP ? 28 : 33;
+  const baseY = isOP ? 30 : 32;
+  const letter = hasSign ? tier[0] : tier;
+  const rawSign = hasSign ? tier[1] : "";
+  const signChar = rawSign === "-" ? "–" : rawSign;
+  const signX = letter === "A" ? 25 : 20;
+  const signY = rawSign === "+" ? 17 : 18;
+
+  const fillProps = {
+    fill: `url(#${gradientId})`,
+    stroke: "var(--tier-edge)",
+    strokeWidth: 0.55,
+    paintOrder: "stroke fill" as const,
+  };
+
+  return <svg id={id} className="home-patch-tier-mark" data-tier={tier} width={width} height={height} viewBox={`0 0 ${width} ${height}`}
+    role="img" aria-label={"强度评级 " + tier}>
+    <defs>
+      {isOP ? <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="100%">
+        <stop offset="0%" stopColor="var(--tier-prism-blue)" />
+        <stop offset="28%" stopColor="var(--tier-prism-violet)" />
+        <stop offset="56%" stopColor="var(--tier-prism-pink)" />
+        <stop offset="80%" stopColor="var(--tier-prism-gold)" />
+        <stop offset="100%" stopColor="var(--tier-prism-green)" />
+      </linearGradient> : <linearGradient id={gradientId} x1="0%" x2="0%" y1="0%" y2="100%">
+        <stop offset="0%" stopColor="var(--tier-metal-light)" />
+        <stop offset="50%" stopColor="var(--tier-metal)" />
+        <stop offset="100%" stopColor="var(--tier-metal-shade)" />
+      </linearGradient>}
+    </defs>
+    <g aria-hidden="true">
+      {!hasSign ? (
+        <text x={1} y={baseY} fontSize={fontSize} letterSpacing={isOP ? -1.2 : undefined} {...fillProps}>{letter}</text>
+      ) : <>
+        <text x={1} y={baseY} fontSize={fontSize} {...fillProps}>{letter}</text>
+        <text x={signX} y={signY} fontSize={18} {...fillProps}>{signChar}</text>
+      </>}
+      {isOP && <path className="home-patch-tier-star" d="M50 4.5 L51.1 8 L54.6 9.1 L51.1 10.2 L50 13.7 L48.9 10.2 L45.4 9.1 L48.9 8 Z"
+        fill={`url(#${gradientId})`} />}
+    </g>
+  </svg>;
+}
+
+export function PatchRecommendationList({ stats, cards, home, previousBuild, quietUnrated, onEdit, onAddFeatured, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
   previousBuild?: boolean;
   quietUnrated?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
+  onAddFeatured?: () => void;
   selectedEntry?: string;
+  initialTierGroup?: RecommendationTierGroup;
 }) {
-  if (!cards.length) return null;
+  const [selectedTierGroup, setSelectedTierGroup] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
+  if (!cards.length && !onAddFeatured) return null;
+  const tierGroups = availableRecommendationTierGroups(cards.map(card => card.tier));
+  const activeTierGroup = selectedTierGroup && tierGroups.includes(selectedTierGroup) ? selectedTierGroup : undefined;
+  const visibleCards = activeTierGroup ? cards.filter(card => recommendationTierGroup(card.tier) === activeTierGroup) : cards;
   const groups = recommendationGroups.map(group => ({
-    ...group, entries: cards.filter(card => card.group === group.id),
-  })).filter(group => group.entries.length > 0);
-  const showJumps = groups.length > 1;
-  const showMeta = showJumps || Boolean(previousBuild && stats);
+    ...group, entries: visibleCards.filter(card => card.group === group.id),
+  })).filter(group => group.entries.length > 0 || (group.id === "featured" && onAddFeatured && !activeTierGroup));
+  const jumpGroups = groups.filter(group => group.entries.length > 0);
+  const showJumps = jumpGroups.length > 1 || jumpGroups[0]?.id === "featured";
+  const showTierFilter = tierGroups.length > 0;
+  const showMeta = showJumps || showTierFilter || Boolean(previousBuild && stats);
   const updatedSample = stats?.updatedAt && <p className="home-patch-sample">
     {previousBuild ? <>上一版参考 · {stats.queue} {stats.patch} · </> : "数据更新 "}
     <time dateTime={stats.updatedAt} title="北京时间">{beijingDateTime.format(new Date(stats.updatedAt))}</time>
@@ -51,8 +110,17 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
   return <div className="home-patch-recommendations">
     {showMeta && <div className="home-patch-meta">
       {updatedSample}
+      {showTierFilter && <div className="home-patch-tier-filter" role="group" aria-label="按评级筛选推荐阵容">
+        <span className="home-patch-tier-filter-label">评级</span>
+        <button type="button" aria-pressed={!activeTierGroup} onClick={() => setSelectedTierGroup(undefined)}>全部</button>
+        {tierGroups.map(bucket => <button key={bucket} type="button" data-tier={bucket}
+          aria-label={"仅看 " + bucket + " 级"} aria-pressed={activeTierGroup === bucket}
+          onClick={() => setSelectedTierGroup(activeTierGroup === bucket ? undefined : bucket)}>
+          <span>{bucket}</span>
+        </button>)}
+      </div>}
       {showJumps && <nav className="home-patch-jumps" aria-label="跳到推荐分组">
-        {groups.map(({ id, label }) => <a key={id} href={"#home-patch-" + id}>{id === "reroll" ? "赌狗" : label}</a>)}
+        {jumpGroups.map(({ id, label }) => <a key={id} href={"#home-patch-" + id}>{id === "reroll" ? "赌狗" : label}</a>)}
       </nav>}
     </div>}
     {groups.map(({ id: group, label, entries }, index) => {
@@ -60,10 +128,13 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
       return <section key={group} className="home-patch-group" aria-labelledby={heading}>
         <div className="home-patch-group-head">
           <h2 id={heading}>{label}</h2>
-          {!showMeta && index === 0 && updatedSample}
+          {!showMeta && jumpGroups[0]?.id === group && updatedSample}
+          {group === "featured" && onAddFeatured && <button type="button" className="owner-add-featured" onClick={onAddFeatured}>
+            <span aria-hidden="true">+</span> 添加推荐阵容
+          </button>}
         </div>
-        <div className="home-patch-cards">
-          {entries.map(({ rating, team, title, opening, coreMean, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
+        {entries.length > 0 && <div className="home-patch-cards">
+          {entries.map(({ tier, rating, team, title, opening, coreMean, timing, upgrade, manualBadge, manualReason, avatars, entryTeamId, stages, conditions, strategy, badgeLabel, hit }, cardIndex) => {
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
             const back = homeGuideReturn(home, cardId, team.id);
@@ -92,11 +163,12 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </span>;
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
-            return <article key={id} id={id} className="home-patch-card" data-owner-editing={!!onEdit || undefined}
+            return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-owner-editing={!!onEdit || undefined}
               data-owner-selected={!!onEdit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={id + "-title"} aria-describedby={[id + "-roles", shownStrategy && id + "-strategy",
-                  (hasAdvice || note) && id + "-note", ratingId].filter(Boolean).join(" ")}>
+                  (hasAdvice || note) && id + "-note", ratingId, tier && id + "-tier"].filter(Boolean).join(" ")}>
+                {tier && <RecommendationTierMark id={id + "-tier"} tier={tier} />}
                 <div className="home-patch-avatars" id={id + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
                     <img className={"cost-" + unit.cost} src={unit.image} alt="" title={unit.name}
@@ -134,7 +206,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
               </nav>}
             </article>;
           })}
-        </div>
+        </div>}
       </section>;
     })}
   </div>;

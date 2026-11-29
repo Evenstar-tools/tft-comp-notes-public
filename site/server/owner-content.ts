@@ -29,9 +29,13 @@ function editableGuide(section: Section) {
 }
 
 function activeHomeFields(publication: Publication): HomeFields {
-  const recommendations = currentPatchRecommendations(publication)?.entries.filter(entry => entry.override)
+  const recommendations = currentPatchRecommendations(publication)?.entries
+    .filter(entry => entry.override || entry.group === "featured" || entry.tier)
     .sort((a, b) => (a.pinOrder ?? Infinity) - (b.pinOrder ?? Infinity))
-    .map(({ sectionId, teamId, timing, override }) => ({ sectionId, teamId, timing, override })) ?? [];
+    .map(({ sectionId, teamId, timing, override, group, tier }) => ({
+      sectionId, teamId, ...(timing !== undefined && { timing }), ...(override && { override }),
+      ...(group === "featured" && { group }), ...(tier && { tier }),
+    })) ?? [];
   return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations };
 }
 
