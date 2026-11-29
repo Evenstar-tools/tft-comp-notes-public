@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { setTimeout as delay } from "node:timers/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,25 +17,50 @@ const readData = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`,
 async function readPublicJson(path, fetcher) {
   const response = await fetcher(new URL(path, "https://tftnotes.com"), { signal: AbortSignal.timeout(8000) });
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
   return response.json();
+}
+
+async function readBoardQueryPlan(current, fetcher) {
+  const plan = await readPublicJson("/api/guides/board-query", fetcher);
+  if (!plan) return null;
+  if (!Array.isArray(plan.boards)) throw new Error("线上查询计划格式不符");
+  if (plan.seasonId !== current.seasonId || plan.build !== current.build) {
+    throw new Error("线上棋盘的构建与本轮不同，等待版本对齐后重查");
+  }
+  return plan;
 }
 
 export async function publishedBoardQueries(current, fetcher = fetch) {
   try {
-    const plan = await readPublicJson("/api/guides/board-query", fetcher);
-    if (!plan) return null;
-    if (!Array.isArray(plan.boards)) throw new Error("线上查询计划格式不符");
-    if (plan.seasonId !== current.seasonId || plan.build !== current.build) {
-      console.warn("线上棋盘的构建与本轮不同，等待版本对齐后重查");
-      return null;
-    }
+    const plan = await readBoardQueryPlan(current, fetcher);
+    if (!plan?.boards.length) return null;
     for (const row of plan.review ?? []) console.warn("棋盘有特殊限制，列入数据复核：" + row.sectionId + "/" + row.teamId);
-    return plan.boards.length ? plan : null;
+    return plan;
   } catch (error) {
     console.warn("本轮未能读取线上棋盘重查计划：" + error.message);
     return null;
   }
+}
+
+export async function publishedBoardQueryConflict(current, original, fetcher = fetch) {
+  const read = () => readBoardQueryPlan(current, fetcher);
+  let latest;
+  try {
+    latest = await read().catch(async error => {
+      if (!(error instanceof TypeError || error.name === "TimeoutError" ||
+        error.status === 408 || error.status === 429 || error.status >= 500)) throw error;
+      await delay(350);
+      return read();
+    });
+  } catch (error) {
+    return "无法复核线上棋盘重查计划：" + error.message;
+  }
+  if (!latest) return "无法复核线上棋盘重查计划：端点不可用";
+  const signatures = new Map(latest.boards.map(board => [board.teamId, board.signature]));
+  if (original.boards.some(board => !signatures.has(board.teamId))) return "部分棋盘已退出线上重查计划";
+  if (original.boards.some(board => signatures.get(board.teamId) !== board.signature)) return "采集期间线上棋盘签名已变化";
+  return null;
 }
 
 export async function publishedBoardCatalog(seasonId, build, fetcher = fetch) {
@@ -158,10 +184,9 @@ async function main() {
       return;
     }
     if (boardQueries) {
-      const latest = await publishedBoardQueries(current);
-      const signatures = new Map(latest?.boards.map(board => [board.teamId, board.signature]));
-      if (boardQueries.boards.some(board => signatures.get(board.teamId) !== board.signature)) {
-        console.log("结果：采集期间线上原盘已变化，本轮保留生产批次");
+      const conflict = await publishedBoardQueryConflict(current, boardQueries);
+      if (conflict) {
+        console.log("结果：" + conflict + "，本轮保留生产批次");
         return;
       }
     }
