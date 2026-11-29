@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
 import { gearHref, itemName } from "@/domain/gear-library";
 import { currentArtifactRanking } from "@/server/artifact-trend";
+import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import "./artifact-trend-ranking.css";
 
-const number = new Intl.NumberFormat("zh-CN");
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const wins = { query: "", order: "wins", excluded: [], wearer: "" } as const;
 
@@ -31,7 +31,7 @@ export function ArtifactTrendRanking({ edition }: { edition: string }) {
           </a>
           <div className="artifact-trend-score">
             <strong>{percent.format(winRate)}</strong>
-            <small>{number.format(games)} 场</small>
+            <small>{formatGameCount(games)} 场</small>
           </div>
           <div className="artifact-trend-holders">
             <span className="artifact-trend-holder-order" data-best={order === "mean" || undefined} title={orderDescription}>
@@ -43,7 +43,7 @@ export function ArtifactTrendRanking({ edition }: { edition: string }) {
                   aria-label={unit.name + "的" + name + "战绩"}>
                   <img src={unit.image} width={25} height={25} alt="" loading="lazy" decoding="async" />
                   <span><b>{unit.name}</b>
-                    <small>{mean !== undefined && <>{mean.toFixed(2)} · </>}{number.format(count)} 场</small>
+                    <small>{mean !== undefined && <>{mean.toFixed(2)} · </>}{formatGameCount(count)} 场</small>
                   </span>
                 </a>
               </li>)}

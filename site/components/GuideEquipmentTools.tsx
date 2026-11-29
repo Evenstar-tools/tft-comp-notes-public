@@ -4,6 +4,7 @@ import samples from "@/data/guide-item-builds.json";
 import { thirdItems } from "@/domain/guide-equipment";
 import { traitCounts, usedPopulation } from "@/domain/team";
 import type { Item, Piece, Season, Team } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import "./guide-equipment-tools.css";
 
@@ -53,7 +54,7 @@ export function ThirdGear({ sample, piece, items, traitName }: { sample: BuildSa
       {results.length ? <table><thead><tr><th>{lockedCount === 2 ? "第三件" : "剩余两件"}</th><th>均名</th><th>场数 ↓</th></tr></thead><tbody>
         {(showAll ? results : results.slice(0, 3)).map(row => <tr key={row.ids.join(",")}><td><div className="guide-opt-build-items">
           {row.ids.map((id, index) => <span key={id + index}><ItemIcon item={itemFor(id)} size={23} />{itemFor(id).name}</span>)}</div></td>
-          <td>{row.games >= 100 ? row.mean.toFixed(2) : "样本少"}</td><td>{row.games.toLocaleString("zh-CN")}</td></tr>)}
+          <td>{row.games >= 100 ? row.mean.toFixed(2) : "样本少"}</td><td>{formatGameCount(row.games)}</td></tr>)}
       </tbody></table> : <p role="status">暂无符合条件的三件套。</p>}
       {results.length > 3 && <button type="button" className="guide-opt-all-builds" aria-expanded={showAll}
         onClick={() => setShowAll(!showAll)}>{showAll ? "收起" : "再看 " + (results.length - 3) + " 套"}</button>}

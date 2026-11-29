@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { SiteSearchContext, SiteSearchHit, SiteSearchResponse } from "@/domain/site-search";
+import { formatGameCount } from "@/lib/game-count";
 import { HeroAugmentSearchCard } from "./HeroAugmentSearchCard";
 import "./site-search-results.css";
 
@@ -67,7 +68,7 @@ function ResultLink({ hit, primary, numericColumns = false, resultType, terminal
     {(typeof hit.games === "number" || typeof hit.mean === "number" || hit.category) && <span className="site-lookup-metrics" data-numeric={numericColumns || undefined}>
       {hit.category && <small>{hit.category}</small>}
       {typeof hit.mean === "number" && <strong>{numericColumns ? <span className="sr-only">平均排名 </span> : terminal ? "体系均名 " : "均名 "}{hit.mean.toFixed(2)}</strong>}
-      {typeof hit.games === "number" && <small>{hit.games.toLocaleString("zh-CN")}{numericColumns ? <span className="sr-only"> 场</span> : " 场"}</small>}
+      {typeof hit.games === "number" && <small>{formatGameCount(hit.games)}{numericColumns ? <span className="sr-only"> 场</span> : " 场"}</small>}
     </span>}
     {terminal && <ChevronRight className="site-lookup-arrow" size={15} aria-hidden="true" />}
   </a>;
@@ -83,7 +84,7 @@ function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }
     <details className="site-lookup-board-evidence">
       <summary>战绩口径</summary>
       {hit.evidence.map(row => <div key={row.label}>
-        <a href={row.href}>{row.label} · {row.games.toLocaleString("zh-CN")} 场{row.mean === undefined ? "" : ` · 均名 ${row.mean.toFixed(2)}`}</a>
+        <a href={row.href}>{row.label} · {formatGameCount(row.games)} 场{row.mean === undefined ? "" : ` · 均名 ${row.mean.toFixed(2)}`}</a>
         <small>{row.note ? `${row.note} · ` : ""}{row.source}</small>
       </div>)}
     </details>

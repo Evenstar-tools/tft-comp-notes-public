@@ -8,12 +8,12 @@ import buildSource from "@/data/conditional-gear-unit-ids.json";
 import { itemName } from "@/domain/gear-library";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import type { Item, Unit } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import { formatHeroItemDelta, HeroItemPlacementDelta, heroItemDeltaHint } from "./HeroItemPlacementDelta";
 import { ItemIcon } from "./ItemIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import "./editor-gear-recommendations.css";
 
-const count = new Intl.NumberFormat("zh-CN");
 const rate = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const starChoices = [1, 2, 3];
 
@@ -123,7 +123,7 @@ export function EditorGearRecommendations({ unit, items, gearSource, onEquip, on
             {common.map(({ item, games, mean, rate: carryRate, placementDelta }) => {
               const name = itemName(item);
               const detail = [
-                `${count.format(games)} 场`,
+                `${formatGameCount(games)} 场`,
                 mean === undefined ? undefined : `均名 ${mean.toFixed(2)}`,
                 placementDelta === undefined ? undefined : `名次差 ${formatHeroItemDelta(placementDelta)}`,
                 carryRate === undefined ? undefined : `携带率 ${rate.format(carryRate)}`,
@@ -132,7 +132,7 @@ export function EditorGearRecommendations({ unit, items, gearSource, onEquip, on
                 <button type="button" key={item.id} onClick={() => onEquip(item)}
                   aria-label={`装备${name}，${detail}`} title={`${name} · ${detail}`}>
                   <ItemIcon item={item} size={24} />
-                  <small>{count.format(games)} 场</small>
+                  <small>{formatGameCount(games)} 场</small>
                   {hasPlacementDelta && <small className="editor-common-gear-delta">
                     {placementDelta === undefined ? "—" : <HeroItemPlacementDelta value={placementDelta} />}
                   </small>}
@@ -156,12 +156,12 @@ export function EditorGearRecommendations({ unit, items, gearSource, onEquip, on
               const names = gear.map(itemName).join("、");
               return (
                 <button className="editor-build-choice" type="button" key={ids.join("|")} onClick={() => onApplyBuild(ids)}
-                  aria-label={`套用${names}，${count.format(games)} 场，均名 ${mean?.toFixed(2)}`}
+                  aria-label={`套用${names}，${formatGameCount(games)} 场，均名 ${mean?.toFixed(2)}`}
                   title={`套用三件套 · ${names}`}>
                   <span className="editor-build-icons">{gear.map((item, index) =>
                     <ItemIcon key={index} item={item} size={20} />
                   )}</span>
-                  <span>{count.format(games)}</span>
+                  <span>{formatGameCount(games)}</span>
                   <strong>{mean?.toFixed(2)}</strong>
                   <span className="editor-build-apply">套用</span>
                 </button>

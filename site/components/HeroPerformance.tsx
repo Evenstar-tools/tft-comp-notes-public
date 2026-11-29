@@ -7,6 +7,7 @@ import { itemLink } from "@/domain/links";
 import { withStatPeriod } from "@/domain/stat-periods";
 import type { Unit } from "@/domain/types";
 import { hasUnlockCondition } from "@/domain/unlocks";
+import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import { HeroItemPlacementDelta } from "./HeroItemPlacementDelta";
 
@@ -21,8 +22,6 @@ export type HeroStats = {
   rows: Record<string, HeroResult>;
 };
 
-const shortGames = new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 });
-const exactGames = new Intl.NumberFormat("zh-CN");
 const percent = (rate: number) => `${(rate * 100).toFixed(1)}%`;
 const windowLabel = (stats: HeroStats) => [stats.version, `近 ${stats.days} 天`, stats.date].filter(Boolean).join(" · ");
 const dataColumns = [
@@ -97,6 +96,7 @@ export function HeroResultsTable({ stats, units, selectedId, onSelect, sort, set
         </tr></thead>
         <tbody role="rowgroup">{rows.map(unit => {
           const row = sampleByHero[unit.id];
+          const gameCount = row && formatGameCount(row.games);
           const rank = ranks.get(unit.id);
           const locked = hasUnlockCondition(unit);
           const { base, form } = unitLabel(unit);
@@ -121,7 +121,7 @@ export function HeroResultsTable({ stats, units, selectedId, onSelect, sort, set
             <td className="hero-result-rank" role="cell" title={rank ? `同费第 ${rank.place} / ${rank.total}` : undefined}>{rank ? `${rank.place}/${rank.total}` : "—"}</td>
             <td role="cell">{rank && row ? percent(row.top4Rate) : "—"}</td>
             <td role="cell">{rank && row ? percent(row.winRate) : "—"}</td>
-            <td role="cell" title={row && exactGames.format(row.games)}>{row ? shortGames.format(row.games) : "—"}</td>
+            <td role="cell" title={gameCount}>{gameCount ?? "—"}</td>
           </tr>;
         })}</tbody>
       </table>
@@ -143,9 +143,9 @@ export function HeroBattleSummary({ unit, stats, controls, unavailable }: {
         <div><dt>均名</dt><dd data-tone={heroCostRankTone(rank)}>{result.mean.toFixed(2)}<small>同费 {rank.place}/{rank.total}</small></dd></div>
         <div><dt>前四率</dt><dd>{percent(result.top4Rate)}</dd></div>
         <div><dt>登顶率</dt><dd>{percent(result.winRate)}</dd></div>
-        <div><dt>场数</dt><dd>{exactGames.format(result.games)}</dd></div>
+        <div><dt>场数</dt><dd>{formatGameCount(result.games)}</dd></div>
       </dl> : <p className="hero-data-note">
-        {result ? `当前 ${exactGames.format(result.games)} 场（满 ${stats.minGames} 场显示战绩）` : "暂无当期样本"}
+        {result ? `当前 ${formatGameCount(result.games)} 场（满 ${stats.minGames} 场显示战绩）` : "暂无当期样本"}
       </p>}
   </section>;
 }
@@ -162,7 +162,7 @@ export function HeroCommonItems({ unit, items, gearSource, period }: {
         return <li key={itemId}>
           <a href={withStatPeriod(itemLink(item.id, unit.id), period)}>
             <ItemIcon item={item} size={28} />
-            <span>{itemName(item)}<small>{exactGames.format(games)} 场
+            <span>{itemName(item)}<small>{formatGameCount(games)} 场
               {placementDelta !== undefined && <> · <span className="sr-only">名次差 </span>
                 <HeroItemPlacementDelta value={placementDelta} />
               </>}

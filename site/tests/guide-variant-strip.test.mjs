@@ -104,6 +104,7 @@ test("Jhin ranks three level-nine cards together and keeps Classical Jhin/Yuumi 
   assert.deepEqual(systems.map(system => system.teamId), ["0059", "0006"].map(id));
   assert.deepEqual(guideSystemSample(systems[1].stat), { mean: "—", tone: "limited", sample: "暂无体系数据" });
   assert.equal(guideSystemSample(systems[0].stat).tone, "strong");
+  assert.equal(guideSystemSample({ mean: 3.9, topFourRate: .625, games: 20837 }).sample, "前四 62.5% · 20.8K场");
   assert.deepEqual(comparison(systems[0]).map(({ board, label, stat }) => [board.id, label, stat.mean]), [
     [id("1138"), "9级补卡", "2.93"], [id("0034"), "9级补卡", "3.99"],
     [id("0083"), "9级补卡", "3.99"], [id("0059"), "停在8级", "5.30"],
@@ -328,6 +329,8 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   const at51 = { ...at50, games: 51, placementCounts: [0, 0, 0, 51, 0, 0, 0, 0] };
   assert.deepEqual(summarize(at50), { mean: "—", tone: "limited", sample: "50场 · 少量样本" });
   assert.deepEqual(summarize(at51), { mean: "4.00", tone: "limited", sample: "前四 100% · 51场 · 少量样本" });
+  const large = { ...fixedSample, games: 3483, placementCounts: [0, 0, 0, 3483, 0, 0, 0, 0] };
+  assert.deepEqual(summarize(large), { mean: "4.00", tone: "middle", sample: "前四 100% · 3.5K场" });
   assert.equal(guidePromotionRows(three, () => at50, placement).every(row => row.games === 50 && row.mean === undefined), true);
   // Core/lineup records are rejected from fixed promotion rows
   assert.deepEqual(summarize({ ...fixedSample, url: "https://www.metatft.com/explorer?tab=units", conditions: { kind: "core" } }),

@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { BoardHit, SearchGearDetail, SiteSearchHit } from "@/domain/site-search";
 import type { Item, Season } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import "./home-gear-search.css";
 
 export type HomeGearHit = SiteSearchHit & { gear: SearchGearDetail };
@@ -41,7 +42,7 @@ export function HomeGearSearch({ hit, season, examples, filtered, refreshing, on
             <strong>{holder.name}</strong>
             <span className="home-gear-measure">
               {typeof holder.mean === "number" && <b aria-label={`平均排名 ${holder.mean.toFixed(2)}`}>{holder.mean.toFixed(2)}</b>}
-              <small>{holder.games.toLocaleString("zh-CN")} 场</small>
+              <small>{formatGameCount(holder.games)} 场</small>
             </span>
           </a></li>)}
         </ul> : <p className="home-gear-empty">暂无携带者战绩</p>}

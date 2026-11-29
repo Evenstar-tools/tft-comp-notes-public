@@ -13,8 +13,8 @@ import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments
 import type { Section } from "@/domain/document";
 import type { Team } from "@/domain/types";
 import { isLiveLaunchTransition, isOfficialEdition, sameEdition } from "@/domain/version-updates";
+import { formatGameCount } from "@/lib/game-count";
 
-const frequency = new Intl.NumberFormat("zh-CN");
 const placementBatch = batch as PlacementBatch;
 const metaTftPatch: { patch: string; bPatch?: string } = currentPatch.metaTftPatch;
 const placementScopes = ["fixed", "core", "lineup", "augment", "promotion"] as const;
@@ -141,7 +141,7 @@ export function rankedOceanBoards(teams: Team[], section: Section) {
 
 export function PlacementBadge({ rating, id }: { rating?: PlacementRating; id?: string }) {
   if (!rating?.games) return null;
-  const games = frequency.format(rating.games) + " 场";
+  const games = formatGameCount(rating.games) + " 场";
   const limited = rating.mean === undefined;
   const kind = placementEvidenceKind(rating);
   const smallFixedSample = kind === "fixed" && rating.games < placementBatch.minGames;

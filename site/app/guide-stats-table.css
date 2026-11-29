@@ -92,12 +92,8 @@
 .guide-stats-table .guide-stats-metric { text-align: end; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .guide-stats-metric strong { display: block; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; }
 .guide-stats-metric small { display: block; margin-block-start: 2px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
-.guide-stats-metric .guide-stats-sample { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; }
-.guide-stats-sample span { white-space: nowrap; }
-.guide-stats-sample span + span::before { content: "· "; }
 @media (min-width: 761px) and (max-width: 1040px) {
   .guide-stats-table .guide-stats-metric, .guide-stats-sort-head button { padding-inline: 6px; }
-  .guide-stats-sample span + span::before { content: none; }
 }
 .guide-stats-metric[data-active] { background: var(--stats-active); }
 .guide-stats-table tbody tr:last-child .guide-stats-metric:last-child { border-end-end-radius: 7px; }

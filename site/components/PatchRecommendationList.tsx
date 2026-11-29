@@ -5,6 +5,7 @@ import { availableRecommendationTierGroups, formatRecommendationMean, recommenda
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
+import { formatGameCount } from "@/lib/game-count";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
@@ -158,7 +159,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, qui
                 rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
               const meanLabel = coreMean ? "核心均名" : "均名";
               const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
-                rating.games.toLocaleString("zh-CN") + " 场",
+                formatGameCount(rating.games) + " 场",
                 !coreMean && stats && `${stats.queue} ${stats.patch} · 近 ${stats.days} 天体系样本`, rating.sampleScope,
               ].filter(Boolean).join(" · ");
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
