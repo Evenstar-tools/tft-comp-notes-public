@@ -18589,11 +18589,11 @@
         {
           "id": "sample-block-0281-step-3",
           "type": "bullet",
-          "text": "六级补古拉加斯开四主宰。七级同上奥拉夫、塔里克、安妮、古拉加斯、艾克，凑五名不同的海之歌或主宰解锁扎克。八级上扎克，约里克换古拉加斯开六主宰，两星约里克接余肉。八级稳住再升九。下艾克和纳尔，上布隆、格雷福斯、派克，保留六主宰和三五杀，开三海之歌。纳尔的轻语、红霸符换给格雷福斯。派克未解锁先上艾希。",
+          "text": "六级补古拉加斯开四主宰。七级同上奥拉夫、塔里克、安妮、古拉加斯、艾克，凑五名不同的海之歌或主宰解锁扎克。八级上扎克，约里克换古拉加斯开六主宰。有布隆、格雷福斯就换下艾克和纳尔开三海，稳血后上九补派克。派克未解锁先上艾希。",
           "elements": [
             {
               "text_run": {
-                "content": "六级补古拉加斯开四主宰。七级同上奥拉夫、塔里克、安妮、古拉加斯、艾克，凑五名不同的海之歌或主宰解锁扎克。八级上扎克，约里克换古拉加斯开六主宰，两星约里克接余肉。八级稳住再升九。下艾克和纳尔，上布隆、格雷福斯、派克，保留六主宰和三五杀，开三海之歌。纳尔的轻语、红霸符换给格雷福斯。派克未解锁先上艾希。"
+                "content": "六级补古拉加斯开四主宰。七级同上奥拉夫、塔里克、安妮、古拉加斯、艾克，凑五名不同的海之歌或主宰解锁扎克。八级上扎克，约里克换古拉加斯开六主宰。有布隆、格雷福斯就换下艾克和纳尔开三海，稳血后上九补派克。派克未解锁先上艾希。"
               }
             }
           ]
@@ -18643,6 +18643,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 五级慢 D\n主C：奥拉夫。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n主坦：塔里克。石像鬼石板甲、坚定之心、狂徒铠甲。\n副C：卡尔萨斯。升星后接对应余装。\n功能装：纳尔。轻语减甲，跟奥拉夫集火。\n功能装：安妮。用技能给近侧前排挂重伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ranged-olaf-eight-ocean-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 六主宰三海之歌\n主C：奥拉夫。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n主坦：塔里克。冕卫、薄暮法袍、圣盾使的誓约。\n副C：卡尔萨斯。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：格雷福斯。红霸符。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 六主宰三海之歌\n主C：奥拉夫。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n主坦：塔里克。冕卫、薄暮法袍、圣盾使的誓约。\n副C：卡尔萨斯。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：格雷福斯。红霸符。"
               }
             }
           ]
@@ -18804,6 +18816,95 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+          "name": "八级 · 六主宰三海之歌",
+          "category": "待分类",
+          "notes": "有布隆、格雷福斯就换下艾克和纳尔，开六主宰、三海之歌。塔里克带薄暮，格雷福斯带红霸符。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T06:02:33.269Z",
+          "sectionId": "sample-block-0281",
+          "pieces": [
+            {
+              "instanceId": "62065de5-360d-42b4-b4d1-e985dd10fffe",
+              "unitId": "taric",
+              "position": 2,
+              "stars": 3,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_SpectralGauntlet",
+                "TFT_Item_FrozenHeart"
+              ]
+            },
+            {
+              "instanceId": "de7aeefb-0bba-4a7e-8148-f88f43229516",
+              "unitId": "yorick",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "09b64211-c99d-44a6-b679-2581f0327c0d",
+              "unitId": "zac",
+              "position": 8,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "31341338-b762-4f81-bb4b-41aad3d05c87",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [],
+              "position": 11
+            },
+            {
+              "instanceId": "454eba82-2188-47ce-9017-9e22ce71f4e1",
+              "unitId": "annie",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1a01342e-d08d-4240-b0af-98ecfced4470",
+              "unitId": "olaf",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "29f8f668-2408-4fd8-9001-de89e7f10599",
+              "unitId": "graves",
+              "stars": 2,
+              "items": [
+                "TFT_Item_RapidFireCannon"
+              ],
+              "position": 22
+            },
+            {
+              "instanceId": "e207be65-1b3a-4cf1-bb63-c176fbb338aa",
+              "unitId": "karthus",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 9
+          },
+          "boardRole": "stage"
         },
         {
           "id": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
@@ -18994,6 +19095,7 @@
       },
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000051",
+        "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
         "8408938c-f54a-44ab-948a-49ec8f8c00c1"
       ],
       "primaryTeamId": "00000000-0000-4000-8000-000000000097",
@@ -29652,6 +29754,519 @@
         "1c4768e0-686a-495f-96f4-cda4348c8fdc"
       ],
       "summaryBlockId": "arcanist-taliyah-vladimir-start"
+    },
+    {
+      "id": "juggernaut-taliyah",
+      "title": "六主宰岩雀",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "juggernaut-taliyah-start",
+          "type": "text",
+          "text": "前期连胜、能带钱上九才走。先做扎克的板甲和岩雀的回蓝装，八级让两星悠米过渡。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前期连胜、能带钱上九才走。先做扎克的板甲和岩雀的回蓝装，八级让两星悠米过渡。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-rhythm",
+          "type": "heading",
+          "level": 3,
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-unlock-zac",
+          "type": "bullet",
+          "text": "七级上五名不同的海之歌或主宰解锁扎克。八级用塔里克、扎克加格雷福斯或辛德拉开三海，让两星悠米先接青龙刀。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级上五名不同的海之歌或主宰解锁扎克。八级用塔里克、扎克加格雷福斯或辛德拉开三海，让两星悠米先接青龙刀。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-unlock-taliyah",
+          "type": "bullet",
+          "text": "把塔里克、安妮、布隆、扎克和任意一张五费放在海之歌乐器相邻的五格，一场战斗覆盖 1–5 费解锁岩雀。五费优先用蔚。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "把塔里克、安妮、布隆、扎克和任意一张五费放在海之歌乐器相邻的五格，一场战斗覆盖 1–5 费解锁岩雀。五费优先用蔚。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-level-eight",
+          "type": "bullet",
+          "text": "八级优先两星扎克稳血。只有一星前排时先留两星打工卡开四主宰，岩雀来了再换回成型装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级优先两星扎克稳血。只有一星前排时先留两星打工卡开四主宰，岩雀来了再换回成型装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-level-nine",
+          "type": "bullet",
+          "text": "九级找两星岩雀和扎克。空位先上梅尔，弗拉基米尔先两星就用他接余法装。要解锁弗拉基米尔，开战前前两排合计只站一人。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级找两星岩雀和扎克。空位先上梅尔，弗拉基米尔先两星就用他接余法装。要解锁弗拉基米尔，开战前前两排合计只站一人。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-position",
+          "type": "text",
+          "text": "扎克第一排留空吃板甲，岩雀站底排右角，悠米在旁边给同侧前排挂重伤和减抗，两人一起吃砂槌。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "扎克第一排留空吃板甲，岩雀站底排右角，悠米在旁边给同侧前排挂重伤和减抗，两人一起吃砂槌。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-loadouts",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-lv8-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 岩雀过渡\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 岩雀过渡\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-lv9-mel-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n梅尔接余下法装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n梅尔接余下法装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-lv9-vladimir-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n弗拉基米尔接余下法装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n弗拉基米尔接余下法装。"
+              }
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "sectionId": "juggernaut-taliyah",
+        "name": "九级 · 补梅尔",
+        "category": "高费阵容",
+        "notes": "九级上梅尔接余法装。悠米和塔莉垭同侧吃砂槌、打同一边前排。",
+        "pieces": [
+          {
+            "instanceId": "8f6c5380-a3aa-4838-a64b-c09dcf18fe05",
+            "unitId": "taliyah",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_PowerGauntlet"
+            ]
+          },
+          {
+            "instanceId": "a06be52d-7e1c-426c-bfb0-64347311a7cf",
+            "unitId": "zac",
+            "position": 5,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "7c9e3db8-c3a2-4021-9456-eccb5dc55b18",
+            "unitId": "yuumi",
+            "position": 26,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "68e3c39e-a664-4bed-ad8b-c8d70655c3d5",
+            "unitId": "braum",
+            "position": 3,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "0d431d4e-e08c-4550-8a51-cbfa0f10986e",
+            "unitId": "yorick",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "ad971167-43b1-45cb-a4b6-3f2922843fe2",
+            "unitId": "taric",
+            "position": 8,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "f9390057-baf1-4137-990f-0547b67f8bb8",
+            "unitId": "annie",
+            "position": 10,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "72147b26-0737-4aed-9188-e7b820d92678",
+            "unitId": "vi",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "cc31bada-89b6-4788-9f64-d30470cd6b07",
+            "unitId": "mel",
+            "position": 24,
+            "stars": 2,
+            "items": []
+          }
+        ],
+        "instrumentPositions": {
+          "maracas": 20
+        },
+        "revision": 1,
+        "updatedAt": "2026-11-29T06:02:33.269Z"
+      },
+      "teams": [
+        {
+          "id": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+          "sectionId": "juggernaut-taliyah",
+          "name": "九级 · 补梅尔",
+          "category": "高费阵容",
+          "notes": "九级上梅尔接余法装。悠米和塔莉垭同侧吃砂槌、打同一边前排。",
+          "pieces": [
+            {
+              "instanceId": "8f6c5380-a3aa-4838-a64b-c09dcf18fe05",
+              "unitId": "taliyah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "a06be52d-7e1c-426c-bfb0-64347311a7cf",
+              "unitId": "zac",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "7c9e3db8-c3a2-4021-9456-eccb5dc55b18",
+              "unitId": "yuumi",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "68e3c39e-a664-4bed-ad8b-c8d70655c3d5",
+              "unitId": "braum",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0d431d4e-e08c-4550-8a51-cbfa0f10986e",
+              "unitId": "yorick",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ad971167-43b1-45cb-a4b6-3f2922843fe2",
+              "unitId": "taric",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f9390057-baf1-4137-990f-0547b67f8bb8",
+              "unitId": "annie",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "72147b26-0737-4aed-9188-e7b820d92678",
+              "unitId": "vi",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "cc31bada-89b6-4788-9f64-d30470cd6b07",
+              "unitId": "mel",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 20
+          },
+          "revision": 1,
+          "updatedAt": "2026-11-29T06:02:33.269Z"
+        },
+        {
+          "id": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+          "sectionId": "juggernaut-taliyah",
+          "name": "八级 · 岩雀过渡",
+          "category": "高费阵容",
+          "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+          "pieces": [
+            {
+              "instanceId": "7ef5e87f-7a9e-4055-9992-6b66512a0b22",
+              "unitId": "taliyah",
+              "position": 27,
+              "stars": 1,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "f98f622f-37a9-443d-bc02-328f7e062431",
+              "unitId": "zac",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "aef52139-feb4-4554-8043-ab62afbe2e70",
+              "unitId": "yuumi",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "6c08734b-d328-4cad-b08d-76a4ceef36d5",
+              "unitId": "braum",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ed1c3233-49f3-4b34-83a3-f8d90aa87813",
+              "unitId": "yorick",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "39e98c96-2726-492c-931a-53f503bac476",
+              "unitId": "taric",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "90a9f93c-50db-407c-8190-ce28553c9f89",
+              "unitId": "annie",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5353ac44-6397-4479-9096-dd24ae2e8619",
+              "unitId": "ekko",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 20
+          },
+          "revision": 1,
+          "updatedAt": "2026-11-29T06:02:33.269Z",
+          "boardRole": "stage"
+        },
+        {
+          "id": "e44b90c4-8435-4f5e-b46c-e1b26fac6c05",
+          "sectionId": "juggernaut-taliyah",
+          "name": "九级 · 补弗拉基米尔",
+          "category": "高费阵容",
+          "notes": "弗拉基米尔与安妮开双法，岩雀和悠米配齐后再给他法装。",
+          "pieces": [
+            {
+              "instanceId": "0b2c5e3a-9e6e-4748-98b9-ce6e472ea2a8",
+              "unitId": "taliyah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "94dbc647-5c03-4128-8c02-cc52a24d460c",
+              "unitId": "zac",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "16bac56a-3dff-43ec-90ca-26dd732164c7",
+              "unitId": "yuumi",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "423c90f1-9035-4ae8-bfaf-c7c542ed4ce0",
+              "unitId": "braum",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2c7c42c6-a7de-4d04-a844-4e80040697ae",
+              "unitId": "yorick",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "02eb9c21-f82f-4281-aaa3-feb590da783a",
+              "unitId": "taric",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5ec4602d-8bc1-4911-9271-faa486d71d7f",
+              "unitId": "annie",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1fc6ce21-1949-423a-9db6-cfd607c76d11",
+              "unitId": "vi",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "30581f6f-e03d-4b35-82ce-603e130ff540",
+              "unitId": "vladimir",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 20
+          },
+          "revision": 1,
+          "updatedAt": "2026-11-29T06:02:33.269Z",
+          "boardRole": "stage"
+        }
+      ],
+      "primaryTeamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+      "stageTeamIds": [
+        "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "e44b90c4-8435-4f5e-b46c-e1b26fac6c05"
+      ],
+      "summaryBlockId": "juggernaut-taliyah-start"
     }
   ],
   "season": {

@@ -7985,6 +7985,235 @@
       "topFourRate": 0.8035714285714286,
       "winRate": 0.22857142857142856,
       "observedOn": "2026-11-28"
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "population": 8,
+      "roster": [
+        "annie",
+        "braum",
+        "ekko",
+        "taliyah",
+        "taric",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "querySignature": "[8,[\"annie\",\"braum\",\"ekko\",\"taliyah\",\"taric\",\"yorick\",\"yuumi\",\"zac\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&level=8&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taric19-1&unit=DA_Taliyah19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Ekko19-1",
+      "games": 216,
+      "placementCounts": [
+        5,
+        5,
+        18,
+        41,
+        30,
+        55,
+        39,
+        23
+      ],
+      "mean": 5.42,
+      "topFourRate": 0.3194444444444444,
+      "winRate": 0.023148148148148147,
+      "observedOn": "2026-11-29"
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "population": 9,
+      "roster": [
+        "annie",
+        "braum",
+        "mel",
+        "taliyah",
+        "taric",
+        "vi",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "querySignature": "[9,[\"annie\",\"braum\",\"mel\",\"taliyah\",\"taric\",\"vi\",\"yorick\",\"yuumi\",\"zac\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&level=9&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taric19-1&unit=DA_Taliyah19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Vi19-1&unit=DA_Mel19-1",
+      "games": 178,
+      "placementCounts": [
+        44,
+        52,
+        33,
+        20,
+        17,
+        9,
+        1,
+        2
+      ],
+      "mean": 2.75,
+      "topFourRate": 0.8370786516853933,
+      "winRate": 0.24719101123595505,
+      "observedOn": "2026-11-29"
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "population": 9,
+      "roster": [
+        "annie",
+        "braum",
+        "taliyah",
+        "taric",
+        "vi",
+        "vladimir",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "querySignature": "[9,[\"annie\",\"braum\",\"taliyah\",\"taric\",\"vi\",\"vladimir\",\"yorick\",\"yuumi\",\"zac\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e44b90c4-8435-4f5e-b46c-e1b26fac6c05",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 无纹章、人口装或重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&level=9&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taric19-1&unit=DA_Taliyah19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1",
+      "games": 53,
+      "placementCounts": [
+        3,
+        14,
+        12,
+        7,
+        11,
+        3,
+        1,
+        2
+      ],
+      "mean": 3.6,
+      "topFourRate": 0.6792452830188679,
+      "winRate": 0.05660377358490566,
+      "observedOn": "2026-11-29"
+    },
+    {
+      "sectionId": "sample-block-0281",
+      "population": 8,
+      "roster": [
+        "annie",
+        "braum",
+        "graves",
+        "karthus",
+        "olaf",
+        "taric",
+        "yorick",
+        "zac"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "population": 8,
+        "units": [
+          {
+            "unitId": "olaf",
+            "stars": 3,
+            "items": 3,
+            "completedItems": 3,
+            "itemIds": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_RunaansHurricane",
+              "TFT_Item_InfinityEdge"
+            ]
+          }
+        ]
+      },
+      "sampleScope": "8级结算 · 三星奥拉夫 · 羊刀、海妖、无尽",
+      "url": "https://www.metatft.com/explorer?tab=builds&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&level=8&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Graves19-1&unit=DA_Karthus19-1&unit=DA_Olaf19-1_3_3&unit=DA_Taric19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1",
+      "games": 394,
+      "placementCounts": [
+        29,
+        104,
+        118,
+        79,
+        37,
+        18,
+        8,
+        1
+      ],
+      "mean": 3.21,
+      "topFourRate": 0.8375634517766497,
+      "winRate": 0.07360406091370558,
+      "observedOn": "2026-11-29",
+      "referencesAugment": "Axe Crescendo",
+      "augmentBuild": {
+        "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "label": "八级 · 六主宰三海之歌",
+        "kind": "guide"
+      }
+    },
+    {
+      "sectionId": "sample-block-0281",
+      "population": 9,
+      "roster": [
+        "annie",
+        "braum",
+        "graves",
+        "karthus",
+        "olaf",
+        "pyke",
+        "taric",
+        "yorick",
+        "zac"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
+        "population": 9,
+        "units": [
+          {
+            "unitId": "olaf",
+            "stars": 3,
+            "items": 3,
+            "completedItems": 3,
+            "itemIds": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_RunaansHurricane",
+              "TFT_Item_InfinityEdge"
+            ]
+          }
+        ]
+      },
+      "sampleScope": "9级结算 · 三星奥拉夫 · 羊刀、海妖、无尽",
+      "url": "https://www.metatft.com/explorer?tab=builds&set=TFTSet19&queue=PBE&patch=19.1&b_patch=c&days=3&trait=DA_Juggernaut19_3&level=9&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Graves19-1&unit=DA_Karthus19-1&unit=DA_Olaf19-1_3_3&unit=DA_Pyke19-1&unit=DA_Taric19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1",
+      "games": 34,
+      "placementCounts": [
+        7,
+        14,
+        6,
+        5,
+        1,
+        0,
+        1,
+        0
+      ],
+      "mean": 2.5,
+      "topFourRate": 0.9411764705882353,
+      "winRate": 0.20588235294117646,
+      "observedOn": "2026-11-29",
+      "referencesAugment": "Axe Crescendo",
+      "augmentBuild": {
+        "teamId": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
+        "label": "九级 · 六主宰三海之歌",
+        "kind": "guide"
+      }
     }
   ],
   "edition": "s19-pbe-19.1",
