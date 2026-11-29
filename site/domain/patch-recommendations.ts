@@ -5,12 +5,16 @@ import { resolveBoardTeamId, resolveGuideSectionId } from "./guide-slugs.ts";
 import type { OwnerRecommendationOverride, RecommendationGroup } from "./guide-family-stats";
 import { isVersionUpdate, sameEdition } from "./version-updates";
 
+export const recommendationTiers = ["OP", "S+", "S", "S-", "A+", "A", "A-", "B"] as const;
+export type RecommendationTier = typeof recommendationTiers[number];
+
 export type PatchRecommendation = {
   sectionId: string;
   teamId: string;
   status: "recommended" | "conditional" | "avoid" | "review";
   note: string;
   group?: RecommendationGroup;
+  tier?: RecommendationTier;
   override?: OwnerRecommendationOverride;
   pinOrder?: number;
   manualBadge?: string;
@@ -50,7 +54,7 @@ export type PatchRecommendationBatch = {
 
 export function activeHomeRecommendationOverrides(batch?: PatchRecommendationBatch, patch?: { seasonId: string; build: string }) {
   if (!batch || !patch || batch.seasonId !== patch.seasonId || batch.build !== patch.build) return [];
-  return batch.entries.filter(entry => entry.override);
+  return batch.entries.filter(entry => entry.override || entry.group === "featured" || entry.tier);
 }
 
 export function applyHomeRecommendationOverrides(batch: PatchRecommendationBatch, defaults?: PatchRecommendationBatch) {
@@ -60,9 +64,14 @@ export function applyHomeRecommendationOverrides(batch: PatchRecommendationBatch
     const id = key(override);
     const current = entries.get(id);
     entries.set(id, current ? {
-      ...current, group: override.group ?? current.group,
-      override: override.override, pinOrder: override.pinOrder, manualBadge: override.manualBadge, launchEntry: override.launchEntry,
-      note: override.note, sources: override.sources ?? current.sources,
+      ...current,
+      ...(override.group && { group: override.group }),
+      ...(override.tier && { tier: override.tier }),
+      ...(override.override && { override: override.override, pinOrder: override.pinOrder }),
+      ...(override.manualBadge && { manualBadge: override.manualBadge }),
+      ...(override.launchEntry !== undefined && { launchEntry: override.launchEntry }),
+      note: override.note,
+      ...(override.sources && { sources: override.sources }),
     } : override);
   }
   return [...entries.values()];

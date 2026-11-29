@@ -69,3 +69,44 @@ test("an unsampled recommendation shows the owner label and reason without a pla
   assert.match(mixed, /站主推荐<\/span>/);
   assert.match(renderCards([{ ...card, manualBadge: "版本首发" }]), /aria-label="版本首发 · 七级来牌特别顺才走">版本首发<\/span>/);
 });
+
+function recommendation(group, id, tier) {
+  return { group, tier, title: id, team: { id }, rating: { sectionId: id }, avatars: [], stages: [] };
+}
+
+test("featured renders first, visitor empties disappear, and owners can add from the empty header", () => {
+  const reroll = recommendation("reroll", "赌狗阵容");
+  const featured = recommendation("featured", "推荐阵容");
+  const add = { onAddFeatured: () => {} };
+  assert.equal(renderCards([]), "");
+  assert.doesNotMatch(renderCards([reroll]), /home-patch-featured|添加推荐阵容/);
+  const emptyEditor = renderCards([], undefined, add);
+  assert.match(emptyEditor, /<h2 id="home-patch-featured">推荐<\/h2><button[^>]*><span[^>]*>\+<\/span> 添加推荐阵容<\/button>/);
+  assert.doesNotMatch(emptyEditor, /href="#home-patch-featured"|home-patch-cards/);
+  const filled = renderCards([reroll, featured], undefined, add);
+  assert.match(filled, /<nav[^>]*><a href="#home-patch-featured">推荐<\/a><a href="#home-patch-reroll">赌狗<\/a>/);
+  assert.match(filled, /<h2 id="home-patch-featured">推荐<\/h2>.*添加推荐阵容.*<h2 id="home-patch-reroll">/);
+  assert.match(renderCards([featured]), /href="#home-patch-featured"/);
+});
+
+test("each optional strength tier is an unboxed SVG with an accessible label and a unique gradient", () => {
+  const tiers = ["OP", "S+", "A", "B", "A-"];
+  const html = renderCards(tiers.map((tier, index) => recommendation("featured", `board-${index}`, tier)));
+  const marks = [...html.matchAll(/<svg\b[^>]*class="home-patch-tier-mark".*?<\/svg>/g)].map(match => match[0]);
+  assert.equal(marks.length, tiers.length);
+  const gradients = new Set();
+  for (const [index, tier] of tiers.entries()) {
+    const mark = marks[index];
+    assert.ok(mark.includes(`aria-label="强度评级 ${tier}"`));
+    const gradient = mark.match(/<linearGradient id="([^"]+)"/)[1];
+    gradients.add(gradient);
+    assert.ok(mark.includes(`fill="url(#${gradient})"`));
+    const renderedGlyph = [...mark.matchAll(/<text\b[^>]*>([^<]+)<\/text>/g)].map(match => match[1]).join("");
+    assert.equal(renderedGlyph, tier.replace("-", "–"));
+    assert.match(mark, /stroke="var\(--tier-edge\)" stroke-width="0\.55"/);
+    assert.doesNotMatch(mark, /<rect\b/);
+    assert.equal(mark.includes("home-patch-tier-star"), tier === "OP");
+  }
+  assert.equal(gradients.size, tiers.length);
+  assert.doesNotMatch(renderCards([recommendation("featured", "unrated")]), /home-patch-tier-mark|data-tier/);
+});

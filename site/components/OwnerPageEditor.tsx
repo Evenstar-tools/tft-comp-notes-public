@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, LayoutList, Pencil, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import { recommendationTiers } from "@/domain/patch-recommendations";
 import { request } from "./api";
 import "./owner-page-editor.css";
 
@@ -31,7 +32,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   const query = !target ? "" : "home" in target ? "home=1" : new URLSearchParams({ section: target.sectionId, team: target.teamId }).toString();
   const [mode, setMode] = useState<"read" | "edit" | "preview">("read");
   const [records, setRecords] = useState<Record<string, RecordState<T>>>({});
-  const [panel, setPanel] = useState<{ key: string; kind: Panel; entry?: string }>();
+  const [panel, setPanel] = useState<{ key: string; kind: Panel; entry?: string; addingFeatured?: boolean }>();
   const [feedback, setFeedback] = useState<{ key: string; error?: string; status?: string }>();
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -55,8 +56,8 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     return () => controller.abort();
   }, [key, needsLoad, query, retry]);
 
-  function open(kind: Panel, entry?: string) {
-    if (editing && !busy) setPanel({ key, kind, entry });
+  function open(kind: Panel, entry?: string, addingFeatured?: boolean) {
+    if (editing && !busy) setPanel({ key, kind, entry, addingFeatured });
   }
 
   function change(fields: Partial<T>) {
@@ -159,32 +160,57 @@ function OrderFields({ order, labels, onChange }: { order: string[]; labels: Rec
   </li>)}</ol>;
 }
 
-function RecommendationFields({ fields, choices, selected, select, update }: {
+function RecommendationFields({ fields, choices, selected, addingFeatured, select, update }: {
   fields: HomeFields; choices: RecommendationChoice[]; selected?: string; select: (id: string) => void;
+  addingFeatured?: boolean;
   update: (fields: Partial<HomeFields>) => void;
 }) {
   const id = (row: Pick<Recommendation, "sectionId" | "teamId">) => row.sectionId + ":" + row.teamId;
   const choice = choices.find(item => id(item) === selected);
   const rows = fields.recommendations ?? [];
   const current = rows.find(row => id(row) === selected);
-  function edit(patch: Partial<Recommendation>) {
-    if (!choice) return;
-    const next: Recommendation = { sectionId: choice.sectionId, teamId: choice.teamId, ...current, ...patch };
-    const revised = next.override || next.timing?.trim() ?
-      (current ? rows.map(row => row === current ? next : row) : [...rows, next]) : rows.filter(row => row !== current);
+  function edit(option: RecommendationChoice, patch: Partial<Recommendation>, feature = false) {
+    const previous = rows.find(row => id(row) === id(option));
+    const next: Recommendation = { sectionId: option.sectionId, teamId: option.teamId, ...previous, ...patch };
+    if (feature) {
+      next.group = "featured";
+      if (!next.override || next.override === "exclude") next.override = "include";
+    }
+    const revised = next.override || next.timing?.trim() || next.group || next.tier ?
+      (previous ? rows.map(row => row === previous ? next : row) : [...rows, next]) : rows.filter(row => row !== previous);
     update({ recommendations: revised });
   }
   return <>
-    <label>攻略棋盘<select value={choice ? selected : ""} onChange={event => select(event.target.value)}>
+    <label>攻略棋盘<select value={choice ? selected : ""} onChange={event => {
+      const value = event.target.value;
+      const option = addingFeatured && choices.find(item => id(item) === value);
+      if (option) edit(option, {}, true);
+      select(value);
+    }}>
       <option value="">选择棋盘</option>
       {choices.map(option => <option key={id(option)} value={id(option)}>{option.label}</option>)}
     </select></label>
     {choice && <>
-      <label>本版推荐<select value={current?.override ?? ""} onChange={event => edit({ override: (event.target.value || undefined) as Recommendation["override"] })}>
+      <fieldset className="owner-recommendation-options">
+        <legend>推荐栏位</legend>
+        <div className="owner-recommendation-groups">
+          <button type="button" aria-pressed={!current?.group} onClick={() => edit(choice, { group: undefined })}>自动分组（按打法）</button>
+          <button type="button" aria-pressed={current?.group === "featured"} onClick={() => edit(choice, {}, true)}>独立「推荐」栏位</button>
+        </div>
+      </fieldset>
+      <fieldset className="owner-recommendation-options">
+        <legend>强度评级</legend>
+        <div className="owner-recommendation-tiers">
+          {recommendationTiers.map(tier => <button key={tier} type="button" data-tier={tier} aria-label={tier} aria-pressed={current?.tier === tier}
+            onClick={() => edit(choice, { tier: current?.tier === tier ? undefined : tier })}><span>{tier.replace("-", "–")}</span></button>)}
+          <button type="button" aria-pressed={!current?.tier} onClick={() => edit(choice, { tier: undefined })}>无评级</button>
+        </div>
+      </fieldset>
+      <label>本版推荐<select value={current?.override ?? ""} onChange={event => edit(choice, { override: (event.target.value || undefined) as Recommendation["override"] })}>
         <option value="">自动</option><option value="pin">置顶</option><option value="include">手动补入</option><option value="exclude">撤下</option>
       </select></label>
       <label>进场时机<textarea rows={3} maxLength={240} value={current?.timing ?? ""}
-        onChange={event => edit({ timing: event.target.value || undefined })} /></label>
+        onChange={event => edit(choice, { timing: event.target.value || undefined })} /></label>
     </>}
   </>;
 }
@@ -230,11 +256,11 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
     </>;
     if (panel.kind === "recommendations") body = <RecommendationFields fields={fields} choices={props.choices}
-      selected={panel.entry} select={entry => editor.open("recommendations", entry)} update={change} />;
+      selected={panel.entry} addingFeatured={panel.addingFeatured} select={entry => editor.open("recommendations", entry)} update={change} />;
     if (panel.kind === "layout") body = <OrderFields order={fields.blocks ?? [...homeContentBlocks]} labels={homeBlocks}
       onChange={blocks => change({ blocks: blocks as HomeFields["blocks"] })} />;
   }
-  return <OwnerDrawer key={panel.key + panel.kind} label={headings[panel.kind]} close={editor.close} footer={
+  return <OwnerDrawer key={panel.key + panel.kind} label={panel.addingFeatured ? "添加推荐阵容" : headings[panel.kind]} close={editor.close} footer={
     panel.kind === "review" ? <>
       <button type="button" disabled={editor.busy} onClick={editor.close}>返回</button>
       <button type="button" className="owner-page-primary" disabled={editor.busy} onClick={() => void editor.persist(true)}>发布到公开站</button>
