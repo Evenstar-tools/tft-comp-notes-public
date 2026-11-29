@@ -14,7 +14,7 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 BATCH = DATA / "guide-placement.json"
 BASE = "https://api-hc.metatft.com/tft-explorer-api/"
 EXPLORER = "https://www.metatft.com/explorer"
-EXACT_EXCLUSIONS = ("emblem_count", "tactician_item_count", "duplicate_unit_count")
+EXACT_EXCLUSIONS = ("duplicate_unit_count",)
 
 
 def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
@@ -56,7 +56,7 @@ def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
             "sectionId": section_id, "population": population, "roster": sorted(roster),
             "querySignature": signature, "build": cohort.build,
             "conditions": {"kind": "full", "teamId": team_id, "population": population},
-            "sampleScope": "固定名单 · 不限星级与装备 · 无纹章、人口装或重复棋子",
+            "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
             "url": scoped_url(EXPLORER + "?" + urlencode(filters), cohort.window),
         })
     return prepared

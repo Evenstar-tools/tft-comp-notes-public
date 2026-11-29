@@ -345,6 +345,15 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   const noted = { ...fixedSample, sampleNote: "已排除 3★ 救生员鳄鱼赌狗（仅计 2★ 鳄鱼 + 2★ 男枪）" };
   assert.equal(guidePromotionRows(three, board => board.id === id("1251") ? noted : undefined, placement)
     .find(row => row.board.id === id("1251"))?.note, noted.sampleNote);
+  const promoCore = {
+    ...fixedSample, url: "https://www.metatft.com/explorer?tab=units&level=9", games: 3500, mean: 3.44, topFourRate: 0.729,
+    promotionCore: true, detailOnly: true, sampleScope: "9级核心分层",
+    conditions: { kind: "core", teamId: id("1251"), population: 9, coreRoster: ["jinx"] },
+  };
+  const promoRow = guidePromotionRows(three, board => board.id === id("1251") ? promoCore : undefined, placement)
+    .find(row => row.board.id === id("1251"));
+  assert.deepEqual(promoRow?.stat, { mean: "3.44", tone: "strong", sample: "前四 72.9% · 3,500场" });
+  assert.match(promoRow?.source ?? "", /^核心分层 · /);
 });
 
 test("header core fallback stays on >=100-game full-population core samples and rejects fixed single-level or stale records", () => {
@@ -357,7 +366,8 @@ test("header core fallback stays on >=100-game full-population core samples and 
     conditions: { kind: "fixed", teamId: lv9.id, population: 9 } };
   // Viewing lv9 shares the system's lv8 core sample and never leaks fixed lv9 mean (2.88) to the header
   assert.equal(guideHeaderCoreSample([lv9, lv8], board => board.id === lv9.id ? fixedLv9 : coreSample, 100)?.mean, 4.15);
-  // Small (<100) or historical sourcePeriod records never leak into the header
+  // Small (<100), promotionCore single-level, or historical sourcePeriod records never leak into the header
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, games: 32 }), 100), undefined);
+  assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, promotionCore: true }), 100), undefined);
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, sourcePeriod: { patch: "19.1b", window: "历史" } }), 100), undefined);
 });

@@ -215,7 +215,8 @@ export function guideSystemSample(stat: Pick<PlacementRating, "mean" | "topFourR
 function boardSample(rating: PlacementRating | undefined) {
   if (!rating) return;
   const kind = placementEvidenceKind(rating);
-  if (kind === "fixed" || (kind === "augment" && rating.conditions?.kind !== "core")) return fixedBoardPlacementDetail(rating);
+  if (kind === "fixed" || (rating.promotionCore && kind === "core" && rating.conditions?.population !== undefined) ||
+      (kind === "augment" && rating.conditions?.kind !== "core")) return fixedBoardPlacementDetail(rating);
 }
 
 export function guideHeaderCoreSample(
@@ -225,7 +226,7 @@ export function guideHeaderCoreSample(
 ): PlacementRating | undefined {
   for (const board of boards) {
     const sample = rateCore(board);
-    if (!sample || sample.sourcePeriod || sample.games < minGames || sample.mean === undefined) continue;
+    if (!sample || sample.sourcePeriod || sample.promotionCore || sample.games < minGames || sample.mean === undefined) continue;
     const kind = placementEvidenceKind(sample);
     if (kind === "core" || kind === "lineup") return sample;
   }
@@ -246,9 +247,10 @@ export function guidePromotionRows(boards: Team[], rate: (board: Team) => Placem
       .filter(Boolean).join(" · ") : "暂无数据";
     const sampleType = sample?.referencesAugment ? "同装" : sample?.conditions?.augmentId ? "实选强化" : undefined;
     const scope = [sample?.sourcePeriod && "历史", sampleType].filter(Boolean).join(" · ") || undefined;
+    const basis = sample?.referencesAugment ? "同装样本" : sample?.promotionCore ? "核心分层" : "固定结算";
     return { board, level, stop, label: stop ? `停在${level}级` : `${level}级补卡`,
       stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
-      mean, games: sample?.games, source: sample && [sample.referencesAugment ? "同装样本" : "固定结算", sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
+      mean, games: sample?.games, source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
       scope,
       note: sample?.sampleNote };
   }).sort((a, b) => b.level - a.level || (a.mean ?? Infinity) - (b.mean ?? Infinity));
