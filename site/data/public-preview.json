@@ -28007,11 +28007,11 @@
         {
           "id": "true-damage-senna-cap",
           "type": "text",
-          "text": "赛娜轻语换死刃或羊刀；双三后上八补蕾欧娜并换女枪替卢锡安，多余法装战士装给真伤阿卡丽。",
+          "text": "赛娜轻语可换死刃或羊刀。双三后上八补蕾欧娜，厄运小姐两星再换卢锡安。七级若已开真伤阿卡丽且艾克扛不住，可以先用蕾欧娜换卢锡安，八级补厄运小姐恢复双制作人。多余法装战士装给真伤阿卡丽。",
           "elements": [
             {
               "text_run": {
-                "content": "赛娜轻语换死刃或羊刀；双三后上八补蕾欧娜并换女枪替卢锡安，多余法装战士装给真伤阿卡丽。"
+                "content": "赛娜轻语可换死刃或羊刀。双三后上八补蕾欧娜，厄运小姐两星再换卢锡安。七级若已开真伤阿卡丽且艾克扛不住，可以先用蕾欧娜换卢锡安，八级补厄运小姐恢复双制作人。多余法装战士装给真伤阿卡丽。"
               }
             }
           ]
@@ -28037,6 +28037,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-items-lv7-leona",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -28214,6 +28226,81 @@
               ]
             }
           ]
+        },
+        {
+          "id": "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
+          "name": "七级 · 真伤双护卫",
+          "category": "待分类",
+          "notes": "真伤阿卡丽到场后，艾克扛不住就用蕾欧娜换卢锡安开双护卫。八级补厄运小姐，恢复双制作人。",
+          "revision": 1,
+          "updatedAt": "2026-11-29T02:40:39.977Z",
+          "sectionId": "true-damage-senna",
+          "pieces": [
+            {
+              "instanceId": "0df39446-0b2a-418a-9f4f-1dc1c7ff0eb5",
+              "unitId": "ekko",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "52dd751a-9053-407e-a7f0-fe4af688c116",
+              "unitId": "braum",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3f706ee5-ba71-4cb2-8e2a-0da98521fc8b",
+              "unitId": "kennen",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "acdb191f-806d-4509-bbff-9c02a772b881",
+              "unitId": "leona",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7f60ca4d-9e6c-4831-98fd-1149cfb35e70",
+              "unitId": "yasuo",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0f78ddc5-3671-4093-92e7-192af7f503bd",
+              "unitId": "akali-true-damage",
+              "position": 13,
+              "stars": 1,
+              "items": [],
+              "alternate": {
+                "instanceId": "1b66ee4f-f32e-48f7-9e05-080b4c03259b",
+                "unitId": "qiyana",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "ef5e9990-e4f3-4bd8-bca9-e58e330cfbfc",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -28292,7 +28379,8 @@
       },
       "primaryTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
       "stageTeamIds": [
-        "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb"
+        "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
+        "51c9fe08-447f-41e6-9f1b-975cf5b6053e"
       ],
       "summaryBlockId": "true-damage-senna-start"
     },

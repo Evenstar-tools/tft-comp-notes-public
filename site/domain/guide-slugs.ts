@@ -262,9 +262,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
   } },
-  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜"] }, boards: {
+  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"] }, boards: {
     "cfd4c9e6-f92d-4fd6-819b-486ec2461c03": "lv7",
     "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb": "lv8",
+    "51c9fe08-447f-41e6-9f1b-975cf5b6053e": "lv7-leona",
   } },
   "jazz-bard": { slug: "jazz-bard", boards: {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",

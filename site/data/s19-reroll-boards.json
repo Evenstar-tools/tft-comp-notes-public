@@ -3639,5 +3639,31 @@
         ]
       }
     ]
+  },
+  {
+    "sectionId": "true-damage-senna",
+    "entryTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+    "stages": [
+      {
+        "teamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "7级追三",
+        "boardRole": "stage",
+        "notes": ""
+      },
+      {
+        "teamId": "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "8级补护卫与制作人",
+        "boardRole": "stage",
+        "notes": ""
+      },
+      {
+        "teamId": "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "7级双护卫",
+        "boardRole": "stage",
+        "notes": "真伤阿卡丽到场后，艾克扛不住就用蕾欧娜换卢锡安开双护卫。八级补厄运小姐，恢复双制作人。"
+      }
+    ]
   }
 ]
