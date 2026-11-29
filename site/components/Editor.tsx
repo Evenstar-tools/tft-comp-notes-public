@@ -1738,6 +1738,7 @@ const PieceEditor = memo(function PieceEditor({
       (needle ? (item.name.includes(needle) || choice?.result?.name.includes(needle)) :
         tab === "special" ? !["component", "completed"].includes(group.id) : group.id === tab)),
   })).filter(group => group.items.length);
+  const hasRecipePreview = groups.some(group => group.items.some(({ choice }) => !!choice?.result));
   const wornRecipes = wornCombinations(piece.items, equipmentRecipes);
   function applyChoice(choice: EquipmentChoice) {
     setReplaceItem(undefined);
@@ -1805,12 +1806,12 @@ const PieceEditor = memo(function PieceEditor({
           );
         })}
       </div>
-      <div className="editor-equip-preview" role="status">
+      <div className="editor-equip-preview" data-has-recipe={hasRecipePreview || undefined} role="status">
         {replaceItem ? <>
           <ItemIcon item={replaceItem} size={19} /><span>用{replaceItem.name}替换哪个装备？</span>
           <button type="button" className="btn ghost sm" onClick={() => setReplaceItem(undefined)}>取消</button>
         </> : preview && <>
-          <ItemIcon item={preview} size={19} /><span>合成{preview.name}</span>
+          <ItemIcon item={preview} size={19} /><span className="editor-equip-result">合成{preview.name}</span>
         </>}
       </div>
       {wornRecipes.length > 0 && (
