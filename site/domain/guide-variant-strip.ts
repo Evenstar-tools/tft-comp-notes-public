@@ -215,7 +215,7 @@ export function guideSystemSample(stat: Pick<PlacementRating, "mean" | "topFourR
 function boardSample(rating: PlacementRating | undefined) {
   if (!rating) return;
   const kind = placementEvidenceKind(rating);
-  if (kind === "fixed" || (rating.promotionCore && kind === "core" && rating.conditions?.population !== undefined) ||
+  if (kind === "fixed" || (rating.promotionCore && rating.detailOnly && kind === "core" && rating.conditions?.population !== undefined) ||
       (kind === "augment" && rating.conditions?.kind !== "core")) return fixedBoardPlacementDetail(rating);
 }
 

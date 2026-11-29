@@ -132,7 +132,7 @@ export type PlacementRating = PlacementRecord & {
 
 export function fixedBoardPlacementDetail(rating: PlacementRating): PlacementRating {
   const kind = placementEvidenceKind(rating);
-  if (rating.mean !== undefined || (kind !== "fixed" && !(rating.promotionCore && kind === "core"))) return rating;
+  if (rating.mean !== undefined || (kind !== "fixed" && !(rating.promotionCore && rating.detailOnly && kind === "core"))) return rating;
   const result = tierPerformance(rating.placementCounts);
   if (!result || result.games !== rating.games) return rating;
   return { ...rating, mean: result.mean, topFourRate: result.top4, winRate: result.win };

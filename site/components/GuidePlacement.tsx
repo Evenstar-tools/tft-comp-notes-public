@@ -22,7 +22,7 @@ type PlacementScope = typeof placementScopes[number];
 const scopedBatches = new Map(placementScopes.map(scope => [scope, {
   ...placementBatch,
   records: placementBatch.records.filter(record => scope === "promotion"
-    ? Boolean(record.promotionCore && placementEvidenceKind(record) === "core" && record.conditions?.population !== undefined && record.conditions?.teamId)
+    ? Boolean(record.promotionCore && record.detailOnly && placementEvidenceKind(record) === "core" && record.conditions?.population !== undefined && record.conditions?.teamId)
     : placementEvidenceKind(record) === scope && (scope !== "core" || !record.detailOnly)),
 }]));
 const completedCategories = new Set(["completed", "artifact", "radiant", "support"]);

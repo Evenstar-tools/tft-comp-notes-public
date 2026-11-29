@@ -355,7 +355,9 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   };
   const promoRow = guidePromotionRows(three, board => board.id === id("1251") ? promoCore : undefined, placement)
     .find(row => row.board.id === id("1251"));
-  assert.deepEqual(promoRow?.stat, { mean: "3.44", tone: "strong", sample: "前四 72.9% · 3,500场" });
+  assert.deepEqual(promoRow?.stat, { mean: "3.44", tone: "strong", sample: "前四 72.9% · 3.5K场" });
+  assert.equal(promoRow?.games, 3500);
+  assert.deepEqual(summarize({ ...promoCore, detailOnly: false }), { mean: "—", tone: "limited", sample: "暂无数据" });
   assert.match(promoRow?.source ?? "", /^核心分层 · /);
 });
 
