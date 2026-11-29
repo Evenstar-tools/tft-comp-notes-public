@@ -636,6 +636,11 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           cardId: isFocus && !cards.some(card => card.cardId === route.section.id) ? route.section.id : route.section.id + "-family-" + match.stat.clusterId });
       }
       if (matches.some(match => includesBoard(match.boards, focus))) continue;
+      // A rated upgrade card already represents the explicitly authored route.
+      const ratedStageCoversFocus = focus && route.section.reroll?.stages.some(stage =>
+        stage.boardRole === "stage" && stage.parentTeamId === focus.id &&
+        cards.some(card => card.section.id === route.section.id && card.clusterId && card.team?.id === stage.teamId));
+      if (ratedStageCoversFocus) continue;
       const core = focus && archiveCorePlacements.get(focus.id);
       if (focus && route.familyBoards.has(focus.id) && !core) {
         if (!cards.length && route === entry) cards.push(primaryCard);
