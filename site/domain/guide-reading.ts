@@ -306,7 +306,10 @@ export function guideRoute(section: Section, teams: Team[], current: Team): { ph
 }
 
 function textKey(text: string) {
-  return text.replace(/^(?:备选|变阵|主阵|过渡|上限)[\s·：:]*/, "").replace(/[\s·]/g, "").trim();
+  return displayGuideName(text.trim()).replace(/^(?:备选|变阵|主阵|过渡|上限)[\s·：:]*/, "")
+    .replace(/^([一二三四五六七八九十]|\d{1,2})(?:级|人口)/, (_, level) =>
+      (Number(level) || "一二三四五六七八九十".indexOf(level) + 1) + "级")
+    .replace(/[\s·]/g, "");
 }
 
 function stageLabel(block: ContentBlock) {
@@ -325,11 +328,14 @@ export function guideBody(section: Section, team: Team) {
     if (stageLabel(block)) groups.push([]);
     groups.at(-1)!.push(block);
   }
-  const boardLabel = (entry: Team) => entry.name ? textKey(cleanBoardName(entry.name)) : "";
-  const stageLevel = (label: string) => {
-    const raw = label.match(/^([一二三四五六七八九十]|\d{1,2})(?:级|人口)/)?.[1];
-    return raw ? Number(raw) || "一二三四五六七八九十".indexOf(raw) + 1 : 0;
-  };
+  const boardLabels = roster.map(entry => ({
+    id: entry.id,
+    name: entry.name ? textKey(cleanBoardName(entry.name)) : "",
+    webTitle: entry.webTitle ? textKey(cleanBoardName(entry.webTitle)) : "",
+  }));
+  const namedBoard = (label: string) => label &&
+    (boardLabels.find(entry => entry.name === label) ?? boardLabels.find(entry => entry.webTitle === label));
+  const stageLevel = (label: string) => label.match(/^\d{1,2}级/)?.[0];
   const visible = new Set<string>();
   const shared = new Set<string>();
   for (const content of groups) {
@@ -338,15 +344,15 @@ export function guideBody(section: Section, team: Team) {
     if (heading?.text === boardLoadoutHeading) continue;
     const common = /^(?:通用|共用|共同)/.test(label);
     const stage = stageLevel(label);
-    const named = label && roster.find(entry => boardLabel(entry) === label);
-    const stageMatches = stage ? roster.filter(entry => stageLevel(boardLabel(entry)) === stage) : [];
+    const named = namedBoard(label);
+    const stageMatches = stage ? boardLabels.filter(entry => stageLevel(entry.name) === stage) : [];
     const jazz = section.id === hyperpop.section && heading &&
       content.some(block => block.id === hyperpop.jazzWhen || block.id === hyperpop.jazzItems);
     const owner = jazz ? hyperpop.jazz : named ? named.id : stageMatches.length === 1 ? stageMatches[0].id : undefined;
     const includeUnassigned = common || (owner ? owner === team.id : team.id === primary || !primary);
     const body = content.filter(block => block !== heading && !isBoardLoadout(block)).filter(block => {
       const marker = block.text?.split(/[。！：:\n]/, 1)[0].trim();
-      const explicit = marker ? roster.find(entry => boardLabel(entry) === textKey(marker)) : undefined;
+      const explicit = marker ? namedBoard(textKey(marker)) : undefined;
       if (explicit) return explicit.id === team.id;
       if (section.id === hyperpop.section && (block.id === hyperpop.jazzWhen || block.id === hyperpop.jazzItems))
         return team.id === hyperpop.jazz;
@@ -360,7 +366,6 @@ export function guideBody(section: Section, team: Team) {
   }
   return {
     current: section.blocks.filter(block => visible.has(block.id)),
-    remaining: section.blocks.filter(block => !visible.has(block.id) && !isBoardLoadout(block) && block.text !== boardLoadoutHeading),
     shared,
   };
 }

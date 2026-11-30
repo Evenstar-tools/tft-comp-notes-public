@@ -553,8 +553,6 @@ html[data-theme="dark"] .guide-placement.weak {color:#ff9ba3;}
 .guide-authored [aria-label="当前棋盘的运营"] > :first-child > :first-child {margin-top:0;}
 .guide-authored p {margin:0 0 9px;}
 .guide-authored h3 {margin:13px 0 5px;font-size:1rem;font-weight:650;}
-.guide-original-text {margin-top:8px;color:var(--muted);}
-.guide-original-text > summary {padding:6px 0;cursor:pointer;}
 .hero-reading-links {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
 .publish-review {margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--raised);}
 .publish-review h3 {margin:0;font-size:1rem;}

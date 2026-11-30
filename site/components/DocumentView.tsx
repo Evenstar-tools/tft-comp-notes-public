@@ -208,7 +208,7 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   const Title = publicationId ? "h1" : "h2";
   const category = section.category.trim();
   function selectedText(team: Team, passages: GuidePassage[], roles: GuideRole[]) {
-    const { current, remaining } = guideBody(section, team);
+    const { current } = guideBody(section, team);
     const patchNote = patchAdvice?.find(entry => entry.teamId === team.id)?.note;
     const visibleIds = new Set(allBlocks(current).filter(block => !folded.has(block.id)).map(block => block.id));
     const below = passages.filter(passage => !passage.brief && passage.text &&
@@ -251,11 +251,9 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
       });
     }
     const visible = visibleBlocks(current);
-    const remainingIds = new Set(remaining.map(block => block.id));
-    const original = section.reroll?.added.includes(team.id) ? [] : visibleBlocks(section.blocks.filter(block => remainingIds.has(block.id)));
-    if (!visible.length && !original.length && !below.length) return null;
+    if (!visible.length && !below.length) return null;
     return <div className="guide-authored">
-      {(visible.length > 0 || below.length > 0) && <section aria-label="当前棋盘的运营">
+      <section aria-label="当前棋盘的运营">
         {below.map(passage => {
           const block = blocks.find(entry => entry.id === passage.blockId);
           if (block?.text && !folded.has(block.id) && passage.source.endsWith(passage.text)) {
@@ -265,11 +263,7 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
           return <p key={passage.source} id={passage.blockId ? "note-" + passage.blockId : undefined}>{displayTraitNames(passage.text)}</p>;
         })}
         {visible.map(block => <Block key={block.id} block={block} folded={hidden} replacement={replacements.get(block.id)} />)}
-      </section>}
-      {original.length > 0 && <details className="guide-original-text">
-        <summary>其他阶段</summary>
-        {original.map(block => <Block key={block.id} block={block} folded={hidden} />)}
-      </details>}
+      </section>
     </div>;
   }
   const returnPath = returnTo?.split(/[?#]/, 1)[0];

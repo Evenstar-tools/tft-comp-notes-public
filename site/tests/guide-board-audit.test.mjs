@@ -138,6 +138,31 @@ test("the copy audit rejects video links in visible text, rich links, nested blo
     ["bare", "rich", "mention", "board", "stage"].map(id => ["video-link", "error", id]));
 });
 
+test("the copy audit rejects visible boilerplate and keeps structured loadouts and credits", () => {
+  const rejected = [
+    ["obsolete-copy-disclaimer", "图中星级取自这 1 局。"],
+    ["obsolete-copy-disclaimer", "站位为建议。"],
+    ["obsolete-copy-disclaimer", "站位为示意。"],
+    ["obsolete-copy-disclaimer", "按 PBE 19.1.0.5986652 核对。"],
+    ["bare-board-reference", "棋盘参考：犬狐狸"],
+    ["bare-board-reference", "一条运营\n  棋盘参考: 某人"],
+    ["defensive-copy", "肉装给先两星的前排。"],
+    ["defensive-copy", "前排质量没搜出来就留八。"],
+    ["defensive-copy", "视对局灵活调整。"],
+    ["defensive-copy", "仅供参考。"],
+    ["visible-role-loadout", "主C：阿狸。青龙刀、纳什、法爆。"],
+    ["visible-role-loadout", "先稳血。\n主坦: 蕾欧娜。板甲、狂徒、振奋。"],
+  ];
+  const section = { blocks: [
+    ...rejected.map(([, text], index) => ({ id: String(index), type: "text", text })),
+    { id: "loadout", type: "text", text: "棋盘配装 · 八级\n主C：阿狸。青龙刀、纳什、法爆。\n主坦：蕾欧娜。板甲、狂徒、振奋。" },
+    { id: "credit", type: "text", text: "阵容原创：犬狐狸" },
+    { id: "option", type: "text", text: "缺青龙刀可用蓝霸符。" },
+  ] };
+  assert.deepEqual(auditGuideCopy(section).map(({ rule, severity, blockId }) => [rule, severity, blockId]),
+    rejected.map(([rule], index) => [rule, "error", String(index)]));
+});
+
 test("a board-specific positioning waiver cannot hide invalid equipment", () => {
   const team = { id: "board", name: "主阵", pieces: [piece("amumu", 3), piece("viego", 13, "unknown")] };
   const sampleData = { ...data, id: "test", units: data.units.map(unit => ({ ...unit, name: unit.id })) };
@@ -186,8 +211,8 @@ test("the 14 featured guides pass on the combined public boards and retain roles
     if (["0171", "0281"].some(id => sectionId.endsWith(id))) assert.ok(heroAugmentForGuide(section), sectionId);
     for (const { teamId, roles } of boards) {
       const team = sectionTeams(section).find(team => team.id === teamId);
-      const { current, remaining } = guideBody(section, team);
-      assert.ok([...current, ...remaining].every(block => !isBoardLoadout(block)), teamId);
+      const { current } = guideBody(section, team);
+      assert.ok(current.every(block => !isBoardLoadout(block)), teamId);
       const row = catalog.boards.find(board => board.sectionId === sectionId && board.teamId === teamId);
       assert.deepEqual(row.roles, roles, teamId);
       assert.deepEqual(row.units, team.pieces.map(piece => piece.unitId), teamId);
@@ -283,6 +308,30 @@ test("the 14 featured guides pass on the combined public boards and retain roles
   const mergedIonic = prepareAuditPublication(ionicBefore).sections.find(section => section.id.endsWith("0307"));
   const mergedBoard = sectionTeams(mergedIonic).find(team => team.id.endsWith("0007"));
   assert.ok(mergedBoard.pieces.filter(piece => piece.alternate).length <= 2, "editBoard must never exceed 2 alternates");
+});
+
+test("all seven Ahri boards keep their own operating copy", () => {
+  const publication = prepareAuditPublication(preview);
+  const section = publication.sections.find(section => section.id === "sample-block-0854");
+  const expected = new Map([
+    ["1146", "sample-block-0854-step-2"],
+    ["f53a", "choreo-ahri-flex-shop"],
+    ["208f", "choreo-ahri-flex-entry"],
+    ["f056", "ahri-alune"],
+    ["bc3b", "choreo-ahri-flex-unlock-time"],
+    ["cf61", "choreo-ahri-arc-unlock"],
+    ["03fe", "choreo-ahri-steel-unlock"],
+  ]);
+  for (const team of sectionTeams(section)) {
+    const { current } = guideBody(section, team);
+    const boardPassages = current.filter(block => [...expected.values()].includes(block.id));
+    assert.deepEqual(boardPassages.map(block => block.id), [expected.get(team.id.slice(-4))], team.name);
+    assert.ok(boardPassages[0].text.trim(), team.name);
+    if (team.id.startsWith("f4ce186b-")) {
+      assert.match(boardPassages[0].text, /卢锡安未两星.*双经纪。聚光灯给阿狸/);
+    }
+  }
+  assert.equal(sectionTeams(section).length, expected.size);
 });
 
 test("every published guide passes strict board and copy compliance with zero errors and warnings", () => {
