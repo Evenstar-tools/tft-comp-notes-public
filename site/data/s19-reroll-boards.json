@@ -3760,5 +3760,32 @@
         "ownEvidenceOnly": true
       }
     ]
+  },
+  {
+    "sectionId": "choreographer-draven-viego",
+    "stages": [
+      {
+        "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "parentTeamId": "00000000-0000-4000-8000-000000001177",
+        "name": "八级 · 崔斯特四花式",
+        "boardRole": "stage",
+        "notes": "有崔斯特就下盖伦、留卡莎开四花式。崔斯特靠德莱文一侧站，探戈补灼烧和重伤。",
+        "ownEvidenceOnly": true
+      },
+      {
+        "teamId": "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1",
+        "parentTeamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "name": "八级 · 三花式",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
+        "parentTeamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "name": "九级 · 补盖伦",
+        "boardRole": "stage",
+        "notes": "三星追齐、血量稳住再升九。补盖伦开回双编舞，有多的肉装再给他。",
+        "ownEvidenceOnly": true
+      }
+    ]
   }
 ]

@@ -4196,23 +4196,23 @@
         "teamId": "00000000-0000-4000-8000-000000001177",
         "population": 7
       },
-      "games": 816,
-      "mean": 5.44,
+      "games": 796,
+      "mean": 5.42,
       "url": "https://www.metatft.com/explorer?level=7&duplicate_unit_count=0&tab=comps&set=TFTSet19&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "sampleScope": "PBE 19.1c 滚动窗口 · 固定名单 · 无重复弈子 · 纹章与人口装不限",
       "observedOn": "2026-11-29",
       "placementCounts": [
         25,
-        35,
-        57,
+        32,
+        60,
         121,
-        160,
-        146,
-        161,
-        111
+        155,
+        142,
+        156,
+        105
       ],
-      "topFourRate": 0.2916666666666667,
-      "winRate": 0.030637254901960783
+      "topFourRate": 0.2989949748743719,
+      "winRate": 0.031407035175879394
     },
     {
       "population": 7,
@@ -7875,16 +7875,16 @@
         "yone",
         "yorick"
       ],
-      "games": 740,
+      "games": 743,
       "placementCounts": [
-        125,
-        140,
-        148,
-        110,
+        126,
+        138,
+        154,
+        109,
         97,
-        58,
+        56,
         44,
-        18
+        19
       ],
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Kaisa19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
@@ -7896,9 +7896,86 @@
       },
       "querySignature": "[8,[\"braum\",\"draven\",\"garen\",\"gnar\",\"kai-sa\",\"viego\",\"yone\",\"yorick\"]]",
       "build": "6045507",
-      "mean": 3.48,
-      "topFourRate": 0.7067567567567568,
-      "winRate": 0.16891891891891891
+      "mean": 3.47,
+      "topFourRate": 0.7092866756393001,
+      "winRate": 0.1695827725437416
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "population": 8,
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "kai-sa",
+        "twisted-fate",
+        "viego",
+        "yone",
+        "yorick"
+      ],
+      "games": 3998,
+      "placementCounts": [
+        1022,
+        995,
+        795,
+        511,
+        348,
+        197,
+        99,
+        31
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-29",
+      "conditions": {
+        "kind": "full",
+        "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "population": 8
+      },
+      "querySignature": "[8,[\"braum\",\"draven\",\"gnar\",\"kai-sa\",\"twisted-fate\",\"viego\",\"yone\",\"yorick\"]]",
+      "build": "6045507",
+      "mean": 2.83,
+      "topFourRate": 0.8311655827913957,
+      "winRate": 0.2556278139069535
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "population": 9,
+      "roster": [
+        "braum",
+        "draven",
+        "garen",
+        "gnar",
+        "kai-sa",
+        "twisted-fate",
+        "viego",
+        "yone",
+        "yorick"
+      ],
+      "games": 1146,
+      "placementCounts": [
+        561,
+        368,
+        136,
+        54,
+        20,
+        6,
+        1,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-29",
+      "conditions": {
+        "kind": "full",
+        "teamId": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
+        "population": 9
+      },
+      "querySignature": "[9,[\"braum\",\"draven\",\"garen\",\"gnar\",\"kai-sa\",\"twisted-fate\",\"viego\",\"yone\",\"yorick\"]]",
+      "build": "6045507",
+      "mean": 1.8,
+      "topFourRate": 0.9764397905759162,
+      "winRate": 0.4895287958115183
     },
     {
       "sectionId": "sample-block-0229",

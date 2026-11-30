@@ -446,7 +446,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const parentId = section.reroll?.stages.find(stage => stage.teamId === team.id && stage.boardRole === "stage")?.parentTeamId;
   const stageParent = displayedSystemBoards.find(board => board.id === parentId);
   const capKind = stageParent ? guideBoardKind(section, team, stageParent) : kind;
-  const cap = mainBoardActive && !swapIds.has(team.id) && (reviewedPhases ? reviewedPhases.at(-1)?.team.id === team.id
+  const hasHigherPhase = boardPhaseIndex >= 0 && phaseSteps?.slice(boardPhaseIndex + 1)
+    .some(step => step.team && usedPopulation(step.team.pieces) > shownPopulation);
+  const cap = mainBoardActive && !swapIds.has(team.id) && !hasHigherPhase && (reviewedPhases ? reviewedPhases.at(-1)?.team.id === team.id
     : capKind === "上限" || currentPhase?.label.endsWith("级上限") ||
       (kind === "主阵" && formation && shownPopulation > Number(formation)));
   const boardTitle = cap ? shownPopulation + "级上限棋盘" : shownPopulation + " 人口棋盘";
