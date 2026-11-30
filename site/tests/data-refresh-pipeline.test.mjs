@@ -279,7 +279,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   assert.equal(run(cwd, "--verify").status, 0);
 });
 
-test("the homepage warns when the current native cohort plus valid overrides has fewer than four home guides", t => {
+test("the homepage counts approved system cores with the current native cohort and valid overrides", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "patch-recommendations.json");
   const familyFile = join(cwd, "data", "guide-family-stats.json");
@@ -308,6 +308,12 @@ test("the homepage warns when the current native cohort plus valid overrides has
     return JSON.parse(result.stdout).warnings;
   };
   const lowCount = warnings => warnings.find(warning => /本版推荐达线及手动入榜仅/.test(warning));
+  assert.equal(lowCount(check([])), undefined);
+  const placementFile = join(cwd, "data", "guide-placement.json");
+  const checkedPlacement = readJson(placementFile);
+  writeFileSync(placementFile, JSON.stringify({ ...checkedPlacement,
+    records: checkedPlacement.records.filter(row => !row.systemSample),
+  }));
   assert.match(lowCount(check([])), /仅 2 套/);
 
   const first = raw.entries.find(entry => entry.sectionId === "sample-block-0338");
@@ -413,6 +419,62 @@ test("guide-placement refresh preserves existing stats on transient single-board
   ].join("\n");
   const res = spawnSync(cmd, [...flags, "-X", "utf8", "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(res.status, 0, res.stderr || res.stdout);
+});
+
+test("targeted system core refresh subtracts overlaps by place without refreshing fixed boards", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib.util, json, pathlib, sys, tempfile",
+    "from types import SimpleNamespace",
+    "from urllib.parse import parse_qs, urlsplit",
+    "sys.path.insert(0, 'scripts')",
+    "spec = importlib.util.spec_from_file_location('guide_refresh', 'scripts/refresh-guide-distributions.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "def url(unit):",
+    "    return f'https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=PBE&patch=19.1&b_patch=b&days=3&unit=DA_{unit}19-1'",
+    "with tempfile.TemporaryDirectory() as directory:",
+    "    mod.DATA = pathlib.Path(directory)",
+    "    mod.BATCH = mod.DATA / 'guide-placement.json'",
+    "    (mod.DATA / 'season.json').write_text(json.dumps({'id': 's19-pbe.fixture'}), encoding='utf-8')",
+    "    window = {'queue': 'PBE', 'patch': '19.1', 'b_patch': 'c', 'days': '3'}",
+    "    mod.current_cohort = lambda _: SimpleNamespace(pbe=True, build='6045507', edition='s19-pbe', version='19.1c', window=window, set_name='TFTSet19', number=19)",
+    "    fixed = {'games': 57, 'url': url('Jayce'), 'conditions': {'kind': 'full', 'teamId': 'same-board', 'population': 8}}",
+    "    single = {'url': url('Viego'), 'systemSample': True, 'conditions': {'kind': 'core', 'teamId': 'same-board'}}",
+    "    combined = {'url': url('Proof'), 'systemSample': True, 'conditions': {'kind': 'core', 'teamId': 'other-board'}, 'queryParts': [",
+    "        {'url': url('Kaisa'), 'excludeUrl': url('Overlap')}, {'url': url('Draven'), 'excludeUrl': url('AnotherOverlap')}, {'url': url('Braum')},",
+    "    ]}",
+    "    batch = {'build': '6045507', 'edition': 's19-pbe', 'patch': 'PBE 19.1c', 'date': '2026-11-26', 'records': [fixed, single, combined]}",
+    "    mod.BATCH.write_text(json.dumps(batch), encoding='utf-8')",
+    "    fetched = []",
+    "    buckets = {'Viego': [6] * 8, 'Kaisa': list(range(1, 9)), 'Overlap': [1] * 8, 'Draven': [3] * 8, 'AnotherOverlap': [2] * 8, 'Braum': [4] * 8}",
+    "    def fetch(source, set_name):",
+    "        params = parse_qs(urlsplit(source).query)",
+    "        assert set_name == 'TFTSet19' and params['b_patch'] == ['c']",
+    "        unit = params['unit'][0][3:-4]",
+    "        fetched.append(unit)",
+    "        return buckets[unit]",
+    "    mod.fetch_counts = fetch",
+    "    sys.argv = ['refresh-guide-distributions.py', '--system-cores-only']",
+    "    mod.main()",
+    "    saved = mod.BATCH.read_bytes()",
+    "    result = json.loads(saved)",
+    "    assert set(fetched) == set(buckets) and len(fetched) == len(buckets)",
+    "    assert result['records'][0] == fixed and result['date'] == batch['date']",
+    "    assert result['records'][1]['games'] == 48",
+    "    row = result['records'][2]",
+    "    assert row['placementCounts'] == list(range(5, 13)) and row['games'] == 68 and row['mean'] == 348 / 68",
+    "    assert all('b_patch=c' in source for part in row['queryParts'] for source in part.values())",
+    "    buckets['Overlap'] = [2] * 8",
+    "    try:",
+    "        mod.main()",
+    "        raise AssertionError('expected an invalid subset to fail the entire refresh')",
+    "    except ValueError as error:",
+    "        assert 'excluded sample exceeds' in str(error)",
+    "    assert mod.BATCH.read_bytes() == saved",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
 test("trait refresh preserves the alternatives and any-star three-item filters from Senna's guide", () => {

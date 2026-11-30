@@ -195,10 +195,15 @@ def pending_placement(records, anchor, current):
                                or not pending_query(anchor["url"], current)):
         return False
     template_keys = {"population", "roster", "url", "conditions", "sampleScope", "sampleNote",
-                     "sampleLabel", "detailOnly", "games", "sectionId"}
+                     "sampleLabel", "detailOnly", "games", "sectionId", "systemSample", "queryParts"}
     return all(isinstance(row, dict) and set(row) <= template_keys
                and type(row.get("games")) is int and row["games"] == 0
-               and pending_query(row.get("url"), current) for row in records)
+               and pending_query(row.get("url"), current)
+               and ("queryParts" not in row or
+                    isinstance(row["queryParts"], list) and bool(row["queryParts"]) and all(
+                        isinstance(part, dict) and "url" in part and set(part) <= {"url", "excludeUrl"}
+                        and all(pending_query(url, current) for url in part.values()) for part in row["queryParts"]))
+               for row in records)
 
 
 def check_pending_module(module, data, current, valid_patch, errors):
@@ -453,7 +458,7 @@ def collect_public_boards(sections, preview, errors, reroll=None):
     return boards, primaries, sections_by_id
 
 
-def check_recommendation_entries(recommendations, family, boards, primaries, sections_by_id,
+def check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
                                  current, effective, patch_ready, family_aligned, warnings, errors):
     name = "data/patch-recommendations.json"
     entries = recommendations.get("entries")
@@ -547,8 +552,20 @@ def check_recommendation_entries(recommendations, family, boards, primaries, sec
                 featured_boards.update(keys)
     manual_routes = {(section_id, group) for (section_id, team_id), (group, _) in manual.items()
                      if (section_id, team_id) not in featured_boards}
-    candidates = set(qualified_home_guides(families, primaries, boards, decisions, excluded,
-                                           sections_by_id, featured)) if current_family else set()
+    eligible_samples = list(families) if current_family else []
+    scoped, _, version = module_scope("guide-placement", placement, placement)
+    if (scoped == current["seasonId"] and version == current["patch"] and placement.get("build") == current["build"]
+            and placement.get("sampleStatus") != "pending"):
+        native_sections = {row["sectionId"] for row in eligible_samples}
+        for row in placement.get("records") or []:
+            if not isinstance(row, dict) or row.get("systemSample") is not True or row.get("sourcePeriod"):
+                continue
+            section_id, scope = row.get("sectionId"), row.get("conditions")
+            if (isinstance(section_id, str) and section_id in sections_by_id and section_id not in native_sections
+                    and isinstance(scope, dict) and isinstance(scope.get("teamId"), str)):
+                eligible_samples.append({**row, "teamId": scope["teamId"]})
+    candidates = set(qualified_home_guides(eligible_samples, primaries, boards, decisions, excluded,
+                                           sections_by_id, featured))
     manual_only = manual_routes - candidates
     # The reader infers the group from the guide when editorial metadata is absent.
     classified = {section_id for section_id, group in candidates if group is not None}
@@ -598,9 +615,8 @@ def board_units(board):
                    if isinstance(piece, dict) and isinstance(piece.get("unitId"), str))
 
 
-def check_sample_bindings(boards, current, errors):
+def check_sample_bindings(placement, boards, current, errors):
     by_team = {team_id: (section_id, board) for (section_id, team_id), board in boards.items()}
-    placement = read_json("data/guide-placement.json", dict, errors)
     s19_pbe = current.get("seasonId") == "s19-pbe"
     active_patch = re.fullmatch(r"(\d+\.\d+)([a-z]?)", current.get("patch") or "")
     source_ids = {}
@@ -619,6 +635,10 @@ def check_sample_bindings(boards, current, errors):
             errors.append(f"{path}：战绩绑定的公开棋盘不存在")
             continue
         section_id, board = by_team[team_id]
+        if row.get("systemSample") and (scope.get("kind") != "core" or scope.get("population") is not None
+                                       or row.get("sectionId") != section_id or row.get("detailOnly")
+                                       or row.get("promotionCore") or row.get("windowHours")):
+            errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
         units = board_units(board)
         population = board_population(board)
         signature = row.get("querySignature")
@@ -791,7 +811,8 @@ def check_references(recommendations, family, current, effective,
     sections = [section for section in sections if isinstance(section, dict) and isinstance(section.get("id"), str)]
     ids = {section["id"] for section in sections}
     boards, primaries, sections_by_id = collect_public_boards(sections, preview, errors)
-    check_recommendation_entries(recommendations, family, boards, primaries, sections_by_id,
+    placement = read_json("data/guide-placement.json", dict, errors)
+    check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
                                  current, effective, patch_ready, family_aligned, warnings, errors)
     names = ("data/patch-recommendations.json", "data/guide-family-map.json")
     family_map = read_json(names[1], dict, errors)
@@ -821,7 +842,7 @@ def check_references(recommendations, family, current, effective,
                     errors.append(f"{path}.sectionId：未在公开攻略中找到")
     if not pending_map:
         check_family_bindings(family_map, family, boards, family_aligned, errors)
-    check_sample_bindings(boards, current, errors)
+    check_sample_bindings(placement, boards, current, errors)
 
 
 def release_inventory(preview, reroll, family_map, placement):

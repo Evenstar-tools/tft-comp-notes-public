@@ -68,8 +68,13 @@ function launchPlacement(previous, build) {
 
   const records = previous.records.filter(record => !record.sourcePeriod && !record.boardObservation &&
     !record.referencesAugment && !record.conditions?.augmentId && !record.windowHours).map(record => {
-    const { conditions, roster, population, sampleScope, sampleNote } = record;
-    return { conditions, roster, population, sampleScope, sampleNote, games: 0, url: rankedQuery(record.url) };
+    const { conditions, roster, population, sampleScope, sampleNote, systemSample, queryParts } = record;
+    return { conditions, roster, population, sampleScope, sampleNote, games: 0, url: rankedQuery(record.url),
+      ...(systemSample && { sectionId: record.sectionId, systemSample }),
+      ...(queryParts && { queryParts: queryParts.map(({ url, excludeUrl }) => ({
+        url: rankedQuery(url), ...(excludeUrl && { excludeUrl: rankedQuery(excludeUrl) }),
+      })) }),
+    };
   });
   return {
     sampleStatus: "pending", edition: "s19-live-19.1", queue: "RANKED", patch: "Ranked 19.1", build,

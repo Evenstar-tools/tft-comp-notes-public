@@ -8788,6 +8788,90 @@
       "mean": 8.0,
       "topFourRate": 0.0,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "population": 7,
+      "roster": [
+        "braum",
+        "draven",
+        "viego"
+      ],
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000001177",
+        "coreRoster": [
+          "braum",
+          "draven",
+          "viego"
+        ]
+      },
+      "systemSample": true,
+      "sampleScope": "全人口 · 德莱文、佛耶戈、布隆同场",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=DA_Viego19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        4488,
+        4114,
+        3620,
+        3492,
+        3454,
+        3538,
+        3346,
+        2683
+      ],
+      "games": 28735,
+      "mean": 4.208386984513659,
+      "topFourRate": 0.5468592309030799,
+      "winRate": 0.15618583608839395,
+      "observedOn": "2026-11-30"
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 7,
+      "roster": [
+        "braum",
+        "draven"
+      ],
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000001158",
+        "coreRoster": [
+          "braum",
+          "draven"
+        ]
+      },
+      "systemSample": true,
+      "sampleScope": "全人口 · 德莱文、布隆、2–4 花式 · 排除佛耶戈",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=%21DA_Viego19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&trait=DA_Trickshot19_1&queue=PBE&patch=19.1&b_patch=c&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=DA_Viego19-1&trait=DA_Trickshot19_1&queue=PBE&patch=19.1&b_patch=c&days=3"
+        },
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&trait=DA_Trickshot19_2&queue=PBE&patch=19.1&b_patch=c&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=DA_Viego19-1&trait=DA_Trickshot19_2&queue=PBE&patch=19.1&b_patch=c&days=3"
+        },
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&trait=DA_Trickshot19_3&queue=PBE&patch=19.1&b_patch=c&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=DA_Viego19-1&trait=DA_Trickshot19_3&queue=PBE&patch=19.1&b_patch=c&days=3"
+        }
+      ],
+      "placementCounts": [
+        5203,
+        5460,
+        4809,
+        4576,
+        4456,
+        4432,
+        4111,
+        3312
+      ],
+      "games": 36359,
+      "mean": 4.208009021150197,
+      "topFourRate": 0.5513903022635386,
+      "winRate": 0.1431007453450315,
+      "observedOn": "2026-11-30"
     }
   ],
   "edition": "s19-pbe-19.1",

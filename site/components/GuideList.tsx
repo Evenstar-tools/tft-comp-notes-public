@@ -717,6 +717,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   type HomeSelection = {
     entry: HomeEntry; team: Team; group: RecommendationGroup; defaultGroup?: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
     relatedFamilyIds?: string[];
+    systemCore?: boolean;
     strategy?: string; exact?: Candidate["matches"][number]; decision?: PatchRecommendation;
     override?: PatchRecommendation["override"]; pinOrder?: number; position?: number; launchOrder?: number; upgradeTeam?: Team;
   };
@@ -794,15 +795,26 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         });
       });
 
+      const systemCores = useOwnerOverrides && !isHero
+        ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch, { systemOnly: true })
+        : undefined;
       for (const team of entry.teams) {
         const override = ownerOverride(team);
-        if (!override || !allows(team) || routes.some(route => route.team.id === team.id)) continue;
-        const context = homeRouteContext(entry, team, true, decisions);
+        const core = systemCores?.get(team.id);
+        const mean = core?.mean;
+        const systemCore = core?.systemSample === true && mean !== undefined;
+        const coreAnchor = systemCore ? core.conditions?.teamId : undefined;
+        if ((!override && coreAnchor !== team.id) || !allows(team) || routes.some(route => route.team.id === team.id)) continue;
+        const context = homeRouteContext(entry, team, !!override, decisions);
         if (!context) continue;
-        const rating = { sectionId: section.id, teamId: team.id, name: boardTitle(section, team) };
-        routes.push({ entry, team, rating, familyId: team.id, ...context, override: override.override,
+        const identity = { sectionId: section.id, teamId: team.id, name: boardTitle(section, team) };
+        const rating = systemCore ? {
+          ...identity, url: core.url, games: core.games, mean, topFourRate: core.topFourRate, winRate: core.winRate,
+          sampleScope: [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · "),
+        } : identity;
+        routes.push({ entry, team, rating, familyId: coreAnchor ?? team.id, systemCore, ...context, override: override?.override,
           relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
-          pinOrder: override.pinOrder, position: override.position, launchOrder: openingOrder?.get(team.id) });
+          pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id) });
       }
       return routes;
     });
@@ -855,7 +867,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     ownerEditor.change({ recommendations: moved });
     return true;
   }
-  const recommendationCards: RecommendationCard[] = homeSelections.map(({ entry, exact, team, group, rating, strategy, decision, upgradeTeam, familyId }) => {
+  const recommendationCards: RecommendationCard[] = homeSelections.map(({ entry, exact, team, group, rating, strategy, decision, upgradeTeam, familyId, systemCore }) => {
     const { section, data } = entry;
     const directoryRoute = authoredDirectoryRoute(section, team.id);
     const mergedAnchor = directoryRoute && entry.teams.find(board => board.id === directoryRoute.teamId && board.id !== team.id);
@@ -930,7 +942,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return {
       group, tier: decision?.tier, rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
-      coreMean: shownRating !== rating, avatars, opening: displayOpening(opening),
+      coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
       timing: decision?.timing && displayTraitNames(decision.timing),
       upgrade: decision?.upgrade && displayTraitNames(decision.upgrade),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)

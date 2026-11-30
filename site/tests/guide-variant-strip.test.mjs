@@ -8,6 +8,7 @@ import { guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSy
 import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
 import { GUIDE_SECTION_IDS } from "../domain/guide-identities.ts";
 import { usedPopulation } from "../domain/team.ts";
+import { findPlacement } from "../domain/guide-placement.ts";
 
 // Apply the same site-authored boards as the guide route, including those absent from the public snapshot.
 const resolver = registerHooks({
@@ -51,7 +52,6 @@ const family = {
     row(oceanGraves, "0093", "五非主流派克男枪", 4.42),
     row(classicalJhin, "0059", "四古典烬", 3.78, { sharedTeamIds: [id("0034")] }),
     row(jazzJinx, "1251", "爵士金克丝", 3.62, { landingTeamId: id("1252") }),
-    row(choreographerDravenViego, "1177", "编舞师德莱文佛耶戈", 4.49),
     row(showoffDraven, "0029", "四酷炫德莱文", 4.63),
     row(edmZeri, "0105", "双电子泽丽", 4.85),
     row(hyperpopSeraphine, "0089", "四主唱高能炸弹", 4.18),
@@ -121,19 +121,35 @@ test("Jazz Jinx has one system and two level-nine additions with their own fixed
   ]);
 });
 
-test("Draven–Viego has its own seven-unit main board, two carries and native cluster", () => {
+test("Draven routes keep their boards and share a distinct all-level sample across their stages", () => {
   const { systems: original } = guide(showoffDraven);
   assert.deepEqual(original.map(system => system.teamId), [id("0013")]);
   assert(!original[0].boardIds.includes(id("1177")));
 
   const separate = guide(choreographerDravenViego);
   assert.equal(separate.section.primaryTeamId, id("1177"));
-  assert.deepEqual(separate.systems.map(system => [system.teamId, guideSystemSample(system.stat).mean]),
-    [[id("1177"), "4.49"]]);
+  assert.deepEqual(separate.systems.map(system => [system.teamId, system.stat]), [[id("1177"), undefined]]);
   const [board] = separate.boards(separate.systems[0]);
   assert.equal(usedPopulation(board.pieces), 7);
   assert.deepEqual(readingNotes(separate.section, board, season).roles.filter(role => role.label === "主C").flatMap(role => role.units),
     ["draven", "viego"]);
+
+  const batch = read("guide-placement");
+  for (const sectionId of [choreographerDravenViego, "sample-block-1020"]) {
+    const { section, systems, boards } = guide(sectionId);
+    const authoredBoards = boards(systems[0]);
+    assert.equal(systems.length, 1);
+    assert.deepEqual(new Set(systems[0].boardIds), new Set([section.primaryTeamId, ...section.stageTeamIds]));
+    const records = batch.records.filter(row => row.sectionId === sectionId && row.systemSample);
+    assert.equal(records.length, 1);
+    const rateCore = board => findPlacement({ ...batch, records }, board.pieces.map(piece => piece.unitId),
+      usedPopulation(board.pieces), { edition: season.id, teamId: board.id, pieces: board.pieces });
+    const sample = guideHeaderCoreSample([...authoredBoards].reverse(), rateCore, batch.minGames);
+    assert.equal(sample?.systemSample, true);
+    assert.equal(sample?.conditions.teamId, section.primaryTeamId);
+    assert.equal(sample?.conditions.population, undefined);
+    assert(guidePromotionRows(authoredBoards, rateCore, placement).every(row => row.games === undefined));
+  }
 });
 
 test("other authored branches retain independent cores and choose the best valid cluster as the default", () => {

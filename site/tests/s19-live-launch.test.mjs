@@ -18,6 +18,9 @@ const previous = {
     minGames: 100,
     records: [
       { conditions: { teamId }, roster: ["jinx"], population: 8, games: 200, mean: 3.95, placementCounts: [1], url: sourceUrl },
+      { sectionId, conditions: { kind: "core", teamId, coreRoster: ["jinx"] }, roster: ["jinx"], population: 8,
+        systemSample: true, games: 100, url: sourceUrl,
+        queryParts: [{ url: sourceUrl, excludeUrl: sourceUrl + "&unit=DA_Viego19-1" }] },
       { conditions: { teamId }, sourcePeriod: { patch: "PBE 19.1b" }, games: 250, url: sourceUrl },
     ],
     renataNasusReference: { url: sourceUrl, placementCounts: [100] },
@@ -41,13 +44,21 @@ test("launch keeps the published recommendations and boards while replacing the 
     { sectionId, teamId, group: "fast8", status: "recommended", override: "include", launchEntry: true, note: "弓开先做羊刀。" },
   ]);
   const placement = changes["guide-placement.json"];
-  assert.equal(placement.records.length, 1);
-  const [pending] = placement.records;
+  assert.equal(placement.records.length, 2);
+  const [pending, system] = placement.records;
   assert.equal(pending.games, 0);
   assert.equal(pending.mean, undefined);
   assert.equal(pending.placementCounts, undefined);
   assert.equal(new URL(pending.url).searchParams.get("queue"), "1100");
   assert.equal(new URL(pending.url).searchParams.get("b_patch"), "");
+  assert.equal(system.systemSample, true);
+  assert.equal(system.sectionId, sectionId);
+  assert.equal(system.games, 0);
+  for (const query of Object.values(system.queryParts[0])) {
+    assert.equal(new URL(query).searchParams.get("queue"), "1100");
+    assert.equal(new URL(query).searchParams.get("b_patch"), "");
+  }
+  assert.equal(new URL(system.queryParts[0].excludeUrl).searchParams.get("unit"), "DA_Viego19-1");
   assert.deepEqual(changes["guide-family-stats.json"].rows, []);
   assert.throws(() => buildS19LaunchChanges(previous, inputs, Date.parse("2026-11-28T11:59:00Z")), /已经生效/);
 });
