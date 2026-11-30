@@ -8,7 +8,7 @@ import { homeRecommendationGroupLimit, recommendationGroupAllowsGuide, recommend
 import type { HomeFields } from "@/domain/owner-content";
 
 export type RecommendationSlot = { sectionId: string; teamId: string; group: RecommendationGroup; title: string; tier?: RecommendationStrengthTier };
-export type RecommendationChoice = RecommendationSlot & BoardChoice & { inheritedTiming?: string };
+export type RecommendationChoice = RecommendationSlot & BoardChoice & { inheritedTiming?: string; inheritedUpgrade?: string };
 export type RecommendationRows = NonNullable<HomeFields["recommendations"]>;
 export type ProjectPlacements = (rows: RecommendationRows) => RecommendationSlot[];
 
@@ -25,7 +25,8 @@ function insertBoard(rows: RecommendationRows, choice: RecommendationSlot, peers
     if (currentGroup !== choice.group) return [row];
     // Regular groups pick one board per guide. Featured slots use the homepage's family deduplication.
     if (choice.group !== "featured" && row.sectionId === choice.sectionId && row.override && row.override !== "exclude") {
-      return row.timing || row.tier ? [{ sectionId: row.sectionId, teamId: row.teamId, timing: row.timing, tier: row.tier }] : [];
+      const { override, group, position, ...copy } = row;
+      return copy.timing !== undefined || copy.upgrade !== undefined || copy.tier ? [copy] : [];
     }
     if (row.position === undefined) return [row];
     const index = order.indexOf(row.teamId);

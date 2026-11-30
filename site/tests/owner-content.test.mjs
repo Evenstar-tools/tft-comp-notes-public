@@ -155,7 +155,9 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     assert.equal(home.previousRecommendations?.draft, undefined);
     const homeFields = {
       ...home.published, introTitle: "开服说明", intro: "开服欢迎", blocks: ["recommendations", "intro"],
-      recommendations: [{ sectionId, teamId: boardId, override: "pin", group: "featured", tier: "OP", position: 9 }],
+      cardNotes: { [boardId]: "八级先搜两个两星。" },
+      recommendations: [{ sectionId, teamId: boardId, override: "pin", group: "featured", tier: "OP", position: 9,
+        timing: "", upgrade: "八级找前排两星。" }],
     };
     assert.equal((await PUT(request("", {
       target: { home: true }, revision: home.revision - 24 * 60 * 60 * 1000, baseVersion: home.baseVersion, fields: homeFields, publish: true,
@@ -174,9 +176,12 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     assert.deepEqual((await applyPublishedOwnerContent(original)).ownerHome, homeFields);
     const [publishedHome] = await listWebEdits(original, "published");
     assert.ok(publishedHome.details.some(detail => detail.includes("独立推荐 · OP · 组内第 9 位")));
+    assert.ok(publishedHome.details.some(detail => detail.includes(homeFields.cardNotes[boardId])));
+    assert.deepEqual((await exportPublishedOwnerEdits(original)).home.cardNotes, homeFields.cardNotes);
     const savedHome = await homePublish.json();
     const homeDraft = await PUT(request("", { target: { home: true }, revision: savedHome.revision, baseVersion: savedHome.baseVersion, publish: false,
-      fields: { ...homeFields, intro: "新版草稿", recommendations: [{ sectionId, teamId: boardId, override: "exclude" }] } }));
+      fields: { ...homeFields, intro: "新版草稿", cardNotes: { [boardId]: "" },
+        recommendations: [{ sectionId, teamId: boardId, override: "exclude" }] } }));
     assert.equal(homeDraft.status, 200);
     const { revision: oldBuildRevision, baseVersion: oldBuildBase } = await homeDraft.json();
 
@@ -193,20 +198,23 @@ test("owner guide content isolates draft, verifies authorization and publishes w
       assert.equal(newBuild.published.introTitle, homeFields.introTitle);
       assert.equal(newBuild.published.intro, homeFields.intro);
       assert.deepEqual(newBuild.published.blocks, homeFields.blocks);
+      assert.deepEqual(newBuild.published.cardNotes, homeFields.cardNotes);
       assert.deepEqual(newBuild.published.recommendations, []);
       assert.equal(newBuild.draft.intro, "新版草稿");
+      assert.deepEqual(newBuild.draft.cardNotes, { [boardId]: "" });
       assert.deepEqual(newBuild.draft.recommendations, []);
       const [homePending] = await listWebEdits(original, "drafts");
-      assert.deepEqual(homePending, { title: "首页 · 本版推荐", href: "/?ownerEdit=1", fields: ["首页介绍"] });
+      assert.deepEqual(homePending, { title: "首页 · 本版推荐", href: "/?ownerEdit=1", fields: ["首页介绍", "攻略卡片短评"] });
       assert.equal((await PUT(request("", {
         target: { home: true }, revision: oldBuildRevision, baseVersion: oldBuildBase, fields: homeFields, publish: true,
       }))).status, 409);
       assert.deepEqual((await applyPublishedOwnerContent(original)).ownerHome, {
-        introTitle: homeFields.introTitle, intro: homeFields.intro, blocks: homeFields.blocks,
+        introTitle: homeFields.introTitle, intro: homeFields.intro, blocks: homeFields.blocks, cardNotes: homeFields.cardNotes,
       });
       const accepted = await PUT(request("", { target: { home: true }, revision: newBuild.revision, baseVersion: newBuild.baseVersion, fields: newBuild.draft, publish: true }));
       assert.equal(accepted.status, 200);
       assert.equal((await applyPublishedOwnerContent(original)).ownerHome.intro, "新版草稿");
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home.cardNotes, { [boardId]: "" });
       const currentHome = await (await GET(request("?home=1"))).json();
       assert.deepEqual(currentHome.previousRecommendations, previousRecommendations);
       assert.deepEqual(currentHome.published.recommendations, []);

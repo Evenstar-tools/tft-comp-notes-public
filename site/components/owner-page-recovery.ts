@@ -8,6 +8,7 @@ export type FieldConflict<T> = { name: keyof T; local: T[keyof T]; cloud: T[keyo
 export const fieldNames: Record<string, string> = {
   title: "整套攻略 · 攻略名称", opening: "整套攻略 · 进场说明", boardTitle: "当前棋盘 · 棋盘名称",
   notes: "当前棋盘 · 运营说明", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐",
+  cardNotes: "攻略卡片短评",
 };
 
 export function changedFields<T extends PageFields>(a: T, b: T) {

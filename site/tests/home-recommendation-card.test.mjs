@@ -124,6 +124,14 @@ function recommendation(group, id, tier) {
   return { group, tier, title: id, team: { id }, rating: { sectionId: id }, avatars: [], stages: [] };
 }
 
+test("homepage opening remains visible until an owner explicitly hides the copy", () => {
+  const card = { ...recommendation("fast8", "原卡", "A"), opening: "原有的进场原文" };
+  assert.match(renderCards([card]), /原有的进场原文/);
+  assert.doesNotMatch(renderCards([card]), /编辑原卡的卡片文案/);
+  assert.doesNotMatch(renderCards([{ ...card, timing: "" }]), /原有的进场原文/);
+  assert.match(renderCards([card], undefined, { onEditCopy: () => {} }), /编辑原卡的卡片文案/);
+});
+
 test("featured renders first, visitor empties disappear, and owners can add from the empty header", () => {
   const reroll = recommendation("reroll", "赌狗阵容");
   const featured = recommendation("featured", "推荐阵容");

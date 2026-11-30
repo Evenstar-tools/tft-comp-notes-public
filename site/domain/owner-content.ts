@@ -21,6 +21,7 @@ const homeBlocks = z.array(z.enum(homeContentBlocks)).length(homeContentBlocks.l
 const recommendation = z.strictObject({
   sectionId, teamId,
   timing: z.string().trim().max(240).optional(),
+  upgrade: z.string().trim().max(240).optional(),
   position: z.number().int().min(1).max(500).optional(),
   override: z.enum(["pin", "include", "exclude"]).optional(),
   group: z.enum([recommendationGroups[0].id, ...recommendationGroups.slice(1).map(group => group.id)]).optional(),
@@ -39,6 +40,7 @@ const homeFields = z.strictObject({
   introTitle: z.string().trim().max(120),
   intro: z.string().trim().max(1800),
   blocks: homeBlocks.optional(),
+  cardNotes: z.record(teamId, z.string().trim().max(240)).refine(notes => Object.keys(notes).length <= 500).optional(),
   recommendations: z.array(recommendation).max(500).refine(rows =>
     new Set(rows.map(row => JSON.stringify([row.sectionId, row.teamId]))).size === rows.length
   ).optional(),
@@ -59,7 +61,7 @@ export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: Ho
   if (previous.override && previous.group === undefined) delete next.group;
   if ((previous.override || current?.group !== next.group) && previous.position === undefined) delete next.position;
   if (!current) return [...rows, next];
-  if (current.override === next.override && current.position === next.position && current.timing === next.timing &&
+  if (current.override === next.override && current.position === next.position && current.timing === next.timing && current.upgrade === next.upgrade &&
       current.group === next.group && current.tier === next.tier) return rows;
   return rows.map((row, i) => i === index ? next : row);
 }
@@ -86,12 +88,13 @@ export function applyOwnerHomeRecommendations(
     entries.set(key(entry), { ...data, ...(group && group !== "featured" && { group }) });
   }
   rows.forEach((row, index) => {
-    if (!row.override && !row.group && !row.tier && row.timing === undefined) return;
+    if (!row.override && !row.group && !row.tier && row.timing === undefined && row.upgrade === undefined) return;
     const id = key(row);
     const entry = entries.get(id) ?? { sectionId: row.sectionId, teamId: row.teamId, status: "recommended", note: "" };
     entries.set(id, {
       ...entry,
       ...(row.timing !== undefined && { timing: row.timing }),
+      ...(row.upgrade !== undefined && { upgrade: row.upgrade }),
       ...(row.override && { override: row.override }),
       ...(row.override === "pin" && { pinOrder: index }),
       ...(row.group && { group: row.group }),
