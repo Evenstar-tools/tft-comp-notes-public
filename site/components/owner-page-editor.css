@@ -76,6 +76,8 @@
 .owner-page-drawer button.owner-recommendation-remove {color: light-dark(#9a3837,#f2a3a6);}
 .owner-recommendation-options {min-width: 0; margin: 0; padding: 0; border: 0;}
 .owner-recommendation-options legend {padding: 0; margin-block-end: 5px;}
+.owner-recommendation-copy {display: grid; gap: 8px;}
+.owner-recommendation-copy > button {justify-self: start;}
 .owner-recommendation-groups,.owner-recommendation-tiers {display: grid; gap: 6px;}
 .owner-recommendation-groups {grid-template-columns: repeat(2,minmax(0,1fr));}
 .owner-recommendation-tiers {grid-template-columns: repeat(3,minmax(0,1fr));}

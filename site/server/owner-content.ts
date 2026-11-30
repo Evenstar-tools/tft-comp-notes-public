@@ -37,8 +37,8 @@ function activeHomeFields(publication: Publication): HomeFields {
   const recommendations = currentPatchRecommendations(publication)?.entries
     .filter(entry => entry.override || entry.group === "featured" || entry.tier)
     .sort((a, b) => (a.pinOrder ?? Infinity) - (b.pinOrder ?? Infinity))
-    .map(({ sectionId, teamId, timing, override, group, tier, position }) => ({
-      sectionId, teamId, ...(timing !== undefined && { timing }), ...(override && { override }),
+    .map(({ sectionId, teamId, timing, upgrade, override, group, tier, position }) => ({
+      sectionId, teamId, ...(timing !== undefined && { timing }), ...(upgrade !== undefined && { upgrade }), ...(override && { override }),
       ...(group === "featured" && { group }), ...(tier && { tier }),
       ...(position !== undefined && { position }),
     })) ?? [];
@@ -290,7 +290,7 @@ export async function applyPublishedOwnerContent(publication: Publication): Prom
 
 const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
-  blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐",
+  blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
 };
 function editLabels(fields: object) {
   return Object.keys(fields).filter(key => Object.hasOwn(fieldLabels, key)).map(key => fieldLabels[key as keyof typeof fieldLabels]);
@@ -304,6 +304,12 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
     return [fieldLabels[key as keyof typeof fieldLabels] + " · " + (value || "已清空")];
   });
   if (fields.blocks) details.push(fields.blocks.map(key => blocks[key]).join(" → "));
+  if ("cardNotes" in fields && fields.cardNotes) {
+    for (const section of sections.values()) for (const board of sectionTeams(section)) {
+      const note = fields.cardNotes[board.id];
+      if (note) details.push(section.title + " / " + guideBoardName(board) + " · " + note);
+    }
+  }
   if ("recommendations" in fields && fields.recommendations) {
     const recommendations = fields.recommendations.flatMap(row => {
       const section = sections.get(row.sectionId);
@@ -311,7 +317,7 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
       if (!section || !board) return [];
       return [[row.override && { pin: "置顶", include: "补入", exclude: "撤下" }[row.override],
         section.title + " / " + (guideBoardName(board) || board.name),
-        row.group === "featured" ? "独立推荐" : recommendationGroups.find(group => group.id === row.group)?.label, row.tier, row.position && "组内第 " + row.position + " 位", row.timing]
+        row.group === "featured" ? "独立推荐" : recommendationGroups.find(group => group.id === row.group)?.label, row.tier, row.position && "组内第 " + row.position + " 位", row.timing, row.upgrade]
         .filter(Boolean).join(" · ")];
     });
     details.push(...(recommendations.length ? recommendations : ["本版推荐没有适用的人工调整"]));

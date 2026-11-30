@@ -95,10 +95,11 @@ test("an unsampled recommendation leaves the data slot empty; core samples keep 
   const card = {
     group: "fast9", title: "探戈爵士卡牌", team: { id: "board" },
     rating: { sectionId: "guide", teamId: "board", name: "探戈爵士卡牌", carryId: "twistedfate" },
-    opening: "", avatars: [], stages: [],
+    avatars: [], stages: [],
   };
   const html = renderCards([card]);
   assert.match(html, /href="\/guides\/guide\?team=board/);
+  assert.doesNotMatch(html, /home-patch-advice|board-note/);
   assert.doesNotMatch(html, /均名|平均排名|前四|夺冠率|home-patch-mean|home-patch-sample|数据更新/);
   assert.doesNotMatch(html, /owner-home-card-action|data-owner-editing|调整探戈爵士卡牌的推荐/);
   const editing = renderCards([card], undefined, { onEdit: () => {}, selectedEntry: "guide:board" });

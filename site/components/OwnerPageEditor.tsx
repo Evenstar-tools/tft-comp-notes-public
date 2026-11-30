@@ -15,14 +15,14 @@ import "./owner-page-editor.css";
 
 type Fields = PageFields;
 type RecordState<T extends Fields> = PageSnapshot<T> & { working: T; conflicts?: FieldConflict<T>[]; stale?: boolean };
-type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" | "review" | "compare" | "discard";
+type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "cardNote" | "recommendations" | "addRecommendation" | "review" | "compare" | "discard";
 type Recommendation = NonNullable<HomeFields["recommendations"]>[number];
 
 const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", conditions: "定阵条件", stats: "对局表现" } as const;
 const homeBlocks = { intro: "首页介绍", recommendations: "本版推荐" } as const;
 const headings = {
   identity: "攻略名称", board: "棋盘名称", copy: "攻略文案", layout: "区块顺序",
-  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？",
+  intro: "首页介绍", cardNote: "攻略卡片短评", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？",
 };
 
 function targetKey(target?: OwnerContentTarget) {
@@ -269,7 +269,7 @@ function RecommendationFields({ fields, choices, selected, select, update, place
       if (!next.override || next.override === "exclude") next.override = "include";
     }
     if (previous?.group !== next.group) delete next.position;
-    const revised = next.override || next.timing?.trim() || next.group || next.tier || next.position !== undefined ?
+    const revised = next.override || next.timing !== undefined || next.upgrade !== undefined || next.group || next.tier || next.position !== undefined ?
       (previous ? rows.map(row => row === previous ? next : row) : [...rows, next]) : rows.filter(row => row !== previous);
     update({ recommendations: revised });
   }
@@ -283,6 +283,16 @@ function RecommendationFields({ fields, choices, selected, select, update, place
             onClick={() => edit(choice, { override: "exclude", position: undefined })}>移出本版推荐</button>
         </div>}
     </div>}
+    {choice && !removed && <fieldset className="owner-recommendation-options owner-recommendation-copy">
+      <legend>推荐卡文案</legend>
+      <label>进场时机<textarea rows={2} maxLength={240} value={current?.timing ?? choice.inheritedTiming ?? ""}
+        placeholder="留空隐藏" onChange={event => edit(choice, { timing: event.target.value })} /></label>
+      <label>升等<textarea rows={2} maxLength={240} value={current?.upgrade ?? choice.inheritedUpgrade ?? ""}
+        placeholder="留空隐藏" onChange={event => edit(choice, { upgrade: event.target.value })} /></label>
+      {((choice.inheritedTiming && current?.timing !== undefined && current.timing !== choice.inheritedTiming) ||
+        (choice.inheritedUpgrade && current?.upgrade !== undefined && current.upgrade !== choice.inheritedUpgrade)) &&
+        <button type="button" onClick={() => edit(choice, { timing: undefined, upgrade: undefined })}>恢复默认文案</button>}
+    </fieldset>}
     <RecommendationGuidePicker choices={choices} selected={choice} onSelect={option => select(id(option))} />
     {choice && <>
       <fieldset className="owner-recommendation-options">
@@ -305,9 +315,6 @@ function RecommendationFields({ fields, choices, selected, select, update, place
       })}>
         <option value="">自动</option><option value="pin">置顶</option><option value="include">手动补入</option>
       </select></label>}
-      <label>进场时机<textarea rows={3} maxLength={240} value={current?.timing ?? ""} placeholder={choice.inheritedTiming}
-        onChange={event => edit(choice, { timing: event.target.value || undefined })} />
-        <small>{choice.inheritedTiming ? "留空沿用本版推荐原文。" : "留空时不显示进场时机。"}</small></label>
     </>}
   </>;
 }
@@ -336,23 +343,26 @@ function fieldLabel(name: string, guide: boolean) {
 function rowDescription(row: Recommendation) {
   const placement = row.position ? "组内第 " + row.position + " 位" : "";
   const action = row.override && { pin: "置顶", include: "补入推荐", exclude: "撤下推荐" }[row.override];
-  return [row.group === "featured" ? "独立「推荐」" : recommendationGroups.find(group => group.id === row.group)?.label, action, placement, row.timing && "时机：" + row.timing]
+  return [row.group === "featured" ? "独立「推荐」" : recommendationGroups.find(group => group.id === row.group)?.label, action, placement]
     .filter(Boolean).join(" · ") || "自动";
 }
 
-function explainValue(name: string, value: unknown, choices: RecommendationChoice[]) {
+function explainValue(name: string, value: unknown, choices: RecommendationChoice[], cardTitles?: ReadonlyMap<string, string>) {
   if (name === "blocks" && Array.isArray(value)) return value.map(id => blockNames[id]).join(" → ");
   if (name === "recommendations" && Array.isArray(value)) return value.map((row: Recommendation) => {
     const choice = choices.find(c => c.teamId === row.teamId);
-    return [choice?.boardTitle || choice?.title || "已归档棋盘", rowDescription(row), row.tier && "评级 " + row.tier]
+    return [choice?.boardTitle || choice?.title || "已归档棋盘", rowDescription(row), row.tier && "评级 " + row.tier,
+      row.timing !== undefined && "时机：" + (row.timing || "隐藏"), row.upgrade !== undefined && "升等：" + (row.upgrade || "隐藏")]
       .filter(Boolean).join(" · ");
   }).join("\n") || "自动推荐";
+  if (name === "cardNotes") return Object.entries((value ?? {}) as Record<string, string>)
+    .map(([id, note]) => (cardTitles?.get(id) ?? "已归档棋盘") + " · " + note).join("\n") || "无短评";
   return String(value ?? "") || "空白";
 }
 
-function ConflictFields({ conflicts, guide, choices, resolve, close }: {
+function ConflictFields({ conflicts, guide, choices, cardTitles, resolve, close }: {
   conflicts: { name: string; local: unknown; cloud: unknown }[]; guide: boolean; choices: RecommendationChoice[];
-  resolve: (cloud: Set<string>) => void; close: () => void;
+  cardTitles?: ReadonlyMap<string, string>; resolve: (cloud: Set<string>) => void; close: () => void;
 }) {
   const [picks, setPicks] = useState<Record<string, string>>({});
   return <div className="owner-conflict-review">
@@ -360,7 +370,7 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
     {conflicts.map(({ name, local, cloud }) => <fieldset key={name}><legend>{fieldLabel(name, guide)}</legend>
       {([["local", "此标签页", local], ["cloud", "云端最新版", cloud]] as const).map(([id, title, value]) =>
         <label key={id}><input type="radio" name={"compare-" + name} checked={picks[name] === id}
-          onChange={() => setPicks({ ...picks, [name]: id })} /><span><strong>{title}</strong><span>{explainValue(name, value, choices)}</span></span></label>)}
+          onChange={() => setPicks({ ...picks, [name]: id })} /><span><strong>{title}</strong><span>{explainValue(name, value, choices, cardTitles)}</span></span></label>)}
     </fieldset>)}
     <div className="owner-compare-actions"><button type="button" onClick={close}>稍后处理</button>
       <button type="button" className="owner-page-primary" disabled={conflicts.some(f => !picks[f.name])}
@@ -368,14 +378,21 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
   </div>;
 }
 
-function PublishChanges({ published, working, scope, choices, project }: {
+function PublishChanges({ published, working, scope, choices, project, cardTitles }: {
   published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements;
+  cardTitles?: ReadonlyMap<string, string>;
 }) {
   const guide = "boardTitle" in working;
   const names = changedFields(published, working) as string[];
   const changes: [string, string][] = [];
   for (const name of names) {
-    if (name === "recommendations") {
+    if (name === "cardNotes") {
+      const before = (published as HomeFields).cardNotes ?? {};
+      const after = (working as HomeFields).cardNotes ?? {};
+      for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) if (before[id] !== after[id]) {
+        changes.push([cardTitles?.get(id) ?? "攻略卡片短评", after[id] || "移除短评"]);
+      }
+    } else if (name === "recommendations") {
       const before = (published as HomeFields).recommendations ?? [];
       const after = (working as HomeFields).recommendations ?? [];
       const positions = (rows: typeof before) => {
@@ -398,9 +415,12 @@ function PublishChanges({ published, working, scope, choices, project }: {
             ? `从第 ${start.position} 位移到第 ${end.position} 位`
             : `${start ? "固定在" : "加入"}第 ${end.position} 位`;
           detail = end.group + " · " + placement;
-          if (next.timing !== old?.timing) detail += " · " + (next.timing || "恢复默认进场时机");
         } else if (start && end && start.group !== end.group) {
           detail = "从" + start.group + "移到" + end.group + " · " + detail;
+        }
+        for (const [key, label] of [["timing", "时机"], ["upgrade", "升等"]] as const) {
+          const value = next?.[key];
+          if (value !== old?.[key]) detail += " · " + label + "：" + (value === undefined ? "恢复默认" : value || "隐藏");
         }
         if (next?.tier !== old?.tier) detail += " · " + (next?.tier ? "评级 " + next.tier : "取消评级");
         changes.push([board?.boardTitle || board?.title || "已归档棋盘", detail]);
@@ -418,7 +438,8 @@ function PublishChanges({ published, working, scope, choices, project }: {
 }
 
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements;
+    cardTitles: ReadonlyMap<string, string>; onPlaced: (teamId: string) => void })) {
   const panel = editor.active;
   if (!panel || !editor.working) return null;
   let body: ReactNode;
@@ -426,9 +447,11 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     body = <p>{editor.hasCloudDraft ? "将恢复到上次保存的云端草稿。" : "将恢复到当前公开版。"}</p>;
   } else if (panel.kind === "compare") {
     body = <ConflictFields conflicts={editor.conflicts ?? []} guide={props.kind === "guide"} choices={props.kind === "home" ? props.choices : []}
+      cardTitles={props.kind === "home" ? props.cardTitles : undefined}
       resolve={editor.resolveConflict} close={editor.close} />;
   } else if (panel.kind === "review" && editor.published) {
     body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
+      cardTitles={props.kind === "home" ? props.cardTitles : undefined}
       project={props.kind === "home" ? props.project : undefined} />;
   } else if (props.kind === "guide") {
     const fields = editor.working as GuideFields;
@@ -448,6 +471,19 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       <label>标题<input maxLength={120} value={fields.introTitle} onChange={event => change({ introTitle: event.target.value })} /></label>
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
     </>;
+    if (panel.kind === "cardNote" && panel.entry) {
+      const id = panel.entry;
+      body = <>
+        <strong>{props.cardTitles.get(id)}</strong>
+        <label>卡片短评<textarea rows={3} maxLength={240} placeholder="留空隐藏" value={fields.cardNotes?.[id] ?? ""}
+          onChange={event => {
+            const cardNotes = { ...fields.cardNotes };
+            if (event.target.value) cardNotes[id] = event.target.value;
+            else delete cardNotes[id];
+            change({ cardNotes });
+          }} /></label>
+      </>;
+    }
     if (panel.kind === "recommendations") body = <RecommendationFields
       fields={fields} choices={props.choices} selected={panel.entry} select={entry => editor.open(panel.kind, entry)}
       update={change} place={entry => editor.open("addRecommendation", entry)} />;

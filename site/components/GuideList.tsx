@@ -85,24 +85,6 @@ function defaultSort(view: View, filters: GuideFilters): GuideSort {
   return filters.sort ?? (view === "regular" && filters.category ? "category" : "recommended");
 }
 
-// Compact forms of the current authored intros. Future source edits take precedence.
-const shortOpenings: Record<string, readonly [source: string, short: string]> = {
-  "四国风霞": ["霞来得早、场面能赢就走四国风。八级用四心之钢打工，先让霞上场做任务。", "霞来得早、场面能赢，八级用四心之钢打工。"],
-  "高能流行芬妮&炸弹": ["六级上四高能、芬妮、斯维因，二费来得多再一起追三。", "六级追芬妮、璐璐和小炮。四个三星开巨星。"],
-  "五天才玛尔扎哈": ["玛尔扎哈、艾克来得多就停七一起追三。五天才七级成型。", "玛尔扎哈、艾克来得多，七级一起追三。"],
-  "四主宰艾克辛德拉": ["辛德拉、艾克来得早走七级慢搜；双三成型立刻升八／九，别死停七级。", "辛德拉、艾克来得早走七级慢搜；双三立刻升八／九，别死停七级。"],
-  "爵士金克丝": ["八级自带 9 个非唯一羁绊，拉九零换牌自动领史密奇；物理装主养金克丝，战士装留史密奇。", "八级双两星稳血，原盘上九解锁史密奇。"],
-  "四大触打击乐德莱文": ["德莱文、布隆来得早，有青龙刀或无尽就走。前期两星韦鲁斯带输出装，两星俄洛伊带肉装。德莱文、布隆各自两星再接装，预留一张韦鲁斯和俄洛伊补羁绊。七级优先追德莱文和布隆，卡莎顺手留。", "德莱文、布隆来得早，有青龙刀或无尽就七级一起追三。"],
-  "五杀天使": ["炸弹人带羊刀，纳尔带肉。七级上纳尔、奥拉夫、死歌、炸弹人开天使，八级天使、约里克两星接装。不同名五杀合计 9 星开铁男，没开先用乌鸦，开了换铁男，九级补回乌鸦。", "七级开天使，八级找天使和约里克两星。"],
-  "双电子泽丽": ["速九跳九。高血高经济时，八级用现成打工盘过渡，直上九搜泽丽和蒙多。青龙刀、无尽先给芸阿娜，两星凯尔或卢锡安接装。优先两星泽丽；女枪先两星就上她和卢锡安。蒙多两星再接蕾欧娜的肉装。", "八级用现成打工盘过渡，存钱直上九找泽丽和蒙多。"],
-  "七海之歌扎克男枪": ["奥拉夫带男枪装，鳄鱼带两件肉装开艾希。七级上五个不同的海之歌或主唱开扎克，塔里克只算一个。八级搜男枪、扎克，谁两星谁接装，留一张空装鳄鱼。", "七级凑五个不同的海之歌或主唱开扎克，八级找扎克、男枪两星。"],
-  "K/DA转芬妮": ["有 K/DA 纹章再走。二阶段选秀前刷 4 次解锁芬妮。金铲铲加大棒可合纹章。", "有 K/DA 转再走，二阶段选秀前刷 4 次开芬妮。"],
-  "K/DA毒舞莉莉娅": ["2-1 拿到莉莉娅专属，先合离子或正义。五级先拼双护卫、五颗 K/DA 星。", "五级追莉莉娅，先合离子或正义。"],
-  "救生员鳄鱼": ["2-1 拿到雷克顿专属，有大剑、反曲弓或锁子甲再走。雷克顿先穿两件装备开艾希，未解锁前用佐伊凑三海之歌。", "鳄鱼先穿两件开艾希，六级追三。"],
-  "骑熊安妮": ["2-1 拿到安妮专属才走。先做纳什或法爆，看到提伯斯就买。强化已解锁提伯斯，低星熊没成型时让内瑟斯扛。", "先合纳什或法爆，六级追安妮三星。"],
-  "咬痕伊莉丝": ["2-1 拿齿痕。伊莉丝张数多、大棒能合装时走。五级同追伊莉丝和瑟提，尽早开 3 离子火花积攒格温的欢呼。", "伊莉丝多、大棒能合装时，五级同追伊莉丝和瑟提。"],
-};
-
 function displayOpening(text: string) {
   return displayTraitNames(text).replaceAll("海洋", "海之歌").replace(/拿\s*Bite Marks/g, "拿齿痕");
 }
@@ -143,6 +125,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
+  const cardNotes = (ownerEditor.editing ? ownerEditor.working?.cardNotes : preview?.cardNotes) ?? ownerHome?.cardNotes;
   const workingRows = ownerEditor.editing && ownerEditor.working?.recommendations;
   const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : undefined);
   const recommendations = patch && draftRows
@@ -373,7 +356,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const styles = new Map([...availableFacets.flatMap(entry => [...entry.stylesByBoard.values()]), style].filter(Boolean)
     .map(tag => [guideStyleKey(tag), tag.replace(/^([一二三])费/, (text, digit: string) => ("一二三".indexOf(digit) + 1) + "费")] as const));
   const costs = [...new Set([...availableFacets.flatMap(entry => entry.costOptions), ...(cost ? [cost] : [])])].sort((a,b) => a-b);
-  const fixedRecommendations = new Map((recommendations?.fixedBoardRecommendations ?? []).map(record => [record.teamId, record]));
   function recommendationRules(batch: PatchRecommendationBatch | undefined, rows: HomeFields["recommendations"]) {
     const decisions = new Map((batch?.entries ?? []).map(record => [`${record.sectionId}:${record.teamId}`, record]));
     const homeOverrides = new Map(activeHomeRecommendationOverrides(batch, patch)
@@ -879,11 +861,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       sampleScope: [sharedCore.patch, sharedCore.window, sharedCore.sampleScope].filter(Boolean).join(" · "),
     } : rating;
     const notes = readingNotes(section, team, data);
-    const primary = entry.teams[0]?.id === team.id;
-    const [original, short] = shortOpenings[guideTitleWithoutPlaystyle(section.title, entry.playstyle)] ?? [];
-    const advice = decision?.status === "recommended" || decision?.status === "conditional" ? decision.note.trim() : "";
-    const authoredOpening = displayOpening(notes.opening);
-    const opening = advice || (primary && authoredOpening.trim() === original ? short : homeOpening(authoredOpening, rating.name));
     const roles = notes.roles;
     const roster = guideRoster(team, data, roles);
     const lineup: RecommendationCard["avatars"] = roster.map(({ unit, role }) => ({
@@ -942,7 +919,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return {
       group, tier: decision?.tier, rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
-      coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
+      coreMean: systemCore || shownRating !== rating, avatars,
       timing: decision?.timing && displayTraitNames(decision.timing),
       upgrade: decision?.upgrade && displayTraitNames(decision.upgrade),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
@@ -1056,16 +1033,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         homeGuideReturn(home, cardId, team?.id));
       const notes = team && readingNotes(section, team, data);
       const roles = notes?.roles ?? [];
-      const decision = !needle && team ? decisions.get(`${section.id}:${team.id}`) : undefined;
-      const entryNote = decision && (decision.status === "recommended" || decision.status === "conditional" ||
-        (formation && decision.status === "avoid")) ? decision.note : undefined;
-      const fixedOpening = team && fixedRecommendations.get(team.id)?.note;
-      const intro = displayOpening(searchContext ?? entryNote ?? fixedOpening ?? notes?.opening ?? "");
-      const guideName = guideTitleWithoutPlaystyle(section.title, playstyle);
-      const [sourceIntro, compactIntro] = shortOpenings[guideName] ?? [];
       const title = guideTitleWithoutPlaystyle(routeName ?? (team ? boardTitle(section, team) : section.title), playstyle);
-      const opening = entryNote && !searchContext ? intro
-        : !searchContext && !alternative && intro.trim() === sourceIntro ? compactIntro : homeOpening(intro, title, augment);
+      const cardNote = team && cardNotes?.[team.id]?.trim();
+      const searchOpening = searchContext ? homeOpening(displayOpening(searchContext), title, augment) : "";
+      const opening = cardNote || searchOpening;
       const stage = section.reroll?.stages.find(entry => entry.teamId === team?.id);
       const chaseTargets = team ? guideRerollTargets(section.id, team.id, stage?.parentTeamId) : [];
       const namedRoute = routes?.length && matches.some(match => match.board.id === team?.id && match.namedFamily);
@@ -1079,8 +1050,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         });
       const phase = needle && population !== undefined && !namedRoute && !hasRoutes && !titleShowsPopulation ? population + " 人口" : "";
       const phaseNote = needle && team && !namedRoute && !(hasRoutes && unitLabel)
-        ? searchPhaseNote(team, intro, notes?.stage ?? "")?.replace(/^八人口备选[。．]?\s*/, "") : undefined;
-      const searchDetails = [unitLabel, phase, phaseNote && !opening.includes(phaseNote) ? phaseNote : ""].filter(Boolean).join(" · ");
+        ? searchPhaseNote(team, displayOpening(searchContext ?? notes?.opening ?? ""), notes?.stage ?? "")?.replace(/^八人口备选[。．]?\s*/, "") : undefined;
+      const searchDetails = [unitLabel, phase, cardNote && searchOpening, phaseNote && !opening.includes(phaseNote) && !searchOpening.includes(phaseNote) ? phaseNote : ""].filter(Boolean).join(" · ");
       const gearMatches = team && !unitLabel ? matchingGear(team, data, needle, itemAliases) : [];
       const titleId = "guide-title-" + cardId;
       const ratingId = "guide-placement-" + cardId;
@@ -1089,8 +1060,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const previewKey = cardId + ":" + team?.id;
       const expanded = quickView?.key === previewKey && quickView.home === home;
       const fullOpening = notes && displayOpening(notes.opening.trim());
-      const quickNote = expanded && opening && fullOpening?.startsWith(opening)
-        ? homeOpening(fullOpening.slice(opening.length).trim(), title)
+      const quickNote = expanded && searchOpening && fullOpening?.startsWith(searchOpening)
+        ? homeOpening(fullOpening.slice(searchOpening.length).trim(), title)
         : undefined;
       const strategy = team && guideStrategyLabel(section, team, data, primary);
       const heroCondition = augment && curated?.rows.find(row => row.id === augment.id);
@@ -1128,10 +1099,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const cardConditions = curated && (team?.id === conditionBoard || routes?.some(board => board.id === conditionBoard))
         ? curated.rows.filter(row => row.featured || row.recipient) : [];
       const conditionHeading = curated?.guideWide || cardConditions.some(row => row.recipient) ? "定阵条件" : "顶级条件";
-      const ownerEntry = showTiers && team && editRecommendation ? section.id + ":" + team.id : undefined;
+      const ownerEntry = showTiers && ownerEditor.editing ? team?.id : undefined;
       return <article key={cardId} className={"guide-result" + (expanded ? " is-quick-open" : "")} id={"guide-card-" + cardId}
         data-owner-editing={!!ownerEntry || undefined}
-        data-owner-selected={!!ownerEntry && ownerEditor.active?.kind === "recommendations" && ownerEditor.active.entry === ownerEntry || undefined}>
+        data-owner-selected={!!ownerEntry && ownerEditor.active?.kind === "cardNote" && ownerEditor.active.entry === ownerEntry || undefined}>
         <a className="guide-result-main" href={link} data-home-board={team?.id} aria-labelledby={titleId} aria-describedby={detailsIds}>
           <div className="guide-title-row">
             <div className="guide-card-heading">
@@ -1162,8 +1133,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           {opening && <p>{opening}</p>}
           {needle && searchDetails && <small className="guide-result-meta">{displayTraitNames(searchDetails)}</small>}
         </a>
-        {ownerEntry && team && editRecommendation && <div className="owner-home-card-action">
-          <OwnerInlineEdit label={"调整" + title + "的推荐"} onClick={() => editRecommendation(section.id, team.id)} />
+        {ownerEntry && <div className="owner-home-card-action">
+          <OwnerInlineEdit label={"编辑" + title + "的卡片短评"} onClick={() => ownerEditor.open("cardNote", ownerEntry)} />
         </div>}
         {cardConditions.length > 0 && conditionBoard && <div className="guide-featured-conditions" aria-label={conditionHeading}>
           <span>{conditionHeading}</span>{cardConditions.map(condition => <a key={condition.id}
@@ -1275,8 +1246,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const editingRecommendations = ownerEditor.active?.kind === "recommendations" || ownerEditor.active?.kind === "addRecommendation";
   const needsBoardNames = editingRecommendations || ownerEditor.active?.kind === "review" || ownerEditor.active?.kind === "compare";
   const sourceBatch = ownerHome?.recommendations ? baseRecommendations : publishedRecommendations;
-  const timings = new Map(needsBoardNames && sourceBatch?.build === patch?.build
-    ? sourceBatch?.entries.map(row => [row.teamId, row.timing] as const) : []);
+  const defaultAdvice = new Map(editingRecommendations && sourceBatch?.build === patch?.build
+    ? sourceBatch?.entries.map(row => [row.teamId, row] as const) : []);
+  const cardTitles = new Map(ownerEditor.active && ["cardNote", "review", "compare"].includes(ownerEditor.active.kind)
+    ? homeEntries.flatMap(entry => entry.teams.map(team => [team.id, cardTitle(entry, team, entry.section.title)] as const)) : []);
   const recommendationChoices = needsBoardNames ? homeEntries.flatMap(entry => entry.teams.flatMap(team => {
     const route = team.pieces.length ? homeRouteContext(entry, team, true) : undefined;
     const boardTitle = guideBoardName(team);
@@ -1284,7 +1257,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const roster = new Set(team.pieces.map(piece => piece.unitId));
     return route ? [{
       sectionId: entry.section.id, teamId: team.id, title, boardTitle, group: route.group, defaultGroup: route.defaultGroup,
-      inheritedTiming: timings.get(team.id),
+      inheritedTiming: defaultAdvice.get(team.id)?.timing,
+      inheritedUpgrade: defaultAdvice.get(team.id)?.upgrade,
       tier: decisions.get(`${entry.section.id}:${team.id}`)?.tier,
       names: [entry.section.title, title, boardTitle,
         ...entry.data.units.filter(unit => roster.has(unit.id)).flatMap(unitSearchNames),
@@ -1297,7 +1271,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       : <HomeGuideBanner patch={patch} />}
     <OwnerEditBar editor={ownerEditor}
       onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
-    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
+    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices} cardTitles={cardTitles}
       project={projectPlacements} onPlaced={showPlacement} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">
