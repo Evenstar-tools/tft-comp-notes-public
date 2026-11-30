@@ -108,7 +108,7 @@ export function guideMatchEvidence({ team, teams, section, edition, augmentName,
     const unrestricted = heroGuide ? teamPlacement(board, section, "fixed") : undefined;
     const boardRatings = [unrestricted, rating].filter((sample): sample is PlacementRating => !!sample?.games);
     const related = !heroGuide && !fixedStatsOnly ? [teamPlacement(board, section, "lineup"), teamPlacement(board, section, "core")]
-      .filter((sample): sample is PlacementRating => !!sample?.games) : [];
+      .filter((sample): sample is PlacementRating => !!sample?.games && !sample.systemSample) : [];
     const carry = fixedStatsOnly ? { rows: [], builds: [] } : carryEvidence(edition, section.id, board, augmentName);
     const rows = matchingFamily && !fixedStatsOnly
       ? familyRows.filter(row => row.stat.clusterId !== overviewCluster &&

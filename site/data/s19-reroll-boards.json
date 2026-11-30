@@ -3787,5 +3787,17 @@
         "ownEvidenceOnly": true
       }
     ]
+  },
+  {
+    "sectionId": "jazz-vladimir-zeri",
+    "stages": [
+      {
+        "teamId": "c19618a3-8e1f-4c56-9468-9c49d1d819a8",
+        "name": "八级 · 解锁后过渡",
+        "boardRole": "stage",
+        "parentTeamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
+        "notes": "解锁后恢复正常前排。泽丽或芮尔没来，先让两星卢锡安或两星蕾欧娜接对应装备。"
+      }
+    ]
   }
 ]

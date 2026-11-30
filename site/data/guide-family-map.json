@@ -424,34 +424,6 @@
       ]
     },
     {
-      "clusterId": "429040",
-      "sourceName": "Choreographer Viego Draven",
-      "name": "编舞师德莱文佛耶戈",
-      "sectionId": "choreographer-draven-viego",
-      "teamId": "00000000-0000-4000-8000-000000001177",
-      "aliases": [
-        "编舞佛耶戈德莱文",
-        "编舞德莱文佛耶戈",
-        "大触佛耶戈德莱文",
-        "琴吹唯佛耶戈"
-      ],
-      "carryIds": [
-        "viego",
-        "draven"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Mosher19-DA_Viego19-DA_Choreographer19",
-      "representativeUnits": [
-        "DA_Braum19",
-        "DA_Draven19",
-        "DA_Garen19",
-        "DA_Gnar19",
-        "DA_TwistedFate19",
-        "DA_Viego19",
-        "DA_Yone19",
-        "DA_Yorick19"
-      ]
-    },
-    {
       "clusterId": "429013",
       "sourceName": "Renegade Graves Zac",
       "name": "五非主流派克男枪",
@@ -503,27 +475,6 @@
         "DA_Smeech19",
         "DA_Thresh19",
         "DA_Vladimir19"
-      ]
-    },
-    {
-      "clusterId": "429027",
-      "sourceName": "Hitmaker Kai'Sa Draven",
-      "name": "四花式卡莎德莱文",
-      "sectionId": "sample-block-1020",
-      "teamId": "00000000-0000-4000-8000-000000001158",
-      "carryIds": [
-        "kai-sa",
-        "draven"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_Kaisa19",
-      "representativeUnits": [
-        "DA_Braum19",
-        "DA_Draven19",
-        "DA_Gragas19",
-        "DA_Kaisa19",
-        "DA_Leona19",
-        "DA_Lillia19",
-        "DA_Samira19"
       ]
     },
     {
