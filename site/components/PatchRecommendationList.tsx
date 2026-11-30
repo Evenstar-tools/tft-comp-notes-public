@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
 import { availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
@@ -78,12 +78,14 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
   </svg>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onAddFeatured, onReorder, selectedEntry, initialTierGroup }: {
+export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, renderCopyEditor, onAddFeatured, onReorder, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
   previousBuild?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
+  onEditCopy?: (sectionId: string, teamId: string) => void;
+  renderCopyEditor?: (card: RecommendationCard) => ReactNode;
   onAddFeatured?: () => void;
   onReorder?: (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
   selectedEntry?: string;
@@ -139,13 +141,16 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
         {entries.length === 0 && reorder && group !== "featured" && <button className="recommendation-empty-drop" type="button"
           data-sort-end>拖入阵容</button>}
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
-          {entries.map(({ tier, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit }, cardIndex) => {
+          {entries.map((card, cardIndex) => {
+            const { tier, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
+            const copyEditor = renderCopyEditor?.(card);
+            const edit = onEditCopy ?? onEdit;
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
             const back = homeGuideReturn(home, cardId, team.id);
             const href = guideLink(rating.sectionId, entryTeamId ?? team.id, back);
-            const note = opening;
-            const hasAdvice = Boolean(timing || upgrade);
+            const note = timing === "" || upgrade === "" ? "" : opening;
+            const hasAdvice = Boolean(timing || upgrade) && !copyEditor;
             const ratingId = rating.mean === undefined ? undefined : id + "-mean";
             let placement;
             if (rating.mean !== undefined) {
@@ -165,11 +170,11 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
             return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorder ? team.id : undefined}
-              data-sort-title={reorder ? title : undefined} data-owner-editing={!!onEdit || undefined}
-              data-owner-selected={!!onEdit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
+              data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined}
+              data-owner-selected={!!copyEditor || !!edit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={id + "-title"} aria-describedby={[id + "-roles", shownStrategy && id + "-strategy",
-                  (hasAdvice || note) && id + "-note", ratingId, tier && id + "-tier"].filter(Boolean).join(" ")}>
+                  (hasAdvice || !copyEditor && note) && id + "-note", ratingId, tier && id + "-tier"].filter(Boolean).join(" ")}>
                 {tier && <RecommendationTierMark id={id + "-tier"} tier={tier} />}
                 <div className="home-patch-avatars" id={id + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
@@ -188,14 +193,15 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
                   {hasAdvice ? <dl id={id + "-note"} className="home-patch-advice">
                     {timing && <><dt>时机</dt><dd>{timing}</dd></>}
                     {upgrade && <><dt>升等</dt><dd>{upgrade}</dd></>}
-                  </dl> : note && <p id={id + "-note"}>{note}</p>}
+                  </dl> : !copyEditor && note && <p id={id + "-note"}>{note}</p>}
                   {hit && <p className="home-patch-hit">{hit}</p>}
                 </div>
                 {placement}
               </a>
-              {onEdit && <div className="owner-home-card-action"><OwnerInlineEdit label={"调整" + title + "的推荐"}
-                onClick={() => onEdit(rating.sectionId, team.id)} />
+              {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
+                onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}
+              {copyEditor}
               {!!conditions?.length && <div className="guide-featured-conditions home-patch-conditions" aria-label="定阵条件">
                 <span>定阵条件</span>
                 {conditions.map(condition => <a key={condition.id + ":" + (condition.recipient?.id ?? "")}

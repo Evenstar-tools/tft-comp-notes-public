@@ -336,12 +336,19 @@ function fieldLabel(name: string, guide: boolean) {
 function rowDescription(row: Recommendation) {
   const placement = row.position ? "组内第 " + row.position + " 位" : "";
   const action = row.override && { pin: "置顶", include: "补入推荐", exclude: "撤下推荐" }[row.override];
-  return [row.group === "featured" ? "独立「推荐」" : recommendationGroups.find(group => group.id === row.group)?.label, action, placement, row.timing && "时机：" + row.timing]
+  return [row.group === "featured" ? "独立「推荐」" : recommendationGroups.find(group => group.id === row.group)?.label, action, placement,
+    row.timing !== undefined && "时机：" + (row.timing || "已隐藏"),
+    row.upgrade !== undefined && "升等：" + (row.upgrade || "已隐藏")]
     .filter(Boolean).join(" · ") || "自动";
 }
 
 function explainValue(name: string, value: unknown, choices: RecommendationChoice[]) {
   if (name === "blocks" && Array.isArray(value)) return value.map(id => blockNames[id]).join(" → ");
+  if (name === "cardNotes" && value && typeof value === "object") return Object.entries(value)
+    .map(([id, note]) => {
+      const choice = choices.find(entry => entry.teamId === id);
+      return (choice?.boardTitle || choice?.title || "棋盘") + " · " + (note || "已隐藏");
+    }).join("\n") || "恢复原文";
   if (name === "recommendations" && Array.isArray(value)) return value.map((row: Recommendation) => {
     const choice = choices.find(c => c.teamId === row.teamId);
     return [choice?.boardTitle || choice?.title || "已归档棋盘", rowDescription(row), row.tier && "评级 " + row.tier]
@@ -375,7 +382,16 @@ function PublishChanges({ published, working, scope, choices, project }: {
   const names = changedFields(published, working) as string[];
   const changes: [string, string][] = [];
   for (const name of names) {
-    if (name === "recommendations") {
+    if (name === "cardNotes") {
+      const before = (published as HomeFields).cardNotes ?? {};
+      const after = (working as HomeFields).cardNotes ?? {};
+      for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (before[id] === after[id]) continue;
+        const board = choices.find(choice => choice.teamId === id);
+        changes.push([board?.boardTitle || board?.title || "攻略卡片短评",
+          after[id] === undefined ? "恢复原文" : after[id] || "已隐藏"]);
+      }
+    } else if (name === "recommendations") {
       const before = (published as HomeFields).recommendations ?? [];
       const after = (working as HomeFields).recommendations ?? [];
       const positions = (rows: typeof before) => {
@@ -398,7 +414,8 @@ function PublishChanges({ published, working, scope, choices, project }: {
             ? `从第 ${start.position} 位移到第 ${end.position} 位`
             : `${start ? "固定在" : "加入"}第 ${end.position} 位`;
           detail = end.group + " · " + placement;
-          if (next.timing !== old?.timing) detail += " · " + (next.timing || "恢复默认进场时机");
+          if (next.timing !== old?.timing) detail += " · " + (next.timing === undefined ? "恢复默认进场时机" : next.timing || "隐藏进场时机");
+          if (next.upgrade !== old?.upgrade) detail += " · " + (next.upgrade === undefined ? "恢复默认升等" : next.upgrade || "隐藏升等");
         } else if (start && end && start.group !== end.group) {
           detail = "从" + start.group + "移到" + end.group + " · " + detail;
         }
