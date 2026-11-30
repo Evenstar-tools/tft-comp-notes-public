@@ -244,7 +244,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1808c76f-5fa3-4ccd-b1e3-8fdf6f5f03fe": "lv9-heartsteel",
     "00000000-0000-4000-8000-000000001146": "95-lv9",
   } },
-  "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"] }, boards: {
+  "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: {
+    "smeech-lv9": ["爵士史密奇卡牌", "吸血鬼卡牌", "史密奇卡牌", "探戈爵士卡牌 95", "探戈爵士乐卡牌 95"],
+    "95-lv9": ["巴德女枪卡牌"],
+  }, boards: {
+    "3d0ceef4-d11a-4577-a3c2-43ea6a28511f": "smeech-lv9",
+    "1a0bc5c2-a0a6-4256-9046-3e0226c3a1b6": "smeech-lv10",
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",
     "9294d9e9-bdbd-42c3-ae67-d1884a0198d6": "95-lv8",
   } },

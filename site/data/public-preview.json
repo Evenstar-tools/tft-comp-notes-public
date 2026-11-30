@@ -26949,11 +26949,11 @@
         {
           "id": "sample-block-1185",
           "type": "text",
-          "text": "高经济羊刀法装局才进，八级跳过一星崔斯特直接存钱上九；卡牌上场后每回合至少刷一次商店领被动奖励。",
+          "text": "高经济羊刀法装局才进，八级跳过一星崔斯特直接上九；卡牌别做青龙刀，上场后每回合至少刷一次商店领奖励。",
           "elements": [
             {
               "text_run": {
-                "content": "高经济羊刀法装局才进，八级跳过一星崔斯特直接存钱上九；卡牌上场后每回合至少刷一次商店领被动奖励。"
+                "content": "高经济羊刀法装局才进，八级跳过一星崔斯特直接上九；卡牌别做青龙刀，上场后每回合至少刷一次商店领奖励。"
               }
             }
           ]
@@ -26971,9 +26971,104 @@
           ]
         },
         {
+          "id": "tango-tf-smeech-lv9-h",
+          "type": "heading",
+          "text": "九级 · 爵士史密奇卡牌",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 爵士史密奇卡牌"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv9-1",
+          "type": "bullet",
+          "text": "前期用薇恩、莎弥拉或阿狸带羊刀打工，斯维因接肉装；七级起战后存 85 金开派克，八级把前两排收成一人打一轮开弗拉基米尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前期用薇恩、莎弥拉或阿狸带羊刀打工，斯维因接肉装；七级起战后存 85 金开派克，八级把前两排收成一人打一轮开弗拉基米尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv9-2",
+          "type": "bullet",
+          "text": "九级先挂巴德凑满 9 非唯一羁绊解锁史密奇，买到后直接用史密奇换下巴德。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级先挂巴德凑满 9 非唯一羁绊解锁史密奇，买到后直接用史密奇换下巴德。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv9-3",
+          "type": "bullet",
+          "text": "卡牌必带羊刀，配帽子＋虚空登顶率最高（缺帽子换科技枪、巨杀或法爆，别做青龙刀）；余战士装给派克与史密奇。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "卡牌必带羊刀，配帽子＋虚空登顶率最高（缺帽子换科技枪、巨杀或法爆，别做青龙刀）；余战士装给派克与史密奇。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv10-h",
+          "type": "heading",
+          "text": "十级 · 补洛上限",
+          "elements": [
+            {
+              "text_run": {
+                "content": "十级 · 补洛上限"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv10-1",
+          "type": "text",
+          "text": "九级核心两星稳血且经济有余再上十，补洛开双 R&B 拉满续航与控制。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级核心两星稳血且经济有余再上十，补洛开双 R&B 拉满续航与控制。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-classic-lv9-h",
+          "type": "heading",
+          "text": "九级 · 探戈爵士卡牌成型",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 探戈爵士卡牌成型"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-classic-lv9-1",
+          "type": "text",
+          "text": "高经济没走史密奇时可拼巴德、蒙多、努努与芮尔开三爵士，九级优先找两星崔斯特。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "高经济没走史密奇时可拼巴德、蒙多、努努与芮尔开三爵士，九级优先找两星崔斯特。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-1189",
           "type": "heading",
-          "level": 3,
           "text": "八级 · 阿狸稳血",
           "elements": [
             {
@@ -26986,11 +27081,47 @@
         {
           "id": "sample-block-1190",
           "type": "text",
-          "text": "阿狸带卡牌装，希瓦娜带蒙多装。八级双两星稳血后上九，先找两星崔斯特。",
+          "text": "阿狸带卡牌装、希瓦娜带蒙多装，八级双两星稳血即上九。",
           "elements": [
             {
               "text_run": {
-                "content": "阿狸带卡牌装，希瓦娜带蒙多装。八级双两星稳血后上九，先找两星崔斯特。"
+                "content": "阿狸带卡牌装、希瓦娜带蒙多装，八级双两星稳血即上九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-loadouts-h",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv9-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 爵士史密奇卡牌\n主C：崔斯特。鬼索的狂暴之刃、灭世者的死亡之帽、虚空之杖。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n副C：史密奇。斯特拉克的挑战护手、饮血剑、泰坦的坚决。\n功能装：弗拉基米尔。珠光护手、蓝霸符。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 爵士史密奇卡牌\n主C：崔斯特。鬼索的狂暴之刃、灭世者的死亡之帽、虚空之杖。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n副C：史密奇。斯特拉克的挑战护手、饮血剑、泰坦的坚决。\n功能装：弗拉基米尔。珠光护手、蓝霸符。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-tf-smeech-lv10-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 十级 · 补洛上限\n主C：崔斯特。鬼索的狂暴之刃、灭世者的死亡之帽、虚空之杖。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n副C：史密奇。斯特拉克的挑战护手、饮血剑、泰坦的坚决。\n功能装：弗拉基米尔。珠光护手、蓝霸符。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 十级 · 补洛上限\n主C：崔斯特。鬼索的狂暴之刃、灭世者的死亡之帽、虚空之杖。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n副C：史密奇。斯特拉克的挑战护手、饮血剑、泰坦的坚决。\n功能装：弗拉基米尔。珠光护手、蓝霸符。"
               }
             }
           ]
@@ -27022,6 +27153,199 @@
       ],
       "kind": "guide",
       "teams": [
+        {
+          "id": "3d0ceef4-d11a-4577-a3c2-43ea6a28511f",
+          "name": "九级 · 爵士史密奇卡牌",
+          "category": "高费阵容",
+          "notes": "上九先挂巴德凑满 9 非唯一羁绊开史密奇后换下，卡牌每回合至少刷一次商店领奖励。",
+          "pieces": [
+            {
+              "instanceId": "f3536a3d-20e2-4176-8965-d9bae3acae8f",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 0
+            },
+            {
+              "instanceId": "94a087ea-d927-42be-b6d3-b517ae93a5cc",
+              "unitId": "rell",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "020b27e5-c376-48d6-91d4-a491b4a5b4ea",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "46d13e61-f9a9-4516-b9ae-b07100877b00",
+              "unitId": "camille",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "1d73ca31-1bc6-49e9-953e-78f55e5c0e00",
+              "unitId": "smeech",
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve"
+              ],
+              "position": 12
+            },
+            {
+              "instanceId": "843d111c-e75f-432a-a2e9-287af74a5a73",
+              "unitId": "pyke",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 13
+            },
+            {
+              "instanceId": "cabcef2f-ed7c-4ea2-8de3-eaba0c3a65db",
+              "unitId": "vladimir",
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_BlueBuff"
+              ],
+              "position": 21
+            },
+            {
+              "instanceId": "63c24ed7-03c2-481b-92c2-cac1fb9b1ff7",
+              "unitId": "samira",
+              "stars": 2,
+              "items": [],
+              "position": 24
+            },
+            {
+              "instanceId": "3020f37b-a58e-45ab-8908-58f8d6a62575",
+              "unitId": "twisted-fate",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 27
+            }
+          ],
+          "instrumentPositions": {
+            "infernalIdol": 2
+          }
+        },
+        {
+          "id": "1a0bc5c2-a0a6-4256-9046-3e0226c3a1b6",
+          "name": "十级 · 补洛上限",
+          "category": "高费阵容",
+          "notes": "十级补洛开双 R&B 拉满前排续航与控制。",
+          "pieces": [
+            {
+              "instanceId": "2bb0329d-c7f2-4677-b116-9eb72f1fb2ee",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 0
+            },
+            {
+              "instanceId": "8df5fc3a-d851-40cc-bed1-11fdbbb1b4cd",
+              "unitId": "rell",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "a5e2b188-059c-497c-82f3-995879d5b74e",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "f86de482-7957-41a0-82ab-754352a397c2",
+              "unitId": "camille",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "95e8f1e7-2b3c-4d37-875a-d5af37f489ef",
+              "unitId": "smeech",
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve"
+              ],
+              "position": 12
+            },
+            {
+              "instanceId": "c9ebda30-4161-4f40-b796-8bbdda643ad0",
+              "unitId": "pyke",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 13
+            },
+            {
+              "instanceId": "9c2c6247-65dd-407d-855d-2cf43a711a19",
+              "unitId": "vladimir",
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_BlueBuff"
+              ],
+              "position": 21
+            },
+            {
+              "instanceId": "62f3c2a7-9a35-42e9-8ada-074828237520",
+              "unitId": "samira",
+              "stars": 2,
+              "items": [],
+              "position": 24
+            },
+            {
+              "instanceId": "e4dfeaa8-3578-4106-bc34-4ad139ded2fb",
+              "unitId": "twisted-fate",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "f1e08923-3407-444a-b11f-64505f8bdcf9",
+              "unitId": "rakan",
+              "stars": 2,
+              "items": [],
+              "position": 9
+            }
+          ],
+          "instrumentPositions": {
+            "infernalIdol": 2
+          }
+        },
         {
           "id": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
           "name": "九级 · 探戈爵士卡牌成型",
@@ -27185,92 +27509,99 @@
         }
       ],
       "team": {
-        "id": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
-        "name": "九级 · 探戈爵士卡牌成型",
-        "category": "待分类",
-        "notes": "",
-        "revision": 1,
-        "updatedAt": "2026-11-26T08:24:44Z",
-        "sectionId": "sample-block-1180",
+        "id": "3d0ceef4-d11a-4577-a3c2-43ea6a28511f",
+        "name": "九级 · 爵士史密奇卡牌",
+        "category": "高费阵容",
+        "notes": "上九先挂巴德凑满 9 非唯一羁绊开史密奇后换下，卡牌每回合至少刷一次商店领奖励。",
         "pieces": [
           {
-            "instanceId": "b4ce3007-c7f7-4197-ae63-626429cfd26b",
-            "unitId": "dr-mundo",
-            "position": 3,
+            "instanceId": "f3536a3d-20e2-4176-8965-d9bae3acae8f",
+            "unitId": "swain",
+            "stars": 2,
+            "items": [],
+            "position": 0
+          },
+          {
+            "instanceId": "94a087ea-d927-42be-b6d3-b517ae93a5cc",
+            "unitId": "rell",
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Crownguard"
-            ]
+              "TFT_Item_Redemption",
+              "TFT_Item_WarmogsArmor"
+            ],
+            "position": 3
           },
           {
-            "instanceId": "cbc739a2-90fd-48fb-8233-b9049218dab4",
-            "unitId": "nunu-willump",
-            "position": 1,
+            "instanceId": "020b27e5-c376-48d6-91d4-a491b4a5b4ea",
+            "unitId": "galio",
+            "stars": 2,
+            "items": [],
+            "position": 5
+          },
+          {
+            "instanceId": "46d13e61-f9a9-4516-b9ae-b07100877b00",
+            "unitId": "camille",
+            "stars": 2,
+            "items": [],
+            "position": 7
+          },
+          {
+            "instanceId": "1d73ca31-1bc6-49e9-953e-78f55e5c0e00",
+            "unitId": "smeech",
             "stars": 2,
             "items": [
-              "TFT_Item_Redemption"
-            ]
+              "TFT_Item_SteraksGage",
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_TitansResolve"
+            ],
+            "position": 12
           },
           {
-            "instanceId": "51407f03-4e2c-41f9-b185-7bed8d24bffa",
-            "unitId": "galio",
-            "position": 5,
+            "instanceId": "843d111c-e75f-432a-a2e9-287af74a5a73",
+            "unitId": "pyke",
             "stars": 2,
-            "items": []
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_LastWhisper"
+            ],
+            "position": 13
           },
           {
-            "instanceId": "fb4d4640-196f-4f11-ac54-06c1561b1f24",
-            "unitId": "leona",
-            "position": 9,
+            "instanceId": "cabcef2f-ed7c-4ea2-8de3-eaba0c3a65db",
+            "unitId": "vladimir",
             "stars": 2,
-            "items": []
+            "items": [
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_BlueBuff"
+            ],
+            "position": 21
           },
           {
-            "instanceId": "bb254d93-7cc1-4be8-ac1b-206dab787773",
-            "unitId": "rell",
-            "position": 11,
+            "instanceId": "63c24ed7-03c2-481b-92c2-cac1fb9b1ff7",
+            "unitId": "samira",
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 24
           },
           {
-            "instanceId": "e6f11f1e-ac77-4909-a001-13a3f63263c2",
+            "instanceId": "3020f37b-a58e-45ab-8908-58f8d6a62575",
             "unitId": "twisted-fate",
-            "position": 21,
             "stars": 2,
             "items": [
               "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap",
               "TFT_Item_StatikkShiv"
-            ]
-          },
-          {
-            "instanceId": "7ae62541-c15d-4275-9b2d-cec627ce5a52",
-            "unitId": "miss-fortune",
-            "position": 22,
-            "stars": 2,
-            "items": [
-              "TFT_Item_InfinityEdge"
-            ]
-          },
-          {
-            "instanceId": "b1082c3e-7253-4c7b-9f7d-08d71ccd98c3",
-            "unitId": "lucian",
-            "position": 24,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "dc253227-be95-4c6c-a52e-8f9b5fbc836d",
-            "unitId": "bard",
-            "position": 27,
-            "stars": 2,
-            "items": []
+            ],
+            "position": 27
           }
-        ]
+        ],
+        "instrumentPositions": {
+          "infernalIdol": 2
+        }
       },
-      "primaryTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+      "primaryTeamId": "3d0ceef4-d11a-4577-a3c2-43ea6a28511f",
       "stageTeamIds": [
         "9294d9e9-bdbd-42c3-ae67-d1884a0198d6"
       ]
