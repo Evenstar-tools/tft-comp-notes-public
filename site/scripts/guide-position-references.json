@@ -88,5 +88,17 @@
     "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
     "positions": {"swain": 1, "galio": 2, "leona": 3, "k-sante": 4, "garen": 5, "alune": 21, "mel": 25, "ahri": 27},
     "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "leona"}]
+  },
+  {
+    "sectionId": "sample-block-0171",
+    "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+    "positions": {"zac": 3, "k-sante": 7, "galio": 8, "renekton": 14, "vi": 16, "ashe": 21, "jax": 22, "bard": 27},
+    "checks": [{"rule": "melee-flank", "unitId": "renekton"}]
+  },
+  {
+    "sectionId": "sample-block-0171",
+    "teamId": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
+    "positions": {"zac": 3, "k-sante": 7, "galio": 8, "renekton": 14, "vi": 16, "ashe": 21, "jax": 22, "bard": 27, "zeri": 25},
+    "checks": [{"rule": "melee-flank", "unitId": "renekton"}]
   }
 ]

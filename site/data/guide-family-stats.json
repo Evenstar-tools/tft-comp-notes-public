@@ -297,33 +297,6 @@
       "topFourRate": 0.5697734739754453
     },
     {
-      "clusterId": "429011",
-      "sourceName": "Frontman Renekton Ashe",
-      "name": "救生员鳄鱼艾希",
-      "sectionId": "sample-block-0171",
-      "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
-      "carryIds": [
-        "renekton",
-        "ashe"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Frontman19-DA_Renekton19-DA_Ashe19",
-      "heroAugment": true,
-      "places": [
-        426,
-        1202,
-        1472,
-        1294,
-        1165,
-        950,
-        738,
-        402
-      ],
-      "games": 7649,
-      "mean": 4.226565564126029,
-      "winRate": 0.05569355471303438,
-      "topFourRate": 0.5744541770166035
-    },
-    {
       "clusterId": "429001",
       "sourceName": "Prodigy Malzahar",
       "name": "五天才玛尔扎哈·男爵",

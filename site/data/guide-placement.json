@@ -6176,7 +6176,11 @@
       ],
       "mean": 3.56,
       "topFourRate": 0.7209156080996101,
-      "winRate": 0.09319582442460068
+      "winRate": 0.09319582442460068,
+      "sourcePeriod": {
+        "patch": "PBE 19.1c",
+        "window": "旧棋盘 · 近三天 · 19.1c 滚动"
+      }
     },
     {
       "sectionId": "sample-block-0171",
@@ -6214,7 +6218,11 @@
       "build": "6045507",
       "mean": 3.97,
       "topFourRate": 0.659965034965035,
-      "winRate": 0.020104895104895104
+      "winRate": 0.020104895104895104,
+      "sourcePeriod": {
+        "patch": "PBE 19.1c",
+        "window": "旧棋盘 · 近三天 · 19.1c 滚动"
+      }
     },
     {
       "sectionId": "true-damage-senna",
@@ -9466,6 +9474,83 @@
       "topFourRate": 0.9904761904761905,
       "winRate": 0.6571428571428571,
       "querySignature": "[10,[\"camille\",\"galio\",\"pyke\",\"rakan\",\"rell\",\"samira\",\"smeech\",\"swain\",\"twisted-fate\",\"vladimir\"]]"
+    },
+    {
+      "sectionId": "sample-block-0171",
+      "population": 8,
+      "roster": [
+        "ashe",
+        "bard",
+        "galio",
+        "jax",
+        "k-sante",
+        "renekton",
+        "vi",
+        "zac"
+      ],
+      "games": 664,
+      "placementCounts": [
+        129,
+        206,
+        167,
+        102,
+        39,
+        16,
+        4,
+        1
+      ],
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Renekton19-1&unit=DA_Vi19-1&unit=DA_Zac19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-30",
+      "sampleScope": "8级结算 · 固定名单 · 强化、星级与装备不限",
+      "conditions": {
+        "kind": "full",
+        "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+        "population": 8
+      },
+      "querySignature": "[8,[\"ashe\",\"bard\",\"galio\",\"jax\",\"k-sante\",\"renekton\",\"vi\",\"zac\"]]",
+      "build": "6045507",
+      "mean": 2.68,
+      "topFourRate": 0.9096385542168675,
+      "winRate": 0.19427710843373494
+    },
+    {
+      "sectionId": "sample-block-0171",
+      "population": 9,
+      "roster": [
+        "ashe",
+        "bard",
+        "galio",
+        "jax",
+        "k-sante",
+        "renekton",
+        "vi",
+        "zac",
+        "zeri"
+      ],
+      "games": 177,
+      "placementCounts": [
+        66,
+        72,
+        22,
+        10,
+        6,
+        0,
+        0,
+        1
+      ],
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Renekton19-1&unit=DA_Vi19-1&unit=DA_Zac19-1&unit=DA_Zeri19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-30",
+      "sampleScope": "9级结算 · 固定名单 · 强化、星级与装备不限",
+      "conditions": {
+        "kind": "full",
+        "teamId": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
+        "population": 9
+      },
+      "querySignature": "[9,[\"ashe\",\"bard\",\"galio\",\"jax\",\"k-sante\",\"renekton\",\"vi\",\"zac\",\"zeri\"]]",
+      "build": "6045507",
+      "mean": 2.0,
+      "topFourRate": 0.96045197740113,
+      "winRate": 0.3728813559322034
     }
   ],
   "edition": "s19-pbe-19.1",

@@ -15671,11 +15671,11 @@
         {
           "id": "sample-block-0171-step-1",
           "type": "bullet",
-          "text": "雷克顿开战先晒太阳，让俄洛伊先接第一轮伤害。",
+          "text": "雷克顿开战先晒太阳。五海盘让俄洛伊先接伤害，扎克三追盘让扎克单顶。",
           "elements": [
             {
               "text_run": {
-                "content": "雷克顿开战先晒太阳，让俄洛伊先接第一轮伤害。"
+                "content": "雷克顿开战先晒太阳。五海盘让俄洛伊先接伤害，扎克三追盘让扎克单顶。"
               }
             }
           ]
@@ -15683,11 +15683,11 @@
         {
           "id": "sample-block-0171-step-2",
           "type": "bullet",
-          "text": "雷克顿穿两件开艾希，未到用佐伊。六级卡利息追雷克顿和俄洛伊，雷克顿优先。",
+          "text": "雷克顿穿两件开艾希，未到用佐伊。六级卡利息先追雷克顿，五海盘跟追俄洛伊。",
           "elements": [
             {
               "text_run": {
-                "content": "雷克顿穿两件开艾希，未到用佐伊。六级卡利息追雷克顿和俄洛伊，雷克顿优先。"
+                "content": "雷克顿穿两件开艾希，未到用佐伊。六级卡利息先追雷克顿，五海盘跟追俄洛伊。"
               }
             }
           ]
@@ -15872,11 +15872,11 @@
           "id": "sample-block-0171-ashe-h",
           "type": "heading",
           "level": 3,
-          "text": "八级 · 鳄鱼艾希双C",
+          "text": "八级 · 扎克三追",
           "elements": [
             {
               "text_run": {
-                "content": "八级 · 鳄鱼艾希双C"
+                "content": "八级 · 扎克三追"
               }
             }
           ]
@@ -15884,11 +15884,53 @@
         {
           "id": "sample-block-0171-ashe-t",
           "type": "text",
-          "text": "反曲弓多且六级艾希来得顺时，卡 50 金追雷克顿、艾希和俄洛伊。艾希有装才走双 C，八级补四主唱。",
+          "text": "拿到救生员值班中，六级先搜两星鳄鱼再卡利息追三。艾希跟追，贾克斯来牌多才追三。七级用艾希、雷克顿、佐伊、辛德拉和奥拉夫解锁扎克，肉装交给扎克。八级补蔚开双主宰。",
           "elements": [
             {
               "text_run": {
-                "content": "反曲弓多且六级艾希来得顺时，卡 50 金追雷克顿、艾希和俄洛伊。艾希有装才走双 C，八级补四主唱。"
+                "content": "拿到救生员值班中，六级先搜两星鳄鱼再卡利息追三。艾希跟追，贾克斯来牌多才追三。七级用艾希、雷克顿、佐伊、辛德拉和奥拉夫解锁扎克，肉装交给扎克。八级补蔚开双主宰。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lifeguard-zac-reference",
+          "type": "text",
+          "text": "扎克三追棋盘来源：TFT Academy（Dishsoap、Frodan）",
+          "elements": [
+            {
+              "text_run": {
+                "content": "扎克三追棋盘来源：TFT Academy（Dishsoap、Frodan）",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tftacademy.com/tierlist/comps/set-19-lifeguard-on-duty-renekton"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "lifeguard-zac-nine-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 补泽丽",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 补泽丽"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lifeguard-zac-nine-note",
+          "type": "text",
+          "text": "鳄鱼、艾希三星且扎克两星稳住后再上九，补泽丽开四迅击鼓手，接多余攻速装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "鳄鱼、艾希三星且扎克两星稳住后再上九，补泽丽开四迅击鼓手，接多余攻速装。"
               }
             }
           ]
@@ -15945,11 +15987,23 @@
         {
           "id": "sample-block-0171-ashe-loadout",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 鳄鱼艾希双C\n主C：雷克顿。正义之手、无尽之刃、斯特拉克的挑战护手。\n主坦：俄洛伊。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：艾希。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n功能装：塔里克。日炎斗篷。",
+          "text": "棋盘配装 · 八级 · 扎克三追\n主C：雷克顿。斯特拉克的挑战护手、无尽之刃、正义之手。\n主坦：扎克。石像鬼石板甲、冕卫、狂徒铠甲。\n副C：艾希。最后的轻语、红霸符、鬼索的狂暴之刃。\n副C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 鳄鱼艾希双C\n主C：雷克顿。正义之手、无尽之刃、斯特拉克的挑战护手。\n主坦：俄洛伊。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：艾希。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n功能装：塔里克。日炎斗篷。"
+                "content": "棋盘配装 · 八级 · 扎克三追\n主C：雷克顿。斯特拉克的挑战护手、无尽之刃、正义之手。\n主坦：扎克。石像鬼石板甲、冕卫、狂徒铠甲。\n副C：艾希。最后的轻语、红霸符、鬼索的狂暴之刃。\n副C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lifeguard-zac-nine-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补泽丽\n主C：雷克顿。斯特拉克的挑战护手、无尽之刃、正义之手。\n主坦：扎克。石像鬼石板甲、冕卫、狂徒铠甲。\n副C：艾希。最后的轻语、红霸符、鬼索的狂暴之刃。\n副C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补泽丽\n主C：雷克顿。斯特拉克的挑战护手、无尽之刃、正义之手。\n主坦：扎克。石像鬼石板甲、冕卫、狂徒铠甲。\n副C：艾希。最后的轻语、红霸符、鬼索的狂暴之刃。\n副C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。"
               }
             }
           ]
@@ -16207,84 +16261,185 @@
         },
         {
           "id": "d78a44d5-edd8-4481-8efb-35333087cd33",
-          "name": "八级 · 鳄鱼艾希双C",
+          "name": "八级 · 扎克三追",
           "category": "待分类",
-          "notes": "六级同追雷克顿、艾希、俄洛伊三星，八级补加里奥、斯维因开四主唱与五海之歌。",
-          "revision": 1,
-          "updatedAt": "2026-11-27T14:28:48.000Z",
+          "notes": "拿到救生员值班中，六级先搜两星鳄鱼再卡利息追三。艾希跟追，贾克斯来牌多才追三。七级用艾希、雷克顿、佐伊、辛德拉和奥拉夫解锁扎克，肉装交给扎克。八级补蔚开双主宰。",
+          "revision": 2,
+          "updatedAt": "2026-11-30T08:14:08+00:00",
           "sectionId": "sample-block-0171",
           "pieces": [
             {
-              "instanceId": "be384f17-a55e-469c-9e4f-4fa940fa3c59",
-              "unitId": "illaoi",
+              "instanceId": "fe594fc2-6395-419e-990b-ad249922be24",
+              "unitId": "zac",
               "position": 3,
-              "stars": 3,
+              "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor"
               ]
             },
             {
-              "instanceId": "fe594fc2-6395-419e-990b-ad249922be24",
-              "unitId": "zac",
-              "position": 8,
+              "instanceId": "01f8a7b7-9f35-42a9-8268-ecd624a952d3",
+              "unitId": "k-sante",
+              "position": 7,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "c730aecc-5e13-45aa-aeec-7eed6ec1affc",
               "unitId": "galio",
-              "position": 9,
+              "position": 8,
               "stars": 2,
               "items": []
-            },
-            {
-              "instanceId": "a8ec8cd0-2dbe-4c54-966b-68dd71c78168",
-              "unitId": "swain",
-              "position": 10,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "1a32f04a-bfed-405b-b633-59c65987117f",
-              "unitId": "taric",
-              "position": 11,
-              "stars": 2,
-              "items": [
-                "TFT_Item_RedBuff"
-              ]
             },
             {
               "instanceId": "4aae1da7-8154-4284-bc20-8ea66df0442b",
               "unitId": "renekton",
-              "position": 12,
+              "position": 14,
               "stars": 3,
               "items": [
-                "TFT_Item_UnstableConcoction",
+                "TFT_Item_SteraksGage",
                 "TFT_Item_InfinityEdge",
-                "TFT_Item_SteraksGage"
+                "TFT_Item_UnstableConcoction"
               ]
             },
             {
-              "instanceId": "5fefad62-b1d8-4836-866e-6f8220acf5f5",
-              "unitId": "zoe",
-              "position": 21,
-              "stars": 2,
+              "instanceId": "9f0e27b8-141e-43ef-a372-678a8d2e5952",
+              "unitId": "vi",
+              "position": 16,
+              "stars": 1,
               "items": []
             },
             {
               "instanceId": "e63823d1-7526-495b-9db8-3cd0882fc7b4",
               "unitId": "ashe",
-              "position": 27,
+              "position": 21,
               "stars": 3,
               "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_LastWhisper",
+                "TFT_Item_RapidFireCannon",
+                "TFT_Item_GuinsoosRageblade"
               ]
+            },
+            {
+              "instanceId": "ebf5a64d-b117-48aa-b5cd-ffeb25be7b8a",
+              "unitId": "jax",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "998b8945-f75c-482f-b172-799fdc6d081b",
+              "unitId": "bard",
+              "position": 27,
+              "stars": 2,
+              "items": []
             }
-          ]
+          ],
+          "webTitle": "扎克三追",
+          "instrumentPositions": {
+            "maracas": 15
+          }
+        },
+        {
+          "id": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
+          "name": "九级 · 补泽丽",
+          "category": "待分类",
+          "notes": "鳄鱼、艾希三星且扎克两星稳住后再上九，补泽丽开四迅击鼓手，接多余攻速装。",
+          "revision": 1,
+          "updatedAt": "2026-11-30T08:14:08+00:00",
+          "sectionId": "sample-block-0171",
+          "pieces": [
+            {
+              "instanceId": "1c36b22c-d93b-4bb6-af7d-f8ada7f1eae6",
+              "unitId": "zac",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "470521b4-8c9e-4a24-8912-f541ce2581f5",
+              "unitId": "k-sante",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f50d8a3c-c256-4865-bbd8-548a0b01bd5b",
+              "unitId": "galio",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a9cc372e-dbb3-43b3-8b36-63663f6cea44",
+              "unitId": "renekton",
+              "position": 14,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "eca795fb-ea7b-4f8b-9b48-4e211157d576",
+              "unitId": "vi",
+              "position": 16,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "c965b6c6-2561-45de-813f-b4d1c223784b",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_RapidFireCannon",
+                "TFT_Item_GuinsoosRageblade"
+              ]
+            },
+            {
+              "instanceId": "9ff7a7c0-0943-4ce6-a885-b1d4ab8fb7ff",
+              "unitId": "jax",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "36f1b9ba-fdea-4336-ac34-274f1cfc55cb",
+              "unitId": "bard",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "92dce776-2c28-40e8-b545-0b792d677f1c",
+              "unitId": "zeri",
+              "position": 25,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "webTitle": "九级补泽丽",
+          "instrumentPositions": {
+            "maracas": 15
+          },
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -16378,7 +16533,8 @@
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000000002",
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000000079"
+        "00000000-0000-4000-8000-000000000079",
+        "6e00b313-8db2-492c-b7da-b97f0f6dad44"
       ],
       "summaryBlockId": "sample-block-0323"
     },
