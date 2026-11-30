@@ -203,6 +203,30 @@
         "https://www.metatft.com/pbe-comps#DA_Jazz19-DA_Leona19"
       ],
       "group": "fast9"
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "teamId": "00000000-0000-4000-8000-000000001177",
+      "status": "recommended",
+      "note": "德莱文、佛耶戈来得早，大剑和水滴多就走。",
+      "timing": "德莱文、佛耶戈来得早，大剑和水滴多就走。",
+      "upgrade": "七级追德莱文、佛耶戈和布隆三星。升八补卡莎，崔斯特到再开四花式。"
+    },
+    {
+      "sectionId": "sample-block-1090",
+      "teamId": "00000000-0000-4000-8000-000000001241",
+      "status": "recommended",
+      "note": "高经济局才进。七级开战后存 85 金开派克，给术师或射手挂锁子甲开阿利斯塔，4-2 上八搜阿萝拉、牛头两星。",
+      "timing": "高经济才进。七级开战后存到 85 金开派克，给术师或射手锁子甲开牛头。",
+      "upgrade": "4-2 上八搜阿萝拉、牛头两星，稳血上九补芮尔。"
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+      "status": "recommended",
+      "note": "有扎克肉装和岩雀回蓝装就能走。八级先做六主宰，岩雀没来时由两星悠米接法装，稳住再升九。",
+      "timing": "有扎克肉装和岩雀回蓝装就能走。岩雀没来，两星悠米先接法装。",
+      "upgrade": "八级找两星扎克和岩雀，一星岩雀先上。稳血上九补梅尔或弗拉基米尔。"
     }
   ],
   "summary": "采用 MetaTFT 19.1c 近三天体系战绩，样本覆盖本次客户端构建切换前后。",
