@@ -939,12 +939,17 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     }
     const conditions = guideEquipmentConditions(section, entry.teams, data, patch?.build, team)?.rows
       .filter(condition => team.conditions || condition.featured || condition.kind === "required");
+    const manualCopy = webSelections.has(`${section.id}:${team.id}`)
+      ? recommendations?.manualCardCopy?.find(copy => copy.sectionId === section.id && copy.teamId === team.id)
+      : undefined;
+    const timing = decision?.timing ?? manualCopy?.timing;
+    const upgrade = decision?.upgrade ?? manualCopy?.upgrade;
     return {
       group, tier: decision?.tier, rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
-      timing: decision?.timing && displayTraitNames(decision.timing),
-      upgrade: decision?.upgrade && displayTraitNames(decision.upgrade),
+      timing: timing && displayTraitNames(timing),
+      upgrade: upgrade && displayTraitNames(upgrade),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
         ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],
