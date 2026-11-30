@@ -19,7 +19,9 @@
 .guide-section > h2 {margin:0 0 10px;font-size:clamp(1.04rem,1.45vw,1.23rem);line-height:1.4;}
 .guide-result {display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:7px;min-width:0;}
 .guide-result:is(:hover,:focus-within) {border-color:var(--accent);}
+.guide-result:has(> .guide-result-main:focus-visible) {outline:2px solid var(--accent);outline-offset:-1px;}
 .guide-result-main {display:flex;flex-direction:column;flex:1;gap:6px;padding:16px 19px;border-radius:inherit;}
+.guide-result > .guide-result-main:focus-visible {outline:none;}
 .guide-result-title {margin:0;font-size:clamp(1.125rem,1.6vw,1.4rem);font-weight:650;line-height:1.35;color:var(--accent);}
 .guide-result-main:is(:hover,:focus-visible) .guide-result-title {text-decoration:underline;text-underline-offset:4px;}
 .guide-result-meta {color:var(--muted);font-size:.8125rem;}

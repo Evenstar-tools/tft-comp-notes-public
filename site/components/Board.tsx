@@ -5,7 +5,7 @@ import { useBoardDrag, type BoardDragPreview } from "@/hooks/use-board-drag";
 import { Plus } from "lucide-react";
 import type { BoardInstrumentId, Piece, Season, Team } from "@/domain/types";
 import { itemMap, season, unitLabel, unitMap } from "@/data";
-import { boardInstruments, boardMarkerNote } from "@/domain/board-instruments";
+import { BOARD_INSTRUMENT_NOTE, boardInstruments, boardMarkerNote } from "@/domain/board-instruments";
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -80,6 +80,8 @@ export const Board = memo(function Board({
   const units = useMemo(() => data ? new Map(data.units.map(unit => [unit.id, unit])) : unitMap, [data]);
   const itemsById = useMemo(() => data ? new Map(data.items.map(item => [item.id, item])) : itemMap, [data]);
   const instruments = useMemo(() => boardInstruments(pieces, data ?? season, instrumentPositions), [pieces, data, instrumentPositions]);
+  const markerNote = instruments.size ? boardMarkerNote(instruments) : "";
+  const visibleMarkerNote = data && markerNote === BOARD_INSTRUMENT_NOTE ? "" : markerNote;
   const [instrumentId, selectInstrument] = useState<BoardInstrumentId | null>(null);
   const currentInstrument = onMoveInstrument && !targeting
     ? [...instruments].find(([, instrument]) => instrument.id === instrumentId)
@@ -287,8 +289,8 @@ export const Board = memo(function Board({
           </div>
         ))}
       </div>
-      {(instruments.size > 0 || onMoveInstrument || onMoveEquipment) && <p className="board-instrument-note" role={onMoveInstrument || onMoveEquipment ? "status" : undefined}>
-        <span ref={restingNote}>{!!instruments.size && `${boardMarkerNote(instruments)}${onMoveInstrument && selectedInstrument ? ` · 选空格移动${selectedInstrument.name}` : onMoveInstrument ? " · 可拖动" : ""}`}</span>
+      {(visibleMarkerNote || onMoveInstrument || onMoveEquipment) && <p className="board-instrument-note" role={onMoveInstrument || onMoveEquipment ? "status" : undefined}>
+        <span ref={restingNote}>{visibleMarkerNote && `${visibleMarkerNote}${onMoveInstrument && selectedInstrument ? ` · 选空格移动${selectedInstrument.name}` : onMoveInstrument ? " · 可拖动" : ""}`}</span>
         <span ref={dragNote} hidden />
       </p>}
       {!data && selectedPiece && selectedUnit && (
