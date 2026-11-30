@@ -37,6 +37,7 @@ import { formationCoreResult } from "./GuideFormationStats";
 import { PatchRecommendationList, type RecommendationCard } from "./PatchRecommendationList";
 import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
+import { OwnerCardCopy } from "./OwnerCardCopy";
 import { applyOwnerHomeRecommendations, homeContentBlocks, type HomeFields } from "@/domain/owner-content";
 import { reorderRecommendation, type RecommendationSlot } from "./RecommendationPlacement";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
@@ -143,6 +144,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
+  const [inlineCopy, setInlineCopy] = useState<string>();
+  const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict;
+  const cardNotes = (ownerEditor.editing ? ownerEditor.working?.cardNotes : preview?.cardNotes) ?? ownerHome?.cardNotes;
   const workingRows = ownerEditor.editing && ownerEditor.working?.recommendations;
   const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : undefined);
   const recommendations = patch && draftRows
@@ -1032,6 +1036,28 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const editRecommendation = ownerEditor.editing
     ? (sectionId: string, teamId: string) => ownerEditor.open("recommendations", sectionId + ":" + teamId)
     : undefined;
+  const copyFormActions = {
+    busy: ownerEditor.busy, disabled: ownerEditor.conflict, unsaved: ownerEditor.unsaved,
+    onClose: () => setInlineCopy(undefined), onSave: () => void ownerEditor.persist(false),
+  };
+  function setGuideCardNote(teamId: string, value: string | undefined) {
+    const notes = { ...ownerEditor.working?.cardNotes };
+    if (value === undefined && !Object.hasOwn(notes, teamId)) return;
+    if (value === undefined) delete notes[teamId];
+    else notes[teamId] = value;
+    ownerEditor.change({ cardNotes: notes });
+  }
+  function setRecommendationCopy(sectionId: string, teamId: string, copy: { timing?: string; upgrade?: string }) {
+    const rows = ownerEditor.working?.recommendations ?? [];
+    const index = rows.findIndex(row => row.sectionId === sectionId && row.teamId === teamId);
+    const next = { ...rows[index], sectionId, teamId, ...copy };
+    if (next.timing === undefined) delete next.timing;
+    if (next.upgrade === undefined) delete next.upgrade;
+    const hasOverrides = Object.keys(next).length > 2;
+    const updated = index < 0 ? hasOverrides ? [...rows, next] : rows
+      : hasOverrides ? rows.map((row, i) => i === index ? next : row) : rows.filter((_, i) => i !== index);
+    if (updated !== rows) ownerEditor.change({ recommendations: updated });
+  }
 
   const renderCards = (group: Card[], groupName: string, eager: boolean) => {
     const CardTitle = groupName ? "h3" : "h2";
@@ -1064,8 +1090,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const guideName = guideTitleWithoutPlaystyle(section.title, playstyle);
       const [sourceIntro, compactIntro] = shortOpenings[guideName] ?? [];
       const title = guideTitleWithoutPlaystyle(routeName ?? (team ? boardTitle(section, team) : section.title), playstyle);
-      const opening = entryNote && !searchContext ? intro
+      const originalOpening = entryNote && !searchContext ? intro
         : !searchContext && !alternative && intro.trim() === sourceIntro ? compactIntro : homeOpening(intro, title, augment);
+      const cardNote = view === "regular" && team ? cardNotes?.[team.id] : undefined;
+      const opening = cardNote ?? originalOpening;
       const stage = section.reroll?.stages.find(entry => entry.teamId === team?.id);
       const chaseTargets = team ? guideRerollTargets(section.id, team.id, stage?.parentTeamId) : [];
       const namedRoute = routes?.length && matches.some(match => match.board.id === team?.id && match.namedFamily);
@@ -1080,7 +1108,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const phase = needle && population !== undefined && !namedRoute && !hasRoutes && !titleShowsPopulation ? population + " 人口" : "";
       const phaseNote = needle && team && !namedRoute && !(hasRoutes && unitLabel)
         ? searchPhaseNote(team, intro, notes?.stage ?? "")?.replace(/^八人口备选[。．]?\s*/, "") : undefined;
-      const searchDetails = [unitLabel, phase, phaseNote && !opening.includes(phaseNote) ? phaseNote : ""].filter(Boolean).join(" · ");
+      const searchDetails = [unitLabel, phase, cardNote !== undefined && searchContext && opening !== originalOpening && originalOpening,
+        phaseNote && !opening.includes(phaseNote) && (cardNote === undefined || !originalOpening.includes(phaseNote)) ? phaseNote : ""].filter(Boolean).join(" · ");
       const gearMatches = team && !unitLabel ? matchingGear(team, data, needle, itemAliases) : [];
       const titleId = "guide-title-" + cardId;
       const ratingId = "guide-placement-" + cardId;
@@ -1128,10 +1157,11 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const cardConditions = curated && (team?.id === conditionBoard || routes?.some(board => board.id === conditionBoard))
         ? curated.rows.filter(row => row.featured || row.recipient) : [];
       const conditionHeading = curated?.guideWide || cardConditions.some(row => row.recipient) ? "定阵条件" : "顶级条件";
-      const ownerEntry = showTiers && team && editRecommendation ? section.id + ":" + team.id : undefined;
+      const ownerEntry = showTiers && team && canEditCopy ? "guide:" + team.id : undefined;
+      const editingCard = !!ownerEntry && inlineCopy === ownerEntry && !ownerEditor.active;
       return <article key={cardId} className={"guide-result" + (expanded ? " is-quick-open" : "")} id={"guide-card-" + cardId}
         data-owner-editing={!!ownerEntry || undefined}
-        data-owner-selected={!!ownerEntry && ownerEditor.active?.kind === "recommendations" && ownerEditor.active.entry === ownerEntry || undefined}>
+        data-owner-selected={editingCard || undefined}>
         <a className="guide-result-main" href={link} data-home-board={team?.id} aria-labelledby={titleId} aria-describedby={detailsIds}>
           <div className="guide-title-row">
             <div className="guide-card-heading">
@@ -1159,12 +1189,16 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             {formation.label} <b>{formation.mean.toFixed(2)}</b> · {formatGameCount(formation.games)} 场
           </small>}
           {gearMatches.length > 0 && <small className="guide-result-meta">带 {gearMatches.map(item => item.name).join("、")}</small>}
-          {opening && <p>{opening}</p>}
+          {!editingCard && opening && <p>{opening}</p>}
           {needle && searchDetails && <small className="guide-result-meta">{displayTraitNames(searchDetails)}</small>}
         </a>
-        {ownerEntry && team && editRecommendation && <div className="owner-home-card-action">
-          <OwnerInlineEdit label={"调整" + title + "的推荐"} onClick={() => editRecommendation(section.id, team.id)} />
+        {ownerEntry && !editingCard && <div className="owner-home-card-action">
+          <OwnerInlineEdit label={"编辑" + title + "的卡片文案"} onClick={() => setInlineCopy(ownerEntry)} />
         </div>}
+        {editingCard && team && <OwnerCardCopy title={title} {...copyFormActions}
+          fields={[{ name: "note", label: "卡片短评", value: opening, onChange: value => setGuideCardNote(team.id, value) }]}
+          onRestore={() => setGuideCardNote(team.id, undefined)}
+          onManage={editRecommendation && (() => { setInlineCopy(undefined); editRecommendation(section.id, team.id); })} />}
         {cardConditions.length > 0 && conditionBoard && <div className="guide-featured-conditions" aria-label={conditionHeading}>
           <span>{conditionHeading}</span>{cardConditions.map(condition => <a key={condition.id}
             href={conditionLink(section.id, conditionBoard, cardId)} data-home-board={conditionBoard}>
@@ -1462,7 +1496,21 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
         onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation") : undefined}
         onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
-        onEdit={editRecommendation} />
+        onEdit={editRecommendation}
+        onEditCopy={canEditCopy ? (sectionId, teamId) => setInlineCopy("recommendation:" + sectionId + ":" + teamId) : undefined}
+        renderCopyEditor={card => {
+          const { sectionId, teamId } = card.rating;
+          if (!canEditCopy || ownerEditor.active || inlineCopy !== "recommendation:" + sectionId + ":" + teamId) return;
+          const opening = card.timing === undefined && card.upgrade === undefined ? card.opening : "";
+          const setCopy = (copy: { timing?: string; upgrade?: string }) => setRecommendationCopy(sectionId, teamId, copy);
+          return <OwnerCardCopy title={card.title} {...copyFormActions}
+            fields={[
+              { name: "timing", label: "进场时机", value: card.timing ?? opening, onChange: timing => setCopy({ timing }) },
+              { name: "upgrade", label: "升等", value: card.upgrade ?? "", onChange: upgrade => setCopy(opening ? { timing: opening, upgrade } : { upgrade }) },
+            ]}
+            onRestore={() => setCopy({ timing: undefined, upgrade: undefined })}
+            onManage={editRecommendation && (() => { setInlineCopy(undefined); editRecommendation(sectionId, teamId); })} />;
+        }} />
       {homeOrder[0] === "recommendations" && intro}
       {!displayedCount && !crossTab.length && !showLookup && !searching && (needle || hasFilter ? emptyState : <div className="empty-inline">{!launchTransition && <p>{currentHomeEvidence ? "暂无符合条件的本版推荐" : "本版体系数据待更新"}</p>}
         {archiveLink}

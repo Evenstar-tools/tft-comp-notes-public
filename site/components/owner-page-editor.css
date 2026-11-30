@@ -154,5 +154,22 @@
   .owner-page-drawer footer {padding-block-end: max(14px,env(safe-area-inset-bottom));}
 }
 
+.owner-card-copy {grid-column:1/-1; min-width:0; padding:12px; border-top:1px solid var(--line);}
+.owner-card-copy fieldset {min-width:0; margin:0; padding:0; border:0;}
+.owner-card-copy-fields {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:10px;}
+.owner-card-copy-label,.owner-card-copy-actions {display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+.owner-card-copy-label {justify-content:space-between; font-weight:600;}
+.owner-card-copy textarea {display:block; box-sizing:border-box; width:100%; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; color:var(--text); background:var(--raised); resize:vertical; font:inherit;}
+.owner-card-copy button {min-height:32px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--raised); color:inherit; font:inherit; font-size:.85rem; cursor:pointer;}
+.owner-card-copy button:disabled {opacity:.6; cursor:default;}
+.owner-card-copy-label button {border-color:transparent; color:var(--muted);}
+.owner-card-copy-actions {justify-content:flex-end; margin-top:10px;}
+.owner-card-copy-actions button:first-child {margin-inline-end:auto;}
+.owner-card-copy-actions .owner-page-primary {border-color:var(--accent); background:var(--accent); color:var(--accent-ink,#18130c);}
+@media (max-width:600px) {
+  .owner-card-copy-fields {grid-template-columns:1fr;}
+  .owner-card-copy button {min-height:40px;}
+}
+
 .recommendation-empty-drop {width: 100%; min-height: 44px; border: 1px dashed var(--line); border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: .85rem;}
 [data-sort-end][data-drop="group"] {outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; background: var(--raised);}
