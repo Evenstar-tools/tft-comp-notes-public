@@ -1562,6 +1562,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
                     key={team.id + stage}
                     pieces={team.pieces}
                     instrumentPositions={team.instrumentPositions}
+                    managerSpotlight={counts.some(trait => trait.id === "manager" && trait.active)}
                     selectedId={pieceId}
                     relatedPieceIds={traitFocus?.pieceIds}
                     targeting={targeting}
