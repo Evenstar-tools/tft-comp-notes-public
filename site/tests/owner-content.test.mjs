@@ -305,6 +305,7 @@ test("owner drawer can move a selected card to featured, grade it in position, a
     ["@/data/current-patch.json", { default: read("current-patch") }],
     ["./owner-page-recovery", {}], ["./RecommendationPlacement", {}],
     ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
+    ["./RecommendationHistory", { RecommendationHistory: "recommendation-history" }],
   ]);
   const require = createRequire(import.meta.url);
   const exports = {};
@@ -353,6 +354,30 @@ test("owner drawer can move a selected card to featured, grade it in position, a
   button("恢复推荐").props.onClick();
   assert.equal(editor.working.recommendations[0].override, "include");
   assert.equal(editor.working.recommendations[0].tier, "S-");
+
+  const other = { sectionId, teamId: stageId, override: "include" };
+  const target = { sectionId, teamId: boardId };
+  const upgrade = "八级先搜";
+  for (const [initial, action, expected] of [
+    [{ tier: "S", upgrade }, "无评级", { upgrade }],
+    [{ tier: "S", timing: "" }, "无评级", { timing: "" }],
+    [{ group: "fast8", position: 2, timing: "", upgrade }, "自动分组（按打法）", { timing: "", upgrade }],
+  ]) {
+    editor.working.recommendations = [other, { ...target, ...initial }];
+    button(action).props.onClick();
+    assert.deepEqual(JSON.parse(JSON.stringify(editor.working.recommendations)), [other, { ...target, ...expected }]);
+  }
+  editor.working.recommendations = [other, { ...target, tier: "S" }];
+  button("无评级").props.onClick();
+  assert.deepEqual(editor.working.recommendations, [other]);
+
+  const archived = { ...target, tier: "S+", timing: "", upgrade };
+  editor.previousRecommendations = { build: "6037882", published: [archived] };
+  const drawer = exports.OwnerPageDrawer({ editor, kind: "home", choices: [choice] });
+  const history = elements(drawer.props.children).find(node => node.type === "recommendation-history");
+  assert.deepEqual(history.props.history, editor.previousRecommendations);
+  history.props.onChange([...history.props.rows, archived]);
+  assert.deepEqual(editor.working.recommendations, [other, archived]);
 });
 
 test("reusing one historical adjustment preserves unrelated current copy and removes a superseded position", async () => {
