@@ -1,6 +1,6 @@
 import { hexPosition } from "./board-layout";
 import { traitCounts } from "./team";
-import type { BoardInstrumentId, Piece, Season, Team } from "./types";
+import type { BoardInstrumentId, Piece, PieceLoadout, Season, Team } from "./types";
 
 export interface BoardInstrument {
   id: BoardInstrumentId;
@@ -9,6 +9,16 @@ export interface BoardInstrument {
 }
 
 export const BOARD_INSTRUMENT_NOTE = "乐器站位示意";
+
+export function boardReadbackCell(
+  position: number,
+  piece: PieceLoadout | undefined,
+  alternate: PieceLoadout | undefined,
+  instrument: BoardInstrumentId | undefined,
+) {
+  const loadout = (entry: PieceLoadout | undefined) => entry ? [entry.unitId, entry.stars, entry.items] : null;
+  return [position, loadout(piece), loadout(alternate), instrument ?? null];
+}
 const idol: BoardInstrument & { preferred: number } = {
   id: "infernalIdol", name: "地狱偶像", image: "/assets/infernal-idol-portrait.webp", preferred: 3,
 };

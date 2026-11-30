@@ -59,6 +59,11 @@ HOME_MIN_GAMES, HOME_CUTOFF = 100, 4.40
 HOME_MIN_VISIBLE, HOME_DEFAULT_VISIBLE, HOME_MAX_PER_GROUP, HOME_MAX_HERO = 4, 12, 8, 2
 HOME_MAX_FEATURED = 9
 UTC8 = timezone(timedelta(hours=8))
+EXPLORER_UNIT = re.compile(r"([A-Za-z0-9_]+)-1(?:_([1-4]|\.\*)(?:_([0-3]))?)?")
+EXPLORER_FILTERS = {"tab", "set", "queue", "patch", "b_patch", "days", "rank", "level", "unit", "trait",
+                    "emblem_count", "tactician_item_count", "duplicate_unit_count"}
+SPECIALTY_GUIDES = {"英雄强化阵容", "纹章阵容", "条件定阵阵容", "高能流行与天才慢搜", "非常规构筑",
+                    "阵容储备", "PBE试阵", "版本更新", "更新记录", "个人理解"}
 
 
 def matches(pattern, value):
@@ -615,14 +620,108 @@ def board_units(board):
                    if isinstance(piece, dict) and isinstance(piece.get("unitId"), str))
 
 
+def core_query(url, placement_window, core, unit_filters, trait_filters, population, source_ids, trait_tiers):
+    try:
+        source = urlsplit(url)
+        query = parse_qs(source.query, keep_blank_values=True)
+    except (ValueError, TypeError, AttributeError):
+        raise ValueError("样本查询链接无效") from None
+    season, queue, patch = placement_window
+    version = re.fullmatch(r"(\d+\.\d+)([a-z]?)", patch or "")
+    if (source.scheme != "https" or source.netloc != "www.metatft.com" or source.path != "/explorer"
+            or query.get("tab") != ["units"] or not season or not version
+            or query.get("set") != ["TFTSet" + season.split("-")[0][1:]]
+            or query.get("queue") != (["PBE"] if queue == "PBE" else ["1100"])
+            or query.get("patch") != [version[1]] or query.get("b_patch") != [version[2]]
+            or len(query.get("days", [])) != 1 or not re.fullmatch(r"[1-9]\d*", query["days"][0])
+            or set(query) - EXPLORER_FILTERS):
+        raise ValueError("来源查询的站点、赛季、队列、补丁或筛选参数与战绩批次不符")
+    if query.get("level", []) != ([str(population)] if population is not None else []):
+        raise ValueError("来源查询的结算等级与核心样本不一致")
+    parsed_units = {}
+    for token in query.get("unit", []):
+        match = EXPLORER_UNIT.fullmatch(token)
+        unit_id = source_ids.get(match[1]) if match else None
+        if not unit_id or unit_id in parsed_units or (match[2] == ".*" and match[3] is None):
+            raise ValueError("来源查询含未知、重复或无效的棋子筛选")
+        parsed_units[unit_id] = tuple(int(value) if value not in (None, ".*") else None for value in match.groups()[1:])
+    if not core <= parsed_units.keys():
+        raise ValueError("来源查询的棋子名单与核心样本不一致")
+    if any(parsed_units.get(unit_id) != expected for unit_id, expected in unit_filters.items()):
+        raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
+    if trait_tiers:
+        parsed_traits = {}
+        for pin in query.get("trait", []):
+            tiers = [trait_tiers.get(token) for token in pin.split(",")]
+            if not tiers[0] or any(not tier or tier[0] != tiers[0][0] for tier in tiers):
+                raise ValueError("来源查询含未知羁绊或混合了不同羁绊的档位")
+            trait = tiers[0][0]
+            if trait in parsed_traits:
+                raise ValueError("来源查询重复筛选同一羁绊")
+            parsed_traits[trait] = {tier[1] for tier in tiers}
+        if any(str(level) not in parsed_traits.get(trait, ()) for trait, level in trait_filters.items()):
+            raise ValueError("来源查询的羁绊档位与核心样本不一致")
+    return query, set(parsed_units)
+
+
+def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors):
+    core = set(scope["coreRoster"])
+    unit_filters = {unit_id: (None, None) for unit_id in core}
+    declared = scope.get("units", [])
+    if not isinstance(declared, list) or any(
+            not isinstance(unit, dict) or not isinstance(unit.get("unitId"), str) or unit["unitId"] not in core
+            or ("stars" not in unit and "items" not in unit)
+            or ("stars" in unit and (type(unit["stars"]) is not int or not 1 <= unit["stars"] <= 4))
+            or ("items" in unit and (type(unit["items"]) is not int or not 0 <= unit["items"] <= 3))
+            for unit in declared):
+        errors.append(f"{path}：核心样本的棋子星级或装数声明无效")
+        return
+    unit_filters.update({unit["unitId"]: (unit.get("stars"), unit.get("items")) for unit in declared})
+    trait = scope.get("trait")
+    trait_filters = scope.get("traits", {})
+    if (not isinstance(trait_filters, dict)
+            or (trait is not None and (not isinstance(trait, dict) or not isinstance(trait.get("id"), str)
+                                       or not isinstance(trait.get("level"), int)))):
+        errors.append(f"{path}：核心样本的羁绊声明无效")
+        return
+    if trait is not None:
+        trait_filters = {**trait_filters, trait["id"]: trait["level"]}
+    parts = row.get("queryParts", [{"url": row.get("url")}])
+    if not isinstance(parts, list) or not parts or any(
+            not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
+        errors.append(f"{path}：组合核心样本缺少可执行查询")
+        return
+    filters = (placement_window, core, unit_filters, trait_filters, scope.get("population"), source_ids, trait_tiers)
+    for index, part in enumerate(parts, 1):
+        try:
+            included, included_units = core_query(part["url"], *filters)
+            if included_units != core:
+                raise ValueError("来源查询的棋子名单与核心样本不一致")
+            if "excludeUrl" in part:
+                excluded, excluded_units = core_query(part["excludeUrl"], *filters)
+                if (not core < excluded_units or not set(included["unit"]) <= set(excluded["unit"])
+                        or {k: v for k, v in included.items() if k != "unit"}
+                        != {k: v for k, v in excluded.items() if k != "unit"}):
+                    raise ValueError("组合核心样本的扣除查询必须只在对应入选范围内增加棋子约束")
+        except ValueError as exc:
+            errors.append(f"{path}（查询 {index}）：{exc}")
+
+
 def check_sample_bindings(placement, boards, current, errors):
     by_team = {team_id: (section_id, board) for (section_id, team_id), board in boards.items()}
     s19_pbe = current.get("seasonId") == "s19-pbe"
     active_patch = re.fullmatch(r"(\d+\.\d+)([a-z]?)", current.get("patch") or "")
     source_ids = {}
+    trait_tiers = {}
     if current.get("seasonId") in ("s19-pbe", "s19-live"):
         reference = read_json("data/conditional-gear-unit-ids.json", dict, errors)
         source_ids = {api_id: unit_id for unit_id, api_id in reference.get("units", {}).items()}
+        traits = read_json("data/trait-stats.json", dict, errors).get("sources", {})
+        if isinstance(traits, dict):
+            trait_tiers = {source: (trait, level) for trait, tiers in traits.items() if isinstance(tiers, dict)
+                           for level, names in tiers.items() if isinstance(names, list)
+                           for source in names if isinstance(source, str)}
+    placement_window = module_scope("guide-placement", placement, placement)
     for index, row in enumerate(placement.get("records") or []):
         if not isinstance(row, dict) or row.get("sourcePeriod") or row.get("boardObservation"):
             continue
@@ -662,6 +761,10 @@ def check_sample_bindings(placement, boards, current, errors):
             core = scope.get("coreRoster")
             if not isinstance(core, list) or not core or any(not isinstance(unit, str) or unit not in units for unit in core):
                 errors.append(f"{path}：核心样本包含目标棋盘未上场的棋子")
+            elif row.get("sectionId", section_id) != section_id:
+                errors.append(f"{path}：核心样本绑到了其他攻略")
+            elif source_ids:
+                check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors)
             continue
         try:
             url = urlsplit(row.get("url") or "")
@@ -862,6 +965,63 @@ def release_inventory(preview, reroll, family_map, placement):
     return inventory
 
 
+def check_new_board_queries(before, preview, reroll, family_map, placement, pr_body, errors):
+    sections = [section for section in preview["sections"] if section.get("kind") == "guide"
+                and section.get("category") not in SPECIALTY_GUIDES]
+    boards, primaries, section_by_id = collect_public_boards(sections, preview, [], reroll)
+    authored = {(guide["sectionId"], stage["teamId"]): stage for guide in reroll for stage in guide.get("stages", [])
+                if isinstance(stage, dict) and isinstance(stage.get("teamId"), str)}
+    native = {(row["sectionId"], team_id) for row in family_map["rows"]
+              for team_id in (row.get("teamId"), row.get("landingTeamId")) if team_id}
+    all_level, settlement = set(), set()
+    owners = {team_id: section_id for section_id, team_id in boards}
+    for row in placement["records"]:
+        scope = row.get("conditions") or {}
+        team_id = scope.get("teamId")
+        section_id = owners.get(team_id)
+        if (not section_id or row.get("sectionId", section_id) != section_id or row.get("sourcePeriod")
+                or row.get("boardObservation") or row.get("referencesAugment") or scope.get("augmentId")
+                or row.get("windowHours")):
+            continue
+        key = (section_id, team_id)
+        if scope.get("kind") == "core":
+            if scope.get("population") is None and not row.get("detailOnly") and not row.get("promotionCore"):
+                all_level.add(key)
+            elif scope.get("population") is not None and row.get("promotionCore") and row.get("detailOnly"):
+                settlement.add(key)
+        elif scope.get("kind") in {"full", "fixed"}:
+            query = parse_qs(urlsplit(row["url"]).query)
+            if query.get("tab") == ["comps"] and query.get("duplicate_unit_count") == ["0"]:
+                settlement.add(key)
+    deferred = set(re.findall(r"^\s*- defer `(sample:[^`]+)` +[—-] +\S[^\r\n]*$", pr_body, re.M))
+    missing = set()
+    for key, board in boards.items():
+        section_id, team_id = key
+        if f"board:{section_id}/{team_id}" in before or not board.get("pieces"):
+            continue
+        primary = primaries[section_id] == team_id
+        stage = authored.get(key, {})
+        role = stage.get("boardRole", board.get("boardRole"))
+        same_route = stage or role == "stage" or team_id in (section_by_id[section_id].get("stageTeamIds") or [])
+        independent = role == "variant" or bool(stage.get("directoryTitle")) or not same_route
+        if stage.get("archived") or not (primary or independent or stage.get("ownEvidenceOnly")):
+            continue
+        requirements = []
+        if (primary or stage.get("directoryTitle")) and key not in native and key not in all_level:
+            requirements.append("原生体系或不限结算人口的核心")
+        if key not in settlement:
+            requirements.append("固定名单或指定结算人口的核心")
+        if not requirements:
+            continue
+        label = f"sample:{section_id}/{team_id}"
+        missing.add(label)
+        if label not in deferred:
+            errors.append(f"新增棋盘缺少可复采查询 {label}（{'、'.join(requirements)}）。"
+                          f"上游暂不可查时，在 PR 正文写 - defer `{label}` — 原因")
+    for label in sorted(deferred - missing):
+        errors.append(f"PR 申报数据待复核 {label}，但本批新增棋盘没有该查询缺项")
+
+
 def check_release_inventory(base, patch, modules, errors):
     if not re.fullmatch(r"[0-9a-f]{7,40}", base):
         errors.append("发布对账需要明确的 Git 基线提交")
@@ -875,6 +1035,8 @@ def check_release_inventory(base, patch, modules, errors):
         previous = [read_base(name) for name in files]
         current = [read_json(f"data/{name}.json", list if name == "s19-reroll-boards" else dict, errors) for name in files]
         before, after = release_inventory(*previous), release_inventory(*current)
+        pr_body = os.environ.get("RELEASE_PR_BODY", "")
+        check_new_board_queries(before, *current, pr_body, errors)
         previous_patch = read_base("current-patch")
         launch = patch.get("launchTransition") and not previous_patch.get("launchTransition")
         live = patch["seasonId"]
@@ -904,7 +1066,7 @@ def check_release_inventory(base, patch, modules, errors):
         errors.append(f"无法生成发布目录对账：{error}")
         return
     removed = before - after
-    declared = set(re.findall(r"^\s*- retire `([^`]+)` +[—-] +\S[^\r\n]*$", os.environ.get("RELEASE_PR_BODY", ""), re.M))
+    declared = set(re.findall(r"^\s*- retire `([^`]+)` +[—-] +\S[^\r\n]*$", pr_body, re.M))
     if launch:
         for key in sorted(removed & declared):
             errors.append(f"正式服首版过渡必须保留已发布攻略与棋盘 {key}")

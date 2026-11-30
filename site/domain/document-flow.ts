@@ -5,6 +5,14 @@ import type { Team } from "./types";
 export function sectionTeams(section: Section): Team[] {
   return [...new Map([...(section.team ? [section.team] : []), ...(section.teams ?? [])].map(team => [team.id, team])).values()];
 }
+
+export function sharedConditionBoard(section: Section, teams: Team[]) {
+  const sourceBoards = sectionTeams(section);
+  const authored = sourceBoards.find(board => board.guideConditions !== undefined) ?? teams.find(board => board.guideConditions !== undefined);
+  const id = authored?.id ?? section.reroll?.entryTeamId ?? section.primaryTeamId ?? sourceBoards[0]?.id ?? teams[0]?.id;
+  return teams.find(board => board.id === id) ?? sourceBoards.find(board => board.id === id) ?? teams[0];
+}
+
 function hasContent(blocks: ContentBlock[]): boolean {
   return blocks.some(block => block.type === "image" || !!block.text?.trim() ||
     block.elements?.some(element => element.mention_doc || element.text_run?.content.trim()) ||

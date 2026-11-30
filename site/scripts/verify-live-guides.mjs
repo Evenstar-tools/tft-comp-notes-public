@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { canonicalGuidePath, guideBoardSearchAliases, resolveBoardTeamId, resolveGuideSectionId } from "../domain/guide-slugs.ts";
-import { buildFamilyCatalog, currentGuideSeason } from "./export-family-catalog.mjs";
+import { buildFamilyCatalog, currentGuideSeason, expectedBoardCells, prepareFamilyPublication } from "./export-family-catalog.mjs";
+import { sectionTeams } from "../domain/document-flow.ts";
 
 const defaultOrigin = "https://tftnotes.com";
 const boardKey = ({ sectionId, teamId }) => `${sectionId}/${teamId}`;
@@ -56,14 +57,22 @@ function matchesGuideURL(raw, origin, sectionId, teamId) {
     (teamId === undefined || href.searchParams.get("team") === target.searchParams.get("team"));
 }
 
-export function verifyRenderedBoard(html, board, legacyNames) {
+export function verifyRenderedBoard(html, board, legacyNames, expectedCells) {
   const markup = noScripts(html);
   const grid = markup.indexOf('aria-label="4 排 7 列阵容棋盘"');
   if (grid < 0) return false;
   const precedingGrid = markup.slice(0, grid);
   const container = precedingGrid.match(/(<div\b[^<>]*\bclass="read-board"[^<>]*>)<div\b[^<>]*$/i)?.[1];
   const selected = container?.match(/\bdata-guide-team-id="([^"]+)"/)?.[1];
-  if (selected !== undefined) return selected === board.teamId;
+  if (selected !== undefined && selected !== board.teamId) return false;
+  if (expectedCells) {
+    const readCells = [...markup.slice(grid).matchAll(/\bdata-read-board-cell="([^"]+)"/g)].slice(0, 28);
+    if (readCells.length) {
+      try { return isDeepStrictEqual(readCells.map(([, cell]) => JSON.parse(decodeHTML(cell))), expectedCells); }
+      catch { return false; }
+    }
+    if (!legacyNames) return false;
+  } else if (selected !== undefined) return true;
   if (!legacyNames) return false;
   const hexLabels = [...markup.slice(grid).matchAll(/aria-label="第[1-4]排第[1-7]格 ([^"]+)"/g)].slice(0, 28);
   if (hexLabels.length !== 28) return false;
@@ -74,7 +83,7 @@ export function verifyRenderedBoard(html, board, legacyNames) {
   return isDeepStrictEqual(actual, legacyNames);
 }
 
-async function checkGuideAccess({ origin, boards, teamId, request, legacyNames }) {
+async function checkGuideAccess({ origin, boards, teamId, request, legacyNames, positions }) {
   const { sectionId, guide, special } = boards[0];
   const errors = [];
   const listPath = special === "英雄强化" ? "/?view=hero-augments" : "/?sort=category";
@@ -96,8 +105,8 @@ async function checkGuideAccess({ origin, boards, teamId, request, legacyNames }
     const path = canonicalGuidePath(sectionId, board.teamId);
     const response = await request(path);
     if (!matchesGuideURL(response.url, origin, sectionId, board.teamId) ||
-        !verifyRenderedBoard(await response.text(), board, legacyNames?.(board))) {
-      errors.push(`${path} 没有渲染目标棋盘 ${board.teamId}`);
+        !verifyRenderedBoard(await response.text(), board, legacyNames?.(board), positions.get(boardKey(board)))) {
+      errors.push(`${path} 的选盘 ID 或棋格内容与候选不一致（${board.teamId}）`);
     }
     for (const alias of guideBoardSearchAliases(sectionId, board.teamId)) await checkSearch(alias, board.teamId);
   }
@@ -115,7 +124,11 @@ async function main() {
   if (!/^https?:\/\//.test(origin)) throw new Error("--origin 须为 HTTP(S) 站点");
   const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
   const snapshot = read("../data/public-preview.json");
+  const publication = prepareFamilyPublication(snapshot);
   const expected = buildFamilyCatalog(snapshot);
+  const positions = new Map(publication.sections.flatMap(section => sectionTeams(section).map(team => [
+    boardKey({ sectionId: section.id, teamId: team.id }), expectedBoardCells(team, section.gameData ?? publication.season),
+  ])));
   const targets = values.guide.map(input => {
     const [guide, board, extra] = input.split(":");
     if (!guide || extra !== undefined || board === "") throw Error(`目标格式应为攻略短链或 攻略短链:棋盘短链（收到 ${input}）`);
@@ -149,7 +162,7 @@ async function main() {
   } : undefined;
   for (const target of targets) {
     try {
-      errors.push(...await checkGuideAccess({ origin, ...target, request, legacyNames }));
+      errors.push(...await checkGuideAccess({ origin, ...target, request, legacyNames, positions }));
     } catch (error) {
       errors.push(`${target.input}：${error.message}`);
     }

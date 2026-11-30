@@ -5,7 +5,7 @@ import { useBoardDrag, type BoardDragPreview } from "@/hooks/use-board-drag";
 import { Plus } from "lucide-react";
 import type { BoardInstrumentId, Piece, Season, Team } from "@/domain/types";
 import { itemMap, season, unitLabel, unitMap } from "@/data";
-import { BOARD_INSTRUMENT_NOTE, boardInstruments, boardMarkerNote } from "@/domain/board-instruments";
+import { BOARD_INSTRUMENT_NOTE, boardInstruments, boardMarkerNote, boardReadbackCell } from "@/domain/board-instruments";
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -49,10 +49,12 @@ export const Board = memo(function Board({
   onRemove,
   data,
   changedPositions,
+  verifyReadback = false,
   readOnly = false,
 }: {
   data?: Season;
   changedPositions?: number[];
+  verifyReadback?: boolean;
   readOnly?: boolean;
   pieces: Piece[];
   /** 当前选中的棋盘棋子 instanceId。 */
@@ -178,6 +180,9 @@ export const Board = memo(function Board({
                   className={`board-hex${unit ? ` is-filled cost-${unit.cost}` : ""}${instrument ? " has-instrument" : ""}${summon ? " is-summon" : ""}${isSelected ? " is-selected" : ""}${changedPositions?.includes(position) ? " read-change" : ""}${coverage.includes(position) ? " instrument-coverage" : ""}`}
                   style={CELL_STYLE[position]}
                   data-board-slot={!data ? position : undefined}
+                  data-read-board-cell={verifyReadback ? JSON.stringify(boardReadbackCell(
+                    position, unit ? piece : undefined, alternate ? piece?.alternate : undefined, instrument?.id,
+                  )) : undefined}
                   data-has-alternate={!data && alternate ? "true" : undefined}
                   data-trait-focus={piece && relatedPieceIds ? (relatedPieceIds.has(piece.instanceId) ? "related" : "dimmed") : undefined}
                   onPointerDown={data ? undefined : event => {

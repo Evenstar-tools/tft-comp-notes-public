@@ -5659,7 +5659,7 @@
       "games": 21503,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_TrueDamage19_2&unit=DA_Akali_TrueDamage19-1&unit=DA_Yasuo19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "observedOn": "2026-11-29",
-      "sampleScope": "5真实伤害 · 阿卡丽·真实伤害与亚索同场",
+      "sampleScope": "3真实伤害（单一分支） · 阿卡丽·真实伤害与亚索同场",
       "conditions": {
         "teamId": "bace6643-9e7b-4b21-9ceb-36e58a535ee4",
         "kind": "core",
@@ -5668,7 +5668,7 @@
           "yasuo"
         ],
         "traits": {
-          "true-damage": 5
+          "true-damage": 3
         }
       },
       "placementCounts": [
@@ -6148,7 +6148,7 @@
       "mean": 4.25,
       "topFourRate": 0.5388626769307177,
       "winRate": 0.12441023094114725,
-      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
       "conditions": {
         "teamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
         "kind": "core",
@@ -6158,7 +6158,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 5
+          "level": 3
         },
         "units": [
           {
@@ -6200,7 +6200,7 @@
       "mean": 4.25,
       "topFourRate": 0.5388626769307177,
       "winRate": 0.12441023094114725,
-      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
       "conditions": {
         "teamId": "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
         "kind": "core",
@@ -6210,7 +6210,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 5
+          "level": 3
         },
         "units": [
           {
@@ -6253,7 +6253,7 @@
       "mean": 4.25,
       "topFourRate": 0.5388626769307177,
       "winRate": 0.12441023094114725,
-      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
       "conditions": {
         "teamId": "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
         "kind": "core",
@@ -6263,7 +6263,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 5
+          "level": 3
         },
         "units": [
           {
@@ -6639,7 +6639,7 @@
       "mean": 4.25,
       "topFourRate": 0.5388626769307177,
       "winRate": 0.12441023094114725,
-      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
       "conditions": {
         "teamId": "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
         "kind": "core",
@@ -6649,7 +6649,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 5
+          "level": 3
         },
         "units": [
           {
@@ -9505,7 +9505,7 @@
       "samples": [
         {
           "label": "双三星各三件",
-          "scope": "5真实伤害 · 赛娜和艾克均三星各三件 · 不限结算人口",
+          "scope": "3真实伤害（单一分支） · 赛娜和艾克均三星各三件 · 不限结算人口",
           "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_3_3&unit=DA_Ekko19-1_3_3&trait=DA_TrueDamage19_2&queue=PBE&patch=19.1&b_patch=c&days=3",
           "observedOn": "2026-11-29",
           "placementCounts": [

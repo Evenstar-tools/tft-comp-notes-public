@@ -24,3 +24,21 @@ test("guide readback requires the requested board marker on the visible grid", (
   assert.ok(!verifyRenderedBoard(`<script>${html}</script>`, guide));
   assert.ok(!verifyRenderedBoard(`<div class="read-board" data-guide-team-id="eight"></div><div aria-label="4 排 7 列阵容棋盘"></div>`, guide));
 });
+
+test("the same board id does not pass with different positions or loadouts", () => {
+  const cells = Array.from({ length: 28 }, (_, position) => [position, null, null, null]);
+  cells[4] = [4, ["a", 2, ["item-a"]], ["b", 1, []], null];
+  cells[13][3] = "rainstick";
+  const html = current => `<div class="read-board" data-guide-team-id="eight"><div class="board" aria-label="4 排 7 列阵容棋盘">` +
+    current.map(cell => `<button data-read-board-cell="${JSON.stringify(cell).replaceAll('"', "&quot;")}"></button>`).join("") +
+    "</div></div>";
+  assert.ok(verifyRenderedBoard(html(cells), guide, undefined, cells));
+  const moved = structuredClone(cells);
+  moved[3] = [3, ...moved[4].slice(1)];
+  moved[4] = [4, null, null, null];
+  assert.ok(!verifyRenderedBoard(html(moved), guide, undefined, cells));
+  moved[3] = [3, null, null, null];
+  moved[4] = [4, ["a", 3, ["item-b"]], null, null];
+  assert.ok(!verifyRenderedBoard(html(moved), guide, undefined, cells));
+  assert.ok(!verifyRenderedBoard(html([]), guide, undefined, cells));
+});

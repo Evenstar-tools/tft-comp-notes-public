@@ -61,7 +61,9 @@ async function publishBoardOverride({ publication, team, edition, repository }: 
   await installPublication(repository ? revision : {
     ...publication, id: revision.id, previousId: revision.previousId, publishedAt: revision.publishedAt, boardOverrides,
   });
-  return { publicationId: revision.id, team: { ...team, ...content } };
+  const resolved = { ...team, ...content };
+  delete resolved.boardOverrideConflict;
+  return { publicationId: revision.id, team: resolved };
 }
 
 function sameLoadout(first: PieceLoadout, second: PieceLoadout) {
@@ -88,7 +90,7 @@ export async function publishBoardPositions(publicationId: string, sectionId: st
         if (!piece.alternate || !previous.alternate) return !!piece.alternate !== !!previous.alternate;
         return !sameLoadout(piece.alternate, previous.alternate);
       })) throw new ApiError(400, "单棋盘发布只支持修改站位，棋子、星级与配装必须一致");
-  if (sameBoardLayout(layout, boardLayout(team))) return { publicationId, team };
+  if (sameBoardLayout(layout, boardLayout(team)) && !team.boardOverrideConflict) return { publicationId, team };
   if (useBoardOverride) return publishBoardOverride(current, sectionId, publishedBoardContent(applyBoardLayout(team, layout)));
   const layouts = publishedBoardLayouts(publication.sections, publication.boardLayouts)
     .filter(edit => edit.sectionId !== sectionId || edit.teamId !== team.id);
@@ -115,7 +117,7 @@ export async function publishBoardFormation(publicationId: string, sectionId: st
   if (submitted.guideConditions !== undefined && current.sharedBoardId !== team.id)
     throw new ApiError(400, "整套攻略条件请从来源主盘发布。");
   const content = publishedBoardContent({ ...submitted, guideConditions: submitted.guideConditions ?? team.guideConditions });
-  if (boardContentVersion(content) === boardContentVersion(team)) return { publicationId, team };
+  if (boardContentVersion(content) === boardContentVersion(team) && !team.boardOverrideConflict) return { publicationId, team };
   if (useBoardOverride) return publishBoardOverride(current, sectionId, content);
   const uneditedSections = publication.boardEdits?.length
     ? includeRerollBoards({ ...publication, boardEdits: undefined, boardLayouts: undefined, boardOverrides: undefined }, season).sections

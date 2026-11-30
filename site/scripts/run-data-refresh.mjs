@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, open, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { archiveBatchId, refreshCohort } from "./refresh-cohort.mjs";
@@ -185,8 +186,13 @@ async function execute(steps, catalogFile, options) {
     if (error.code === "EEXIST") throw new Error("已有数据刷新在执行，请等待本轮完成");
     throw error;
   }
+  let coverageDirectory, coverageFile;
   try {
     await checkInputs(catalogFile);
+    if (options.receipt && modules.includes("guide-placement")) {
+      coverageDirectory = await mkdtemp(join(tmpdir(), "tft-board-queries-"));
+      coverageFile = join(coverageDirectory, "coverage.json");
+    }
     const baseline = await Promise.all(modules.map(async id => {
       const file = new URL(`data/${id}.json`, root);
       return { file, bytes: await readFile(file) };
@@ -206,7 +212,8 @@ async function execute(steps, catalogFile, options) {
         console.log(`${ids.join(" + ")} · ${commandLine(command)}`);
         const collecting = options.receipt && Object.hasOwn(scripts, ids[0]);
         const before = collecting ? await Promise.all(ids.map(outputStamp)) : [];
-        run(command);
+        const guideQueryReceipt = coverageFile && ids[0] === "guide-placement";
+        run(guideQueryReceipt ? { ...command, args: [...command.args, "--query-receipt", coverageFile] } : command);
         if (collecting) {
           const after = await Promise.all(ids.map(outputStamp));
           const missing = ids.filter((_, i) => before[i] === after[i]);
@@ -219,7 +226,9 @@ async function execute(steps, catalogFile, options) {
         const archiveId = archived ? archiveBatchId(
           options.cohort, (await readJson("data/hero-stats.json")).date, await readJson("data/stats-history.json"),
         ) : undefined;
+        const guidePlacement = coverageFile ? JSON.parse(await readFile(coverageFile, "utf8")) : undefined;
         await writeFile(options.receipt, JSON.stringify({ profile: options.profile, modules: completed, archiveId,
+          guidePlacement,
           ...(options["board-queries"] && { boardQueries: true }) }) + "\n",
           { encoding: "utf8", flag: "wx" });
         console.log("本轮采集并通过数据门禁：" + completed.join("、"));
@@ -249,6 +258,8 @@ async function execute(steps, catalogFile, options) {
       await lock.close();
     } finally {
       await rm(lockFile, { force: true });
+      if (coverageFile) await rm(coverageFile, { force: true });
+      if (coverageDirectory) await rmdir(coverageDirectory);
     }
   }
 }
