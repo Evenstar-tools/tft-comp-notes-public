@@ -89,6 +89,84 @@ test("the gate rejects an existing but wrong board and a mismatched fixed query"
   assert.ok(errors.some(error => error.includes("来源查询的结算等级与固定终盘样本不一致")));
 });
 
+test("core evidence verifies the actual queries before accepting their declared roster and scope", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-placement.json");
+  const batch = readJson(file);
+  const vlad = batch.records.find(row => row.sectionId === "jazz-vladimir-zeri" && row.conditions?.kind === "core");
+  const draven = batch.records.find(row => row.queryParts?.some(part => part.excludeUrl) && row.conditions?.kind === "core");
+  const senna = batch.records.find(row => row.sectionId === "true-damage-senna" &&
+    row.conditions?.trait?.id === "true-damage" && row.conditions?.units?.some(unit => unit.items === 3));
+  assert.ok(vlad && draven && senna);
+  vlad.url = vlad.url.replace("DA_Vladimir19-1", "DA_Jinx19-1");
+  draven.queryParts[0].excludeUrl = draven.queryParts[0].excludeUrl.replace("DA_Trickshot19_1", "DA_Trickshot19_2");
+  senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_3").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
+  const originalSenna = senna.url;
+  writeFileSync(file, JSON.stringify(batch));
+
+  const outcome = run(cwd, "--verify");
+  assert.equal(outcome.status, 1, outcome.stdout || outcome.stderr);
+  const { errors } = JSON.parse(outcome.stdout);
+  assert.ok(errors.some(error => error.includes(vlad.conditions.teamId) && error.includes("棋子名单与核心样本不一致")));
+  assert.ok(errors.some(error => error.includes(draven.conditions.teamId) && error.includes("扣除查询必须只在对应入选范围内")));
+  assert.ok(errors.some(error => error.includes(senna.conditions.teamId) && error.includes("棋子星级或装数与核心样本不一致")));
+  senna.url = originalSenna.replace("DA_Senna19-1_.%2A_2", "DA_Senna19-1_.%2A_3");
+  writeFileSync(file, JSON.stringify(batch));
+  const updated = run(cwd, "--verify");
+  assert.equal(updated.status, 1, updated.stdout || updated.stderr);
+  assert.ok(JSON.parse(updated.stdout).errors.some(error => error.includes(senna.conditions.teamId) &&
+    error.includes("羁绊档位与核心样本不一致")));
+});
+
+test("new regular routes require their own refreshable sample or an explicit review note", t => {
+  const cwd = fixture(t, { gitRepository: true });
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 20000 });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const sectionId = "jazz-vladimir-zeri";
+  const previewFile = join(cwd, "data", "public-preview.json");
+  const placementFile = join(cwd, "data", "guide-placement.json");
+  const preview = readJson(previewFile);
+  const batch = readJson(placementFile);
+  const section = preview.sections.find(entry => entry.id === sectionId);
+  const active = batch.records.filter(row => row.sectionId === sectionId && !row.sourcePeriod && !row.boardObservation);
+  assert.ok(section.primaryTeamId && active.some(row => row.conditions?.kind === "core") &&
+    active.some(row => row.conditions?.kind === "full"));
+  const core = `sample:${sectionId}/${section.primaryTeamId}`;
+  const variantId = "1177da18-e7a5-4a8d-907c-69ac311530e7";
+  const variant = `sample:${sectionId}/${variantId}`;
+  writeFileSync(previewFile, JSON.stringify({ ...preview, sections: preview.sections.filter(entry => entry.id !== sectionId) }));
+  writeFileSync(placementFile, JSON.stringify({ ...batch, records: batch.records.filter(row => row.sectionId !== sectionId) }));
+  git("init", "--quiet", "..");
+  git("add", "--", "data");
+  git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
+    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "--quiet", "-m", "Before Jazz Vladimir");
+  const baseline = git("rev-parse", "HEAD");
+  const [python, ...prefix] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const verify = prBody => {
+    const result = spawnSync(python, [...prefix, "scripts/verify-data-integrity.py", "--base", baseline], {
+      cwd, encoding: "utf8", timeout: 20000, env: { ...process.env, RELEASE_PR_BODY: prBody },
+    });
+    assert.ok(result.stdout, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  writeFileSync(previewFile, JSON.stringify(preview));
+  assert.ok(verify("").errors.some(error => error.includes(core) &&
+    error.includes("原生体系或不限结算人口的核心、固定名单或指定结算人口的核心")));
+  writeFileSync(placementFile, JSON.stringify(batch));
+  const accepted = verify("");
+  assert.equal(accepted.ok, true, accepted.errors.join("\n"));
+
+  section.teams.push({ ...section.team, id: variantId, boardRole: "variant" });
+  writeFileSync(previewFile, JSON.stringify(preview));
+  assert.ok(verify("").errors.some(error => error.includes(variant) &&
+    error.includes("固定名单或指定结算人口的核心")));
+  const deferred = verify(`- defer \`${variant}\` — 上游缺少该变阵样本`);
+  assert.equal(deferred.ok, true, deferred.errors.join("\n"));
+});
+
 test("ranked launch accepts pending snapshots without dropping published guides or boards", t => {
   const cwd = fixture(t, { gitRepository: true });
   const git = (...args) => {
@@ -396,9 +474,11 @@ test("guide-placement refresh preserves existing stats on transient single-board
     "r2 = {'url': 'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=B', 'games': 11, 'mean': 4.1, 'placementCounts': [1,1,2,2,2,1,1,1], 'observedOn': '2026-11-26'}",
     "w_same = {'queue': 'PBE', 'patch': '19.1', 'b_patch': 'c', 'days': '3'}",
     "u1_scoped, u2_scoped = mod.scoped_url(r1['url'], w_same), mod.scoped_url(r2['url'], w_same)",
-    "preserved = mod.apply_refreshed_counts([r1, r2], {u1_scoped: [0]*8, u2_scoped: [0]*8}, '2026-11-27', window=w_same)",
+    "receipt = []",
+    "preserved = mod.apply_refreshed_counts([r1, r2], {u1_scoped: [0]*8, u2_scoped: [0]*8}, '2026-11-27', window=w_same, coverage=receipt)",
     "assert preserved == [u1_scoped] and r1['games'] == 915 and r1['mean'] == 3.97 and r1['observedOn'] == '2026-11-26'",
     "assert r2['games'] == 0 and 'mean' not in r2 and r2['observedOn'] == '2026-11-27'",
+    "assert [(row['status'], row['observedOn'], row['games']) for row in receipt] == [('retained', '2026-11-26', 915), ('empty', '2026-11-27', 0)]",
     "# Cross-patch first refresh allows legitimate 0-game filters without deadlock or stale-patch pollution",
     "w_next = {'queue': 'PBE', 'patch': '19.1', 'b_patch': 'd', 'days': '3'}",
     "cross = [{'url': f'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=X{i}', 'games': 120, 'placementCounts': [15]*8, 'observedOn': '2026-11-26'} for i in range(4)]",
@@ -414,8 +494,10 @@ test("guide-placement refresh preserves existing stats on transient single-board
     "    assert 'unexpectedly returned 0 games' in str(exc)",
     "# formationComparisons preserves the whole group atomically when any active sample drops to 0",
     "fg = [{'checkedAt': '2026-11-26T12:00:00+00:00', 'boards': [{'sample': {'url': 'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=P', 'placementCounts': [10]*8}, 'subset': {'sample': {'url': 'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=S', 'placementCounts': [4]*8}}}]}]",
-    "mod.apply_auxiliary_counts([], [], fg, {mod.scoped_url(fg[0]['boards'][0]['sample']['url'], w_same): [5]*8, mod.scoped_url(fg[0]['boards'][0]['subset']['sample']['url'], w_same): [0]*8}, '2026-11-27', '2026-11-27T12:00:00+00:00', window=w_same)",
+    "receipt = []",
+    "mod.apply_auxiliary_counts([], fg, {mod.scoped_url(fg[0]['boards'][0]['sample']['url'], w_same): [5]*8, mod.scoped_url(fg[0]['boards'][0]['subset']['sample']['url'], w_same): [0]*8}, '2026-11-27', '2026-11-27T12:00:00+00:00', window=w_same, coverage=receipt)",
     "assert sum(fg[0]['boards'][0]['sample']['placementCounts']) == 80 and fg[0]['checkedAt'] == '2026-11-26T12:00:00+00:00'",
+    "assert [(row['status'], row['games']) for row in receipt] == [('retained', 80), ('retained', 32)]",
   ].join("\n");
   const res = spawnSync(cmd, [...flags, "-X", "utf8", "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(res.status, 0, res.stderr || res.stdout);
@@ -607,7 +689,9 @@ test("fast refresh rebuilds a published board query and preserves its old exact 
   };
   const duplicates = { ...board, teamId: "00000000-0000-4000-8000-000000000078",
     roster: ["vayne", "vayne"], units: [known.vayne + "-1", known.vayne + "-1"], population: 2 };
-  writeFileSync(join(cwd, "board-queries.json"), JSON.stringify({ seasonId: patch.seasonId, build: patch.build, boards: [board, duplicates] }));
+  const planPath = join(cwd, "board-queries.json");
+  const plan = { seasonId: patch.seasonId, build: patch.build, boards: [board, duplicates] };
+  writeFileSync(planPath, JSON.stringify(plan));
   writeFileSync(join(cwd, "catalog.json"), JSON.stringify({ seasonId: edition, boards: [{ edition }] }));
   cpSync(join(site, "scripts", "guide_stats_window.py"), join(cwd, "scripts", "guide_stats_window.py"));
   cpSync(join(site, "scripts", "refresh-guide-distributions.py"), join(cwd, "scripts", "collector.py"));
@@ -625,11 +709,22 @@ test("fast refresh rebuilds a published board query and preserves its old exact 
     '}',
   ].join("\n"));
   const receipt = join(cwd, "collected.json");
-  const result = run(cwd, "--profile", "fast", "--catalog", "catalog.json", "--receipt", receipt, "--board-queries", "board-queries.json");
+  const args = ["--profile", "fast", "--catalog", "catalog.json", "--receipt", receipt, "--board-queries", "board-queries.json"];
+  const blocked = run(cwd, ...args);
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /duplicate units/);
+  assert.ok(!existsSync(receipt));
+  assert.deepEqual(readJson(placementPath), before);
+  writeFileSync(planPath, JSON.stringify({ ...plan, boards: [board] }));
+  const result = run(cwd, ...args);
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.deepEqual(readJson(receipt), {
+  const { guidePlacement, ...collected } = readJson(receipt);
+  assert.deepEqual(collected, {
     profile: "fast", modules: ["guide-placement", "guide-family-stats", "comp-trends"], boardQueries: true,
   });
+  assert.equal(guidePlacement.build, patch.build);
+  assert.deepEqual(guidePlacement.queries.map(({ teamId, status, games }) => ({ teamId, status, games })),
+    [{ teamId, status: "refreshed", games: 36 }]);
   const after = readJson(placementPath);
   assert.equal(after.date, before.date);
   const refreshedSamples = after.records.filter(row => row.querySignature && row.conditions?.teamId === teamId && !row.sourcePeriod);

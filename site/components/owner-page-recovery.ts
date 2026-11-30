@@ -1,7 +1,7 @@
-import type { GuideFields, HomeFields, PreviousRecommendations } from "@/domain/owner-content";
+import type { GuideFields, HomeFields, OwnerContentState } from "@/domain/owner-content";
 
 export type PageFields = GuideFields | HomeFields;
-export type PageSnapshot<T extends PageFields> = { revision: number; published: T; draft?: T; previousRecommendations?: PreviousRecommendations };
+export type PageSnapshot<T extends PageFields> = Omit<OwnerContentState, "published" | "draft"> & { published: T; draft?: T };
 export type PageRecovery<T extends PageFields> = { revision: number; base: T; working: T };
 export type FieldConflict<T> = { name: keyof T; local: T[keyof T]; cloud: T[keyof T] };
 

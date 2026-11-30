@@ -23,11 +23,11 @@ const resolver = registerHooks({
 });
 const [
   { season }, { sectionTeams }, { guideCatalog }, { guideSectionWithCurrentNames }, { sameEdition },
-  { refreshWebDetails }, { includeRerollBoards }, { migrateS19GuideSnapshot },
+  { refreshWebDetails }, { includeRerollBoards }, { migrateS19GuideSnapshot }, { boardInstruments, boardReadbackCell },
 ] = await Promise.all([
   import("../data/index.ts"), import("../domain/document-flow.ts"), import("../domain/guide-catalog.ts"),
   import("../domain/guide-reading.ts"), import("../domain/version-updates.ts"), import("../server/guide-details.ts"),
-  import("../server/reroll-guides.ts"), import("../server/s19-guide-cleanup.ts"),
+  import("../server/reroll-guides.ts"), import("../server/s19-guide-cleanup.ts"), import("../domain/board-instruments.ts"),
 ]).finally(() => resolver.deregister());
 
 export { season as currentGuideSeason };
@@ -53,6 +53,18 @@ export function buildFamilyCatalog(snapshot) {
   const boards = guideCatalog(publication.sections, publication.season);
   if (!boards.some(board => board.edition === season.id)) throw new Error("公开快照缺少同版攻略棋盘");
   return { seasonId: publication.season.id, publishedAt: publication.publishedAt, boards };
+}
+
+export function expectedBoardCells(board, data) {
+  const units = new Set(data.units.map(unit => unit.id));
+  const pieces = new Map(board.pieces.map(piece => [piece.position, piece]));
+  const instruments = boardInstruments(board.pieces, data, board.instrumentPositions);
+  return Array.from({ length: 28 }, (_, position) => {
+    const piece = pieces.get(position);
+    const alternate = piece?.alternate;
+    return boardReadbackCell(position, units.has(piece?.unitId) ? piece : undefined,
+      units.has(alternate?.unitId) ? alternate : undefined, piece ? undefined : instruments.get(position)?.id);
+  });
 }
 
 async function main() {

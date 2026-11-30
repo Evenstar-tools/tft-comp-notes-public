@@ -9,7 +9,7 @@ import { changedDataFiles, preflightReason, verifyAlignment, verifyCollectedModu
 import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
-import { completedLaunchWindow, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
+import { pendingLaunchWindow, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
 import { publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
 const current = {
@@ -33,14 +33,16 @@ test("the scheduled fast profile refreshes the two snapshots allowed by the publ
 });
 
 test("a fast refresh adds placement only when the published board query plan matches its build", async () => {
-  const plan = { seasonId: current.seasonId, build: current.build, boards: [{ teamId: "edited-board" }] };
+  const plan = { seasonId: current.seasonId, build: current.build, boards: [
+    { sectionId: "guide", teamId: "edited-board", signature: "original" },
+  ], review: [] };
   const fetcher = async url => {
     assert.equal(String(url), "https://tftnotes.com/api/guides/board-query");
     return Response.json(plan);
   };
   assert.deepEqual(await publishedBoardQueries(current, fetcher), plan);
-  assert.equal(await publishedBoardQueries({ ...current, build: "123" }, fetcher), null);
-  assert.equal(await publishedBoardQueries(current, async () => new Response(null, { status: 404 })), null);
+  await assert.rejects(publishedBoardQueries({ ...current, build: "123" }, fetcher), /构建与本轮不同/);
+  await assert.rejects(publishedBoardQueries(current, async () => new Response(null, { status: 404 })), /端点不可用/);
   const path = "site/data/guide-placement.json";
   assert.throws(() => changedDataFiles(` M ${path}\0`, "fast"), /未授权/);
   assert.deepEqual(changedDataFiles(` M ${path}\0`, "fast", { boardQueries: true }), [path]);
@@ -49,8 +51,8 @@ test("a fast refresh adds placement only when the published board query plan mat
 });
 
 test("the final board plan read retries a disconnect and keeps stale or unverifiable samples out of the candidate", async () => {
-  const board = { teamId: "edited-board", signature: "original" };
-  const plan = { seasonId: current.seasonId, build: current.build, boards: [board] };
+  const board = { sectionId: "guide", teamId: "edited-board", signature: "original" };
+  const plan = { seasonId: current.seasonId, build: current.build, boards: [board], review: [] };
   const signals = [];
   const reconnect = async (_url, { signal }) => {
     signals.push(signal);
@@ -70,17 +72,27 @@ test("the final board plan read retries a disconnect and keeps stale or unverifi
   assert.match(updated, /签名已变化/);
   const cleared = await publishedBoardQueryConflict(current, plan, async () => Response.json({ ...plan, boards: [] }));
   assert.match(cleared, /退出线上重查计划/);
+
+  const empty = { ...plan, boards: [] };
+  assert.match(await publishedBoardQueryConflict(current, empty, async () => Response.json(plan)), /新增线上棋盘重查项/);
+  const reviewOnly = { ...empty, review: [{ ...board, signature: "condition-a" }] };
+  assert.deepEqual(await publishedBoardQueries(current, async () => Response.json(reviewOnly)), reviewOnly);
+  assert.match(await publishedBoardQueryConflict(current, empty, async () => Response.json(reviewOnly)), /新增线上棋盘复核项/);
+  const reviewChanged = { ...reviewOnly, review: [{ ...board, signature: "condition-b" }] };
+  assert.match(await publishedBoardQueryConflict(current, reviewOnly, async () => Response.json(reviewChanged)), /签名已变化/);
+  const sampledOnly = { ...empty, sampled: [board] };
+  assert.match(await publishedBoardQueryConflict(current, empty, async () => Response.json(sampledOnly)), /新增线上棋盘已采样项/);
 });
 
 test("the live catalog keeps published edits available after the targeted queue clears", async () => {
   const edition = "s19-pbe-19.1.0.5973071";
   const catalog = { seasonId: edition, build: current.build, boards: [{ edition, teamId: "edited-board" }] };
   const fetcher = async url => {
-    if (url.pathname === "/api/guides/board-query") return Response.json({ ...current, boards: [] });
+    if (url.pathname === "/api/guides/board-query") return Response.json({ ...current, boards: [], review: [] });
     assert.equal(String(url), "https://tftnotes.com/api/guides/catalog");
     return Response.json(catalog);
   };
-  assert.equal(await publishedBoardQueries(current, fetcher), null);
+  assert.deepEqual((await publishedBoardQueries(current, fetcher)).boards, []);
   assert.deepEqual(await publishedBoardCatalog(edition, current.build, fetcher), catalog);
   assert.equal(await publishedBoardCatalog(edition, "123", fetcher), null);
 });
@@ -154,23 +166,27 @@ test("launch schedules retry each window until the matching verified collection 
     current: live, family: batch, now: Date.parse(live.effectiveAt) + hours * 3600000 });
   assert.deepEqual(planAt(3.99), {});
   assert.match(planAt(4, { ...native, sampleStatus: "pending" }).reason, /等待人工验收/);
-  assert.equal(planAt(4).profile, "fast");
-  assert.match(planAt(7.99).launchKey, /\/\+4h$/);
-  assert.equal(planAt(8, native, "53 2 * * *").profile, "fast");
-  assert.match(planAt(8).launchKey, /\/\+8h$/);
-  assert.equal(planAt(12).profile, "daily");
-  assert.deepEqual(planAt(16), {});
-  assert.deepEqual(planAt(16, native, "17 13 * * *"), { profile: "fast" });
+  assert.equal(planAt(4).launchWindows[0].profile, "fast");
+  assert.match(planAt(7.99).launchWindows[0].launchKey, /\/\+4h$/);
+  assert.equal(planAt(8, native, "53 2 * * *").launchWindows[0].profile, "fast");
+  assert.match(planAt(8).launchWindows[0].launchKey, /\/\+8h$/);
+  assert.equal(planAt(12).launchWindows[0].profile, "daily");
+  assert.deepEqual(planAt(16).fallback, {});
+  assert.deepEqual(planAt(16, native, "17 13 * * *").fallback, { profile: "fast" });
 
-  const plan = planAt(4.5);
-  const check = async (conclusion, launchKey = plan.launchKey) => await completedLaunchWindow(plan, {
+  const [daily, eight, four] = planAt(17).launchWindows;
+  const check = async steps => await pendingLaunchWindow([daily, eight, four], {
     repository: "example/site", token: "test", fetcher: async url => Response.json(url.includes("/workflows/")
-      ? { workflow_runs: [{ id: 42, updated_at: "2026-12-02T22:00:00Z" }] }
-      : { jobs: [{ steps: [{ name: `Verified launch data ${launchKey}`, conclusion, completed_at: "2026-12-02T22:00:00Z" }] }] }),
+      ? { workflow_runs: [{ id: 42 }] }
+      : { jobs: [{ steps }] }),
   });
-  assert.equal(await check("skipped"), false);
-  assert.equal(await check("success", planAt(8).launchKey), false);
-  assert.equal(await check("success"), true);
+  const marker = (plan, conclusion = "success", completed_at = "2026-12-03T11:00:00Z") =>
+    ({ name: `Verified launch data ${plan.launchKey}`, conclusion, completed_at });
+  assert.equal(await check([marker(daily, "skipped")]), daily);
+  assert.equal(await check([marker(daily, "success", "2026-12-03T01:00:00Z")]), daily);
+  assert.equal(await check([marker(daily)]), eight);
+  assert.equal(await check([marker(daily), marker(eight)]), four);
+  assert.equal(await check([marker(daily), marker(eight), marker(four)]), undefined);
 });
 
 test("S19 ranked preflight verifies season, patch, model and freshness without querying the PBE build", async () => {

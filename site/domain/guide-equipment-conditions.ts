@@ -5,7 +5,7 @@ import augmentCatalog from "@/data/augment-catalog.json";
 import currentPatch from "@/data/current-patch.json";
 import { augmentHref } from "./augment-library";
 import type { Section } from "./document";
-import { sectionTeams } from "./document-flow";
+import { sharedConditionBoard } from "./document-flow";
 import { heroAugmentForGuide } from "./hero-augments";
 import { itemLink } from "./links";
 import { authoredDirectoryRoutes } from "./reroll-stages";
@@ -13,6 +13,7 @@ import { sameEdition } from "./version-updates";
 import type { Item, Season, Team, TeamCondition, Unit } from "./types";
 
 export const guideConditionsAnchor = "guide-equipment-conditions";
+export { sharedConditionBoard };
 
 type ConditionRule = {
   kind: "required" | "upgrade" | "option";
@@ -135,13 +136,6 @@ function authoredCondition(rule: TeamCondition, data: Season): GuideCondition | 
   const replaced = data.items.find(item => item.id === rule.replaces);
   return { ...rule, id: item.id, name: item.name, category: conditionEquipmentCategories[category],
     item, replaced, recipient, href: itemLink(item.id, recipient?.id) };
-}
-
-export function sharedConditionBoard(section: Section, teams: Team[]) {
-  const sourceBoards = sectionTeams(section);
-  const authored = sourceBoards.find(board => board.guideConditions !== undefined) ?? teams.find(board => board.guideConditions !== undefined);
-  const id = authored?.id ?? section.reroll?.entryTeamId ?? section.primaryTeamId ?? sourceBoards[0]?.id ?? teams[0]?.id;
-  return teams.find(board => board.id === id) ?? sourceBoards.find(board => board.id === id) ?? teams[0];
 }
 
 export function conditionFromReader(row: GuideCondition, wearer?: Unit): TeamCondition {

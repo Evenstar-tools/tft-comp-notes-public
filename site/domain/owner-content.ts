@@ -48,7 +48,7 @@ export type HomeFields = z.infer<typeof homeFields>;
 export type HomeRecommendation = z.infer<typeof recommendation>;
 export type PreviousRecommendations = { build: string; published?: HomeRecommendation[]; draft?: HomeRecommendation[] };
 export type OwnerContentState = {
-  revision: number; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields;
+  revision: number; baseVersion: string; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields;
   previousRecommendations?: PreviousRecommendations;
 };
 
@@ -64,7 +64,7 @@ export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: Ho
   return rows.map((row, i) => i === index ? next : row);
 }
 
-const mutation = { revision: z.number().int().nonnegative(), publish: z.boolean() };
+const mutation = { revision: z.number().int().nonnegative(), baseVersion: z.string().min(1).max(512_000).optional(), publish: z.boolean() };
 export const ownerContentMutation = z.union([
   z.strictObject({ ...mutation, target: guideTarget, fields: guideFields }),
   z.strictObject({ ...mutation, target: homeTarget, fields: homeFields }),

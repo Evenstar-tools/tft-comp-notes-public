@@ -104,6 +104,26 @@ test("a conflicting or missing board leaves the entire candidate unchanged", () 
   assert.equal(result.snapshot, changed);
 });
 
+test("a cloud backup merges an unrelated local star change and flags shared conditions for review", () => {
+  const before = renderedBoard(preview);
+  const local = structuredClone(publishedBoardContent(before));
+  const pieceId = local.pieces[0].instanceId;
+  const stars = local.pieces[0].stars = local.pieces[0].stars === 3 ? 2 : 3;
+  const candidate = planLocalBoardEdits(preview, [override(before, local)]).snapshot;
+  const published = movedBoard(before);
+  const position = published.pieces[0].position;
+  published.guideConditions = [{ kind: "required", augmentId: "DA_AdvancedLoan" }];
+  const result = planLocalBoardEdits(candidate, [override(before, published)], { reconcile: true });
+  assert.deepEqual(result.conflicts, []);
+  assert.equal(result.ready[0].kind, "阵容配置");
+  const rendered = renderedBoard(result.snapshot);
+  const piece = rendered.pieces.find(entry => entry.instanceId === pieceId);
+  assert.equal(piece.stars, stars);
+  assert.equal(piece.position, position);
+  assert.deepEqual(rendered.guideConditions, published.guideConditions);
+  assert.equal(planLocalBoardEdits(result.snapshot, [override(before, published)], { reconcile: true }).already.length, 1);
+});
+
 test("reads the active local revision while keeping notes and draft content out of the export inventory", t => {
   const directory = mkdtempSync(join(tmpdir(), "tft-local-board-edit-"));
   const path = join(directory, "local.sqlite");

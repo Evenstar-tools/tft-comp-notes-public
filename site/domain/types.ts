@@ -90,6 +90,7 @@ export interface Team extends BoardSetup {
   boardRole?: "variant" | "stage";
   conditions?: TeamCondition[];
   guideConditions?: TeamCondition[];
+  boardOverrideConflict?: true;
   publishedRosterChanged?: true;
   publishedRosterNeedsReview?: true;
 }
