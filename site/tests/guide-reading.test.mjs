@@ -766,6 +766,24 @@ test("phase headings and separately named variants select only the relevant oper
   assert.equal(readingNotes(section,jazz).opening,"没解锁芬妮可以转爵士。");
 });
 
+test("a phase can use its public board title and share only explicitly common advice", () => {
+  const main = { id: "main", name: "九级 · 成型", pieces: [] };
+  const stage = { id: "stage", name: "八级 · 过渡", webTitle: "8级 · 先开双经纪", pieces: [] };
+  const variant = { id: "variant", name: "八级 · 爵士", pieces: [] };
+  const section = { id: "guide", teams: [main, stage, variant], blocks: [
+    { id: "main-tip", type: "text", text: "九级找两星。" },
+    { id: "common", type: "heading", text: "通用运营" },
+    { id: "common-tip", type: "text", text: "两星再交装。" },
+    { id: "stage-label", type: "heading", text: "八人口 · 先开双经纪" },
+    { id: "stage-tip", type: "text", text: "拉露恩到手就上。" },
+    { id: "variant-label", type: "heading", text: "八级 · 爵士" },
+    { id: "variant-tip", type: "text", text: "有史密奇再转。" },
+  ] };
+  assert.deepEqual(guideBody(section, stage).current.map(block => block.id),
+    ["common", "common-tip", "stage-label", "stage-tip"]);
+  assert.equal(readingNotes(section, stage).opening, "拉露恩到手就上。");
+});
+
 test("owned stars carry into combo imports and an equivalent two-star K/DA card can satisfy the requirement", () => {
   const roster = ["ziggs","neeko","lillia","lucian"].map(id => meta.units.findIndex(unit => unit.id === id));
   const result = comboStarMask(roster, 2, new Set([roster[0],roster[2]]), meta.units);

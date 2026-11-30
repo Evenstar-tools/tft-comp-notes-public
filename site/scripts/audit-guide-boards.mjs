@@ -6,7 +6,7 @@ import currentPatch from "../data/current-patch.json" with { type: "json" };
 import guidePositionReferences from "./guide-position-references.json" with { type: "json" };
 import { boardNeighbors } from "../domain/board-layout.ts";
 import { readableSection, sectionTeams } from "../domain/document-flow.ts";
-import { allBlocks, isEditorialSection, readingNotes } from "../domain/guide-reading.ts";
+import { allBlocks, isBoardLoadout, isEditorialSection, readingNotes } from "../domain/guide-reading.ts";
 import { isVersionUpdate, sameEdition } from "../domain/version-updates.ts";
 
 export { prepareAuditPublication };
@@ -144,6 +144,7 @@ export function auditGuideCopy(section) {
   const passages = [...allBlocks(section.blocks).map(block => ({
     blockId: block.id,
     text: block.text,
+    bodyCopy: !isBoardLoadout(block),
     linkedSample: linksCurrentFixedSample(block),
     richText: block.elements?.flatMap(({ text_run, mention_doc }) => [
       text_run?.content, text_run?.text_element_style?.link?.url, mention_doc?.url,
@@ -156,11 +157,19 @@ export function auditGuideCopy(section) {
   const oldStats = /(?:\bPBE\s*)?\b19\.1[a-z]?\b[^。！？\n]{0,40}\d[\d,，]*\s*场|棋盘均名\s*·/i;
   const oldThresholdTag = /【特殊运营门槛】/;
   const authorChatter = /作者(?:把这套叫|示范|原称|称之为)/;
-  return passages.flatMap(({ text = "", linkedSample, richText = [], ...source }) => [
+  const bodyRules = [
+    ["obsolete-copy-disclaimer", /站位为(?:建议|示意)|取自这\s*1\s*局|按\s*PBE\s*19\.1\.0\.\d+\s*核对/i, "删除旧版本核对和站位免责声明"],
+    ["bare-board-reference", /^[^\S\r\n]*棋盘参考[：:]/m, "棋盘来源使用独立原创署名或具名链接"],
+    ["defensive-copy", /肉装给先两星的前排|前排质量没搜出来就留八|视对局灵活调整|仅供参考/, "用具体对局条件替换防御性套话"],
+    ["visible-role-loadout", /^[^\S\r\n]*主[CＣ坦][^\S\r\n]*[：:]/im, "主C和主坦的默认配装只写入棋盘配装块"],
+  ];
+  return passages.flatMap(({ text = "", bodyCopy, linkedSample, richText = [], ...source }) => [
     ...(oldUnlock.test(text) ? [{ rule: "obsolete-unlock", severity: "error", message: "正文仍有薇恩旧版三回合解锁说明", ...source }] : []),
     ...(!linkedSample && oldStats.test(text) ? [{ rule: "obsolete-stats", severity: "error", message: "正文仍有写死的旧战绩", ...source }] : []),
     ...(oldThresholdTag.test(text) ? [{ rule: "bracket-threshold-tag", severity: "error", message: "正文禁用【特殊运营门槛】重括号前缀，请直接用简短人话写清进场或解锁条件", ...source }] : []),
     ...(authorChatter.test(text) ? [{ rule: "author-chatter", severity: "error", message: "正文禁写「作者把这套叫／作者示范」等无关叙事，署名走独立署名行、外号放 searchAliases", ...source }] : []),
+    ...(bodyCopy ? bodyRules.filter(([, pattern]) => pattern.test(text))
+      .map(([rule, , message]) => ({ rule, severity: "error", message, ...source })) : []),
     ...([text, ...richText].some(value => value && videoDomain.test(value))
       ? [{ rule: "video-link", severity: "error", message: "正文仍有视频平台外链", ...source }] : []),
   ]);
