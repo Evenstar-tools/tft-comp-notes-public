@@ -8,6 +8,166 @@
   "records": [
     {
       "sectionId": "sample-block-0275",
+      "population": 9,
+      "roster": [
+        "bard",
+        "galio",
+        "kayle",
+        "locke",
+        "mel",
+        "olaf",
+        "smeech",
+        "swain",
+        "yorick"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        64,
+        100,
+        92,
+        76,
+        41,
+        26,
+        12,
+        1
+      ],
+      "games": 412,
+      "observedOn": "2026-11-30",
+      "mean": 3.15,
+      "topFourRate": 0.8058252427184466,
+      "winRate": 0.1553398058252427
+    },
+    {
+      "sectionId": "sample-block-0307",
+      "population": 9,
+      "roster": [
+        "annie",
+        "gwen",
+        "jax",
+        "jinx",
+        "miss-fortune",
+        "nunu-willump",
+        "shyvana",
+        "tibbers",
+        "vi"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "c8b89ed3-59c9-407e-8991-26889b30a106",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_IonicSpark19_2&unit=DA_Annie19-1&unit=DA_Gwen19-1&unit=DA_Jax19-1&unit=DA_Jinx19-1&unit=DA_MissFortune19-1&unit=DA_Nunu19-1&unit=DA_Shyvana19-1&unit=DA_Tibbers19-1&unit=DA_Vi19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        3,
+        5,
+        4,
+        4,
+        2,
+        2,
+        0,
+        0
+      ],
+      "games": 20,
+      "observedOn": "2026-11-30",
+      "mean": 3.15,
+      "topFourRate": 0.8,
+      "winRate": 0.15
+    },
+    {
+      "sectionId": "sample-block-0307",
+      "roster": [
+        "gwen",
+        "jinx",
+        "shyvana"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "core",
+        "teamId": "c8b89ed3-59c9-407e-8991-26889b30a106",
+        "coreRoster": [
+          "gwen",
+          "jinx",
+          "shyvana"
+        ],
+        "traits": {
+          "ionic-spark": 5
+        },
+        "units": [
+          {
+            "unitId": "gwen",
+            "items": 3
+          }
+        ]
+      },
+      "sampleScope": "五离子火花 · 格温三件装备 · 希瓦娜和金克丝同场 · 不限结算人口",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_IonicSpark19_2&unit=DA_Gwen19-1_.%2A_3&unit=DA_Jinx19-1&unit=DA_Shyvana19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        366,
+        575,
+        516,
+        454,
+        354,
+        226,
+        133,
+        46
+      ],
+      "games": 2670,
+      "sampleNote": "五离子火花，格温三件装备，希瓦娜和金克丝同场。",
+      "observedOn": "2026-11-30",
+      "mean": 3.49,
+      "topFourRate": 0.7157303370786516,
+      "winRate": 0.13707865168539327
+    },
+    {
+      "sectionId": "sample-block-0051",
+      "population": 10,
+      "roster": [
+        "galio",
+        "jhin",
+        "k-sante",
+        "lucian",
+        "mel",
+        "miss-fortune",
+        "nasus",
+        "smeech",
+        "thresh",
+        "vladimir"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3fa1c2c2-55f7-4875-a128-d6ad337be3fd",
+        "population": 10
+      },
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&trait=DA_Jazz19_2&unit=DA_Galio19-1&unit=DA_Jhin19-1&unit=DA_KSante19-1&unit=DA_Lucian19-1&unit=DA_Mel19-1&unit=DA_MissFortune19-1&unit=DA_Nasus19-1&unit=DA_Smeech19-1&unit=DA_Thresh19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        1771,
+        616,
+        226,
+        77,
+        25,
+        6,
+        3,
+        1
+      ],
+      "games": 2725,
+      "observedOn": "2026-11-30",
+      "mean": 1.53,
+      "topFourRate": 0.9871559633027523,
+      "winRate": 0.649908256880734
+    },
+    {
+      "sectionId": "sample-block-0275",
       "population": 8,
       "roster": [
         "bard",

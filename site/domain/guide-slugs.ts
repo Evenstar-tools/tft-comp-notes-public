@@ -113,9 +113,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001261": "4-jugg-graves",
     "00000000-0000-4000-8000-000000001262": "lv9-twisted-fate",
   } },
-  "sample-block-0275": { slug: "jazz-smeech", boards: {
+  "sample-block-0275": { slug: "jazz-smeech", searchAliases: { "lv9-kayle-locke": ["爵士凯尔", "爵士天使", "九级洛克凯尔"] }, boards: {
     "00000000-0000-4000-8000-000000000014": "lv8",
     "00000000-0000-4000-8000-000000000082": "lv9",
+    "0fefbce5-45df-4a09-b2ea-60978adafe14": "lv9-kayle-locke",
   } },
   "sample-block-0367": { slug: "kda-seraphine", boards: {
     "99816bd6-efbd-4541-856b-6a0bf0def3a0": "lv8-akali",
@@ -175,9 +176,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000063": "lv5",
     "e37e7094-74df-4839-a1ca-e9005bbee85f": "lv9-heartsteel",
   } },
-  "sample-block-0307": { slug: "ionic-jinx", boards: {
+  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温"] }, boards: {
     "00000000-0000-4000-8000-000000000007": "lv8",
     "00000000-0000-4000-8000-000000000031": "lv9",
+    "c8b89ed3-59c9-407e-8991-26889b30a106": "lv9-five-ionic-gwen",
   } },
   "sample-block-0219": { slug: "pentakill-kayle", searchAliases: {
     "lv8-locke": ["三迅击鼓手三摇滚恶魔洛克", "三迅击洛克", "摇滚洛克", "洛克天使"],
@@ -190,13 +192,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "19b143ef-e315-4b8e-8081-31e13a6ec3f0": "lv8-locke",
     "7f18bb65-1662-403f-b1e2-fff9634c755f": "lv9-locke",
   } },
-  "sample-block-0051": { slug: "classical-jhin", boards: {
+  "sample-block-0051": { slug: "classical-jhin", searchAliases: { "lv10-jazz-mf": ["三爵士女枪", "三爵士厄运小姐", "十级女枪"] }, boards: {
     "00000000-0000-4000-8000-000000000006": "lv8-6-classical",
     "00000000-0000-4000-8000-000000000034": "lv9-miss-fortune",
     "00000000-0000-4000-8000-000000000059": "lv8",
     "00000000-0000-4000-8000-000000000083": "lv9-mf-carry",
     "00000000-0000-4000-8000-000000000905": "lv7",
     "00000000-0000-4000-8000-000000001138": "lv9-smeech",
+    "3fa1c2c2-55f7-4875-a128-d6ad337be3fd": "lv10-jazz-mf",
   } },
   "sample-block-0006": { slug: "kda-ahri", boards: {
     "00000000-0000-4000-8000-000000000067": "lv8-ekko",
