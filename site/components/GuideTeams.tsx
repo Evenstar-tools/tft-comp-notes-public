@@ -534,6 +534,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   }
   function renderVariantStrip() {
     if (!systems || systems.length < 2) return null;
+    const showSystemScope = systems.some(system => !system.stat && system.approvedCore);
     return <nav className="guide-variant-strip" aria-label="同套变种" data-count={systems.length} data-mobile-open={variantOpen}>
       <div className="guide-variant-strip-head">
         <h3>同套变种（{systems.length}）</h3>
@@ -548,11 +549,13 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         const current = system === currentSystem;
         const swap = !current && board ? boardRosterChange(systemEntry ?? team, board, data) : undefined;
         const change = swap?.describe() || system.change;
-        const core = !system.stat && board && !heroGuide ? guideCorePlacement(section,
-          teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true }) : undefined;
+        const core = !system.stat && !heroGuide ? system.approvedCore?.sample ?? (board && guideCorePlacement(section,
+          teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined;
         const sample = guideSystemSample(system.stat ?? core);
         const source = system.stat ? `${system.stat.sourceName} · ${familyStats.patch} · 近 ${familyStats.days} 天`
           : core && [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ");
+        const scope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名")
+          : system.stat && showSystemScope ? "体系均名" : undefined;
         const contents = <>
           <span className="guide-variant-option-copy">
             <strong>{system.title}</strong>
@@ -560,8 +563,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             {current && <small className="guide-variant-current">当前</small>}
             {change && <small className="guide-variant-change" title={change}>{swap?.describe(3) || change}</small>}
           </span>
-          {(!launchStats || system.stat || core) && optionStats(sample,
-            core && (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名"), source)}
+          {(!launchStats || system.stat || core) && optionStats(sample, scope, source)}
         </>;
         return <li key={system.sectionId + ":" + system.teamId}>{board
           ? <button type="button" className="guide-variant-option" aria-pressed={current} onClick={() => {
@@ -580,7 +582,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const allPromotionRows = detailView && currentSystem ? guidePromotionRows(displayedSystemBoards, board => {
     const enhanced = heroGuide ? teamPlacement(board, section, "augment") : undefined;
     if (enhanced?.games && enhanced.conditions?.kind !== "core") return enhanced;
-    return teamPlacement(board, section, "promotion") ?? teamPlacement(board, section, "fixed", { includeEmpty: heroGuide });
+    return [
+      teamPlacement(board, section, "promotion"),
+      teamPlacement(board, section, "fixed", { includeEmpty: heroGuide }),
+    ];
   }, placementBatch, { sameLevelBoardIds, swapsOnly: preferCoreComparison }) : [];
   const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
   const showPromotionComparison = allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
@@ -593,6 +598,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label={comparisonLabel}>
       <h3>{comparisonLabel}</h3>
       {!heroGuide && !preferCoreComparison && <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>}
+      {promotionRows.some(row => row.mixed) && <p>同级样本暂不可比，按棋盘顺序展示。</p>}
       <ul role="list">{promotionRows.map(({ board, level, label, stat, scope, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;
         const rowLabel = swapIds.has(board.id) ? level + "级换卡" : preferCoreComparison ? level + "级原盘" : label;

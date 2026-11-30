@@ -78,7 +78,8 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
 
 export type GuideCorePlacement = Pick<PlacementRating,
   "games" | "mean" | "topFourRate" | "winRate" | "conditions" | "referencesAugment" |
-  "patch" | "window" | "url" | "sampleScope" | "tone" | "systemSample">;
+  "patch" | "window" | "url" | "sampleScope" | "tone" | "systemSample" |
+  "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore">;
 
 export function guideCorePlacement(section: Section, boards: Team[], entryId: string | undefined,
   { boundOnly = false, systemOnly = false } = {}): GuideCorePlacement | undefined {

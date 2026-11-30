@@ -420,6 +420,61 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   assert.match(promoRow?.source ?? "", /^核心分层 · /);
 });
 
+test("same-level Kai comparisons select a shared fixed roster cohort over mixed fixed and core results", () => {
+  const { section } = guide("sample-block-0275");
+  const originalId = resolveBoardTeamId(section.id, "lv9");
+  const lockeId = resolveBoardTeamId(section.id, "lv9-kayle-locke");
+  const teams = sectionTeams(section);
+  const original = teams.find(team => team.id === originalId);
+  const locke = teams.find(team => team.id === lockeId);
+  assert(original && locke);
+  const batch = read("guide-placement");
+  const sample = (teamId, promotionCore, games, mean) => ({
+    ...batch.records.find(record => record.conditions?.teamId === teamId && !record.sourcePeriod &&
+      (promotionCore ? record.promotionCore : record.conditions.kind === "full")),
+    games, mean, patch: batch.patch, window: batch.window,
+  });
+  const fixedOriginal = sample(originalId, false, 2833, 3.51);
+  const fixedLocke = sample(lockeId, false, 412, 3.15);
+  const coreOriginal = sample(originalId, true, 3500, 3.44);
+  const rows = guidePromotionRows([original, locke], team => team === original
+    ? [coreOriginal, fixedOriginal] : [fixedLocke], placement);
+  assert.deepEqual(rows.map(row => [row.board.id, row.games, row.mean, row.sampleUrl]), [
+    [locke.id, 412, 3.15, fixedLocke.url],
+    [original.id, 2833, 3.51, fixedOriginal.url],
+  ]);
+});
+
+test("same-level comparisons retain editorial order for mismatched filters, windows, history and small samples", () => {
+  const { systems, boards } = guide(jazzJinx);
+  const atNine = boards(systems[0]).filter(board => usedPopulation(board.pieces) === 9);
+  assert.equal(atNine.length, 2);
+  const [first, second] = atNine;
+  const fixed = { population: 9, games: 350, mean: 4.6, patch: "PBE 19.1c", window: "最近三天",
+    url: "https://www.metatft.com/explorer?tab=comps&level=9&unit=DA_Jinx19-1&days=3&queue=PBE" };
+  const better = { ...fixed, mean: 2.5,
+    url: "https://www.metatft.com/explorer?queue=PBE&unit=DA_Smeech19-1&level=9&days=3&tab=comps" };
+  const compare = sample => guidePromotionRows([first, second], board => board === first ? fixed : sample, placement);
+  assert.deepEqual(compare(better).map(row => row.board.id), [second.id, first.id]);
+  for (const sample of [
+    { ...better, url: better.url.replace("DA_Smeech19-1", "DA_Smeech19-1_2") },
+    { ...better, url: better.url + "&unit=%21DA_Draven19-1" },
+    { ...better, url: better.url + "&trait=DA_Jazz19_2" },
+    { ...better, url: better.url.replace("queue=PBE", "queue=1100") },
+    { ...better, url: better.url.replace("days=3", "days=2") },
+    { ...better, build: "different", windowHours: 6 },
+    { ...better, conditions: { kind: "full", units: [{ unitId: "smeech", stars: 2 }] } },
+    { ...better, queryParts: [{ url: better.url, excludeUrl: fixed.url }] },
+    { ...better, sourcePeriod: { patch: "PBE 19.1b", window: "历史" } },
+    { ...better, games: 51 },
+    { ...better, url: better.url.replace("tab=comps", "tab=units"), promotionCore: true, detailOnly: true,
+      conditions: { kind: "core", population: 9, coreRoster: ["smeech"] } },
+  ]) {
+    assert.deepEqual(compare(sample).map(row => row.board.id), [first.id, second.id]);
+    assert.equal(compare(sample)[1].mean, 2.5);
+  }
+});
+
 test("header core fallback stays on >=100-game full-population core samples and rejects fixed single-level or stale records", () => {
   const { systems, boards } = guide(GUIDE_SECTION_IDS.jazzJinx);
   const [lv8, lv9] = boards(systems[0]);

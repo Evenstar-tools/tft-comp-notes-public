@@ -130,6 +130,17 @@
   background: color-mix(in srgb, var(--board-edge) 76%, var(--board-cell));
 }
 .editor .workspace .board .board-selection { z-index: 1; }
+.editor .board-manager-spotlight {
+  fill: light-dark(#ffd67470, #ffc76836);
+  stroke: light-dark(#9f661e, #ffd184);
+  filter: drop-shadow(0 0 3px light-dark(#e5ab4a, #f1ad49));
+}
+.editor .is-filled .board-manager-spotlight {
+  fill: #ffd78824;
+  stroke: #ffda80;
+  filter: drop-shadow(0 0 3px #b97420);
+}
+.editor .has-instrument .board-manager-spotlight { fill: none; }
 .editor .workspace .board .board-hex.instrument-coverage:not(.is-selected) .board-selection {
   color: light-dark(#1a6a69, #70d7c9);
   opacity: .8;
