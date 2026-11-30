@@ -3431,75 +3431,6 @@
       "winRate": 0.0
     },
     {
-      "population": 7,
-      "roster": [
-        "alune",
-        "braum",
-        "ekko",
-        "lux",
-        "malzahar",
-        "neeko",
-        "yuumi"
-      ],
-      "games": 200,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Neeko19-1&unit=DA_Yuumi19-1&unit=DA_Lux19-1&unit=DA_Alune19-1&unit=DA_Malzahar19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "conditions": {
-        "kind": "full",
-        "teamId": "00000000-0000-4000-8000-000000000017",
-        "population": 7
-      },
-      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
-      "placementCounts": [
-        1,
-        12,
-        21,
-        38,
-        31,
-        42,
-        38,
-        17
-      ],
-      "mean": 5.25,
-      "topFourRate": 0.36,
-      "winRate": 0.005
-    },
-    {
-      "population": 9,
-      "roster": [
-        "alune",
-        "baron-nashor",
-        "braum",
-        "ekko",
-        "lux",
-        "malzahar",
-        "neeko",
-        "yuumi"
-      ],
-      "games": 121,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Neeko19-1&unit=DA_Yuumi19-1&unit=DA_Lux19-1&unit=DA_Alune19-1&unit=DA_Malzahar19-1&unit=DA_BaronNashor19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "conditions": {
-        "kind": "full",
-        "teamId": "00000000-0000-4000-8000-000000000071",
-        "population": 9
-      },
-      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
-      "placementCounts": [
-        52,
-        29,
-        20,
-        10,
-        8,
-        2,
-        0,
-        0
-      ],
-      "mean": 2.17,
-      "topFourRate": 0.9173553719008265,
-      "winRate": 0.4297520661157025
-    },
-    {
       "population": 8,
       "roster": [
         "ezreal",
@@ -7519,115 +7450,6 @@
       "winRate": 0.0
     },
     {
-      "sectionId": "sample-block-0229",
-      "population": 9,
-      "roster": [
-        "alune",
-        "annie",
-        "baron-nashor",
-        "ekko",
-        "lux",
-        "malzahar",
-        "shyvana",
-        "swain"
-      ],
-      "games": 81,
-      "placementCounts": [
-        13,
-        20,
-        16,
-        17,
-        10,
-        5,
-        0,
-        0
-      ],
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_BaronNashor19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "sampleScope": "9级结算 · 固定棋盘名单 · 男爵占两人口 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
-      "conditions": {
-        "kind": "full",
-        "teamId": "0dd45d5d-496c-459b-9db2-8e05355bd6c2",
-        "population": 9
-      },
-      "mean": 3.07,
-      "topFourRate": 0.8148148148148148,
-      "winRate": 0.16049382716049382
-    },
-    {
-      "sectionId": "sample-block-0229",
-      "population": 8,
-      "roster": [
-        "alune",
-        "annie",
-        "ekko",
-        "lux",
-        "malzahar",
-        "neeko",
-        "shyvana",
-        "swain"
-      ],
-      "games": 76,
-      "placementCounts": [
-        3,
-        13,
-        17,
-        6,
-        10,
-        14,
-        13,
-        0
-      ],
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
-      "conditions": {
-        "kind": "full",
-        "teamId": "a56a62e0-a4de-4986-9917-7acfaab6c105",
-        "population": 8
-      },
-      "mean": 4.33,
-      "topFourRate": 0.5131578947368421,
-      "winRate": 0.039473684210526314
-    },
-    {
-      "sectionId": "sample-block-0229",
-      "population": 10,
-      "roster": [
-        "alune",
-        "annie",
-        "baron-nashor",
-        "ekko",
-        "lux",
-        "malzahar",
-        "neeko",
-        "shyvana",
-        "swain"
-      ],
-      "games": 11,
-      "placementCounts": [
-        3,
-        6,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0
-      ],
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_BaronNashor19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "sampleScope": "10级结算 · 固定棋盘名单 · 男爵占两人口 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
-      "conditions": {
-        "kind": "full",
-        "teamId": "cae04fb7-8a61-4ef2-8e86-b716e0b2fd13",
-        "population": 10
-      },
-      "mean": 2.0,
-      "topFourRate": 1.0,
-      "winRate": 0.2727272727272727
-    },
-    {
       "sectionId": "arcanist-taliyah-vladimir",
       "population": 8,
       "roster": [
@@ -8183,44 +8005,6 @@
       "mean": 1.8,
       "topFourRate": 0.9764397905759162,
       "winRate": 0.4895287958115183
-    },
-    {
-      "sectionId": "sample-block-0229",
-      "population": 8,
-      "roster": [
-        "alune",
-        "braum",
-        "ekko",
-        "leona",
-        "lux",
-        "malzahar",
-        "neeko",
-        "yuumi"
-      ],
-      "games": 201,
-      "placementCounts": [
-        30,
-        51,
-        44,
-        36,
-        19,
-        16,
-        4,
-        1
-      ],
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Leona19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Yuumi19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
-      "conditions": {
-        "kind": "full",
-        "teamId": "cfbd78c8-4f01-485f-8045-bcb096aa1b05",
-        "population": 8
-      },
-      "querySignature": "[8,[\"alune\",\"braum\",\"ekko\",\"leona\",\"lux\",\"malzahar\",\"neeko\",\"yuumi\"]]",
-      "build": "6045507",
-      "mean": 3.16,
-      "topFourRate": 0.8009950248756219,
-      "winRate": 0.14925373134328357
     },
     {
       "sectionId": "sample-block-0203",
@@ -9295,6 +9079,271 @@
       },
       "sampleScope": "9级结算 · 2古典乐、2–4爵士乐 · 弗拉基米尔、巴德、加里奥同场，九级加史密奇 · 纹章、人口装不限",
       "sampleNote": "核心分层 · 2古典乐、2–4爵士乐，三张核心同场，九级加史密奇"
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 7,
+      "roster": [
+        "alune",
+        "amumu",
+        "braum",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko"
+      ],
+      "games": 1966,
+      "placementCounts": [
+        19,
+        68,
+        139,
+        269,
+        387,
+        462,
+        383,
+        239
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Amumu19-1&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "7级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-30",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000017",
+        "population": 7
+      },
+      "querySignature": "[7,[\"alune\",\"amumu\",\"braum\",\"ekko\",\"lux\",\"malzahar\",\"neeko\"]]",
+      "build": "6045507",
+      "mean": 5.57,
+      "topFourRate": 0.2517802644964395,
+      "winRate": 0.009664292980671414
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 8,
+      "roster": [
+        "alune",
+        "amumu",
+        "baron-nashor",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko"
+      ],
+      "games": 222,
+      "placementCounts": [
+        40,
+        61,
+        65,
+        34,
+        16,
+        5,
+        1,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Amumu19-1&unit=DA_BaronNashor19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "8级结算 · 固定棋盘名单 · 男爵占两人口 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-30",
+      "conditions": {
+        "kind": "full",
+        "teamId": "cfbd78c8-4f01-485f-8045-bcb096aa1b05",
+        "population": 8
+      },
+      "querySignature": "[8,[\"alune\",\"amumu\",\"baron-nashor\",\"ekko\",\"lux\",\"malzahar\",\"neeko\"]]",
+      "build": "6045507",
+      "mean": 2.75,
+      "topFourRate": 0.9009009009009009,
+      "winRate": 0.18018018018018017
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 9,
+      "roster": [
+        "alune",
+        "amumu",
+        "baron-nashor",
+        "braum",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko"
+      ],
+      "games": 296,
+      "placementCounts": [
+        103,
+        103,
+        58,
+        19,
+        9,
+        3,
+        1,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Amumu19-1&unit=DA_BaronNashor19-1&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "9级结算 · 固定棋盘名单 · 男爵占两人口 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-30",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000071",
+        "population": 9
+      },
+      "querySignature": "[9,[\"alune\",\"amumu\",\"baron-nashor\",\"braum\",\"ekko\",\"lux\",\"malzahar\",\"neeko\"]]",
+      "build": "6045507",
+      "mean": 2.12,
+      "topFourRate": 0.956081081081081,
+      "winRate": 0.34797297297297297
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 9,
+      "roster": [
+        "annie",
+        "malzahar",
+        "shyvana",
+        "swain"
+      ],
+      "conditions": {
+        "kind": "core",
+        "teamId": "0dd45d5d-496c-459b-9db2-8e05355bd6c2",
+        "coreRoster": [
+          "annie",
+          "malzahar",
+          "shyvana",
+          "swain"
+        ]
+      },
+      "systemSample": true,
+      "sampleScope": "全人口 · 希瓦娜、安妮、斯维因、玛尔扎哈同场（含未上九对局）",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Annie19-1&unit=DA_Malzahar19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        72,
+        110,
+        110,
+        102,
+        124,
+        106,
+        69,
+        30
+      ],
+      "games": 723,
+      "mean": 4.161826,
+      "topFourRate": 0.5449515905947441,
+      "winRate": 0.0995850622406639,
+      "observedOn": "2026-11-30"
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 8,
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "games": 76,
+      "placementCounts": [
+        6,
+        13,
+        12,
+        6,
+        14,
+        18,
+        5,
+        2
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-30",
+      "conditions": {
+        "kind": "full",
+        "teamId": "a56a62e0-a4de-4986-9917-7acfaab6c105",
+        "population": 8
+      },
+      "querySignature": "[8,[\"alune\",\"annie\",\"ekko\",\"lux\",\"malzahar\",\"neeko\",\"shyvana\",\"swain\"]]",
+      "build": "6045507",
+      "mean": 4.22,
+      "topFourRate": 0.4868421052631579,
+      "winRate": 0.07894736842105263
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 9,
+      "roster": [
+        "alune",
+        "annie",
+        "baron-nashor",
+        "ekko",
+        "lux",
+        "malzahar",
+        "shyvana",
+        "swain"
+      ],
+      "games": 73,
+      "placementCounts": [
+        14,
+        17,
+        16,
+        13,
+        8,
+        5,
+        0,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_BaronNashor19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "9级结算 · 固定棋盘名单 · 男爵占两人口 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-30",
+      "conditions": {
+        "kind": "full",
+        "teamId": "0dd45d5d-496c-459b-9db2-8e05355bd6c2",
+        "population": 9
+      },
+      "querySignature": "[9,[\"alune\",\"annie\",\"baron-nashor\",\"ekko\",\"lux\",\"malzahar\",\"shyvana\",\"swain\"]]",
+      "build": "6045507",
+      "mean": 2.99,
+      "topFourRate": 0.821917808219178,
+      "winRate": 0.1917808219178082
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "population": 10,
+      "roster": [
+        "alune",
+        "annie",
+        "baron-nashor",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "games": 11,
+      "placementCounts": [
+        3,
+        5,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_BaronNashor19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "10级结算 · 固定棋盘名单 · 男爵占两人口 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-30",
+      "conditions": {
+        "kind": "full",
+        "teamId": "cae04fb7-8a61-4ef2-8e86-b716e0b2fd13",
+        "population": 10
+      },
+      "querySignature": "[10,[\"alune\",\"annie\",\"baron-nashor\",\"ekko\",\"lux\",\"malzahar\",\"neeko\",\"shyvana\",\"swain\"]]",
+      "build": "6045507",
+      "mean": 2.09,
+      "topFourRate": 1.0,
+      "winRate": 0.2727272727272727
     }
   ],
   "edition": "s19-pbe-19.1",

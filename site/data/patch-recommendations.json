@@ -29,11 +29,15 @@
     },
     {
       "sectionId": "sample-block-0229",
-      "teamId": "00000000-0000-4000-8000-000000000071",
-      "status": "review",
+      "teamId": "00000000-0000-4000-8000-000000000017",
+      "status": "conditional",
       "group": "reroll",
-      "override": "exclude",
-      "note": "来源体系混有其他天才变阵，暂不作为男爵条件阵容的推荐依据。"
+      "note": "法装顺、玛尔扎哈和阿木木多就停七追双三；开局早来玛尔扎哈且经济好可走两星上人口开大龙。",
+      "timing": "法装顺，玛尔扎哈与阿木木来得多，或开局早来玛尔扎哈走速九大龙。",
+      "upgrade": "追三线阿木木单顶 pos 4，攒满 6 万伤与 5 乐器八级上男爵、九级补布隆。",
+      "sources": [
+        "https://www.metatft.com/pbe-comps#DA_Prodigy19-DA_Malzahar19-DA_Amumu19"
+      ]
     },
     {
       "sectionId": "sample-block-0122",

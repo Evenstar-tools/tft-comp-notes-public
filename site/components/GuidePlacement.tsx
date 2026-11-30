@@ -66,7 +66,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
     edition: data.id,
     augmentId,
     teamId: team.id,
-    requireBoundFull: scope !== "promotion" && section.reroll?.added.includes(team.id),
+    requireBoundFull: scope !== "promotion" && scope !== "core" && section.reroll?.added.includes(team.id),
     preferBoundCore: scope === "core" || scope === "promotion",
     includeEmpty,
     traitLevels,
