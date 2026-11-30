@@ -25,8 +25,8 @@ test("the published Smeech routes reach nine non-unique traits with the original
   assert.equal(five.primaryTeamId, board(five, "0082").id);
   assert.equal(five.category, "高费阵容");
   assert.equal(guideSectionWithCurrentNames(five).title, "三爵士五杀史密奇");
-  assert.equal(jhin.teams.length, 6);
-  assert.equal(five.teams.length, 2);
+  assert.equal(jhin.teams.length, 7);
+  assert.equal(five.teams.length, 3);
   assert.equal(active(board(jhin, "0059").pieces).length, 8);
   assert.equal(active(add(board(jhin, "0059"), "senna")).length, 9);
   for (const id of ["0034", "0083"]) {
@@ -193,7 +193,7 @@ test("merged links select their retained boards and retired guides are omitted f
     { ...graves, id: "sample-block-0452", teams: variants },
   ] };
   const updated = migrateS19GuideSnapshot(legacy);
-  assert.deepEqual(updated.sections.map(s => [s.id, s.teams.length]), [[five.id, 2], [anchor.id, 6], [kayle.id, 5], [graves.id, 8]]);
+  assert.deepEqual(updated.sections.map(s => [s.id, s.teams.length]), [[five.id, 3], [anchor.id, 7], [kayle.id, 5], [graves.id, 8]]);
   assert.equal(updated.sections[2].team, kayle.team);
   assert.equal(updated.sections[3].team, graves.team);
   assert.deepEqual(updated.sections[3].teams.slice(-3), variants);

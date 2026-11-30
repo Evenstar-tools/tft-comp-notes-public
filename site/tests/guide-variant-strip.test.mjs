@@ -62,6 +62,7 @@ const family = {
 };
 const settlementMeans = {
   [id("1138")]: 2.93, [id("0034")]: 3.99, [id("0083")]: 3.99, [id("0059")]: 5.30,
+  [resolveBoardTeamId(classicalJhin, "lv10-jazz-mf")]: 1.53,
   [id("1251")]: 4.04, [id("1253")]: 4.40, [id("1252")]: 5.54,
 };
 function rate(board) {
@@ -77,7 +78,9 @@ function guide(sectionId, batch = family, reviewedRollingPatch) {
   const data = section.gameData ?? publication.season;
   const systems = guideSystems(section, batch, data.id, patch, placement.minGames, reviewedRollingPatch);
   const boards = system => teams.filter(board => system.boardIds.includes(board.id));
-  return { section, systems, boards, comparison: system => guidePromotionRows(boards(system), rate, placement) };
+  const comparison = (system, currentId = system.teamId) =>
+    guidePromotionRows(guideSystemDisplayBoards(section, boards(system), teams.find(team => team.id === currentId)), rate, placement);
+  return { section, systems, boards, comparison };
 }
 
 test("Graves keeps the eight-level swap and Twisted Fate in the AD route", () => {
@@ -110,6 +113,15 @@ test("Jhin ranks three level-nine cards together and keeps Classical Jhin/Yuumi 
     [id("0083"), "9级补卡", "3.99"], [id("0059"), "停在8级", "5.30"],
   ]);
   assert.equal(comparison(systems[0]).at(-1).stat.tone, "limited");
+  const cap = resolveBoardTeamId(classicalJhin, "lv10-jazz-mf");
+  for (const selected of [id("0083"), cap]) {
+    const rows = comparison(systems[0], selected);
+    assert.deepEqual(rows.filter(row => row.board.id === cap || row.board.id === id("0083"))
+      .map(({ board, label, stat }) => [board.id, label, stat.mean]), [
+      [cap, "10级补卡", "1.53"], [id("0083"), "停在9级", "3.99"],
+    ]);
+  }
+  assert(!comparison(systems[0], id("1138")).some(row => row.board.id === cap));
 });
 
 test("Jazz Jinx has one system and two level-nine additions with their own fixed settlement results", () => {
