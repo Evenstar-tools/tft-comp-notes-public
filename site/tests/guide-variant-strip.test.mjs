@@ -235,6 +235,13 @@ test("authored upgrades and swaps remain accessible within their route", () => {
   assert.equal(asheSystems[0].stat, ashe);
   const zoeSystems = guide("sample-block-1004", batch).systems;
   assert(zoeSystems.find(system => system.teamId === id("1126"))?.boardIds.includes(id("1094")));
+
+  const baron = guide("sample-block-0229", batch);
+  const baronRoute = baron.boards(baron.systems.find(system => system.teamId === baron9));
+  for (const current of baronRoute) {
+    const displayed = guideSystemDisplayBoards(baron.section, baronRoute, current);
+    assert.deepEqual(displayed.map(board => board.id).sort(), [baron8, baron9, baron10].sort());
+  }
 });
 
 test("Viego keeps the six-Slayer board at level seven when moving to and from the Garen upgrade", () => {

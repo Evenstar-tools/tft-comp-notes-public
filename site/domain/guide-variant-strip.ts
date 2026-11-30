@@ -161,17 +161,20 @@ export function guideSystemDisplayBoards(section: Section, boards: Team[], curre
   const equivalents = new Map(section.reroll?.stages.flatMap(stage =>
     stage.boardRole !== "variant" && stage.equivalentStageId && byId.has(stage.equivalentStageId)
       ? [[stage.teamId, stage.equivalentStageId] as const] : []));
-  const variantUpgrades = new Map(section.reroll?.stages.flatMap(stage => {
+  const variantParents = new Map(section.reroll?.stages.flatMap(stage => {
     const parent = stage.parentTeamId && byId.get(stage.parentTeamId);
-    const board = byId.get(stage.teamId);
-    return stage.boardRole === "stage" && parent && parent.boardRole === "variant" && board &&
-      population(board) > population(parent) ? [[board.id, parent.id] as const] : [];
+    return stage.boardRole === "stage" && parent && parent.boardRole === "variant" && byId.has(stage.teamId)
+      ? [[stage.teamId, parent] as const] : [];
   }));
-  const currentRoute = variantUpgrades.get(current.id) ?? current.id;
+  const currentRoute = variantParents.get(current.id)?.id ?? current.id;
   // An existing legacy link still shows that board in place of its canonical stage.
   const replaced = equivalents.get(current.id);
-  return boards.filter(board => board.id === current.id || (board.id !== replaced && !equivalents.has(board.id) &&
-    (!variantUpgrades.has(board.id) || variantUpgrades.get(board.id) === currentRoute)));
+  return boards.filter(board => {
+    if (board.id === current.id) return true;
+    if (board.id === replaced || equivalents.has(board.id)) return false;
+    const parent = variantParents.get(board.id);
+    return !parent || parent.id === currentRoute || population(board) <= population(parent);
+  });
 }
 
 export function guideSameLevelSwaps(section: Section, boards: Team[]) {
