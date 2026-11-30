@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { itemMap, season } from "@/data";
+import { itemMap, season, traitMemberBonuses, unitMap } from "@/data";
 import { emblemItemId, emblemLink } from "@/domain/links";
 import { traitActivationText } from "@/domain/trait-activation.mjs";
 import reference from "@/data/trait-reference.json";
@@ -54,11 +54,28 @@ export function MatrixTraitDetails({ trait, compact = false, showEmblem = true, 
   const effect = info?.summary || trait.description.replace(/^\s*[(（]1[)）]\s*/, "");
   const emblemItem = itemMap.get(emblemItemId(trait.id));
   const emblem = info?.emblem ?? emblemItem;
+  const memberBonuses = traitMemberBonuses.get(trait.id);
   const activation = traitActivationText(trait, holderName, showBasicActivation);
   return (
     <div className={compact ? "matrix-trait-info is-inline" : "matrix-trait-info"}>
       {activation && <p><strong className="matrix-rule-label">开启条件</strong>{activation}</p>}
       {effect && <p>{effect}</p>}
+      {!!memberBonuses?.length && <section className="matrix-member-bonuses">
+        <h3>全队加成</h3>
+        <dl>{memberBonuses.map(({ unitId, effect, condition }) => {
+          const unit = unitId && unitMap.get(unitId);
+          if (!unit && !emblem) return null;
+          const image = unit ? unit.image : emblem?.image;
+          return <div key={unitId ?? "emblem"}>
+            <dt>
+              {image && <img src={image} width={20} height={20} alt="" loading="lazy" />}
+              {unit ? unit.name : emblem?.name}
+              {condition && <small>（{condition}）</small>}
+            </dt>
+            <dd>{effect}</dd>
+          </div>;
+        })}</dl>
+      </section>}
       {renderTiers ? renderTiers(info?.tiers ?? []) : !!info?.tiers.length && <dl className="matrix-tiers">{info.tiers.map(tier => (
         <div key={tier.min}><dt>{tier.min}</dt><dd>{tier.description}</dd></div>
       ))}</dl>}

@@ -550,6 +550,13 @@
 .matrix-tiers>div {display:grid;grid-template-columns:26px minmax(0,1fr);align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
 .matrix-tiers dt {font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .matrix-tiers dd {margin:0}
+.matrix-member-bonuses {margin:14px 0}
+.matrix-member-bonuses h3 {margin:0 0 4px;font-size:inherit}
+.matrix-member-bonuses dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,272px),1fr));gap:0 16px;margin:0}
+.matrix-member-bonuses dl>div {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 8px;padding:5px 0;border-top:1px solid var(--line)}
+.matrix-member-bonuses dt {display:flex;flex-wrap:wrap;align-items:center;gap:0 5px}
+.matrix-member-bonuses img {border-radius:3px}
+.matrix-member-bonuses dd {margin:0;font-variant-numeric:tabular-nums}
 .matrix-emblem {padding-top:12px;border-top:1px solid var(--line);margin-top:6px}
 .matrix-emblem img {border-radius:4px}
 .matrix-rule-label {margin-inline-end:.55em;font-weight:650;color:var(--text)}

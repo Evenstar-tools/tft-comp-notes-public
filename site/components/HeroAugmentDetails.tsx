@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { itemMap } from "@/data";
+import { itemMap, traitMap, traitMemberBonuses } from "@/data";
 import { augmentHref } from "@/domain/augment-library";
 import { itemLink } from "@/domain/links";
 import { itemAliases } from "@/domain/roster-import";
@@ -55,6 +55,10 @@ export function HeroSkill({ unit, augment, defaultAugmented = false, augmented, 
   const name = enhanced?.label ?? unit.abilityName;
   const mana = enhanced ? enhanced.startingMana + "/" + enhanced.maxMana : unit.mana;
   const role = enhanced?.role ?? augment?.baseRole;
+  const bonuses = [...traitMemberBonuses].flatMap(([traitId, entries]) => {
+    const bonus = entries.find(entry => entry.unitId === unit.id);
+    return bonus ? [{ traitId, ...bonus }] : [];
+  });
   return <>
     <section className="detail-section hero-skill" id={sectionId} tabIndex={sectionId ? -1 : undefined}>
       <div className="hero-skill-heading">
@@ -72,6 +76,12 @@ export function HeroSkill({ unit, augment, defaultAugmented = false, augmented, 
         {mana && <span className="mana">法力 {mana}</span>}
       </div>}
       <p className="ability-text">{(enhanced ? enhanced.ability : unit.ability) || "技能资料待补充"}</p>
+      {!!bonuses.length && <ul className="hero-trait-bonuses">
+        {bonuses.map(({ traitId, effect, condition }) => <li key={traitId}>
+          <a className="text-link" href={"/traits?" + new URLSearchParams({ trait: traitId })}>{condition ?? traitMap.get(traitId)?.name}</a>
+          <span>全队 {effect}</span>
+        </li>)}
+      </ul>}
     </section>
     {enhanced && showGear && <HeroAugmentGear augment={enhanced} wornItems={wornItems} />}
   </>;
