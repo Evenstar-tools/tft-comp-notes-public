@@ -3,9 +3,9 @@ import { publicGuidePublication } from "@/server/publication";
 import { DocumentView } from "@/components/DocumentView";
 import { OwnerGate } from "@/components/OwnerGate";
 import { familyVariants, groupGuides } from "@/domain/guide-families";
-import { teamPlacement } from "@/components/GuidePlacement";
-import { recommendationTier } from "@/domain/guide-family-stats";
-import { guideSystems, rankGuideSystems } from "@/domain/guide-variant-strip";
+import { guideCorePlacement, teamPlacement } from "@/components/GuidePlacement";
+import { sectionTeams } from "@/domain/document-flow";
+import { approvedGuideSystemCore, guideSystems, selectGuideSystem } from "@/domain/guide-variant-strip";
 import { canonicalGuidePath } from "@/domain/guide-slugs";
 import { isVersionUpdate, publishedVersionUpdates, versionUpdateLink } from "@/domain/version-updates";
 import { season } from "@/data";
@@ -56,8 +56,18 @@ export default async function Guide({
   const variants = Object.fromEntries((family?.boards ?? []).filter(b => b.section.id === section.id)
     .map(b => [b.team.id, familyVariants(family!, b.team.id)]));
   const recommendations = currentPatchRecommendations(live);
-  const systemsFor = (candidate: typeof section) => guideSystems(candidate, familyStats,
-    (candidate.gameData ?? live.season).id, currentPatch, placementBatch.minGames, recommendations?.reviewedRollingPatch);
+  const systemsFor = (candidate: typeof section) => {
+    const teams = sectionTeams(candidate);
+    return guideSystems(candidate, familyStats, (candidate.gameData ?? live.season).id, currentPatch,
+      placementBatch.minGames, recommendations?.reviewedRollingPatch).map(system => {
+      if (system.stat) return system;
+      const boards = teams.filter(board => system.boardIds.includes(board.id));
+      const sample = guideCorePlacement(candidate, boards, system.teamId, { boundOnly: true, systemOnly: true });
+      const boundBoard = sample?.conditions?.teamId;
+      const approvedCore = boundBoard && approvedGuideSystemCore(sample, boundBoard, currentPatch.build);
+      return approvedCore ? { ...system, approvedCore } : system;
+    });
+  };
   const localSystems = systemsFor(section);
   const siblings = Object.values(variants).flat().filter(variant => variant.sectionId !== section.id);
   const siblingSystems = (family?.sections ?? []).filter(candidate => candidate.id !== section.id).flatMap(candidate =>
@@ -65,14 +75,11 @@ export default async function Guide({
       const sibling = siblings.find(variant => variant.sectionId === candidate.id && system.boardIds.includes(variant.teamId));
       return sibling ? [{ ...system, change: sibling.change }] : [];
     }));
-  const systems = rankGuideSystems([...localSystems, ...siblingSystems]);
-  const best = systems.find(system => recommendationTier(system.stat) === "recommended");
-  const bestLocal = localSystems.find(system => recommendationTier(system.stat) === "recommended");
-  const siblingEntry = team === undefined && !initialStage && !initialFlex && !linkParams.poster && !linkParams.stats &&
-    best && best.sectionId !== section.id ? live.sections.find(candidate => candidate.id === best.sectionId) : undefined;
-  const defaultTeam = siblingEntry ? best?.teamId : bestLocal?.teamId ?? section.reroll?.entryTeamId ?? preferred?.id;
-  if (siblingEntry) {
-    redirect(canonicalGuidePath(siblingEntry.id, defaultTeam, linkParams));
+  const authoredTeam = section.reroll?.entryTeamId ?? preferred?.id ?? section.primaryTeamId ?? sectionTeams(section)[0]?.id;
+  const allowSibling = team === undefined && !initialStage && !initialFlex && !linkParams.poster && !linkParams.stats;
+  const selection = selectGuideSystem([...localSystems, ...siblingSystems], { sectionId: section.id, teamId: authoredTeam }, allowSibling);
+  if (selection.sectionId !== section.id) {
+    redirect(canonicalGuidePath(selection.sectionId, selection.teamId, linkParams));
   }
   const patchAdvice = recommendations?.entries.filter(entry => entry.sectionId === section.id).map(entry => ({
     teamId: entry.teamId, note: entry.note, label: "本版 · " + patchRecommendationLabels[entry.status],
@@ -81,9 +88,9 @@ export default async function Guide({
   const content = (
     <div className="reading-page guide-detail-page">
       <DocumentView section={section} gameData={section.gameData ?? live.season} publicationId={live.id}
-        initialTeam={teamId} defaultTeam={defaultTeam}
+        initialTeam={teamId} defaultTeam={selection.teamId}
         initialStage={initialStage} initialFlex={initialFlex}
-        variants={variants} systems={systems} openPoster={poster === "1"} returnTo={returnTo}
+        variants={variants} systems={selection.systems} openPoster={poster === "1"} returnTo={returnTo}
         initialPosterShare={poster === "1" ? posterShare : undefined} patchAdvice={patchAdvice} />
     </div>
   );

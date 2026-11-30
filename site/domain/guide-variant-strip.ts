@@ -10,12 +10,23 @@ import { usedPopulation } from "./team.ts";
 import type { Team } from "./types";
 import { isLiveLaunchTransition } from "./version-updates.ts";
 
-export type GuideSystem = { sectionId: string; teamId: string; boardIds: string[]; title: string; stat?: GuideFamilyStat; change?: string };
+type SystemCoreSample = Pick<PlacementRating, "games" | "mean" | "winRate" | "topFourRate" | "url" |
+  "conditions" | "systemSample" | "sampleScope" | "patch" | "window" | "build" | "sourcePeriod" |
+  "queryParts" | "detailOnly" | "promotionCore" | "referencesAugment">;
+type ApprovedSystemCore = {
+  cohort: string;
+  sample: SystemCoreSample & { mean: number; winRate: number; topFourRate: number };
+};
+export type GuideSystem = {
+  sectionId: string; teamId: string; boardIds: string[]; title: string; stat?: GuideFamilyStat;
+  approvedCore?: ApprovedSystemCore; change?: string;
+};
 type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
 type Thresholds = Pick<PlacementBatch, "minGames" | "greenThrough" | "redFrom">;
 type Phase = { team?: Team; label: string; text: string; detail?: string };
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const population = (board: Team) => usedPopulation(board.pieces);
+const plainMetaTftUnit = /^DA_[A-Za-z0-9]+-\d+$/;
 
 function addedSeats(a: Team, b: Team) {
   const delta = population(b) - population(a);
@@ -32,6 +43,68 @@ function addedSeats(a: Team, b: Team) {
 export function rankGuideSystems(systems: GuideSystem[]) {
   return [...systems].sort((a, b) => (a.stat?.mean ?? Infinity) - (b.stat?.mean ?? Infinity) ||
     (b.stat?.games ?? 0) - (a.stat?.games ?? 0));
+}
+
+export function approvedGuideSystemCore(sample: SystemCoreSample | undefined, teamId: string,
+  currentBuild?: string): ApprovedSystemCore | undefined {
+  if (!sample?.systemSample || sample.conditions?.teamId !== teamId || sample.conditions.kind !== "core" ||
+      sample.conditions.population !== undefined || sample.conditions.augmentId || sample.conditions.trait ||
+      Object.keys(sample.conditions.traits ?? {}).length || sample.sourcePeriod ||
+      sample.detailOnly || sample.promotionCore || sample.referencesAugment || sample.queryParts?.length ||
+      sample.conditions.units?.some(unit => unit.stars !== undefined || unit.items !== undefined ||
+        unit.completedItems !== undefined || unit.itemIds?.length) ||
+      (currentBuild && sample.build && sample.build !== currentBuild) || !URL.canParse(sample.url)) return;
+  const { games, mean, winRate, topFourRate } = sample;
+  if (mean === undefined || winRate === undefined || topFourRate === undefined ||
+      recommendationTier({ games, mean, winRate }) === "review" || !Number.isFinite(winRate) ||
+      !Number.isFinite(topFourRate) || winRate < 0 || winRate > topFourRate || topFourRate > 1) return;
+  const url = new URL(sample.url);
+  const params = url.searchParams;
+  const units = params.getAll("unit");
+  const required = ["tab", "set", "queue", "patch", "days"];
+  const allowed = new Set([...required, "b_patch", "unit"]);
+  // Only plain, all-level inclusion queries can compare their different authored core rosters.
+  if (url.origin !== "https://www.metatft.com" || url.pathname !== "/explorer" || params.get("tab") !== "units" ||
+      required.some(key => params.getAll(key).length !== 1 || !params.get(key)) || params.getAll("b_patch").length > 1 ||
+      [...params.keys()].some(key => !allowed.has(key)) || !/^[1-9]\d*$/.test(params.get("days") ?? "") || !units.length ||
+      new Set(units).size !== units.length || units.some(unit => !plainMetaTftUnit.test(unit))) return;
+  params.delete("unit");
+  params.sort();
+  const cohort = JSON.stringify([currentBuild ?? sample.build, sample.patch, sample.window, params.toString(), units.length]);
+  return { cohort, sample: { ...sample, mean, winRate, topFourRate } };
+}
+
+export function selectGuideSystem(
+  systems: GuideSystem[], authored: { sectionId: string; teamId?: string }, allowSibling = true,
+) {
+  const ranked = rankGuideSystems(systems);
+  const entry = ranked.find(system => system.sectionId === authored.sectionId && authored.teamId &&
+    system.boardIds.includes(authored.teamId));
+  const eligible = allowSibling ? ranked : ranked.filter(system => system.sectionId === authored.sectionId);
+  let ordered = ranked;
+  let recommended: GuideSystem | undefined;
+  if (entry?.approvedCore && !entry.stat) {
+    const cohort = entry.approvedCore.cohort;
+    const comparable = eligible.filter((system): system is GuideSystem & { approvedCore: ApprovedSystemCore } =>
+      !system.stat && system.approvedCore?.cohort === cohort);
+    const rankedCore = [...comparable].sort((a, b) =>
+      a.approvedCore.sample.mean - b.approvedCore.sample.mean ||
+      b.approvedCore.sample.games - a.approvedCore.sample.games);
+    if (rankedCore.length > 1) {
+      recommended = rankedCore.find(system => recommendationTier(system.approvedCore.sample) === "recommended");
+      const remaining = rankedCore.values();
+      const compared = new Set<GuideSystem>(comparable);
+      ordered = ranked.map(system => compared.has(system) ? remaining.next().value ?? system : system);
+    }
+  } else {
+    recommended = eligible.find(system => recommendationTier(system.stat) === "recommended");
+  }
+  const first = recommended ?? entry;
+  return {
+    sectionId: recommended?.sectionId ?? authored.sectionId,
+    teamId: recommended?.teamId ?? authored.teamId,
+    systems: first ? [first, ...ordered.filter(system => system !== first)] : ordered,
+  };
 }
 
 type GuidePatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
@@ -52,7 +125,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
   const hero = !!heroAugmentForGuide(section) || section.category === heroAugmentCategory;
   const directoryRoutes = authoredDirectoryRoutes(section);
   const sameGuide = (row: Pick<GuideFamilyStat, "sectionId" | "heroAugment" | "teamId">) =>
-    (!launch || validBatch) && batch.seasonId === edition && row.sectionId === section.id && !!row.heroAugment === hero &&
+    validBatch && batch.seasonId === edition && row.sectionId === section.id && !!row.heroAugment === hero &&
     (!directoryRoutes.length || directoryRoutes.some(route => route.teamId === (row.teamId ?? primary.id)));
   const rows = batch.rows.filter(row => sameGuide(row) && recommendationTier(row) !== "review" && row.games >= minGames &&
     Number.isFinite(row.winRate) && Number.isFinite(row.topFourRate) && row.winRate >= 0 &&
@@ -244,34 +317,76 @@ export function guideHeaderCoreSample(
   return undefined;
 }
 
+type PromotionThresholds = Thresholds & Pick<PlacementBatch, "build">;
+
+function promotionCohort(sample: PlacementRating, batch: PromotionThresholds) {
+  if (sample.sourcePeriod || sample.queryParts?.length || sample.games < batch.minGames || sample.mean === undefined ||
+      (sample.build && batch.build && sample.build !== batch.build) ||
+      !Number.isFinite(sample.mean) || sample.mean < 1 || sample.mean > 8 || !URL.canParse(sample.url)) return;
+  const kind = placementEvidenceKind(sample);
+  const url = new URL(sample.url);
+  // A fixed roster is the variable under comparison. Star and equipment qualifiers still affect the cohort.
+  const filters = [...url.searchParams].filter(([name, value]) =>
+    kind !== "fixed" || name !== "unit" || !plainMetaTftUnit.test(value));
+  const conditions = sample.conditions;
+  const units = (conditions?.units ?? []).map(unit => [
+    unit.unitId, unit.stars, unit.items, unit.completedItems, [...(unit.itemIds ?? [])].sort(),
+  ]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  return JSON.stringify([
+    kind, url.origin, url.pathname, filters.sort(), sample.patch, sample.build ?? batch.build, sample.window, sample.windowHours,
+    conditions?.population ?? sample.population, conditions?.augmentId, sample.referencesAugment,
+    sample.augmentBuild?.kind, conditions?.trait?.id, conditions?.trait?.level,
+    Object.entries(conditions?.traits ?? {}).sort(), [...(conditions?.coreRoster ?? [])].sort(), units,
+  ]);
+}
+
 export function guidePromotionRows(
   boards: Team[],
-  rate: (board: Team) => PlacementRating | undefined,
-  batch: Thresholds,
+  rate: (board: Team) => PlacementRating | (PlacementRating | undefined)[] | undefined,
+  batch: PromotionThresholds,
   { sameLevelBoardIds, swapsOnly = false }: { sameLevelBoardIds?: ReadonlySet<string>; swapsOnly?: boolean } = {},
 ) {
   const levels = [...new Set(boards.map(population))].sort((a, b) => b - a).slice(0, 2);
   const compared = boards.filter(board => sameLevelBoardIds?.has(board.id) ||
     (!swapsOnly && levels.includes(population(board))));
   if (compared.length < 2) return [];
-  const rows = compared.map(board => {
-    const level = population(board);
-    const stop = level < levels[0];
-    const sample = boardSample(rate(board));
-    const mean = sample && sample.games > 50 ? sample.mean : undefined;
-    const small = !!sample && sample.games > 0 && sample.games < batch.minGames;
-    const topFour = sample && mean !== undefined && sample.topFourRate !== undefined && !sample.referencesAugment;
-    const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${formatGameCount(sample.games)}场`, small && "少量样本"]
-      .filter(Boolean).join(" · ") : "暂无数据";
-    const sampleType = sample?.referencesAugment ? "同装" : sample?.conditions?.augmentId ? "实选强化" : undefined;
-    const scope = [sample?.sourcePeriod && "历史", sampleType].filter(Boolean).join(" · ") || undefined;
-    const basis = sample?.referencesAugment ? "同装样本" : sample?.promotionCore ? "核心分层" : "固定结算";
-    return { board, level, stop, label: stop ? `停在${level}级` : `${level}级补卡`,
-      stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
-      mean, games: sample?.games, sampleUrl: sample?.url,
-      source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
-      scope,
-      note: sample?.sampleNote };
-  }).sort((a, b) => b.level - a.level || (a.mean ?? Infinity) - (b.mean ?? Infinity));
-  return rows;
+  return [...new Set(compared.map(population))].sort((a, b) => b - a).flatMap(level => {
+    const options = compared.filter(board => population(board) === level).map(board => {
+      const supplied = rate(board);
+      const candidates = (Array.isArray(supplied) ? supplied : [supplied]).flatMap(rating => {
+        const sample = boardSample(rating);
+        return sample ? [{ sample, cohort: promotionCohort(sample, batch) }] : [];
+      });
+      return { board, candidates };
+    });
+    const eligible = options.filter(({ candidates }) => candidates.some(candidate => candidate.cohort !== undefined));
+    const common = eligible.length > 1 ? eligible[0].candidates.find(({ cohort }) => cohort !== undefined &&
+      eligible.every(({ candidates }) => candidates.some(candidate => candidate.cohort === cohort)))?.cohort : undefined;
+    const selections = options.map(({ board, candidates }) => {
+      const aligned = common === undefined ? undefined : candidates.find(candidate => candidate.cohort === common)?.sample;
+      const current = candidates.filter(({ sample }) => !sample.sourcePeriod);
+      const sample = aligned ?? current.find(({ sample }) => sample.games > 0)?.sample ?? current[0]?.sample ?? candidates[0]?.sample;
+      return { board, sample, sortMean: aligned?.mean ?? Infinity, sortGames: aligned?.games ?? 0 };
+    });
+    if (common) selections.sort((a, b) => a.sortMean - b.sortMean || b.sortGames - a.sortGames);
+    const mixed = !common && selections.filter(({ sample }) => sample && sample.games > 50 && sample.mean !== undefined).length > 1;
+
+    return selections.map(({ board, sample }) => {
+      const stop = level < levels[0];
+      const mean = sample && sample.games > 50 ? sample.mean : undefined;
+      const small = !!sample && sample.games > 0 && sample.games < batch.minGames;
+      const topFour = sample && mean !== undefined && sample.topFourRate !== undefined && !sample.referencesAugment;
+      const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${formatGameCount(sample.games)}场`, small && "少量样本"]
+        .filter(Boolean).join(" · ") : "暂无数据";
+      const sampleType = sample?.referencesAugment ? "同装" : sample?.conditions?.augmentId ? "实选强化" : undefined;
+      const basis = sample?.referencesAugment ? "同装样本" : sample?.promotionCore ? "核心分层" : "固定结算";
+      const scope = [sample?.sourcePeriod && "历史", sampleType ?? (sample && mixed ? basis : undefined)].filter(Boolean).join(" · ") || undefined;
+      return { board, level, stop, label: stop ? `停在${level}级` : `${level}级补卡`,
+        stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
+        mean, games: sample?.games, sampleUrl: sample?.url,
+        source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
+        scope,
+        note: sample?.sampleNote, mixed };
+    });
+  });
 }
