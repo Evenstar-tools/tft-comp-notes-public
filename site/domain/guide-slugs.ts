@@ -273,7 +273,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1c424859-acec-469d-afda-be5244334c5d": "lv9",
     "86805d25-91a4-4fc1-89fc-ae4d92b5022d": "lv8",
   } },
-  "renegade-qiyana-samira": { slug: "renegade-qiyana-samira", boards: {
+  "renegade-qiyana-samira": { slug: "renegade-qiyana-samira", searchAliases: { "lv6": ["非主流奇亚娜", "赌奇亚娜莎弥拉"] }, boards: {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
   } },

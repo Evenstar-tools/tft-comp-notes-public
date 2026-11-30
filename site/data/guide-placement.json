@@ -5816,20 +5816,25 @@
         "qiyana",
         "samira"
       ],
-      "games": 2884,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1_3&unit=DA_Samira19-1_3&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "observedOn": "2026-11-29",
-      "sampleScope": "奇亚娜三星 · 莎弥拉三星同场",
+      "games": 1503,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1_3&unit=DA_Nasus19-1_3&unit=DA_Samira19-1_3&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "observedOn": "2026-11-30",
+      "sampleScope": "奇亚娜、内瑟斯、莎弥拉均为三星 · 不限结算人口",
       "conditions": {
         "teamId": "9c60581e-2adb-400b-be09-8e04fb2bdef2",
         "kind": "core",
         "coreRoster": [
           "qiyana",
+          "nasus",
           "samira"
         ],
         "units": [
           {
             "unitId": "qiyana",
+            "stars": 3
+          },
+          {
+            "unitId": "nasus",
             "stars": 3
           },
           {
@@ -5839,18 +5844,18 @@
         ]
       },
       "placementCounts": [
-        395,
-        501,
-        492,
-        465,
-        359,
-        333,
-        219,
-        120
+        210,
+        300,
+        301,
+        265,
+        177,
+        152,
+        72,
+        26
       ],
-      "mean": 3.82,
-      "topFourRate": 0.6425104022191401,
-      "winRate": 0.1369625520110957
+      "mean": 3.51,
+      "topFourRate": 0.7159015302727878,
+      "winRate": 0.13972055888223553
     },
     {
       "sectionId": "renegade-qiyana-samira",
