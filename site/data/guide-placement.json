@@ -6603,6 +6603,10 @@
             "items": 3
           }
         ]
+      },
+      "sourcePeriod": {
+        "patch": "PBE 19.1c",
+        "window": "旧棋盘 · 近三天 · 19.1c 滚动"
       }
     },
     {
@@ -8747,6 +8751,43 @@
       "mean": 3.8,
       "topFourRate": 0.6813953488372093,
       "winRate": 0.06773255813953488
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "population": 7,
+      "roster": [
+        "annie",
+        "ekko",
+        "galio",
+        "lucian",
+        "senna",
+        "swain",
+        "yasuo"
+      ],
+      "querySignature": "[7,[\"annie\",\"ekko\",\"galio\",\"lucian\",\"senna\",\"swain\",\"yasuo\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+        "population": 7
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Galio19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Swain19-1&unit=DA_Yasuo19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "games": 1,
+      "observedOn": "2026-11-29",
+      "mean": 8.0,
+      "topFourRate": 0.0,
+      "winRate": 0.0
     }
   ],
   "edition": "s19-pbe-19.1",
