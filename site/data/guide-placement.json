@@ -4196,23 +4196,23 @@
         "teamId": "00000000-0000-4000-8000-000000001177",
         "population": 7
       },
-      "games": 816,
-      "mean": 5.44,
+      "games": 796,
+      "mean": 5.42,
       "url": "https://www.metatft.com/explorer?level=7&duplicate_unit_count=0&tab=comps&set=TFTSet19&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "sampleScope": "PBE 19.1c 滚动窗口 · 固定名单 · 无重复弈子 · 纹章与人口装不限",
       "observedOn": "2026-11-29",
       "placementCounts": [
         25,
-        35,
-        57,
+        32,
+        60,
         121,
-        160,
-        146,
-        161,
-        111
+        155,
+        142,
+        156,
+        105
       ],
-      "topFourRate": 0.2916666666666667,
-      "winRate": 0.030637254901960783
+      "topFourRate": 0.2989949748743719,
+      "winRate": 0.031407035175879394
     },
     {
       "population": 7,
@@ -5737,9 +5737,9 @@
         "swain",
         "vladimir"
       ],
-      "games": 4692,
+      "games": 4357,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Arcanist19_2&unit=DA_Mel19-1&unit=DA_Vladimir19-1&unit=DA_Rell19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "observedOn": "2026-11-29",
+      "observedOn": "2026-11-30",
       "sampleScope": "4法师 · 梅尔、弗拉基米尔与芮尔同场",
       "conditions": {
         "teamId": "1c424859-acec-469d-afda-be5244334c5d",
@@ -5754,18 +5754,18 @@
         }
       },
       "placementCounts": [
-        524,
-        666,
-        739,
-        783,
-        688,
-        606,
-        475,
-        211
+        498,
+        616,
+        689,
+        690,
+        653,
+        555,
+        456,
+        200
       ],
-      "mean": 4.11,
-      "topFourRate": 0.578005115089514,
-      "winRate": 0.11167945439045183
+      "mean": 4.12,
+      "topFourRate": 0.5721826945145743,
+      "winRate": 0.11429882946981869
     },
     {
       "sectionId": "arcanist-mel-vladimir",
@@ -5781,9 +5781,9 @@
         "swain",
         "vladimir"
       ],
-      "games": 580,
+      "games": 517,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_DrMundo19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Nunu19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "observedOn": "2026-11-29",
+      "observedOn": "2026-11-30",
       "sampleScope": "9级固定9人 · 四法师梅尔吸血鬼 · 纹章与人口装不限 · 无重复棋子",
       "conditions": {
         "teamId": "1c424859-acec-469d-afda-be5244334c5d",
@@ -5792,18 +5792,18 @@
         "emblems": 0
       },
       "placementCounts": [
-        70,
-        95,
-        113,
-        121,
-        77,
-        51,
-        38,
-        15
+        60,
+        93,
+        101,
+        93,
+        81,
+        40,
+        36,
+        13
       ],
       "mean": 3.72,
-      "topFourRate": 0.6879310344827586,
-      "winRate": 0.1206896551724138
+      "topFourRate": 0.6711798839458414,
+      "winRate": 0.11605415860735009
     },
     {
       "sectionId": "renegade-qiyana-samira",
@@ -6603,6 +6603,10 @@
             "items": 3
           }
         ]
+      },
+      "sourcePeriod": {
+        "patch": "PBE 19.1c",
+        "window": "旧棋盘 · 近三天 · 19.1c 滚动"
       }
     },
     {
@@ -7326,28 +7330,28 @@
         "swain",
         "vladimir"
       ],
-      "games": 64,
+      "games": 61,
       "placementCounts": [
-        1,
         0,
+        0,
+        9,
         5,
-        7,
+        10,
         12,
-        12,
-        16,
-        11
+        13,
+        12
       ],
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Nunu19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
+      "observedOn": "2026-11-30",
       "conditions": {
         "kind": "full",
         "teamId": "86805d25-91a4-4fc1-89fc-ae4d92b5022d",
         "population": 8
       },
-      "mean": 5.88,
-      "topFourRate": 0.203125,
-      "winRate": 0.015625
+      "mean": 5.84,
+      "topFourRate": 0.22950819672131148,
+      "winRate": 0.0
     },
     {
       "sectionId": "sample-block-0229",
@@ -7875,16 +7879,16 @@
         "yone",
         "yorick"
       ],
-      "games": 740,
+      "games": 743,
       "placementCounts": [
-        125,
-        140,
-        148,
-        110,
+        126,
+        138,
+        154,
+        109,
         97,
-        58,
+        56,
         44,
-        18
+        19
       ],
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Kaisa19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
@@ -7896,9 +7900,86 @@
       },
       "querySignature": "[8,[\"braum\",\"draven\",\"garen\",\"gnar\",\"kai-sa\",\"viego\",\"yone\",\"yorick\"]]",
       "build": "6045507",
-      "mean": 3.48,
-      "topFourRate": 0.7067567567567568,
-      "winRate": 0.16891891891891891
+      "mean": 3.47,
+      "topFourRate": 0.7092866756393001,
+      "winRate": 0.1695827725437416
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "population": 8,
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "kai-sa",
+        "twisted-fate",
+        "viego",
+        "yone",
+        "yorick"
+      ],
+      "games": 3998,
+      "placementCounts": [
+        1022,
+        995,
+        795,
+        511,
+        348,
+        197,
+        99,
+        31
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-29",
+      "conditions": {
+        "kind": "full",
+        "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "population": 8
+      },
+      "querySignature": "[8,[\"braum\",\"draven\",\"gnar\",\"kai-sa\",\"twisted-fate\",\"viego\",\"yone\",\"yorick\"]]",
+      "build": "6045507",
+      "mean": 2.83,
+      "topFourRate": 0.8311655827913957,
+      "winRate": 0.2556278139069535
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "population": 9,
+      "roster": [
+        "braum",
+        "draven",
+        "garen",
+        "gnar",
+        "kai-sa",
+        "twisted-fate",
+        "viego",
+        "yone",
+        "yorick"
+      ],
+      "games": 1146,
+      "placementCounts": [
+        561,
+        368,
+        136,
+        54,
+        20,
+        6,
+        1,
+        0
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "observedOn": "2026-11-29",
+      "conditions": {
+        "kind": "full",
+        "teamId": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
+        "population": 9
+      },
+      "querySignature": "[9,[\"braum\",\"draven\",\"garen\",\"gnar\",\"kai-sa\",\"twisted-fate\",\"viego\",\"yone\",\"yorick\"]]",
+      "build": "6045507",
+      "mean": 1.8,
+      "topFourRate": 0.9764397905759162,
+      "winRate": 0.4895287958115183
     },
     {
       "sectionId": "sample-block-0229",
@@ -8670,6 +8751,43 @@
       "mean": 3.8,
       "topFourRate": 0.6813953488372093,
       "winRate": 0.06773255813953488
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "population": 7,
+      "roster": [
+        "annie",
+        "ekko",
+        "galio",
+        "lucian",
+        "senna",
+        "swain",
+        "yasuo"
+      ],
+      "querySignature": "[7,[\"annie\",\"ekko\",\"galio\",\"lucian\",\"senna\",\"swain\",\"yasuo\"]]",
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11",
+        "population": 7
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Galio19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Swain19-1&unit=DA_Yasuo19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "games": 1,
+      "observedOn": "2026-11-29",
+      "mean": 8.0,
+      "topFourRate": 0.0,
+      "winRate": 0.0
     }
   ],
   "edition": "s19-pbe-19.1",

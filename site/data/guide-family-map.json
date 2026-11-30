@@ -811,33 +811,6 @@
       ]
     },
     {
-      "clusterId": "429044",
-      "sourceName": "Arcanist Mel",
-      "name": "四法师梅尔吸血鬼",
-      "sectionId": "arcanist-mel-vladimir",
-      "teamId": "1c424859-acec-469d-afda-be5244334c5d",
-      "aliases": [
-        "四法梅尔",
-        "梅尔吸血鬼"
-      ],
-      "carryIds": [
-        "mel",
-        "vladimir"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Arcanist19-DA_Mel19",
-      "representativeUnits": [
-        "DA_Annie19",
-        "DA_DrMundo19",
-        "DA_Leona19",
-        "DA_Mel19",
-        "DA_Nasus19",
-        "DA_Nunu19",
-        "DA_Rell19",
-        "DA_Swain19",
-        "DA_Vladimir19"
-      ]
-    },
-    {
       "clusterId": "429053",
       "sourceName": "True Damage Yasuo",
       "name": "五真实伤害阿卡丽亚索",

@@ -71,6 +71,9 @@
 .owner-page-fields label {display: grid; gap: 5px;}
 .owner-page-fields :is(input,textarea,select) {min-width: 0; width: 100%; padding: 8px 9px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text);}
 .owner-page-fields textarea {resize: vertical;}
+.owner-recommendation-target {display: grid; gap: 7px; min-width: 0; overflow-wrap: anywhere;}
+.owner-recommendation-actions {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;}
+.owner-page-drawer button.owner-recommendation-remove {color: light-dark(#9a3837,#f2a3a6);}
 .owner-recommendation-options {min-width: 0; margin: 0; padding: 0; border: 0;}
 .owner-recommendation-options legend {padding: 0; margin-block-end: 5px;}
 .owner-recommendation-groups,.owner-recommendation-tiers {display: grid; gap: 6px;}

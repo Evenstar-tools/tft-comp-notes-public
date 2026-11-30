@@ -293,6 +293,14 @@ test("owner drawer can move a selected card to featured, grade it in position, a
   assert.equal(editor.working.recommendations[0].group, undefined);
   assert.equal(editor.working.recommendations[0].position, undefined);
   assert.equal(button("自动分组（按打法）").props["aria-pressed"], true);
+  button("S-").props.onClick();
+  button("移出本版推荐").props.onClick();
+  assert.equal(editor.working.recommendations[0].override, "exclude");
+  assert.equal(editor.working.recommendations[0].tier, "S-");
+  assert.equal(button("移出本版推荐"), undefined);
+  button("恢复推荐").props.onClick();
+  assert.equal(editor.working.recommendations[0].override, "include");
+  assert.equal(editor.working.recommendations[0].tier, "S-");
 });
 
 test("reusing one historical adjustment preserves unrelated current copy and removes a superseded position", async () => {
