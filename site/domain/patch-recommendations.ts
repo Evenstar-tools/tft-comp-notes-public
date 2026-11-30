@@ -54,6 +54,7 @@ export type PatchRecommendationBatch = {
   /** @deprecated Homepage ordering is derived from the current system statistics. */
   displayOrder?: string[];
   fixedBoardRecommendations?: FixedBoardRecommendation[];
+  manualCardCopy?: Array<Pick<PatchRecommendation, "sectionId" | "teamId" | "timing" | "upgrade">>;
   entries: PatchRecommendation[];
 };
 
