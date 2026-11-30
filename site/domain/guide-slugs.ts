@@ -142,12 +142,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000072": "lv5",
     "00000000-0000-4000-8000-000000000091": "lv8",
   } },
-  "sample-block-0171": { slug: "lifeguard-renekton", searchAliases: { "lv8-ashe": ["救生员鳄鱼艾希"] }, boards: {
+  "sample-block-0171": { slug: "lifeguard-renekton", searchAliases: { "lv8-ashe": ["救生员鳄鱼艾希", "鳄鱼艾希双C", "扎克三追", "鳄鱼艾希贾克斯"] }, boards: {
     "00000000-0000-4000-8000-000000000002": "lv8",
     "00000000-0000-4000-8000-000000000032": "lv6-seraphine",
     "00000000-0000-4000-8000-000000000079": "lv6",
     "00000000-0000-4000-8000-000000000100": "lv8-seraphine",
     "d78a44d5-edd8-4481-8efb-35333087cd33": "lv8-ashe",
+    "6e00b313-8db2-492c-b7da-b97f0f6dad44": "lv9-zac-zeri",
   } },
   "sample-block-0466": { slug: "rider-annie", boards: {
     "00000000-0000-4000-8000-000000000035": "lv8",

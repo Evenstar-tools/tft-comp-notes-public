@@ -2528,6 +2528,13 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
+        "parentTeamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+        "name": "九级 · 补泽丽",
+        "notes": "鳄鱼、艾希三星且扎克两星稳住后再上九，补泽丽开四迅击鼓手，接多余攻速装。",
+        "boardRole": "stage"
       }
     ],
     "edits": [
