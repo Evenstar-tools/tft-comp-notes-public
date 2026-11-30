@@ -58,7 +58,10 @@ def published_scopes(mapping, set_name):
     groups = {}
     batch = load(DATA / "guide-placement.json")
     core = (batch.get("renataNasusReference") or {}).get("url")
-    for url in [*([core] if core else []), *(row["url"] for row in batch["records"])]:
+    # Compound samples use separate inclusion and exclusion queries for their counts.
+    # Their display URL does not represent a trait comparison scope.
+    sources = [row["url"] for row in batch["records"] if "queryParts" not in row]
+    for url in [*([core] if core else []), *sources]:
         parts = [(key, value) for key, value in parse_qsl(urlsplit(url).query)
                  if key not in WINDOW_KEYS]
         if ("set", set_name) not in parts:
