@@ -231,8 +231,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "sample-block-0854": { slug: "choreo-ahri", searchAliases: {
     "lv8-flex": ["编舞狐狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
     "lv9-smeech": ["编舞史密奇", "阿狸史密奇"],
+    "lv8-alune": ["八级拉露恩", "编舞阿狸拉露恩", "双经纪阿狸"],
   }, boards: {
     "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
+    "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
     "9e3202c6-84e7-4fbc-b092-24f2818bbc3b": "lv9-unlock",
     "2ebc0e10-00bd-415f-9ba9-5f7f888ccf61": "lv9-arcanists",
