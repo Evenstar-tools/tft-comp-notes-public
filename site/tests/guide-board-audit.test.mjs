@@ -255,20 +255,21 @@ test("the 14 featured guides pass on the combined public boards and retain roles
   const slow = textOf(guideBody(prodigy, slowBoard).current);
   assert.match(slow, /卡利息追两人三星/);
   assert.doesNotMatch(slow, /换斯维因开五天才/);
-  assert.deepEqual(slowBoard.pieces.filter(piece => piece.stars === 3).map(piece => piece.unitId).sort(), ["ekko", "malzahar"]);
-  assert.deepEqual(slowBoard.pieces.find(piece => piece.unitId === "amumu").items, ["emblem-prodigy"]);
+  assert.deepEqual(slowBoard.pieces.filter(piece => piece.stars === 3).map(piece => piece.unitId).sort(), ["amumu", "malzahar"]);
+  assert.equal(slowBoard.pieces.find(piece => piece.unitId === "amumu").position, 4);
+  assert.ok(!slowBoard.pieces.some(piece => piece.items.includes("emblem-prodigy")));
   const { units, traits, items } = prodigy.gameData;
   assert.equal(traitCounts(slowBoard.pieces, units, traits, items).find(trait => trait.id === "prodigy").level, 5);
-  assert.deepEqual(prodigy.reroll.stages.filter(stage => stage.directoryTitle).map(stage => stage.teamId.slice(-4)), ["0017", "d6c2"]);
+  assert.deepEqual(prodigy.reroll.stages.filter(stage => stage.directoryTitle), []);
   assert.doesNotMatch(slow, /打法：95/);
   const fastRoutes = [
-    ["c105", "1342", [/开局有玛尔扎哈/, /2-1 拉 4/, /7 级小启动/, /团队法强/, /冕卫/, /8,000/, /累计近 2 万/, /再打近 4 万/, /6 万/, /青龙刀/]],
+    ["c105", "1342", [/开局有玛尔扎哈/, /2-1 拉 4/, /七级小启动/, /团队法强/, /冕卫/, /8,000/, /累计近 2 万/, /再打近 4 万/, /6 万/, /青龙刀/]],
     ["d6c2", "1343", [/五种不同稀有度/, /60,000 伤害/, /五阶段.*八级.*质量/, /青龙刀启动并偷属性/, /无尽补爆发/, /饮血补续航/]],
     ["fd13", "1341", [/补回妮蔻开五天才/, /回蓝和团队治疗/, /第二轮爆发/]],
   ];
   for (const [id, sampleId, mechanisms] of fastRoutes) {
     const team = board("0229", id);
-    assert.match(team.name, /天才蚂蚱大龙/);
+    assert.match(team.name, /蚂蚱.*大龙/);
     assert.equal(guidePlaystyle(prodigy, team), "95");
     const copy = guideBody(prodigy, team).current;
     assert.doesNotMatch(textOf(copy), /卡利息追两人三星/, id);

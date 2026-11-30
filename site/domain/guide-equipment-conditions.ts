@@ -87,12 +87,6 @@ const guideConditions: Partial<Record<string, {
     { itemId: "DA_Artifact_GoldCollector", replaces: "TFT_Item_PowerGauntlet", kind: "option", action: "处决残血，有机会掉金币。", games: 27 },
     { augmentId: "DA_Augment19_Heartsteel_SmallSquad", kind: "option", action: "保留瑟提、奎桑提，开 3 心之钢。" },
   ],
-}, [GUIDE_SECTION_IDS.prodigyMalzahar]: {
-  boardId: "00000000-0000-4000-8000-000000000017",
-  label: "七级五天才",
-  conditions: [
-    { itemId: "emblem-prodigy", recipientId: "amumu", kind: "required", action: "七级给阿木木天才纹章。拉露恩到手后接替拉克丝，维持 5 天才。" },
-  ],
 }, [GUIDE_SECTION_IDS.rockVayne]: {
   boardId: "00000000-0000-4000-8000-000000000068",
   conditions: [

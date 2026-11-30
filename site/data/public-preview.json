@@ -4370,11 +4370,11 @@
         {
           "id": "sample-block-0463",
           "type": "text",
-          "text": "有天才转且玛尔扎哈、艾克来得多就停七追双三星。开局早来玛尔扎哈且经济好，七级搜两星后直上九开男爵。",
+          "text": "两种玩法：玛尔扎哈与阿木木来得多停七追双三星；开局早来玛尔扎哈且经济好，七级两星配前排直上九开男爵。",
           "elements": [
             {
               "text_run": {
-                "content": "有天才转且玛尔扎哈、艾克来得多就停七追双三星。开局早来玛尔扎哈且经济好，七级搜两星后直上九开男爵。"
+                "content": "两种玩法：玛尔扎哈与阿木木来得多停七追双三星；开局早来玛尔扎哈且经济好，七级两星配前排直上九开男爵。"
               }
             }
           ]
@@ -4382,32 +4382,23 @@
         {
           "id": "sample-block-0404",
           "type": "text",
+          "text": "打法：三费慢搜",
           "elements": [
             {
               "text_run": {
-                "content": "打法：三费慢搜",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "打法：三费慢搜"
               }
             }
-          ],
-          "level": 0,
-          "text": "打法：三费慢搜"
+          ]
         },
         {
           "id": "sample-block-0229-rhythm",
           "type": "heading",
-          "level": 3,
-          "text": "七人口五天才 · 追三费",
+          "text": "7级 · 追三阿木木蚂蚱",
           "elements": [
             {
               "text_run": {
-                "content": "七人口五天才 · 追三费"
+                "content": "7级 · 追三阿木木蚂蚱"
               }
             }
           ]
@@ -4415,11 +4406,11 @@
         {
           "id": "sample-block-0229-step-1",
           "type": "bullet",
-          "text": "两星拉克丝代持法装，交装前留一张。七级凑四名不同的天才或心之钢开拉露恩。",
+          "text": "两星拉克丝打工带法装（交装留一张），七级上四名不同天才或心之钢开拉露恩；天然无转凑五天才，有天才转给阿木木才先下拉克丝。",
           "elements": [
             {
               "text_run": {
-                "content": "两星拉克丝代持法装，交装前留一张。七级凑四名不同的天才或心之钢开拉露恩。"
+                "content": "两星拉克丝打工带法装（交装留一张），七级上四名不同天才或心之钢开拉露恩；天然无转凑五天才，有天才转给阿木木才先下拉克丝。"
               }
             }
           ]
@@ -4427,11 +4418,11 @@
         {
           "id": "sample-block-0229-step-2",
           "type": "bullet",
-          "text": "天才纹章给阿木木，先搜两星玛尔扎哈和艾克，再卡利息追两人三星。买到拉露恩换下拉克丝，维持五天才。",
+          "text": "阿木木必须第一排右三（pos 4）单顶且相邻四格留空吃满机制，玛尔扎哈站同侧底角；七级卡利息追两人三星（艾克多顺带追）。",
           "elements": [
             {
               "text_run": {
-                "content": "天才纹章给阿木木，先搜两星玛尔扎哈和艾克，再卡利息追两人三星。买到拉露恩换下拉克丝，维持五天才。"
+                "content": "阿木木必须第一排右三（pos 4）单顶且相邻四格留空吃满机制，玛尔扎哈站同侧底角；七级卡利息追两人三星（艾克多顺带追）。"
               }
             }
           ]
@@ -4439,48 +4430,11 @@
         {
           "id": "sample-block-0229-step-3",
           "type": "bullet",
-          "text": "五天才回蓝并治疗低血队友，玛尔扎哈自带 30% 魔抗击碎。",
+          "text": "绝不死停七级，双三稳血并凑齐 6 万伤与 5 乐器后立刻升八下布隆上男爵、九级补回布隆。",
           "elements": [
             {
               "text_run": {
-                "content": "五天才回蓝并治疗低血队友，玛尔扎哈自带 30% 魔抗击碎。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-0229-adjustment",
-          "type": "text",
-          "text": "",
-          "elements": [
-            {
-              "text_run": {
-                "content": ""
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-0229-start",
-          "type": "heading",
-          "level": 3,
-          "text": "7级起搜",
-          "elements": [
-            {
-              "text_run": {
-                "content": "7级起搜"
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-0229-start-copy",
-          "type": "text",
-          "text": "两星拉克丝先带法装，玛尔扎哈两星再接。阿木木带天才转，拉露恩到手换下拉克丝。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "两星拉克丝先带法装，玛尔扎哈两星再接。阿木木带天才转，拉露恩到手换下拉克丝。"
+                "content": "绝不死停七级，双三稳血并凑齐 6 万伤与 5 乐器后立刻升八下布隆上男爵、九级补回布隆。"
               }
             }
           ]
@@ -4488,11 +4442,11 @@
         {
           "id": "sample-block-0229-lv8-heading",
           "type": "heading",
-          "text": "八级 · 无纹章补蕾欧娜",
+          "text": "8级 · 追三阿木木上男爵",
           "elements": [
             {
               "text_run": {
-                "content": "八级 · 无纹章补蕾欧娜"
+                "content": "8级 · 追三阿木木上男爵"
               }
             }
           ]
@@ -4500,11 +4454,11 @@
         {
           "id": "sample-block-0229-lv8-tempo",
           "type": "text",
-          "text": "没天才纹章时留拉克丝凑五天才。玛尔扎哈和艾克三星稳住后升八，补蕾欧娜开双经纪人。",
+          "text": "攒满 6 万伤与 5 种稀有度乐器后，八级直接下布隆换占两人口的男爵；男爵先接青龙刀（或蓝霸符）早放大偷属性，再补无尽与饮血。",
           "elements": [
             {
               "text_run": {
-                "content": "没天才纹章时留拉克丝凑五天才。玛尔扎哈和艾克三星稳住后升八，补蕾欧娜开双经纪人。"
+                "content": "攒满 6 万伤与 5 种稀有度乐器后，八级直接下布隆换占两人口的男爵；男爵先接青龙刀（或蓝霸符）早放大偷属性，再补无尽与饮血。"
               }
             }
           ]
@@ -4512,24 +4466,23 @@
         {
           "id": "sample-block-0229-slow-nine",
           "type": "heading",
-          "level": 3,
-          "text": "九人口五天才 · 男爵上限",
+          "text": "9级 · 补布隆男爵上限",
           "elements": [
             {
               "text_run": {
-                "content": "九人口五天才 · 男爵上限"
+                "content": "9级 · 补布隆男爵上限"
               }
             }
           ]
         },
         {
-          "id": "sample-block-0229-slow-unlock",
+          "id": "sample-block-0229-slow-nine-copy",
           "type": "text",
-          "text": "",
+          "text": "九级补回布隆开双主宰并挂重伤，其余棋子原位不动保阿木木单顶。",
           "elements": [
             {
               "text_run": {
-                "content": ""
+                "content": "九级补回布隆开双主宰并挂重伤，其余棋子原位不动保阿木木单顶。"
               }
             }
           ]
@@ -4537,79 +4490,59 @@
         {
           "id": "sample-block-1330",
           "type": "heading",
+          "text": "8级 · 天才蚂蚱大龙过渡",
           "elements": [
             {
               "text_run": {
-                "content": "8级 · 天才蚂蚱大龙过渡",
-                "text_element_style": {}
-              }
-            }
-          ],
-          "level": 3,
-          "text": "8级 · 天才蚂蚱大龙过渡"
-        },
-        {
-          "id": "sample-block-1344",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "打法：95",
-                "text_element_style": {}
-              }
-            }
-          ],
-          "level": 0,
-          "text": "打法：95"
-        },
-        {
-          "id": "sample-block-1332",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "开局有玛尔扎哈才优先走 95，2-1 拉 4 争连胜，拉克丝先带法装。",
-                "text_element_style": {}
-              }
-            }
-          ],
-          "level": 0,
-          "text": "开局有玛尔扎哈才优先走 95，2-1 拉 4 争连胜，拉克丝先带法装。"
-        },
-        {
-          "id": "sample-block-1333",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "7 级小启动，两星即停，八级搜两星希瓦娜拖战斗。安妮自带重伤，先留大剑和水滴给男爵做青龙刀。",
-                "text_element_style": {}
-              }
-            }
-          ],
-          "level": 0,
-          "text": "7 级小启动，两星即停，八级搜两星希瓦娜拖战斗。安妮自带重伤，先留大剑和水滴给男爵做青龙刀。"
-        },
-        {
-          "id": "sample-block-0229-fast-damage",
-          "type": "text",
-          "text": "二阶段末约 8,000，三阶段末累计近 2 万，四阶段再打近 4 万凑 6 万。开局没来就从三阶段启动攒伤害。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "二阶段末约 8,000，三阶段末累计近 2 万，四阶段再打近 4 万凑 6 万。开局没来就从三阶段启动攒伤害。"
+                "content": "8级 · 天才蚂蚱大龙过渡"
               }
             }
           ]
         },
         {
-          "id": "sample-block-0229-fast-ap",
+          "id": "sample-block-1344",
           "type": "text",
-          "text": "队伍有 30+ 团队法强，希瓦娜用冕卫吃法强增厚开场盾。",
+          "text": "打法：95",
           "elements": [
             {
               "text_run": {
-                "content": "队伍有 30+ 团队法强，希瓦娜用冕卫吃法强增厚开场盾。"
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1332",
+          "type": "text",
+          "text": "开局有玛尔扎哈优先走 95，2-1 拉 4 嫖三费争连胜，海克斯多拿经济（五费乐器多在九级才 D 齐）；七级小启动两星即停手，八级搜两星希瓦娜拖战斗。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "开局有玛尔扎哈优先走 95，2-1 拉 4 嫖三费争连胜，海克斯多拿经济（五费乐器多在九级才 D 齐）；七级小启动两星即停手，八级搜两星希瓦娜拖战斗。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-0229-fast-damage",
+          "type": "text",
+          "text": "算伤害凑 6 万：玛尔扎哈、法师与拉露恩叠出 30+ 团队法强（不用刻意合帽子），希瓦娜带冕卫吃团队法强拉厚开场盾；二阶段末约 8,000、三阶段末累计近 2 万、四阶段再打近 4 万刚好凑齐，开局没来就三阶段提前启动、五阶段卖两波血补齐。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "算伤害凑 6 万：玛尔扎哈、法师与拉露恩叠出 30+ 团队法强（不用刻意合帽子），希瓦娜带冕卫吃团队法强拉厚开场盾；二阶段末约 8,000、三阶段末累计近 2 万、四阶段再打近 4 万刚好凑齐，开局没来就三阶段提前启动、五阶段卖两波血补齐。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1333",
+          "type": "text",
+          "text": "安妮自带重伤不急做鬼书，优先做玛尔扎哈与主副坦拖时长，留大剑和水滴给男爵合青龙刀。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮自带重伤不急做鬼书，优先做玛尔扎哈与主副坦拖时长，留大剑和水滴给男爵合青龙刀。"
               }
             }
           ]
@@ -4635,58 +4568,50 @@
         {
           "id": "sample-block-1334",
           "type": "heading",
+          "text": "9级 · 两星蚂蚱开大龙",
           "elements": [
             {
               "text_run": {
-                "content": "9级 · 天才蚂蚱大龙",
-                "text_element_style": {}
+                "content": "9级 · 两星蚂蚱开大龙"
               }
             }
-          ],
-          "level": 3,
-          "text": "9级 · 天才蚂蚱大龙"
+          ]
         },
         {
           "id": "sample-block-1345",
           "type": "text",
+          "text": "打法：95",
           "elements": [
             {
               "text_run": {
-                "content": "打法：95",
-                "text_element_style": {}
+                "content": "打法：95"
               }
             }
-          ],
-          "level": 0,
-          "text": "打法：95"
+          ]
         },
         {
           "id": "sample-block-1336",
           "type": "text",
+          "text": "买齐五种不同稀有度神秘乐器且最强玛尔扎哈打满 60,000 伤害开男爵；五阶段初还没开出先在八级补质量，防玛尔扎哈打不出伤害暴毙。",
           "elements": [
             {
               "text_run": {
-                "content": "买齐五种不同稀有度神秘乐器，最强玛尔扎哈打满 60,000 伤害。五阶段还没开就先在八级补质量。七级先有天才纹章且玛尔扎哈、艾克来得多，可以转阿木木盘追三。",
-                "text_element_style": {}
+                "content": "买齐五种不同稀有度神秘乐器且最强玛尔扎哈打满 60,000 伤害开男爵；五阶段初还没开出先在八级补质量，防玛尔扎哈打不出伤害暴毙。"
               }
             }
-          ],
-          "level": 0,
-          "text": "买齐五种不同稀有度神秘乐器，最强玛尔扎哈打满 60,000 伤害。五阶段还没开就先在八级补质量。七级先有天才纹章且玛尔扎哈、艾克来得多，可以转阿木木盘追三。"
+          ]
         },
         {
           "id": "sample-block-1337",
           "type": "text",
+          "text": "男爵占两人口，九级直接下妮蔻留四天才；解锁立刻拆给青龙刀启动并偷属性（无尽补爆发、饮血补续航，缺物理装先穿法装顶），玛尔扎哈继续打副 C。",
           "elements": [
             {
               "text_run": {
-                "content": "男爵占两人口，九级下妮蔻留四天才，玛尔扎哈继续打法系副 C。青龙刀启动并偷属性，无尽补爆发，饮血补续航。",
-                "text_element_style": {}
+                "content": "男爵占两人口，九级直接下妮蔻留四天才；解锁立刻拆给青龙刀启动并偷属性（无尽补爆发、饮血补续航，缺物理装先穿法装顶），玛尔扎哈继续打副 C。"
               }
             }
-          ],
-          "level": 0,
-          "text": "男爵占两人口，九级下妮蔻留四天才，玛尔扎哈继续打法系副 C。青龙刀启动并偷属性，无尽补爆发，饮血补续航。"
+          ]
         },
         {
           "id": "sample-block-1343",
@@ -4709,44 +4634,38 @@
         {
           "id": "sample-block-1338",
           "type": "heading",
+          "text": "10级 · 天才蚂蚱大龙上限",
           "elements": [
             {
               "text_run": {
-                "content": "10级 · 天才蚂蚱大龙上限",
-                "text_element_style": {}
+                "content": "10级 · 天才蚂蚱大龙上限"
               }
             }
-          ],
-          "level": 3,
-          "text": "10级 · 天才蚂蚱大龙上限"
+          ]
         },
         {
           "id": "sample-block-1346",
           "type": "text",
+          "text": "打法：95",
           "elements": [
             {
               "text_run": {
-                "content": "打法：95",
-                "text_element_style": {}
+                "content": "打法：95"
               }
             }
-          ],
-          "level": 0,
-          "text": "打法：95"
+          ]
         },
         {
           "id": "sample-block-1340",
           "type": "text",
+          "text": "九级稳血且经济有余再升十，补回妮蔻开五天才，用回蓝和团队治疗撑出男爵第二轮爆发。",
           "elements": [
             {
               "text_run": {
-                "content": "九级稳血且金币有余再升十。补回妮蔻开五天才，用回蓝和团队治疗撑到第二轮爆发。",
-                "text_element_style": {}
+                "content": "九级稳血且经济有余再升十，补回妮蔻开五天才，用回蓝和团队治疗撑出男爵第二轮爆发。"
               }
             }
-          ],
-          "level": 0,
-          "text": "九级稳血且金币有余再升十。补回妮蔻开五天才，用回蓝和团队治疗撑到第二轮爆发。"
+          ]
         },
         {
           "id": "sample-block-1341",
@@ -4769,7 +4688,6 @@
         {
           "id": "sample-block-0229-references",
           "type": "heading",
-          "level": 3,
           "text": "通用参考",
           "elements": [
             {
@@ -4832,7 +4750,6 @@
         {
           "id": "sample-block-0488",
           "type": "heading",
-          "level": 3,
           "text": "各棋盘配装",
           "elements": [
             {
@@ -4845,11 +4762,11 @@
         {
           "id": "sample-block-0227",
           "type": "text",
-          "text": "棋盘配装 · 七人口五天才 · 追三费\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。狂徒铠甲、石像鬼石板甲、冕卫。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。",
+          "text": "棋盘配装 · 7级 · 追三阿木木蚂蚱\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、冕卫。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七人口五天才 · 追三费\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。狂徒铠甲、石像鬼石板甲、冕卫。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。"
+                "content": "棋盘配装 · 7级 · 追三阿木木蚂蚱\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、冕卫。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。"
               }
             }
           ]
@@ -4857,11 +4774,11 @@
         {
           "id": "sample-block-0229-lv8-leona-loadout",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 无纹章补蕾欧娜\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。狂徒铠甲、石像鬼石板甲、冕卫。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。",
+          "text": "棋盘配装 · 8级 · 追三阿木木上男爵\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：纳什男爵。朔极之矛、无尽之刃、饮血剑。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 无纹章补蕾欧娜\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。狂徒铠甲、石像鬼石板甲、冕卫。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。"
+                "content": "棋盘配装 · 8级 · 追三阿木木上男爵\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：纳什男爵。朔极之矛、无尽之刃、饮血剑。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。"
               }
             }
           ]
@@ -4869,11 +4786,11 @@
         {
           "id": "sample-block-0139",
           "type": "text",
-          "text": "棋盘配装 · 九人口五天才 · 男爵上限\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。狂徒铠甲、石像鬼石板甲、冕卫。\n副C：纳什男爵。蓝霸符、无尽之刃、夜之锋刃。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。日炎斗篷，前排重伤。",
+          "text": "棋盘配装 · 9级 · 补布隆男爵上限\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：纳什男爵。朔极之矛、无尽之刃、饮血剑。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九人口五天才 · 男爵上限\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。狂徒铠甲、石像鬼石板甲、冕卫。\n副C：纳什男爵。蓝霸符、无尽之刃、夜之锋刃。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。日炎斗篷，前排重伤。"
+                "content": "棋盘配装 · 9级 · 补布隆男爵上限\n主C：玛尔扎哈。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：纳什男爵。朔极之矛、无尽之刃、饮血剑。\n功能装：玛尔扎哈。技能范围脉冲施加 30% 魔抗击碎，持续 4 秒。\n功能装：布隆。红霸符，补重伤。"
               }
             }
           ]
@@ -4883,320 +4800,297 @@
       "teams": [
         {
           "id": "00000000-0000-4000-8000-000000000017",
-          "name": "七人口五天才 · 追三费",
+          "name": "7级 · 追三阿木木蚂蚱",
           "category": "条件定阵",
-          "notes": "七级先稳两星，再卡利息追玛尔扎哈、艾克三星。",
+          "notes": "无转职天然五天才双主宰；七级卡 50 金追玛尔扎哈与阿木木双三星。",
           "revision": 2,
           "updatedAt": "2026-11-19T15:33:44.121Z",
           "sectionId": "sample-block-0229",
           "pieces": [
             {
-              "instanceId": "00000000-0000-4000-8000-000000000418",
-              "unitId": "braum",
-              "position": 11,
+              "instanceId": "amumu-0017-main",
+              "unitId": "amumu",
               "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "ekko-0017-main",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "braum-0017-main",
+              "unitId": "braum",
+              "stars": 2,
               "items": [
                 "TFT_Item_RedBuff"
-              ]
+              ],
+              "position": 8
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000421",
-              "unitId": "ekko",
-              "position": 3,
-              "stars": 3,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Crownguard"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000387",
+              "instanceId": "neeko-0017-main",
               "unitId": "neeko",
-              "position": 8,
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 21
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000001031",
-              "unitId": "yuumi",
-              "position": 21,
-              "stars": 1,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000692",
+              "instanceId": "lux-0017-main",
               "unitId": "lux",
-              "position": 23,
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 23
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000995",
+              "instanceId": "alune-0017-main",
               "unitId": "alune",
-              "position": 25,
               "stars": 1,
               "items": [],
-              "alternate": {
-                "instanceId": "9f393dc0-4e76-4fc0-ba51-f27158a223c7",
-                "unitId": "swain",
-                "stars": 2,
-                "items": []
-              }
+              "position": 25
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000307",
+              "instanceId": "malzahar-0017-main",
               "unitId": "malzahar",
-              "position": 27,
               "stars": 3,
               "items": [
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
-              ]
+              ],
+              "position": 27
             }
           ],
           "webTitle": "7级 · 五天才追出后"
         },
         {
           "id": "cfbd78c8-4f01-485f-8045-bcb096aa1b05",
-          "name": "八级 · 无纹章补蕾欧娜",
+          "name": "8级 · 追三阿木木上男爵",
           "category": "条件定阵",
-          "notes": "没天才纹章时留拉克丝凑五天才。玛尔扎哈和艾克三星稳住后升八，补蕾欧娜开双经纪人。",
+          "notes": "攒满 6 万伤与 5 乐器后，八级下布隆上占两人口的男爵。",
           "revision": 1,
           "updatedAt": "2026-11-28T16:01:17.474Z",
           "sectionId": "sample-block-0229",
           "pieces": [
             {
-              "instanceId": "769e2482-90e8-48aa-935a-fc75aa0d1c07",
-              "unitId": "braum",
-              "position": 11,
+              "instanceId": "amumu-cfbd-main",
+              "unitId": "amumu",
               "stars": 3,
               "items": [
-                "TFT_Item_RedBuff"
-              ]
-            },
-            {
-              "instanceId": "6228044b-8be5-4446-b8a6-1ce8552c2fb1",
-              "unitId": "ekko",
-              "position": 3,
-              "stars": 3,
-              "items": [
-                "TFT_Item_WarmogsArmor",
                 "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
                 "TFT_Item_Crownguard"
-              ]
+              ],
+              "position": 4
             },
             {
-              "instanceId": "1c21a1b0-4719-4c3a-a4fa-3bf9a8815e89",
-              "unitId": "neeko",
-              "position": 8,
+              "instanceId": "ekko-cfbd-main",
+              "unitId": "ekko",
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 7
             },
             {
-              "instanceId": "c7c242af-afc8-4b0e-81f6-7a98bb40612e",
-              "unitId": "yuumi",
-              "position": 21,
+              "instanceId": "baron-cfbd-main",
+              "unitId": "baron-nashor",
               "stars": 1,
-              "items": []
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_Bloodthirster"
+              ],
+              "position": 12
             },
             {
-              "instanceId": "1a1dd1ac-add0-4f8c-af22-845aa6521f43",
-              "unitId": "lux",
-              "position": 23,
+              "instanceId": "neeko-cfbd-main",
+              "unitId": "neeko",
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 21
             },
             {
-              "instanceId": "8c75d66d-8644-4be2-9601-b119dd497052",
+              "instanceId": "lux-cfbd-main",
+              "unitId": "lux",
+              "stars": 2,
+              "items": [],
+              "position": 23
+            },
+            {
+              "instanceId": "alune-cfbd-main",
               "unitId": "alune",
-              "position": 25,
               "stars": 1,
               "items": [],
-              "alternate": {
-                "instanceId": "7255e593-66d7-483b-9f56-8db6eff18342",
-                "unitId": "swain",
-                "stars": 2,
-                "items": []
-              }
+              "position": 25
             },
             {
-              "instanceId": "4873abe2-65c5-47fe-8a1a-0748b536a0cf",
+              "instanceId": "malzahar-cfbd-main",
               "unitId": "malzahar",
-              "position": 27,
               "stars": 3,
               "items": [
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
-              ]
-            },
-            {
-              "unitId": "leona",
-              "stars": 2,
-              "position": 13,
-              "instanceId": "4b71ac00-fc74-41f0-bcdc-26d442dbb2dc",
-              "items": []
+              ],
+              "position": 27
             }
           ],
           "boardRole": "stage"
         },
         {
           "id": "00000000-0000-4000-8000-000000000071",
-          "name": "九人口五天才 · 男爵上限",
+          "name": "9级 · 补布隆男爵上限",
           "category": "条件定阵",
-          "notes": "集齐五种乐器、玛尔扎哈打满六万伤害后，九级上男爵。",
+          "notes": "九级补回布隆开双主宰与重伤，完成五天才大龙上限。",
           "revision": 2,
           "updatedAt": "2026-11-19T15:34:01.042Z",
           "sectionId": "sample-block-0229",
           "pieces": [
             {
-              "instanceId": "00000000-0000-4000-8000-000000000671",
-              "unitId": "braum",
-              "position": 11,
+              "instanceId": "amumu-0071-main",
+              "unitId": "amumu",
               "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "ekko-0071-main",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "braum-0071-main",
+              "unitId": "braum",
+              "stars": 2,
               "items": [
                 "TFT_Item_RedBuff"
-              ]
+              ],
+              "position": 8
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000884",
-              "unitId": "ekko",
-              "position": 3,
-              "stars": 3,
+              "instanceId": "baron-0071-main",
+              "unitId": "baron-nashor",
+              "stars": 1,
               "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Crownguard"
-              ]
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_Bloodthirster"
+              ],
+              "position": 12
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000434",
+              "instanceId": "neeko-0071-main",
               "unitId": "neeko",
-              "position": 8,
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 21
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000715",
-              "unitId": "yuumi",
-              "position": 21,
-              "stars": 1,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000938",
+              "instanceId": "lux-0071-main",
               "unitId": "lux",
-              "position": 23,
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 23
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000757",
+              "instanceId": "alune-0071-main",
               "unitId": "alune",
-              "position": 25,
               "stars": 1,
-              "items": []
+              "items": [],
+              "position": 25
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000477",
+              "instanceId": "malzahar-0071-main",
               "unitId": "malzahar",
-              "position": 27,
               "stars": 3,
               "items": [
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000932",
-              "unitId": "baron-nashor",
-              "position": 12,
-              "stars": 1,
-              "items": [
-                "TFT_Item_BlueBuff",
-                "TFT_Item_InfinityEdge",
-                "TFT_Item_GuardianAngel"
-              ]
+              ],
+              "position": 27
             }
           ]
         }
       ],
       "team": {
         "id": "00000000-0000-4000-8000-000000000017",
-        "name": "七人口五天才 · 追三费",
+        "name": "7级 · 追三阿木木蚂蚱",
         "category": "条件定阵",
-        "notes": "七级先稳两星，再卡利息追玛尔扎哈、艾克三星。",
+        "notes": "无转职天然五天才双护卫；七级卡 50 金追玛尔扎哈与阿木木双三星。",
         "revision": 2,
         "updatedAt": "2026-11-19T15:33:44.121Z",
         "sectionId": "sample-block-0229",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000418",
-            "unitId": "braum",
-            "position": 11,
+            "instanceId": "amumu-0017-main",
+            "unitId": "amumu",
             "stars": 3,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Crownguard"
+            ],
+            "position": 4
+          },
+          {
+            "instanceId": "ekko-0017-main",
+            "unitId": "ekko",
+            "stars": 2,
+            "items": [],
+            "position": 7
+          },
+          {
+            "instanceId": "braum-0017-main",
+            "unitId": "braum",
+            "stars": 2,
             "items": [
               "TFT_Item_RedBuff"
-            ]
+            ],
+            "position": 8
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000421",
-            "unitId": "ekko",
-            "position": 3,
-            "stars": 3,
-            "items": [
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_Crownguard"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000387",
+            "instanceId": "neeko-0017-main",
             "unitId": "neeko",
-            "position": 8,
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 21
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001031",
-            "unitId": "yuumi",
-            "position": 21,
-            "stars": 1,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000692",
+            "instanceId": "lux-0017-main",
             "unitId": "lux",
-            "position": 23,
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 23
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000995",
+            "instanceId": "alune-0017-main",
             "unitId": "alune",
-            "position": 25,
             "stars": 1,
             "items": [],
-            "alternate": {
-              "instanceId": "9f393dc0-4e76-4fc0-ba51-f27158a223c7",
-              "unitId": "swain",
-              "stars": 2,
-              "items": []
-            }
+            "position": 25
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000307",
+            "instanceId": "malzahar-0017-main",
             "unitId": "malzahar",
-            "position": 27,
             "stars": 3,
             "items": [
               "TFT_Item_JeweledGauntlet",
               "TFT_Item_RabadonsDeathcap",
               "TFT_Item_PowerGauntlet"
-            ]
+            ],
+            "position": 27
           }
         ],
         "webTitle": "7级 · 五天才追出后"
