@@ -244,9 +244,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1808c76f-5fa3-4ccd-b1e3-8fdf6f5f03fe": "lv9-heartsteel",
     "00000000-0000-4000-8000-000000001146": "95-lv9",
   } },
-  "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"] }, boards: {
+  "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"], "lv9-smeech-vlad": ["史密奇卡牌", "吸血鬼卡牌", "爵士史密奇卡牌", "崔斯特弗拉基米尔"] }, boards: {
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",
     "9294d9e9-bdbd-42c3-ae67-d1884a0198d6": "95-lv8",
+    "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4": "lv9-smeech-vlad",
+    "74823877-3731-4b5b-8271-3d48df5ea911": "lv10-rakan",
   } },
   "sample-block-1181": { slug: "heartsteel-aphelios", searchAliases: { "95-lv9": ["三心之钢三经纪月男 95"] }, boards: {
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",

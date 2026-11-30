@@ -5100,5 +5100,22 @@
         "notes": "解锁后恢复正常前排。泽丽或芮尔没来，先让两星卢锡安或两星蕾欧娜接对应装备。"
       }
     ]
+  },
+  {
+    "sectionId": "sample-block-1180",
+    "stages": [
+      {
+        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "parentTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+        "name": "九级 · 史密奇吸血鬼卡牌",
+        "boardRole": "variant"
+      },
+      {
+        "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
+        "parentTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "name": "十级 · 补洛",
+        "boardRole": "stage"
+      }
+    ]
   }
 ]
