@@ -91,7 +91,7 @@ test("the recommendation card shows mean placement and win rate with a compact g
   assert.doesNotMatch(visibleText, /提档|不应显示|前四|登顶|\d+(?:\.\d+)?K?\s*场/);
 });
 
-test("an unsampled recommendation leaves the data slot empty; core samples show their own label and count", () => {
+test("an unsampled recommendation leaves the data slot empty; core samples keep their label and use the same tooltip for counts", () => {
   const card = {
     group: "fast9", title: "探戈爵士卡牌", team: { id: "board" },
     rating: { sectionId: "guide", teamId: "board", name: "探戈爵士卡牌", carryId: "twistedfate" },
@@ -115,7 +115,8 @@ test("an unsampled recommendation leaves the data slot empty; core samples show 
   } }], sampledBatch);
   assert.match(sampledCore, /核心均名<\/span> <b>3\.90<\/b>/);
   assert.match(sampledCore, /夺冠率 <b>13\.4%<\/b>/);
-  assert.match(sampledCore, /home-patch-sample-count">1\.4K 场/);
+  assert.match(sampledCore, /title="[^"]*1\.4K 场/);
+  assert.doesNotMatch(sampledCore.replace(/<[^>]+>/g, ""), /1\.4K 场/);
   assert.doesNotMatch(sampledCore, /体系样本/);
 });
 
