@@ -477,7 +477,7 @@ test("targeted system core refresh subtracts overlaps by place without refreshin
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test("trait refresh preserves the alternatives and any-star three-item filters from Senna's guide", () => {
+test("trait refresh preserves Senna filters and skips compound system samples", () => {
   const candidates = process.platform === "win32" ? [["py", "-3"], ["python"], ["python3"]] : [["python3"], ["python"]];
   const python = candidates.find(([cmd, ...flags]) =>
     spawnSync(cmd, [...flags, "-c", "import sys"], { stdio: "ignore" }).status === 0);
@@ -494,7 +494,9 @@ test("trait refresh preserves the alternatives and any-star three-item filters f
     "wildcard = 'DA_Senna19-1_.*_3'",
     "mapping = {damage: ('true-damage', '3'), **{tier: ('jazz', str(n)) for n, tier in enumerate(jazz.split(','), 2)}}",
     "query = mod.urlencode([('set', 'TFTSet19'), ('tab', 'units'), ('unit', wildcard), ('trait', damage), ('trait', jazz)])",
-    "mod.load = lambda _: {'records': [{'url': 'https://www.metatft.com/explorer?' + query}]}",
+    "base = 'https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Draven19-1'",
+    "composite = {'url': base + '&unit=!DA_Viego19-1', 'systemSample': True, 'queryParts': [{'url': base, 'excludeUrl': base + '&unit=DA_Viego19-1'}]}",
+    "mod.load = lambda _: {'records': [{'url': 'https://www.metatft.com/explorer?' + query}, composite]}",
     "scopes = mod.published_scopes(mapping, 'TFTSet19')",
     "assert sorted(tuple(scope[2]) for scope in scopes.values()) == sorted([(jazz,), (damage,), (jazz, damage)])",
     "job = next(job for job in scopes.items() if set(job[1][2]) == {jazz, damage})",
