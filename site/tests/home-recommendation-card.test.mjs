@@ -190,6 +190,17 @@ test("tier filter bar hides when no card is rated and only shows present merged 
   assert.match(onlyS, /s-minus/);
   assert.doesNotMatch(onlyS, /op-card|a-plus|a-minus|home-patch-featured|home-patch-fast9/);
 
+  assert.doesNotMatch(onlyS, /data-sortable|data-sort-handle/);
+
+  const ownerOnlyS = renderCards(cards, undefined, {
+    initialTierGroup: "S", onEditCopy: () => {}, onReorder: () => {},
+  });
+  assert.match(ownerOnlyS, /data-sort-id="s-plus"/);
+  assert.match(ownerOnlyS, /data-sort-id="s-minus"/);
+  assert.match(ownerOnlyS, /aria-label="调整顺序：s-minus"/);
+  assert.match(ownerOnlyS, /data-sort-group="fast9"/);
+  assert.doesNotMatch(ownerOnlyS, /op-card|a-plus|a-minus/);
+
   const onlyA = renderCards(cards, undefined, { initialTierGroup: "A" });
   assert.match(onlyA, /a-plus/);
   assert.match(onlyA, /a-minus/);

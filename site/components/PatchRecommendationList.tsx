@@ -78,7 +78,7 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
   </svg>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, renderCopyEditor, onAddFeatured, onReorder, selectedEntry, initialTierGroup }: {
+export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
@@ -95,7 +95,6 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
   if (!cards.length && !onAddFeatured) return null;
   const tierGroups = availableRecommendationTierGroups(cards.map(card => card.tier));
   const activeTierGroup = selectedTierGroup && tierGroups.includes(selectedTierGroup) ? selectedTierGroup : undefined;
-  const reorder = !activeTierGroup ? onReorder : undefined;
   const visibleCards = activeTierGroup ? cards.filter(card => recommendationTierGroup(card.tier) === activeTierGroup) : cards;
   const groups = recommendationGroups.map(group => ({
     ...group, entries: visibleCards.filter(card => card.group === group.id),

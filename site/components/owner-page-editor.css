@@ -89,6 +89,11 @@
 .owner-page-order {display: grid; gap: 6px; margin: 0; padding: 0; list-style: none;}
 .owner-page-order li {display: flex; align-items: center; gap: 4px; padding-block-end: 5px; border-block-end: 1px solid var(--line);}
 .owner-page-order li > span {flex: 1;}
+.owner-recommendation-history {border-top: 1px solid var(--line); padding-block-start: 8px;}
+.owner-recommendation-history summary {cursor: pointer; color: var(--accent); padding-block: 5px;}
+.owner-recommendation-history[open] > :not(summary) {margin-block-start: 8px;}
+.owner-history-row {flex: 1; min-width: 0; overflow-wrap: anywhere;}
+.owner-recommendation-history li > button {flex: none;}
 .owner-page-drawer:has(.owner-placement) {grid-template-rows:auto minmax(0,1fr); width:min(470px,100%);}
 .owner-page-fields:has(.owner-placement) {display:block; overflow:hidden; padding:0;}
 .owner-placement {height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto;}
