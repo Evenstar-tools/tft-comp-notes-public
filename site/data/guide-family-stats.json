@@ -1076,36 +1076,6 @@
       "mean": 5.225353681630835,
       "winRate": 0.05491812409490921,
       "topFourRate": 0.3717277486910995
-    },
-    {
-      "clusterId": "429059",
-      "sourceName": "Renegade Qiyana",
-      "name": "五非主流奇亚娜莎弥拉",
-      "sectionId": "renegade-qiyana-samira",
-      "teamId": "9c60581e-2adb-400b-be09-8e04fb2bdef2",
-      "aliases": [
-        "非主流奇亚娜",
-        "赌奇亚娜莎弥拉"
-      ],
-      "carryIds": [
-        "qiyana",
-        "samira"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Renegade19-DA_Qiyana19",
-      "places": [
-        640,
-        776,
-        880,
-        937,
-        841,
-        889,
-        1189,
-        2311
-      ],
-      "games": 8463,
-      "mean": 5.308992083185632,
-      "winRate": 0.07562330142975304,
-      "topFourRate": 0.38201583362873687
     }
   ],
   "smallSamples": []

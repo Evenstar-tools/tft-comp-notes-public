@@ -789,32 +789,6 @@
       ]
     },
     {
-      "clusterId": "429059",
-      "sourceName": "Renegade Qiyana",
-      "name": "五非主流奇亚娜莎弥拉",
-      "sectionId": "renegade-qiyana-samira",
-      "teamId": "9c60581e-2adb-400b-be09-8e04fb2bdef2",
-      "aliases": [
-        "非主流奇亚娜",
-        "赌奇亚娜莎弥拉"
-      ],
-      "carryIds": [
-        "qiyana",
-        "samira"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Renegade19-DA_Qiyana19",
-      "representativeUnits": [
-        "DA_Aurora19",
-        "DA_Ekko19",
-        "DA_Evelynn19",
-        "DA_Graves19",
-        "DA_Kennen19",
-        "DA_Nasus19",
-        "DA_Qiyana19",
-        "DA_Samira19"
-      ]
-    },
-    {
       "clusterId": "429022",
       "sourceName": "Ocean Song Ashe Jax",
       "name": "海之歌艾希",
