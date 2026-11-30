@@ -97,6 +97,37 @@ test("the live catalog keeps published edits available after the targeted queue 
   assert.equal(await publishedBoardCatalog(edition, "123", fetcher), null);
 });
 
+test("the live catalog retries one timeout before checking the current build", async () => {
+  const edition = "s19-pbe-19.1.0.5973071";
+  const catalog = { seasonId: edition, build: current.build, boards: [{ edition }] };
+  const signals = [];
+  const recovered = await publishedBoardCatalog(edition, current.build, async (url, { signal }) => {
+    assert.equal(url.pathname, "/api/guides/catalog");
+    signals.push(signal);
+    if (signals.length === 1) throw new DOMException("request timed out", "TimeoutError");
+    return Response.json(catalog);
+  });
+  assert.deepEqual(recovered, catalog);
+  assert.equal(signals.length, 2);
+  assert.notEqual(signals[0], signals[1]);
+
+  let attempts = 0;
+  const unavailable = await publishedBoardCatalog(edition, current.build, async () => {
+    attempts++;
+    throw new DOMException("request timed out", "TimeoutError");
+  });
+  assert.equal(unavailable, null);
+  assert.equal(attempts, 2);
+
+  attempts = 0;
+  const wrongBuild = await publishedBoardCatalog(edition, current.build, async () => {
+    attempts++;
+    return Response.json({ ...catalog, build: "123" });
+  });
+  assert.equal(wrongBuild, null);
+  assert.equal(attempts, 1);
+});
+
 test("scheduled and manual runs export candidates without pushing or merging", () => {
   const workflow = readFileSync(new URL("../../.github/workflows/data-refresh.yml", import.meta.url), "utf8");
   const fastTimes = [1, 7, 13, 19].map(hour => `17 ${hour} * * *`);

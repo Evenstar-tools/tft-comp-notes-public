@@ -14,11 +14,22 @@ const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const defaultProfile = new Date().getUTCHours() < 12 ? "daily" : "fast";
 const readData = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 
-async function readPublicJson(path, fetcher) {
-  const response = await fetcher(new URL(path, "https://tftnotes.com"), { signal: AbortSignal.timeout(8000) });
-  if (response.status === 404) return null;
-  if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
-  return response.json();
+async function readPublicJson(path, fetcher, timeoutMs = 8000) {
+  const url = new URL(path, "https://tftnotes.com");
+  const read = async () => {
+    const response = await fetcher(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (response.status === 404) return null;
+    if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+    return response.json();
+  };
+  try {
+    return await read();
+  } catch (error) {
+    if (!(error instanceof TypeError || error.name === "TimeoutError" ||
+      error.status === 408 || error.status === 429 || error.status >= 500)) throw error;
+    await delay(350);
+    return read();
+  }
 }
 
 async function readBoardQueryPlan(current, fetcher) {
@@ -36,18 +47,8 @@ async function readBoardQueryPlan(current, fetcher) {
   return plan;
 }
 
-async function fetchBoardQueryPlan(current, fetcher) {
-  const read = () => readBoardQueryPlan(current, fetcher);
-  return read().catch(async error => {
-    if (!(error instanceof TypeError || error.name === "TimeoutError" ||
-      error.status === 408 || error.status === 429 || error.status >= 500)) throw error;
-    await delay(350);
-    return read();
-  });
-}
-
 export async function publishedBoardQueries(current, fetcher = fetch) {
-  const plan = await fetchBoardQueryPlan(current, fetcher);
+  const plan = await readBoardQueryPlan(current, fetcher);
   for (const row of plan.review) console.warn("线上棋盘待数据复核：" + row.sectionId + "/" + row.teamId);
   return plan;
 }
@@ -55,7 +56,7 @@ export async function publishedBoardQueries(current, fetcher = fetch) {
 export async function publishedBoardQueryConflict(current, original, fetcher = fetch) {
   let latest;
   try {
-    latest = await fetchBoardQueryPlan(current, fetcher);
+    latest = await readBoardQueryPlan(current, fetcher);
   } catch (error) {
     return "无法复核线上棋盘重查计划：" + error.message;
   }
@@ -73,12 +74,12 @@ export async function publishedBoardQueryConflict(current, original, fetcher = f
 
 export async function publishedBoardCatalog(seasonId, build, fetcher = fetch) {
   try {
-    const catalog = await readPublicJson("/api/guides/catalog", fetcher);
+    const catalog = await readPublicJson("/api/guides/catalog", fetcher, 15_000);
     if (catalog?.seasonId === seasonId && catalog.build === build &&
         Array.isArray(catalog.boards) && catalog.boards.some(board => board.edition === seasonId)) return catalog;
-    console.warn("线上攻略目录与采集赛季或构建不符，沿用仓库目录");
+    console.warn("线上攻略目录缺失、格式无效或与采集赛季、构建不一致");
   } catch (error) {
-    console.warn("线上攻略目录读取失败，沿用仓库目录：" + error.message);
+    console.warn("线上攻略目录读取失败：" + error.message);
   }
   return null;
 }
@@ -178,8 +179,9 @@ async function main() {
       refresh.push("--catalog", catalogPath);
     } else {
       if (boardQueries.boards.length || boardQueries.review.length || boardQueries.sampled?.length) {
-        throw new Error("线上有已编辑棋盘，未拿到同构建目录，本轮不生成候选");
+        throw new Error("线上有已编辑棋盘，无法核对同构建目录，本轮未生成候选");
       }
+      console.warn("当前无需核对线上编辑盘，使用仓库攻略目录");
       run(process.execPath, ["scripts/export-family-catalog.mjs"]);
     }
     run(process.execPath, [...refresh, "--receipt", receipt]);
