@@ -67,13 +67,13 @@ test("published positions win over reading corrections for one board and yield t
   assert.deepEqual(publishedBoardLayouts([renderedSection, other], boardLayouts), []);
 });
 
-test("a repository board revision follows new guide content and yields when the original board changes", () => {
+test("a repository board revision keeps owner edits through disjoint changes and reports overlapping changes", () => {
   const team = { id: "board", name: "新版棋盘", pieces: [{ instanceId: "one", unitId: "jinx", position: 24, stars: 2, items: [] }],
     instrumentPositions: { maracas: 3 }, conditions: [{ kind: "option", augmentId: "small-squad" }] };
   const edited = { ...team, pieces: [{ ...team.pieces[0], position: 26, items: ["red"] }],
     instrumentPositions: undefined, conditions: undefined };
   const variant = { id: "variant", pieces: [] };
-  const current = { id: "new-base", publishedAt: "2026-11-27T00:00:00Z", season: { id: "s19-pbe-19.1c", items: [{ id: "red", category: "completed" }] },
+  const current = { id: "new-base", publishedAt: "2026-11-27T00:00:00Z", season: { id: "s19-pbe-19.1c", items: [{ id: "red", category: "completed" }, { id: "blue", category: "completed" }] },
     sections: [{ id: "guide", title: "新版正文", team, teams: [team, variant] }, { id: "new-guide" }] };
   const revision = { kind: "repository-board-revision", id: "edit", previousId: "old-base", publishedAt: "2026-11-26T00:00:00Z",
     boardOverrides: [{ sectionId: "guide", teamId: team.id, edition: "s19-pbe-19.1b",
@@ -89,7 +89,27 @@ test("a repository board revision follows new guide content and yields when the 
 
   const official = { ...team, pieces: [{ ...team.pieces[0], stars: 3 }] };
   const updated = { ...live, sections: [{ ...current.sections[0], team: official, teams: [official, variant] }] };
-  assert.equal(applyBoardOverrides(updated).sections[0].team, official);
+  const merged = applyBoardOverrides(updated).sections[0].team;
+  assert.equal(merged.pieces[0].stars, 3);
+  assert.equal(merged.pieces[0].position, 26);
+  assert.deepEqual(merged.pieces[0].items, ["red"]);
+  assert.equal(merged.instrumentPositions, undefined);
+  assert.equal(merged.boardOverrideConflict, undefined);
+  const competing = { ...official, pieces: [{ ...official.pieces[0], items: ["blue"] }] };
+  const overlap = applyBoardOverrides({
+    ...live, sections: [{ ...current.sections[0], team: competing, teams: [competing, variant] }],
+  }).sections[0].team;
+  assert.equal(overlap.boardOverrideConflict, true);
+  assert.equal(overlap.pieces[0].position, 26);
+  assert.deepEqual(overlap.pieces[0].items, ["red"]);
+  assert.equal(overlap.pieces[0].stars, 2);
+  const newInstrument = { ...team, instrumentPositions: { ...team.instrumentPositions, rainstick: 26 } };
+  const collision = applyBoardOverrides({
+    ...live, sections: [{ ...current.sections[0], team: newInstrument, teams: [newInstrument, variant] }],
+  }).sections[0].team;
+  assert.equal(collision.boardOverrideConflict, true);
+  assert.equal(collision.pieces[0].position, 26);
+  assert.equal(collision.instrumentPositions, undefined);
   assert.equal(applyBoardOverrides({ ...live, season: { id: "s19-live-19.1" } }).sections[0].team, team);
 });
 

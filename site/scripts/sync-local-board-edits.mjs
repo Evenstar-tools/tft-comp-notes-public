@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { canonicalGuidePath } from "../domain/guide-slugs.ts";
-import { boardContentVersion, publishedBoardContent } from "../domain/published-board-layout.ts";
+import { boardContentVersion, mergePublishedBoardContent, publishedBoardContent } from "../domain/published-board-layout.ts";
 import { sameEdition } from "../domain/version-updates.ts";
 import { migrateS19GuideSnapshot } from "../server/s19-guide-cleanup.ts";
 import { currentGuideSeason, prepareFamilyPublication } from "./export-family-catalog.mjs";
@@ -45,10 +45,10 @@ function findBoard(publication, sectionId, teamId) {
 }
 
 function nonPositionContent(board) {
-  const { pieces, conditions } = publishedBoardContent(board);
+  const { pieces, conditions, guideConditions } = publishedBoardContent(board);
   return JSON.stringify({
     pieces: pieces.map(({ position, ...piece }) => piece).sort((a, b) => a.instanceId.localeCompare(b.instanceId)),
-    conditions,
+    conditions, guideConditions,
   });
 }
 
@@ -62,7 +62,7 @@ function withoutBoardOverlays(snapshot, keys) {
   return candidate;
 }
 
-export function planLocalBoardEdits(snapshot, overrides) {
+export function planLocalBoardEdits(snapshot, overrides, { reconcile = false } = {}) {
   const raw = migrateS19GuideSnapshot(snapshot);
   const rendered = prepareFamilyPublication(snapshot);
   let generatedSource;
@@ -91,8 +91,14 @@ export function planLocalBoardEdits(snapshot, overrides) {
       report.already.push(entry);
       continue;
     }
-    if (currentVersion !== boardContentVersion(source)) {
+    const merged = currentVersion === boardContentVersion(source) ? content
+      : reconcile ? mergePublishedBoardContent(source, content, current.board) : null;
+    if (!merged) {
       report.conflicts.push({ ...entry, reason: "公开候选的同一棋盘已有其他修改，需逐盘核对" });
+      continue;
+    }
+    if (currentVersion === boardContentVersion(merged)) {
+      report.already.push(entry);
       continue;
     }
     let original = findBoard(raw, sectionId, teamId)?.board;
@@ -105,8 +111,8 @@ export function planLocalBoardEdits(snapshot, overrides) {
       report.conflicts.push({ ...entry, reason: "找不到原棋盘的配置" });
       continue;
     }
-    changes.push({ sectionId, teamId, source: publishedBoardContent(original), content: publishedBoardContent(content) });
-    report.ready.push({ ...entry, kind: nonPositionContent(source) === nonPositionContent(content) ? "站位" : "阵容配置" });
+    changes.push({ sectionId, teamId, source: publishedBoardContent(original), content: publishedBoardContent(merged) });
+    report.ready.push({ ...entry, kind: nonPositionContent(current.board) === nonPositionContent(merged) ? "站位" : "阵容配置" });
   }
 
   if (report.conflicts.length || !changes.length) return { ...report, snapshot };
@@ -142,21 +148,30 @@ function writeSnapshot(path, original, snapshot) {
 
 function main() {
   const { values } = parseArgs({ options: {
-    database: { type: "string" }, apply: { type: "boolean" }, help: { type: "boolean" },
+    database: { type: "string" }, "owner-export": { type: "string" }, apply: { type: "boolean" }, help: { type: "boolean" },
   } });
   if (values.help) {
-    console.log("node scripts/sync-local-board-edits.mjs --database <本地 SQLite 路径> [--apply]");
+    console.log("node scripts/sync-local-board-edits.mjs (--database <本地 SQLite 路径> | --owner-export <线上发布备份路径>) [--apply]");
     return;
   }
-  if (!values.database) throw new Error("请用 --database 指定本地 SQLite 文件。");
+  const online = values["owner-export"];
+  if (Boolean(values.database) === Boolean(online)) throw new Error("请择一指定本机库 --database 或线上备份 --owner-export。");
   const path = fileURLToPath(new URL("../data/public-preview.json", import.meta.url));
   const original = readFileSync(path, "utf8");
-  const { revision, overrides, drafts } = readLocalBoardEdits(values.database);
-  const { snapshot, ready, already, conflicts } = planLocalBoardEdits(JSON.parse(original), overrides);
+  const exported = online ? JSON.parse(readFileSync(online, "utf8")) : null;
+  if (online && (exported?.schemaVersion !== 1 || !Array.isArray(exported.boards) ||
+      !Array.isArray(exported.content?.guides) || !sameEdition(exported.seasonId ?? "", currentGuideSeason.id))) {
+    throw new Error("线上备份格式或赛季与候选不符。");
+  }
+  const { revision, overrides, drafts } = exported ? {
+    revision: exported.publicationId, overrides: exported.boards, drafts: [],
+  } : readLocalBoardEdits(values.database);
+  const { snapshot, ready, already, conflicts } = planLocalBoardEdits(JSON.parse(original), overrides, { reconcile: !!exported });
   const applied = !!values.apply && !conflicts.length && ready.length > 0;
   if (applied) writeSnapshot(path, original, snapshot);
   console.log(JSON.stringify({
     revision, applied, ready, already, conflicts, drafts,
+    ...(exported && { contentReview: { home: !!exported.content.home, guides: exported.content.guides.map(entry => entry.sectionId) } }),
     ...(ready.some(entry => entry.kind === "阵容配置") ? { needsReview: "阵容配置变动需核对攻略正文、一图流与固定战绩。" } : {}),
   }, null, 2));
   if (conflicts.length) process.exitCode = 2;

@@ -10,14 +10,15 @@ const unitIds = { a: "TFT19_A", b: "TFT19_B", c: "TFT19_C" };
 const piece = (unitId, position, instanceId = unitId) => ({ unitId, instanceId, position, stars: 2, items: [] });
 const original = { id: "board", pieces: [piece("a", 0), piece("b", 9)] };
 
-function published(pieces, { conditions, category = "普通攻略", source = original, items = [] } = {}) {
+function published(pieces, { conditions, guideConditions, category = "普通攻略", source = original,
+  teams, originalBoard = original, items = [] } = {}) {
   return applyBoardOverrides({
     season: { id: edition, items },
-    sections: [{ id: "guide", category, team: original }],
+    sections: [{ id: "guide", category, team: originalBoard, teams }],
     boardOverrides: [{
       sectionId: "guide", teamId: "board", edition,
       source: publishedBoardContent(source),
-      content: publishedBoardContent({ pieces, conditions }),
+      content: publishedBoardContent({ pieces, conditions, guideConditions }),
     }],
   });
 }
@@ -81,6 +82,27 @@ test("必需条件、英雄强化与重复棋子交数据维护复核，冲突�
   }
 
   const stale = published(roster, { source: { ...original, pieces: [piece("b", 0), piece("c", 9)] } });
-  assert.deepEqual(publishedBoardRefreshPlan(stale, { build, records: [] }, build, unitIds), { boards: [], review: [] });
+  const stalePlan = publishedBoardRefreshPlan(stale, { build, records: [] }, build, unitIds);
+  assert.deepEqual(stalePlan.boards, []);
+  assert.equal(stalePlan.review[0].teamId, "board");
   assert.equal(boardQuerySignature([piece("baron-nashor", 0)]), '[2,["baron-nashor"]]');
+});
+
+test("整套必需条件影响原路线与变阵，条件变更不会沿用普通固定盘", () => {
+  const variant = { id: "variant", pieces: [piece("b", 0), piece("c", 9)] };
+  const options = { teams: [variant], guideConditions: [{ kind: "required", augmentId: "a" }] };
+  const onlyNewCondition = published(original.pieces, options);
+  assert.equal(onlyNewCondition.sections[0].team.publishedRosterChanged, undefined);
+  const plan = publishedBoardRefreshPlan(onlyNewCondition, { build, records: [] }, build, unitIds);
+  assert.deepEqual(plan.boards, []);
+  assert.deepEqual(plan.review.map(row => row.teamId), ["board", "variant"]);
+  assert.ok(!familyRosterMatches({}, onlyNewCondition.sections[0].teams[0]));
+
+  const newRoster = published([piece("a", 0), piece("c", 9)], options);
+  assert.deepEqual(publishedBoardRefreshPlan(newRoster, { build, records: [] }, build, unitIds).boards, []);
+  const originalBoard = { ...original, guideConditions: options.guideConditions };
+  const removed = published(original.pieces, { ...options, originalBoard, source: originalBoard, guideConditions: [] });
+  const removedPlan = publishedBoardRefreshPlan(removed, { build, records: [] }, build, unitIds);
+  assert.deepEqual(removedPlan.review.map(row => row.teamId), ["board", "variant"]);
+  assert.notEqual(removedPlan.review[0].signature, plan.review[0].signature);
 });

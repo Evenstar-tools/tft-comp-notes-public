@@ -139,7 +139,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
       const result = await request<PageSnapshot<T>>("/api/owner/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target, revision: record.revision, fields: record.working, publish }),
+        body: JSON.stringify({ target, revision: record.revision, baseVersion: record.baseVersion, fields: record.working, publish }),
       });
       setRecords(previous => ({ ...previous, [key]: { ...result, working: result.draft ?? result.published } }));
       storeRecovery(cacheKey);

@@ -36,11 +36,9 @@ def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
         if (not isinstance(roster, list) or not roster or
                 any(not isinstance(unit, str) or unit not in unit_ids for unit in roster) or
                 units != [unit_ids[unit] + "-1" for unit in roster]):
-            print(f"Board {team_id}: unknown unit mapping, kept for review.")
-            continue
+            raise ValueError(f"Published board {team_id}: unit mapping differs from the collector.")
         if len(roster) != len(set(roster)) or len(units) != len(set(units)):
-            print(f"Board {team_id}: duplicate units are unsupported in the fixed-board sample.")
-            continue
+            raise ValueError(f"Published board {team_id}: duplicate units are unsupported in the fixed-board sample.")
         if type(population) is not int or population != len(roster) + ("baron-nashor" in roster):
             raise ValueError(f"Published board query population differs from its roster: {team_id}")
         signature = json.dumps([population, sorted(roster)], ensure_ascii=False, separators=(",", ":"))
@@ -170,7 +168,18 @@ def combined_counts(parts, snapshots):
     return counts
 
 
-def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=None, build=None, now_iso=None, team_scoped=False):
+def query_result(sample, url, status, observed_on, games, **identity):
+    conditions = sample.get("conditions") or {}
+    return {key: value for key, value in {
+        "sectionId": sample.get("sectionId"), "teamId": conditions.get("teamId"),
+        "querySignature": sample.get("querySignature"), "scope": sample.get("sampleScope") or sample.get("scope"),
+        "label": sample.get("label"), **identity,
+        "url": url, "status": status, "observedOn": observed_on, "games": games,
+    }.items() if value is not None}
+
+
+def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=None, build=None, now_iso=None,
+                           team_scoped=False, coverage=None):
     preserved = []
     unexpected_zero_active = 0
     for r in records:
@@ -192,6 +201,8 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
         if can_preserve:
             preserved.append(target_url)
             unexpected_zero_active += 1
+            if coverage is not None:
+                coverage.append(query_result(r, target_url, "retained", r.get("observedOn"), prev_games, queryParts=parts))
             continue
         r["url"] = target_url
         if parts:
@@ -208,25 +219,31 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
         else:
             for field in ("mean", "winRate", "topFourRate"):
                 r.pop(field, None)
+        if coverage is not None:
+            coverage.append(query_result(r, target_url, "refreshed" if total else "empty", observed, total, queryParts=parts))
     if unexpected_zero_active >= 3:
         raise ValueError(f"Multiple active board filters ({unexpected_zero_active}) unexpectedly returned 0 games; keeping previous snapshot")
     return preserved
 
 
-def apply_auxiliary_counts(comparisons, formation, formation_groups, snapshots, observed, now_iso, *, window=None):
-    for sample in comparisons:
-        target_url = scoped_url(sample["url"], window) if window else sample["url"]
-        counts = snapshots[target_url]
-        prev_total = sum(sample.get("placementCounts") or [])
-        if (sum(counts) == 0 and prev_total >= 20
-                and _same_patch_scope(sample["url"], window)
-                and _within_preserve_window(sample.get("observedOn"), observed)):
-            continue
-        sample["url"] = target_url
-        sample.update(placementCounts=counts, observedOn=observed)
+def apply_auxiliary_counts(comparison_groups, formation_groups, snapshots, observed, now_iso, *, window=None, coverage=None):
+    for group in comparison_groups:
+        for sample in group["samples"]:
+            target_url = scoped_url(sample["url"], window) if window else sample["url"]
+            counts = snapshots[target_url]
+            total, previous = sum(counts), sum(sample.get("placementCounts") or [])
+            retain = (total == 0 and previous >= 20 and _same_patch_scope(sample["url"], window)
+                      and _within_preserve_window(sample.get("observedOn"), observed))
+            if not retain:
+                sample.update(url=target_url, placementCounts=counts, observedOn=observed)
+            if coverage is not None:
+                coverage.append(query_result(
+                    sample, target_url, "retained" if retain else "refreshed" if total else "empty",
+                    sample.get("observedOn"), previous if retain else total, sectionId=group.get("sectionId"),
+                ))
     for group in formation_groups:
         group_samples = [
-            entry for board in group.get("boards", [])
+            (board, entry) for board in group.get("boards", [])
             for entry in (board.get("sample"), board.get("subset", {}).get("sample"))
             if entry
         ]
@@ -238,15 +255,21 @@ def apply_auxiliary_counts(comparisons, formation, formation_groups, snapshots, 
             and sum(entry.get("placementCounts") or []) >= 20
             and _same_patch_scope(entry["url"], window)
             and _within_preserve_window(group_day, observed)
-            for entry in group_samples
+            for _, entry in group_samples
         )
-        if preserve_group:
-            continue
-        for entry in group_samples:
+        for board, entry in group_samples:
             target_url = scoped_url(entry["url"], window) if window else entry["url"]
-            entry["url"] = target_url
-            entry["placementCounts"] = snapshots[target_url]
-        group["checkedAt"] = now_iso
+            if not preserve_group:
+                entry.update(url=target_url, placementCounts=snapshots[target_url])
+            if coverage is not None:
+                total = sum(entry.get("placementCounts") or [])
+                coverage.append(query_result(
+                    entry, target_url, "retained" if preserve_group else "refreshed" if total else "empty",
+                    group_day if preserve_group else observed, total, sectionId=group.get("sectionId"),
+                    teamId=board.get("teamId"), label=board.get("name"),
+                ))
+        if not preserve_group:
+            group["checkedAt"] = now_iso
 
 
 def main():
@@ -257,6 +280,7 @@ def main():
     parser.add_argument("--board-queries", type=Path, help="Include verified published-board query plans")
     parser.add_argument("--board-queries-only", action="store_true", help="Refresh only the new published-board queries")
     parser.add_argument("--system-cores-only", action="store_true", help="Refresh only all-level system core samples")
+    parser.add_argument("--query-receipt", type=Path, help="Write collection status for each queried board")
     args = parser.parse_args()
     if args.system_cores_only and (args.team or args.hours is not None or args.board_queries or args.board_queries_only):
         parser.error("--system-cores-only cannot be combined with --team, --hours or published-board queries")
@@ -307,7 +331,8 @@ def main():
         records = [row for row in records if row.get("systemSample") is True]
         if not records:
             raise ValueError("No refreshable system core samples")
-    comparisons = [sample for group in batch.get("boardComparisons", []) for sample in group["samples"]] if full_refresh else []
+    comparison_groups = batch.get("boardComparisons", []) if full_refresh else []
+    comparisons = [sample for group in comparison_groups for sample in group["samples"]]
     core_url = (batch.get("renataNasusReference") or {}).get("url")
     if full_refresh and cohort.number == 19 and not core_url:
         raise ValueError("Missing the S19 anchor query; keeping the previous snapshot")
@@ -331,16 +356,34 @@ def main():
     now = datetime.now(timezone.utc)
     observed = now.date().isoformat()
     now_iso = now.isoformat(timespec="seconds")
+    coverage = [] if args.query_receipt else None
     preserved = apply_refreshed_counts(
         records, snapshots, observed,
-        window=window, hours=args.hours, build=build, now_iso=now_iso, team_scoped=not full_refresh,
+        window=window, hours=args.hours, build=build, now_iso=now_iso, team_scoped=not full_refresh, coverage=coverage,
     )
     if full_refresh:
         batch["date"] = observed
         batch.pop("sampleStatus", None)
     if core:
         batch["renataNasusReference"] = {"url": core, "observedOn": observed, "placementCounts": snapshots[core]}
-    apply_auxiliary_counts(comparisons, formation, formation_groups, snapshots, observed, now_iso, window=window)
+        if coverage is not None:
+            coverage.append(query_result({}, core, "refreshed", observed, sum(snapshots[core]), label="烈娜塔内瑟斯八级参考"))
+    apply_auxiliary_counts(comparison_groups, formation_groups, snapshots, observed, now_iso, window=window, coverage=coverage)
+    if args.query_receipt:
+        fresh_queries = {(row.get("teamId"), row["querySignature"]) for row in coverage if row.get("querySignature")}
+        existing = {(row.get("conditions", {}).get("teamId"), row["querySignature"]): row for row in batch["records"]
+                    if row.get("querySignature") and row.get("build") == build and not row.get("sourcePeriod")}
+        for board in (plan["boards"] if args.board_queries else []):
+            key = (board["teamId"], board["signature"])
+            if key in fresh_queries:
+                continue
+            row = existing.get(key)
+            if not row:
+                raise ValueError(f"Missing requested board outcome: {board['teamId']}")
+            coverage.append(query_result(row, row["url"], "already-sampled", row.get("observedOn"), row.get("games")))
+        with args.query_receipt.open("x", encoding="utf-8", newline="\n") as receipt:
+            json.dump({"collectedAt": now_iso, "build": build, "queries": coverage}, receipt, ensure_ascii=False)
+            receipt.write("\n")
     with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=args.out.parent, delete=False) as tmp:
         json.dump(batch, tmp, ensure_ascii=False, indent=2, allow_nan=False)
         tmp.write("\n")

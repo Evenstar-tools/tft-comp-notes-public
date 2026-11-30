@@ -1,8 +1,8 @@
 import type { Publication, Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
-import type { BoardSetup, Piece, PieceLoadout, Team } from "./types";
+import type { BoardSetup, Piece, PieceLoadout, Season, Team } from "./types";
 import { sameEdition } from "./version-updates.ts";
-import { boardQuerySignature, supportsOrdinaryBoardQuery } from "./owner-board-query.ts";
+import { markPublishedBoardQueryScope } from "./owner-board-query.ts";
 
 export type BoardLayout = {
   pieces: Pick<Piece, "instanceId" | "unitId" | "position">[];
@@ -128,6 +128,49 @@ export function applyPublishedBoardLayouts(source: Publication, rendered: Public
   };
 }
 
+export function mergePublishedBoardContent(source: PublishedBoardContent, owner: PublishedBoardContent, current: PublishedBoardContent) {
+  let conflict = false;
+  function merge<T>(before: T, published: T, deployed: T): T {
+    if (JSON.stringify(before) === JSON.stringify(published)) return deployed;
+    if (JSON.stringify(before) !== JSON.stringify(deployed) && JSON.stringify(published) !== JSON.stringify(deployed)) {
+      conflict = true;
+    }
+    return published;
+  }
+  const byId = (board: PublishedBoardContent) => new Map(publishedBoardContent(board).pieces.map(piece => [piece.instanceId, piece]));
+  const original = byId(source), published = byId(owner), deployed = byId(current);
+  const pieceIds = new Set([...original.keys(), ...published.keys(), ...deployed.keys()]);
+  const pieces = [...pieceIds].flatMap(id => {
+    const base = original.get(id), edit = published.get(id), next = deployed.get(id);
+    // Star, gear and position changes on the same piece can be combined. A replacement
+    // keeps its loadout intact instead of inheriting fields from the removed piece.
+    const piece = base && edit && next && base.unitId === edit.unitId && base.unitId === next.unitId ? {
+      ...base,
+      position: merge(base.position, edit.position, next.position),
+      stars: merge(base.stars, edit.stars, next.stars),
+      items: merge(base.items, edit.items, next.items),
+      alternate: merge(base.alternate, edit.alternate, next.alternate),
+    } : merge(base, edit, next);
+    return piece ? [piece] : [];
+  });
+  const instrumentPositions: NonNullable<BoardSetup["instrumentPositions"]> = {};
+  for (const key of instrumentNames) {
+    const position = merge(source.instrumentPositions?.[key], owner.instrumentPositions?.[key], current.instrumentPositions?.[key]);
+    if (position !== undefined) instrumentPositions[key] = position;
+  }
+  const conditions = merge(source.conditions, owner.conditions, current.conditions);
+  const guideConditions = merge(source.guideConditions, owner.guideConditions, current.guideConditions);
+  const occupied = [...pieces.map(piece => piece.position), ...Object.values(instrumentPositions)];
+  if (conflict || !pieces.length || new Set(occupied).size !== occupied.length) return null;
+  return publishedBoardContent({ pieces, instrumentPositions, conditions, guideConditions });
+}
+
+function validPublishedLoadout(content: PublishedBoardContent, data: Season) {
+  return content.pieces.every(piece => [piece, piece.alternate].every(loadout => !loadout ||
+    (!Array.isArray(data.units) || data.units.some(unit => unit.id === loadout.unitId)) &&
+    (!Array.isArray(data.items) || loadout.items.every(id => data.items.some(item => item.id === id)))));
+}
+
 export function applyBoardOverrides(publication: Publication): Publication {
   if (!publication.boardOverrides?.length) return publication;
   const overrides = publication.boardOverrides;
@@ -138,18 +181,21 @@ export function applyBoardOverrides(publication: Publication): Publication {
       const boards = new Map(overrides.filter(edit => edit.sectionId === section.id && sameEdition(edit.edition, edition))
         .map(edit => [edit.teamId, edit]));
       if (!boards.size) return section;
+      const data = section.gameData ?? publication.season;
       const replace = (team: Team) => {
         const edit = boards.get(team.id);
-        if (!edit || boardContentVersion(team) !== boardContentVersion(edit.source)) return team;
-        const publishedRosterChanged = boardQuerySignature(team.pieces) !== boardQuerySignature(edit.content.pieces);
-        const updated = { ...team, ...edit.content, instrumentPositions: edit.content.instrumentPositions, conditions: edit.content.conditions };
-        const data = section.gameData ?? publication.season;
-        const needsReview = !supportsOrdinaryBoardQuery(section, updated, data) &&
-          (publishedRosterChanged || supportsOrdinaryBoardQuery(section, team, data));
-        return { ...updated, ...(publishedRosterChanged && { publishedRosterChanged: true as const }),
-          ...(needsReview && { publishedRosterNeedsReview: true as const }) };
+        if (!edit) return team;
+        const current = publishedBoardContent(team);
+        const merged = boardContentVersion(current) === boardContentVersion(edit.source) ? edit.content
+          : mergePublishedBoardContent(edit.source, edit.content, current);
+        const compatible = merged && validPublishedLoadout(merged, data) ? merged : null;
+        // If the changes overlap, keep the last board the owner actually published.
+        const content = compatible ?? (validPublishedLoadout(edit.content, data) ? edit.content : current);
+        return { ...team, ...content, instrumentPositions: content.instrumentPositions, conditions: content.conditions,
+          ...(!compatible && { boardOverrideConflict: true as const }) };
       };
-      return { ...section, team: section.team && replace(section.team), teams: section.teams?.map(replace) };
+      const updated = { ...section, team: section.team && replace(section.team), teams: section.teams?.map(replace) };
+      return markPublishedBoardQueryScope(section, updated, data, new Set(boards.keys()));
     }),
   };
 }
