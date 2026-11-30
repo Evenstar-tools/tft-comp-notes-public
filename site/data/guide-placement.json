@@ -5737,9 +5737,9 @@
         "swain",
         "vladimir"
       ],
-      "games": 4692,
+      "games": 4357,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Arcanist19_2&unit=DA_Mel19-1&unit=DA_Vladimir19-1&unit=DA_Rell19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "observedOn": "2026-11-29",
+      "observedOn": "2026-11-30",
       "sampleScope": "4法师 · 梅尔、弗拉基米尔与芮尔同场",
       "conditions": {
         "teamId": "1c424859-acec-469d-afda-be5244334c5d",
@@ -5754,18 +5754,18 @@
         }
       },
       "placementCounts": [
-        524,
-        666,
-        739,
-        783,
-        688,
-        606,
-        475,
-        211
+        498,
+        616,
+        689,
+        690,
+        653,
+        555,
+        456,
+        200
       ],
-      "mean": 4.11,
-      "topFourRate": 0.578005115089514,
-      "winRate": 0.11167945439045183
+      "mean": 4.12,
+      "topFourRate": 0.5721826945145743,
+      "winRate": 0.11429882946981869
     },
     {
       "sectionId": "arcanist-mel-vladimir",
@@ -5781,9 +5781,9 @@
         "swain",
         "vladimir"
       ],
-      "games": 580,
+      "games": 517,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_DrMundo19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Nunu19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "observedOn": "2026-11-29",
+      "observedOn": "2026-11-30",
       "sampleScope": "9级固定9人 · 四法师梅尔吸血鬼 · 纹章与人口装不限 · 无重复棋子",
       "conditions": {
         "teamId": "1c424859-acec-469d-afda-be5244334c5d",
@@ -5792,18 +5792,18 @@
         "emblems": 0
       },
       "placementCounts": [
-        70,
-        95,
-        113,
-        121,
-        77,
-        51,
-        38,
-        15
+        60,
+        93,
+        101,
+        93,
+        81,
+        40,
+        36,
+        13
       ],
       "mean": 3.72,
-      "topFourRate": 0.6879310344827586,
-      "winRate": 0.1206896551724138
+      "topFourRate": 0.6711798839458414,
+      "winRate": 0.11605415860735009
     },
     {
       "sectionId": "renegade-qiyana-samira",
@@ -7330,28 +7330,28 @@
         "swain",
         "vladimir"
       ],
-      "games": 64,
+      "games": 61,
       "placementCounts": [
-        1,
         0,
+        0,
+        9,
         5,
-        7,
+        10,
         12,
-        12,
-        16,
-        11
+        13,
+        12
       ],
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Nunu19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "observedOn": "2026-11-29",
+      "observedOn": "2026-11-30",
       "conditions": {
         "kind": "full",
         "teamId": "86805d25-91a4-4fc1-89fc-ae4d92b5022d",
         "population": 8
       },
-      "mean": 5.88,
-      "topFourRate": 0.203125,
-      "winRate": 0.015625
+      "mean": 5.84,
+      "topFourRate": 0.22950819672131148,
+      "winRate": 0.0
     },
     {
       "sectionId": "sample-block-0229",

@@ -263,7 +263,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "bace6643-9e7b-4b21-9ceb-36e58a535ee4": "lv9",
     "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7": "lv8",
   } },
-  "arcanist-mel-vladimir": { slug: "arcanist-mel-vladimir", boards: {
+  "arcanist-mel-vladimir": { slug: "arcanist-mel-vladimir", searchAliases: { "lv9": ["四法梅尔", "梅尔吸血鬼"] }, boards: {
     "1c424859-acec-469d-afda-be5244334c5d": "lv9",
     "86805d25-91a4-4fc1-89fc-ae4d92b5022d": "lv8",
   } },
