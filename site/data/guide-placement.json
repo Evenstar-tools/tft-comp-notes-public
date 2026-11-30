@@ -9344,6 +9344,128 @@
       "mean": 2.09,
       "topFourRate": 1.0,
       "winRate": 0.2727272727272727
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "roster": [
+        "pyke",
+        "smeech",
+        "twisted-fate",
+        "vladimir"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "core",
+        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "coreRoster": [
+          "pyke",
+          "smeech",
+          "twisted-fate",
+          "vladimir"
+        ],
+        "units": [
+          {
+            "unitId": "twisted-fate",
+            "items": 3
+          }
+        ]
+      },
+      "sampleScope": "崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 不限结算人口",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        543,
+        256,
+        127,
+        116,
+        77,
+        55,
+        32,
+        10
+      ],
+      "games": 1216,
+      "observedOn": "2026-11-30",
+      "mean": 2.4,
+      "topFourRate": 0.8569078947368421,
+      "winRate": 0.4465460526315789
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "population": 9,
+      "roster": [
+        "camille",
+        "galio",
+        "pyke",
+        "rell",
+        "samira",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vladimir"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Galio19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Samira19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        129,
+        102,
+        82,
+        103,
+        74,
+        61,
+        38,
+        13
+      ],
+      "games": 602,
+      "observedOn": "2026-11-30",
+      "mean": 3.48,
+      "topFourRate": 0.6910299003322259,
+      "winRate": 0.21428571428571427,
+      "querySignature": "[9,[\"camille\",\"galio\",\"pyke\",\"rell\",\"samira\",\"smeech\",\"swain\",\"twisted-fate\",\"vladimir\"]]"
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "population": 10,
+      "roster": [
+        "camille",
+        "galio",
+        "pyke",
+        "rakan",
+        "rell",
+        "samira",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vladimir"
+      ],
+      "build": "6045507",
+      "conditions": {
+        "kind": "full",
+        "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
+        "population": 10
+      },
+      "sampleScope": "10级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Galio19-1&unit=DA_Pyke19-1&unit=DA_Rakan19-1&unit=DA_Rell19-1&unit=DA_Samira19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "placementCounts": [
+        69,
+        27,
+        6,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "games": 105,
+      "observedOn": "2026-11-30",
+      "mean": 1.47,
+      "topFourRate": 0.9904761904761905,
+      "winRate": 0.6571428571428571,
+      "querySignature": "[10,[\"camille\",\"galio\",\"pyke\",\"rakan\",\"rell\",\"samira\",\"smeech\",\"swain\",\"twisted-fate\",\"vladimir\"]]"
     }
   ],
   "edition": "s19-pbe-19.1",

@@ -26996,6 +26996,93 @@
           ]
         },
         {
+          "id": "a404b990-9bab-4073-a3dc-7a97fb4aeef7",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 史密奇吸血鬼卡牌",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 史密奇吸血鬼卡牌"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cba87570-8664-4067-9f73-10be6919d39e",
+          "type": "text",
+          "text": "能存出派克的85金、已有羊刀散件才考虑这套。八级用阿狸稳血，前两排临时只留一人解锁弗拉基米尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "能存出派克的85金、已有羊刀散件才考虑这套。八级用阿狸稳血，前两排临时只留一人解锁弗拉基米尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "542cdc92-7869-44ce-bc64-20f09ebb6e45",
+          "type": "text",
+          "text": "九级先用凯隐凑双舞者和单心之钢，点亮九个非唯一羁绊，买到史密奇后同格换下凯隐。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级先用凯隐凑双舞者和单心之钢，点亮九个非唯一羁绊，买到史密奇后同格换下凯隐。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eb75ece5-1bcf-4b2a-b17d-493b0b0e7a0c",
+          "type": "text",
+          "text": "崔斯特和弗拉基米尔靠着站，让吸血鬼吃探戈攻速。缺减抗时可用虚空之杖换科技枪。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "崔斯特和弗拉基米尔靠着站，让吸血鬼吃探戈攻速。缺减抗时可用虚空之杖换科技枪。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "e3589bbe-ef7c-4525-a025-0a37231b106e",
+          "type": "heading",
+          "level": 3,
+          "text": "十级 · 补洛",
+          "elements": [
+            {
+              "text_run": {
+                "content": "十级 · 补洛"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b913abc5-c797-4947-97c9-6dedc4b37b61",
+          "type": "text",
+          "text": "九级两星崔斯特和芮尔稳住，洛已解锁再升十。洛没开就留九补质量。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级两星崔斯特和芮尔稳住，洛已解锁再升十。洛没开就留九补质量。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "c5f61806-7093-4866-a650-7662d1b89e5e",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-1191",
           "type": "text",
           "text": "棋盘配装 · 九级 · 探戈爵士卡牌成型\n主C：崔斯特。鬼索的狂暴之刃、珠光护手、虚空之杖。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：厄运小姐。无尽之刃。",
@@ -27015,6 +27102,30 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 阿狸稳血\n主C：阿狸。鬼索的狂暴之刃、珠光护手、虚空之杖。\n主坦：希瓦娜。石像鬼石板甲、狂徒铠甲、冕卫。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "590efc89-e3ca-4d2d-abe3-c821da424a04",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 史密奇吸血鬼卡牌\n主C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、灭世者的死亡之帽。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：弗拉基米尔。蓝霸符、适应性头盔、珠光护手。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n功能装：斯维因。离子火花。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 史密奇吸血鬼卡牌\n主C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、灭世者的死亡之帽。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：弗拉基米尔。蓝霸符、适应性头盔、珠光护手。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n功能装：斯维因。离子火花。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "82983932-6633-48bc-819c-8cebceebd4d2",
+          "type": "text",
+          "text": "棋盘配装 · 十级 · 补洛\n主C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、灭世者的死亡之帽。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：弗拉基米尔。蓝霸符、适应性头盔、珠光护手。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n功能装：斯维因。离子火花。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 十级 · 补洛\n主C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、灭世者的死亡之帽。\n主坦：芮尔。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：弗拉基米尔。蓝霸符、适应性头盔、珠光护手。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n副C：派克。夜之锋刃、正义之手、最后的轻语。\n功能装：斯维因。离子火花。"
               }
             }
           ]
@@ -27182,6 +27293,211 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+          "name": "九级 · 史密奇吸血鬼卡牌",
+          "category": "待分类",
+          "revision": 1,
+          "updatedAt": "2026-11-30T09:58:28Z",
+          "sectionId": "sample-block-1180",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "3e0c880c-4280-418b-894b-3669bb612a6e",
+              "unitId": "rell",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "4e3d63ac-c683-422c-875e-42f9df08debc",
+              "unitId": "swain",
+              "position": 6,
+              "stars": 2,
+              "items": [
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "db06260c-dc16-4908-bfea-7f71fb471184",
+              "unitId": "galio",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b9dc2d25-a8fc-4bb9-85bf-14ded2b85c08",
+              "unitId": "camille",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9ead4527-fad5-4cd5-b70f-71d15e1170fc",
+              "unitId": "pyke",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "5fcc0dcd-79db-46cb-8e63-491a121b2a8f",
+              "unitId": "smeech",
+              "position": 13,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_TitansResolve"
+              ],
+              "alternate": {
+                "instanceId": "ea0f438e-02c7-4392-8d59-5957e33a2ca1",
+                "unitId": "kayn",
+                "stars": 1,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "b086ed5d-a907-4e8d-88a6-3724e2ba54ec",
+              "unitId": "samira",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "51ba220f-a480-4acc-ab85-01726ab5b428",
+              "unitId": "vladimir",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_AdaptiveHelm",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "98359a03-45e8-4efb-93ab-a87fa23aaf74",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "74823877-3731-4b5b-8271-3d48df5ea911",
+          "name": "十级 · 补洛",
+          "category": "待分类",
+          "revision": 1,
+          "updatedAt": "2026-11-30T09:58:28Z",
+          "sectionId": "sample-block-1180",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "7954c364-b900-46ae-b8e0-631de0f5f590",
+              "unitId": "rell",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "3a3fa703-2982-4333-92eb-5e4b26a5c756",
+              "unitId": "swain",
+              "position": 6,
+              "stars": 2,
+              "items": [
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "ebb7b2cc-34dd-40df-90dd-c0fc170480c6",
+              "unitId": "galio",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "acc33913-99a1-4548-a7e0-5a4eed1a0b4b",
+              "unitId": "camille",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ffd72687-3904-4bb9-82a0-f2e7f1afb707",
+              "unitId": "pyke",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "adbb049f-595d-4c8a-af2c-28fc7d425b58",
+              "unitId": "smeech",
+              "position": 13,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_TitansResolve"
+              ]
+            },
+            {
+              "instanceId": "5c30c862-c5d9-423e-a1f5-53a49cfefac5",
+              "unitId": "samira",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2c84f4ce-3e6c-4708-a570-9abf4e5d416f",
+              "unitId": "vladimir",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_AdaptiveHelm",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "8ac6c5b3-7cd3-41e2-be42-07634af42146",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "e0f4c4f9-577d-4439-a169-ebbbc43e7736",
+              "unitId": "rakan",
+              "position": 2,
+              "stars": 1,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {
@@ -27272,7 +27588,8 @@
       },
       "primaryTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
       "stageTeamIds": [
-        "9294d9e9-bdbd-42c3-ae67-d1884a0198d6"
+        "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
+        "74823877-3731-4b5b-8271-3d48df5ea911"
       ]
     },
     {

@@ -49,11 +49,13 @@ export const Board = memo(function Board({
   onRemove,
   data,
   changedPositions,
+  managerSpotlight = false,
   verifyReadback = false,
   readOnly = false,
 }: {
   data?: Season;
   changedPositions?: number[];
+  managerSpotlight?: boolean;
   verifyReadback?: boolean;
   readOnly?: boolean;
   pieces: Piece[];
@@ -160,6 +162,7 @@ export const Board = memo(function Board({
           <div className="board-row" key={row}>
             {COLUMNS.map((column) => {
               const position = row * 7 + column;
+              const spotlight = managerSpotlight && position === CELL_STYLE.length - 1;
               const piece = byPosition.get(position);
               const unit = piece && units.get(piece.unitId);
               const alternate = piece?.alternate && units.get(piece.alternate.unitId);
@@ -174,6 +177,10 @@ export const Board = memo(function Board({
                 ? `${unit.name} ${piece!.stars}星${items.length ? ` 装备：${items.map((item) => item?.name ?? "").join("、")}` : ""}`
                 : summon ? `${summon.name}，站位示意`
                 : instrument ? `空位，${instrument.name}，乐器站位示意` : "空位";
+              const cellTitle = [
+                instrument && `${instrument.name} · 站位示意`,
+                spotlight && "经纪人聚光灯",
+              ].filter(Boolean).join(" · ");
               return <Fragment key={position}>
                 <button
                   type="button"
@@ -202,8 +209,8 @@ export const Board = memo(function Board({
                       onMoveInstrument(instrument.id, target);
                     }, slot => !slot.classList.contains("is-filled"));
                   }}
-                  aria-label={`第${row + 1}排第${column + 1}格 ${occupantLabel}`}
-                  title={instrument ? `${instrument.name} · 站位示意` : undefined}
+                  aria-label={`第${row + 1}排第${column + 1}格 ${occupantLabel}${spotlight ? "，经纪人聚光灯" : ""}`}
+                  title={cellTitle || undefined}
                   aria-pressed={piece || (onMoveInstrument && instrument) ? isSelected : undefined}
                   onClick={event => clickCell(position, piece, event.currentTarget, instrument?.id)}
                   disabled={readOnly || (!!data && !piece)}
@@ -266,6 +273,11 @@ export const Board = memo(function Board({
                     preserveAspectRatio="none"
                     aria-hidden="true"
                   >
+                    {spotlight && <polygon className="board-manager-spotlight"
+                      points="50,6 94,28 94,72 50,94 6,72 6,28"
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                    />}
                     <polygon
                       points="50,1 99,25.5 99,74.5 50,99 1,74.5 1,25.5"
                       fill="none"
