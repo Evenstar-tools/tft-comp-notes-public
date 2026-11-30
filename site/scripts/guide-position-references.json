@@ -82,5 +82,11 @@
         "unitId": "smeech"
       }
     ]
+  },
+  {
+    "sectionId": "sample-block-0854",
+    "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+    "positions": {"swain": 1, "galio": 2, "leona": 3, "k-sante": 4, "garen": 5, "alune": 21, "mel": 25, "ahri": 27},
+    "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "leona"}]
   }
 ]

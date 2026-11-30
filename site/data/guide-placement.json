@@ -7613,6 +7613,44 @@
       ]
     },
     {
+      "sectionId": "sample-block-0854",
+      "population": 8,
+      "roster": [
+        "ahri",
+        "alune",
+        "galio",
+        "garen",
+        "k-sante",
+        "leona",
+        "mel",
+        "swain"
+      ],
+      "games": 23,
+      "placementCounts": [
+        0,
+        1,
+        2,
+        1,
+        6,
+        7,
+        3,
+        3
+      ],
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Galio19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Swain19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
+      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "conditions": {
+        "kind": "full",
+        "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+        "population": 8
+      },
+      "querySignature": "[8,[\"ahri\",\"alune\",\"galio\",\"garen\",\"k-sante\",\"leona\",\"mel\",\"swain\"]]",
+      "build": "6045507",
+      "observedOn": "2026-11-30",
+      "mean": 5.61,
+      "topFourRate": 0.17391304347826086,
+      "winRate": 0
+    },
+    {
       "population": 9,
       "roster": [
         "ahri",

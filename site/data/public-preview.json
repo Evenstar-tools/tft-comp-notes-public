@@ -25380,11 +25380,11 @@
         {
           "id": "sample-block-1019",
           "type": "text",
-          "text": "眼泪和大棒顺，八级搜阿狸与两星前排。梅尔先到走双法，已开拉露恩、有第二套法装再走三经纪。",
+          "text": "眼泪和大棒顺，八级搜两星阿狸和前排。拉露恩已开可先开双经纪，蒙多到手再开三经纪。",
           "elements": [
             {
               "text_run": {
-                "content": "眼泪和大棒顺，八级搜阿狸与两星前排。梅尔先到走双法，已开拉露恩、有第二套法装再走三经纪。"
+                "content": "眼泪和大棒顺，八级搜两星阿狸和前排。拉露恩已开可先开双经纪，蒙多到手再开三经纪。"
               }
             }
           ]
@@ -25425,11 +25425,11 @@
         {
           "id": "sample-block-0854-step-1",
           "type": "bullet",
-          "text": "七级上四名不同的心之钢或天才开拉露恩，两星拉露恩解锁厄斐琉斯。前排扛不住时可下厄斐琉斯，换两星奎桑提开双护卫。",
+          "text": "七级上四名不同的心之钢或天才开拉露恩，两种羁绊合计。",
           "elements": [
             {
               "text_run": {
-                "content": "七级上四名不同的心之钢或天才开拉露恩，两星拉露恩解锁厄斐琉斯。前排扛不住时可下厄斐琉斯，换两星奎桑提开双护卫。"
+                "content": "七级上四名不同的心之钢或天才开拉露恩，两种羁绊合计。"
               }
             }
           ]
@@ -25437,11 +25437,11 @@
         {
           "id": "sample-block-0854-step-2",
           "type": "bullet",
-          "text": "八级找两星阿狸和两星前排。编舞位先用佛耶戈或莉莉娅，肉装给蕾欧娜、盖伦、蒙多里先到两星的。",
+          "text": "八级先找两星阿狸。盖伦没来先用佛耶戈接编舞，肉装给先两星的前排。",
           "elements": [
             {
               "text_run": {
-                "content": "八级找两星阿狸和两星前排。编舞位先用佛耶戈或莉莉娅，肉装给蕾欧娜、盖伦、蒙多里先到两星的。"
+                "content": "八级先找两星阿狸。盖伦没来先用佛耶戈接编舞，肉装给先两星的前排。"
               }
             }
           ]
@@ -25449,11 +25449,11 @@
         {
           "id": "sample-block-0854-step-3",
           "type": "bullet",
-          "text": "两星阿狸和前排稳住再上九补奈德丽。拉露恩没开、梅尔先两星，可以走双编舞双法。",
+          "text": "需要凑三经纪，先找蒙多。阿狸和前排两星稳血后再上九补奈德丽。",
           "elements": [
             {
               "text_run": {
-                "content": "两星阿狸和前排稳住再上九补奈德丽。拉露恩没开、梅尔先两星，可以走双编舞双法。"
+                "content": "需要凑三经纪，先找蒙多。阿狸和前排两星稳血后再上九补奈德丽。"
               }
             }
           ]
@@ -25727,6 +25727,11 @@
               }
             }
           ]
+        },
+        {
+          "id": "choreo-ahri-alune-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 拉露恩双经纪\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。"
         }
       ],
       "kind": "guide",
@@ -25891,6 +25896,87 @@
             },
             {
               "instanceId": "ab8ce022-4334-4c03-a6f4-0278dfbf915b",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Leviathan",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+          "name": "八级 · 拉露恩双经纪",
+          "category": "待分类",
+          "notes": "拉露恩已解锁、卢锡安还没两星时可以换她开双经纪。聚光灯优先给阿狸。",
+          "revision": 0,
+          "updatedAt": "2026-11-30T02:49:35.092Z",
+          "sectionId": "sample-block-0854",
+          "pieces": [
+            {
+              "instanceId": "15ba4fac-3744-430f-959d-924b4993a558",
+              "unitId": "k-sante",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5e24fcec-b7fd-48b3-af3c-c059ef2ac4fe",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "ca3c78f6-7715-4aff-b83b-733260f40d84",
+              "unitId": "garen",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "7cd9a143-60bc-40a8-82fd-d41a5e31f55a",
+              "unitId": "swain",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0133198d-6de9-447a-8036-24d0f53eeec7",
+              "unitId": "galio",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c7428bb9-b5a0-4dc3-b31b-f70c2b7ab46c",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b2593e3f-47ee-4056-8e29-62611e1a6667",
+              "unitId": "mel",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "52d328f5-63d2-4758-bb6c-ab0d40791ddb",
               "unitId": "ahri",
               "position": 27,
               "stars": 2,
@@ -26363,6 +26449,7 @@
       "primaryTeamId": "00000000-0000-4000-8000-000000001146",
       "stageTeamIds": [
         "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+        "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
         "1c6360bc-59b9-4134-98d3-3795b30cf53a",
         "9e3202c6-84e7-4fbc-b092-24f2818bbc3b",
         "2ebc0e10-00bd-415f-9ba9-5f7f888ccf61",
@@ -26402,7 +26489,16 @@
             "parentTeamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
             "name": "九级 · 三心之钢",
             "notes": "永恩两星开出厄斐琉斯、有额外物理装再换这盘。十级补努努开双主唱。",
-            "boardRole": "stage"
+            "boardRole": "stage",
+            "archived": true
+          },
+          {
+            "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+            "parentTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+            "name": "八级 · 拉露恩双经纪",
+            "notes": "拉露恩已解锁、卢锡安还没两星时可以换她开双经纪。聚光灯优先给阿狸。",
+            "boardRole": "stage",
+            "ownEvidenceOnly": true
           }
         ],
         "advice": {},
