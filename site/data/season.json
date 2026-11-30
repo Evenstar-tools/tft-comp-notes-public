@@ -19,15 +19,15 @@
         "yilisi",
         "yls"
       ],
-      "ability": "变为蜘蛛形态，获得280/330/400生命值。随后向本回合造成最多伤害的敌人发射蛛网，晕眩命中的第一个敌人1.5秒，并造成90/135/200魔法伤害。\n后续施放会治疗230/300/350生命值，然后发射蛛网。",
+      "ability": "变为蜘蛛形态，获得280/330/400/470生命值。随后向本回合造成最多伤害的敌人发射蛛网，晕眩命中的第一个敌人1.5秒，并造成90/135/200/345魔法伤害。\n后续施放会治疗230/300/350/400生命值，然后发射蛛网。",
       "splashImage": "/assets/datatft/elise-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919060&race=&job=&cost=&role=&q=#unit",
       "abilityName": "结茧",
       "mana": "60/120",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -100,15 +100,15 @@
         "kaiyin",
         "ky"
       ],
-      "ability": "冲刺并挥击，对直线 2 格内的敌人造成 (105/160/240%攻击力＋15/25/45%法强) 物理伤害。\n心之钢升级：降至 70% 生命值时变为暗影刺客，短暂无法被选中，剩余战斗时间内额外造成 35% 魔法伤害。",
+      "ability": "冲刺并挥击，对直线 2 格内的敌人造成 (105/160/240/410% 攻击力＋15/25/45/75% 法强) 物理伤害。\n心之钢本命：降至 70% 生命值时变为影流刺客，短暂无法被选中，剩余战斗时间内额外造成 35% 魔法伤害。",
       "splashImage": "/assets/datatft/kayn-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919141&race=&job=&cost=&role=&q=#unit",
       "abilityName": "夜之黑影",
       "mana": "0/30",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -127,15 +127,15 @@
         "kainan",
         "kn"
       ],
-      "ability": "被动：受到的所有伤害降低13/16/21。每秒电击邻格的敌人们，造成12/18/30魔法伤害。",
+      "ability": "被动：受到的所有伤害降低13/16/21/24。每秒电击邻格的敌人们，造成12/18/30/50魔法伤害。",
       "splashImage": "/assets/datatft/kennen-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919085&race=&job=&cost=&role=&q=#unit",
       "abilityName": "电流冲击",
       "mana": "0/0",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6014015",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-22"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -193,15 +193,15 @@
         "liliya",
         "lly"
       ],
-      "ability": "治疗305/375/575/775生命值并打击目标位置，对1格圆形范围内的敌人造成120/180/270魔法伤害和持续5秒的10%弱化。\n弱化：降低造成的伤害",
+      "ability": "治疗305/375/575/775生命值并打击目标位置，对1格圆形范围内的敌人造成120/180/270/460魔法伤害和持续5秒的10%弱化。\n弱化：降低伤害增幅",
       "splashImage": "/assets/datatft/lillia-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919876&race=&job=&cost=&role=&q=#unit",
       "abilityName": "我们爱你们，K/DA",
       "mana": "40/100",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -221,15 +221,15 @@
         "nikou",
         "nk"
       ],
-      "ability": "召集K/DA粉丝俱乐部，向目标投掷3条彩带，每条彩带造成70/105/155魔法伤害。如果他们击杀敌人，永久获得1%法术加成。",
+      "ability": "召集K/DA粉丝俱乐部，向目标投掷3条彩带，每条彩带造成70/105/155/275 魔法伤害。彩带击杀敌人时，永久获得1%法术加成。",
       "splashImage": "/assets/datatft/neeko-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919518&race=&job=&cost=&role=&q=#unit",
       "abilityName": "K/DA粉丝俱乐部",
       "mana": "0/40",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6014015",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-22"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -252,12 +252,12 @@
       "ability": "被动：攻击时，治疗自身(12/16/25%法强＋1%最大生命值)生命值。\n阵亡时，转而治疗至满生命值并获得100%攻击速度，但每秒持续失去22%最大生命值。",
       "splashImage": "/assets/datatft/olaf-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919002&race=&job=&cost=&role=&q=#unit",
-      "abilityName": "诸神黄昏摇滚",
+      "abilityName": "末日摇滚",
       "mana": "0/0",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -276,16 +276,15 @@
         "seti",
         "st"
       ],
-      "ability": "被动：从所有来源获得的最大生命值提高 30%。\n主动：回复 (200/210/220%法强＋4%最大生命值) 生命值，对目标连打两拳，每拳造成相当于自身 7% 最大生命值的物理伤害。\n心之钢升级：每 4 秒回复 4% 最大生命值，血量越低治疗越高，最多提高 100%。",
+      "ability": "被动：从所有来源获得的最大生命值提高 30%。\n主动：回复 (200/210/220/230% 法强＋4% 最大生命值) 生命值，对目标连打两拳，每拳造成相当于自身 7% 最大生命值的物理伤害。\n心之钢本命：每 4 秒回复 4% 最大生命值，血量越低治疗越高，最多提高 100%。",
       "splashImage": "/assets/datatft/sett-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919875&race=&job=&cost=&role=&q=#unit",
       "abilityName": "我行我路",
       "mana": "30/90",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19",
-        "note": "据当前英文说明翻译"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -390,15 +389,15 @@
         "吉格斯",
         "Ziggs"
       ],
-      "ability": "被动：攻击造成40/60/90额外魔法伤害。\n主动：向目标投掷一颗炸弹，对其造成155/235/355魔法伤害，并对邻格的敌人们造成70/105/160魔法伤害。",
+      "ability": "被动：攻击造成40/60/90/150额外魔法伤害。\n主动：向目标投掷一颗炸弹，对其造成155/235/355/600魔法伤害，并对邻格的敌人们造成70/105/160/275魔法伤害。",
       "splashImage": "/assets/datatft/ziggs-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919115&race=&job=&cost=&role=&q=#unit",
-      "abilityName": "闪粉炸弹",
+      "abilityName": "闪耀三连弹",
       "mana": "0/50",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -445,15 +444,15 @@
         "anni",
         "an"
       ],
-      "ability": "获得持续4秒的325/375/525/700护盾。释放一道锥形火焰，造成80/120/180魔法伤害和持续4秒的1%灼烧和重伤。",
+      "ability": "获得持续4秒的325/375/525/700护盾。释放一道锥形火焰，造成80/120/180/305魔法伤害和持续4秒的1%灼烧和重伤。",
       "splashImage": "/assets/datatft/annie-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919001&race=&job=&cost=&role=&q=#unit",
       "abilityName": "就是我们点的火",
       "mana": "20/80",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -541,15 +540,15 @@
         "yizeruier",
         "yzre"
       ],
-      "ability": "发射导弹标记目标，再以第二发引爆。爆炸对目标造成 (190/285/440%攻击力＋30/45/70%法强) 物理伤害，对 1 格内的其他敌人造成主目标爆炸伤害 33% 的物理伤害。\n心之钢升级：爆炸伤害提高 25%，每第三次施放改为命中 2 格内的敌人。",
+      "ability": "发射导弹标记目标，再以第二发引爆。爆炸对目标造成 (190/285/440/750% 攻击力＋30/45/70/120% 法强) 物理伤害，对 1 格内的其他敌人造成主目标爆炸伤害 33% 的物理伤害。\n心之钢本命：爆炸伤害提高 25%，每第三次施放改为命中 2 格内的敌人。",
       "splashImage": "/assets/datatft/ezreal-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919081&race=&job=&cost=&role=&q=#unit",
       "abilityName": "咬紧牙关",
       "mana": "0/35",
       "abilitySource": {
-        "label": "Riot PBE 19.1.0.6028987",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-25"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -568,15 +567,15 @@
         "gulajiasi",
         "gljs"
       ],
-      "ability": "在5秒内变得活力四射，从而每秒回复(2%最大生命值＋60/66/74/85%法强)生命值并且攻击造成(6%最大生命值＋60/80/100%法强)额外魔法伤害。\n每有一名3星【K/DA】友军，这两个效果都会提升12%。",
+      "ability": "在5秒内变得活力四射，从而每秒回复(2%最大生命值＋60/66/74/85%法强)生命值并且攻击造成(6%最大生命值＋60/80/100/170% 法强)额外魔法伤害。\n每有一名3星【K/DA】友军，这两个效果都会提升12%。",
       "splashImage": "/assets/datatft/gragas-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919079&race=&job=&cost=&role=&q=#unit",
       "abilityName": "粉丝欢闹",
       "mana": "30/80",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -595,15 +594,15 @@
         "eluoyi",
         "ely"
       ],
-      "ability": "主动：治疗300/350/550/900生命值并在一条长2格的直线上造成 120/180/270魔法伤害。\n任务：在玩家战斗期间施放技能时，你每拥有10金币，【俄洛伊】就会获得2名望，每次获得名望最大值出现在70金币。在185名望时，【俄洛伊】晋升为白金认证，从而获得15%伤害减免，并且每次施放技能时转而掉落1金币。\n【俄洛伊】晋升为白金认证！",
+      "ability": "主动：治疗300/350/550/900生命值并在一条长2格的直线上造成 120/180/270/460魔法伤害。\n任务：在玩家战斗期间施放技能时，【俄洛伊】每次获得 2 点基础名望，持有金币每满 10 枚再加 1 点，最多按 70 金币计算。在185名望时，【俄洛伊】晋升为白金认证，从而获得15%伤害减免，并且每次施放技能时转而掉落1金币。",
       "splashImage": "/assets/datatft/illaoi-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919420&race=&job=&cost=&role=&q=#unit",
       "abilityName": "金曲版税",
       "mana": "30/90",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -745,15 +744,15 @@
         "lakesi",
         "lks"
       ],
-      "ability": "将棱镜抛向空中，随后发出光束轰击棱镜。光束分裂，对目标造成 300/450/675魔法伤害，并对另一名附近的敌人造成160/240/360伤害。每有一个敌人因此阵亡，就会获得8法力值。",
+      "ability": "将棱镜抛向空中，随后发出光束轰击棱镜。光束分裂，对目标造成 300/450/675/1150魔法伤害，并对另一名附近的敌人造成160/240/360/610伤害。每有一个敌人因此阵亡，就会获得8法力值。",
       "splashImage": "/assets/datatft/lux-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919099&race=&job=&cost=&role=&q=#unit",
       "abilityName": "拉克丝拉克丝射线！",
       "mana": "0/40",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -772,15 +771,15 @@
         "neisesi",
         "nss"
       ],
-      "ability": "创造一个大小为2格的华丽领域，持续5秒。在激活状态下，每秒治疗自身100/130/225生命值，并为领域内的友军治疗20/30/50生命值。敌人会受到30/45/70魔法伤害，如果他们的最大生命值低于【内瑟斯】，则会被沉醉。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
+      "ability": "创造一个大小为2格的华丽领域，持续5秒。在激活状态下，每秒治疗自身100/130/225/335生命值，并为领域内的友军治疗20/30/50/75生命值。敌人会受到30/45/70/120魔法伤害，如果他们的最大生命值低于【内瑟斯】，则会被沉醉。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
       "splashImage": "/assets/datatft/nasus-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919075&race=&job=&cost=&role=&q=#unit",
       "abilityName": "文艺恩主",
       "mana": "25/75",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -799,15 +798,15 @@
         "qiyana",
         "qyn"
       ],
-      "ability": "被动：奇亚娜的圆环每秒变换颜色。她的技能会根据颜色获得额外效果。\n主动：冲刺，攻击一条直线上的敌人，对目标造成(30/45/70%法强＋210/315/475%攻击力)物理伤害，对其他命中的敌人造成溅射物理伤害。\n红色：造成20%额外伤害\n绿色：治疗自身，数值为造成伤害的20%\n蓝色：返还10法力值\n金色：获得1枚金币，并随机施加其他效果中的一种",
+      "ability": "被动：奇亚娜的圆环会定期改变颜色。她的技能会根据颜色获得额外效果。\n主动：冲刺，攻击一条直线上的敌人，对目标造成(30/45/70%法强＋210/315/475%攻击力)物理伤害，对其他命中的敌人造成一半的物理伤害。\n红色：造成20%额外伤害\n绿色：治疗自身，数值为造成伤害的20%\n蓝色：返还10法力值\n金色：获得1枚金币，并随机施加其他效果中的一种",
       "splashImage": "/assets/datatft/qiyana-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919246&race=&job=&cost=&role=&q=#unit",
       "abilityName": "随机播放歌单",
       "mana": "0/40",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -923,16 +922,15 @@
         "salefenni",
         "slfn"
       ],
-      "ability": "独立音乐人：向目标释放音符洪流，同时为粉丝摆出造型，在2.5秒里持续造成550/825/1240魔法伤害。\n明日新星：对附近的敌人额外释放 6 枚音符。\n超级巨星：对每个敌人投掷高音音符。",
+      "ability": "独立音乐人：向目标释放音符洪流，同时为粉丝摆出造型，在2.5秒里持续造成550/825/1240/2110魔法伤害。\n明日新星：对附近的敌人额外释放 6 枚音符。\n超级巨星：对每个敌人投掷高音音符。",
       "splashImage": "/assets/datatft/seraphine-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919147&race=&job=&cost=&role=&q=#unit",
       "abilityName": "宠粉直播",
       "mana": "0/50",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26",
-        "note": "感恩节补丁降低了生成高价值弈子的概率。"
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "在第 2 阶段选秀开始前，刷新商店 4 次。",
@@ -1110,15 +1108,15 @@
         "delaiwen",
         "dlw"
       ],
-      "ability": "向目标投掷一张巨大的旋转唱片，造成155/235/370物理伤害。唱片会留下一个持续3秒的漩涡，使1格内的敌人每秒分摊（125/190/300%攻击力＋15/25/35%法强）物理伤害。",
+      "ability": "向目标投掷一张巨大的旋转唱片，造成155/235/370/630 物理伤害。唱片会留下一个持续3秒的漩涡，使1格内的敌人每秒分摊（125/190/300/510% 攻击力＋15/25/35/60% 法强）物理伤害。",
       "splashImage": "/assets/datatft/draven-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919119&race=&job=&cost=&role=&q=#unit",
       "abilityName": "你让我团团转(就像把飞斧)",
       "mana": "0/60",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -1165,15 +1163,15 @@
         "yifulin",
         "yfl"
       ],
-      "ability": "被动：在战斗开始时，传送至当前目标的背后，然后获得持续15秒的隐蔽状态。处于隐蔽状态时，不可被普攻选取，在至少有3名友军存活时，获得50%伤害减免。\n主动：对当前目标造成230/345/550魔法伤害，并对半圆范围内的其他敌人造成90/135/215魔法伤害。无视敌人的40%魔抗。",
+      "ability": "被动：在战斗开始时，传送至当前目标的背后，然后获得持续15秒的隐蔽状态。处于隐蔽状态时，不可被普攻选取，在至少有3 名其他友军存活时，获得50%伤害减免。\n主动：对当前目标造成230/345/550/980魔法伤害，并对半圆范围内的其他敌人造成90/135/215/385魔法伤害。无视敌人的40%魔抗。",
       "splashImage": "/assets/datatft/evelynn-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919028&race=&job=&cost=&role=&q=#unit",
       "abilityName": "VILLAIN(反派)",
       "mana": "0/40",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6014015",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-22"
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "上场 3 名不同的 K/DA 或「非主流」弈子，两种羁绊合计。",
@@ -1205,15 +1203,15 @@
         "jialiao",
         "jla"
       ],
-      "ability": "获得持续4秒的(325/400/550%法强＋10%最大生命值)护盾值。向本场战斗中造成最多伤害的敌人发射风弹，造成120/180/300魔法伤害，并将其晕眩1秒。",
+      "ability": "获得持续4秒的(325/400/550%法强＋10%最大生命值)护盾值。晕眩本场战斗中造成最多伤害的敌人 1 秒，并对其造成 120/180/300 魔法伤害。",
       "splashImage": "/assets/datatft/galio-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919003&race=&job=&cost=&role=&q=#unit",
       "abilityName": "奏响风暴",
       "mana": "50/120",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -1234,16 +1232,15 @@
         "奎桑提",
         "kuisangti"
       ],
-      "ability": "获得 550/650/800 护盾，持续 4 秒。冲向并推开目标，使目标和其他被击中的敌人晕眩 1.25 秒，随后重击这些敌人，造成 150/225/360 物理伤害。冲锋结束后嘲讽附近敌人。\n心之钢升级：获得 25 护甲和魔抗，普攻额外造成 (50/75/120%护甲＋50/75/120%魔抗) 物理伤害。",
+      "ability": "获得 550/650/800 护盾，持续 4 秒。冲向并推开目标，使目标和其他被击中的敌人晕眩 1.25 秒，随后重击目标，造成 150/225/360 物理伤害。冲锋结束后嘲讽附近敌人。\n心之钢本命：获得 25 护甲和魔抗，普攻额外造成 (50/75/120%护甲＋50/75/120%魔抗) 物理伤害。",
       "splashImage": "/assets/datatft/k-sante-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919897&race=&job=&cost=&role=&q=#unit",
       "abilityName": "在你的世界！",
       "mana": "70/140",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26",
-        "note": "感恩节补丁修复了护盾异常。"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -1262,15 +1259,15 @@
         "kasha",
         "ks"
       ],
-      "ability": "被动：每3次攻击发射3枚飞弹，造成(33/50/80%攻击力＋6/9/15%法强)物理伤害。\n主动：获得持续到战斗结束的15%攻击速度。",
+      "ability": "被动：每3次攻击发射3枚飞弹，造成(33/50/80/135% 攻击力＋6/9/15/25% 法强)物理伤害。\n主动：获得持续到战斗结束的15%攻击速度。",
       "splashImage": "/assets/datatft/kai-sa-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919145&race=&job=&cost=&role=&q=#unit",
       "abilityName": "弹如雨下",
       "mana": "0/30",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -1319,12 +1316,12 @@
       "ability": "轰击目标，造成(175/265/450%攻击力＋25/35/60%法强)物理伤害并标记该目标。如果其已被标记，则转而将它引爆，造成额外伤害。\n在引爆或击杀被标记的敌人后，获得持续到战斗结束的8%伤害增幅。",
       "splashImage": "/assets/datatft/senna-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919235&race=&job=&cost=&role=&q=#unit",
-      "abilityName": "混响消亡",
+      "abilityName": "毁灭回响",
       "mana": "0/20",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -1462,15 +1459,15 @@
         "ali",
         "al"
       ],
-      "ability": "被动：战斗开始时拥有6团狐火，并且在施放技能后获得2/2/4团，最多至14团。然后进入心流状态，移动速度提升，并强化后续技能。\n主动：向目标发射所有狐火，每团造成28/42/400魔法伤害。如果在心流状态中，改为向目标发射一颗爱心，造成235/350/2000魔法伤害，并将狐火分摊给2格内的所有敌人。",
+      "ability": "被动：战斗开始时拥有6团狐火，并且在施放技能后获得2/2/4/2 团，最多至14团。然后进入心流状态，移动速度提升，并强化后续技能。\n主动：向目标发射所有狐火，每团造成28/42/400/680 魔法伤害。如果在心流状态中，改为向目标发射一颗爱心，造成235/350/2000/2720 魔法伤害，并将狐火分摊给2格内的所有敌人。",
       "splashImage": "/assets/datatft/ahri-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919103&race=&job=&cost=&role=&q=#unit",
       "abilityName": "让星火坠落",
       "mana": "0/30",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -1531,15 +1528,15 @@
         "laluen",
         "lle"
       ],
-      "ability": "聚光灯照向目标，造成 315/475/2250 魔法伤害。目标周围 2 格内的敌人分摊 340/510/2750 魔法伤害。若目标阵亡，溢出的伤害由最近的 2 名敌人分摊。\n心之钢升级：对目标发射 5 次冲击，每次造成 30/45/72 魔法伤害。",
+      "ability": "聚光灯照向目标，造成 315/475/2250 魔法伤害。目标周围 2 格内的敌人分摊 340/510/2750 魔法伤害。若目标阵亡，溢出的伤害由最近的 2 名敌人分摊。\n心之钢本命：对目标发射 5 次冲击，每次造成 30/45/72 魔法伤害。",
       "splashImage": "/assets/datatft/alune-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919955&race=&job=&cost=&role=&q=#unit",
       "abilityName": "聚光灯",
       "mana": "20/65",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "7 级及以上，上场 4 名不同的「心之钢」或「天才」弈子，两种羁绊合计。",
@@ -1764,15 +1761,15 @@
         "leiouna",
         "lon"
       ],
-      "ability": "获得持续4秒的600/750/2000护盾值。召唤7/7/25道光束轰击附近的敌人，每道光束造成50/75/1500魔法伤害，并使目标的魔法抗性降低4。",
+      "ability": "获得持续4秒的600/750/2000/3500护盾值。召唤7/7/25/25 道光束轰击附近的敌人，每道光束造成50/75/1500/2550魔法伤害，并使目标的魔法抗性降低4。",
       "splashImage": "/assets/datatft/leona-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919089&race=&job=&cost=&role=&q=#unit",
       "abilityName": "协调灯光秀",
       "mana": "60/115",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -2060,15 +2057,15 @@
         "yongen",
         "ye"
       ],
-      "ability": "被动：技能依赖攻击力与法强中的较高者。普攻造成 58/87/130.5 物理伤害。\n主动：对目标及最多 2 名附近敌人快速挥击 10/10/30 次，每次造成 40/60/350 物理伤害。随后斩击当前目标，造成 185/280/1500 物理伤害。\n心之钢升级：挥击次数多 2 次，且无视 25% 护甲。",
+      "ability": "被动：技能依赖攻击力与法强中的较高者。普攻造成 58/87/130.5 物理伤害。\n主动：对目标及最多 2 名附近敌人快速挥击 10/10/30 次，每次造成 40/60/350 物理伤害。随后斩击当前目标，造成 185/280/1500 物理伤害。\n心之钢本命：挥击次数多 2 次，且无视 25% 护甲。",
       "splashImage": "/assets/datatft/yone-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919777&race=&job=&cost=&role=&q=#unit",
       "abilityName": "两面",
       "mana": "0/50",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       }
     },
     {
@@ -2182,15 +2179,15 @@
         "akali（K/DA）",
         "akl（K/DA）"
       ],
-      "ability": "踩着滑板滑过由未被喷涂的敌人所连成的最长直线，对这些敌人造成(70/105/5000%攻击力＋10/15/999%法强)物理伤害并且对他们及沿途的格子喷涂颜料。被涂上颜料或处于颜料格子上的敌人会被施加10%的易损效果。\n每施放3次技能后，将引燃颜料，对所有被涂上颜料或处于颜料格子上的敌人造成260/390/19496.75物理伤害。\n易损：提升受到的伤害",
+      "ability": "踩着滑板滑过由未被喷涂的敌人所连成的最长直线，对这些敌人造成(70/105/5000/10000% 攻击力＋10/15/999/2000% 法强)物理伤害并且对他们及沿途的格子喷涂颜料。被涂上颜料或处于颜料格子上的敌人会被施加10%的易损效果。\n每施放3次技能后，将引燃颜料，对所有被涂上颜料或处于颜料格子上的敌人造成260/390/19496.75/39000物理伤害。\n易损：提升受到的伤害",
       "splashImage": "/assets/datatft/akali-kda-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919952&race=&job=&cost=&role=&q=#unit",
       "abilityName": "滑板少女",
       "mana": "0/45",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT PBE 19.1.0.6045507",
+        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "在尚未解锁「真实伤害」阿卡丽时，让不同名的 K/DA 弈子合计达到 12 星。",
@@ -2225,12 +2222,12 @@
       "ability": "B面被动：每参与击杀4次，获得1/1/10玩家生命值。\n主动：快速斩击当前目标，造成520/780/9999魔法伤害，对坦克额外造成50%伤害。在施放技能的状态下，获得25%伤害减免并且无法被攻击选作目标。\n随后，闪烁越过目标并投掷一枚炸弹，造成560/875/9999魔法伤害，该伤害由2/2/8格内的所有敌人分摊。",
       "splashImage": "/assets/datatft/akali-true-damage-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919953&race=&job=&cost=&role=&q=#unit",
-      "abilityName": "多米诺式击杀",
+      "abilityName": "像多米诺被推翻",
       "mana": "0/50",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "另一形态的阿卡丽尚未解锁时，累计获得 320 点「真实伤害」珠光贵气。",
@@ -2260,15 +2257,15 @@
         "efeiliusi",
         "efls"
       ],
-      "ability": "被动：每攻击 4 次获得一把飞轮刃，最多 15 把。每把飞轮刃使普攻额外造成 7/10/200 物理伤害。飞轮刃叠满后获得 30/30/500% 攻击力和无限射程。\n主动：向最近的 3 名敌人发射弹体，造成 (315/475/3000%攻击力＋60/90/300%法强) 物理伤害。弹体分裂成 16 发，每发对路径上的敌人造成 56.25/84.75/3300 物理伤害。获得 75% 攻速，持续 4 秒。\n心之钢升级：开战时自带 5 把飞轮刃。",
+      "ability": "被动：每攻击 4 次获得一把飞轮刃，最多 15 把。每把飞轮刃使普攻额外造成 7/10/200 物理伤害。飞轮刃叠满后获得 30/30/500% 攻击力和无限射程。\n主动：向最近的 3 名敌人发射弹体，造成 (315/475/3000%攻击力＋60/90/300%法强) 物理伤害。弹体分裂成 16 发，每发对路径上的敌人造成 56.25/84.75/3300 物理伤害。获得 75% 攻速，持续 4 秒。\n心之钢本命：开战时自带 5 把飞轮刃。",
       "splashImage": "/assets/datatft/aphelios-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919523&race=&job=&cost=&role=&q=#unit",
       "abilityName": "“邦呀 邦呀 邦呀”",
       "mana": "40/180",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "上场 2 星拉露恩或 2 星永恩。",
@@ -2906,15 +2903,15 @@
         "shimiqi",
         "Smeech（译名待核）"
       ],
-      "ability": "被动：每次攻击获得 1～4 节拍，三星时获得 4～10 节拍。每 4 秒施放一次技能。\n主动：获得 250/375/40000 护盾，持续 3/3/10 秒，并对 2 格内的敌人造成物理伤害。随后连击当前目标 4 次，每击的伤害随节拍增加。\n当累积释放的节拍达到门槛，获得一个当前未激活羁绊的纹章，随后提高下一次的门槛。",
+      "ability": "被动：每次攻击获得 1～4 节拍，三星时获得 4～10 节拍。每 4 秒施放一次技能。\n主动：获得 250/375/40000 护盾，持续 3/3/10 秒，对 2 格内的敌人造成 100/150/4000 物理伤害，再连击当前目标 4 次。每击造成 215/325/2600 物理伤害，每点节拍再加 12/18/350。\n首次累积释放 15 点节拍时，获得一个当前未激活羁绊的纹章，随后提高下一次的门槛。",
       "splashImage": "/assets/datatft/smeech-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919958&race=&job=&cost=&role=&q=#unit",
       "abilityName": "节奏上扬",
       "mana": "0/4",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "9 级及以上，同时激活至少 9 个非唯一羁绊。",
@@ -2942,15 +2939,15 @@
         "suona",
         "sn"
       ],
-      "ability": "被动：娑娜免疫控制且不会普攻。每 3 秒回复 30/30/100 法力，对最近的 3/3/10 名敌人造成 120/180/1000 魔法伤害，并给 2/2/5 名友军各施加 40/65/9999 护盾，持续 3/3/10 秒。\n主动：释放音波，对全体敌人造成共计 1650/2600/9999999 魔法伤害，由敌人分摊，并将他们晕眩 2/2/30 秒。友军分摊 250/500/99999 护盾，持续 5/5/10 秒。",
+      "ability": "被动：娑娜不可阻挡且不会普攻。每 3 秒回复 30/30/100 基础法力，对最近的 3/3/10 名敌人造成 120/180/1000 魔法伤害，并给 2/2/5 名友军各施加 40/65/9999 护盾，持续 3/3/10 秒。\n主动：释放音波，对全体敌人造成共计 1650/2600/9999999 魔法伤害，由敌人分摊，并将他们晕眩 2/2/30 秒。友军分摊 250/500/99999 护盾，持续 5/5/10 秒。\n心之钢本命（客串心之钢时）：额外获得 2/2/30 法力回复。",
       "splashImage": "/assets/datatft/sona-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919037&race=&job=&cost=&role=&q=#unit",
       "abilityName": "客串：娑娜",
       "mana": "0/220",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
+        "label": "MetaTFT PBE 19.1.0.6045507",
         "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "updatedAt": "2026-11-28"
       },
       "unlock": {
         "text": "10 级及以上，让「合奏」弈子在玩家对战中累计获得 20 次灵感。",
@@ -3014,7 +3011,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 当芮尔达到其最大生命值的某个阈值时，她会骑上坐骑并随时间回满生命。 骑乘状态下，她的最大法力值降低，且每第 3 次攻击会在一条直线上造成相当于她总护甲与魔法抗性一部分的魔法伤害。",
+      "description": "芮尔降到 50% 生命值时上马，1.5 秒内回满血。骑乘时最大法力值减少 45，每第三次普攻对直线上的敌人造成相当于自身护甲与魔抗之和 70%／105%／500% 的魔法伤害（一至三星）。",
       "image": "/assets/trait-beatmaster.svg",
       "dynamic": false,
       "provisional": true,
@@ -3081,7 +3078,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 战斗开始时：若你最强的阿利斯塔拥有足够的额外生命值，他会获得耐久。",
+      "description": "开战时，最强的阿利斯塔若有超过 450 点额外生命值，获得 15% 伤害减免。",
       "image": "/assets/trait-country.svg",
       "dynamic": false,
       "provisional": true,
@@ -3272,7 +3269,7 @@
         7,
         10
       ],
-      "description": "成员获得生命值。每 4 秒，粉丝向成员送出一轮信件或礼物。\n（3）获得 100 生命值。每封信回复 2% 生命值并提供 8% 攻速。\n（5）获得 225 生命值。专属礼物提供 22% 攻击力或法术强度。\n（7）获得 400 生命值。每打完两场玩家对战获得金币和一个消耗品。\n（10）完成专属棱彩任务后，粉丝冲上舞台，造成波次伤害。",
+      "description": "成员获得生命值。每 4 秒，粉丝向成员送出一轮信件或礼物。\n（3）获得 100 生命值。每封信回复 2% 生命值并提供 7% 攻速。\n（5）获得 225 生命值。专属礼物提供 22% 攻击力或法术强度。\n（7）获得 400 生命值。每打完两场玩家对战获得金币和一个消耗品。\n（10）完成专属棱彩任务后，粉丝冲上舞台，造成波次伤害。",
       "image": "/assets/trait-ionicspark.svg",
       "dynamic": false,
       "provisional": true,
@@ -3311,7 +3308,7 @@
         15,
         21
       ],
-      "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使最大法力值降低 10%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
+      "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使技能的法力消耗降低 10%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
       "image": "/assets/traits/k-da.svg",
       "dynamic": false,
       "provisional": true,
@@ -3364,7 +3361,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 纳什男爵占用 2 个队伍格，且不可阻挡（unstoppable）。 纳什男爵首次施法后，他会以歌声笼罩棋盘，从所有敌人身上偷取一部分攻击力、法术强度、攻击速度与暴击率。",
+      "description": "纳什男爵占 2 人口，并且不可阻挡。他第一次施法后，从所有敌人身上各偷取 5% 攻击力、法强、攻速和暴击率。",
       "image": "/assets/trait-onemonsterband.svg",
       "dynamic": false,
       "provisional": true,
@@ -3424,7 +3421,7 @@
         5,
         7
       ],
-      "description": "召唤地狱偶像。上场的摇滚恶魔星级越高，偶像越强。\n（3）召唤地狱偶像。\n（4）摇滚恶魔造成伤害时，偶像回复相当于该伤害 10% 的生命值。\n（5）偶像起始／最大法力变为 30／80。每第三次攻击改为重击，造成 110% 攻击力的物理伤害并回复相当于 85% 法强的生命值。施法的冲击波造成 450 魔法伤害。\n（7）偶像重击伤害提高到 175% 攻击力，治疗提高到 120% 法强，冲击波伤害提高到 650。每存活 3 秒发射 2 道电击，重复摇滚恶魔伤害的 18%。",
+      "description": "召唤地狱偶像。上场的摇滚恶魔星级越高，偶像越强。\n（3）召唤地狱偶像。\n（4）摇滚恶魔造成伤害时，偶像回复相当于该伤害 10% 的生命值。\n（5）偶像起始／最大法力变为 30／80。每第三次攻击改为重击，造成 115% 攻击力的物理伤害并回复相当于 85% 法强的生命值。向敌人最多的方向发出冲击波，造成 450 魔法伤害，每穿过一个敌人伤害降低 40%。\n（7）偶像重击伤害提高到 175% 攻击力，治疗提高到 120% 法强，冲击波伤害提高到 650。每存活 3 秒发射 2 道电击，重复摇滚恶魔伤害的 18%。",
       "image": "/assets/traits/rock.svg",
       "dynamic": false,
       "provisional": true,
@@ -3599,7 +3596,7 @@
         2,
         4
       ],
-      "description": "金曲制作人获得额外攻击力。装备最多的金曲制作人会成为「大人物」（Big Shots），获得更多攻击力。 (2) 大人物，额外攻击力 (4) 大人物（复数），额外攻击力",
+      "description": "制作人获得 12% 攻击力。携带装备最多的制作人成为金曲制作人，获得额外攻击力。\n（2）1 名金曲制作人额外获得 20% 攻击力。\n（4）2 名金曲制作人各额外获得 40% 攻击力。",
       "image": "/assets/trait-hitmaker.svg",
       "dynamic": false,
       "provisional": true,

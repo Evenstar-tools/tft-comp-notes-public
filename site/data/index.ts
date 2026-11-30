@@ -18,7 +18,11 @@ const emblems: Item[] = Object.entries(traitReference).flatMap(([traitId, refere
     components: emblemRecipes[id]?.components,
   }];
 });
-const gameTraitNames: Record<string, { gameName?: string; summary: string }> = traitReference;
+type TraitMemberBonus = { unitId?: string; effect: string; condition?: string };
+const gameTraitNames: Record<string, { gameName?: string; summary: string; memberBonuses?: TraitMemberBonus[] }> = traitReference;
+export const traitMemberBonuses = new Map(Object.entries(gameTraitNames).flatMap(([id, ref]) =>
+  ref.memberBonuses ? [[id, ref.memberBonuses] as const] : [],
+));
 const traits = preferredSeasonTraitNames((raw as Season).traits.map(trait => {
   const ref = gameTraitNames[trait.id];
   if (!ref) return trait;
