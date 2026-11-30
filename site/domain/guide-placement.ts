@@ -26,6 +26,8 @@ export interface PlacementRecord {
   sampleScope?: string;
   sampleNote?: string;
   sampleLabel?: string;
+  systemSample?: true;
+  queryParts?: { url: string; excludeUrl?: string }[];
   detailOnly?: boolean;
   promotionCore?: boolean;
   observedOn?: string;

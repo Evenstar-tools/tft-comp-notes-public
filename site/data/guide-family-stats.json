@@ -245,35 +245,6 @@
       "topFourRate": 0.5647441275167785
     },
     {
-      "clusterId": "429027",
-      "sourceName": "Hitmaker Kai'Sa Draven",
-      "name": "四花式卡莎德莱文",
-      "sectionId": "sample-block-1020",
-      "teamId": "00000000-0000-4000-8000-000000001158",
-      "carryIds": [
-        "kai-sa",
-        "draven"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_Kaisa19",
-      "boardSignatures": {
-        "00000000-0000-4000-8000-000000001158": "[7,[\"braum\",\"draven\",\"gragas\",\"kai-sa\",\"leona\",\"lillia\",\"samira\"]]"
-      },
-      "places": [
-        3890,
-        3968,
-        3354,
-        3169,
-        3062,
-        3079,
-        2917,
-        2194
-      ],
-      "games": 25633,
-      "mean": 4.147739242382865,
-      "winRate": 0.15175750009753053,
-      "topFourRate": 0.5610346038309991
-    },
-    {
       "clusterId": "429049",
       "sourceName": "Tibbers! I Can't See the Stage Annie",
       "name": "骑熊安妮",
@@ -859,38 +830,6 @@
       "mean": 4.495032397408207,
       "winRate": 0.09654427645788337,
       "topFourRate": 0.5084233261339093
-    },
-    {
-      "clusterId": "429040",
-      "sourceName": "Choreographer Viego Draven",
-      "name": "编舞师德莱文佛耶戈",
-      "sectionId": "choreographer-draven-viego",
-      "teamId": "00000000-0000-4000-8000-000000001177",
-      "aliases": [
-        "编舞佛耶戈德莱文",
-        "编舞德莱文佛耶戈",
-        "大触佛耶戈德莱文",
-        "琴吹唯佛耶戈"
-      ],
-      "carryIds": [
-        "viego",
-        "draven"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Mosher19-DA_Viego19-DA_Choreographer19",
-      "places": [
-        1321,
-        1216,
-        1063,
-        1030,
-        1053,
-        1059,
-        1187,
-        1496
-      ],
-      "games": 9425,
-      "mean": 4.557877984084881,
-      "winRate": 0.14015915119363395,
-      "topFourRate": 0.49124668435013263
     },
     {
       "clusterId": "429032",

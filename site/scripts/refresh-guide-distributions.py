@@ -149,12 +149,34 @@ def _within_preserve_window(prev_observed, observed):
     return 0 <= (cur_day - prev_day).days <= 1
 
 
+def scoped_query_parts(record, window):
+    parts = record["queryParts"]
+    if not parts:
+        raise ValueError("A combined system sample must have at least one query part")
+    return [
+        {key: scoped_url(url, window) if window else url for key, url in part.items()}
+        for part in parts
+    ]
+
+
+def combined_counts(parts, snapshots):
+    counts = [0] * 8
+    for part in parts:
+        included = snapshots[part["url"]]
+        excluded = snapshots[part["excludeUrl"]] if "excludeUrl" in part else [0] * 8
+        if any(remove > keep for keep, remove in zip(included, excluded)):
+            raise ValueError(f"An excluded sample exceeds its containing sample: {part['url']}")
+        counts = [total + keep - remove for total, keep, remove in zip(counts, included, excluded)]
+    return counts
+
+
 def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=None, build=None, now_iso=None, team_scoped=False):
     preserved = []
     unexpected_zero_active = 0
     for r in records:
         target_url = scoped_url(r["url"], window) if window else r["url"]
-        counts = snapshots[target_url]
+        parts = scoped_query_parts(r, window) if "queryParts" in r else None
+        counts = combined_counts(parts, snapshots) if parts else snapshots[target_url]
         total = sum(counts)
         prev_games = r.get("games", 0)
         can_preserve = (
@@ -172,13 +194,16 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
             unexpected_zero_active += 1
             continue
         r["url"] = target_url
+        if parts:
+            r["queryParts"] = parts
         r.update(placementCounts=counts, games=total, observedOn=observed)
         if r.get("querySignature"):
             r["build"] = build
         if hours is not None:
             r.update(windowHours=hours, build=build, checkedAt=now_iso)
         if total:
-            r.update(mean=round(sum(i * n for i, n in enumerate(counts, 1)) / total, 2),
+            mean = sum(i * n for i, n in enumerate(counts, 1)) / total
+            r.update(mean=mean if r.get("systemSample") is True else round(mean, 2),
                      topFourRate=sum(counts[:4]) / total, winRate=counts[0] / total)
         else:
             for field in ("mean", "winRate", "topFourRate"):
@@ -231,11 +256,14 @@ def main():
     parser.add_argument("--hours", type=int, help="Collect a current-build window for the selected boards")
     parser.add_argument("--board-queries", type=Path, help="Include verified published-board query plans")
     parser.add_argument("--board-queries-only", action="store_true", help="Refresh only the new published-board queries")
+    parser.add_argument("--system-cores-only", action="store_true", help="Refresh only all-level system core samples")
     args = parser.parse_args()
+    if args.system_cores_only and (args.team or args.hours is not None or args.board_queries or args.board_queries_only):
+        parser.error("--system-cores-only cannot be combined with --team, --hours or published-board queries")
     if (args.board_queries_only and not args.board_queries) or (args.board_queries and (args.team or args.hours is not None)):
         parser.error("Published-board queries use the standard cohort and cannot be combined with --team or --hours")
     batch = json.loads(BATCH.read_text(encoding="utf-8"))
-    if batch.get("sampleStatus") == "pending" and args.team:
+    if batch.get("sampleStatus") == "pending" and (args.team or args.system_cores_only):
         parser.error("The first ranked placement snapshot requires the full guide refresh")
     cohort = current_cohort(DATA)
     build, window = cohort.build, dict(cohort.window)
@@ -258,7 +286,7 @@ def main():
         unit_ids = json.loads((DATA / "conditional-gear-unit-ids.json").read_text(encoding="utf-8"))["units"]
         requested = prepare_board_queries(batch, plan, active_season, cohort, unit_ids)
         install_board_queries(batch, requested)
-    full_refresh = not args.team and not args.board_queries_only
+    full_refresh = not (args.team or args.board_queries_only or args.system_cores_only)
     # Curated short-window and hero-augment observations keep their own capture date.
     records = [
         row for row in batch["records"]
@@ -269,12 +297,16 @@ def main():
         and (not row.get("windowHours") or args.hours is not None)
     ]
     if args.team:
-        records = [row for row in records if row.get("conditions", {}).get("teamId") in args.team]
+        records = [row for row in records if not row.get("systemSample") and row.get("conditions", {}).get("teamId") in args.team]
         missing = set(args.team) - {row["conditions"]["teamId"] for row in records}
         if missing:
             raise ValueError(f"No refreshable records for: {', '.join(sorted(missing))}")
     if args.board_queries_only:
         records = requested
+    if args.system_cores_only:
+        records = [row for row in records if row.get("systemSample") is True]
+        if not records:
+            raise ValueError("No refreshable system core samples")
     comparisons = [sample for group in batch.get("boardComparisons", []) for sample in group["samples"]] if full_refresh else []
     core_url = (batch.get("renataNasusReference") or {}).get("url")
     if full_refresh and cohort.number == 19 and not core_url:
@@ -289,7 +321,8 @@ def main():
                  for entry in [board["sample"], board.get("subset", {}).get("sample")] if entry]
     urls = list(dict.fromkeys([
         *([core] if core else []),
-        *(scoped_url(r["url"], window) for r in records + comparisons + formation),
+        *(scoped_url(r["url"], window) for r in records + comparisons + formation if "queryParts" not in r),
+        *(url for row in records if "queryParts" in row for part in scoped_query_parts(row, window) for url in part.values()),
     ]))
     with ThreadPoolExecutor(max_workers=4) as pool:
         snapshots = dict(zip(urls, pool.map(lambda url: fetch_counts(url, cohort.set_name), urls)))
@@ -314,7 +347,8 @@ def main():
     os.replace(tmp.name, args.out)
     reference = " and the level-eight Renata/Nasus reference" if core else ""
     kept_note = f" ({len(preserved)} zero-count sample(s) preserved previous observation)" if preserved else ""
-    print(f"Refreshed {len(records)} board filters{reference}, {observed}{kept_note}.")
+    label = "system core samples" if args.system_cores_only else "board filters"
+    print(f"Refreshed {len(records)} {label}{reference}, {observed}{kept_note}.")
 
 
 if __name__ == "__main__":

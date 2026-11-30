@@ -284,10 +284,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const overall = !fixedStatsOnly && matchingFamily.length === 1 ? matchingFamily[0].stat : undefined;
   const showMatchStats = mainBoardActive && !showFlex;
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
-  const placement = detailView && showMatchStats && !overall && !heroGuide && !fixedStatsOnly
+  const placement = detailView && showMatchStats && !overall && !heroGuide && (!fixedStatsOnly || !team.publishedRosterChanged)
     ? team.publishedRosterChanged
       ? editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined
-      : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id)
+      : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id, { systemOnly: fixedStatsOnly })
     : undefined;
   const overview = detailView && (showMatchStats ? overall ?? placement : undefined);
   const evidence = placement && placementEvidenceKind(placement);
@@ -678,12 +678,13 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       stage={inStage && !fixedStatsOnly} edition={data.id} heroGuide={heroGuide} evidence={matchEvidence}
       view={sampleView} onSelectView={setSampleView} onPickTeam={selectSampleTeam} />;
   const sampleAnchorAtOverview = compactFixed || overviewClusterId !== undefined && !matchStats;
-  const localStatsLink = !!matchStats || sampleAnchorAtOverview;
+  const overviewAnchor = placement?.systemSample ? sampleId + "-system" : sampleAnchorAtOverview ? sampleId : undefined;
+  const localStatsLink = !!matchStats || !!overviewAnchor;
   const headerTools = <>
     {style && <span className="guide-playstyle-tag" title="打法">{style}</span>}
     {overview && mean !== undefined ? <div className="guide-title-stats">
-      <a className="guide-title-mean" data-tone={tone} href={localStatsLink ? "#" + sampleId : overview.url}
-        onClick={matchStats ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
+      <a className="guide-title-mean" data-tone={tone} href={localStatsLink ? "#" + (overviewAnchor ?? sampleId) : overview.url}
+        onClick={matchStats && !placement?.systemSample ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
         rel={localStatsLink ? undefined : "noreferrer"} title={scope + " · " + patch + " · " + windowLabel}>
         {meanLabel} <strong>{mean.toFixed(2)}</strong>
       </a>
@@ -737,11 +738,12 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       {stageCredit && <p>{stageCredit.label}<a href={stageCredit.href} target="_blank" rel="noreferrer"><strong>{stageCredit.name}</strong></a></p>}
       {!orderedBlocks && conditions}
     </section>;
-  const stats = (overview || matchStats) && <section className="guide-overview-card" id={sampleAnchorAtOverview ? sampleId : undefined} aria-label="对局表现">
+  const stats = (overview || matchStats) && <section className="guide-overview-card" id={overviewAnchor} aria-label="对局表现">
     {overview && <>
       <div className="guide-overview-head">
         <h3>对局表现快览</h3>
-        <a href={overview.url} target="_blank" rel="noreferrer" title={scope + " · " + windowLabel}>MetaTFT · {patch} ↗</a>
+        <a href={overview.url} target="_blank" rel="noreferrer"
+          title={[scope, windowLabel, placement?.systemSample && placement.sampleScope].filter(Boolean).join(" · ")}>MetaTFT · {patch} ↗</a>
       </div>
       {mean !== undefined && <dl className="guide-overview-metrics">
         <div><dt>平均名次</dt><dd data-tone={tone}>{mean.toFixed(2)}</dd></div>
@@ -749,7 +751,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}
       <p className="guide-overview-source">
-        {showPlayerBoard && "官方原盘 · "}{preferCoreComparison && placement?.sampleScope ? placement.sampleScope : scope} · {windowLabel} · {formatGameCount(overview.games)} 场
+        {showPlayerBoard && "官方原盘 · "}{(preferCoreComparison || placement?.systemSample) && placement?.sampleScope ? placement.sampleScope : scope} · {windowLabel} · {formatGameCount(overview.games)} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
     </>}
