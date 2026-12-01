@@ -10,39 +10,64 @@ const SCHEMA_STATEMENTS = [
   "CREATE TABLE IF NOT EXISTS owner_recommendation_history (scope text NOT NULL, build integer NOT NULL, body text NOT NULL, PRIMARY KEY (scope,build))",
 ];
 
-let cachedKey: string | undefined;
-let client: Promise<Client> | undefined;
+type DatabaseConnection = { key: string; client: Promise<Client>; initialized?: Promise<Client> };
+let cached: DatabaseConnection | undefined;
 
 async function ensureSchema(db: Client): Promise<Client> {
   await db.batch(SCHEMA_STATEMENTS, "write");
   return db;
 }
 
-export async function getDatabaseClient(): Promise<Client> {
+function databaseConnection(): DatabaseConnection {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) throw new Error("站点数据库尚未配置 DATABASE_URL");
   const authToken = process.env.DATABASE_AUTH_TOKEN;
   const cacheKey = `${url}\0${authToken ?? ""}`;
-  if (client && cachedKey === cacheKey) return client;
-  cachedKey = cacheKey;
+  if (cached?.key === cacheKey) return cached;
+  let client: Promise<Client>;
   if (url.startsWith("file:")) {
-    client = import("@libsql/client").then(({ createClient }) => ensureSchema(createClient({ url })));
+    client = import("@libsql/client").then(({ createClient }) => createClient({ url }));
   } else {
     const endpoint = new URL(url);
     if (!["https:", "libsql:"].includes(endpoint.protocol) || !endpoint.hostname ||
       endpoint.username || endpoint.password || endpoint.search || endpoint.hash)
       throw new Error("远程数据库须使用不含凭据和查询参数的 HTTPS 或 libSQL 地址");
     if (!authToken) throw new Error("站点数据库尚未配置 DATABASE_AUTH_TOKEN");
-    client = ensureSchema(createHttpClient({ url: url.replace(/^libsql:/i, "https:"), authToken }));
+    client = Promise.resolve(createHttpClient({ url: url.replace(/^libsql:/i, "https:"), authToken }));
   }
-  client = client.catch(error => {
-    if (cachedKey === cacheKey) {
-      cachedKey = undefined;
-      client = undefined;
-    }
+  const connection: DatabaseConnection = { key: cacheKey, client: client.catch(error => {
+    if (cached === connection) cached = undefined;
+    throw error;
+  }) };
+  return cached = connection;
+}
+
+export function getDatabaseClient(): Promise<Client> {
+  const connection = databaseConnection();
+  connection.initialized ??= connection.client.then(ensureSchema).catch(error => {
+    if (cached === connection) cached = undefined;
     throw error;
   });
-  return client;
+  return connection.initialized;
+}
+
+// The public read can use an established database on a cold worker without
+// taking the schema write lock. New installations still get their tables.
+export async function readPublishedRows<T>(sql: string, args: InValue[]): Promise<T> {
+  const query = { sql, args };
+  const connection = databaseConnection();
+  const client = await connection.client;
+  let result: ResultSet;
+  try {
+    result = await client.execute(query);
+  } catch (error) {
+    if (client.closed && cached === connection) cached = undefined;
+    if (!(error instanceof Error) || !/no such table: (?:main\.)?(?:settings|snapshots|owner_content)\b/i.test(error.message)) throw error;
+    result = await (await getDatabaseClient()).execute(query);
+  }
+  const row = result.rows[0];
+  if (!row) throw new Error("未读取到公开阵容版本");
+  return row as T;
 }
 
 function writeResult(result: ResultSet) {

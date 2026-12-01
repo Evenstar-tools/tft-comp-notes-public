@@ -16,7 +16,8 @@ import type {
 import type { Season, Team } from "@/domain/types";
 import { database, setting, ApiError } from "./access";
 import { includeWebDetails, refreshWebDetails } from "./guide-details";
-import { applyPublishedOwnerContent } from "./owner-content";
+import { applyPublishedOwnerContent, type PublishedOwnerRow } from "./owner-content";
+import { readPublishedGuideRows, type PublicationReadVersion, type StoredPublicationRow } from "./publication-read";
 import { includeRerollBoards } from "./reroll-guides";
 import { migrateS19GuideSnapshot } from "./s19-guide-cleanup";
 import {
@@ -30,7 +31,7 @@ import {
 
 let previewLiveCache: Promise<Publication> | null = null;
 let previewPublicGuideCache: Promise<Publication> | null = null;
-let dbPublicGuideCache: { id: string; value: Promise<Publication | null> } | null = null;
+let dbPublicGuideCache: { version: PublicationReadVersion; value: Promise<Publication> } | null = null;
 
 function hasDatabase() {
   return Boolean(process.env.DATABASE_URL?.trim());
@@ -79,8 +80,11 @@ type PublishedSource = { publication: Publication; repository: boolean };
 async function storedPublication(id?: string): Promise<PublishedSource | null> {
   const row = await database().prepare(
     "SELECT body, EXISTS(SELECT 1 FROM settings WHERE key IN ('document_draft','edgeone_import_mode')) AS has_document FROM snapshots WHERE id=COALESCE(?, (SELECT value FROM settings WHERE key='published_id'))",
-  ).bind(id ?? null).first<{ body: string; has_document: number }>();
-  if (!row) return null;
+  ).bind(id ?? null).first<StoredPublicationRow>();
+  return row ? decodeStoredPublication(row) : null;
+}
+
+async function decodeStoredPublication(row: StoredPublicationRow): Promise<PublishedSource> {
   const record = JSON.parse(row.body) as PublicationRecord;
   if (isRepositoryBoardRevision(record)) {
     return { publication: publicationWithBoardRevision(await bundlePreviewSnapshot(), record), repository: true };
@@ -153,7 +157,11 @@ export async function ownerContentBasePublication(snapshotId?: string): Promise<
   const saved = snapshotId ? await storedPublication(snapshotId) : null;
   if (snapshotId && !saved) throw new ApiError(404, "发布版本不存在");
   const publication = saved ? normalizeSnapshot(saved).publication : await publishedSnapshot();
-  const prepared = await prepareForReading(includeRerollBoards(migrateS19GuideSnapshot(publication), season));
+  return prepareOwnerContentBase(publication);
+}
+
+async function prepareOwnerContentBase(publication: Publication, bindings?: Map<string, string>): Promise<Publication> {
+  const prepared = await prepareForReading(includeRerollBoards(migrateS19GuideSnapshot(publication), season), bindings);
   return {
     ...prepared,
     sections: prepared.sections.map(section => (section.gameData?.id ?? prepared.season.id).startsWith("s19-") &&
@@ -161,29 +169,31 @@ export async function ownerContentBasePublication(snapshotId?: string): Promise<
   };
 }
 
-async function buildPublicGuidePublication(): Promise<Publication> {
-  const publication = await ownerContentBasePublication();
-  return hasDatabase() ? applyPublishedOwnerContent(publication) : publication;
-}
 export async function publicGuidePublication(): Promise<Publication | null> {
   if (!hasDatabase()) {
-    previewPublicGuideCache ??= buildPublicGuidePublication().then(pub => pub!);
+    previewPublicGuideCache ??= ownerContentBasePublication();
     return previewPublicGuideCache;
   }
-  const versions = await database().prepare(
-    "SELECT (SELECT value FROM settings WHERE key='published_id') AS board_id, (SELECT COALESCE(SUM(published_revision),0) FROM owner_content) AS contents",
-  ).first<{ board_id: string | null; contents: number }>();
-  const id = JSON.stringify(versions);
-  if (dbPublicGuideCache?.id === id) return dbPublicGuideCache.value;
-  const value = buildPublicGuidePublication().catch(error => {
-    if (dbPublicGuideCache?.id === id) dbPublicGuideCache = null;
+  const previous = dbPublicGuideCache;
+  const { board_id, owner_revision, body, has_document, owner_rows, legacy_bindings } = await readPublishedGuideRows(previous?.version);
+  if (previous && owner_rows === null) return previous.value;
+  const current = dbPublicGuideCache;
+  if (current?.version.board_id === board_id && current.version.owner_revision === owner_revision) return current.value;
+  const source = body === null ? bundlePreviewSnapshot()
+    : decodeStoredPublication({ body, has_document: has_document ?? 0 }).then(saved => normalizeSnapshot(saved).publication);
+  const value = source.then(async publication => {
+    const bindings = new Map<string, string>(Object.entries(JSON.parse(legacy_bindings ?? "{}")));
+    const edits = JSON.parse(owner_rows ?? "[]") as PublishedOwnerRow[];
+    return applyPublishedOwnerContent(await prepareOwnerContentBase(publication, bindings), edits);
+  }).catch(error => {
+    if (dbPublicGuideCache?.value === value) dbPublicGuideCache = null;
     throw error;
   });
-  dbPublicGuideCache = { id, value };
+  dbPublicGuideCache = { version: { board_id, owner_revision }, value };
   return value;
 }
-async function prepareForReading<T extends DocumentDraft>(publication: T): Promise<T> {
-  const legacyKeys = process.env.DATABASE_URL?.trim()
+async function prepareForReading<T extends DocumentDraft>(publication: T, bindings?: Map<string, string>): Promise<T> {
+  const legacyKeys = !bindings && hasDatabase()
     ? [...new Set(publication.sections.filter(section => !section.generatedRegions)
       .flatMap(section => sectionTeams(section).map(team => "binding:" + team.id)))]
     : [];
@@ -191,7 +201,7 @@ async function prepareForReading<T extends DocumentDraft>(publication: T): Promi
     .prepare("SELECT key,value FROM settings WHERE key IN (SELECT value FROM json_each(?))")
     .bind(JSON.stringify(legacyKeys))
     .all<{ key: string; value: string }>() : { results: [] };
-  const legacyBindings = new Map(legacyRows.results.map(row => [row.key, row.value]));
+  const legacyBindings = bindings ?? new Map(legacyRows.results.map(row => [row.key, row.value]));
   for (const section of publication.sections) {
     const teams = sectionTeams(section);
     if (!teams.length) continue;
