@@ -67,7 +67,7 @@ test("Feishu notes opt in explicitly, keep order, resolve rich links, and can cl
   assert.equal(draft.blocks[0].children.length, 8);
 });
 
-test("homepage owner actions expire at the build boundary and carry configured recommendations into the public feed", () => {
+test("repository recommendation overrides apply only to their own build", () => {
   const published = parse([intro(header, entry()), guide()]).batch;
   const override = { sectionId: guideId, teamId: board, status: "recommended", override: "pin",
     pinOrder: 2, manualBadge: "站主推荐", group: "featured", tier: "OP", note: "开局有羊刀再进。" };

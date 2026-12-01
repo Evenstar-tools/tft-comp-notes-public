@@ -311,7 +311,7 @@ test("the refresh path policy only accepts tracked edits to the selected stats",
   assert.throws(() => changedDataFiles(" M site/data/hero-stats.json\0", "fast"), /未授权/);
   assert.deepEqual(changedDataFiles(" M site/data/emblem-stats.json\0", "daily"), ["site/data/emblem-stats.json"]);
   assert.deepEqual(changedDataFiles(" M site/data/emblem-stats.json\0", "all"), ["site/data/emblem-stats.json"]);
-  for (const change of [" M site/data/current-patch.json", " M site/data/patch-recommendations.json",
+  for (const change of [" M site/data/current-patch.json", " M site/data/patch-recommendations.json", " M site/data/public-preview.json",
     " M .github/workflows/checks.yml", " D site/data/guide-family-stats.json", "?? site/data/comp-trends.json",
     "M  site/data/guide-family-stats.json", " T site/data/comp-trends.json"]) {
     assert.throws(() => changedDataFiles(change + "\0", "fast"), /未授权或非修改/);

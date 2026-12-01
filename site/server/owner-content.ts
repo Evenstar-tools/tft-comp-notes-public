@@ -150,7 +150,8 @@ function guidePublishedFields(baseline: GuideFields, edits: GuideEdits, teamId: 
   return { ...baseline, ...guideEditsForBoard(edits, teamId) };
 }
 function activeHomeEdits({ recommendations, ...fields }: HomeEdits): Partial<HomeFields> {
-  return { ...fields, ...(recommendations?.build === currentPatch.build && { recommendations: recommendations.rows }) };
+  // The row's season and queue determine where edits apply. Its build records when they were saved.
+  return { ...fields, ...(recommendations && { recommendations: recommendations.rows }) };
 }
 function homeEditsForStorage({ recommendations, ...fields }: Partial<HomeFields>): HomeEdits {
   return { ...fields, ...(recommendations && { recommendations: { build: currentPatch.build, rows: recommendations } }) };
@@ -276,12 +277,17 @@ async function saveRow(
   return proposed;
 }
 
-function validateRecommendationTargets(publication: Publication, rows: HomeFields["recommendations"]) {
+function validateRecommendationTargets(
+  publication: Publication, rows: HomeFields["recommendations"], current: HomeFields["recommendations"] = [],
+) {
   if (!rows?.length) return;
   const eligible = new Map(publication.sections.filter(editableGuide).map(section =>
     [section.id, { boards: new Set(sectionTeams(section).filter(team => team.pieces.length).map(team => team.id)),
       heroAugment: section.category === heroAugmentCategory }]));
+  const key = ({ sectionId, teamId }: NonNullable<HomeFields["recommendations"]>[number]) => JSON.stringify([sectionId, teamId]);
+  const unchanged = new Map(current.map(row => [key(row), JSON.stringify(row)]));
   for (const row of rows) {
+    if (unchanged.get(key(row)) === JSON.stringify(row)) continue;
     const guide = eligible.get(row.sectionId);
     if (!guide?.boards.has(row.teamId)) throw new ApiError(400, "推荐名单包含不可用的阵容棋盘");
     if (row.group && !recommendationGroupAllowsGuide(row.group, guide.heroAugment))
@@ -303,11 +309,15 @@ export async function saveOwnerContent(publication: Publication, mutation: Owner
     const context = targetHome(publication);
     requireCurrentBase(context.baseVersion, mutation.baseVersion);
     const row = await readRow(context.scope, context.target);
-    const current = { ...context.baseline, ...activeHomeEdits(JSON.parse(row?.published ?? "{}")) };
+    const stored = JSON.parse(row?.published ?? "{}") as HomeEdits;
+    const current = { ...context.baseline, ...activeHomeEdits(stored) };
     const next = { ...current, ...mutation.fields } as HomeFields;
-    validateRecommendationTargets(publication, next.recommendations);
+    const changes = fieldEdits(current, next);
+    validateRecommendationTargets(publication, changes.recommendations, current.recommendations);
+    const draft = homeEditsForStorage(changes);
     const overrides = homeEditsForStorage(fieldEdits(context.baseline, next));
-    const draft = homeEditsForStorage(fieldEdits(current, next));
+    // Preserve an explicit empty list and edits that now happen to match the repository defaults.
+    overrides.recommendations = draft.recommendations ?? stored.recommendations;
     const saved = await saveRow(context, row, mutation, overrides, draft);
     return homeContentState(saved, mutation.publish ? next : current, context.baseVersion);
   }
