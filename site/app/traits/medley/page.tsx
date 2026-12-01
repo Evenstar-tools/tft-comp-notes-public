@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { readSmeechMedleyGroup } from "@/domain/smeech-solver";
 import { getMedleyFitsForCurrentPublication } from "@/server/medley-fits";
 import { MedleyLibrary } from "./MedleyLibrary";
 import "./medley.css";
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function MedleyPage() {
-  const { fitsByGroup, syncMeta } = await getMedleyFitsForCurrentPublication();
-  return <MedleyLibrary fitsByGroup={fitsByGroup} syncMeta={syncMeta} />;
+export default async function MedleyPage({ searchParams }: { searchParams: Promise<{ group?: string | string[] }> }) {
+  const [{ group }, { fitsByGroup, syncMeta }] = await Promise.all([searchParams, getMedleyFitsForCurrentPublication()]);
+  return <MedleyLibrary key={typeof group === "string" ? group : undefined}
+    fitsByGroup={fitsByGroup} syncMeta={syncMeta} initialGroup={readSmeechMedleyGroup(group)} />;
 }

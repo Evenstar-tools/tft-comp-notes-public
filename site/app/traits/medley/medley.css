@@ -261,7 +261,8 @@
   gap: 18px;
 }
 .medley-pool-meta { display: grid; gap: 4px; }
-.medley-pool-kicker { display: flex; align-items: center; gap: 7px; }
+.medley-pool-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.medley-smeech-link { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .medley-group-num {
   font-family: ui-monospace, Consolas, monospace;
   font-size: .92rem;

@@ -5124,5 +5124,22 @@
         "boardRole": "stage"
       }
     ]
+  },
+  {
+    "sectionId": "medley-sona",
+    "stages": [
+      {
+        "teamId": "384e0481-971e-4c90-a71c-7dd2781df2b2",
+        "parentTeamId": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
+        "name": "8级 · 3合奏稳血",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "5837173d-ab45-4aa7-a0d0-12958d68ff52",
+        "parentTeamId": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
+        "name": "9级 · 凑9羁绊解史密奇",
+        "boardRole": "stage"
+      }
+    ]
   }
 ]
