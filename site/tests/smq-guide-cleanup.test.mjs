@@ -240,6 +240,7 @@ test("Smeech, Zeri and Xayah retain their reviewed families and board-specific c
   const bindings = json("../data/guide-family-map.json");
   const trend = json("../data/comp-trends.json");
   const picks = json("../data/patch-recommendations.json");
+  const currentPatch = json("../data/current-patch.json");
   for (const [suffix, clusterId, status, group, landingSuffix] of [
     ["0235", "429055", "conditional", "fast9"],
     ["0275", "429004", "recommended", "fast8", "0014"],
@@ -283,7 +284,7 @@ test("Smeech, Zeri and Xayah retain their reviewed families and board-specific c
     const sample = findPlacement({ ...batch, records }, team.pieces.map(piece => piece.unitId), usedPopulation(team.pieces), {
       edition: preview.season.id, teamId: team.id, traitLevels, pieces: team.pieces,
     });
-    assert.equal(batch.build, picks.build);
+    assert.equal(batch.build, currentPatch.build);
     assert.equal(sample?.conditions?.population, 9);
     assert.equal(sample.conditions.kind, "core");
   }

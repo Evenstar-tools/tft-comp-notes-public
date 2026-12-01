@@ -208,7 +208,7 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
         if parts:
             r["queryParts"] = parts
         r.update(placementCounts=counts, games=total, observedOn=observed)
-        if r.get("querySignature"):
+        if build and (r.get("querySignature") or r.get("build")):
             r["build"] = build
         if hours is not None:
             r.update(windowHours=hours, build=build, checkedAt=now_iso)
