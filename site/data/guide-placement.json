@@ -9551,6 +9551,32 @@
       "mean": 2.0,
       "topFourRate": 0.96045197740113,
       "winRate": 0.3728813559322034
+    },
+    {
+      "sectionId": "sample-block-0854",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "garen",
+        "leona"
+      ],
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000001146",
+        "coreRoster": [
+          "ahri",
+          "garen",
+          "leona"
+        ],
+        "traits": {
+          "choreographer": 4,
+          "manager": 3
+        }
+      },
+      "systemSample": true,
+      "sampleScope": "全人口 · 阿狸、盖伦、蕾欧娜同场 · 4 编舞师、3 经纪人",
+      "games": 0,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Choreographer19_3&trait=DA_Manager19_2&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&queue=PBE&patch=19.1&b_patch=c&days=3"
     }
   ],
   "edition": "s19-pbe-19.1",

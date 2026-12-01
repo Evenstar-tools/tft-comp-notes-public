@@ -491,28 +491,6 @@
       ]
     },
     {
-      "clusterId": "429015",
-      "sourceName": "Choreographer Ahri",
-      "name": "编舞师阿狸",
-      "sectionId": "sample-block-0854",
-      "teamId": "00000000-0000-4000-8000-000000001146",
-      "carryIds": [
-        "ahri"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_19_Ahri-DA_Garen19",
-      "representativeUnits": [
-        "DA_19_Ahri",
-        "DA_Alune19",
-        "DA_Aphelios19",
-        "DA_DrMundo19",
-        "DA_Garen19",
-        "DA_Leona19",
-        "DA_Nidalee19",
-        "DA_Nunu19",
-        "DA_Sett19"
-      ]
-    },
-    {
       "clusterId": "429025",
       "sourceName": "K/DA Ahri",
       "name": "K/DA阿狸",
