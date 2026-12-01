@@ -121,12 +121,13 @@ async function HomeContent({ publication, query, filters, fromItem }: {
           <GuideList index={packedHomeGuideIndex(live, () => ({
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason)),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason)),
+              recommendations: currentPatchRecommendations(live),
+              baseRecommendations: live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined,
+              ownerHome: live.ownerHome,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
             trendsAvailable={!launchTransition || !!trends}
-            recommendations={currentPatchRecommendations(live)} ownerHome={live.ownerHome}
-            baseRecommendations={live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined}
             patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />
         </>

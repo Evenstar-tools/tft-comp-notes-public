@@ -127,7 +127,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
     </div>}
     <RecommendationSort className="home-patch-groups" move={reorder} canDrop={(teamId, group) =>
       recommendationGroupAllowsGuide(group, Boolean(cards.find(card => card.team.id === teamId)?.isHeroAugment))}>
-    {groups.map(({ id: group, label, entries }, index) => {
+    {groups.map(({ id: group, label, entries }) => {
       const heading = "home-patch-" + group;
       return <section key={group} className="home-patch-group" aria-labelledby={heading} data-sort-group={reorder ? group : undefined}>
         <div className="home-patch-group-head" data-sort-end={reorder ? true : undefined}>
@@ -142,6 +142,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
           {entries.map((card, cardIndex) => {
             const { tier, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
+            const priorityAvatars = jumpGroups[0]?.id === group && cardIndex === 0;
             const copyEditor = renderCopyEditor?.(card);
             const edit = onEditCopy ?? onEdit;
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
@@ -178,7 +179,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
                 <div className="home-patch-avatars" id={id + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
                     <img className={"cost-" + unit.cost} src={unit.image} alt="" title={unit.name}
-                      width={32} height={32} decoding="async" loading={index === 0 && cardIndex < 4 ? "eager" : "lazy"} />
+                      width={32} height={32} decoding="async" loading={priorityAvatars ? "eager" : "lazy"} fetchPriority={priorityAvatars ? "high" : undefined} />
                     {role && <small><span className="sr-only">{unit.name} </span>{role}
                       {context && <span className="home-patch-avatar-context" title={context.title}> · {context.label}</span>}
                     </small>}

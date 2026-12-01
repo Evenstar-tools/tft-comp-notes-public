@@ -133,19 +133,17 @@ const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } 
 const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
-export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, recommendations: publishedRecommendations,
-  baseRecommendations, ownerHome, trendsAvailable, patch, fromItem, checkedAt }: {
+export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, trendsAvailable, patch, fromItem, checkedAt }: {
   index: string; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
-  recommendations?: PatchRecommendationBatch;
-  baseRecommendations?: PatchRecommendationBatch;
-  ownerHome?: HomeFields;
   trendsAvailable: boolean;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
     metaTftPatch: { patch: string; bPatch?: string } };
   fromItem?: string;
   checkedAt: number;
 }) {
+  const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations, ownerHome } =
+    useMemo(() => decodeHomeGuideIndex(index), [index]);
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
@@ -157,7 +155,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const recommendations = patch && draftRows
     ? applyOwnerHomeRecommendations(ownerHome?.recommendations ? baseRecommendations : publishedRecommendations, draftRows, patch)
     : publishedRecommendations;
-  const { sections, heroSections, trends, artifactRanking } = useMemo(() => decodeHomeGuideIndex(index), [index]);
   const launchTransition = isLiveLaunchTransition(patch);
   const initialView = filterView(!trendsAvailable && initial.view === "comp-trends" ? undefined : initial.view);
   const [archiveReady, setArchiveReady] = useState(() =>
