@@ -1,19 +1,17 @@
 "use client";
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { ArrowRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
-import { GuideBoardPositionEditor } from "./GuideBoardPositionEditor";
-import { GuidePoster } from "./GuidePoster";
 import { guideBoardKind, guideCorePlacement, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
 import { GuideBoardZoom } from "./GuideBoardZoom";
-import { UnitDetails } from "./UnitBrowser";
 import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlayerBoard } from "./player-team-storage";
@@ -44,6 +42,14 @@ import type { BoardStage, Season, Team } from "@/domain/types";
 import { season } from "@/data";
 import { sameEdition } from "@/domain/version-updates";
 import "./guide-execution.css";
+
+const GuideBoardPositionEditor = dynamic(() => import("./GuideBoardPositionEditor").then(module => module.GuideBoardPositionEditor));
+const GuidePoster = dynamic(() => import("./GuidePoster").then(module => module.GuidePoster), {
+  loading: () => <p className="muted" role="status">正在打开一图流…</p>,
+});
+const UnitDetails = dynamic(() => import("./UnitBrowser").then(module => module.UnitDetails), {
+  loading: () => <p className="muted" role="status">正在加载英雄资料…</p>,
+});
 
 export type GuidePassage = { source: string; text: string; brief: boolean; blockId?: string; linked?: boolean };
 export type GuidePatchAdvice = { teamId: string; note: string; label: string; href: string };

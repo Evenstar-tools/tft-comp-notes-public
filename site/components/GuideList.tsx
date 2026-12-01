@@ -1,7 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { guideRerollTargets } from "@/domain/reroll-targets";
 import { season as currentSeason } from "@/data";
 import familyData from "@/data/guide-family-stats.json";
@@ -46,10 +47,14 @@ import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
 import { GuideCardBoard, GuideQuickView } from "./GuideCardBoard";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
-import { CompTrendPanel } from "./CompTrendPanel";
+import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
 import { decodeHomeGuideIndex } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
+
+const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => module.CompTrendPanel), {
+  loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
+});
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
@@ -129,13 +134,12 @@ const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
 export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, recommendations: publishedRecommendations,
-  baseRecommendations, ownerHome, artifactRanking, patch, fromItem, checkedAt }: {
+  baseRecommendations, ownerHome, patch, fromItem, checkedAt }: {
   index: string; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
   recommendations?: PatchRecommendationBatch;
   baseRecommendations?: PatchRecommendationBatch;
   ownerHome?: HomeFields;
-  artifactRanking?: ReactNode;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
     metaTftPatch: { patch: string; bPatch?: string } };
   fromItem?: string;
@@ -152,7 +156,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const recommendations = patch && draftRows
     ? applyOwnerHomeRecommendations(ownerHome?.recommendations ? baseRecommendations : publishedRecommendations, draftRows, patch)
     : publishedRecommendations;
-  const { sections, heroSections, trends } = useMemo(() => decodeHomeGuideIndex(index), [index]);
+  const { sections, heroSections, trends, artifactRanking } = useMemo(() => decodeHomeGuideIndex(index), [index]);
   const launchTransition = isLiveLaunchTransition(patch);
   const initialView = filterView(launchTransition && !trends && initial.view === "comp-trends" ? undefined : initial.view);
   const [archiveReady, setArchiveReady] = useState(() =>
@@ -1420,7 +1424,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     </div>
     {showingTrends && <>
       {trendModel ? <CompTrendPanel model={trendModel} /> : <p className="site-lookup-message">阵容趋势数据待更新</p>}
-      {artifactRanking}
+      <ArtifactTrendRanking ranking={artifactRanking} />
     </>}
     {!showingTrends && <>
     {showTiers && <div className="home-archive-tools">

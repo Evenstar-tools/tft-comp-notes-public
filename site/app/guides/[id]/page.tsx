@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { publicGuidePublication } from "@/server/publication";
-import { DocumentView } from "@/components/DocumentView";
+import { PackedGuideDocument, type GuideDocumentPayload } from "@/components/PackedGuideDocument";
+import { packPublicPagePayload } from "@/server/public-page-payload";
 import { OwnerGate } from "@/components/OwnerGate";
 import { familyVariants, groupGuides } from "@/domain/guide-families";
 import { guideCorePlacement, teamPlacement } from "@/components/GuidePlacement";
@@ -85,13 +86,15 @@ export default async function Guide({
     teamId: entry.teamId, note: entry.note, label: "本版 · " + patchRecommendationLabels[entry.status],
     href: versionUpdateLink(currentPatch.updateId, { anchor: entry.sources?.length ? "patch-recommendations" : undefined }),
   }));
+  const guideDocument: GuideDocumentPayload = {
+    section, gameData: section.gameData ? undefined : live.season, publicationId: live.id,
+    initialTeam: teamId, defaultTeam: selection.teamId, initialStage, initialFlex,
+    variants, systems: selection.systems, openPoster: poster === "1", returnTo,
+    initialPosterShare: poster === "1" ? posterShare : undefined, patchAdvice,
+  };
   const content = (
     <div className="reading-page guide-detail-page">
-      <DocumentView section={section} gameData={section.gameData ?? live.season} publicationId={live.id}
-        initialTeam={teamId} defaultTeam={selection.teamId}
-        initialStage={initialStage} initialFlex={initialFlex}
-        variants={variants} systems={selection.systems} openPoster={poster === "1"} returnTo={returnTo}
-        initialPosterShare={poster === "1" ? posterShare : undefined} patchAdvice={patchAdvice} />
+      <PackedGuideDocument payload={packPublicPagePayload(guideDocument)} />
     </div>
   );
   return ownerEdit === "1" ? <OwnerGate resumeTitle={"编辑 · " + section.title}

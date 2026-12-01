@@ -14,7 +14,7 @@ import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
 import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
-import { ArtifactTrendRanking } from "@/components/ArtifactTrendRanking";
+import { currentArtifactRanking } from "@/server/artifact-trend";
 import { GuideList } from "@/components/GuideList";
 import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
@@ -58,11 +58,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason)),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason)),
               trends: homeTrends(live, regularGuides, patch),
+              artifactRanking: currentArtifactRanking(live.season.id),
             }))}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
             recommendations={currentPatchRecommendations(live)} ownerHome={live.ownerHome}
             baseRecommendations={live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined}
-            artifactRanking={<ArtifactTrendRanking edition={live.season.id} />} patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
+            patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />
         </>
       ) : <>

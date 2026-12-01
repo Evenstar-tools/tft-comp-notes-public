@@ -1,4 +1,4 @@
-import { gzipSync } from "node:zlib";
+import { packPublicPagePayload } from "./public-page-payload.ts";
 import type { Publication } from "../domain/document";
 import type { HomeGuideIndex } from "../lib/home-guide-index";
 
@@ -9,7 +9,7 @@ const packedIndexes = new WeakMap<Publication, string>();
 export function packedHomeGuideIndex(publication: Publication, build: () => HomeGuideIndex): string {
   let packed = packedIndexes.get(publication);
   if (packed === undefined) {
-    packed = gzipSync(JSON.stringify(build())).toString("base64");
+    packed = packPublicPagePayload(build());
     packedIndexes.set(publication, packed);
   }
   return packed;
