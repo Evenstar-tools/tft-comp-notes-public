@@ -24,7 +24,7 @@ function safeUrl(url: string) {
     const parsed = new URL(url);
     if (parsed.origin === "https://tft.example.com"
       && !parsed.username && !parsed.password
-      && /^\/(?:guides\/[A-Za-z0-9_-]+|emblems)\/?$/.test(parsed.pathname)) {
+      && /^\/(?:guides\/[A-Za-z0-9_-]+|emblems|combos|traits\/medley)\/?$/.test(parsed.pathname)) {
       return canonicalGuideHref(parsed.pathname + parsed.search + parsed.hash);
     }
     return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : undefined;
