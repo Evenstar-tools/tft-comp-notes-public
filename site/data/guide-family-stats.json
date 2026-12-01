@@ -220,31 +220,6 @@
       "topFourRate": 0.5753651254740579
     },
     {
-      "clusterId": "429015",
-      "sourceName": "Choreographer Ahri",
-      "name": "编舞师阿狸",
-      "sectionId": "sample-block-0854",
-      "teamId": "00000000-0000-4000-8000-000000001146",
-      "carryIds": [
-        "ahri"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_19_Ahri-DA_Garen19",
-      "places": [
-        8231,
-        6192,
-        6331,
-        6173,
-        6033,
-        5881,
-        5233,
-        3606
-      ],
-      "games": 47680,
-      "mean": 4.094588926174497,
-      "winRate": 0.17263003355704698,
-      "topFourRate": 0.5647441275167785
-    },
-    {
       "clusterId": "429049",
       "sourceName": "Tibbers! I Can't See the Stage Annie",
       "name": "骑熊安妮",

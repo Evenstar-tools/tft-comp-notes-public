@@ -132,8 +132,9 @@
       "timing": "眼泪、大棒做回蓝法爆，八级搜两星阿狸稳血。",
       "upgrade": "九级能开史密奇走三爵士，已有两星拉露恩可补奈德丽。",
       "sources": [
-        "https://www.metatft.com/pbe-comps#DA_KDA19-DA_19_Ahri-DA_Garen19"
-      ]
+        "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Choreographer19_3&trait=DA_Manager19_2&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&queue=PBE&patch=19.1&b_patch=c&days=3"
+      ],
+      "override": "include"
     },
     {
       "sectionId": "sample-block-0251",
