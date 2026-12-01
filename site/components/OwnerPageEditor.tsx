@@ -13,6 +13,7 @@ import { RequestError, request } from "./api";
 import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
 import currentPatch from "@/data/current-patch.json";
 import { recommendationGroups } from "@/domain/guide-family-stats";
+import { isLiveLaunchTransition } from "@/domain/version-updates";
 import "./owner-page-editor.css";
 
 type Fields = PageFields;
@@ -44,7 +45,10 @@ function markEditingInUrl(enabled: boolean) {
 export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget) {
   const router = useRouter();
   const key = targetKey(target);
-  const cacheKey = "tftnotes:owner-page:" + (target && "announcement" in target ? currentPatch.seasonId : currentPatch.build) + ":" + key;
+  const cacheKey = "tftnotes:owner-page:" + (target && ("home" in target || "announcement" in target)
+    ? currentPatch.seasonId : currentPatch.build) + ":" + key;
+  const legacyHomeKey = target && "home" in target && !isLiveLaunchTransition(currentPatch)
+    ? "tftnotes:owner-page:" + currentPatch.build + ":" + key : undefined;
   const query = !target ? "" : "home" in target ? "home=1" : new URLSearchParams("announcement" in target
     ? { announcement: target.announcement } : { section: target.sectionId, team: target.teamId }).toString();
   const [mode, setMode] = useState<"read" | "edit" | "preview">("read");
@@ -73,7 +77,11 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     request<PageSnapshot<T>>("/api/owner/content?" + query, { signal: controller.signal, cache: "no-store" })
       .then(result => {
         if (controller.signal.aborted) return;
-        const saved = readRecovery<T>(cacheKey);
+        let saved = readRecovery<T>(cacheKey);
+        if (!saved && legacyHomeKey) {
+          saved = readRecovery<T>(legacyHomeKey);
+          if (saved && storeRecovery(cacheKey, saved)) storeRecovery(legacyHomeKey);
+        }
         const next = saved ? reconcilePage(saved, result) : { ...result, working: result.draft ?? result.published };
         setRecords(previous => ({ ...previous, [key]: next }));
         if (saved) setFeedback({ key, status: "已找回此标签页的修改" });
@@ -82,7 +90,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
         if (!controller.signal.aborted) setFeedback({ key, error: error.message });
       });
     return () => controller.abort();
-  }, [key, cacheKey, needsLoad, query, retry]);
+  }, [key, cacheKey, legacyHomeKey, needsLoad, query, retry]);
 
   function open(kind: Panel, entry?: string) {
     if (!enabled || busy || (!editing && kind !== "review" && kind !== "compare")) return;

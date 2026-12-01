@@ -187,37 +187,39 @@ test("owner content isolates drafts, verifies authorization and publishes with c
 
     const { default: patch } = await import("../data/current-patch.json", { with: { type: "json" } });
     const initialBuild = patch.build;
+    const initialEdition = patch.seasonId;
+    const excluded = { sectionId, teamId: boardId, override: "exclude" };
     try {
       // Simulate upgrading a database that only has the older, build-tagged owner_content rows.
       await (await getDatabaseClient()).execute("DELETE FROM owner_recommendation_history");
       patch.build = String(Number(initialBuild) + 1);
       const newBuild = await (await GET(request("?home=1"))).json();
       const previousRecommendations = { build: initialBuild, published: homeFields.recommendations,
-        draft: [{ sectionId, teamId: boardId, override: "exclude" }] };
+        draft: [excluded] };
       assert.deepEqual(newBuild.previousRecommendations, previousRecommendations);
       assert.equal(newBuild.published.introTitle, homeFields.introTitle);
       assert.equal(newBuild.published.intro, homeFields.intro);
       assert.deepEqual(newBuild.published.blocks, homeFields.blocks);
       assert.deepEqual(newBuild.published.cardNotes, homeFields.cardNotes);
-      assert.deepEqual(newBuild.published.recommendations, []);
+      assert.deepEqual(newBuild.published.recommendations, homeFields.recommendations);
       assert.equal(newBuild.draft.intro, "新版草稿");
       assert.deepEqual(newBuild.draft.cardNotes, { [boardId]: "" });
-      assert.deepEqual(newBuild.draft.recommendations, []);
+      assert.deepEqual(newBuild.draft.recommendations, [excluded]);
       const [homePending] = await listWebEdits(original, "drafts");
-      assert.deepEqual(homePending, { title: "首页 · 本版推荐", href: "/?ownerEdit=1", fields: ["首页介绍", "攻略卡片短评"] });
+      assert.deepEqual(homePending, { title: "首页 · 本版推荐", href: "/?ownerEdit=1", fields: ["首页介绍", "攻略卡片短评", "本版推荐"] });
       assert.equal((await PUT(request("", {
         target: { home: true }, revision: oldBuildRevision, baseVersion: oldBuildBase, fields: homeFields, publish: true,
       }))).status, 409);
-      assert.deepEqual((await applyPublishedOwnerContent(original)).ownerHome, {
-        introTitle: homeFields.introTitle, intro: homeFields.intro, blocks: homeFields.blocks, cardNotes: homeFields.cardNotes,
-      });
+      assert.deepEqual((await applyPublishedOwnerContent(original)).ownerHome, homeFields);
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home, homeFields);
       const accepted = await PUT(request("", { target: { home: true }, revision: newBuild.revision, baseVersion: newBuild.baseVersion, fields: newBuild.draft, publish: true }));
       assert.equal(accepted.status, 200);
       assert.equal((await applyPublishedOwnerContent(original)).ownerHome.intro, "新版草稿");
       assert.deepEqual((await exportPublishedOwnerEdits(original)).home.cardNotes, { [boardId]: "" });
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home.recommendations, [excluded]);
       const currentHome = await (await GET(request("?home=1"))).json();
       assert.deepEqual(currentHome.previousRecommendations, previousRecommendations);
-      assert.deepEqual(currentHome.published.recommendations, []);
+      assert.deepEqual(currentHome.published.recommendations, [excluded]);
       const { reuseHomeRecommendation } = await import("../domain/owner-content.ts");
       const otherBoard = { sectionId, teamId: stageId, override: "include", position: 2 };
       const chosen = reuseHomeRecommendation([otherBoard], currentHome.previousRecommendations.draft[0]);
@@ -229,29 +231,69 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       const reused = await reuse.json();
       assert.equal(reuse.status, 200);
       assert.deepEqual(reused.draft.recommendations, revised);
-      assert.deepEqual(reused.published.recommendations, []);
-      assert.equal((await applyPublishedOwnerContent(original)).ownerHome.recommendations, undefined);
+      assert.deepEqual(reused.published.recommendations, [excluded]);
+      assert.deepEqual((await applyPublishedOwnerContent(original)).ownerHome.recommendations, [excluded]);
       const stale = await PUT(request("", { target: { home: true }, revision: currentHome.revision, baseVersion: currentHome.baseVersion, publish: true,
         fields: { ...currentHome.published, recommendations: chosen } }));
       assert.equal(stale.status, 409);
       patch.build = String(Number(initialBuild) + 2);
       const later = await (await GET(request("?home=1"))).json();
-      assert.deepEqual(later.previousRecommendations, { build: String(Number(initialBuild) + 1), draft: revised });
-      assert.deepEqual(later.published.recommendations, []);
-      assert.equal(later.draft, undefined);
+      assert.deepEqual(later.previousRecommendations, { build: String(Number(initialBuild) + 1), published: [excluded], draft: revised });
+      assert.deepEqual(later.published.recommendations, [excluded]);
+      assert.deepEqual(later.draft.recommendations, revised);
+
+      // An explicit reset and subsequent unrelated save must survive later data and code rollbacks.
+      const empty = await PUT(request("", { target: { home: true }, revision: later.revision, baseVersion: later.baseVersion,
+        fields: { ...later.published, recommendations: [] }, publish: true }));
+      assert.equal(empty.status, 200);
+      const cleared = await empty.json();
+      const intro = await PUT(request("", { target: { home: true }, revision: cleared.revision, baseVersion: cleared.baseVersion,
+        fields: { ...cleared.published, intro: "只修改介绍" }, publish: true }));
+      assert.equal(intro.status, 200);
+      patch.build = initialBuild;
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home.recommendations, []);
+
+      patch.seasonId = "s19-live";
+      const rankedHome = { ...original, season: { ...original.season, id: patch.seasonId } };
+      globalThis.ownerContentTestPublication = rankedHome;
+      assert.equal((await exportPublishedOwnerEdits(rankedHome)).home, undefined);
+      const rankedState = await (await GET(request("?home=1"))).json();
+      assert.deepEqual(rankedState.published.recommendations, []);
+      assert.equal(rankedState.draft, undefined);
+      globalThis.ownerContentTestPublication = original;
+      patch.seasonId = initialEdition;
       // Known intervening builds without saved adjustments must have an empty history view.
       const { default: periods } = await import("../data/stats-history.json", { with: { type: "json" } });
-      const intervening = { ...periods[0], build: String(Number(initialBuild) + 2) };
+      const intervening = { ...periods[0], build: String(Number(initialBuild) + 3) };
       periods.unshift(intervening);
+      let skipped;
       try {
-        patch.build = String(Number(initialBuild) + 3);
-        const skipped = await (await GET(request("?home=1"))).json();
+        patch.build = String(Number(initialBuild) + 4);
+        skipped = await (await GET(request("?home=1"))).json();
         assert.deepEqual(skipped.previousRecommendations, { build: intervening.build });
+        assert.deepEqual(skipped.published.recommendations, []);
       } finally {
         periods.shift();
       }
+
+      const usable = { sectionId, teamId: boardId, tier: "S" };
+      const withStage = await PUT(request("", { target: { home: true }, revision: skipped.revision, baseVersion: skipped.baseVersion,
+        fields: { ...skipped.published, recommendations: [usable, otherBoard] }, publish: true }));
+      assert.equal(withStage.status, 200);
+      const withoutStage = { ...original, sections: [{ ...original.sections[0], teams: [original.sections[0].teams[0]] }] };
+      globalThis.ownerContentTestPublication = withoutStage;
+      const retired = await (await GET(request("?home=1"))).json();
+      assert.deepEqual((await exportPublishedOwnerEdits(withoutStage)).home.recommendations, [usable]);
+      const editUsable = { ...usable, timing: "保留现在的原盘" };
+      const saveUsable = await PUT(request("", { target: { home: true }, revision: retired.revision, baseVersion: retired.baseVersion,
+        fields: { ...retired.published, recommendations: [editUsable, otherBoard] }, publish: true }));
+      assert.equal(saveUsable.status, 200);
+      assert.deepEqual((await exportPublishedOwnerEdits(withoutStage)).home.recommendations, [editUsable]);
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home.recommendations, [editUsable, otherBoard]);
     } finally {
       patch.build = initialBuild;
+      patch.seasonId = initialEdition;
+      globalThis.ownerContentTestPublication = original;
     }
     await t.test("announcement drafts and published fields belong to a single build", async () => {
       const { applyAnnouncementEdits, publishedAnnouncementEdits } = await import("../server/owner-content.ts");
@@ -361,6 +403,7 @@ test("owner drawer can move a selected card to featured, grade it in position, a
     ["./AnnouncementHighlightFields", {}],
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
+    ["@/domain/version-updates", await import("../domain/version-updates.ts")],
     ["@/data/current-patch.json", { default: read("current-patch") }],
     ["./owner-page-recovery", {}], ["./RecommendationPlacement", {}],
     ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
