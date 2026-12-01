@@ -1085,10 +1085,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const hiddenOnLaunch = launchTransition && (review || belowCoreDisplay || (matchedRating && !hasHomeRecommendationSample(matchedRating)));
       const rating = hiddenOnLaunch || (review && !core) ? undefined : matchedRating;
       const showMean = rating && (core ? !belowCoreDisplay : recommendationTier(rating) !== "review");
-      const meanLabel = core ? placementEvidenceKind(core) === "lineup" ? "名单共现均名" : "核心均名" : "均名";
+      const coreScope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心") : undefined;
+      const meanLabel = coreScope ? coreScope + "均名" : "均名";
       const ratingSource = core ? [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ")
         : familyStats.patch + " · 近 " + familyStats.days + " 天体系样本";
       const formation = rating && !core && team ? formationCoreResult(team, data.id, patch?.build) : undefined;
+      const sampleLabel = coreScope && !showMean ? coreScope + "样本" : formation && "跨人口样本";
       const useGuideEntry = team && (!needle || matches.some(match => match.board.id === team.id && match.namedFamily));
       const link = guideLink(section.id, (useGuideEntry ? rerollEntryTeamId(section, team.id) : undefined) ?? team?.id,
         homeGuideReturn(home, cardId, team?.id));
@@ -1186,7 +1188,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
               title={[ratingSource, showMean && rating.topFourRate !== undefined && ("前四 " + (100 * rating.topFourRate).toFixed(1) + "%"),
                 showMean && rating.winRate !== undefined && ("吃鸡 " + (100 * rating.winRate).toFixed(1) + "%")].filter(Boolean).join(" · ")}>
               {showMean && <><span>{meanLabel}</span> <strong>{core ? rating.mean.toFixed(2) : formatRecommendationMean(rating.mean)}</strong></>}
-              <small>{formatGameCount(rating.games)} 场{core ? " · 少量样本" : formation ? " · 跨人口样本" : ""}</small>
+              <small>{formatGameCount(rating.games)} 场{sampleLabel && " · " + sampleLabel}</small>
             </span>}
           </div>
           {description && <small className="guide-result-meta" id={conditionId}>
