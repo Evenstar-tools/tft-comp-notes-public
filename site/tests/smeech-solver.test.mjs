@@ -5,7 +5,7 @@ import medley from "../data/medley-groups.json" with { type: "json" };
 import preview from "../data/public-preview.json" with { type: "json" };
 import { smeechGuideHand, smeechUnlockPath } from "../domain/smeech-links.ts";
 import {
-  defaultSmeechInput, isSmeechMode, matchSmeechGuides, parseSmeechParams, smeechPlannerPath, solveSmeech,
+  defaultSmeechInput, matchSmeechGuides, parseSmeechParams, smeechPlannerPath, solveSmeech,
 } from "../domain/smeech-solver.ts";
 import { teamFromCombo } from "../domain/team.ts";
 
@@ -134,7 +134,6 @@ test("guide matching weights core overlap, deduplicates guide sections and uses 
 test("planner links parse and restore group, hand, emblems, and optional controls", () => {
   const params = new URLSearchParams("mode=smeech&medley=2&hand=shyvana,jinx,nasus,smeech,shyvana&emblems=rock,invalid,rock");
   const input = parseSmeechParams(params);
-  assert.equal(isSmeechMode(params), true);
   assert.deepEqual(input, {
     crown: false, handUnitIds: ["shyvana", "jinx", "nasus"], unlockedUnitIds: ["jinx"], medleyGroup: 2,
     emblems: ["rock", "rock"], requireMedley3: true, preferFourCost: true,
@@ -142,9 +141,11 @@ test("planner links parse and restore group, hand, emblems, and optional control
   const options = { ...input, crown: true, preferFourCost: false, requireMedley3: false };
   assert.deepEqual(parseSmeechParams(new URL(smeechPlannerPath(options), "https://tft.local").searchParams), options);
   assert.equal(parseSmeechParams(new URLSearchParams("medley=41")).medleyGroup, undefined);
-  assert.equal(isSmeechMode(new URLSearchParams("purpose=bronze&hand=jinx:2.nasus")), false);
-  assert.equal(isSmeechMode(new URLSearchParams("mode=eight&hand=shyvana")), false);
-  assert.equal(isSmeechMode(new URLSearchParams("hand=shyvana")), true);
+  const oldLink = parseSmeechParams(new URLSearchParams("mode=jazz&purpose=bronze&hand=jinx:2.nasus"));
+  assert.deepEqual(oldLink.handUnitIds, ["jinx", "nasus"]);
+  assertBoards(solve(oldLink), oldLink);
+  assert.equal(smeechPlannerPath(oldLink), "/combos?hand=jinx%2Cnasus&unlocked=jinx");
+  assert.equal(smeechPlannerPath(defaultSmeechInput), "/combos");
   const hand = smeechGuideHand(["shyvana", "jinx", "smeech", "sona", "nasus", "shyvana"], season.units);
   assert.deepEqual(hand, ["shyvana", "nasus"]);
   assert.equal(smeechUnlockPath({ medley: 2 }), "/combos?medley=2");

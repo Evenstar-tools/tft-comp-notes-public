@@ -8,7 +8,7 @@ import { sameEdition } from "@/domain/version-updates";
 import { publicGuidePublication } from "@/server/publication";
 import "./combos.css";
 
-export const metadata = { title: "凑羁绊工作台" };
+export const metadata = { title: "史密奇解锁" };
 export const dynamic = "force-dynamic";
 
 export default async function CombosPage() {
@@ -28,7 +28,7 @@ export default async function CombosPage() {
   }) ?? [];
   return (
     <div className="combos-page">
-      <Suspense fallback={<p role="status">正在读取组合…</p>}>
+      <Suspense fallback={<p role="status">正在求解…</p>}>
         <ComboLibrary guides={guides} />
       </Suspense>
     </div>

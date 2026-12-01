@@ -84,7 +84,14 @@ export function readSmeechMedleyGroup(raw: unknown) {
 
 export function parseSmeechParams(params: Pick<URLSearchParams, "get">): SmeechInput {
   const crown = params.get("crown") === "1";
-  const handUnitIds = [...new Set(params.get("hand")?.split(",") ?? [])].filter(id => unitById.has(id)).slice(0, crown ? 10 : 9);
+  const tokens = params.get("hand")?.split(/[,.]/).map(token => token.replace(/:2$/, "")) ?? [];
+  const heldNames = new Set<number>();
+  const handUnitIds = tokens.filter(id => {
+    const unit = unitById.get(id);
+    if (!unit || heldNames.has(unit.nameIndex)) return false;
+    heldNames.add(unit.nameIndex);
+    return true;
+  }).slice(0, crown ? 10 : 9);
   // A named card in an incoming hand is already owned, so its unlock is confirmed.
   const unlockedUnitIds = [...new Set([...(params.get("unlocked")?.split(",") ?? []), ...handUnitIds])]
     .filter(id => unitById.get(id)?.locked);
@@ -98,7 +105,7 @@ export function parseSmeechParams(params: Pick<URLSearchParams, "get">): SmeechI
 }
 
 export function smeechPlannerPath(input: SmeechInput) {
-  const params = new URLSearchParams({ mode: "smeech" });
+  const params = new URLSearchParams();
   if (input.handUnitIds.length) params.set("hand", input.handUnitIds.join(","));
   if (input.medleyGroup !== undefined) params.set("medley", String(input.medleyGroup));
   if (input.emblems.length) params.set("emblems", input.emblems.join(","));
@@ -106,16 +113,7 @@ export function smeechPlannerPath(input: SmeechInput) {
   if (input.unlockedUnitIds.length) params.set("unlocked", input.unlockedUnitIds.join(","));
   if (input.medleyGroup !== undefined && !input.requireMedley3) params.set("keepMedley", "0");
   if (!input.preferFourCost) params.set("fourCost", "0");
-  return "/combos?" + params;
-}
-
-export function isSmeechMode(params: Pick<URLSearchParams, "get" | "has">) {
-  const mode = params.get("mode");
-  if (mode === "smeech") return true;
-  if (mode === "eight" || mode === "jazz" || mode === "bronze") return false;
-  if (params.has("medley") || params.has("emblems") || params.get("hand")?.includes(",")) return true;
-  const legacyHand = /[.:]/.test(params.get("hand") ?? "");
-  return !legacyHand && !["group", "purpose", "min", "bronze", "stars", "noUnlock", "optional", "p"].some(key => params.has(key));
+  return "/combos" + (params.size ? "?" + params : "");
 }
 
 export function findSmeechMedleyGuide(guides: readonly SmeechGuideBoard[]): SmeechGuideLink | undefined {

@@ -123,7 +123,6 @@ function Detail({ entry, guide, samples, results, returnTo }: {
   const hasResults = results.length > 0;
   const primaryCovered = battleSamples.some(sample => sample.teamId === guide?.primaryTeamId);
   const guideEntry = panel === "picks" || !primaryCovered ? guide : undefined;
-  const bronze = isBronzeAugment(entry.apiName);
   const boardLinks = guide && Object.fromEntries(Object.entries(guide.boardNames).map(([teamId, label]) =>
     [teamId, { label, href: guideLink(guide.sectionId, teamId, returnTo) }],
   ));
@@ -135,9 +134,8 @@ function Detail({ entry, guide, samples, results, returnTo }: {
         <strong>{heroAugment.baseRole} → {heroAugment.role}</strong>
         <p>{heroAugment.ability}</p>
       </> : <p>{entry.effect}</p>}
-      {(heroAugment || bronze || guideEntry) && <nav className="aug-links" aria-label="相关资料">
+      {(heroAugment || guideEntry) && <nav className="aug-links" aria-label="相关资料">
         {heroAugment && <a href={heroAugmentProfileLink(heroAugment)}>对照常规技能</a>}
-        {bronze && <a href="/combos?purpose=bronze">凑黄铜羁绊</a>}
         {guideEntry && <a href={guideLink(guideEntry.sectionId, guideEntry.primaryTeamId, returnTo)}>{guideEntry.title}</a>}
       </nav>}
     </div>
