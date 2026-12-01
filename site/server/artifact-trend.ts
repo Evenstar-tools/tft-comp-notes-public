@@ -2,14 +2,18 @@ import { itemMap, season, unitMap } from "@/data";
 import currentPatch from "@/data/current-patch.json";
 import { specialItemWearers } from "@/data/special-item-wearers";
 import { currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
+import { gearHref, itemName } from "@/domain/gear-library";
 import { rankedWearers } from "@/domain/site-search";
 import { isOfficialEdition, sameEdition } from "@/domain/version-updates";
+
+const wins = { query: "", order: "wins", excluded: [], wearer: "" } as const;
+const href = gearHref("special", wins);
 
 export function currentArtifactRanking(edition: string) {
   const snapshot = specialItemWearers;
   if (!sameEdition(edition, season.id) || !sameEdition(edition, currentPatch.seasonId) ||
       !currentWearerSnapshot(snapshot, currentPatch) ||
-      (isOfficialEdition(edition) && (snapshot.rankedScope !== "international" || !["RANKED", "RANKED_TFT", "1100"].includes(snapshot.queue?.toUpperCase() ?? "")))) return;
+      (isOfficialEdition(edition) && (snapshot.rankedScope !== "international" || !["RANKED", "RANKED_TFT", "1100"].includes(snapshot.queue?.toUpperCase() ?? "")))) return { href };
 
   const minGames = gearSampleMinimum("artifact", snapshot.minGames);
   const rows = Object.entries(snapshot.items).flatMap(([id, sample]) => {
@@ -21,12 +25,14 @@ export function currentArtifactRanking(edition: string) {
   }).sort((a, b) => b.winRate - a.winRate || b.games - a.games || a.item.id.localeCompare(b.item.id))
     .slice(0, 6).map(({ sample, ...entry }) => {
       const eligible = sample.rows.filter(row => unitMap.has(row.unitId) && visibleGearSample("artifact", row.games));
-      const holders = rankedWearers(eligible, minGames).slice(0, 2);
       const order = eligible.some(row => row.games >= minGames && typeof row.mean === "number") ? "mean" : "games";
-      return { ...entry, order, holders: holders.flatMap(({ unitId, ...stats }) => {
+      const holders = rankedWearers(eligible, minGames).slice(0, 2).flatMap(({ unitId, games, mean }) => {
         const unit = unitMap.get(unitId);
-        return unit ? [{ unit, ...stats }] : [];
-      }) };
+        if (!unit) return [];
+        const { id, name, image } = unit;
+        return [{ unit: { id, name, image }, games, mean, href: gearHref("special", wins, { item: entry.item.id, unit: id }) }];
+      });
+      return { ...entry, name: itemName(entry.item), href: gearHref("special", wins, { item: entry.item.id }), order, holders };
     });
-  return { rows, minGames, source: [snapshot.source, snapshot.version, snapshot.window].join(" · ") };
+  return { href, data: { rows, minGames, source: [snapshot.source, snapshot.version, snapshot.window].join(" · ") } };
 }
