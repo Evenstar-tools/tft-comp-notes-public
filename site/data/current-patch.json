@@ -1,12 +1,12 @@
 {
   "seasonId": "s19-pbe",
-  "build": "6045507",
+  "build": "6056524",
   "label": "PBE 19.1c",
   "metaTftPatch": {
     "patch": "19.1",
     "bPatch": "c"
   },
-  "effectiveAt": "2026-11-27T22:35:38Z",
-  "updateId": "pbe-6035832",
-  "sourceUrl": "https://matches3.metatft.com/PBE1_4537487353.json"
+  "effectiveAt": "2026-12-01T07:36:17Z",
+  "updateId": "pbe-final-balance-20261130",
+  "sourceUrl": "https://matches3.metatft.com/PBE1_4538033861.json"
 }

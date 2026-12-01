@@ -321,8 +321,10 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
     .map((section, index) => entry(section, ["reroll", "fast8", "fast9"][index % 3]));
   const heroes = sections.filter(section => section.category === "英雄强化阵容").slice(0, 3)
     .map(section => entry(section, "heroAugment"));
-  const { seasonId, build, reviewedAt, reviewedRollingPatch } = readJson(file);
-  const batch = { seasonId, build, reviewedAt, reviewedRollingPatch, entries: [...regular, ...heroes] };
+  const { seasonId, build, effectiveAt, metaTftPatch: { patch, bPatch = "" } } =
+    readJson(join(cwd, "data", "current-patch.json"));
+  const batch = { seasonId, build, reviewedAt: effectiveAt, reviewedRollingPatch: patch + bPatch,
+    entries: [...regular, ...heroes] };
   writeFileSync(file, JSON.stringify(batch));
   assert.equal(run(cwd, "--verify").status, 0);
 
@@ -374,8 +376,9 @@ test("the homepage counts approved system cores with the current native cohort a
   const file = join(cwd, "data", "patch-recommendations.json");
   const familyFile = join(cwd, "data", "guide-family-stats.json");
   const mapFile = join(cwd, "data", "guide-family-map.json");
-  const raw = readJson(file);
+  const { build, effectiveAt } = readJson(join(cwd, "data", "current-patch.json"));
   const family = readJson(familyFile);
+  const raw = { ...readJson(file), build, reviewedAt: effectiveAt, reviewedRollingPatch: family.patch };
   const familyMap = readJson(mapFile);
   const writeCohort = rows => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
@@ -428,7 +431,6 @@ test("the homepage counts approved system cores with the current native cohort a
   assert.equal(lowCount(check(manual.slice(0, 1))), undefined);
   writeCohort(kept);
 
-  const { effectiveAt } = readJson(join(cwd, "data", "current-patch.json"));
   const older = new Date(Date.parse(effectiveAt) - 1000).toISOString();
   const stale = check(manual, { build: String(Number(raw.build) - 1), reviewedAt: older });
   assert.match(lowCount(stale), /仅 0 套/);
@@ -485,12 +487,16 @@ test("guide-placement refresh preserves existing stats on transient single-board
     "r1 = {'url': 'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=A', 'games': 915, 'mean': 3.97, 'topFourRate': 0.58, 'winRate': 0.14, 'placementCounts': [128,150,140,113,110,100,94,80], 'observedOn': '2026-11-26'}",
     "r2 = {'url': 'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=B', 'games': 11, 'mean': 4.1, 'placementCounts': [1,1,2,2,2,1,1,1], 'observedOn': '2026-11-26'}",
     "w_same = {'queue': 'PBE', 'patch': '19.1', 'b_patch': 'c', 'days': '3'}",
+    "r1['build'] = r2['build'] = '6045507'",
+    "fresh = {**r2, 'url': r2['url'].replace('unit=B', 'unit=C')}",
     "u1_scoped, u2_scoped = mod.scoped_url(r1['url'], w_same), mod.scoped_url(r2['url'], w_same)",
+    "fresh_url = mod.scoped_url(fresh['url'], w_same)",
     "receipt = []",
-    "preserved = mod.apply_refreshed_counts([r1, r2], {u1_scoped: [0]*8, u2_scoped: [0]*8}, '2026-11-27', window=w_same, coverage=receipt)",
+    "preserved = mod.apply_refreshed_counts([r1, r2, fresh], {u1_scoped: [0]*8, u2_scoped: [0]*8, fresh_url: [15]*8}, '2026-11-27', window=w_same, build='6056524', coverage=receipt)",
     "assert preserved == [u1_scoped] and r1['games'] == 915 and r1['mean'] == 3.97 and r1['observedOn'] == '2026-11-26'",
     "assert r2['games'] == 0 and 'mean' not in r2 and r2['observedOn'] == '2026-11-27'",
-    "assert [(row['status'], row['observedOn'], row['games']) for row in receipt] == [('retained', '2026-11-26', 915), ('empty', '2026-11-27', 0)]",
+    "assert (r1['build'], r2['build'], fresh['build']) == ('6045507', '6056524', '6056524')",
+    "assert [(row['status'], row['observedOn'], row['games']) for row in receipt] == [('retained', '2026-11-26', 915), ('empty', '2026-11-27', 0), ('refreshed', '2026-11-27', 120)]",
     "# Cross-patch first refresh allows legitimate 0-game filters without deadlock or stale-patch pollution",
     "w_next = {'queue': 'PBE', 'patch': '19.1', 'b_patch': 'd', 'days': '3'}",
     "cross = [{'url': f'https://www.metatft.com/explorer?queue=PBE&patch=19.1&b_patch=c&days=3&unit=X{i}', 'games': 120, 'placementCounts': [15]*8, 'observedOn': '2026-11-26'} for i in range(4)]",
