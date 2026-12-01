@@ -44,7 +44,7 @@ export const defaultSmeechInput: SmeechInput = {
 };
 
 const season = seasonData as Season;
-const traits = season.traits.filter(trait => trait.thresholds[0] > 1 && (!trait.dynamic || trait.id === "collab"));
+const traits = season.traits.filter(trait => trait.thresholds.some(level => level > 1) && (!trait.dynamic || trait.id === "collab"));
 const traitIndices = new Map(traits.map((trait, i) => [trait.id, i]));
 const collabIndex = traitIndices.get("collab")!;
 const medleyGroups = new Map(catalog.groups.map(group => [group.number, new Set(group.unitIds)]));

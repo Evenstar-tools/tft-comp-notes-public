@@ -29,7 +29,7 @@ function assertBoards(boards, input = {}) {
     assert.ok(board.unitIds.every(id => !units.get(id).unlock || input.unlockedUnitIds?.includes(id)));
     assert.equal(board.medleyCount, board.unitIds.filter(id => members.includes(id)).length);
     const counts = season.traits.flatMap(trait => {
-      if (trait.thresholds[0] === 1) return [];
+      if (!trait.thresholds.some(level => level > 1) || (trait.dynamic && trait.id !== "collab")) return [];
       const emblemCount = (input.emblems ?? []).filter(id => id === trait.id).length;
       const count = (trait.id === "collab" ? board.medleyCount :
         board.unitIds.filter(id => units.get(id).traits.includes(trait.id)).length) + emblemCount;
@@ -57,6 +57,19 @@ test("the selected group contributes Collab and keep-three is enforced", () => {
   assert.ok(boards.every(board => board.medleyCount >= 3 && board.activeTraits.some(trait => trait.id === "collab")));
   assert.deepEqual(solve({ ...input, handUnitIds: completeHand }), []);
   assertBoards(solve({ ...input, requireMedley3: false, handUnitIds: completeHand }), { ...input, handUnitIds: completeHand });
+});
+
+test("one-member Heartsteel and R&B count toward Smeech while unique traits do not", () => {
+  for (const [id, handUnitIds] of [
+    ["heartsteel", ["kayn", "neeko", "nasus", "braum", "ekko", "viego", "ahri", "leona", "yuumi"]],
+    ["r-b", ["elise", "neeko", "mel", "annie", "jax", "nasus", "ekko", "jhin", "shyvana"]],
+  ]) {
+    const boards = solve({ handUnitIds });
+    assertBoards(boards, { handUnitIds });
+    assert.equal(boards[0].activeTraits.length, 9);
+    assert.deepEqual(boards[0].activeTraits.find(trait => trait.id === id),
+      { id, count: 1, level: 1, emblemCount: 0 });
+  }
 });
 
 test("emblems contribute directly at the real threshold and retain their counts", () => {
@@ -87,17 +100,18 @@ test("crown makes room for ten cards, and editor import preserves the selected r
   assertBoards(solve({ crown: true, handUnitIds: ten }), { crown: true, handUnitIds: ten });
 });
 
-test("four-cost priority ranks zero fives above multiple fives with a tank and item carry", () => {
+test("four-cost priority puts zero fives first while both modes can supply a tank and item carry", () => {
   const boards = solve();
   const fiveCosts = boards.map(board => board.fiveCostCount);
   assert.equal(fiveCosts[0], 0);
-  assert.ok(fiveCosts.some(count => count >= 2));
   assert.deepEqual(fiveCosts, [...fiveCosts].sort((a, b) => a - b));
   for (const board of boards) {
     assert.ok(board.tanks.some(id => units.get(id).cost === 4));
     assert.ok(board.carries.some(id => [4, 5].includes(units.get(id).cost)));
   }
-  assertBoards(solve({ preferFourCost: false }));
+  const unrestricted = solve({ preferFourCost: false });
+  assertBoards(unrestricted);
+  assert.ok(unrestricted.some(board => board.fiveCostCount >= 2));
 });
 
 test("a complete hand may fall back on roles while still meeting the unlock", () => {
