@@ -1,34 +1,35 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { sectionTeams } from "../domain/document-flow.ts";
+import { recommendationGroups } from "../domain/guide-family-stats.ts";
 import { editionScope } from "../domain/version-updates.ts";
+import { prepareFamilyPublication } from "./export-family-catalog.mjs";
 
 const dataRoot = new URL("../data/", import.meta.url);
-const openingGroups = new Set(["reroll", "fast8", "fast9", "heroAugment"]);
+const openingGroups = new Set(recommendationGroups.map(({ id }) => id));
 const officialSource = /^(?:[^.]+\.)*(?:leagueoflegends\.com|riotgames\.com)$|^lol\.qq\.com$/;
 const siteExplorer = "https://www.metatft.com/explorer";
 const boardId = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
-const cardOrGroup = new RegExp(
-  '<section class="home-patch-group" aria-labelledby="home-patch-([a-zA-Z0-9]+)">|' +
-    '<article id="guide-card-patch-([a-zA-Z0-9_-]+)-(' + boardId + ')" class="home-patch-card">',
-  "g",
-);
+const openingCardId = new RegExp("^guide-card-patch-([a-zA-Z0-9_-]+)-(" + boardId + ")$");
 
 export function readOpeningRecommendations(html) {
   let group;
   const cards = [];
-  for (const [, heading, sectionId, teamId] of html.matchAll(cardOrGroup)) {
-    if (heading) {
-      if (!openingGroups.has(heading)) throw new Error("本版推荐含无法识别的分组");
-      group = heading;
-    } else {
+  for (const [tag, name] of html.matchAll(/<(section|article)\b[^>]*>/g)) {
+    const classes = /\sclass="([^"]*)"/.exec(tag)?.[1].split(/\s+/) ?? [];
+    if (name === "section" && classes.includes("home-patch-group")) {
+      group = /\saria-labelledby="home-patch-([a-zA-Z0-9]+)"/.exec(tag)?.[1];
+      if (!openingGroups.has(group)) throw new Error("本版推荐含无法识别的分组");
+    } else if (name === "article" && classes.includes("home-patch-card")) {
       if (!group) throw new Error("本版推荐缺少分组");
+      const match = openingCardId.exec(/\sid="([^"]+)"/.exec(tag)?.[1] ?? "");
+      if (!match) throw new Error("本版推荐含无法识别的棋盘标识");
+      const [, sectionId, teamId] = match;
       cards.push({ sectionId, teamId, group });
     }
   }
-  if (!cards.length || cards.length > 12 || new Set(cards.map(card => card.teamId)).size !== cards.length ||
-      cards.filter(card => card.group === "heroAugment").length > 2 ||
-      [...openingGroups].some(group => cards.filter(card => card.group === group).length > 8)) {
+  if (!cards.length || new Set(cards.map(card => card.teamId)).size !== cards.length) {
     throw new Error("无法从正式站读取完整的本版推荐名单");
   }
   return cards;
@@ -38,7 +39,7 @@ function checkLaunchInputs(previous, patch, season, now) {
   if (previous.seasonId !== "s19-pbe" || patch.seasonId !== "s19-live" ||
       !(patch.queue === undefined || ["1100", "RANKED", "RANKED_TFT"].includes(String(patch.queue).toUpperCase())) ||
       patch.metaTftPatch?.patch !== "19.1" || (patch.metaTftPatch.bPatch ?? "") !== "" ||
-      !/^[1-9]\d*$/.test(patch.build) || patch.build === previous.build ||
+      !/^[1-9]\d*$/.test(patch.build) ||
       !/^\d{4}-\d{2}-\d{2}T/.test(patch.effectiveAt) ||
       !(Date.parse(patch.effectiveAt) > Date.parse(previous.effectiveAt)) || !(Date.parse(patch.effectiveAt) <= now) ||
       !/^[a-z0-9-]+$/.test(patch.updateId ?? "")) throw new Error("请提供已经生效的 S19 正式服首版构建和实装时间");
@@ -51,7 +52,24 @@ function checkLaunchInputs(previous, patch, season, now) {
   }
 }
 
-function launchPlacement(previous, build) {
+const boardKey = (sectionId, teamId) => JSON.stringify([sectionId, teamId]);
+
+function launchBoardEvidence(previous, { catalog, boardQuery }) {
+  const { seasonId, build } = previous.patch;
+  if (catalog?.seasonId !== previous.publication.season.id || catalog.build !== build || !Array.isArray(catalog.boards))
+    throw new Error("公开棋盘目录与切服前的赛季或构建不符");
+  if (boardQuery?.seasonId !== seasonId || boardQuery.edition !== catalog.seasonId || boardQuery.build !== build ||
+      !Array.isArray(boardQuery.boards)) throw new Error("线上棋盘重查队列与切服前的赛季或构建不符");
+  const keyed = rows => new Map(rows.map(({ sectionId, teamId, ...row }) => [boardKey(sectionId, teamId), row]));
+  const activeBoards = catalog.boards.filter(board => typeof board?.edition === "string" && editionScope(board.edition) === seasonId);
+  const published = keyed(activeBoards);
+  const queued = keyed(boardQuery.boards);
+  if (published.size !== activeBoards.length ||
+      queued.size !== boardQuery.boards.length) throw new Error("线上棋盘目录或重查队列含重复棋盘");
+  return { published, queued };
+}
+
+function launchPlacement(previous, { patch: { build }, catalog, boardQuery }) {
   function rankedQuery(source) {
     const url = new URL(source);
     if (url.origin + url.pathname !== siteExplorer ||
@@ -66,11 +84,35 @@ function launchPlacement(previous, build) {
     return url.href;
   }
 
-  const records = previous.records.filter(record => !record.sourcePeriod && !record.boardObservation &&
-    !record.referencesAugment && !record.conditions?.augmentId && !record.windowHours).map(record => {
-    const { conditions, roster, population, sampleScope, sampleNote, systemSample, queryParts } = record;
-    return { conditions, roster, population, sampleScope, sampleNote, games: 0, url: rankedQuery(record.url),
-      ...(systemSample && { sectionId: record.sectionId, systemSample }),
+  const { placement } = previous;
+  const refreshable = placement.records.filter(record => !record.sourcePeriod && !record.boardObservation &&
+    !record.referencesAugment && !record.conditions?.augmentId && !record.windowHours);
+  const evidence = refreshable.some(record => record.querySignature) && launchBoardEvidence(previous, { catalog, boardQuery });
+  const records = refreshable.map(record => {
+    const { sectionId, conditions, roster, population, sampleScope, sampleNote, sampleLabel,
+      detailOnly, promotionCore, systemSample, queryParts, querySignature } = record;
+    if (querySignature) {
+      const key = boardKey(sectionId, conditions?.teamId);
+      const board = evidence.published.get(key);
+      if (board?.querySignature !== querySignature) {
+        const queued = evidence.queued.get(key);
+        if (!queued || queued.signature !== board?.querySignature || !Array.isArray(queued.roster) ||
+            !Array.isArray(queued.units) || queued.units.length !== queued.roster.length ||
+            queued.units.some(unit => typeof unit !== "string" || !/^[\w-]+-1$/.test(unit)) ||
+            JSON.stringify([queued.population, [...queued.roster].sort()]) !== queued.signature)
+          throw new Error(`棋盘 ${sectionId}/${conditions?.teamId} 名单已变化且缺少已核对的新查询`);
+        const url = new URL(siteExplorer);
+        for (const [key, value] of [["tab", "comps"], ["set", "TFTSet19"], ["level", queued.population], ["duplicate_unit_count", "0"]])
+          url.searchParams.set(key, value);
+        for (const unit of [...queued.units].sort()) url.searchParams.append("unit", unit);
+        return { sectionId, population: queued.population, roster: [...queued.roster].sort(),
+          conditions: { kind: "full", teamId: conditions.teamId, population: queued.population }, querySignature: queued.signature,
+          build, games: 0, sampleScope: "固定名单 · 不限星级、装备与纹章 · 无重复棋子", url: rankedQuery(url) };
+      }
+    }
+    return { sectionId, conditions, roster, population, sampleScope, sampleNote, sampleLabel,
+      detailOnly, promotionCore, systemSample, games: 0, url: rankedQuery(record.url),
+      ...(querySignature && { querySignature, build }),
       ...(queryParts && { queryParts: queryParts.map(({ url, excludeUrl }) => ({
         url: rankedQuery(url), ...(excludeUrl && { excludeUrl: rankedQuery(excludeUrl) }),
       })) }),
@@ -78,23 +120,19 @@ function launchPlacement(previous, build) {
   });
   return {
     sampleStatus: "pending", edition: "s19-live-19.1", queue: "RANKED", patch: "Ranked 19.1", build,
-    window: "近三天", minGames: previous.minGames, greenThrough: previous.greenThrough, redFrom: previous.redFrom,
-    records, renataNasusReference: { url: rankedQuery(previous.renataNasusReference.url) },
-    boardComparisons: [], formationComparisons: [],
+    window: "近三天", minGames: placement.minGames, greenThrough: placement.greenThrough, redFrom: placement.redFrom,
+    records, renataNasusReference: { url: rankedQuery(placement.renataNasusReference.url) },
+    boardComparisons: (placement.boardComparisons ?? []).map(({ sectionId, label, teamId, coreRoster, samples }) => ({
+      sectionId, label, teamId, coreRoster,
+      samples: samples.map(({ label, scope, url }) => ({ label, scope, url: rankedQuery(url), placementCounts: Array(8).fill(0) })),
+    })),
+    formationComparisons: [],
   };
 }
 
-function launchPublication(previous, season, itemIds) {
-  const units = new Set(season.units.map(unit => unit.id));
+function launchPublication(previous, season) {
   const sections = previous.sections.map(section => {
     if (section.gameData && editionScope(section.gameData.id) !== "s19-pbe") return section;
-    const boards = section.teams ?? (section.team ? [section.team] : []);
-    for (const board of boards) {
-      for (const piece of board.pieces.flatMap(piece => piece.alternate ? [piece, piece.alternate] : [piece])) {
-        if (!units.has(piece.unitId) || piece.items.some(id => !itemIds.has(id)))
-          throw new Error(`棋盘 ${section.id}/${board.id} 使用了正式服资料中不存在的棋子或装备`);
-      }
-    }
     const next = { ...section };
     delete next.gameData;
     return next;
@@ -102,16 +140,32 @@ function launchPublication(previous, season, itemIds) {
   return { ...previous, season, sections };
 }
 
+function validateLaunchBoards(publication, itemIds) {
+  const units = new Set(publication.season.units.map(unit => unit.id));
+  for (const section of publication.sections) {
+    if (editionScope((section.gameData ?? publication.season).id) !== "s19-live") continue;
+    for (const board of sectionTeams(section)) {
+      for (const piece of board.pieces.flatMap(piece => piece.alternate ? [piece, piece.alternate] : [piece])) {
+        if (!units.has(piece.unitId) || piece.items.some(id => !itemIds.has(id)))
+          throw new Error(`棋盘 ${section.id}/${board.id} 使用了正式服资料中不存在的棋子或装备`);
+      }
+    }
+  }
+}
+
 export function buildS19LaunchChanges(previous, inputs, now = Date.now()) {
   const { patch, season, homeHtml, itemIds } = inputs;
   checkLaunchInputs(previous.patch, patch, season, now);
-  const publication = launchPublication(previous.publication, season, itemIds);
-  const sections = new Map(publication.sections.map(section => [section.id, section]));
+  const publication = launchPublication(previous.publication, season);
+  validateLaunchBoards(publication, itemIds);
+  const rendered = prepareFamilyPublication(publication, season);
+  validateLaunchBoards(rendered, itemIds);
+  const sections = new Map(rendered.sections.map(section => [section.id, section]));
   const decisions = new Map(previous.recommendations.entries.map(entry => [entry.teamId, entry]));
   const entries = readOpeningRecommendations(homeHtml).map(card => {
     const section = sections.get(card.sectionId);
-    const board = new Set(section?.teams?.map(team => team.id) ?? (section?.team ? [section.team.id] : []));
-    if (!section || !board.has(card.teamId)) throw new Error(`先把推荐棋盘 ${card.sectionId}/${card.teamId} 同步到仓库`);
+    if (!section || !sectionTeams(section).some(board => board.id === card.teamId))
+      throw new Error(`先把推荐棋盘 ${card.sectionId}/${card.teamId} 同步到仓库`);
     const old = decisions.get(card.teamId);
     const summary = section.blocks.find(block => block.id === section.summaryBlockId)?.text;
     const note = [old?.note, summary].find(value => value?.trim() && !/PBE|均名|平均名次|实测|下调|上调|热补|\d[\d,]*\s*场/i.test(value));
@@ -131,7 +185,7 @@ export function buildS19LaunchChanges(previous, inputs, now = Date.now()) {
     "guide-family-map.json": { ...pending, model: null, rows: [] },
     "guide-family-stats.json": { ...pending, days: 3, source: "MetaTFT", sourceUrl: "https://www.metatft.com/comps",
       model: null, totalFinishes: 0, rows: [], smallSamples: [] },
-    "guide-placement.json": launchPlacement(previous.placement, build),
+    "guide-placement.json": launchPlacement(previous, inputs),
     "guide-carry-stats.json": { ...pending, window: "近三天", days: 3, minGames: 100, rows: [] },
     "hero-stats.json": { ...pending, source: "MetaTFT", version: "S19 Ranked 19.1", days: 3, minGames: 100, rows: {} },
     "item-wearers.json": wearers,
@@ -145,23 +199,26 @@ export function buildS19LaunchChanges(previous, inputs, now = Date.now()) {
 
 async function main() {
   const { values } = parseArgs({ options: { patch: { type: "string" }, season: { type: "string" },
-    "home-html": { type: "string" }, apply: { type: "boolean" } } });
+    "home-html": { type: "string" }, catalog: { type: "string" }, "board-query": { type: "string" }, apply: { type: "boolean" } } });
   if (!values.patch || !values.season) throw new Error("用法：node scripts/prepare-s19-live-launch.mjs --patch <已实装配置.json> --season <正式服赛季资料.json> [--apply]");
   const read = async (name, root = dataRoot) => JSON.parse((await readFile(root ? new URL(name, root) : name, "utf8")).replace(/^\uFEFF/, ""));
-  const readHome = async () => {
-    if (values["home-html"]) return readFile(values["home-html"], "utf8");
-    const response = await fetch("https://tftnotes.com/?rum_ignore=1", { signal: AbortSignal.timeout(15000), cache: "no-store" });
-    if (!response.ok) throw new Error(`正式站首页返回 HTTP ${response.status}`);
+  const readPublished = async (option, path) => {
+    if (values[option]) return readFile(values[option], "utf8");
+    const response = await fetch(`https://tftnotes.com${path}?rum_ignore=1`, { signal: AbortSignal.timeout(15000), cache: "no-store" });
+    if (!response.ok) throw new Error(`正式站 ${path} 返回 HTTP ${response.status}`);
     return response.text();
   };
-  const [patch, season, homeHtml, publication, current, recommendations, placement, special, traits] = await Promise.all([
-    read(values.patch, null), read(values.season, null), readHome(), read("public-preview.json"), read("current-patch.json"),
+  const readPublishedJson = async (option, path) => JSON.parse((await readPublished(option, path)).replace(/^\uFEFF/, ""));
+  const [patch, season, homeHtml, catalog, boardQuery, publication, current, recommendations, placement, special, traits] = await Promise.all([
+    read(values.patch, null), read(values.season, null), readPublished("home-html", "/"),
+    readPublishedJson("catalog", "/api/guides/catalog"), readPublishedJson("board-query", "/api/guides/board-query"),
+    read("public-preview.json"), read("current-patch.json"),
     read("patch-recommendations.json"), read("guide-placement.json"), read("special-equipment.json"), read("trait-reference.json"),
   ]);
   const itemIds = new Set([...season.items, ...special.items].map(item => item.id));
   for (const [id, trait] of Object.entries(traits)) if (trait.emblem) itemIds.add("emblem-" + id);
   const changes = buildS19LaunchChanges({ patch: current, publication, recommendations, placement },
-    { patch, season, homeHtml, itemIds });
+    { patch, season, homeHtml, itemIds, catalog, boardQuery });
   if (values.apply) {
     const files = Object.keys(changes).map(name => ({ name, url: new URL(name, dataRoot) }));
     const originals = await Promise.all(files.map(({ url }) => readFile(url)));

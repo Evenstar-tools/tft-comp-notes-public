@@ -38,7 +38,7 @@ PENDING_AUXILIARY = {
     "hero-stats": ("previous",),
     "trait-stats": ("scopes", "comparison"),
     "guide-family-stats": ("smallSamples", "previous", "totalFinishes"),
-    "guide-placement": ("boardComparisons", "formationComparisons"),
+    "guide-placement": ("formationComparisons",),
     "comp-trends": ("batches", "discoveries", "families"),
 }
 SAMPLE_TIMES = ("updatedAt", "date", "asOf", "reviewedAt", "capturedAt")
@@ -200,15 +200,40 @@ def pending_placement(records, anchor, current):
                                or not pending_query(anchor["url"], current)):
         return False
     template_keys = {"population", "roster", "url", "conditions", "sampleScope", "sampleNote",
-                     "sampleLabel", "detailOnly", "games", "sectionId", "systemSample", "queryParts"}
+                     "sampleLabel", "detailOnly", "promotionCore", "games", "sectionId", "systemSample", "queryParts",
+                     "querySignature", "build"}
     return all(isinstance(row, dict) and set(row) <= template_keys
                and type(row.get("games")) is int and row["games"] == 0
                and pending_query(row.get("url"), current)
+               and (("querySignature" not in row and "build" not in row)
+                    or (isinstance(row.get("querySignature"), str) and bool(row["querySignature"])
+                        and row.get("build") == current["build"]))
                and ("queryParts" not in row or
                     isinstance(row["queryParts"], list) and bool(row["queryParts"]) and all(
                         isinstance(part, dict) and "url" in part and set(part) <= {"url", "excludeUrl"}
                         and all(pending_query(url, current) for url in part.values()) for part in row["queryParts"]))
                for row in records)
+
+
+def pending_board_comparisons(groups, current):
+    def query_template(sample):
+        counts = sample.get("placementCounts") if isinstance(sample, dict) else None
+        return (isinstance(sample, dict) and set(sample) == {"label", "scope", "url", "placementCounts"}
+                and isinstance(sample["label"], str) and isinstance(sample["scope"], str)
+                and isinstance(counts, list) and len(counts) == 8
+                and all(type(count) is int and count == 0 for count in counts)
+                and pending_query(sample["url"], current))
+
+    return isinstance(groups, list) and all(
+        isinstance(group, dict) and set(group) <= {"sectionId", "teamId", "label", "coreRoster", "samples"}
+        and isinstance(group.get("sectionId"), str)
+        and all(isinstance(group[key], str) for key in ("teamId", "label") if key in group)
+        and isinstance(group.get("coreRoster"), list) and bool(group["coreRoster"])
+        and all(isinstance(unit, str) for unit in group["coreRoster"])
+        and isinstance(group.get("samples"), list) and bool(group["samples"])
+        and all(query_template(sample) for sample in group["samples"])
+        for group in groups
+    )
 
 
 def check_pending_module(module, data, current, valid_patch, errors):
@@ -228,7 +253,8 @@ def check_pending_module(module, data, current, valid_patch, errors):
         errors.append(f"{name}：待采集不能填入采样时间")
     empty = isinstance(records, kind) and not records
     if module == "guide-placement" and valid_patch and isinstance(records, list):
-        empty = pending_placement(records, data.get("renataNasusReference"), current)
+        empty = (pending_placement(records, data.get("renataNasusReference"), current)
+                 and pending_board_comparisons(data.get("boardComparisons", []), current))
     if not empty or any(data.get(key) for key in PENDING_AUXILIARY.get(module, ())):
         errors.append(f"{name}：待采集只能留空集合或当前正式服的无战绩查询模板")
     return {

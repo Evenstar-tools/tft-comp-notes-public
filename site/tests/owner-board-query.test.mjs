@@ -44,6 +44,9 @@ test("站主挪格或重新添加同名棋子不重查，换任意实际上场�
 
   const completed = { ...oldRecord, querySignature: signature };
   assert.deepEqual(publishedBoardRefreshPlan(different, { build, records: [completed] }, build, unitIds).boards, []);
+  assert.deepEqual(publishedBoardRefreshPlan(different, {
+    build, sampleStatus: "pending", records: [{ ...completed, games: 0 }],
+  }, build, unitIds).boards, plan.boards);
   assert.equal(publishedBoardRefreshPlan(different, {
     build, records: [{ ...completed, build: "prior" }],
   }, build, unitIds).boards.length, 1);

@@ -10,7 +10,7 @@ import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
 import { pendingLaunchWindow, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
-import { publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
+import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
 const current = {
   seasonId: "s19-pbe",
@@ -48,6 +48,14 @@ test("a fast refresh adds placement only when the published board query plan mat
   assert.deepEqual(changedDataFiles(` M ${path}\0`, "fast", { boardQueries: true }), [path]);
   assert.throws(() => verifyCollectedModules("fast", { profile: "fast", boardQueries: true,
     modules: ["guide-family-stats", "comp-trends"] }, {}), /guide-placement/);
+});
+
+test("only the pending S19 launch placement needs a full refresh before targeted queries", () => {
+  const launch = { ...current, seasonId: "s19-live", launchTransition: true };
+  assert(awaitsFullLaunchPlacement(launch, { sampleStatus: "pending" }));
+  assert(!awaitsFullLaunchPlacement(launch, { records: [{}] }));
+  assert(!awaitsFullLaunchPlacement({ ...launch, launchTransition: false }, { sampleStatus: "pending" }));
+  assert(!awaitsFullLaunchPlacement(current, { sampleStatus: "pending" }));
 });
 
 test("the final board plan read retries a disconnect and keeps stale or unverifiable samples out of the candidate", async () => {

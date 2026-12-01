@@ -53,6 +53,10 @@ export async function publishedBoardQueries(current, fetcher = fetch) {
   return plan;
 }
 
+export function awaitsFullLaunchPlacement(current, placement) {
+  return current.seasonId === "s19-live" && current.launchTransition === true && placement.sampleStatus === "pending";
+}
+
 export async function publishedBoardQueryConflict(current, original, fetcher = fetch) {
   let latest;
   try {
@@ -170,7 +174,11 @@ async function main() {
       publishedBoardQueries(current),
       publishedBoardCatalog(readData("season").id, current.build),
     ]);
-    if (boardQueries.boards.length) {
+    const deferBoardQueries = profile === "fast" && boardQueries.boards.length > 0 &&
+      awaitsFullLaunchPlacement(current, readData("guide-placement"));
+    if (deferBoardQueries) {
+      console.log("正式服首份完整逐盘战绩待采集，线上改盘查询保留到完整日更");
+    } else if (boardQueries.boards.length) {
       writeFileSync(boardQueryPath, JSON.stringify(boardQueries), "utf8");
       refresh.push("--board-queries", boardQueryPath);
     }
@@ -207,6 +215,7 @@ async function main() {
     collected.onlineBoardQueries = {
       build: boardQueries.build,
       queued: boardQueries.boards.map(({ sectionId, teamId, signature }) => ({ sectionId, teamId, signature })),
+      ...(deferBoardQueries && { deferredUntilDaily: true }),
       review: boardQueries.review,
       sampled: boardQueries.sampled ?? [],
     };

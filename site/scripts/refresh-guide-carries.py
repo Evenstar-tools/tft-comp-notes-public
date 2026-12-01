@@ -188,10 +188,13 @@ def main():
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows = list(pool.map(query, plans))
-    if not any(r["games"] >= 100 and r["completedGames"] > 0 for r in rows):
+    min_games = 100
+    launch = cohort.number == 19 and not cohort.pbe and cohort.launch_transition
+    collection_min = 1 if launch else min_games
+    if not any(r["games"] >= collection_min and r["completedGames"] > 0 for r in rows):
         raise ValueError("No usable anchor sample. Keeping previous file.")
     out = {"seasonId":season["id"],"queue":cohort.queue,"patch":cohort.version,"build":cohort.build,
-           "window":f"近三天 · {cohort.version} 滚动","days":3,"minGames":100,
+           "window":f"近三天 · {cohort.version} 滚动","days":3,"minGames":min_games,
            "updatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds"),"rows":rows}
     with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=args.out.parent, delete=False) as f:
         json.dump(out, f, ensure_ascii=False, separators=(",",":"), allow_nan=False)

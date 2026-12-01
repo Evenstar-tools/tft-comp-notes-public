@@ -57,7 +57,7 @@ export function markPublishedBoardQueryScope(before: Section, after: Section, da
 
 export function publishedBoardRefreshPlan(
   publication: Publication,
-  placement: Pick<PlacementBatch, "build" | "records">,
+  placement: Pick<PlacementBatch, "build" | "records" | "sampleStatus">,
   build: string,
   unitIds: Record<string, string>,
 ) {
@@ -81,7 +81,7 @@ export function publishedBoardRefreshPlan(
           restrictedEquipment(team, data), Boolean(team.boardOverrideConflict)]) });
         return [];
       }
-      const complete = placement.build === build && placement.records.some(record =>
+      const complete = placement.sampleStatus !== "pending" && placement.build === build && placement.records.some(record =>
         record.querySignature === signature && record.build === build && record.conditions?.teamId === teamId && !record.sourcePeriod);
       if (complete) {
         sampled.push({ sectionId, teamId, signature });
