@@ -6,6 +6,7 @@ import { TraitBadge } from "@/components/Glyphs";
 import { itemMap, traitMap, unitMap } from "@/data";
 import catalog from "@/data/medley-groups.json";
 import type { MedleyBoardPiece, MedleyGuideFit, MedleySyncMeta } from "@/domain/medley-fit";
+import { smeechUnlockPath } from "@/domain/smeech-links";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import type { Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
@@ -228,15 +229,17 @@ function formatSyncTime(iso?: string) {
 export function MedleyLibrary({
   fitsByGroup,
   syncMeta,
+  initialGroup,
 }: {
   fitsByGroup: Record<number, MedleyGuideFit[]>;
   syncMeta: MedleySyncMeta;
+  initialGroup?: number;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [filterMode, setFilterMode] = useState<"all" | "fit" | "full">("all");
   const [howOpen, setHowOpen] = useState(false);
-  const [lockedGroupNum, setLockedGroupNum] = useState<number | null>(null);
+  const [lockedGroupNum, setLockedGroupNum] = useState<number | null>(initialGroup ?? null);
   const [hoveredFit, setHoveredFit] = useState<MedleyGuideFit | null>(null);
   const [pinnedFit, setPinnedFit] = useState<MedleyGuideFit | null>(null);
   const [extrasExpanded, setExtrasExpanded] = useState(false);
@@ -388,6 +391,9 @@ export function MedleyLibrary({
             <div className="medley-pool-kicker">
               <span className="medley-group-num">第 {focusedGroup.number} 组</span>
               <button type="button" className="medley-pool-back" onClick={resetToAll}>← 全部 40 组</button>
+              <a className="text-link medley-smeech-link" href={smeechUnlockPath({ medley: focusedGroup.number })}>
+                史密奇解锁 <ArrowUpRight size={13} aria-hidden />
+              </a>
             </div>
             <h2>本局合奏搭档</h2>
             <p className={"medley-pool-hint" + (activeFit ? " is-linked" : "")}>

@@ -483,7 +483,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
       draft.pieces.find(piece => piece.items.length === 3) : draft.pieces.find(piece => piece.stars === 2)) ?? draft.pieces[0];
     setSelectedId(focus?.unitId ?? null);
     setPieceSelection(focus ? { id: focus.instanceId } : null);
-    if (!guide) notify({ kind: "ok", text: copyQuery ? "棋盘已复制到新草稿" : "八人口组合已带入新草稿" });
+    if (!guide) notify({ kind: "ok", text: copyQuery ? "棋盘已复制到新草稿" : "组合已带入新草稿" });
   }, [importKey, guideBoardId, pendingGuide, playerGuideCopy, copyQuery, sectionId, copyId, ownerMode, openImportedConditions, restorePlayerDraft, notify, showDraft]);
   useEffect(() => {
     if (!importKey || handledImport.current === importKey || !draftChecked || !saved) return;
@@ -491,7 +491,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
     if (!incomingDraft) {
       finishImport(null);
       notify({ kind: "error", text: guideBoardId ? "棋盘没有带过来，请回到攻略重新带入。" :
-        "组合链接无效或与当前赛季不符，请从八人口组合重新选择。" });
+        "组合链接无效或与当前赛季不符，请回到凑羁绊重新选择。" });
     } else if (!restore && !dirty) finishImport(incomingDraft);
   }, [importKey, guideBoardId, pendingGuide, copyQuery, incomingDraft, draftChecked, saved, restore, dirty, finishImport, notify]);
   const pendingTeam = incomingTeamId && handledTeam.current !== incomingTeamId;

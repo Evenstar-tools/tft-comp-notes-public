@@ -2,7 +2,7 @@
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { ArrowRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
@@ -26,6 +26,7 @@ import { conditionFromReader, guideConditionsAnchor, guideEquipmentConditions, g
 import { authoredDirectoryRoute, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
 import { boardTraitLink } from "@/domain/trait-performance";
 import { editorLink, itemLink, posterShareLink, readPosterShare, type PosterShare } from "@/domain/links";
+import { smeechGuideHand, smeechUnlockPath } from "@/domain/smeech-links";
 import { posterStageTitle } from "@/domain/poster";
 import { boardStages, readTeamStage, stageLabels } from "@/domain/team-stages";
 import { traitCounts, traitGroup, usedPopulation } from "@/domain/team";
@@ -39,7 +40,7 @@ import { guideContentBlocks, type GuideFields } from "@/domain/owner-content";
 import { boardRosterChange, familyVariants, groupGuides, type PosterVariant } from "@/domain/guide-families";
 import { currentLaunchGuideFamily, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, systemMeanTone, type GuideSystem } from "@/domain/guide-variant-strip";
 import type { BoardStage, Season, Team } from "@/domain/types";
-import { season } from "@/data";
+import { season, unitMap } from "@/data";
 import { sameEdition } from "@/domain/version-updates";
 import "./guide-execution.css";
 
@@ -647,6 +648,22 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     sourceGuide={sourceGuide} owner conditions
     conditionContext={conditionContext}
     target={{ publicationId, sectionId: section.id, teamId: team.id }} />;
+  const hasUnlockTarget = (pieces: Team["pieces"]) => pieces.some(piece =>
+    [piece.unitId, piece.alternate?.unitId].some(id => id === "smeech" || id === "sona"));
+  let smeechHref: string | undefined;
+  if (currentEdition && detailView && (hasUnlockTarget(shownBoard.pieces) || teams.some(board =>
+    hasUnlockTarget(board.pieces) || Object.values(board.stages ?? {}).some(stage => hasUnlockTarget(stage.pieces))
+  ))) {
+    const rosterIds = new Set(shownBoard.pieces.map(piece => piece.unitId));
+    const coreIds = shownRoles.filter(role => /^(主坦|主C|主输出)$/.test(role.label)).flatMap(role => role.units)
+      .filter(id => rosterIds.has(id));
+    const equippedIds = shownBoard.pieces.filter(piece => piece.items.length >= 2).map(piece => piece.unitId);
+    const core = smeechGuideHand([...coreIds, ...equippedIds], season.units);
+    const hand = core.length ? core : smeechGuideHand(
+      [...rosterIds].sort((a, b) => (unitMap.get(b)?.cost ?? 0) - (unitMap.get(a)?.cost ?? 0)), season.units,
+    ).slice(0, 3);
+    smeechHref = smeechUnlockPath({ hand });
+  }
   const boardActions = <div className="guide-board-actions" data-owner={cloudOwner || undefined}>
     <button type="button" className="guide-zoom-trigger guide-board-zoom" aria-label="放大棋盘" title="放大棋盘" aria-haspopup="dialog" onClick={() => setZoomed(true)}>
       <Maximize2 size={16} aria-hidden />{detailView && <span>放大棋盘</span>}
@@ -654,6 +671,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     <button type="button" className="guide-zoom-trigger guide-board-poster" aria-label="阵容一图流" aria-haspopup="dialog" onClick={() => setShowPoster(true)}>
       <ImageDown size={16} aria-hidden /><span>一图流</span>
     </button>
+    {smeechHref && <a className="guide-zoom-trigger guide-smeech-link" href={smeechHref}>史密奇解锁 <ArrowUpRight size={14} aria-hidden /></a>}
     {canEditTarget && sourceGuide && <GuideEditorLink team={team} title={editorTitle} href={sourceGuide.href}
       sourceGuide={sourceGuide} conditionContext={conditionContext} owner
       focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId, sectionId: section.id, teamId: team.id }} />}

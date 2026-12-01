@@ -1,5 +1,6 @@
 import { confirmedTraitLevel } from "./trait-activation.mjs";
 import { createId } from "./id.ts";
+import { isSmeechCandidate, isSmeechFrontline } from "./smeech-links.ts";
 import type { Section } from "./document";
 import type { Item, Piece, PieceLoadout, Team, Trait, Unit } from "./types";
 
@@ -152,20 +153,25 @@ export function emptyTeam(): Team {
 export function teamFromCombo(code: string, units: Unit[], traits: Trait[]): Team | null {
   if (!code || code.length > 350) return null;
   const roster = code.split(".");
+  const smeech = roster.length === 9 || roster.length === 10;
+  if (roster.length !== 8 && !smeech) return null;
   const byId = new Map(units.map(unit => [unit.id, unit]));
   const pieces: Piece[] = [];
   const names = new Set<string>();
   const slots = [7, 9, 11, 13, 21, 23, 25, 27];
+  const frontline = [3, 2, 4, 1, 5, 0, 6, 10, 9, 11];
+  const backline = [24, 23, 25, 22, 26, 21, 27, 17, 16, 18];
   for (const token of roster) {
     const match = /^([a-z0-9-]+)(:2)?$/.exec(token);
     const unit = match && byId.get(match[1]);
-    if (!unit || names.has(unit.nameEn) || pieces.length >= slots.length) return null;
+    if (!unit || names.has(unit.nameEn) || (smeech && (!isSmeechCandidate(unit) || match[2]))) return null;
     names.add(unit.nameEn);
-    pieces.push({ instanceId: createId(), unitId: unit.id, position: slots[pieces.length], stars: match[2] ? 2 : 1, items: [] });
+    const position = smeech ? (isSmeechFrontline(unit) ? frontline : backline).shift()! : slots[pieces.length];
+    pieces.push({ instanceId: createId(), unitId: unit.id, position, stars: match[2] ? 2 : 1, items: [] });
   }
-  if (usedPopulation(pieces) !== 8 || traitCounts(pieces, units, traits, []).filter(t => traitGroup(t) === "已开常规").length < 8) return null;
+  if (!smeech && (usedPopulation(pieces) !== 8 || traitCounts(pieces, units, traits, []).filter(t => traitGroup(t) === "已开常规").length < 8)) return null;
   const label = [...pieces].sort((a, b) => byId.get(b.unitId)!.cost - byId.get(a.unitId)!.cost).slice(0,2).map(p => byId.get(p.unitId)!.name).join("、");
-  return { ...emptyTeam(), name: "八人口 · " + label, pieces };
+  return { ...emptyTeam(), name: smeech ? `${roster.length} 人口史密奇 · ${label}` : "八人口 · " + label, pieces };
 }
 
 export function teamText(
