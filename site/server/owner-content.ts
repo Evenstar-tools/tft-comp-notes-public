@@ -26,7 +26,7 @@ type HomeEdits = Partial<Omit<HomeFields, "recommendations">> & {
 };
 type ContentRow = { revision: number; published: string; drafts: string };
 type ScopedRow = ContentRow & { scope: string };
-type PublishedRow = Pick<ContentRow, "published"> & { scope: string; target: string };
+export type PublishedOwnerRow = Pick<ContentRow, "published"> & { scope: string; target: string };
 const homeTarget = "home";
 const announcementPrefix = "update:";
 const announcementScope = editionScope(season.id) ?? season.id;
@@ -111,7 +111,7 @@ export async function publishedAnnouncementEdits() {
   if (!databaseConfigured()) return new Map<string, Partial<AnnouncementFields>>();
   const { results } = await database().prepare(
     "SELECT target, published FROM owner_content WHERE scope=? AND target LIKE 'update:%' AND published<>'{}'",
-  ).bind(announcementScope).all<Pick<PublishedRow, "target" | "published">>();
+  ).bind(announcementScope).all<Pick<PublishedOwnerRow, "target" | "published">>();
   return new Map(results.map(row => [row.target.slice(announcementPrefix.length), JSON.parse(row.published) as Partial<AnnouncementFields>]));
 }
 
@@ -377,8 +377,12 @@ function byTarget<T extends { target: string }>(rows: T[]) {
 }
 
 export async function exportPublishedOwnerEdits(publication: Publication) {
+  const { results } = await database().prepare("SELECT scope, target, published FROM owner_content").all<PublishedOwnerRow>();
+  return publishedOwnerEdits(publication, results);
+}
+
+function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRow[]) {
   // Empty newer rows shadow inherited rows after an owner clears the published overrides.
-  const { results } = await database().prepare("SELECT scope, target, published FROM owner_content").all<PublishedRow>();
   const rows = byTarget(results);
   const editable = publication.sections.filter(editableGuide);
   const guides = editable.flatMap(section => {
@@ -405,8 +409,8 @@ export async function exportPublishedOwnerEdits(publication: Publication) {
   return { home: home && Object.keys(home).length ? home : undefined, guides, announcements };
 }
 
-export async function applyPublishedOwnerContent(publication: Publication): Promise<Publication> {
-  const { home, guides } = await exportPublishedOwnerEdits(publication);
+export async function applyPublishedOwnerContent(publication: Publication, rows?: PublishedOwnerRow[]): Promise<Publication> {
+  const { home, guides } = rows ? publishedOwnerEdits(publication, rows) : await exportPublishedOwnerEdits(publication);
   if (!home && !guides.length) return publication;
   const overrides = new Map(guides.map(({ sectionId, fields }) => [sectionId, fields]));
   const sections = publication.sections.map(section => {
