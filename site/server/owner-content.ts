@@ -1,3 +1,4 @@
+import season from "@/data/season.json";
 import currentPatch from "@/data/current-patch.json";
 import statHistory from "@/data/stats-history.json";
 import type { ContentBlock, Publication, Section } from "@/domain/document";
@@ -8,13 +9,14 @@ import { authoredParagraphs, guideBoardName, isEditorialSection, readingNotes, s
 import { boardPublicSlug, canonicalGuidePath, guidePublicSlug } from "@/domain/guide-slugs";
 import type { WebEditEntry } from "@/domain/publication-review";
 import {
-  guideContentBlocks, homeContentBlocks,
-  type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget, type PreviousRecommendations,
+  announcementFieldNames, guideContentBlocks, homeContentBlocks,
+  type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget, type PreviousRecommendations,
 } from "@/domain/owner-content";
 import type { Team } from "@/domain/types";
-import { editionScope, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, sameEdition } from "@/domain/version-updates";
-import { ApiError, database } from "./access";
+import { editionScope, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, sameEdition, versionUpdateLink } from "@/domain/version-updates";
+import { ApiError, database, databaseConfigured } from "./access";
 import { currentPatchRecommendations } from "./patch-recommendations";
+import { announcementBaseline, announcementId, updateCatalog } from "./update-catalog";
 
 type GuideEdits = Partial<Pick<GuideFields, "title" | "opening">> & {
   boards?: Record<string, Partial<Pick<GuideFields, "boardTitle" | "notes" | "blocks">>>;
@@ -26,6 +28,8 @@ type ContentRow = { revision: number; published: string; drafts: string };
 type ScopedRow = ContentRow & { scope: string };
 type PublishedRow = Pick<ContentRow, "published"> & { scope: string; target: string };
 const homeTarget = "home";
+const announcementPrefix = "update:";
+const announcementScope = editionScope(season.id) ?? season.id;
 const homeScope = () => JSON.stringify([currentPatch.seasonId]);
 // An editor opened under a prior build must refresh before saving season-wide content.
 const homeRevisionBase = () => Number(currentPatch.build) * 1_000_000;
@@ -66,7 +70,7 @@ function targetHome(publication: Publication) {
     revisionBase: homeRevisionBase(), baseVersion: JSON.stringify([currentPatch.seasonId, currentPatch.build, baseline]) };
 }
 
-function targetGuide(publication: Publication, target: Exclude<OwnerContentTarget, { home: true }>) {
+function targetGuide(publication: Publication, target: Extract<OwnerContentTarget, { sectionId: string }>) {
   const section = publication.sections.find(entry => entry.id === target.sectionId && editableGuide(entry));
   const board = section && sectionTeams(section).find(entry => entry.id === target.teamId && entry.pieces.length);
   if (!section || !board) throw new ApiError(404, "未找到可编辑的攻略棋盘");
@@ -75,6 +79,40 @@ function targetGuide(publication: Publication, target: Exclude<OwnerContentTarge
   const baseline = guideFields(publication, section, board);
   return { edition, scope: editionScope(edition) ?? edition, target: section.id, draftKey: board.id, baseline,
     baseVersion: JSON.stringify([edition, section.id, board.id, baseline]) };
+}
+
+function announcementEntries(publication: Publication) {
+  const { versions, currentBuildEntry } = updateCatalog(publication);
+  return currentBuildEntry ? [currentBuildEntry, ...versions] : versions;
+}
+
+function targetAnnouncement(publication: Publication, id: string) {
+  const { versions, currentBuildEntry, intro } = updateCatalog(publication);
+  const version = versions.find(entry => announcementId(entry) === id) ??
+    (currentBuildEntry && announcementId(currentBuildEntry) === id ? currentBuildEntry : undefined);
+  if (!version) throw new ApiError(404, "未找到可编辑的公告");
+  const baseline = announcementBaseline(version, intro);
+  return {
+    scope: announcementScope, target: announcementPrefix + id, draftKey: id, baseline,
+    baseVersion: JSON.stringify([announcementScope, id, baseline]),
+  };
+}
+
+export function applyAnnouncementEdits(base: AnnouncementFields, edits?: Partial<AnnouncementFields>): AnnouncementFields {
+  if (!edits) return base;
+  const lineupNotes = { ...base.lineupNotes };
+  for (const [id, note] of Object.entries(edits.lineupNotes ?? {})) {
+    if (Object.hasOwn(lineupNotes, id)) lineupNotes[id] = note;
+  }
+  return { ...base, ...edits, lineupNotes };
+}
+
+export async function publishedAnnouncementEdits() {
+  if (!databaseConfigured()) return new Map<string, Partial<AnnouncementFields>>();
+  const { results } = await database().prepare(
+    "SELECT target, published FROM owner_content WHERE scope=? AND target LIKE 'update:%' AND published<>'{}'",
+  ).bind(announcementScope).all<Pick<PublishedRow, "target" | "published">>();
+  return new Map(results.map(row => [row.target.slice(announcementPrefix.length), JSON.parse(row.published) as Partial<AnnouncementFields>]));
 }
 
 async function readRow(scope: string, target: string) {
@@ -120,13 +158,24 @@ function homeEditsForStorage({ recommendations, ...fields }: Partial<HomeFields>
 function storedDraft<T extends object>(row: ContentRow | null, key: string): Partial<T> {
   return (JSON.parse(row?.drafts ?? "{}") as Record<string, Partial<T>>)[key] ?? {};
 }
-function contentState<T extends GuideFields | HomeFields>(row: ContentRow | null, published: T, draft: Partial<T>, baseVersion: string, revisionBase = 0): OwnerContentState {
+function contentState<T extends OwnerContentState["published"]>(row: ContentRow | null, published: T, draft: Partial<T>, baseVersion: string, revisionBase = 0): OwnerContentState {
   return {
     revision: revisionBase + (row?.revision ?? 0),
     baseVersion,
     published,
     ...(Object.keys(draft).length && { draft: { ...published, ...draft } }),
   };
+}
+
+function announcementState(row: ContentRow | null, published: AnnouncementFields, draftKey: string, baseVersion: string) {
+  const draft = storedDraft<AnnouncementFields>(row, draftKey);
+  return contentState(row, published, Object.keys(draft).length ? applyAnnouncementEdits(published, draft) : {}, baseVersion);
+}
+
+function announcementChanges(base: AnnouncementFields, next: AnnouncementFields): Partial<AnnouncementFields> {
+  const { lineupNotes, ...changes } = fieldEdits(base, next);
+  const notes = lineupNotes && Object.fromEntries(Object.entries(lineupNotes).filter(([id, note]) => base.lineupNotes[id] !== note));
+  return { ...changes, ...(notes && Object.keys(notes).length && { lineupNotes: notes }) };
 }
 // Older databases already tag both lists with their actual build, which can differ after a rollover.
 function storedRecommendationHistory(row: ContentRow | null) {
@@ -164,6 +213,12 @@ async function homeContentState(row: ContentRow | null, published: HomeFields, b
 }
 
 export async function readOwnerContent(publication: Publication, target: OwnerContentTarget): Promise<OwnerContentState> {
+  if ("announcement" in target) {
+    const context = targetAnnouncement(publication, target.announcement);
+    const row = await readRow(context.scope, context.target);
+    return announcementState(row, applyAnnouncementEdits(context.baseline, JSON.parse(row?.published ?? "{}")),
+      context.draftKey, context.baseVersion);
+  }
   if ("home" in target) {
     const context = targetHome(publication);
     const row = await readRow(context.scope, context.target);
@@ -235,6 +290,15 @@ function validateRecommendationTargets(publication: Publication, rows: HomeField
 }
 
 export async function saveOwnerContent(publication: Publication, mutation: OwnerContentMutation): Promise<OwnerContentState> {
+  if ("announcement" in mutation.target && "announcementTitle" in mutation.fields) {
+    const context = targetAnnouncement(publication, mutation.target.announcement);
+    requireCurrentBase(context.baseVersion, mutation.baseVersion);
+    const row = await readRow(context.scope, context.target);
+    const current = applyAnnouncementEdits(context.baseline, JSON.parse(row?.published ?? "{}"));
+    const next = applyAnnouncementEdits(context.baseline, mutation.fields);
+    const saved = await saveRow(context, row, mutation, announcementChanges(context.baseline, next), announcementChanges(current, next));
+    return announcementState(saved, mutation.publish ? next : current, context.draftKey, context.baseVersion);
+  }
   if ("home" in mutation.target) {
     const context = targetHome(publication);
     requireCurrentBase(context.baseVersion, mutation.baseVersion);
@@ -247,6 +311,7 @@ export async function saveOwnerContent(publication: Publication, mutation: Owner
     const saved = await saveRow(context, row, mutation, overrides, draft);
     return homeContentState(saved, mutation.publish ? next : current, context.baseVersion);
   }
+  if (!("sectionId" in mutation.target)) throw new ApiError(400, "编辑目标无效");
   const context = targetGuide(publication, mutation.target);
   requireCurrentBase(context.baseVersion, mutation.baseVersion);
   const row = await readGuideRow(context);
@@ -332,7 +397,12 @@ export async function exportPublishedOwnerEdits(publication: Publication) {
     const eligible = new Set(editable.flatMap(section => sectionTeams(section).map(team => JSON.stringify([section.id, team.id]))));
     home.recommendations = home.recommendations.filter(row => eligible.has(JSON.stringify([row.sectionId, row.teamId])));
   }
-  return { home: home && Object.keys(home).length ? home : undefined, guides };
+  const announcements = results.flatMap(row => {
+    if (!row.target.startsWith(announcementPrefix) || row.published === "{}") return [];
+    return [{ edition: row.scope, announcement: row.target.slice(announcementPrefix.length),
+      fields: JSON.parse(row.published) as Partial<AnnouncementFields> }];
+  });
+  return { home: home && Object.keys(home).length ? home : undefined, guides, announcements };
 }
 
 export async function applyPublishedOwnerContent(publication: Publication): Promise<Publication> {
@@ -394,7 +464,22 @@ export async function listWebEdits(publication: Publication, kind: "drafts" | "p
   const rows = byTarget(results);
   const selected = new Map([...sections.values()].map(section =>
     [section.id, selectedGuideRow((section.gameData ?? publication.season).id, rows.get(section.id) ?? [])]));
+  const announcements = new Map(announcementEntries(publication).map(entry => [announcementId(entry), entry]));
   for (const row of results) {
+    if (row.target.startsWith(announcementPrefix)) {
+      const id = row.target.slice(announcementPrefix.length);
+      const version = row.scope === announcementScope ? announcements.get(id) : undefined;
+      const saved = JSON.parse(row.edits);
+      const edits: Partial<AnnouncementFields> = kind === "drafts" ? saved[id] ?? {} : saved;
+      const fields = Object.keys(edits).map(key => announcementFieldNames[key as keyof AnnouncementFields]).filter(Boolean);
+      if (fields.length) entries.push({
+        title: "更新公告 · " + (edits.announcementTitle ?? (version ? version.title : id)),
+        fields, ...(version
+          ? { href: versionUpdateLink(version.id) + (kind === "drafts" ? "&ownerEdit=1" : "") }
+          : { unavailable: "该公告已归档" }),
+      });
+      continue;
+    }
     if (row.target === homeTarget) {
       const active = row.scope === homeScope() && sameEdition(publication.season.id, currentPatch.seasonId);
       if (!active && kind === "published") continue;

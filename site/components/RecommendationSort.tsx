@@ -127,7 +127,7 @@ export function RecommendationSort({ as: Tag = "div", className, label, move, ca
       badge.setAttribute("aria-hidden", "true");
       (list.closest("dialog,[role=dialog]") ?? document.body).append(badge);
       ghost.current = badge;
-      const pane = list.closest<HTMLElement>(".owner-placement-body");
+      const pane = list.closest<HTMLElement>(".owner-placement-body, .owner-page-fields");
       const scroller = pane ?? document.scrollingElement;
       function scroll() {
         const active = gesture.current;

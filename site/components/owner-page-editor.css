@@ -65,6 +65,7 @@
 .owner-page-drawer::backdrop {background: #0007;}
 .owner-page-drawer > :is(header,footer) {display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line);}
 .owner-page-drawer h2 {margin: 0; font-size: 1.15rem;}
+.owner-page-drawer > header p {margin: 3px 0 0; color: var(--muted); font-size: .875rem;}
 .owner-page-drawer footer {justify-content: flex-end; border-top: 1px solid var(--line); border-bottom: 0;}
 .owner-page-fields {display: grid; align-content: start; gap: 14px; min-height: 0; padding: 16px; overflow: auto;}
 .owner-page-fields :is(label,p) {margin: 0; line-height: 1.5;}
@@ -74,6 +75,19 @@
 .owner-recommendation-target {display: grid; gap: 7px; min-width: 0; overflow-wrap: anywhere;}
 .owner-recommendation-actions {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;}
 .owner-page-drawer button.owner-recommendation-remove {color: light-dark(#9a3837,#f2a3a6);}
+.announcement-highlight-row {padding: 5px 0 8px; border-bottom: 1px solid var(--line);}
+.announcement-highlight-row:first-child {padding-top: 0;}
+.announcement-highlight-row:last-child {padding-bottom: 0; border-bottom: 0;}
+.announcement-highlight-controls {display: flex; align-items: center; gap: 4px; margin-bottom: 4px;}
+.announcement-highlight-controls input {width: min(155px, 60%); min-height: 38px; line-height: 1.4; font-weight: 600;}
+.owner-page-drawer button.announcement-highlight-remove {
+  display: grid; place-items: center; margin-inline-start: auto; width: 42px; min-height: 42px; padding: 0;
+  border-color: transparent; background: transparent; color: var(--muted);
+}
+.announcement-highlight-row textarea {display: block; field-sizing: content; min-height: 58px; line-height: 1.5; padding-block: 7px; resize: none;}
+.owner-page-drawer button.owner-highlight-add {display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin-inline-end: auto; color: var(--accent);}
+.announcement-highlight-list[data-sortable] [data-sort-id][data-drop]::before {inset: -1px 0 auto; width: auto; height: 3px;}
+.announcement-highlight-list[data-sortable] [data-sort-id][data-drop="after"]::before {top: auto; bottom: -1px;}
 .owner-recommendation-options {min-width: 0; margin: 0; padding: 0; border: 0;}
 .owner-recommendation-options legend {padding: 0; margin-block-end: 5px;}
 .owner-recommendation-groups,.owner-recommendation-tiers {display: grid; gap: 6px;}
@@ -157,6 +171,9 @@
   .owner-page-bar button,.owner-add-featured {min-height: 40px;}
   .owner-page-drawer {width: 100%; border: 0;}
   .owner-page-drawer footer {padding-block-end: max(14px,env(safe-area-inset-bottom));}
+  .owner-page-drawer:has(.announcement-highlight-list) footer button {flex: 1; min-height: 44px;}
+  .owner-page-drawer:has(.announcement-highlight-list) .owner-page-fields {padding-block: 8px;}
+  .owner-announcement-drawer .announcement-highlight-remove,.owner-announcement-drawer > header > button {min-width: 44px; min-height: 44px;}
 }
 
 .owner-card-copy {grid-column:1/-1; min-width:0; padding:12px; border-top:1px solid var(--line);}

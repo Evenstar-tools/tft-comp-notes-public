@@ -30,7 +30,7 @@ const request = (url, input, origin = "http://127.0.0.1") => new Request("http:/
   method: "PUT", headers: { "content-type": "application/json", origin }, body: JSON.stringify(input),
 });
 
-test("owner guide content isolates draft, verifies authorization and publishes with compare-and-swap", async () => {
+test("owner content isolates drafts, verifies authorization and publishes with compare-and-swap", async t => {
   process.env.DATABASE_URL = "file::memory:";
   process.env.OWNER_ACCESS_CODE = "owner-content-test";
   globalThis.ownerContentTestPublication = original;
@@ -44,7 +44,7 @@ test("owner guide content isolates draft, verifies authorization and publishes w
         `export const cookies = () => new Map(globalThis.ownerContentTestCookie ? [[ "${ownerCookieName}", { value: globalThis.ownerContentTestCookie } ]] : []);`
       ), context);
       if (specifier === "@/server/publication") return next(module(
-        "export const ownerContentBasePublication = () => globalThis.ownerContentTestPublication;"
+        "export const ownerContentBasePublication = () => globalThis.ownerContentTestPublication; export const publishedSnapshot = ownerContentBasePublication;"
       ), context);
       if (specifier === "@/data/patch-recommendations.json") return next(module(
         "export default globalThis.ownerContentTestRecommendations;"
@@ -253,6 +253,41 @@ test("owner guide content isolates draft, verifies authorization and publishes w
     } finally {
       patch.build = initialBuild;
     }
+    await t.test("announcement drafts and published fields belong to a single build", async () => {
+      const { applyAnnouncementEdits, publishedAnnouncementEdits } = await import("../server/owner-content.ts");
+      const id = "build:6035832";
+      const path = "?announcement=" + encodeURIComponent(id);
+      const initial = await (await GET(request(path))).json();
+      assert.ok(initial.published.highlights.length > 1);
+      const noteId = Object.keys(initial.published.lineupNotes)[0];
+      assert.ok(noteId);
+      const fields = {
+        ...initial.published, announcementTitle: "历史版本公告测试",
+        highlights: [], lineupNotes: { ...initial.published.lineupNotes, [noteId]: "更新后的阵容点评" },
+      };
+      const target = { announcement: id };
+      const mutation = { target, revision: initial.revision, baseVersion: initial.baseVersion, fields, publish: false };
+      const response = await PUT(request("", mutation));
+      assert.equal(response.status, 200);
+      const saved = await response.json();
+      assert.deepEqual(saved.draft, fields);
+      assert.equal((await publishedAnnouncementEdits()).get(id), undefined);
+      const pendingUpdate = (await listWebEdits(original, "drafts")).find(entry => entry.href?.startsWith("/updates?"));
+      assert.equal(pendingUpdate?.href, "/updates?entry=pbe-6035832&ownerEdit=1");
+      const other = await (await GET(request("?announcement=build%3A6028987"))).json();
+      assert.equal(other.draft, undefined);
+      assert.equal((await PUT(request("", { ...mutation, target: { announcement: "missing" } }))).status, 404);
+      assert.equal((await PUT(request("", { ...mutation, publish: true }))).status, 409);
+      assert.equal((await PUT(request("", { ...mutation, revision: saved.revision, publish: true }))).status, 200);
+      const published = (await publishedAnnouncementEdits()).get(id);
+      assert.deepEqual(published, {
+        announcementTitle: fields.announcementTitle, highlights: [],
+        lineupNotes: { [noteId]: fields.lineupNotes[noteId] },
+      });
+      assert.deepEqual(applyAnnouncementEdits(initial.published, published), fields);
+      assert.equal((await (await GET(request(path))).json()).draft, undefined);
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).announcements.map(entry => entry.announcement), [id]);
+    });
   } finally {
     (await getDatabaseClient()).close();
     hooks.deregister();
@@ -299,7 +334,8 @@ test("owner drawer can move a selected card to featured, grade it in position, a
   const source = readFileSync(new URL("../components/OwnerPageEditor.tsx", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
   const dependencies = new Map([
-    ["@/domain/owner-content", {}], ["next/navigation", {}], ["./api", {}], ["./owner-page-editor.css", {}],
+    ["@/domain/owner-content", await import("../domain/owner-content.ts")], ["next/navigation", {}], ["./api", {}], ["./owner-page-editor.css", {}],
+    ["./AnnouncementHighlightFields", {}],
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
     ["@/data/current-patch.json", { default: read("current-patch") }],
