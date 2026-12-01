@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { publicGuidePublication } from "@/server/publication";
 import { packedHomeGuideIndex } from "@/server/home-guide-index";
 import type { Publication, Section } from "@/domain/document";
 import { season as currentSeason } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
 import { homeGuidePreview } from "@/domain/home-guide-preview";
-import { guideLink, isEditorialSection, parseGuideFilters } from "@/domain/guide-reading";
+import { guideLink, isEditorialSection, parseGuideFilters, type GuideFilters } from "@/domain/guide-reading";
 import { guideNavigationHref } from "@/domain/guide-navigation";
 import { guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
 import { validItemLibraryReturn } from "@/domain/links";
@@ -24,6 +25,43 @@ import "./home-recommendations.css";
 
 export const dynamic = "force-dynamic";
 
+type HomeQuery = Record<string, string | string[] | undefined>;
+
+function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fromItem?: string; retry?: string }) {
+  const tabs = [
+    { label: "本版推荐", filters: { sort: "recommended" as const } },
+    { label: "全部攻略", filters: { sort: "category" as const } },
+    { label: "英雄强化", filters: { view: "hero-augments" } },
+    { label: "阵容趋势", filters: { view: "comp-trends" } },
+  ];
+  const active = filters.view === "comp-trends" ? 3 : filters.view === "hero-augments" ? 2
+    : filters.sort === "mean" || filters.sort === "category" ? 1 : 0;
+  return <div className="home-library">
+    <div className="home-guide-library">
+      <HomeGuideBanner patch={currentPatch} />
+      <div className="home-browse-controls">
+        <div className="guide-order-row">
+          <nav className="guide-library-tabs home-patch-tabs" aria-label="阵容分栏">
+            {tabs.map((tab, i) => <a key={tab.label} aria-current={i === active ? "page" : undefined}
+              href={guideNavigationHref("/", tab.filters, fromItem)}>{tab.label}</a>)}
+          </nav>
+        </div>
+        <a href={guideNavigationHref("/find", filters.q ? { q: filters.q } : {})} className="home-first-search">搜索阵容、棋子</a>
+      </div>
+      <div className="home-first-results">
+        {retry ? <p role="alert">阵容暂时无法加载。<a href={retry}>重试</a></p> : <>
+          <p role="status">正在加载{active === 3 ? "阵容趋势" : "阵容"}…</p>
+          <div className="home-patch-cards" aria-hidden="true">
+            {[0, 1, 2].map(index => <div key={index} className="home-patch-card home-first-card">
+              <span /><span /><span />
+            </div>)}
+          </div>
+        </>}
+      </div>
+    </div>
+  </div>;
+}
+
 function homeTrends(live: Publication, guides: Section[], patch?: typeof currentPatch & { launchTransition?: boolean }) {
   if (!editionScope(live.season.id)) return;
   const boards = new Map(guides.map(section => [section.id, new Set(sectionTeams(section).map(team => team.id))]));
@@ -35,10 +73,33 @@ function homeTrends(live: Publication, guides: Section[], patch?: typeof current
   };
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [live, query] = await Promise.all([publicGuidePublication(), searchParams]);
+export default async function Home({ searchParams }: { searchParams: Promise<HomeQuery> }) {
+  const publication = publicGuidePublication().then(live => ({ live, failed: false }), error => {
+    console.error("阵容首页读取失败", error instanceof Error ? error.message : "unknown");
+    return { live: null, failed: true };
+  });
+  const query = await searchParams;
   const filters = parseGuideFilters(query);
   const fromItem = validItemLibraryReturn(query.fromItem);
+  const content = <Suspense fallback={<HomeFirstView filters={filters} fromItem={fromItem} />}>
+    <HomeContent publication={publication} query={query} filters={filters} fromItem={fromItem} />
+  </Suspense>;
+  return query.ownerEdit === "1" ? <OwnerGate resumeTitle="编辑本版推荐" readerHref="/">{content}</OwnerGate> : content;
+}
+
+async function HomeContent({ publication, query, filters, fromItem }: {
+  publication: Promise<{ live: Publication | null; failed: boolean }>;
+  query: HomeQuery; filters: GuideFilters; fromItem?: string;
+}) {
+  const { live, failed } = await publication;
+  if (failed) {
+    const retry = new URLSearchParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (typeof value === "string") retry.set(name, value);
+      else value?.forEach(entry => retry.append(name, entry));
+    }
+    return <HomeFirstView filters={filters} fromItem={fromItem} retry={retry.size ? "/?" + retry : "/"} />;
+  }
   const term = filters.view === "comp-trends" ? undefined : splitGuideConditions(filters.q ?? "")[0];
   const initialSearch = term && !filters.scope && !guideWearerQuery(term)
     ? await performSiteSearch(term, filters.exclude, live).catch(() => undefined) : undefined;
@@ -46,21 +107,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const guides = sections.filter(section => section.kind === "guide" || sectionTeams(section).length || section.title !== section.category);
   const heroGuides = guides.filter(section => section.category === heroAugmentCategory);
   const showingHeroAugments = filters.view === "hero-augments";
+  const showingTrends = filters.view === "comp-trends";
   const regularGuides = guides.filter(section => section.category !== heroAugmentCategory);
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
   const homeSeason = live && sameEdition(live.season.id, currentSeason.id) ? currentSeason : live?.season;
-  const content = (
+  const launchTransition = isLiveLaunchTransition(patch);
+  const trends = live && (showingTrends || launchTransition) ? homeTrends(live, regularGuides, patch) : undefined;
+  return (
     <div className="home-library">
       {live && homeSeason && guides.length ? (
         <>
           <GuideList index={packedHomeGuideIndex(live, () => ({
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason)),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason)),
-              trends: homeTrends(live, regularGuides, patch),
-              artifactRanking: currentArtifactRanking(live.season.id),
-            }))}
+              ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
+            }), showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
+            trendsAvailable={!launchTransition || !!trends}
             recommendations={currentPatchRecommendations(live)} ownerHome={live.ownerHome}
             baseRecommendations={live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined}
             patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
@@ -79,5 +143,4 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       </nav>}
     </div>
   );
-  return query.ownerEdit === "1" ? <OwnerGate resumeTitle="编辑本版推荐" readerHref="/">{content}</OwnerGate> : content;
 }

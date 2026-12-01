@@ -134,12 +134,13 @@ const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
 export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, recommendations: publishedRecommendations,
-  baseRecommendations, ownerHome, patch, fromItem, checkedAt }: {
+  baseRecommendations, ownerHome, trendsAvailable, patch, fromItem, checkedAt }: {
   index: string; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
   recommendations?: PatchRecommendationBatch;
   baseRecommendations?: PatchRecommendationBatch;
   ownerHome?: HomeFields;
+  trendsAvailable: boolean;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
     metaTftPatch: { patch: string; bPatch?: string } };
   fromItem?: string;
@@ -158,7 +159,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     : publishedRecommendations;
   const { sections, heroSections, trends, artifactRanking } = useMemo(() => decodeHomeGuideIndex(index), [index]);
   const launchTransition = isLiveLaunchTransition(patch);
-  const initialView = filterView(launchTransition && !trends && initial.view === "comp-trends" ? undefined : initial.view);
+  const initialView = filterView(!trendsAvailable && initial.view === "comp-trends" ? undefined : initial.view);
   const [archiveReady, setArchiveReady] = useState(() =>
     initialView !== "regular" || initial.sort !== "category" || Boolean(initial.q || initial.category || initial.style || initial.cost));
   useLayoutEffect(() => {
@@ -207,7 +208,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
   function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort) {
-    if (target === "comp-trends") return guideNavigationHref("/", { view: target }, fromItem);
+    if (target === "comp-trends") {
+      const href = guideNavigationHref("/", { view: target }, fromItem);
+      return ownerEditor.enabled ? href + "&ownerEdit=1" : href;
+    }
     const archiveCategory = target === "regular" && targetSort === "recommended" && tierOrder.includes(category) ? "" : category;
     const ranking = target === "regular" && targetSort === "mean";
     const metric = ranking && performance.metric !== "mean" ? performance.metric : undefined;
@@ -247,7 +251,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const restore = () => {
       if (window.location.pathname !== "/") return;
       const params = parseGuideFilters(Object.fromEntries(new URLSearchParams(window.location.search)));
-      const tab = filterView(params.view);
+      const tab = filterView(!trendsAvailable && params.view === "comp-trends" ? undefined : params.view);
       setView(tab);
       setFiltersOpen(false);
       if (tab === "comp-trends") return;
@@ -264,7 +268,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     };
     const upgradeTrendAnchor = () => {
       if (window.location.pathname !== "/" || window.location.hash !== "#comp-trends") return;
-      window.history.replaceState(window.history.state, "", guideNavigationHref("/", { view: "comp-trends" }, fromItem));
+      const url = guideNavigationHref("/", trendsAvailable ? { view: "comp-trends" } : {}, fromItem);
+      if (trendsAvailable && !trends) { window.location.replace(url); return; }
+      window.history.replaceState(window.history.state, "", url);
       restore();
     };
     const frame = window.requestAnimationFrame(upgradeTrendAnchor);
@@ -275,7 +281,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", upgradeTrendAnchor);
     };
-  }, [fromItem]);
+  }, [fromItem, trends, trendsAvailable]);
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -1352,8 +1358,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             aria-current={view === "regular" && !recommendationTab ? "page" : undefined} onClick={event => changeView(event, "regular", archiveSort)}>全部攻略</a>
           {heroSections.length > 0 && <a href={homeLink("hero-augments", nextSelections("hero-augments"), sort)}
             aria-current={view === "hero-augments" ? "page" : undefined} onClick={event => changeView(event, "hero-augments")}>英雄强化</a>}
-          {(!launchTransition || trends) && <a href={homeLink("comp-trends", emptyFilters, sort)} aria-current={showingTrends ? "page" : undefined}
-            onClick={event => changeView(event, "comp-trends")}>阵容趋势</a>}
+          {trendsAvailable && <a href={homeLink("comp-trends", emptyFilters, sort)} aria-current={showingTrends ? "page" : undefined}>阵容趋势</a>}
         </nav>
       </div>
       {!showingTrends && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
@@ -1424,7 +1429,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     </div>
     {showingTrends && <>
       {trendModel ? <CompTrendPanel model={trendModel} /> : <p className="site-lookup-message">阵容趋势数据待更新</p>}
-      <ArtifactTrendRanking ranking={artifactRanking} />
+      {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
     </>}
     {!showingTrends && <>
     {showTiers && <div className="home-archive-tools">

@@ -7,7 +7,7 @@ export type HomeGuideIndex = {
   sections: Section[];
   heroSections: Section[];
   trends?: CompTrendModel;
-  artifactRanking: ReturnType<typeof currentArtifactRanking>;
+  artifactRanking?: ReturnType<typeof currentArtifactRanking>;
 };
 
 export function decodeHomeGuideIndex(encoded: string): HomeGuideIndex {
