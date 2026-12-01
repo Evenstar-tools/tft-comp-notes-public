@@ -200,8 +200,11 @@ test("ranked launch accepts pending snapshots without dropping published guides 
   const source = "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=1100&patch=19.1&b_patch=&days=3";
   const oldPlacement = readJson(path("guide-placement"));
   const { population, roster, conditions } = oldPlacement.records.find(row => row.conditions?.kind === "full" && row.sectionId);
+  const comparison = { sectionId: "sample-block-0420", coreRoster: ["ziggs", "kobuko"],
+    samples: [{ label: "高能流行追三", scope: "双三星", url: source, placementCounts: Array(8).fill(0) }] };
   const placement = { ...ranked, edition: "s19-live-19.1", patch: "Ranked 19.1", date: null,
-    records: [{ population, roster, conditions, url: source, games: 0 }], renataNasusReference: { url: source } };
+    records: [{ population, roster, conditions, url: source, games: 0, promotionCore: true }],
+    renataNasusReference: { url: source }, boardComparisons: [comparison] };
   for (const [name, fields] of Object.entries({
     "hero-stats": { version: "S19 Ranked 19.1", rows: {} },
     "item-wearers": { version: "S19 Ranked 19.1", items: {} },
@@ -230,6 +233,15 @@ test("ranked launch accepts pending snapshots without dropping published guides 
   assert.ok(verify().errors.some(error => error.includes("过渡盘不能置顶或手动入榜")));
   write("patch-recommendations", { ...opening, entries: [{ ...openingCard, launchEntry: true }] });
 
+  for (const badSample of [
+    { ...comparison.samples[0], placementCounts: [1, ...Array(7).fill(0)] },
+    { ...comparison.samples[0], url: source.replace("queue=1100", "queue=PBE") },
+    { ...comparison.samples[0], observedOn: "2026-11-30" },
+  ]) {
+    write("guide-placement", { ...placement, boardComparisons: [{ ...comparison, samples: [badSample] }] });
+    assert.ok(verify().errors.some(error => error.includes("guide-placement.json") &&
+      error.includes("无战绩查询模板")));
+  }
   write("guide-placement", { ...placement, records: [{ ...placement.records[0], games: 12,
     url: source.replace("queue=1100", "queue=PBE") }] });
   const rejected = verify();
@@ -501,6 +513,118 @@ test("guide-placement refresh preserves existing stats on transient single-board
   ].join("\n");
   const res = spawnSync(cmd, [...flags, "-X", "utf8", "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(res.status, 0, res.stderr || res.stdout);
+});
+
+test("the first ranked guide refresh can publish verified boards while its auxiliary anchor is empty", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib.util, json, pathlib, sys, tempfile",
+    "from urllib.parse import parse_qs, urlsplit",
+    "sys.path.insert(0, 'scripts')",
+    "spec = importlib.util.spec_from_file_location('guide_refresh', 'scripts/refresh-guide-distributions.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "def url(unit):",
+    "    return f'https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=1100&patch=19.1&b_patch=&days=3&unit={unit}'",
+    "with tempfile.TemporaryDirectory() as directory:",
+    "    mod.DATA = pathlib.Path(directory)",
+    "    mod.BATCH = mod.DATA / 'guide-placement.json'",
+    "    cohort = {'seasonId': 's19-live', 'build': '6045507', 'effectiveAt': '2026-12-02T17:30:00Z',",
+    "              'metaTftPatch': {'patch': '19.1'}, 'launchTransition': True}",
+    "    patch = mod.DATA / 'current-patch.json'",
+    "    patch.write_text(json.dumps(cohort), encoding='utf-8')",
+    "    (mod.DATA / 'season.json').write_text(json.dumps({'id': 's19-live-19.1.0.6045507'}), encoding='utf-8')",
+    "    receipt = mod.DATA / 'receipt.json'",
+    "    batch = {'build': '6045507', 'edition': 's19-live-19.1', 'patch': 'Ranked 19.1', 'sampleStatus': 'pending',",
+    "             'records': [{'url': url('DA_Viego19-1'), 'games': 0}],",
+    "             'renataNasusReference': {'url': url('DA_Nasus19-1')}}",
+    "    mod.BATCH.write_text(json.dumps(batch), encoding='utf-8')",
+    "    sampled = {'DA_Viego19-1': [12, 0, 0, 0, 0, 0, 0, 0], 'DA_Nasus19-1': [0]*8}",
+    "    def fetch(source, set_name):",
+    "        filters = parse_qs(urlsplit(source).query, keep_blank_values=True)",
+    "        assert set_name == 'TFTSet19' and filters['queue'] == ['1100'] and filters['b_patch'] == ['']",
+    "        return sampled[filters['unit'][0]]",
+    "    mod.fetch_counts = fetch",
+    "    sys.argv = ['refresh-guide-distributions.py', '--query-receipt', str(receipt)]",
+    "    mod.main()",
+    "    saved = mod.BATCH.read_bytes()",
+    "    result = json.loads(saved)",
+    "    assert 'sampleStatus' not in result and result['records'][0]['games'] == 12",
+    "    assert result['renataNasusReference']['placementCounts'] == [0]*8",
+    "    outcomes = json.loads(receipt.read_text(encoding='utf-8'))['queries']",
+    "    assert [(row['status'], row['games']) for row in outcomes] == [('refreshed', 12), ('empty', 0)]",
+    "    receipt.unlink()",
+    "    sampled['DA_Viego19-1'] = [0]*8",
+    "    try:",
+    "        mod.main()",
+    "        raise AssertionError('an all-zero opening refresh should not replace the existing batch')",
+    "    except ValueError as error:",
+    "        assert 'launch guide samples are empty' in str(error)",
+    "    assert mod.BATCH.read_bytes() == saved and not receipt.exists()",
+    "    patch.write_text(json.dumps({**cohort, 'launchTransition': False}), encoding='utf-8')",
+    "    sampled['DA_Viego19-1'] = [12, 0, 0, 0, 0, 0, 0, 0]",
+    "    try:",
+    "        mod.main()",
+    "        raise AssertionError('a regular refresh must still require the anchor')",
+    "    except ValueError as error:",
+    "        assert 'anchor sample is empty' in str(error)",
+    "    assert mod.BATCH.read_bytes() == saved and not receipt.exists()",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test("opening carry collection requires an audited loadout and keeps the 100-game display floor", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib.util, json, pathlib, sys, tempfile",
+    "sys.path.insert(0, 'scripts')",
+    "spec = importlib.util.spec_from_file_location('carry_refresh', 'scripts/refresh-guide-carries.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "plan = {'sectionId':'guide', 'teamId':'board', 'board':'八级', 'carryId':'viego', 'tankId':'briar',",
+    "        'anchorIds':['briar'], 'carryItems':[], 'tankItems':[], 'traits':{}}",
+    "units = [{'id':uid, 'name':name, 'nameEn':name, 'cost':3} for uid, name in [('viego','Viego'), ('briar','Briar')]]",
+    "edition = {'id':'s19-live-19.1.0.6045507', 'units':units, 'traits':[]}",
+    "gear = ['GearA','GearB','GearC']",
+    "lookup = {'_metadata':{'set':'TFTSet19', 'patch':'19.1', 'release':'rls-19.1.0.6045507.Set19.Shipping.live'},",
+    "          'units':[{'apiName':f'DA_{unit[\"name\"]}19', 'name':unit['name'], 'cost':unit['cost'], 'shopUnit':True} for unit in units],",
+    "          'items':[{'apiName':item, 'tags':['Item.Equippable.Item.Craftable']} for item in gear], 'traits':[]}",
+    "match = {'match_id':'NA1_1', 'placement':1, 'set':'TFTSet19', 'patch':'19.1', 'b_patch_version':'', 'queue':'1100',",
+    "         'unit_tier_numitems':['DA_Viego19_3_3', 'DA_Briar19_2_0'], 'traits':[],",
+    "         'unit_buildNames':['DA_Viego19&' + '|'.join(gear)]}",
+    "schema = {'guide-carry-queries.json':[plan], 'season.json':edition, 'trait-reference.json':{},",
+    "          'hero-augments.json':[], 'item-reference.json':{'items':{}}}",
+    "mod.read = schema.__getitem__",
+    "payloads = {'recent_matches': {'data':[match]}, 'total':{'data':[{'placement_count':[12,0,0,0,0,0,0,0]}]}}",
+    "def fetch(url):",
+    "    if '/lookups/' in url: return lookup",
+    "    assert 'queue=1100' in url and 'patch=19.1' in url",
+    "    return payloads[url.partition('?')[0].rsplit('/', 1)[-1]]",
+    "mod.fetch = fetch",
+    "with tempfile.TemporaryDirectory() as directory:",
+    "    mod.DATA = pathlib.Path(directory)",
+    "    patch = mod.DATA / 'current-patch.json'",
+    "    active = {'seasonId':'s19-live', 'build':'6045507', 'effectiveAt':'2026-12-02T17:30:00Z', 'metaTftPatch':{'patch':'19.1'}}",
+    "    patch.write_text(json.dumps({**active,'launchTransition':True}), encoding='utf-8')",
+    "    sys.argv = ['refresh-guide-carries.py']",
+    "    mod.main()",
+    "    target = mod.DATA / 'guide-carry-stats.json'",
+    "    saved = target.read_bytes()",
+    "    result = json.loads(saved)",
+    "    assert result['minGames'] == 100 and result['rows'][0]['games'] == 12 and result['rows'][0]['completedGames'] == 1",
+    "    for failure, value, rows in [('missing audited loadout', True, []), ('regular threshold', False, [match])]:",
+    "        patch.write_text(json.dumps({**active,'launchTransition':value}), encoding='utf-8')",
+    "        payloads['recent_matches']['data'] = rows",
+    "        try:",
+    "            mod.main()",
+    "            raise AssertionError(failure)",
+    "        except ValueError as error:",
+    "            assert 'No usable anchor sample' in str(error)",
+    "        assert target.read_bytes() == saved",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
 test("targeted system core refresh subtracts overlaps by place without refreshing fixed boards", () => {

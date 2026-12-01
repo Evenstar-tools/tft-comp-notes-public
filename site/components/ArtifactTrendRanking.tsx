@@ -1,30 +1,25 @@
 import { ArrowUpRight } from "lucide-react";
-import { gearHref, itemName } from "@/domain/gear-library";
-import { currentArtifactRanking } from "@/server/artifact-trend";
+import type { currentArtifactRanking } from "@/server/artifact-trend";
 import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
 import "./artifact-trend-ranking.css";
 
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const wins = { query: "", order: "wins", excluded: [], wearer: "" } as const;
-
-export function ArtifactTrendRanking({ edition }: { edition: string }) {
-  const model = currentArtifactRanking(edition);
-
+export function ArtifactTrendRanking({ ranking }: { ranking: ReturnType<typeof currentArtifactRanking> }) {
+  const { href, data: model } = ranking;
   return <section id="artifact-trends" className="artifact-trend-ranking" aria-labelledby="artifact-trend-title">
     <header className="artifact-trend-header">
       <div>
         <h2 id="artifact-trend-title">神器登顶率</h2>
         {model && <p>{model.source} · ≥{model.minGames} 场</p>}
       </div>
-      <a href={gearHref("special", wins)}>查看装备榜 <ArrowUpRight size={14} aria-hidden="true" /></a>
+      <a href={href}>查看装备榜 <ArrowUpRight size={14} aria-hidden="true" /></a>
     </header>
     {model?.rows.length ? <ol className="artifact-trend-list" role="list">
-      {model.rows.map(({ item, games, winRate, order, holders }, index) => {
-        const name = itemName(item);
+      {model.rows.map(({ item, name, href: itemHref, games, winRate, order, holders }, index) => {
         const orderDescription = order === "mean" ? `满 ${model.minGames} 场，按均名排序` : "均名样本不足，按场数排序";
         return <li className="artifact-trend-entry" key={item.id}>
-          <a className="artifact-trend-item" href={gearHref("special", wins, { item: item.id })} aria-label={name + "战绩"}>
+          <a className="artifact-trend-item" href={itemHref} aria-label={name + "战绩"}>
             <span className="artifact-trend-rank" aria-hidden="true">{index + 1}</span>
             <ItemIcon item={item} size={34} />
             <strong>{name}</strong>
@@ -38,9 +33,8 @@ export function ArtifactTrendRanking({ edition }: { edition: string }) {
               {order === "mean" ? "最佳" : "常用"}<span className="sr-only"> · {orderDescription}</span>
             </span>
             {holders.length ? <ul className="artifact-trend-wearers">
-              {holders.map(({ unit, games: count, mean }) => <li key={unit.id}>
-                <a href={gearHref("special", wins, { item: item.id, unit: unit.id })}
-                  aria-label={unit.name + "的" + name + "战绩"}>
+              {holders.map(({ unit, games: count, mean, href: wearerHref }) => <li key={unit.id}>
+                <a href={wearerHref} aria-label={unit.name + "的" + name + "战绩"}>
                   <img src={unit.image} width={25} height={25} alt="" loading="lazy" decoding="async" />
                   <span><b>{unit.name}</b>
                     <small>{mean !== undefined && <>{mean.toFixed(2)} · </>}{formatGameCount(count)} 场</small>

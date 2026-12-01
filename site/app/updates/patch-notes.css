@@ -13,6 +13,19 @@
 .patch-edition-line {display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
 .patch-page a.patch-source,.patch-guides a {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .patch-page h2 {font-size:clamp(1.45rem,2.5vw,2rem);font-weight:700;line-height:1.25}
+.patch-announcement-heading,.patch-announcement-title,.patch-editable-heading {
+  display:flex;align-items:center;gap:8px;
+}
+.patch-announcement-heading {justify-content:space-between;flex-wrap:wrap}
+.patch-announcement-title {min-width:0}
+.patch-announcement-title h2 {overflow-wrap:anywhere}
+.patch-owner-tools {display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;margin-inline-start:auto}
+.patch-owner-tools .owner-page-bar {margin:0}
+.patch-editable-heading {justify-content:space-between}
+.patch-editable-heading .owner-page-pencil {display:inline-flex;gap:5px;width:auto;padding-inline:7px;color:var(--accent)}
+#patch-announcement .patch-editable-heading {margin-block:0 4px}
+#patch-announcement .patch-editable-heading h3 {font-size:1.05rem;font-weight:650}
+.patch-recommendations p {white-space:pre-line;overflow-wrap:anywhere}
 .patch-summary,.patch-current-summary {border-inline-start:2px solid var(--accent);background:var(--panel);padding:9px 13px;line-height:1.6}
 .patch-summary {margin:0;list-style:none}
 .patch-summary li {padding-inline-start:.9rem;position:relative}

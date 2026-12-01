@@ -11,7 +11,8 @@ const sectionId = z.string().min(1).max(100);
 const teamId = z.string().uuid();
 const guideTarget = z.strictObject({ sectionId, teamId });
 const homeTarget = z.strictObject({ home: z.literal(true) });
-export const ownerContentTarget = z.union([guideTarget, homeTarget]);
+const announcementTarget = z.strictObject({ announcement: z.string().min(1).max(120) });
+export const ownerContentTarget = z.union([guideTarget, homeTarget, announcementTarget]);
 export type OwnerContentTarget = z.infer<typeof ownerContentTarget>;
 
 const guideBlocks = z.array(z.enum(guideContentBlocks)).length(guideContentBlocks.length)
@@ -47,10 +48,25 @@ const homeFields = z.strictObject({
 });
 export type GuideFields = z.infer<typeof guideFields>;
 export type HomeFields = z.infer<typeof homeFields>;
+const announcementFields = z.strictObject({
+  announcementTitle: z.string().trim().min(1).max(120),
+  highlights: z.array(z.strictObject({
+    label: z.string().trim().max(32), text: z.string().trim().max(600),
+  })).max(32).transform(rows => rows.filter(row => row.text)),
+  environment: z.array(z.string().trim().max(1000)).max(32).transform(lines => lines.filter(Boolean)),
+  lineupIntro: z.string().trim().max(1800),
+  lineupNotes: z.record(z.string().min(1).max(160), z.string().trim().max(1200))
+    .refine(notes => Object.keys(notes).length <= 100),
+});
+export type AnnouncementFields = z.infer<typeof announcementFields>;
+export const announcementFieldNames: Record<keyof AnnouncementFields, string> = {
+  announcementTitle: "公告标题", highlights: "更新要点", environment: "环境观察",
+  lineupIntro: "阵容观察", lineupNotes: "阵容点评",
+};
 export type HomeRecommendation = z.infer<typeof recommendation>;
 export type PreviousRecommendations = { build: string; published?: HomeRecommendation[]; draft?: HomeRecommendation[] };
 export type OwnerContentState = {
-  revision: number; baseVersion: string; published: GuideFields | HomeFields; draft?: GuideFields | HomeFields;
+  revision: number; baseVersion: string; published: GuideFields | HomeFields | AnnouncementFields; draft?: GuideFields | HomeFields | AnnouncementFields;
   previousRecommendations?: PreviousRecommendations;
 };
 
@@ -70,6 +86,7 @@ const mutation = { revision: z.number().int().nonnegative(), baseVersion: z.stri
 export const ownerContentMutation = z.union([
   z.strictObject({ ...mutation, target: guideTarget, fields: guideFields }),
   z.strictObject({ ...mutation, target: homeTarget, fields: homeFields }),
+  z.strictObject({ ...mutation, target: announcementTarget, fields: announcementFields }),
 ]);
 export type OwnerContentMutation = z.infer<typeof ownerContentMutation>;
 

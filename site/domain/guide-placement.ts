@@ -49,6 +49,7 @@ export interface PlacementRecord {
 export interface PlacementBatch {
   patch: string;
   window: string;
+  sampleStatus?: "pending";
   date?: string;
   edition?: string;
   build?: string;

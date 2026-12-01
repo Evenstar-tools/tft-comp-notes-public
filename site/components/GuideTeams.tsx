@@ -1,19 +1,17 @@
 "use client";
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { ArrowRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
-import { GuideBoardPositionEditor } from "./GuideBoardPositionEditor";
-import { GuidePoster } from "./GuidePoster";
 import { guideBoardKind, guideCorePlacement, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
 import { GuideBoardZoom } from "./GuideBoardZoom";
-import { UnitDetails } from "./UnitBrowser";
 import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlayerBoard } from "./player-team-storage";
@@ -44,6 +42,14 @@ import type { BoardStage, Season, Team } from "@/domain/types";
 import { season } from "@/data";
 import { sameEdition } from "@/domain/version-updates";
 import "./guide-execution.css";
+
+const GuideBoardPositionEditor = dynamic(() => import("./GuideBoardPositionEditor").then(module => module.GuideBoardPositionEditor));
+const GuidePoster = dynamic(() => import("./GuidePoster").then(module => module.GuidePoster), {
+  loading: () => <p className="muted" role="status">正在打开一图流…</p>,
+});
+const UnitDetails = dynamic(() => import("./UnitBrowser").then(module => module.UnitDetails), {
+  loading: () => <p className="muted" role="status">正在加载英雄资料…</p>,
+});
 
 export type GuidePassage = { source: string; text: string; brief: boolean; blockId?: string; linked?: boolean };
 export type GuidePatchAdvice = { teamId: string; note: string; label: string; href: string };
@@ -835,6 +841,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           }}>{showPlayerBoard ? "查看官方原盘" : "切回我的站位"}</button>
         </div>}
         <div className="read-board" data-guide-team-id={team.id} ref={board}><Board data={boardData} pieces={shownBoard.pieces} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
+          priorityPortraitUnitIds={detailView ? mobileCoreRoles.flatMap(role => role.units) : undefined}
           onCell={(_, picked, trigger) => selectPiece(picked?.instanceId === selectedPiece ? "" : picked?.instanceId ?? "", trigger)} /></div>
         <div className="guide-board-footer">
           <ul className="read-traits" aria-label="已激活常规羁绊">{counts.map(trait => {

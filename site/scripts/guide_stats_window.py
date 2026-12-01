@@ -16,6 +16,7 @@ class Cohort:
     build: str
     effective_at: str
     window: dict
+    launch_transition: bool = False
 
     @property
     def set_name(self):
@@ -74,7 +75,10 @@ def current_cohort(data):
         if pbe or not ranks or not ranks <= RANKS:
             raise ValueError("tierFilter must contain valid ranked tiers")
         window["rank"] = ",".join(sorted(ranks))
-    return Cohort(int(scope[1]), pbe, f"{scope[0]}-{version}", str(build), active["effectiveAt"], window)
+    return Cohort(
+        int(scope[1]), pbe, f"{scope[0]}-{version}", str(build), active["effectiveAt"], window,
+        launch_transition=active.get("launchTransition") is True,
+    )
 
 
 def scoped_url(url, window):

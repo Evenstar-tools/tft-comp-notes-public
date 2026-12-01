@@ -287,7 +287,7 @@ def main():
     if (args.board_queries_only and not args.board_queries) or (args.board_queries and (args.team or args.hours is not None)):
         parser.error("Published-board queries use the standard cohort and cannot be combined with --team or --hours")
     batch = json.loads(BATCH.read_text(encoding="utf-8"))
-    if batch.get("sampleStatus") == "pending" and (args.team or args.system_cores_only):
+    if batch.get("sampleStatus") == "pending" and (args.team or args.system_cores_only or args.board_queries_only):
         parser.error("The first ranked placement snapshot requires the full guide refresh")
     cohort = current_cohort(DATA)
     build, window = cohort.build, dict(cohort.window)
@@ -351,23 +351,30 @@ def main():
     ]))
     with ThreadPoolExecutor(max_workers=4) as pool:
         snapshots = dict(zip(urls, pool.map(lambda url: fetch_counts(url, cohort.set_name), urls)))
-    if core and not sum(snapshots[core]):
+    anchor_games = sum(snapshots[core]) if core else 0
+    empty_anchor = core is not None and anchor_games == 0
+    if empty_anchor and (cohort.number != 19 or cohort.pbe or not cohort.launch_transition or
+                         any(batch["renataNasusReference"].get("placementCounts", []))):
         raise ValueError("The S19 anchor sample is empty; keeping the previous snapshot")
     now = datetime.now(timezone.utc)
     observed = now.date().isoformat()
     now_iso = now.isoformat(timespec="seconds")
-    coverage = [] if args.query_receipt else None
+    coverage = [] if args.query_receipt or empty_anchor else None
     preserved = apply_refreshed_counts(
         records, snapshots, observed,
         window=window, hours=args.hours, build=build, now_iso=now_iso, team_scoped=not full_refresh, coverage=coverage,
     )
+    if empty_anchor and not any(row["status"] == "refreshed" for row in coverage):
+        raise ValueError("The S19 launch guide samples are empty; keeping the previous snapshot")
     if full_refresh:
         batch["date"] = observed
         batch.pop("sampleStatus", None)
     if core:
         batch["renataNasusReference"] = {"url": core, "observedOn": observed, "placementCounts": snapshots[core]}
         if coverage is not None:
-            coverage.append(query_result({}, core, "refreshed", observed, sum(snapshots[core]), label="烈娜塔内瑟斯八级参考"))
+            coverage.append(query_result(
+                {}, core, "refreshed" if anchor_games else "empty", observed, anchor_games, label="烈娜塔内瑟斯八级参考",
+            ))
     apply_auxiliary_counts(comparison_groups, formation_groups, snapshots, observed, now_iso, window=window, coverage=coverage)
     if args.query_receipt:
         fresh_queries = {(row.get("teamId"), row["querySignature"]) for row in coverage if row.get("querySignature")}

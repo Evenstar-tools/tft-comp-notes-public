@@ -50,12 +50,14 @@ export const Board = memo(function Board({
   data,
   changedPositions,
   managerSpotlight = false,
+  priorityPortraitUnitIds,
   verifyReadback = false,
   readOnly = false,
 }: {
   data?: Season;
   changedPositions?: number[];
   managerSpotlight?: boolean;
+  priorityPortraitUnitIds?: readonly string[];
   verifyReadback?: boolean;
   readOnly?: boolean;
   pieces: Piece[];
@@ -229,7 +231,8 @@ export const Board = memo(function Board({
                           width={96}
                           height={96}
                           draggable={false}
-                        decoding="async" />
+                          fetchPriority={unit && priorityPortraitUnitIds?.includes(unit.id) ? "high" : undefined}
+                          decoding="async" />
                       </span>
                     ) : instrument ? (
                       <span className="board-instrument" aria-hidden="true">
