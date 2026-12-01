@@ -4,7 +4,8 @@ import { ChevronDown, ChevronUp, LayoutList, Pencil, Plus, X } from "lucide-reac
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
-import { guideContentBlocks, homeContentBlocks, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import { announcementFieldNames, guideContentBlocks, homeContentBlocks, type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import { AnnouncementHighlightFields } from "./AnnouncementHighlightFields";
 import { recommendationTiers } from "@/domain/patch-recommendations";
 import { RecommendationGuidePicker } from "./RecommendationGuidePicker";
 import { RecommendationHistory } from "./RecommendationHistory";
@@ -16,7 +17,8 @@ import "./owner-page-editor.css";
 
 type Fields = PageFields;
 type RecordState<T extends Fields> = PageSnapshot<T> & { working: T; conflicts?: FieldConflict<T>[]; stale?: boolean };
-type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" | "review" | "compare" | "discard";
+type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" |
+  "announcementTitle" | "highlights" | "environment" | "lineup" | "review" | "compare" | "discard";
 type Recommendation = NonNullable<HomeFields["recommendations"]>[number];
 
 const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", conditions: "定阵条件", stats: "对局表现" } as const;
@@ -24,10 +26,12 @@ const homeBlocks = { intro: "首页介绍", recommendations: "本版推荐" } as
 const headings = {
   identity: "攻略名称", board: "棋盘名称", copy: "攻略文案", layout: "区块顺序",
   intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？",
+  announcementTitle: announcementFieldNames.announcementTitle, highlights: announcementFieldNames.highlights,
+  environment: announcementFieldNames.environment, lineup: announcementFieldNames.lineupIntro,
 };
 
 function targetKey(target?: OwnerContentTarget) {
-  return !target ? "" : "home" in target ? "home" : target.sectionId + ":" + target.teamId;
+  return !target ? "" : "home" in target ? "home" : "announcement" in target ? "update:" + target.announcement : target.sectionId + ":" + target.teamId;
 }
 
 function markEditingInUrl(enabled: boolean) {
@@ -40,8 +44,9 @@ function markEditingInUrl(enabled: boolean) {
 export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget) {
   const router = useRouter();
   const key = targetKey(target);
-  const cacheKey = "tftnotes:owner-page:" + currentPatch.build + ":" + key;
-  const query = !target ? "" : "home" in target ? "home=1" : new URLSearchParams({ section: target.sectionId, team: target.teamId }).toString();
+  const cacheKey = "tftnotes:owner-page:" + (target && "announcement" in target ? currentPatch.seasonId : currentPatch.build) + ":" + key;
+  const query = !target ? "" : "home" in target ? "home=1" : new URLSearchParams("announcement" in target
+    ? { announcement: target.announcement } : { section: target.sectionId, team: target.teamId }).toString();
   const [mode, setMode] = useState<"read" | "edit" | "preview">("read");
   const [records, setRecords] = useState<Record<string, RecordState<T>>>({});
   const [panel, setPanel] = useState<{ key: string; kind: Panel; entry?: string }>();
@@ -192,23 +197,23 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
 
 type Editor<T extends Fields> = ReturnType<typeof useOwnerPageEditor<T>>;
 
-export function OwnerEditFlag<T extends Fields>({ editor }: { editor: Editor<T> }) {
+export function OwnerEditFlag<T extends Fields>({ editor, caption = "编辑本页" }: { editor: Editor<T>; caption?: string }) {
   if (!editor.available) return null;
-  const label = editor.enabled ? "退出编辑" : "编辑本页";
+  const label = editor.enabled ? "退出编辑" : caption;
   return <button type="button" className="owner-page-flag" title={label}
     aria-pressed={editor.enabled} disabled={editor.busy} onClick={editor.toggle}>
     {editor.enabled ? <X size={15} aria-hidden /> : <Pencil size={15} aria-hidden />}<span>{label}</span>
   </button>;
 }
 
-export function OwnerInlineEdit({ label, onClick }: { label: string; onClick: () => void }) {
+export function OwnerInlineEdit({ label, caption, onClick }: { label: string; caption?: string; onClick: () => void }) {
   return <button type="button" className="owner-page-pencil" title={label} aria-label={label} onClick={onClick}>
-    <Pencil size={15} aria-hidden />
+    <Pencil size={15} aria-hidden />{caption}
   </button>;
 }
 
-export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation }: {
-  editor: Editor<T>; onAddRecommendation?: () => void;
+export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation, announcement = false }: {
+  editor: Editor<T>; onAddRecommendation?: () => void; announcement?: boolean;
 }) {
   if (!editor.enabled) return null;
   return <div className="owner-page-bar" aria-label="页面编辑操作">
@@ -217,7 +222,7 @@ export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation }: 
     {!editor.working && editor.error && <button type="button" onClick={editor.retry}>重试</button>}
     {editor.conflict && <button type="button" disabled={editor.busy} onClick={() => void editor.compareLatest()}>读取最新版并比较</button>}
     {editor.status === "已发布" && <button type="button" onClick={editor.viewPublished}>查看公开页面</button>}
-    {editor.editing && <div className="owner-bar-actions">
+    {editor.editing && !announcement && <div className="owner-bar-actions">
       {onAddRecommendation && <>
         <button type="button" className="owner-add-recommendation" disabled={!editor.working || editor.busy}
           onClick={onAddRecommendation}><Plus size={16} aria-hidden />添加阵容</button>
@@ -229,7 +234,8 @@ export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation }: 
     <div className="owner-bar-actions">
       <button type="button" disabled={!editor.working || editor.busy} onClick={editor.preview}>{editor.previewing ? "返回编辑" : "预览草稿"}</button>
       {editor.editing && <button type="button" disabled={!editor.unsaved || editor.busy || editor.conflict} onClick={() => void editor.persist(false)}>保存草稿</button>}
-      <button type="button" className="owner-page-primary" disabled={!editor.changed || editor.busy || editor.conflict} onClick={() => editor.open("review")}>发布</button>
+      <button type="button" className="owner-page-primary" disabled={!editor.changed || editor.busy || editor.conflict}
+        onClick={() => editor.open("review")}>{announcement ? "发布公告" : "发布"}</button>
     </div>
     {editor.editing && editor.unsaved && !editor.conflict && <button type="button" className="owner-bar-discard" disabled={editor.busy} onClick={() => editor.open("discard")}>放弃未存修改</button>}
   </div>;
@@ -315,7 +321,7 @@ function RecommendationFields({ fields, choices, selected, select, update, place
   </>;
 }
 
-function OwnerDrawer({ label, close, children, footer }: { label: string; close: () => void; children: ReactNode; footer: ReactNode }) {
+function OwnerDrawer({ label, subtitle, close, children, footer }: { label: string; subtitle?: string; close: () => void; children: ReactNode; footer: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useEffect(() => {
@@ -323,8 +329,10 @@ function OwnerDrawer({ label, close, children, footer }: { label: string; close:
     dialog?.showModal();
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
-  return <dialog ref={ref} className="owner-page-drawer" aria-labelledby={heading} onCancel={event => { event.preventDefault(); close(); }}>
-    <header><h2 id={heading}>{label}</h2><button type="button" aria-label="关闭编辑面板" onClick={close}><X size={20} aria-hidden /></button></header>
+  return <dialog ref={ref} className={subtitle ? "owner-page-drawer owner-announcement-drawer" : "owner-page-drawer"}
+    aria-labelledby={heading} onCancel={event => { event.preventDefault(); close(); }}>
+    <header><div><h2 id={heading}>{label}</h2>{subtitle && <p>{subtitle}</p>}</div>
+      <button type="button" aria-label="关闭编辑面板" onClick={close}><X size={20} aria-hidden /></button></header>
     <div className="owner-page-fields">{children}</div>
     {footer && <footer>{footer}</footer>}
   </dialog>;
@@ -333,7 +341,8 @@ function OwnerDrawer({ label, close, children, footer }: { label: string; close:
 const blockNames: Record<string, string> = { ...homeBlocks, ...guideBlocks };
 
 function fieldLabel(name: string, guide: boolean) {
-  return name === "blocks" ? (guide ? "当前棋盘 · 区块顺序" : "首页区块顺序") : fieldNames[name] ?? name;
+  return name === "blocks" ? (guide ? "当前棋盘 · 区块顺序" : "首页区块顺序")
+    : fieldNames[name] ?? announcementFieldNames[name as keyof AnnouncementFields] ?? name;
 }
 
 function rowDescription(row: Recommendation) {
@@ -346,6 +355,11 @@ function rowDescription(row: Recommendation) {
 }
 
 function explainValue(name: string, value: unknown, choices: RecommendationChoice[]) {
+  if (name === "highlights" && Array.isArray(value)) return value
+    .filter(row => row.text?.trim()).map(row => [row.label, row.text].filter(Boolean).join("：")).join("\n") || "已清空";
+  if (name === "environment" && Array.isArray(value)) return value.filter(line => line.trim()).join("\n") || "已清空";
+  if (name === "lineupNotes" && value && typeof value === "object") return Object.values(value)
+    .filter(Boolean).join("\n") || "已清空";
   if (name === "blocks" && Array.isArray(value)) return value.map(id => blockNames[id]).join(" → ");
   if (name === "cardNotes" && value && typeof value === "object") return Object.entries(value)
     .map(([id, note]) => {
@@ -438,7 +452,9 @@ function PublishChanges({ published, working, scope, choices, project }: {
 }
 
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void })) {
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void } |
+  { editor: Editor<AnnouncementFields>; kind: "announcement"; scope: string; impactLabels: Record<string, string> })) {
+  const highlightForm = "owner-announcement-highlights";
   const panel = editor.active;
   if (!panel || !editor.working) return null;
   let body: ReactNode;
@@ -450,6 +466,23 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
   } else if (panel.kind === "review" && editor.published) {
     body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
       project={props.kind === "home" ? props.project : undefined} />;
+  } else if (props.kind === "announcement") {
+    const fields = editor.working as AnnouncementFields;
+    const change = editor.change as (fields: Partial<AnnouncementFields>) => void;
+    if (panel.kind === "announcementTitle") body = <label>标题<input required maxLength={120} value={fields.announcementTitle}
+      onChange={event => change({ announcementTitle: event.target.value })} /></label>;
+    if (panel.kind === "highlights") body = <AnnouncementHighlightFields id={highlightForm} rows={fields.highlights}
+      onChange={highlights => change({ highlights })} />;
+    if (panel.kind === "environment") body = <label>观察正文<textarea rows={7} value={fields.environment.join("\n")}
+      onChange={event => change({ environment: event.target.value.split("\n") })} /></label>;
+    if (panel.kind === "lineup") body = <>
+      <label>阵容观察正文<textarea rows={4} maxLength={1800} value={fields.lineupIntro}
+        onChange={event => change({ lineupIntro: event.target.value })} /></label>
+      {Object.entries(props.impactLabels).map(([id, label]) => <label key={id}>{label}
+        <textarea rows={3} maxLength={1200} value={fields.lineupNotes[id] ?? ""}
+          onChange={event => change({ lineupNotes: { ...fields.lineupNotes, [id]: event.target.value } })} />
+      </label>)}
+    </>;
   } else if (props.kind === "guide") {
     const fields = editor.working as GuideFields;
     const change = editor.change as (fields: Partial<GuideFields>) => void;
@@ -483,13 +516,19 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
   const heading = panel.kind === "addRecommendation"
     ? panel.entry ? "调整摆放位置" : headings[panel.kind]
     : headings[panel.kind];
-  return <OwnerDrawer key={panel.key + panel.kind} label={heading} close={editor.close} footer={
+  const announcementPanel = props.kind === "announcement" && ["announcementTitle", "highlights", "environment", "lineup"].includes(panel.kind);
+  return <OwnerDrawer key={panel.key + panel.kind} label={heading} subtitle={announcementPanel ? props.scope : undefined} close={editor.close} footer={
     panel.kind === "discard" ? <>
       <button type="button" onClick={editor.close}>返回</button><button type="button" onClick={editor.discardLocal}>确认放弃</button>
     </> : panel.kind === "review" ? <>
       <button type="button" disabled={editor.busy} onClick={editor.close}>返回</button>
       <button type="button" className="owner-page-primary" disabled={editor.busy} onClick={() => void editor.persist(true)}>发布到公开站</button>
-    </> : panel.kind === "addRecommendation" || panel.kind === "compare" ? null : <>
+    </> : panel.kind === "addRecommendation" || panel.kind === "compare" ? null : announcementPanel ? <>
+      {props.kind === "announcement" && panel.kind === "highlights" && <button type="submit" form={highlightForm} className="owner-highlight-add"
+        disabled={(editor.working as AnnouncementFields).highlights.length >= 32}><Plus size={16} aria-hidden />添加一条</button>}
+      <button type="button" className="owner-page-primary" onClick={editor.close}
+        disabled={panel.kind === "announcementTitle" && !(editor.working as AnnouncementFields).announcementTitle.trim()}>完成</button>
+    </> : <>
       {editor.panelChanged && <button type="button" className="owner-discard" onClick={editor.discardPanel} disabled={editor.busy}>放弃本次编辑</button>}
       <button type="button" onClick={editor.close}>收起</button>
       <button type="button" className="owner-page-primary" disabled={!editor.unsaved || editor.busy || editor.conflict} onClick={() => void editor.persist(false)}>保存草稿</button>

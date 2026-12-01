@@ -3,14 +3,15 @@ import { DocumentView } from "@/components/DocumentView";
 import { PatchExplorer } from "@/components/PatchExplorer";
 import { PatchReadingLink } from "@/components/PatchReadingLink";
 import { LobbyObservation } from "@/components/LobbyObservation";
+import { OwnerAnnouncementEditor } from "@/components/OwnerAnnouncementEditor";
+import { UpdateAnnouncement, type UpdateAnnouncementProps } from "@/components/UpdateAnnouncement";
 import lobbySample from "@/data/lobby-sample.json";
 import { season, unitMap } from "@/data";
 import { augmentArtPath } from "@/data/augment-art";
 import augmentCatalog from "@/data/augment-catalog.json";
 import bundledItems from "@/data/item-art.json";
 import familyData from "@/data/guide-family-stats.json";
-import { patchReferences } from "@/data/patch-notes";
-import { chapterMatchesPatch, currentBuildReference, patchGuideImpactLabels, publishedPatchCallouts, splitHighlightLine, type PatchReference } from "@/domain/patch-reference";
+import { patchGuideImpactLabels, type PatchReference } from "@/domain/patch-reference";
 import { readablePatchIntroduction } from "@/domain/patch-recommendations";
 import { recommendationBoardTitle } from "@/domain/guide-families";
 import type { GuideFamilyBatch } from "@/domain/guide-family-stats";
@@ -18,9 +19,11 @@ import { sectionTeams } from "@/domain/document-flow";
 import { guideLink, guideRoster, readingNotes } from "@/domain/guide-reading";
 import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
-import { isLiveLaunchTransition, isOfficialEdition, isPatchIntroduction, isVersionUpdate, officialPatchNotes, publishedVersionUpdates, sameEdition, versionUpdateLink } from "@/domain/version-updates";
+import { isLiveLaunchTransition, isOfficialEdition, isVersionUpdate, officialPatchNotes, sameEdition, versionUpdateLink } from "@/domain/version-updates";
 import { publishedSnapshot } from "@/server/publication";
-import { currentOwner } from "@/server/access";
+import { currentOwner, databaseConfigured } from "@/server/access";
+import { applyAnnouncementEdits, publishedAnnouncementEdits } from "@/server/owner-content";
+import { announcementBaseline, announcementId, impactNoteId, updateCatalog, updateTitle } from "@/server/update-catalog";
 import placement from "@/data/guide-placement.json";
 import { PlacementBadge } from "@/components/GuidePlacement";
 import type { PlacementBatch } from "@/domain/guide-placement";
@@ -31,14 +34,6 @@ export const metadata = { title: "版本更新" };
 export const dynamic = "force-dynamic";
 const familyStats = familyData as GuideFamilyBatch;
 const duringLaunch = isLiveLaunchTransition(currentPatch);
-
-function patchTitle(title: string, date?: string) {
-  const cleaned = title.replace(/\s*·\s*\d{7,}\s*$/, "").trim();
-  const dated = /^PBE (\d{1,2})\/(\d{1,2}) 更新\s*·\s*(.+)$/.exec(cleaned);
-  if (!dated || !date) return cleaned;
-  const [, month, day, subject] = dated;
-  return date.slice(5) === `${month.padStart(2, "0")}-${day.padStart(2, "0")}` ? subject : cleaned;
-}
 
 function patchImages(patch: PatchReference) {
   const icons: Record<string, string> = {};
@@ -63,25 +58,10 @@ function patchImages(patch: PatchReference) {
 }
 
 export default async function VersionUpdates({ searchParams }: { searchParams: Promise<{ entry?: string; q?: string; category?: string; lobby?: string }> }) {
-  const [publication, { entry, q, category, lobby }, owner] = await Promise.all([publishedSnapshot(), searchParams, currentOwner()]);
-  const references = patchReferences.filter(patch => sameEdition(patch.edition, season.id));
-  const currentBuild = sameEdition(currentPatch.seasonId, season.id)
-    ? currentBuildReference(currentPatch, references) : undefined;
-  const currentBuildEntry = currentBuild && !references.includes(currentBuild)
-    ? { id: "current-build:" + currentPatch.build, title: currentBuild.title, chapter: undefined, reference: currentBuild }
-    : undefined;
-  const chapters = publishedVersionUpdates(season.id, publication);
-  const intro = chapters.find(isPatchIntroduction);
-  const catalog = references.map(reference => {
-    const chapter = chapters.find(section => section !== intro && chapterMatchesPatch(section, reference));
-    return { id: chapter?.id ?? reference.id, title: chapter?.title ?? reference.title, chapter, reference };
-  });
-  const introReference = intro && references.find(patch => chapterMatchesPatch(intro, patch));
-  const versions = [
-    ...chapters.filter(chapter => !(chapter === intro && introReference) && !catalog.some(version => version.chapter === chapter))
-      .map(chapter => ({ id: chapter.id, title: chapter === intro ? "更新预览与环境观察" : chapter.title, chapter, reference: undefined })),
-    ...catalog,
-  ];
+  const [publication, { entry, q, category, lobby }, owner, edits] = await Promise.all([
+    publishedSnapshot(), searchParams, currentOwner(), publishedAnnouncementEdits(),
+  ]);
+  const { versions, intro, introReference, currentBuild, currentBuildEntry } = updateCatalog(publication);
   const requested = entry === "introduction" && introReference ? introReference.id : entry;
   const current = requested
     ? versions.find(version => version.id === requested || version.reference?.id === requested) ??
@@ -95,10 +75,6 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
   const recommendation = sameBuild || current?.chapter === intro && intro
     ? currentPatchRecommendations(samePublication ?? null)
     : undefined;
-  const callouts = patch && publishedPatchCallouts(intro && readablePatchIntroduction(intro), patch);
-  const highlights = callouts?.highlights.length ? callouts.highlights : patch?.highlights;
-  const patchObservations = Array.isArray(patch?.observation) ? patch.observation : patch?.observation ? [patch.observation] : [];
-  const observations = callouts?.observation.length ? callouts.observation : patchObservations;
   const impacts = patch?.impacts ?? [];
   const placementBatch = placement as PlacementBatch;
   const currentPlacements = sameEdition(placementBatch.edition ?? "", season.id) && placementBatch.build === currentPatch.build;
@@ -113,14 +89,6 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
     .map(section => [section.id, section.title]));
   const hasChanges = patch && Object.keys(patch.groups).length > 0;
   const observationStats = duringLaunch ? patch?.observationStats?.filter(row => row.games >= 100) : patch?.observationStats;
-  const showObservation = !current?.chapter && (observations.length > 0 || !!observationStats?.length);
-  const hasDetails = showObservation || impacts.length > 0 || sampledBoards.length > 0;
-  const sections = [
-    ...(hasChanges ? [{ anchor: "patch-changes", label: "改动明细" }] : []),
-    ...(showObservation ? [{ anchor: "patch-environment", label: "环境观察" }] : []),
-    ...(sampledBoards.length ? [{ anchor: "eight-board-samples", label: "八级棋盘实测" }] : []),
-    ...(impacts.length ? [{ anchor: "patch-recommendations", label: "阵容观察" }] : []),
-  ];
   const source = (patch || isOfficialEdition(season.id)) && <div className="patch-edition-line">
     {patch && <time dateTime={patch.date} title={patch.dateLabel + " · " + patch.build}>{patch.date}</time>}
     <a className="patch-source" href={patch?.source.url ?? officialPatchNotes} target="_blank" rel="noreferrer">
@@ -130,19 +98,82 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       (!duringLaunch || familyStats.rows.some(row => row.games >= 100)) &&
       <span>近 {familyStats.days} 天战绩跨构建</span>}
   </div>;
-  const sectionLinks = (sections.length > 1 || sections.length === 1 && (hasChanges || current?.chapter)) &&
-    <nav className="patch-section-nav" aria-label="版本页章节">
-    {sections.map(({ anchor, label }) => <a key={anchor} href={"#" + anchor}>{label}</a>)}
-  </nav>;
-  const leadTools = (source || sectionLinks) && <div className="patch-lead-tools">{source}{sectionLinks}</div>;
   const renderEdition = (version: (typeof versions)[number]) => <PatchReadingLink key={version.id}
     href={version === currentBuildEntry ? "/updates" : versionUpdateLink(version.id, { query: q, category })}
     aria-current={version === current ? "page" : undefined}>
     {version.reference && <time dateTime={version.reference.date}>{version.reference.date.slice(5).replace("-", ".")}</time>}
-    <span>{patchTitle(version.title, version.reference?.date)}</span>
+    <span>{edits.get(announcementId(version))?.announcementTitle ?? updateTitle(version.title, version.reference?.date)}</span>
   </PatchReadingLink>;
+  if (!current) return <div className="patch-page">
+    <h1>版本更新</h1><p className="muted">本赛季暂无版本更新。<a className="patch-source" href={officialPatchNotes}>Riot 公告</a></p>
+  </div>;
+  const id = announcementId(current);
+  const fields = applyAnnouncementEdits(announcementBaseline(current, intro), edits.get(id));
+  const lineups = impacts.flatMap(record => {
+    const guide = samePublication?.sections.find(section => section.id === record.sectionId);
+    const teams = guide ? sectionTeams(guide) : [];
+    const team = record.teamId ? teams.find(board => board.id === record.teamId) : teams[0];
+    if (!guide || !team) return [];
+    const data = guide.gameData ?? season;
+    const lead = guideRoster(team, data, readingNotes(guide, team, data).roles)[0]?.unit;
+    const title = recommendationBoardTitle(guide, team, lead?.name);
+    const familyPrefix = guide.title + " · ";
+    const familyVariant = title.startsWith(familyPrefix);
+    const [formation, ...boardDetails] = familyVariant ? title.slice(familyPrefix.length).split(" · ") : [];
+    const population = formation?.match(/^([一二三四五六七八九十\d]+(?:级|人口))(.+)$/);
+    const boardLabel = [population && guide.title.startsWith(population[2]) ? population[1] : formation,
+      ...boardDetails].filter(Boolean).join(" · ");
+    const titleLabel = familyVariant ? guide.title : title;
+    const label = boardLabel ? titleLabel + " · " + boardLabel : titleLabel;
+    const from = versionUpdateLink(current.id, { query: q, category, anchor: "patch-recommendations" });
+    return [{ id: impactNoteId(record), title: label, heading: <div className="patch-recommendation-heading">
+      {lead && <img className={"patch-recommendation-portrait cost-" + lead.cost} src={lead.image} width={34} height={34} alt="" />}
+      <div className="patch-recommendation-title">
+        <h4><PatchReadingLink href={guideLink(guide.id, team.id, from)} aria-label={boardLabel ? label : undefined}>
+          {titleLabel}
+        </PatchReadingLink></h4>
+        <span className="patch-status" data-status={record.direction}>{patchGuideImpactLabels[record.direction]}</span>
+        {boardLabel && <small className="patch-board-variant">{boardLabel}</small>}
+      </div>
+    </div> }];
+  });
+  const content: UpdateAnnouncementProps = {
+    fields, source, lineups,
+    chapter: current.chapter && <DocumentView section={
+      current.chapter === intro ? readablePatchIntroduction(current.chapter, recommendation?.summary) : current.chapter
+    } showCategory={false} hideTitle />,
+    lobby: owner && patch && sameEdition(patch.edition, "s19-pbe") && <LobbyObservation key={patch.id + (lobby ?? "")}
+      initialTarget={lobby} lobbies={lobbySample.filter(game => game.build === patch.build).sort((a, b) => b.at - a.at)} />,
+    changes: hasChanges && <PatchExplorer key={patch.id} patch={patch} guides={guideTitles} icons={patchImages(patch)}
+      initialQuery={q ?? ""} initialCategory={category ?? ""} />,
+    observationStats: !current.chapter && !!observationStats?.length && <table className="patch-environment-stats">
+      <caption>热补后首批体系战绩</caption>
+      <thead><tr><th scope="col">阵容</th><th scope="col">场数</th><th scope="col">均名</th></tr></thead>
+      <tbody>{observationStats.map(({ name, games, mean }) => <tr key={name}>
+        <th scope="row">{name}</th><td>{formatGameCount(games)}</td><td>{mean.toFixed(2)}</td>
+      </tr>)}</tbody>
+    </table>,
+    samples: !!sampledBoards.length && <section className="patch-board-observation" id="eight-board-samples">
+      <h3>八级棋盘实测</h3>
+      <p>MetaTFT · {placementBatch.patch} {placementBatch.window} · <span title="固定八人，排除纹章和冠冕">固定八人无纹章<span className="sr-only">、无冠冕</span></span></p>
+      <ul>{sampledBoards.map(({ row, note, mean }) => {
+        const tone = mean <= placementBatch.greenThrough ? "strong" : mean >= placementBatch.redFrom ? "weak" : "middle";
+        const guide = note.guide && new URL(note.guide, "https://site.invalid");
+        if (guide) guide.searchParams.set("from", versionUpdateLink(current.id, { query: q, category, anchor: "eight-board-samples" }));
+        return <li key={row.url}>
+          <div className="patch-board-heading">
+            <h4>{guide ? <PatchReadingLink href={guide.pathname + guide.search}>{note.title}</PatchReadingLink> : note.title}</h4>
+            <PlacementBadge rating={{ ...row, tone, patch: placementBatch.patch, window: placementBatch.window, date: row.observedOn ?? placementBatch.date ?? "" }} />
+            <a className="patch-source patch-sample-links" href={row.url} target="_blank" rel="noreferrer">查对局</a>
+          </div>
+          <p>{note.play}</p>
+          {!guide && <p className="patch-board-roster">{[...new Set([...(note.cores ?? []), ...row.roster])].map(id => unitMap.get(id)?.name).filter(Boolean).join("、")}</p>}
+        </li>;
+      })}</ul>
+    </section>,
+  };
   return <div className="patch-page">
-    {current ? <div className="patch-layout">
+    <div className="patch-layout">
       <aside className="patch-index">
         <h1>版本更新</h1>
         <nav className="patch-editions patch-editions-desktop" aria-label="版本列表">{versionIndex.map(renderEdition)}</nav>
@@ -152,95 +183,10 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
         </details>
       </aside>
       <div className="patch-content">
-        <section id="patch-announcement" aria-label="公告与导读">
-          {current.chapter ? <>
-            <DocumentView section={{
-              ...(current.chapter === intro ? readablePatchIntroduction(current.chapter, recommendation?.summary) : current.chapter),
-              title: patchTitle(current.title, patch?.date),
-            }} showCategory={false} />
-            {leadTools}
-          </> : <>
-            <h2>{patchTitle(current.title, patch?.date)}</h2>
-            {leadTools}
-            {!!highlights?.length && <ul className="patch-summary">{highlights.map(line => {
-              const { label, text } = splitHighlightLine(line);
-              return <li key={line}>{label && <><strong>{label}</strong>：</>}{text}</li>;
-            })}</ul>}
-          </>}
-        </section>
-        {owner && patch && sameEdition(patch.edition, "s19-pbe") && <LobbyObservation key={patch.id + (lobby ?? "")}
-          initialTarget={lobby} lobbies={lobbySample.filter(game => game.build === patch.build).sort((a, b) => b.at - a.at)} />}
-        <div className={hasChanges && hasDetails ? "patch-reading has-sidebar" : "patch-reading"}>
-          {hasChanges && <PatchExplorer key={patch.id} patch={patch} guides={guideTitles} icons={patchImages(patch)}
-            initialQuery={q ?? ""} initialCategory={category ?? ""} />}
-          {hasDetails && <div className="patch-details">
-            {showObservation && <section className="patch-observation" id="patch-environment">
-              <h3>环境观察</h3>
-              {!!observationStats?.length && <table className="patch-environment-stats">
-                <caption>热补后首批体系战绩</caption>
-                <thead><tr><th scope="col">阵容</th><th scope="col">场数</th><th scope="col">均名</th></tr></thead>
-                <tbody>{observationStats.map(({ name, games, mean }) => <tr key={name}>
-                  <th scope="row">{name}</th><td>{formatGameCount(games)}</td><td>{mean.toFixed(2)}</td>
-                </tr>)}</tbody>
-              </table>}
-              {observations.map(line => <p key={line}>{line}</p>)}</section>}
-            {!!impacts.length && <section className="patch-board-observation patch-recommendations" id="patch-recommendations">
-              <h3>阵容观察</h3>
-              <ul>{impacts.map(record => {
-                const guide = samePublication?.sections.find(section => section.id === record.sectionId);
-                const teams = guide ? sectionTeams(guide) : [];
-                const team = record.teamId ? teams.find(board => board.id === record.teamId) : teams[0];
-                if (!guide || !team) return null;
-                const data = guide.gameData ?? season;
-                const lead = guideRoster(team, data, readingNotes(guide, team, data).roles)[0]?.unit;
-                const title = recommendationBoardTitle(guide, team, lead?.name);
-                const familyPrefix = guide.title + " · ";
-                const familyVariant = title.startsWith(familyPrefix);
-                const [formation, ...boardDetails] = familyVariant ? title.slice(familyPrefix.length).split(" · ") : [];
-                const population = formation?.match(/^([一二三四五六七八九十\d]+(?:级|人口))(.+)$/);
-                const boardLabel = [population && guide.title.startsWith(population[2]) ? population[1] : formation,
-                  ...boardDetails].filter(Boolean).join(" · ");
-                const titleLabel = familyVariant ? guide.title : title;
-                const from = versionUpdateLink(current.id, { query: q, category, anchor: "patch-recommendations" });
-                return <li className="patch-recommendation" key={record.sectionId + ":" + team.id}>
-                  <div className="patch-recommendation-heading">
-                    {lead && <img className={"patch-recommendation-portrait cost-" + lead.cost}
-                      src={lead.image} width={34} height={34} alt="" />}
-                    <div className="patch-recommendation-title">
-                      <h4><PatchReadingLink href={guideLink(guide.id, team.id, from)} aria-label={boardLabel ? titleLabel + " · " + boardLabel : undefined}>
-                        {titleLabel}
-                      </PatchReadingLink></h4>
-                      <span className="patch-status" data-status={record.direction}>{patchGuideImpactLabels[record.direction]}</span>
-                      {boardLabel && <small className="patch-board-variant">{boardLabel}</small>}
-                    </div>
-                  </div>
-                  <p>{record.note}</p>
-                </li>;
-              })}</ul>
-            </section>}
-            {!!sampledBoards.length && <section className="patch-board-observation" id="eight-board-samples">
-              <h3>八级棋盘实测</h3>
-              <p>MetaTFT · {placementBatch.patch} {placementBatch.window} · <span title="固定八人，排除纹章和冠冕">固定八人无纹章<span className="sr-only">、无冠冕</span></span></p>
-              <ul>
-                {sampledBoards.map(({ row, note, mean }) => {
-                  const tone = mean <= placementBatch.greenThrough ? "strong" : mean >= placementBatch.redFrom ? "weak" : "middle";
-                  const guide = note.guide && new URL(note.guide, "https://site.invalid");
-                  if (guide) guide.searchParams.set("from", versionUpdateLink(current.id, { query: q, category, anchor: "eight-board-samples" }));
-                  return <li key={row.url}>
-                    <div className="patch-board-heading">
-                      <h4>{guide ? <PatchReadingLink href={guide.pathname + guide.search}>{note.title}</PatchReadingLink> : note.title}</h4>
-                      <PlacementBadge rating={{ ...row, tone, patch: placementBatch.patch, window: placementBatch.window, date: row.observedOn ?? placementBatch.date ?? "" }} />
-                      <a className="patch-source patch-sample-links" href={row.url} target="_blank" rel="noreferrer">查对局</a>
-                    </div>
-                    <p>{note.play}</p>
-                    {!guide && <p className="patch-board-roster">{[...new Set([...(note.cores ?? []), ...row.roster])].map(id => unitMap.get(id)?.name).filter(Boolean).join("、")}</p>}
-                  </li>;
-                })}
-              </ul>
-            </section>}
-          </div>}
-        </div>
+        {owner && databaseConfigured()
+          ? <OwnerAnnouncementEditor key={id} announcement={id} {...content} />
+          : <UpdateAnnouncement {...content} />}
       </div>
-    </div> : <><h1>版本更新</h1><p className="muted">本赛季暂无版本更新。<a className="patch-source" href={officialPatchNotes}>Riot 公告</a></p></>}
+    </div>
   </div>;
 }
