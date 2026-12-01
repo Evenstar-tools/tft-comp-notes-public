@@ -24,6 +24,7 @@ export type PatchRecommendation = {
   position?: number;
   manualBadge?: string;
   launchEntry?: boolean;
+  retainWithoutStats?: true;
   timing?: string;
   upgrade?: string;
   sources?: string[];
@@ -77,6 +78,7 @@ export function applyHomeRecommendationOverrides(batch: PatchRecommendationBatch
       ...(override.position !== undefined && { position: override.position }),
       ...(override.manualBadge && { manualBadge: override.manualBadge }),
       ...(override.launchEntry !== undefined && { launchEntry: override.launchEntry }),
+      ...(override.retainWithoutStats && { retainWithoutStats: true }),
       note: override.note,
       ...(override.sources && { sources: override.sources }),
     } : override);
