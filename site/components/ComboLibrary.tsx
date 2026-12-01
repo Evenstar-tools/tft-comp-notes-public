@@ -10,7 +10,10 @@ import { comboStarMask, comboTierCounts } from "@/domain/combo-tiers";
 import { unlockText } from "@/domain/unlocks";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { trackToolAction } from "@/lib/analytics";
+import { findSmeechMedleyGuide, isSmeechMode, parseSmeechParams, type SmeechGuideBoard } from "@/domain/smeech-solver";
+import { SmeechPlanner } from "./SmeechPlanner";
 type Purpose = "all" | "jazz" | "bronze";
+type Mode = "smeech" | "eight" | "jazz" | "bronze";
 
 type Row = [
   number[],
@@ -28,10 +31,10 @@ type HeldUnit = { stars: 1 | 2; required: boolean };
 const size = 8;
 const smeechMinimum = 9;
 const modes = [
-  { purpose: "all", minimum: smeechMinimum, label: "解锁史密奇 (≥9 羁绊)" },
-  { purpose: "all", minimum: 8, label: "常规 8+ 羁绊" },
-  { purpose: "jazz", minimum: null, label: "爵士乐" },
-  { purpose: "bronze", minimum: null, label: "终身黄铜" },
+  { id: "smeech", label: "9 人口史密奇" },
+  { id: "eight", label: "8 人口" },
+  { id: "jazz", label: "爵士乐" },
+  { id: "bronze", label: "终身黄铜" },
 ] as const;
 const heroes = meta.units;
 // The combo archive only includes countable, non-unique traits.
@@ -192,13 +195,47 @@ function ComboResult({
     </article>
   );
 }
-export function ComboLibrary() {
-  const params = useSearchParams();
+export function ComboLibrary({ guides }: { guides: readonly SmeechGuideBoard[] }) {
+  const search = useSearchParams();
+  const [params] = useState(() => new URLSearchParams(search));
+  const [mode, setMode] = useState<Mode>(() => {
+    if (isSmeechMode(params)) return "smeech";
+    const requested = params.get("mode") ?? params.get("purpose");
+    return requested === "jazz" || requested === "bronze" ? requested : "eight";
+  });
+  const [visited, setVisited] = useState(() => ({ planner: mode === "smeech", archive: mode !== "smeech" }));
+  const [legacyMode, setLegacyMode] = useState<Exclude<Mode, "smeech">>(mode === "smeech" ? "eight" : mode);
+  const medleyGuide = findSmeechMedleyGuide(guides);
+  const usePlanner = mode === "smeech";
+  return <>
+    <header className="combos-heading">
+      <h1>凑羁绊</h1>
+      <div className="combos-modes" role="group" aria-label="组合用途">
+        {modes.map(({ id, label }) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => {
+          setMode(id);
+          if (id !== "smeech") setLegacyMode(id);
+          setVisited(old => ({ planner: old.planner || id === "smeech", archive: old.archive || id !== "smeech" }));
+        }}>{label}</button>)}
+      </div>
+      <nav className="combos-heading-links" aria-label="相关入口">
+        <a href="/traits/medley">合奏组合 <ArrowUpRight size={14} aria-hidden /></a>
+        {medleyGuide && <a href={medleyGuide.href}>{medleyGuide.title} <ArrowUpRight size={14} aria-hidden /></a>}
+      </nav>
+    </header>
+    {visited.planner && <div hidden={!usePlanner}>
+      <SmeechPlanner active={usePlanner} initial={parseSmeechParams(params)} guides={guides} />
+    </div>}
+    {visited.archive && <div hidden={usePlanner}>
+      <LegacyComboLibrary active={!usePlanner} params={isSmeechMode(params) ? new URLSearchParams() : params} mode={legacyMode} />
+    </div>}
+  </>;
+}
+
+function LegacyComboLibrary({ active, params, mode }: { active: boolean; params: URLSearchParams; mode: Exclude<Mode, "smeech"> }) {
+  const purpose: Purpose = mode === "eight" ? "all" : mode;
   const [group, setGroup] = useState<Group>(
     params.get("group") === "high" ? "high" : "default",
   );
-  const requestedPurpose = params.get("purpose");
-  const [purpose, setPurpose] = useState<Purpose>(requestedPurpose === "bronze" || requestedPurpose === "jazz" ? requestedPurpose : "all");
   const [limit, setLimit] = useState(
     [9, 10].includes(Number(params.get("min"))) ? Number(params.get("min")) : 8,
   );
@@ -237,9 +274,16 @@ export function ComboLibrary() {
   const [userActionCount, setUserActionCount] = useState(0);
   const reportedFirstResult = useRef(false);
   const markUserAction = () => setUserActionCount(count => count + 1);
+  const previousPurpose = useRef(purpose);
+  useEffect(() => {
+    if (previousPurpose.current === purpose) return;
+    previousPurpose.current = purpose;
+    setPage(1);
+    markUserAction();
+  }, [purpose]);
   const rows = data[group];
   useEffect(() => {
-    if (rows) return;
+    if (!active || rows) return;
     const controller = new AbortController();
     fetch("/combos/s19-" + group + ".json", { signal: controller.signal })
       .then(async (reply) => {
@@ -252,7 +296,7 @@ export function ComboLibrary() {
         if (!controller.signal.aborted) setFailure("组合数据读取失败");
       });
     return () => controller.abort();
-  }, [rows, group, retry]);
+  }, [active, rows, group, retry]);
   const filtered = useMemo(() => {
     const candidates = (rows ?? []).filter(row =>
       (allOne ? Math.min(row[3], row[4]) : Math.min(row[1], row[2])) >= limit &&
@@ -271,7 +315,7 @@ export function ComboLibrary() {
   }, [rows, limit, requiredIds, heldIds, heldAtTwo, allOne, purpose, minimumBronze, excludeUnlocks]);
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = rows ? Math.min(page, pages) : page;
-  const url = new URLSearchParams();
+  const url = new URLSearchParams({ mode });
   if (purpose !== "all") url.set("purpose", purpose);
   if (purpose === "bronze" && minimumBronze) url.set("bronze", String(minimumBronze));
   if (group === "high") url.set("group", group);
@@ -282,10 +326,10 @@ export function ComboLibrary() {
   const optionalIds = heldIds.filter(id => !hand[id].required);
   if (optionalIds.length) url.set("optional", optionalIds.map(id => heroes[id].id).join("."));
   if (current > 1) url.set("p", String(current));
-  const from = "/combos" + (url.size ? "?" + url.toString() : "");
+  const from = "/combos?" + url.toString();
   useEffect(() => {
-    window.history.replaceState(window.history.state, "", from);
-  }, [from]);
+    if (active) window.history.replaceState(window.history.state, "", from);
+  }, [active, from]);
   useEffect(() => {
     if (userActionCount <= 0 || reportedFirstResult.current) return;
     if (!rows || !filtered.length) return;
@@ -336,30 +380,6 @@ export function ComboLibrary() {
   }
   return (
     <>
-      <header className="combos-heading">
-        <div>
-          <h1>凑羁绊工作台</h1>
-          <p>
-            <span>8 人口极速算高羁绊组合</span>
-            <span className="combos-goal">热补 6035832 · 9 个非唯一羁绊解锁史密奇</span>
-          </p>
-        </div>
-        <div className="combos-modes" role="group" aria-label="组合用途">
-          {modes.map(mode => (
-            <button
-              type="button"
-              key={mode.label}
-              aria-pressed={purpose === mode.purpose && (mode.minimum === null || (limit >= smeechMinimum ? smeechMinimum : 8) === mode.minimum)}
-              onClick={() => {
-                markUserAction();
-                setPurpose(mode.purpose);
-                if (mode.minimum !== null) setLimit(mode.minimum);
-                setPage(1);
-              }}
-            >{mode.label}</button>
-          ))}
-        </div>
-      </header>
       <section className="combos-workbench" aria-label="手牌与组合筛选">
         <div className="combos-workbench-top">
           <div className="combos-hand">
