@@ -81,6 +81,10 @@ test("homepage owner actions expire at the build boundary and carry configured r
   assert.equal(merged.note, override.note);
   assert.equal(merged.group, "featured");
   assert.equal(merged.tier, "OP");
+  const retained = { ...published.entries[0], override: "include", retainWithoutStats: true };
+  const [kept] = applyHomeRecommendationOverrides(published, { ...configured, entries: [retained] });
+  assert.equal(kept.override, "include");
+  assert.equal(kept.retainWithoutStats, true);
   assert.deepEqual(applyHomeRecommendationOverrides({ ...published, build: "next" }, configured), published.entries);
   const tierOnly = { ...published.entries[0], tier: "A-" };
   const featuredOnly = { ...published.entries[0], teamId: alternate, group: "featured" };

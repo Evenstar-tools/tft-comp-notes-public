@@ -330,6 +330,29 @@ test("website recommendation edits replace only manual choices within the curren
   assert.deepEqual(applyOwnerHomeRecommendations(base, undefined, patch), base);
 });
 
+test("a recommendation retained while stats are unavailable survives published card grading", async () => {
+  const { applyOwnerHomeRecommendations } = await import("../domain/owner-content.ts");
+  const patch = read("current-patch");
+  const base = { ...patch, reviewedAt: patch.effectiveAt, entries: [
+    { sectionId, teamId: boardId, status: "conditional", note: "当前保留", group: "fast8",
+      override: "include", retainWithoutStats: true },
+    { sectionId, teamId: stageId, status: "recommended", note: "常规手动卡", override: "include" },
+  ] };
+  const grade = { sectionId, teamId: boardId, tier: "A+" };
+  const [retained, ordinary] = applyOwnerHomeRecommendations(base, [grade], patch).entries;
+  assert.equal(retained.override, "include");
+  assert.equal(retained.tier, "A+");
+  assert.equal(retained.group, "fast8");
+  assert.equal(ordinary.override, undefined);
+  const [hidden] = applyOwnerHomeRecommendations(base, [{ ...grade, override: "exclude" }], patch).entries;
+  assert.equal(hidden.override, "exclude");
+  const [positioned] = applyOwnerHomeRecommendations(base, [{ ...grade, override: "pin", position: 2 }], patch).entries;
+  assert.equal(positioned.override, "pin");
+  assert.equal(positioned.position, 2);
+  const [nextBuild] = applyOwnerHomeRecommendations(base, [grade], { ...patch, build: "new" }).entries;
+  assert.equal(nextBuild.override, undefined);
+});
+
 test("owner drawer can move a selected card to featured, grade it in position, and restore automatic grouping", async () => {
   const source = readFileSync(new URL("../components/OwnerPageEditor.tsx", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });

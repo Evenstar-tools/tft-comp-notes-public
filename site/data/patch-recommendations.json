@@ -134,7 +134,8 @@
       "sources": [
         "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Choreographer19_3&trait=DA_Manager19_2&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&queue=PBE&patch=19.1&b_patch=c&days=3"
       ],
-      "override": "include"
+      "override": "include",
+      "retainWithoutStats": true
     },
     {
       "sectionId": "sample-block-0251",
