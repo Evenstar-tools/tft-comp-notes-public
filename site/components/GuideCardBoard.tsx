@@ -1,7 +1,7 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { equipmentLabel } from "@/domain/guide-equipment";
 import { guideRoster, type GuideRole } from "@/domain/guide-reading";
-import { traitCounts, traitGroup, usedPopulation } from "@/domain/team";
+import { boardPopulation, traitCounts, traitGroup } from "@/domain/team";
 import type { Season, Team } from "@/domain/types";
 import { Board } from "./Board";
 import { Stars, TraitBadge } from "./Glyphs";
@@ -35,7 +35,8 @@ export function GuideCardBoard({ team, data, roles, chaseTargets, eager, title, 
     return [`${unit.name} ${core} ${piece.stars} 星`, equipment].filter(Boolean).join(" ");
   }).join("、");
   const action = expanded ? "收起快看" : "快看棋盘";
-  const level = usedPopulation(team.pieces);
+  const level = boardPopulation(team);
+  const flexSlots = team.flexSlots ?? [];
 
   return <button className="guide-card-board-toggle" type="button" aria-label={action + " · " + title}
     aria-expanded={expanded} aria-controls={expanded ? controls : undefined}
@@ -74,6 +75,10 @@ export function GuideCardBoard({ team, data, roles, chaseTargets, eager, title, 
             </>}
           </span>;
         })}
+        {flexSlots.map((slot, index) => <span className="guide-card-avatar guide-card-flex-slot" key={"flex-" + slot.position + "-" + index}
+          title={slot.label ? `灵活位 · ${slot.label}` : "灵活位"}>
+          <span className="guide-card-portrait guide-card-flex-portrait" aria-hidden="true">?</span>
+        </span>)}
       </span>
     </>}
   </button>;
@@ -89,7 +94,7 @@ export function GuideQuickView({ id, team, data, roles, note, href }: {
 
   return <section id={id} className="guide-quick-view" aria-labelledby={id + "-title"}>
     <div className="read-board">
-      <Board data={data} pieces={team.pieces} instrumentPositions={team.instrumentPositions}
+      <Board data={data} pieces={team.pieces} flexSlots={team.flexSlots} instrumentPositions={team.instrumentPositions}
         selectedId={null} targeting={null} onCell={() => {}} readOnly />
     </div>
     <div className="guide-quick-view-gear">

@@ -132,9 +132,24 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
         continue;
       }
       const member = members.get(index);
+      const flexSlot = !member ? board.flexSlots?.find(slot => slot.position === index) : undefined;
       hexPath(c, x, top, w, h);
-      c.fillStyle = member ? "#54475f" : "#2e3042";
+      c.fillStyle = member ? "#54475f" : flexSlot ? "#373147" : "#2e3042";
       c.fill();
+      if (flexSlot) {
+        c.save();
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.font = `700 ${Math.round(w * .44)}px Georgia, serif`;
+        c.fillStyle = "#e6c786";
+        c.fillText("?", x + w / 2, top + h * (flexSlot.label ? .43 : .50));
+        if (flexSlot.label) {
+          font(c, 11, 650);
+          c.fillStyle = "rgba(240,224,188,.9)";
+          c.fillText(flexSlot.label, x + w / 2, top + h * .74, w - 8);
+        }
+        c.restore();
+      }
       if (member) {
         c.save();
         c.clip();
@@ -157,8 +172,8 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
         c.restore();
       }
       hexPath(c, x, top, w, h);
-      c.strokeStyle = member ? border[member.unit.cost] ?? "#fff" : "#404455";
-      c.lineWidth = member ? 2 : .65;
+      c.strokeStyle = member ? border[member.unit.cost] ?? "#fff" : flexSlot ? "#c59d52" : "#404455";
+      c.lineWidth = member ? 2 : flexSlot ? 1.4 : .65;
       c.stroke();
       if (member) {
         drawBoardStars(c, member.piece.stars, x, top, w, h);

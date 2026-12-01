@@ -116,6 +116,20 @@
   border-radius: 5px;
 }
 
+.guide-card-flex-portrait {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 52%, var(--line));
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+  color: var(--accent);
+  font-family: "Palatino Linotype", "Constantia", "Book Antiqua", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .guide-card-portrait .guide-card-stars {
   display: flex;
   position: absolute;

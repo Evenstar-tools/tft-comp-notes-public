@@ -57,7 +57,13 @@ export function auditGuideBoard(team, roles, data, { rangedOlaf = false } = {}) 
   const range = ({ unitId }) => unitId === "olaf" && rangedOlaf ? 4 : units.get(unitId)?.attackRange ?? units.get(unitId)?.stats?.range ??
     (s19BacklineCarries.has(unitId) ? 4 : s19Fighters.has(unitId) ? 1 : undefined);
 
-  if (!carries.length || !tanks.length) flag("missing-roles", "棋盘需明确标注上场主C和主坦");
+  const flexSlots = Array.isArray(team.flexSlots) ? team.flexSlots : [];
+  const hasFlexTank = flexSlots.some(slot => slot?.label === "主坦");
+  if (!carries.length || (!tanks.length && !hasFlexTank)) flag("missing-roles", "棋盘需明确标注上场主C和主坦");
+  const flexPositions = new Set(flexSlots.map(slot => slot?.position));
+  if (flexPositions.size !== flexSlots.length || flexSlots.some(slot => !validPosition(slot?.position) || positions.has(slot.position))) {
+    flag("invalid-flex-slots", "灵活占位格有重叠、越界或与上场棋子冲突");
+  }
   if (positions.size !== pieces.length || pieces.some(piece => !validPosition(piece.position))) {
     flag("invalid-positions", "棋盘有重叠或越界的上场棋子");
   }

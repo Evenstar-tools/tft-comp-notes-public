@@ -9640,16 +9640,8 @@
       "sectionId": "medley-sona",
       "population": 10,
       "roster": [
-        "annie",
-        "braum",
-        "jinx",
-        "lucian",
-        "shyvana",
         "smeech",
-        "sona",
-        "swain",
-        "viego",
-        "yuumi"
+        "sona"
       ],
       "conditions": {
         "kind": "core",
@@ -9663,112 +9655,20 @@
       "sampleScope": "全人口解锁参考 · 3合奏、娑娜与史密奇同场 · 含幸存者偏差 · 纹章、人口装不限",
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Collab19_1&unit=DA_Sona19-1&unit=DA_Smeech19-1&queue=PBE&patch=19.1&b_patch=c&days=3",
       "placementCounts": [
-        10949,
-        2740,
-        1618,
-        1219,
-        1012,
-        785,
-        521,
-        223
+        11109,
+        2780,
+        1660,
+        1242,
+        1045,
+        801,
+        540,
+        230
       ],
-      "games": 19067,
+      "games": 19407,
       "observedOn": "2026-12-01",
-      "mean": 2.17,
-      "topFourRate": 0.8667330990716946,
-      "winRate": 0.5742382126186605
-    },
-    {
-      "sectionId": "medley-sona",
-      "population": 9,
-      "roster": [
-        "annie",
-        "braum",
-        "camille",
-        "jinx",
-        "lucian",
-        "shyvana",
-        "smeech",
-        "swain",
-        "yuumi"
-      ],
-      "conditions": {
-        "kind": "core",
-        "teamId": "5837173d-ab45-4aa7-a0d0-12958d68ff52",
-        "coreRoster": [
-          "shyvana",
-          "smeech"
-        ],
-        "population": 9
-      },
-      "build": "6056524",
-      "promotionCore": true,
-      "detailOnly": true,
-      "sampleNote": "只统计已解锁史密奇的九级结算。",
-      "sampleScope": "9级结算 · 3合奏、希瓦娜与史密奇 · 纹章、人口装不限",
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Collab19_1&unit=DA_Shyvana19-1&unit=DA_Smeech19-1&level=9&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "placementCounts": [
-        56,
-        68,
-        125,
-        191,
-        200,
-        176,
-        178,
-        71
-      ],
-      "games": 1065,
-      "observedOn": "2026-12-01",
-      "mean": 4.88,
-      "topFourRate": 0.4131455399061033,
-      "winRate": 0.05258215962441314
-    },
-    {
-      "sectionId": "medley-sona",
-      "population": 10,
-      "roster": [
-        "annie",
-        "braum",
-        "jinx",
-        "lucian",
-        "shyvana",
-        "smeech",
-        "sona",
-        "swain",
-        "viego",
-        "yuumi"
-      ],
-      "conditions": {
-        "kind": "core",
-        "teamId": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
-        "coreRoster": [
-          "shyvana",
-          "smeech",
-          "sona"
-        ],
-        "population": 10
-      },
-      "build": "6056524",
-      "promotionCore": true,
-      "detailOnly": true,
-      "sampleNote": "含幸存者偏差，均名不能用来估算升十收益。",
-      "sampleScope": "10级结算 · 3合奏、希瓦娜、史密奇与娑娜同场 · 纹章、人口装不限",
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Collab19_1&unit=DA_Shyvana19-1&unit=DA_Smeech19-1&unit=DA_Sona19-1&level=10&queue=PBE&patch=19.1&b_patch=c&days=3",
-      "placementCounts": [
-        1388,
-        491,
-        277,
-        200,
-        151,
-        81,
-        75,
-        18
-      ],
-      "games": 2681,
-      "observedOn": "2026-12-01",
-      "mean": 2.2,
-      "topFourRate": 0.8787765759045132,
-      "winRate": 0.5177172696754943
+      "mean": 2.18,
+      "topFourRate": 0.8652032771680321,
+      "winRate": 0.5724223218426341
     }
   ],
   "edition": "s19-pbe-19.1",

@@ -35,7 +35,8 @@ test("every published board equips its main carries and tanks", () => {
       const label = section.title + " / " + team.name;
       const carries = roster.filter(member => ["主C", "主输出", "前期输出"].includes(member.role));
       const tanks = roster.filter(member => member.role === "主坦");
-      if (!carries.length || !tanks.length) incomplete.push(label + " 缺主C或主坦");
+      const hasFlexTank = Array.isArray(team.flexSlots) && team.flexSlots.some(slot => slot?.label === "主坦");
+      if (!carries.length || (!tanks.length && !hasFlexTank)) incomplete.push(label + " 缺主C或主坦");
       for (const { piece, unit } of [...carries, ...tanks]) {
         const valid = piece.items.every(id => gameData.items.some(item => item.id === id && item.category !== "component"));
         const full = piece.items.length === 3 || (piece.items.length === 1 && piece.items[0] === "TFT_Item_ThiefsGloves");

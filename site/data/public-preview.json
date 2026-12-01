@@ -32121,7 +32121,6 @@
       "kind": "guide",
       "primaryTeamId": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
       "stageTeamIds": [
-        "384e0481-971e-4c90-a71c-7dd2781df2b2",
         "5837173d-ab45-4aa7-a0d0-12958d68ff52"
       ],
       "summaryBlockId": "bbc33db7-b413-477f-a751-e2657f0483fc",
@@ -32129,7 +32128,7 @@
         {
           "id": "bbc33db7-b413-477f-a751-e2657f0483fc",
           "type": "text",
-          "text": "有经济或连胜强化，或本局低费合奏来得早再进。九级史密奇稳不住、升十后还没钱搜娑娜，就留九补质量。"
+          "text": "经济或连胜强化开局，或前期能连胜过渡且本局合奏好开时进。九级史密奇稳不住、升十后没钱搜娑娜，就留九级吃分。"
         },
         {
           "id": "68969c58-5b5c-4195-a946-20c1136b1cc8",
@@ -32145,7 +32144,7 @@
         {
           "id": "e1efec8c-bca7-415d-89a3-7ed760866507",
           "type": "text",
-          "text": "前期围绕本局搭档保连胜，尽早开3合奏滚复制体和灵感，留自然来牌省钱升级，不追三星。"
+          "text": "107 只有娑娜和史密奇两张七费是固定核心，其余八格每把不同，按本局合奏池与自然来牌灵活拼，比较考验连胜内功、牌库利用率与单卡强度认知。"
         },
         {
           "id": "9f7d8dfb-7b68-4773-8f53-9e12e25e89ab",
@@ -32180,132 +32179,67 @@
           ]
         },
         {
-          "id": "89a26757-8267-46a6-b01e-d5b586418cf5",
-          "type": "heading",
-          "text": "8级 · 3合奏稳血",
-          "level": 3
-        },
-        {
-          "id": "93f2e415-6194-4dba-bdac-42e26e0c2ef7",
-          "type": "text",
-          "text": "第2组用卡蜜尔过渡，配希瓦娜和悠米开3合奏。四阶段搜出两星希瓦娜、金克丝就停手存钱。"
-        },
-        {
           "id": "465ddf05-ac8f-4c50-8b22-2fef98cfff3e",
           "type": "heading",
-          "text": "9级 · 凑9羁绊解史密奇",
+          "text": "9级 · 开合奏解史密奇",
           "level": 3
         },
         {
           "id": "ff70c902-9815-4a5a-8582-e59845995a8b",
           "type": "text",
-          "text": "升九先补凯隐点亮9个非唯一羁绊，买到史密奇后同格换下凯隐并转交战士装。保3合奏，把玩家对战灵感叠满20次。"
+          "text": "前期围绕本局低费合奏打连胜，尽早开3合奏靠每7次灵感白嫖复制体滚经济；不追三星，做好牌库利用率，自然来什么强势两星单卡就用什么过渡，留四费主坦和带装C稳血。"
         },
         {
-          "id": "51b8e303-ff7c-4e65-9185-ca72d40b1e01",
+          "id": "2d9b8f7a-4b4e-4b3c-8d1a-0c8b1a91e301",
+          "type": "text",
+          "text": "上九优先用四费加低费搭满9个非唯一羁绊解锁史密奇接战士装（直接点「史密奇解锁器」按手头牌即时配盘），同时保3合奏把玩家对战灵感叠满20次。"
+        },
+        {
+          "id": "5c6ea5b7-66db-48ab-9826-26bf39c11302",
           "type": "heading",
           "text": "10级 · 合奏琴女",
           "level": 3
         },
         {
-          "id": "c885d1a2-46a2-4d25-b8b7-cfb7756165a3",
+          "id": "c4d7a10d-615b-46b9-b9b2-61a02c5f9b03",
           "type": "text",
-          "text": "有20次灵感且升十后还能搜牌再上十。第2组合奏下，娑娜和希瓦娜、悠米开3合奏，腾出的卡蜜尔位换佛耶戈保双屠戮。"
+          "text": "满20次灵感且升十后还能搜牌再上十补娑娜，其余位置继续留当把高强度四五费单卡与3合奏（娑娜上场可接掉最弱合奏位）。主打羁绊优先选 K/DA 形态开 3 K/DA，没条件再选心之钢开 3 心之钢。"
         },
         {
-          "id": "d8c4b328-c651-4422-bf65-9c0fa45ba81b",
+          "id": "d7b0ef5a-78e9-4fd8-b29b-2c4d9f1a8e04",
           "type": "text",
-          "text": "琴女不普攻，额外攻击力和攻速转法强。启动用蓝霸符和适应性头盔，第三件大天使缺件可换鬼书或帽子，别做青龙刀。"
+          "text": "琴女不普攻，额外攻击力和攻速转法强，基本所有输出装都能接。优先保证1–2件回蓝装（蓝霸符优于适应性头盔，不要做青龙刀），面板装红霸符、帽子、杀人剑、正义之手、法穿都能接；战士装给史密奇，肉装给当把四费主坦。"
         },
         {
-          "id": "b598c05f-ae1f-4643-b3c7-92855312d8ab",
-          "type": "text",
-          "text": "按场上还差一人的主力羁绊选「主打」。按本局合奏池灵活换牌，琴女上场后用她接最弱的合奏位。"
-        },
-        {
-          "id": "dd6b9539-2a99-4200-9955-8bdf31be443a",
+          "id": "f5179e0c-2270-48ba-b7a1-96a0e62b5c05",
           "type": "heading",
           "text": "各棋盘配装",
           "level": 3
         },
         {
-          "id": "58e25c09-6280-41a3-aa8c-069a2f736efc",
+          "id": "b1344d47-8485-4919-a9f2-0d586e8a4c06",
           "type": "text",
-          "text": "棋盘配装 · 8级 · 3合奏稳血\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：希瓦娜。狂徒铠甲、石像鬼石板甲、振奋盔甲。"
+          "text": "棋盘配装 · 9级 · 开合奏解史密奇\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。"
         },
         {
-          "id": "9e19d575-350a-4149-8fd5-0e576163259f",
+          "id": "a2961c88-3f47-4a34-b0f9-4e119b7d6f07",
           "type": "text",
-          "text": "棋盘配装 · 9级 · 凑9羁绊解史密奇\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n主坦：希瓦娜。狂徒铠甲、石像鬼石板甲、振奋盔甲。\n副C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。"
-        },
-        {
-          "id": "147d5e10-66db-4f2e-bca3-d74dd06e5004",
-          "type": "text",
-          "text": "棋盘配装 · 10级 · 合奏琴女\n主C：娑娜。蓝霸符、适应性头盔、大天使之杖。\n主坦：希瓦娜。狂徒铠甲、石像鬼石板甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n副C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。"
+          "text": "棋盘配装 · 10级 · 合奏琴女\n主C：娑娜。蓝霸符、适应性头盔、大天使之杖。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。"
         }
       ],
       "teams": [
         {
           "id": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
           "name": "10级 · 合奏琴女",
+          "webTitle": "10级 · 合奏琴女",
           "category": "高费阵容",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-12-01T10:28:07Z",
+          "notes": "满20次灵感且升十后有钱搜牌上娑娜，其余8格按本局合奏与高强度四五费灵活拼。",
+          "revision": 2,
+          "updatedAt": "2026-12-01T14:55:00.000Z",
           "sectionId": "medley-sona",
           "pieces": [
             {
-              "instanceId": "6a3bd577-dc5e-45d6-936b-6e3f5cb44a0d",
-              "unitId": "annie",
-              "position": 1,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "a573d1f9-4c3f-422c-bb01-03509e0e47ae",
-              "unitId": "shyvana",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "6972f5b4-0ee7-4ece-b770-d2c5f9eb4c86",
-              "unitId": "braum",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "454c75ec-5186-4127-84f2-c24f9fb0d180",
-              "unitId": "smeech",
-              "position": 7,
-              "stars": 1,
-              "items": [
-                "TFT_Item_Bloodthirster",
-                "TFT_Item_SteraksGage",
-                "TFT_Item_TitansResolve"
-              ]
-            },
-            {
-              "instanceId": "650008d0-aa6f-4aa1-8ce3-cc6da0f8be93",
-              "unitId": "swain",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "66f349ed-12bb-4600-b191-2fd13e8c56ea",
-              "unitId": "viego",
-              "position": 13,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "56553134-5d85-40bb-911b-2692d86f5153",
+              "instanceId": "7f11c52d-4c88-4c4b-9e94-41c88101a001",
               "unitId": "sona",
               "position": 21,
               "stars": 1,
@@ -32316,145 +32250,7 @@
               ]
             },
             {
-              "instanceId": "5e8bceae-792b-4cdf-b561-857fc82e0158",
-              "unitId": "lucian",
-              "position": 22,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "b1a59dc8-f704-437c-914e-8712e0a90971",
-              "unitId": "yuumi",
-              "position": 25,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "0e104b79-1802-49f7-8406-30e4201c5eb6",
-              "unitId": "jinx",
-              "position": 27,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_InfinityEdge",
-                "TFT_Item_LastWhisper"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "384e0481-971e-4c90-a71c-7dd2781df2b2",
-          "name": "8级 · 3合奏稳血",
-          "category": "高费阵容",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-12-01T10:28:07Z",
-          "sectionId": "medley-sona",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "c010821e-2a55-40aa-9126-d158d82b641c",
-              "unitId": "annie",
-              "position": 1,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "c0cc954d-189a-40ab-848f-4a67507502ce",
-              "unitId": "shyvana",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "7f324c25-6cdc-4d10-addb-70b0ebdc024f",
-              "unitId": "braum",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "35648ad1-27f0-454e-aadc-769b537c8f26",
-              "unitId": "swain",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "2e275b9b-49bc-4ae9-9acc-4f6987b275c4",
-              "unitId": "camille",
-              "position": 13,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "549ea850-cce1-436f-822e-12c1cfca6989",
-              "unitId": "lucian",
-              "position": 22,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "4cd8d7da-b989-4072-a3d0-de8ce96dfade",
-              "unitId": "yuumi",
-              "position": 25,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "8289f087-87d1-4289-9c38-2888c776c774",
-              "unitId": "jinx",
-              "position": 27,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_InfinityEdge",
-                "TFT_Item_LastWhisper"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "5837173d-ab45-4aa7-a0d0-12958d68ff52",
-          "name": "9级 · 凑9羁绊解史密奇",
-          "category": "高费阵容",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-12-01T10:28:07Z",
-          "sectionId": "medley-sona",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "db2b95b5-1687-4e4a-9f72-72d8806ec4ae",
-              "unitId": "annie",
-              "position": 1,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "c7bf73d5-c312-466a-af32-1d2cc8fd6f64",
-              "unitId": "shyvana",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "4e11d52d-f05d-4be6-b4f9-bb2f8652eb50",
-              "unitId": "braum",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "153c1416-eda8-4f36-a9f4-0c7b3dfa5bcf",
+              "instanceId": "7f11c52d-4c88-4c4b-9e94-41c88101a002",
               "unitId": "smeech",
               "position": 7,
               "stars": 1,
@@ -32463,45 +32259,98 @@
                 "TFT_Item_SteraksGage",
                 "TFT_Item_TitansResolve"
               ]
+            }
+          ],
+          "flexSlots": [
+            {
+              "position": 1,
+              "label": "前排"
             },
             {
-              "instanceId": "5e56afe0-3e88-49b7-9381-eab2f9e6df7f",
-              "unitId": "swain",
-              "position": 9,
-              "stars": 2,
-              "items": []
+              "position": 3,
+              "label": "主坦"
             },
             {
-              "instanceId": "b4b13c02-aefe-4527-8567-5bd4d6ee2a8b",
-              "unitId": "camille",
-              "position": 13,
-              "stars": 2,
-              "items": []
+              "position": 5,
+              "label": "前排"
             },
             {
-              "instanceId": "1c02458c-41b0-4aeb-b2cb-58b789633049",
-              "unitId": "lucian",
-              "position": 22,
-              "stars": 2,
-              "items": []
+              "position": 10,
+              "label": "合奏"
             },
             {
-              "instanceId": "70b52cd7-3b5f-403b-a357-30a6e6efbe60",
-              "unitId": "yuumi",
+              "position": 12,
+              "label": "合奏"
+            },
+            {
+              "position": 23,
+              "label": "灵活"
+            },
+            {
               "position": 25,
-              "stars": 2,
-              "items": []
+              "label": "灵活"
             },
             {
-              "instanceId": "4f0f0999-7ed5-47ce-a4d6-2529f7dcde8a",
-              "unitId": "jinx",
               "position": 27,
-              "stars": 2,
+              "label": "灵活"
+            }
+          ]
+        },
+        {
+          "id": "5837173d-ab45-4aa7-a0d0-12958d68ff52",
+          "name": "9级 · 开合奏解史密奇",
+          "webTitle": "9级 · 开合奏解史密奇",
+          "category": "高费阵容",
+          "boardRole": "stage",
+          "notes": "前期开3合奏连胜滚经济，上九用四费加低费凑9非唯一羁绊解锁史密奇，叠满20次灵感冲十。",
+          "revision": 2,
+          "updatedAt": "2026-12-01T14:55:00.000Z",
+          "sectionId": "medley-sona",
+          "pieces": [
+            {
+              "instanceId": "7f11c52d-4c88-4c4b-9e94-41c88102a001",
+              "unitId": "smeech",
+              "position": 7,
+              "stars": 1,
               "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_InfinityEdge",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_TitansResolve"
               ]
+            }
+          ],
+          "flexSlots": [
+            {
+              "position": 1,
+              "label": "前排"
+            },
+            {
+              "position": 3,
+              "label": "主坦"
+            },
+            {
+              "position": 5,
+              "label": "前排"
+            },
+            {
+              "position": 10,
+              "label": "合奏"
+            },
+            {
+              "position": 12,
+              "label": "合奏"
+            },
+            {
+              "position": 21,
+              "label": "灵活"
+            },
+            {
+              "position": 24,
+              "label": "灵活"
+            },
+            {
+              "position": 27,
+              "label": "灵活"
             }
           ]
         }

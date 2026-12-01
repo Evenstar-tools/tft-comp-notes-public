@@ -2,7 +2,7 @@ import type { Section } from "./document";
 import { sectionTeams } from "./document-flow";
 import { allBlocks, authoredParagraphs, guideBoardName, guideBody, guideRoster, legacyHyperpopFinalAdvice, oceanGravesGuideId, oceanGravesUnlockBoardId, primaryFirst, readingNotes } from "./guide-reading";
 import { unlockText } from "./unlocks";
-import { traitCounts, usedPopulation } from "./team";
+import { boardPopulation, traitCounts, usedPopulation } from "./team";
 import { rerollRoute } from "./reroll-stages";
 import { boardStages, readTeamStage, stageLabels } from "./team-stages";
 import type { Season, Team } from "./types";
@@ -86,7 +86,7 @@ function teamCaption(team: Team) {
   const capPrefix = /^(?:[一二三四五六七八九十]|\d{1,2})\s*(?:级|人口)上限(?=$|[\s·])/;
   const cap = capPrefix.test(label);
   const name = label.replace(cap ? capPrefix : levelPattern, "").replace(/^[\s·|｜：:]+/, "").replace(/^成型\s*[·|｜]\s*/, "");
-  const level = usedPopulation(team.pieces) + (cap ? "级上限" : "级");
+  const level = boardPopulation(team) + (cap ? "级上限" : "级");
   return { level, name };
 }
 
@@ -112,7 +112,7 @@ export function posterFilename(section: Section | undefined, team: Team, format:
   const readableTitle = safe(title);
   const name = readableTitle + "-" + suffix;
   if (name.length <= 86) return name + ".png";
-  const compactSuffix = usedPopulation(team.pieces) + "级-" + formatName;
+  const compactSuffix = boardPopulation(team) + "级-" + formatName;
   return readableTitle.slice(0, 85 - compactSuffix.length).replace(/[.\s-]+$/, "") + "-" + compactSuffix + ".png";
 }
 
@@ -248,7 +248,7 @@ export function posterOperations(section: Section | undefined, current: Team, da
   }
   const main = section && mainBoard(section);
   const sequence = current.id === main?.id ? [...stages, current] : [current, ...stages];
-  const ordered = sequence.sort((a, b) => usedPopulation(a.pieces) - usedPopulation(b.pieces));
+  const ordered = sequence.sort((a, b) => boardPopulation(a) - boardPopulation(b));
   const onMainLine = main && (current.id === main.id || section?.stageTeamIds?.includes(current.id));
   const mainLine = section && onMainLine ? [main, ...posterStageOptions(section, main)] : [];
   const routeBlocks = section && new Set(mainLine.flatMap(board => guideBody(section, board).current.map(block => block.id)));

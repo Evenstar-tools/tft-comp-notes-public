@@ -8,7 +8,7 @@ import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/gu
 import { primaryFirst } from "@/domain/guide-reading";
 import { AD_GRAVES_BOARD_IDS } from "@/domain/guide-identities";
 import { oceanGravesGuideId, oceanGravesUnlockBoardId } from "@/domain/guide-reading";
-import { traitCounts, usedPopulation } from "@/domain/team";
+import { boardPopulation, traitCounts } from "@/domain/team";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
 import type { Section } from "@/domain/document";
 import type { Team } from "@/domain/types";
@@ -62,7 +62,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
     records: samples.records.filter(record => !record.sourcePeriod && record.games >=
       (placementEvidenceKind(record) === "augment" ? 1 : samples.minGames)),
   } : samples;
-  return findPlacement(visibleSamples, team.pieces.map(piece => piece.unitId), usedPopulation(team.pieces), {
+  return findPlacement(visibleSamples, team.pieces.map(piece => piece.unitId), boardPopulation(team), {
     edition: data.id,
     augmentId,
     teamId: team.id,

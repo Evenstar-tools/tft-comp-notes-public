@@ -299,7 +299,6 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "7ca75194-155a-4f65-9d18-c27d7c8738dd": "lv8",
   } },
   "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七"] }, boards: {
-    "384e0481-971e-4c90-a71c-7dd2781df2b2": "lv8",
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",
     "9583ca20-c0b0-4922-8990-b2f8bebd28be": "lv10",
   } },

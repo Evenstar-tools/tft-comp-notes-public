@@ -2,7 +2,7 @@ import type { ContentBlock, Section } from "./document";
 import type { Piece, Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
 import { rerollRoute } from "./reroll-stages.ts";
-import { guideBoardKind, usedPopulation } from "./team.ts";
+import { boardPopulation, guideBoardKind, usedPopulation } from "./team.ts";
 import { AD_GRAVES_BOARD_IDS, GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
 import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
@@ -236,7 +236,7 @@ export function guideRoute(section: Section, teams: Team[], current: Team): { ph
   const oceanGraves = section.id === oceanGravesGuideId;
   const guide = section.id;
   if (guide === GUIDE_SECTION_IDS.jazzJinx) {
-    const steps = [...teams].sort((a, b) => usedPopulation(a.pieces) - usedPopulation(b.pieces))
+    const steps = [...teams].sort((a, b) => boardPopulation(a) - boardPopulation(b))
       .map(team => ({ label: guideBoardName(team), text: "", team }));
     return { phases: steps.slice(0, 1), choices: steps.slice(1) };
   }
@@ -257,14 +257,14 @@ export function guideRoute(section: Section, teams: Team[], current: Team): { ph
   if (!oceanGraves && staged && (staged.stages.length || staged.variants.length)) {
     const phases = staged.stages.map(stage => ({ label: stage.name, text: "", team: stage.team }));
     if (!phases.some(step => step.team.id === staged.final.id)) {
-      const population = usedPopulation(staged.final.pieces);
-      const chase = isSlowRoll(authoredStrategy(section)) && staged.stages.some(stage => usedPopulation(stage.team.pieces) < population);
+      const population = boardPopulation(staged.final);
+      const chase = isSlowRoll(authoredStrategy(section)) && staged.stages.some(stage => boardPopulation(stage.team) < population);
       const upper = isHyperpopMain(section, staged.final) || /^[一二三四五六七八九十\d]+级\s*上限/.test(guideBoardName(staged.final));
       const label = population + "级" + (upper ? "上限" : chase ? "补齐" : "成型");
       phases.push({ label, text: "", team: staged.final });
     }
     if (staged.stages.some(stage => stage.boardRole === "stage")) {
-      phases.sort((a, b) => usedPopulation(a.team.pieces) - usedPopulation(b.team.pieces));
+      phases.sort((a, b) => boardPopulation(a.team) - boardPopulation(b.team));
     }
     const choices = staged.variants.map(variant => ({ label: variant.name, text: variant.notes, team: variant.team }));
     return { phases, ...(choices.length && { choices }) };
@@ -420,13 +420,13 @@ export function guideStrategyLabel(section: Section, team: Team, data: Season, p
   const tag = guidePlaystyle(section, team);
   const formation = tag === "84" ? 8 : tag === "95" ? 9 : undefined;
   if (!formation) return;
-  const population = usedPopulation(team.pieces);
+  const population = boardPopulation(team);
   if (population === formation || (population > formation && kind !== "变阵")) return formation + "级成型";
 }
 
 /** Only explicit rolling instructions count. A final board's population may be higher. */
 export function guideRollLevel(section: Section, team: Team): number | undefined {
-  if (section.reroll?.stages.some(stage => stage.teamId === team.id && !stage.boardRole)) return usedPopulation(team.pieces);
+  if (section.reroll?.stages.some(stage => stage.teamId === team.id && !stage.boardRole)) return boardPopulation(team);
   const { current } = guideBody(section, team);
   const paragraphs = authoredParagraphs({ ...section, blocks: current }).map(block => block.text ?? "");
   const bullets = current.filter(block => block.type === "bullet" || block.type === "ordered").map(block => block.text ?? "");

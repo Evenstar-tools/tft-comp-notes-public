@@ -6,7 +6,7 @@ import { fixedBoardPlacementDetail, placementEvidenceKind, type PlacementBatch, 
 import { guideBoardName, primaryFirst } from "./guide-reading.ts";
 import { heroAugmentForGuide, heroAugmentCategory } from "./hero-augments.ts";
 import { authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "./reroll-stages.ts";
-import { usedPopulation } from "./team.ts";
+import { boardPopulation } from "./team.ts";
 import type { Team } from "./types";
 import { isLiveLaunchTransition } from "./version-updates.ts";
 
@@ -25,7 +25,7 @@ type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
 type Thresholds = Pick<PlacementBatch, "minGames" | "greenThrough" | "redFrom">;
 type Phase = { team?: Team; label: string; text: string; detail?: string };
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
-const population = (board: Team) => usedPopulation(board.pieces);
+const population = (board: Team) => boardPopulation(board);
 const plainMetaTftUnit = /^DA_[A-Za-z0-9]+-\d+$/;
 
 function addedSeats(a: Team, b: Team) {
