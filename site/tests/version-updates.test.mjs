@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { splitSections } from "../domain/document-flow.ts";
-import { activePatchBadge, isVersionUpdate, publishedVersionUpdates, versionUpdateLink } from "../domain/version-updates.ts";
-import { currentBuildReference, findPatchObjects, publishedPatchCallouts, splitHighlightLine } from "../domain/patch-reference.ts";
+import { activePatchBadge, isVersionUpdate, pbeUpdateEdition, publishedVersionUpdates, versionUpdateLink } from "../domain/version-updates.ts";
+import { currentBuildReference, findPatchObjects, hasPatchUpdateContent, publishedPatchCallouts, splitHighlightLine } from "../domain/patch-reference.ts";
 import { patchReferences } from "../data/patch-notes.ts";
 import { guideLink, validVersionReturn } from "../domain/guide-reading.ts";
 import { itemGuideOrigin, itemLink } from "../domain/links.ts";
@@ -23,6 +23,9 @@ test("the home badge and update landing use the active build at Beijing midnight
   assert.equal(nextReference.id, "pbe-6050000");
   assert.equal(nextReference.date, "2026-11-29");
   assert.equal(nextReference.source.url, next.sourceUrl);
+  assert.equal(hasPatchUpdateContent(nextReference), false);
+  assert.equal(hasPatchUpdateContent(currentBuildReference(current, patchReferences)), false);
+  assert.equal(hasPatchUpdateContent(patchReferences.find(reference => reference.id === "pbe-5986652")), true);
 
   const live = { ...next, seasonId: "s19-live", updateId: "s19-live-start", metaTftPatch: { patch: "19.1" } };
   assert.equal(activePatchBadge(live), "19.1 · 11/29");
@@ -54,6 +57,11 @@ test("published Feishu briefs stay in their own season and environment after a s
   assert.deepEqual(publishedVersionUpdates("s19-pbe-19.2", pbe).map(s => s.id), ["launch"]);
   const carried = { ...live, sections: live.sections.map(s => ({ ...s, updateEdition: "s19-pbe-19.1" })) };
   assert.deepEqual(publishedVersionUpdates("s19-live-19.2", carried), []);
+  assert.equal(pbeUpdateEdition("s19-live-19.2"), "s19-pbe");
+  assert.deepEqual(publishedVersionUpdates("s19-pbe", carried), []);
+  assert.deepEqual(publishedVersionUpdates("s19-pbe", carried, { archived: true }).map(s => s.id), ["launch"]);
+  assert.deepEqual(publishedVersionUpdates("s19-pbe", live, { archived: true }), []);
+  assert.deepEqual(publishedVersionUpdates("s20-pbe", carried, { archived: true }), []);
   assert.equal(versionUpdateLink("launch"), "/updates?entry=launch");
 });
 

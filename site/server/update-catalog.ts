@@ -3,30 +3,44 @@ import currentPatch from "@/data/current-patch.json";
 import { patchReferences } from "@/data/patch-notes";
 import type { Publication } from "@/domain/document";
 import type { AnnouncementFields } from "@/domain/owner-content";
-import { chapterMatchesPatch, currentBuildReference, publishedPatchCallouts, splitHighlightLine, type PatchGuideImpact } from "@/domain/patch-reference";
+import { chapterMatchesPatch, currentBuildReference, hasPatchUpdateContent, publishedPatchCallouts, splitHighlightLine, type PatchGuideImpact } from "@/domain/patch-reference";
 import { readablePatchIntroduction } from "@/domain/patch-recommendations";
-import { isPatchIntroduction, publishedVersionUpdates, sameEdition } from "@/domain/version-updates";
+import { editionScope, isOfficialEdition, isPatchIntroduction, pbeUpdateEdition, publishedVersionUpdates, sameEdition } from "@/domain/version-updates";
 
-export function updateCatalog(publication: Publication) {
-  const references = patchReferences.filter(patch => sameEdition(patch.edition, season.id));
-  const currentBuild = sameEdition(currentPatch.seasonId, season.id)
-    ? currentBuildReference(currentPatch, references) : undefined;
-  const chapters = publishedVersionUpdates(season.id, publication);
+function updatesInEdition(edition: string, publication: Publication, archived = false) {
+  const references = patchReferences.filter(patch => sameEdition(patch.edition, edition));
+  const chapters = publishedVersionUpdates(edition, publication, { archived });
   const intro = chapters.find(isPatchIntroduction);
-  const published = references.map(reference => {
+  const published = references.flatMap(reference => {
     const chapter = chapters.find(section => section !== intro && chapterMatchesPatch(section, reference));
-    return { id: chapter?.id ?? reference.id, title: chapter?.title ?? reference.title, chapter, reference };
+    if (!chapter && !hasPatchUpdateContent(reference)) return [];
+    return [{ id: chapter?.id ?? reference.id, title: chapter?.title ?? reference.title, chapter, reference }];
   });
-  const introReference = intro && references.find(patch => chapterMatchesPatch(intro, patch));
+  const introReference = intro && published.find(entry => chapterMatchesPatch(intro, entry.reference))?.reference;
   const versions = [
     ...chapters.filter(chapter => !(chapter === intro && introReference) && !published.some(version => version.chapter === chapter))
       .map(chapter => ({ id: chapter.id, title: chapter === intro ? "更新预览与环境观察" : chapter.title, chapter, reference: undefined })),
     ...published,
   ];
-  const currentBuildEntry = currentBuild && !references.includes(currentBuild)
-    ? { id: currentBuild.id, title: currentBuild.title, chapter: undefined, reference: currentBuild }
-    : undefined;
-  return { intro, introReference, versions, currentBuild, currentBuildEntry };
+  return { intro, introReference, versions: versions.map(entry => ({ ...entry, edition, intro })), references };
+}
+
+export function updateCatalog(publication: Publication) {
+  const active = updatesInEdition(season.id, publication);
+  const archivedEdition = isOfficialEdition(season.id) && pbeUpdateEdition(season.id);
+  const archived = archivedEdition ? updatesInEdition(archivedEdition, publication, true) : undefined;
+  const currentBuild = sameEdition(currentPatch.seasonId, season.id)
+    ? currentBuildReference(currentPatch, active.references) : undefined;
+  const omittedBuildIds = [currentBuild, ...active.references, ...(archived?.references ?? [])]
+    .flatMap(reference => reference && !hasPatchUpdateContent(reference) ? [reference.id] : []);
+  return {
+    activeVersions: active.versions,
+    versions: [...active.versions, ...(archived?.versions ?? [])],
+    intro: active.intro,
+    introReference: active.introReference ?? (!active.intro ? archived?.introReference : undefined),
+    currentBuild,
+    omittedBuildIds,
+  };
 }
 
 type UpdateCatalog = ReturnType<typeof updateCatalog>;
@@ -37,6 +51,10 @@ export function announcementId(entry: UpdateEntry) {
   const build = entry.reference?.build.split(".").at(-1);
   if (build && /^\d{7,}$/.test(build)) return "build:" + build;
   return entry.reference ? "patch:" + entry.reference.id : "chapter:" + entry.id;
+}
+
+export function announcementKey(scope: string, id: string) {
+  return (editionScope(scope) ?? scope) + "/" + id;
 }
 
 export function updateTitle(title: string, date?: string) {
@@ -51,9 +69,9 @@ export function impactNoteId(impact: PatchGuideImpact) {
   return impact.sectionId + "/" + (impact.teamId ?? "");
 }
 
-export function announcementBaseline(entry: UpdateEntry, intro: UpdateCatalog["intro"]): AnnouncementFields {
+export function announcementBaseline(entry: UpdateEntry): AnnouncementFields {
   const patch = entry.reference;
-  const callouts = patch && publishedPatchCallouts(intro && readablePatchIntroduction(intro), patch);
+  const callouts = patch && publishedPatchCallouts(entry.intro && readablePatchIntroduction(entry.intro), patch);
   const highlights = (callouts?.highlights.length ? callouts.highlights : patch?.highlights) ?? [];
   const observations = Array.isArray(patch?.observation) ? patch.observation : patch?.observation ? [patch.observation] : [];
   return {
