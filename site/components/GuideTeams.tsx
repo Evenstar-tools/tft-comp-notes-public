@@ -677,7 +677,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId, sectionId: section.id, teamId: team.id }} />}
     {cloudOwner && publicationId && currentEdition && (!mainBoardActive || showFlex) &&
       <button type="button" className="guide-zoom-trigger guide-editor-link" onClick={() => { pickStage(mainStage); ownerEditor.toggle(); }}>返回原盘编辑</button>}
-    {sourceGuide && currentEdition && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
+    {sourceGuide && currentEdition && !ownerEditor.enabled && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
       sourceGuide={sourceGuide} owner={!!cloudOwner} secondary={!!cloudOwner}
       sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />}
     {canEditPositions && <GuideBoardPositionEditor key={team.id} publicationId={publicationId!}
