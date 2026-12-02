@@ -81,6 +81,8 @@ test("legacy paths, UUID board queries and merged routes resolve directly to the
     ["0452", undefined, graves, "00000000-0000-4000-8000-000000001261", "/guides/ocean-graves", "4-jugg-graves"],
     ["showoff-draven", "lv7-viego", "choreographer-draven-viego", "00000000-0000-4000-8000-000000001177", "/guides/choreographer-draven-viego", "lv7"],
     ["sample-block-0407", "00000000-0000-4000-8000-000000001177", "choreographer-draven-viego", "00000000-0000-4000-8000-000000001177", "/guides/choreographer-draven-viego", "lv7"],
+    ["medley-sona", "lv8", "medley-sona", "5837173d-ab45-4aa7-a0d0-12958d68ff52", "/guides/medley-sona", "lv9"],
+    ["medley-sona", "384e0481-971e-4c90-a71c-7dd2781df2b2", "medley-sona", "5837173d-ab45-4aa7-a0d0-12958d68ff52", "/guides/medley-sona", "lv9"],
   ];
   for (const [id, rawTeam, sectionId, teamId, pathname, boardSlug] of cases) {
     const { redirectTo } = resolveGuideRequest(id, rawTeam, published.sections, params);

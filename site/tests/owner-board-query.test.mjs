@@ -52,12 +52,13 @@ test("站主挪格或重新添加同名棋子不重查，换任意实际上场�
   }, build, unitIds).boards.length, 1);
 });
 
-test("必需条件、英雄强化与重复棋子交数据维护复核，冲突源盘不生效", () => {
+test("必需条件、英雄强化、重复棋子和灵活格交数据维护复核，冲突源盘不生效", () => {
   const roster = [piece("a", 0), piece("c", 9)];
   for (const publication of [
     published(roster, { conditions: [{ kind: "required", augmentId: "special" }] }),
     published(roster, { category: "英雄强化阵容" }),
     published([piece("a", 0), piece("a", 9, "other-a")]),
+    published(roster, { originalBoard: { ...original, flexSlots: [{ position: 16 }] } }),
   ]) {
     const { boards, review } = publishedBoardRefreshPlan(publication, { build, records: [] }, build, unitIds);
     assert.deepEqual(boards, []);

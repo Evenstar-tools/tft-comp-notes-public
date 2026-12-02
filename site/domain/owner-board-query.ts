@@ -28,7 +28,8 @@ function restrictedEquipment(team: Pick<Team, "pieces">, data: Pick<Season, "ite
 
 export function supportsOrdinaryBoardQuery(section: Section, team: Team, data: Pick<Season, "items">, shared = sharedRequirements(section)) {
   const roster = team.pieces.map(piece => piece.unitId);
-  return new Set(roster).size === roster.length && section.category !== heroAugmentCategory && section.category !== "纹章阵容" &&
+  return !team.flexSlots?.length && new Set(roster).size === roster.length &&
+    section.category !== heroAugmentCategory && section.category !== "纹章阵容" &&
     !team.boardOverrideConflict && !team.publishedRosterNeedsReview && !shared.length &&
     !requiredConditionKeys(team.conditions).length && !restrictedEquipment(team, data).length;
 }
