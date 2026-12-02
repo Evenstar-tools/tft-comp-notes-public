@@ -196,40 +196,6 @@
       ]
     },
     {
-      "clusterId": "429004",
-      "sourceName": "Pentakill Kayle Mel",
-      "name": "三爵士五杀史密奇",
-      "sectionId": "sample-block-0275",
-      "teamId": "00000000-0000-4000-8000-000000000082",
-      "landingTeamId": "00000000-0000-4000-8000-000000000014",
-      "landingRoster": [
-        "bard",
-        "galio",
-        "kayle",
-        "locke",
-        "mel",
-        "olaf",
-        "swain",
-        "yorick"
-      ],
-      "carryIds": [
-        "smeech",
-        "kayle"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Pentakill19-DA_Kayle19-DA_Mel19",
-      "representativeUnits": [
-        "DA_Bard19",
-        "DA_Camille19",
-        "DA_Galio19",
-        "DA_Kayle19",
-        "DA_Mel19",
-        "DA_Olaf19",
-        "DA_Smeech19",
-        "DA_Swain19",
-        "DA_Yorick19"
-      ]
-    },
-    {
       "clusterId": "429014",
       "sourceName": "K/DA Neeko",
       "name": "K/DA妮蔻",

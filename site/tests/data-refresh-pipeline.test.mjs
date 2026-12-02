@@ -380,15 +380,18 @@ test("the homepage counts approved system cores with the current native cohort a
   const family = readJson(familyFile);
   const raw = { ...readJson(file), build, reviewedAt: effectiveAt, reviewedRollingPatch: family.patch };
   const familyMap = readJson(mapFile);
-  const writeCohort = rows => {
+  const writeCohort = (rows, fields = {}) => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
-    writeFileSync(familyFile, JSON.stringify({ ...family, rows, smallSamples: [] }));
+    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [] }));
     writeFileSync(mapFile, JSON.stringify({
       ...familyMap,
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),
     }));
   };
-  const kept = family.rows.filter(row => ["429018", "429003", "429024"].includes(String(row.clusterId)));
+  const kept = family.rows.filter(row => ["429018", "429003", "429024"].includes(String(row.clusterId)))
+    .map(row => row.clusterId === "429024"
+      ? { ...row, places: [0, 0, 0, 100, 100, 0, 0, 0], games: 200, mean: 4.5, topFourRate: 0.5, winRate: 0 }
+      : row);
   assert.equal(kept.length, 3);
   writeCohort(kept);
   const check = (overrides, fields = {}) => {
@@ -429,11 +432,12 @@ test("the homepage counts approved system cores with the current native cohort a
   writeCohort([...kept, hero]);
   assert.match(lowCount(check([])), /仅 3 套/);
   assert.equal(lowCount(check(manual.slice(0, 1))), undefined);
-  writeCohort(kept);
-
   const older = new Date(Date.parse(effectiveAt) - 1000).toISOString();
-  const stale = check(manual, { build: String(Number(raw.build) - 1), reviewedAt: older });
-  assert.match(lowCount(stale), /仅 0 套/);
+  const staleReview = { build: String(Number(raw.build) - 1), reviewedAt: older };
+  writeCohort(kept, { spansBuilds: false });
+  assert.match(lowCount(check(manual, staleReview)), /仅 2 套/);
+  writeCohort(kept, { spansBuilds: true });
+  assert.match(lowCount(check(manual, staleReview)), /仅 0 套/);
 });
 
 test("the gate rejects dropped bound clusters and invalid family-map board references", t => {
@@ -619,6 +623,18 @@ test("opening carry collection requires an audited loadout and keeps the 100-gam
     "    saved = target.read_bytes()",
     "    result = json.loads(saved)",
     "    assert result['minGames'] == 100 and result['rows'][0]['games'] == 12 and result['rows'][0]['completedGames'] == 1",
+    "    from types import SimpleNamespace",
+    "    pbe = SimpleNamespace(pbe=True, set_name='TFTSet19', match_queue='1090', window={'patch':'19.2','b_patch':''})",
+    "    first_patch = {**match, 'match_id':'PBE1_1', 'patch':'19.2', 'b_patch_version':'_', 'queue':'1090'}",
+    "    api_units = {'viego':'DA_Viego19', 'briar':'DA_Briar19'}",
+    "    params = (api_units, ['DA_Viego19_3_3'], [], set(gear), {}, None)",
+    "    assert mod.audit_games([first_patch], plan, pbe, *params)[0]['completedGames'] == 1",
+    "    pbe.window['b_patch'] = 'c'",
+    "    try:",
+    "        mod.audit_games([first_patch], plan, pbe, *params)",
+    "        raise AssertionError('a base-patch match must not count for a hotfix')",
+    "    except ValueError as error:",
+    "        assert 'Unexpected recent match cohort' in str(error)",
     "    for failure, value, rows in [('missing audited loadout', True, []), ('regular threshold', False, [match])]:",
     "        patch.write_text(json.dumps({**active,'launchTransition':value}), encoding='utf-8')",
     "        payloads['recent_matches']['data'] = rows",
