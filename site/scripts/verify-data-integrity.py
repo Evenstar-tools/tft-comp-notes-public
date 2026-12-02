@@ -649,7 +649,8 @@ def board_units(board):
                    if isinstance(piece, dict) and isinstance(piece.get("unitId"), str))
 
 
-def core_query(url, placement_window, core, unit_filters, trait_filters, population, source_ids, trait_tiers):
+def core_query(url, placement_window, core, unit_filters, trait_filters, population, source_ids, trait_tiers,
+               *, allow_tighter_units=False):
     try:
         source = urlsplit(url)
         query = parse_qs(source.query, keep_blank_values=True)
@@ -679,8 +680,13 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
     equipped_item_group(parse_qsl(source.query, keep_blank_values=True), {
         api_id for api_id, unit_id in source_ids.items() if unit_id in parsed_units
     })
-    if any(parsed_units.get(unit_id) != expected for unit_id, expected in unit_filters.items()):
-        raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
+    for unit_id, expected in unit_filters.items():
+        actual = parsed_units.get(unit_id)
+        if allow_tighter_units:
+            if actual is None or any(exp is not None and act != exp for act, exp in zip(actual, expected)):
+                raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
+        elif actual != expected:
+            raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
     if trait_tiers:
         parsed_traits = {}
         for pin in query.get("trait", []):
@@ -693,7 +699,7 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
             parsed_traits[trait] = {tier[1] for tier in tiers}
         if any(str(level) not in parsed_traits.get(trait, ()) for trait, level in trait_filters.items()):
             raise ValueError("来源查询的羁绊档位与核心样本不一致")
-    return query, set(parsed_units)
+    return query, parsed_units
 
 
 def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors):
@@ -727,11 +733,21 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
     for index, part in enumerate(parts, 1):
         try:
             included, included_units = core_query(part["url"], *filters)
-            if included_units != core:
+            if set(included_units) != core:
                 raise ValueError("来源查询的棋子名单与核心样本不一致")
             if "excludeUrl" in part:
-                excluded, excluded_units = core_query(part["excludeUrl"], *filters)
-                if (not core < excluded_units or not set(included["unit"]) <= set(excluded["unit"])
+                excluded, excluded_units = core_query(part["excludeUrl"], *filters, allow_tighter_units=True)
+                tighter_unit = any(
+                    excluded_units[uid] != included_units[uid]
+                    and all(inc is None or exc == inc for inc, exc in zip(included_units[uid], excluded_units[uid]))
+                    for uid in core
+                )
+                if (not (core < set(excluded_units) or tighter_unit)
+                        or not all(
+                            uid in excluded_units
+                            and all(inc is None or exc == inc for inc, exc in zip(included_units[uid], excluded_units[uid]))
+                            for uid in core
+                        )
                         or {k: v for k, v in included.items() if k != "unit"}
                         != {k: v for k, v in excluded.items() if k != "unit"}):
                     raise ValueError("组合核心样本的扣除查询必须只在对应入选范围内增加棋子约束")
