@@ -1,5 +1,5 @@
 import { BOARD_HEIGHT, BOARD_WIDTH, HEX_HEIGHT, HEX_WIDTH, hexPosition } from "@/domain/board-layout";
-import { boardInstruments, boardMarkerNote } from "@/domain/board-instruments";
+import { boardInstruments } from "@/domain/board-instruments";
 import type { Section } from "@/domain/document";
 import { sectionTeams } from "@/domain/document-flow";
 import { guideConditionHasName, guideConditionName, guideConditionTag, guideEquipmentConditions, guideReferenceConditions } from "@/domain/guide-equipment-conditions";
@@ -214,7 +214,6 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
       }
     }
     y += boardHeight + 7;
-    if (instruments?.size) y = block(c, boardMarkerNote(instruments), pad, y, inner, 12.5, muted, 18);
     const replacements = board.pieces.flatMap(piece => {
       const active = units.get(piece.unitId);
       const alternate = piece.alternate ? units.get(piece.alternate.unitId) : undefined;
