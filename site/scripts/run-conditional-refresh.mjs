@@ -214,6 +214,7 @@ async function main() {
     const collected = JSON.parse(readFileSync(receipt, "utf8"));
     collected.onlineBoardQueries = {
       build: boardQueries.build,
+      edition: boardQueries.edition,
       queued: boardQueries.boards.map(({ sectionId, teamId, signature }) => ({ sectionId, teamId, signature })),
       ...(deferBoardQueries && { deferredUntilDaily: true }),
       review: boardQueries.review,
