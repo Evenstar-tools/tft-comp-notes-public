@@ -3660,11 +3660,11 @@
         {
           "id": "sample-block-0071",
           "type": "text",
-          "text": "八级热力没满先用加里奥，九级补奈德丽开三编舞。",
+          "text": "八级热力没满先用加里奥。提莫已解锁就补盖伦，九级再补奈德丽开三编舞。",
           "elements": [
             {
               "text_run": {
-                "content": "八级热力没满先用加里奥，九级补奈德丽开三编舞。"
+                "content": "八级热力没满先用加里奥。提莫已解锁就补盖伦，九级再补奈德丽开三编舞。"
               }
             }
           ]
@@ -3782,6 +3782,17 @@
           ]
         },
         {
+          "id": "hyperpop-eight-garen-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 五高能补盖伦"
+        },
+        {
+          "id": "hyperpop-eight-garen-tempo",
+          "type": "text",
+          "text": "五高能已开、吉格斯和可酷伯三星后再上八补盖伦。肉装留给可酷伯，稳血有余钱再上九补奈德丽。"
+        },
+        {
           "id": "sample-block-0420-loadouts",
           "type": "heading",
           "level": 3,
@@ -3850,6 +3861,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 七级 · 提莫开五高能\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "hyperpop-eight-garen-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 五高能补盖伦\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 五高能补盖伦\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。"
               }
             }
           ]
@@ -4258,6 +4281,90 @@
               ]
             }
           ]
+        },
+        {
+          "id": "d83f9ed7-b171-45c7-ab38-22840c872813",
+          "name": "八级 · 五高能补盖伦",
+          "category": "待分类",
+          "notes": "五高能已开、吉格斯和可酷伯三星后再上八补盖伦。肉装留给可酷伯，稳血有余钱再上九补奈德丽。",
+          "revision": 0,
+          "updatedAt": "2026-12-02T22:47:58.936Z",
+          "sectionId": "sample-block-0420",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "c0f005c6-249e-40bd-8deb-c59323db809a",
+              "unitId": "kobuko",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "7fa97c5e-3dc6-43e3-a78b-853564df4356",
+              "unitId": "swain",
+              "position": 10,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "bb9625fd-825f-4387-b7d6-f75764595efb",
+              "unitId": "ziggs",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "814c7693-a2e7-43a3-8995-77feaffc28a4",
+              "unitId": "seraphine",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "e9580c73-4c13-4da3-965e-c51cb924ba0c",
+              "unitId": "lulu",
+              "position": 23,
+              "stars": 3,
+              "items": []
+            },
+            {
+              "instanceId": "b643e7f0-185e-44ff-b019-8becd0056dce",
+              "unitId": "tristana",
+              "position": 24,
+              "stars": 3,
+              "items": []
+            },
+            {
+              "instanceId": "3b84d371-a058-4f22-bf95-dd2bba360c60",
+              "unitId": "teemo",
+              "position": 25,
+              "stars": 1,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet",
+                "TFT_Item_SpearOfShojin"
+              ]
+            },
+            {
+              "instanceId": "0f609aed-fb93-4826-ba84-76a08cc34809",
+              "unitId": "garen",
+              "position": 8,
+              "stars": 1,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {
@@ -4359,7 +4466,8 @@
       "summaryBlockId": "sample-block-0672",
       "stageTeamIds": [
         "144cb8a8-4046-4b85-8acc-f6610fa882c1",
-        "f8b6749a-eb90-491d-9ada-35e35aa0a9eb"
+        "f8b6749a-eb90-491d-9ada-35e35aa0a9eb",
+        "d83f9ed7-b171-45c7-ab38-22840c872813"
       ]
     },
     {
@@ -8938,11 +9046,11 @@
         {
           "id": "choreographer-draven-viego-cap",
           "type": "text",
-          "text": "调音台攻击力、生命值各分 5 分贝。七级追出三星再升八，看崔斯特能否来开四花式。",
+          "text": "调音台攻击力、生命值各分 5 分贝。七级追出三星再升八。崔斯特到了，前排薄就留盖伦，前排够坦就留卡莎。",
           "elements": [
             {
               "text_run": {
-                "content": "调音台攻击力、生命值各分 5 分贝。七级追出三星再升八，看崔斯特能否来开四花式。"
+                "content": "调音台攻击力、生命值各分 5 分贝。七级追出三星再升八。崔斯特到了，前排薄就留盖伦，前排够坦就留卡莎。"
               }
             }
           ]
@@ -8962,11 +9070,11 @@
         {
           "id": "choreographer-draven-viego-lv8-tempo",
           "type": "text",
-          "text": "崔斯特没来先用卡莎开三花式，有崔斯特再换下盖伦。",
+          "text": "崔斯特没来时先用卡莎开三花式。",
           "elements": [
             {
               "text_run": {
-                "content": "崔斯特没来先用卡莎开三花式，有崔斯特再换下盖伦。"
+                "content": "崔斯特没来时先用卡莎开三花式。"
               }
             }
           ]
@@ -8979,7 +9087,18 @@
         {
           "id": "choreographer-draven-viego-lv8-tf-tempo",
           "type": "text",
-          "text": "崔斯特到手换盖伦开四花式，探戈补灼烧、重伤。"
+          "text": "前排够坦时，崔斯特到手换盖伦开四花式。探戈补灼烧、重伤。"
+        },
+        {
+          "id": "choreographer-draven-viego-lv8-garen-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 崔斯特补盖伦"
+        },
+        {
+          "id": "choreographer-draven-viego-lv8-garen-tempo",
+          "type": "text",
+          "text": "崔斯特已到、卡莎没装备且前排扛不住时，留盖伦开双编舞。前排够坦就用卡莎开四花式，稳血再上九把两张都放上。"
         },
         {
           "id": "choreographer-draven-viego-lv9-heading",
@@ -9022,6 +9141,11 @@
           "id": "choreographer-draven-viego-lv8-tf-loadout",
           "type": "text",
           "text": "棋盘配装 · 八级 · 崔斯特四花式\n主C：德莱文。蓝霸符、最后的轻语、无尽之刃。\n主C：佛耶戈。无尽之刃、斯特拉克的挑战护手、夜之锋刃。\n主坦：布隆。石像鬼石板甲、冕卫、狂徒铠甲。"
+        },
+        {
+          "id": "choreographer-draven-viego-lv8-garen-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 崔斯特补盖伦\n主C：德莱文。蓝霸符、最后的轻语、无尽之刃。\n主C：佛耶戈。无尽之刃、斯特拉克的挑战护手、夜之锋刃。\n主坦：布隆。石像鬼石板甲、冕卫、狂徒铠甲。"
         },
         {
           "id": "choreographer-draven-viego-lv9-loadout",
@@ -9263,6 +9387,86 @@
           ]
         },
         {
+          "id": "e19e0e15-8bb6-407f-848b-6b3e18ecd2ad",
+          "name": "八级 · 崔斯特补盖伦",
+          "category": "慢搜阵容",
+          "notes": "崔斯特已到、卡莎没装备且前排扛不住时，留盖伦开双编舞。前排够坦就用卡莎开四花式，稳血再上九把两张都放上。",
+          "revision": 0,
+          "updatedAt": "2026-12-02T22:47:58.936Z",
+          "sectionId": "choreographer-draven-viego",
+          "pieces": [
+            {
+              "instanceId": "f85d6d6e-29cd-4266-8a76-750e6584085b",
+              "unitId": "braum",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "6d014f21-edc9-4055-93e5-3102a49341e5",
+              "unitId": "garen",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4754dcf8-2deb-4580-b4f5-9e3a5803db98",
+              "unitId": "yorick",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7681bc63-b53e-4412-8b25-b8566128cce4",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1dd1227b-77ef-4b2d-b157-192f663db5b9",
+              "unitId": "viego",
+              "position": 12,
+              "stars": 3,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "cc961044-a8d2-4d9e-b2f7-a11ff7b90873",
+              "unitId": "gnar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e7ff2f96-71f5-4ccf-afbb-b2eb055e05eb",
+              "unitId": "draven",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_LastWhisper",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "4ae1fccd-0c6d-402e-8ca1-a3291678b3c3",
+              "unitId": "twisted-fate",
+              "position": 26,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
           "id": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
           "name": "九级 · 补盖伦",
           "category": "慢搜阵容",
@@ -9425,6 +9629,7 @@
       "stageTeamIds": [
         "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1",
         "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+        "e19e0e15-8bb6-407f-848b-6b3e18ecd2ad",
         "8f034ab3-54b3-4d12-8223-5bd0bfffb799"
       ],
       "summaryBlockId": "choreographer-draven-viego-start"

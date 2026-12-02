@@ -141,8 +141,11 @@ test("Draven routes keep their boards and share a distinct all-level sample acro
   const separate = guide(choreographerDravenViego);
   assert.equal(separate.section.primaryTeamId, id("1177"));
   assert.deepEqual(separate.systems.map(system => [system.teamId, system.stat]), [[id("1177"), undefined]]);
-  const [board] = separate.boards(separate.systems[0]);
+  const dravenBoards = separate.boards(separate.systems[0]);
+  const [board] = dravenBoards;
   assert.equal(usedPopulation(board.pieces), 7);
+  const firstEight = guideRoute(separate.section, dravenBoards, board).phases.find(phase => usedPopulation(phase.team.pieces) === 8);
+  assert.equal(firstEight.team.id, resolveBoardTeamId(separate.section.id, "lv8-garen"));
   assert.deepEqual(readingNotes(separate.section, board, season).roles.filter(role => role.label === "主C").flatMap(role => role.units),
     ["draven", "viego"]);
 
@@ -179,7 +182,7 @@ test("other authored branches retain independent cores and choose the best valid
 
 test("Hyperpop shares one route across both nine-level boards and retains the old links", () => {
   const { section, systems, boards } = guide(hyperpopSeraphine);
-  const slugs = ["lv5", "lv6", "lv6-4-lead", "lv7-4-lead", "lv8-jazz", "lv9-choreo", "lv9-4-lead"];
+  const slugs = ["lv5", "lv6", "lv6-4-lead", "lv7-4-lead", "lv8-garen", "lv8-jazz", "lv9-choreo", "lv9-4-lead"];
   const ids = Object.fromEntries(slugs.map(slug => [slug, resolveBoardTeamId(section.id, slug)]));
   assert.equal(systems.length, 1);
   const [system] = systems;
@@ -197,7 +200,9 @@ test("Hyperpop shares one route across both nine-level boards and retains the ol
   assert.deepEqual(new Set(rows.map(row => row.board.id)), sameLevelBoardIds);
   for (const board of [threeChoreo, fourLead]) {
     assert.equal(usedPopulation(board.pieces), 9);
-    assert.equal(guideRoute(section, branch, board).phases.some(phase => phase.team?.id === ids.lv6), true);
+    const { phases } = guideRoute(section, branch, board);
+    assert.equal(phases.some(phase => phase.team?.id === ids.lv6), true);
+    assert.equal(phases.some(phase => phase.team?.id === ids["lv8-garen"]), true);
   }
   assert.equal(guide(hyperpopSeraphine, { ...family, rows: [] }).systems.length, 1);
 });

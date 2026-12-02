@@ -2739,6 +2739,13 @@
         "notes": "没解锁芬妮走四主唱，希瓦娜补前排，芸阿娜配小炮开迅击。"
       },
       {
+        "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
+        "parentTeamId": "00000000-0000-4000-8000-000000000042",
+        "name": "八级 · 五高能补盖伦",
+        "boardRole": "stage",
+        "ownEvidenceOnly": true
+      },
+      {
         "teamId": "00000000-0000-4000-8000-000000000098",
         "parentTeamId": "00000000-0000-4000-8000-000000000042",
         "boardRole": "stage",
@@ -5080,11 +5087,18 @@
     "sectionId": "choreographer-draven-viego",
     "stages": [
       {
+        "teamId": "e19e0e15-8bb6-407f-848b-6b3e18ecd2ad",
+        "parentTeamId": "00000000-0000-4000-8000-000000001177",
+        "name": "八级 · 崔斯特补盖伦",
+        "boardRole": "stage",
+        "ownEvidenceOnly": true
+      },
+      {
         "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
         "parentTeamId": "00000000-0000-4000-8000-000000001177",
         "name": "八级 · 崔斯特四花式",
         "boardRole": "stage",
-        "notes": "有崔斯特就下盖伦、留卡莎开四花式。崔斯特靠德莱文一侧站，探戈补灼烧和重伤。",
+        "notes": "前排够坦时，下盖伦留卡莎开四花式。崔斯特靠德莱文一侧站，探戈补灼烧和重伤。",
         "ownEvidenceOnly": true
       },
       {

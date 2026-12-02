@@ -9,6 +9,7 @@ import { preferredItemImage } from "@/domain/item-art";
 import { defaultPosterFormat, posterGear, posterLayout, posterOperationTitle, posterRequirements, posterStageTitle, posterTitle, type PosterFormat } from "@/domain/poster";
 import { traitCounts, traitGroup } from "@/domain/team";
 import type { Season, Team } from "@/domain/types";
+import { editionScope, isOfficialEdition } from "@/domain/version-updates";
 import { drawBoardInstrument, drawBoardStars, drawCover, hexPath, loadImage } from "./export-team";
 
 const W = 440, pad = 16, inner = W - 2 * pad;
@@ -72,6 +73,8 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
   const { stages, boards, operations } = posterLayout(section, team, data, format, stageIds);
   const { title, subtitle } = posterTitle(section, team);
   const credit = section && (guideStageCredit(section, team.id) ?? guideCredit(section));
+  const scope = editionScope(data.id);
+  const editionLabel = scope ? scope.split("-")[0].toUpperCase() + (isOfficialEdition(data.id) ? " 正式服" : " PBE") : data.title;
   const requirements = posterRequirements(section, team, data);
   const sectionBoards = section ? sectionTeams(section) : [];
   const conditions = section && guideEquipmentConditions(section, sectionBoards, data, undefined, team);
@@ -345,7 +348,7 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
     }
     rule(c, y + 5);
     const footerY = y + 13;
-    const date = "S19 PBE · 资料 " + data.sourceDate;
+    const date = editionLabel + " · 资料 " + data.sourceDate;
     if (!credit) return block(c, date, pad, footerY, inner, 12.5, muted, 17) + 10;
     font(c, 12.5);
     const nameX = pad + c.measureText(credit.label).width;

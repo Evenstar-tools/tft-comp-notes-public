@@ -673,6 +673,44 @@
       "winRate": 0.21039248534162977
     },
     {
+      "sectionId": "sample-block-0420",
+      "population": 8,
+      "roster": [
+        "garen",
+        "kobuko",
+        "lulu",
+        "seraphine",
+        "swain",
+        "teemo",
+        "tristana",
+        "ziggs"
+      ],
+      "querySignature": "[8,[\"garen\",\"kobuko\",\"lulu\",\"seraphine\",\"swain\",\"teemo\",\"tristana\",\"ziggs\"]]",
+      "build": "6064718",
+      "conditions": {
+        "kind": "full",
+        "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Garen19-1&unit=DA_Kobuko19-1&unit=DA_Lulu19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Swain19-1&unit=DA_Teemo19-1&unit=DA_Tristana19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=&days=3",
+      "placementCounts": [
+        2456,
+        2776,
+        3135,
+        2714,
+        1998,
+        1188,
+        509,
+        110
+      ],
+      "games": 14886,
+      "observedOn": "2026-12-02",
+      "mean": 3.35,
+      "topFourRate": 0.7443907026736531,
+      "winRate": 0.16498723632943704
+    },
+    {
       "roster": [
         "bard",
         "galio",
@@ -6249,6 +6287,44 @@
       "mean": 1.86,
       "topFourRate": 0.9606625258799172,
       "winRate": 0.5217391304347826
+    },
+    {
+      "sectionId": "choreographer-draven-viego",
+      "population": 8,
+      "roster": [
+        "braum",
+        "draven",
+        "garen",
+        "gnar",
+        "twisted-fate",
+        "viego",
+        "yone",
+        "yorick"
+      ],
+      "querySignature": "[8,[\"braum\",\"draven\",\"garen\",\"gnar\",\"twisted-fate\",\"viego\",\"yone\",\"yorick\"]]",
+      "build": "6064718",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e19e0e15-8bb6-407f-848b-6b3e18ecd2ad",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=&days=3",
+      "placementCounts": [
+        899,
+        700,
+        509,
+        371,
+        260,
+        183,
+        99,
+        38
+      ],
+      "games": 3059,
+      "observedOn": "2026-12-02",
+      "mean": 2.85,
+      "topFourRate": 0.810395554102648,
+      "winRate": 0.2938868911408957
     },
     {
       "sectionId": "sample-block-0203",
