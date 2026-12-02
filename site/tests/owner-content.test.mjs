@@ -191,6 +191,55 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     const initialBuild = patch.build;
     const initialEdition = patch.seasonId;
     const excluded = { sectionId, teamId: boardId, override: "exclude" };
+    await t.test("ranked launch inherits only public homepage edits and saves ranked changes separately", async () => {
+      const rankedScope = JSON.stringify(["s19-live"]);
+      const rankedHome = { ...original, season: { ...original.season, id: "s19-live-19.1" } };
+      const previous = { ...recommendations };
+      try {
+        patch.seasonId = "s19-live";
+        patch.launchTransition = true;
+        globalThis.ownerContentTestPublication = rankedHome;
+        Object.assign(recommendations, patch, { entries: [
+          { sectionId, teamId: boardId, group: "reroll", override: "include", launchEntry: true,
+            status: "recommended", timing: "公开旧时机", note: "公开短评" },
+          { sectionId, teamId: stageId, group: "featured", override: "include", launchEntry: true,
+            status: "recommended", note: "公开过渡" },
+        ] });
+        const inherited = await (await GET(request("?home=1"))).json();
+        assert.deepEqual(inherited.published.recommendations, homeFields.recommendations);
+        assert.deepEqual(inherited.published.cardNotes, homeFields.cardNotes);
+        assert.equal(inherited.published.intro, "");
+        assert.equal(inherited.draft, undefined);
+        const inheritedVisitor = await applyPublishedOwnerContent(rankedHome);
+        const [first, second] = currentPatchRecommendations(inheritedVisitor).entries;
+        assert.deepEqual([first.tier, first.group, first.position, first.timing, first.upgrade],
+          ["OP", "featured", 9, "", "八级找前排两星。"]);
+        assert.deepEqual([second.override, second.group, second.note], ["include", "featured", "公开过渡"]);
+
+        const edit = { target: { home: true }, revision: inherited.revision, baseVersion: inherited.baseVersion,
+          fields: { ...inherited.published, cardNotes: {}, recommendations: [excluded] } };
+        const draftResponse = await PUT(request("", { ...edit, publish: false }));
+        assert.equal(draftResponse.status, 200);
+        const draftState = await draftResponse.json();
+        assert.deepEqual(draftState.draft.recommendations, [excluded]);
+        assert.deepEqual((await exportPublishedOwnerEdits(rankedHome)).home.recommendations, homeFields.recommendations);
+        const publish = await PUT(request("", { ...edit, revision: draftState.revision, publish: true }));
+        assert.equal(publish.status, 200);
+        const visitor = await applyPublishedOwnerContent(rankedHome);
+        assert.deepEqual(visitor.ownerHome.cardNotes, {});
+        assert.equal(currentPatchRecommendations(visitor).entries[0].override, "exclude");
+        assert.deepEqual((await exportPublishedOwnerEdits(original)).home, undefined);
+      } finally {
+        await (await getDatabaseClient()).execute({ sql: "DELETE FROM owner_content WHERE scope=? AND target=?", args: [rankedScope, "home"] });
+        await (await getDatabaseClient()).execute({ sql: "DELETE FROM owner_recommendation_history WHERE scope=?", args: [rankedScope] });
+        patch.seasonId = initialEdition;
+        delete patch.launchTransition;
+        Object.assign(recommendations, previous);
+        globalThis.ownerContentTestPublication = original;
+      }
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home, homeFields);
+      assert.deepEqual((await (await GET(request("?home=1"))).json()).draft.recommendations, [excluded]);
+    });
     try {
       // Simulate upgrading a database that only has the older, build-tagged owner_content rows.
       await (await getDatabaseClient()).execute("DELETE FROM owner_recommendation_history");

@@ -14,7 +14,7 @@ import {
   type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget, type PreviousRecommendations,
 } from "@/domain/owner-content";
 import type { Team } from "@/domain/types";
-import { editionScope, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, pbeUpdateEdition, sameEdition, versionUpdateLink } from "@/domain/version-updates";
+import { editionScope, isLiveLaunchTransition, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, pbeUpdateEdition, sameEdition, versionUpdateLink } from "@/domain/version-updates";
 import { ApiError, database, databaseConfigured } from "./access";
 import { currentPatchRecommendations } from "./patch-recommendations";
 import { announcementBaseline, announcementId, announcementKey, updateCatalog } from "./update-catalog";
@@ -33,6 +33,11 @@ const homeTarget = "home";
 const announcementPrefix = "update:";
 const announcementScope = editionScope(season.id) ?? season.id;
 const homeScope = () => JSON.stringify([currentPatch.seasonId]);
+function inheritedHomeScope() {
+  const previous = pbeUpdateEdition(currentPatch.seasonId);
+  if (previous && isLiveLaunchTransition(currentPatch) && isS19LaunchUpgrade(previous, currentPatch.seasonId))
+    return JSON.stringify([previous]);
+}
 // An editor opened under a prior build must refresh before saving season-wide content.
 const homeRevisionBase = () => Number(currentPatch.build) * 1_000_000;
 
@@ -154,6 +159,24 @@ function activeHomeEdits({ recommendations, ...fields }: HomeEdits): Partial<Hom
   return { ...fields, ...(recommendations && { recommendations: recommendations.rows }) };
 }
 
+function publishedHomeFields(row?: Pick<ContentRow, "published"> | null, previous?: Pick<ContentRow, "published"> | null) {
+  const { recommendations, cardNotes } = JSON.parse(previous?.published ?? "{}") as HomeEdits;
+  const inherited: HomeEdits = {
+    ...(recommendations && { recommendations }),
+    ...(cardNotes && { cardNotes }),
+  };
+  return { inherited, stored: JSON.parse(row?.published ?? "{}") as HomeEdits };
+}
+
+async function readHomeRows(scope: string) {
+  const previousScope = inheritedHomeScope();
+  const [row, previous] = await Promise.all([
+    readRow(scope, homeTarget),
+    previousScope ? readRow(previousScope, homeTarget) : undefined,
+  ]);
+  return { row, ...publishedHomeFields(row, previous) };
+}
+
 function stillRetained(item: HomeSelection, rows: NonNullable<HomeFields["recommendations"]>) {
   return rows.some(row => row.sectionId === item.sectionId && row.teamId === item.teamId && !!row.tier && !row.override);
 }
@@ -237,8 +260,8 @@ export async function readOwnerContent(publication: Publication, target: OwnerCo
   }
   if ("home" in target) {
     const context = targetHome(publication);
-    const row = await readRow(context.scope, context.target);
-    return homeContentState(row, { ...context.baseline, ...activeHomeEdits(JSON.parse(row?.published ?? "{}")) }, context.baseVersion);
+    const { row, stored, inherited } = await readHomeRows(context.scope);
+    return homeContentState(row, { ...context.baseline, ...activeHomeEdits({ ...inherited, ...stored }) }, context.baseVersion);
   }
   const context = targetGuide(publication, target);
   const row = await readGuideRow(context);
@@ -323,14 +346,14 @@ export async function saveOwnerContent(publication: Publication, mutation: Owner
   if ("home" in mutation.target) {
     const context = targetHome(publication);
     requireCurrentBase(context.baseVersion, mutation.baseVersion);
-    const row = await readRow(context.scope, context.target);
-    const stored = JSON.parse(row?.published ?? "{}") as HomeEdits;
-    const current = { ...context.baseline, ...activeHomeEdits(stored) };
+    const { row, stored, inherited } = await readHomeRows(context.scope);
+    const baseline = { ...context.baseline, ...activeHomeEdits(inherited) };
+    const current = { ...baseline, ...activeHomeEdits(stored) };
     const next = { ...current, ...mutation.fields } as HomeFields;
     const changes = fieldEdits(current, next);
     validateRecommendationTargets(publication, changes.recommendations, current.recommendations);
     const draft = homeEditsForStorage(changes);
-    const overrides = homeEditsForStorage(fieldEdits(context.baseline, next));
+    const overrides = homeEditsForStorage(fieldEdits(baseline, next));
     const edited = draft.recommendations;
     // Preserve an explicit empty list and edits that now happen to match the repository defaults.
     overrides.recommendations = edited ?? stored.recommendations;
@@ -429,11 +452,14 @@ function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRo
     const fields = { ...shared, ...(activeBoards.length && { boards: Object.fromEntries(activeBoards) }) };
     return Object.keys(fields).length ? [{ sectionId: section.id, fields }] : [];
   });
-  const homeRow = sameEdition(publication.season.id, currentPatch.seasonId)
-    ? rows.get(homeTarget)?.find(row => row.scope === homeScope()) : undefined;
-  const homeEdits = homeRow ? JSON.parse(homeRow.published) as HomeEdits : undefined;
-  const home = homeEdits && activeHomeEdits(homeEdits);
-  if (home?.recommendations) {
+  const homeRows = sameEdition(publication.season.id, currentPatch.seasonId) ? rows.get(homeTarget) : undefined;
+  const { stored, inherited } = publishedHomeFields(
+    homeRows?.find(row => row.scope === homeScope()),
+    homeRows?.find(row => row.scope === inheritedHomeScope()),
+  );
+  const homeEdits = { ...inherited, ...stored };
+  const home = activeHomeEdits(homeEdits);
+  if (home.recommendations) {
     const eligible = new Set(editable.flatMap(section => sectionTeams(section).map(team => JSON.stringify([section.id, team.id]))));
     home.recommendations = home.recommendations.filter(row => eligible.has(JSON.stringify([row.sectionId, row.teamId])));
   }
@@ -442,8 +468,8 @@ function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRo
     return [{ edition: row.scope, announcement: row.target.slice(announcementPrefix.length),
       fields: JSON.parse(row.published) as Partial<AnnouncementFields> }];
   });
-  return { home: home && Object.keys(home).length ? home : undefined, guides, announcements,
-    retained: homeEdits && retainedHomeSelections(homeEdits) };
+  return { home: Object.keys(home).length ? home : undefined, guides, announcements,
+    retained: retainedHomeSelections(homeEdits) };
 }
 
 export async function applyPublishedOwnerContent(publication: Publication, rows?: PublishedOwnerRow[]): Promise<Publication> {

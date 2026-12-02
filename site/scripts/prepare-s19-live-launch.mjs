@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { sectionTeams } from "../domain/document-flow.ts";
-import { recommendationGroups } from "../domain/guide-family-stats.ts";
+import { recommendationGroups, recommendationTiers } from "../domain/guide-family-stats.ts";
 import { editionScope } from "../domain/version-updates.ts";
 import { prepareFamilyPublication } from "./export-family-catalog.mjs";
 
@@ -12,21 +12,36 @@ const officialSource = /^(?:[^.]+\.)*(?:leagueoflegends\.com|riotgames\.com)$|^l
 const siteExplorer = "https://www.metatft.com/explorer";
 const boardId = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const openingCardId = new RegExp("^guide-card-patch-([a-zA-Z0-9_-]+)-(" + boardId + ")$");
+const htmlEntities = { amp: "&", quot: '"', "#x27": "'", "#39": "'", lt: "<", gt: ">" };
+const cardText = html => html.replace(/<[^>]*>/g, "").replace(/&(amp|quot|#x27|#39|lt|gt);/gi,
+  (_, name) => htmlEntities[name.toLowerCase()]).trim();
 
 export function readOpeningRecommendations(html) {
   let group;
   const cards = [];
-  for (const [tag, name] of html.matchAll(/<(section|article)\b[^>]*>/g)) {
+  for (const match of html.matchAll(/<(section|article)\b[^>]*>/g)) {
+    const [tag, name] = match;
     const classes = /\sclass="([^"]*)"/.exec(tag)?.[1].split(/\s+/) ?? [];
     if (name === "section" && classes.includes("home-patch-group")) {
       group = /\saria-labelledby="home-patch-([a-zA-Z0-9]+)"/.exec(tag)?.[1];
       if (!openingGroups.has(group)) throw new Error("本版推荐含无法识别的分组");
     } else if (name === "article" && classes.includes("home-patch-card")) {
       if (!group) throw new Error("本版推荐缺少分组");
-      const match = openingCardId.exec(/\sid="([^"]+)"/.exec(tag)?.[1] ?? "");
-      if (!match) throw new Error("本版推荐含无法识别的棋盘标识");
-      const [, sectionId, teamId] = match;
-      cards.push({ sectionId, teamId, group });
+      const identity = openingCardId.exec(/\sid="([^"]+)"/.exec(tag)?.[1] ?? "");
+      if (!identity) throw new Error("本版推荐含无法识别的棋盘标识");
+      const [id, sectionId, teamId] = identity;
+      const tier = /\sdata-tier="([^"]+)"/.exec(tag)?.[1];
+      const start = match.index + tag.length;
+      const closing = html.indexOf("</article>", start);
+      const body = closing >= 0 ? html.slice(start, closing) : "";
+      const advice = new RegExp(`<dl\\b[^>]*\\sid="${id}-note"[^>]*>([\\s\\S]*?)</dl>`).exec(body)?.[1] ?? "";
+      const textByLabel = new Map([...advice.matchAll(/<dt>(时机|升等)<\/dt><dd>([\s\S]*?)<\/dd>/g)]
+        .map(([, label, text]) => [label, cardText(text)]));
+      const note = new RegExp(`<p\\b[^>]*\\sid="${id}-note"[^>]*>([\\s\\S]*?)</p>`).exec(body)?.[1];
+      cards.push({ sectionId, teamId, group, ...(recommendationTiers.includes(tier) && { tier }),
+        ...(textByLabel.has("时机") && { timing: textByLabel.get("时机") }),
+        ...(textByLabel.has("升等") && { upgrade: textByLabel.get("升等") }),
+        ...(note !== undefined && { note: cardText(note) }) });
     }
   }
   if (!cards.length || new Set(cards.map(card => card.teamId)).size !== cards.length) {
@@ -175,7 +190,7 @@ export function buildS19LaunchChanges(previous, inputs, now = Date.now()) {
       throw new Error(`先把推荐棋盘 ${card.sectionId}/${card.teamId} 同步到仓库`);
     const old = decisions.get(card.teamId);
     const summary = section.blocks.find(block => block.id === section.summaryBlockId)?.text;
-    const note = [old?.note, summary].find(value => value?.trim() && !/PBE|均名|平均名次|实测|下调|上调|热补|\d[\d,]*\s*场/i.test(value));
+    const note = [card.note, old?.note, summary].find(value => value?.trim() && !/PBE|均名|平均名次|实测|下调|上调|热补|\d[\d,]*\s*场/i.test(value));
     return { ...card, status: old?.status === "conditional" ? "conditional" : "recommended",
       override: "include", launchEntry: true, note: note || "开局与过渡见攻略" };
   });
