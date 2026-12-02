@@ -9,7 +9,8 @@ import { changedDataFiles, preflightReason, verifyAlignment, verifyCollectedModu
 import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
-import { pendingLaunchWindow, regularRefreshSlot, regularSlotClaimed, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
+import { launchClockStarts, pendingLaunchWindow, readLaunchClock, regularRefreshSlot, regularSlotClaimed,
+  selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
 import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
 const current = {
@@ -254,6 +255,49 @@ test("launch schedules retry each window until the matching verified collection 
   assert.equal(await check([marker(daily)]), eight);
   assert.equal(await check([marker(daily), marker(eight)]), four);
   assert.equal(await check([marker(daily), marker(eight), marker(four)]), undefined);
+});
+
+test("the Windows clock arms only the released ranked transition and schedules a late installation as a catch-up", () => {
+  const postLaunch = { ...current, launchTransition: true, seasonId: "s19-live",
+    metaTftPatch: { patch: "19.2" }, effectiveAt: "2026-12-02T04:15:01.100Z" };
+  const effective = Date.parse(postLaunch.effectiveAt);
+  assert.deepEqual(launchClockStarts({ ...current, launchTransition: true }, effective), []);
+  assert.deepEqual(launchClockStarts({ ...postLaunch, launchTransition: false }, effective), []);
+  assert.deepEqual(launchClockStarts({ ...postLaunch, metaTftPatch: { patch: "19.2", bPatch: "b" } }, effective), []);
+  const starts = launchClockStarts(postLaunch, effective);
+  assert.deepEqual(starts.map(start => (start - effective) / 3_600_000), [4, 4.5, 5, 8, 8.5, 9, 12, 12.5, 13]);
+  const late = effective + 11 * 3_600_000;
+  assert.deepEqual(launchClockStarts(postLaunch, late), [late + 60_000, ...starts.slice(-3)]);
+});
+
+test("Windows launch dispatch shares the native gate and sees the same verified completion markers", async () => {
+  const live = { ...current, launchTransition: true, seasonId: "s19-live",
+    metaTftPatch: { patch: "19.2" }, effectiveAt: "2026-12-02T08:00:00Z" };
+  const native = { ...family, queue: "1100" };
+  const now = Date.parse("2026-12-02T20:00:00Z");
+  const plan = selectDataRefreshPlan({ event: "workflow_dispatch", dispatchProfile: "launch", current: live, family: native, now });
+  assert.deepEqual(plan, selectDataRefreshPlan({ event: "schedule", schedule: "37 * * * *", current: live, family: native, now }));
+  assert.deepEqual(selectDataRefreshPlan({ event: "workflow_dispatch", dispatchProfile: "daily", current, family, now }), { profile: "daily" });
+  const api = { repository: "example/site", token: "test", now };
+  const checked = [];
+  const planned = async (patch, batch, steps = []) => readLaunchClock({ ...api, fetcher: async url => {
+    checked.push(new URL(url).pathname);
+    if (url.includes("current-patch.json")) return Response.json(patch);
+    if (url.includes("guide-family-stats.json")) return Response.json(batch);
+    if (url.includes("/workflows/")) return Response.json({ workflow_runs: [{ id: 42 }] });
+    return Response.json({ jobs: [{ steps }] });
+  } });
+  assert.equal(await planned(current, family), null);
+  assert.equal(checked.length, 1);
+  checked.length = 0;
+  assert.equal(await planned(live, { ...native, model: null }), null);
+  assert.equal(checked.length, 2);
+  assert.equal(await planned(live, { ...native, queue: "PBE" }), null);
+  const [daily, eight, four] = plan.launchWindows;
+  const marker = window => ({ name: `Verified launch data ${window.launchKey}`, conclusion: "success",
+    completed_at: new Date(window.windowStart).toISOString() });
+  assert.deepEqual(await planned(live, native, [marker(eight), marker(four)]), { key: daily.launchKey, profile: "daily" });
+  assert.equal(await planned(live, native, [marker(daily), marker(eight), marker(four)]), null);
 });
 
 test("S19 ranked preflight verifies season, patch, model and freshness without querying the PBE build", async () => {

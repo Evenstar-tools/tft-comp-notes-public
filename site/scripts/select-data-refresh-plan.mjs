@@ -1,4 +1,5 @@
 import { appendFileSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { refreshCohort } from "./refresh-cohort.mjs";
 
@@ -34,18 +35,18 @@ export function regularRefreshSlot({ schedule, dispatchSlot, dispatchProfile, no
 }
 
 export function selectDataRefreshPlan({ event, schedule, dispatchProfile, current, family, now = Date.now() }) {
-  if (event === "workflow_dispatch") {
+  const independentLaunch = event === "workflow_dispatch" && dispatchProfile === "launch";
+  if (event === "workflow_dispatch" && !independentLaunch) {
     if (!["fast", "daily", "all"].includes(dispatchProfile)) throw new Error("未知采集配置");
     return { profile: dispatchProfile };
   }
-  const regular = regularSchedules.get(schedule);
-  if (event !== "schedule" || (!regular && schedule !== launchCron)) throw new Error("未知定时任务入口");
+  const regular = !independentLaunch && regularSchedules.get(schedule);
+  if (!independentLaunch && (event !== "schedule" || (!regular && schedule !== launchCron))) throw new Error("未知定时任务入口");
   const regularPlan = regular ? { profile: regular } : {};
-  const effective = Date.parse(current.effectiveAt);
+  const setup = launchSetup(current);
+  if (!setup) return regularPlan;
+  const { effective, cohort } = setup;
   const hoursSinceLaunch = (now - effective) / hour;
-  if (current.launchTransition !== true || !Number.isFinite(hoursSinceLaunch)) return regularPlan;
-  const cohort = refreshCohort(current);
-  if (cohort.pbe || cohort.bPatch) return regularPlan;
   if (hoursSinceLaunch < 4) return {};
   const offsets = launchOffsets.filter(offset => hoursSinceLaunch >= offset);
   if (family.sampleStatus === "pending" || !cohort.queueMatches(family.queue) || family.set !== cohort.set ||
@@ -62,6 +63,23 @@ export function selectDataRefreshPlan({ event, schedule, dispatchProfile, curren
   };
 }
 
+function launchSetup(current) {
+  const effective = Date.parse(current.effectiveAt);
+  if (current.launchTransition !== true || !Number.isFinite(effective)) return;
+  const cohort = refreshCohort(current);
+  if (!cohort.pbe && !cohort.bPatch) return { effective, cohort };
+}
+
+export function launchClockStarts(current, now = Date.now()) {
+  const setup = launchSetup(current);
+  if (!setup) return [];
+  const retryMinutes = [0, 30, 60];
+  const due = launchOffsets.map(offset => setup.effective + offset * hour);
+  const next = due.flatMap(window => retryMinutes.map(minutes => window + minutes * 60_000)).filter(at => at > now);
+  if (due.some(at => at <= now)) next.push(now + 60_000);
+  return [...new Set(next)].sort((a, b) => a - b);
+}
+
 const completionName = key => `Verified launch data ${key}`;
 const regularMarker = key => `Regular refresh slot ${key}`;
 
@@ -72,6 +90,28 @@ export async function regularSlotClaimed(slot, api) {
 
 export function pendingLaunchWindow(windows, api) {
   return pendingMarkedWindow(windows, api, window => completionName(window.launchKey), true);
+}
+
+async function resolveLaunchPlan(plan, api) {
+  return plan.launchWindows ? (await pendingLaunchWindow(plan.launchWindows, api)) ?? plan.fallback : plan;
+}
+
+export async function readLaunchClock({ repository, token, now = Date.now(), windowsOnly = false, fetcher = fetch }) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !token) throw new Error("缺少读取公开主线的权限");
+  const read = async name => {
+    const res = await fetcher(`https://api.github.com/repos/${repository}/contents/site/data/${name}.json?ref=main`, {
+      headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw new Error(`读取公开主线的 ${name} 失败（HTTP ${res.status}）`);
+    return res.json();
+  };
+  const current = await read("current-patch");
+  if (windowsOnly) return launchClockStarts(current, now);
+  const request = { event: "workflow_dispatch", dispatchProfile: "launch", current, now };
+  if (!selectDataRefreshPlan({ ...request, family: {} }).reason) return null;
+  const family = await read("guide-family-stats");
+  const plan = await resolveLaunchPlan(selectDataRefreshPlan({ ...request, family }), { repository, token, fetcher });
+  return plan.launchKey ? { key: plan.launchKey, profile: plan.profile } : null;
 }
 
 async function pendingMarkedWindow(windows, { repository, token, fetcher = fetch }, markerFor, successfulOnly) {
@@ -111,6 +151,17 @@ async function pendingMarkedWindow(windows, { repository, token, fetcher = fetch
 }
 
 async function main() {
+  const mode = process.argv[2];
+  if (mode === "--clock-launch" || mode === "--clock-windows") {
+    const [, , , repository, at, ghPath = "gh"] = process.argv;
+    const now = Date.parse(at);
+    if (!Number.isFinite(now)) throw new Error("无效的 Windows UTC 检查时间");
+    const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN ||
+      spawnSync(ghPath, ["auth", "token"], { windowsHide: true, encoding: "utf8", timeout: 3000 }).stdout?.trim();
+    const clock = await readLaunchClock({ repository, token, now, windowsOnly: mode === "--clock-windows" });
+    console.log(JSON.stringify(clock));
+    return;
+  }
   const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
   const { GITHUB_EVENT_NAME, SCHEDULE, DISPATCH_PROFILE, DISPATCH_SLOT, GITHUB_REPOSITORY, LAUNCH_READ_TOKEN, GITHUB_OUTPUT } = process.env;
   const api = { repository: GITHUB_REPOSITORY, token: LAUNCH_READ_TOKEN };
@@ -123,9 +174,7 @@ async function main() {
   const schedule = selectDataRefreshPlan({ event: slot ? "schedule" : GITHUB_EVENT_NAME, schedule: slot?.schedule ?? SCHEDULE, dispatchProfile: DISPATCH_PROFILE,
     current: read("current-patch"), family: read("guide-family-stats") });
   if (schedule.reason) console.log(schedule.reason);
-  const plan = schedule.launchWindows
-    ? (await pendingLaunchWindow(schedule.launchWindows, api)) ?? schedule.fallback
-    : schedule;
+  const plan = await resolveLaunchPlan(schedule, api);
   if (!plan.profile) return;
   if (plan.launchKey) console.log(`采集未完成的开服档 ${plan.launchKey}，实际采样时间见本次回执`);
   appendFileSync(GITHUB_OUTPUT, `profile=${plan.profile}\n` +
