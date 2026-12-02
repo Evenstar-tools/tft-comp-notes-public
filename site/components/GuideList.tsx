@@ -15,7 +15,7 @@ import { sectionTeams } from "@/domain/document-flow";
 import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-families";
 import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
 import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
-import { activeHomeRecommendationOverrides, patchRecommendationLabels, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
+import { activeHomeRecommendationOverrides, patchRecommendationLabels, recommendationCardCopy, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
@@ -142,8 +142,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   fromItem?: string;
   checkedAt: number;
 }) {
-  const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations, ownerHome } =
-    useMemo(() => decodeHomeGuideIndex(index), [index]);
+  const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
+    cardCopies, ownerHome, retainedHomeSelections } = useMemo(() => decodeHomeGuideIndex(index), [index]);
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
@@ -818,7 +818,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         if ((!override && coreAnchor !== team.id) || !allows(team) || routes.some(route => route.team.id === team.id)) continue;
         const context = homeRouteContext(entry, team, !!override, decisions);
         if (!context) continue;
-        const identity = { sectionId: section.id, teamId: team.id, name: boardTitle(section, team) };
+        const name = section.reroll?.entryTeamId === team.id ? section.title : boardTitle(section, team);
+        const identity = { sectionId: section.id, teamId: team.id, name };
         const rating = systemCore ? {
           ...identity, url: core.url, games: core.games, mean, topFourRate: core.topFourRate, winRate: core.winRate,
           sampleScope: [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · "),
@@ -831,20 +832,51 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     });
   }
 
+  function selectHomeRoutes(candidates: HomeSelection[], batch: GuideFamilySnapshot | undefined, entries: HomeEntry[],
+    useOwnerOverrides: boolean, activeRules = rules) {
+    const selected = selectRecommendationRoutes(candidates);
+    if (!useOwnerOverrides || !retainedHomeSelections?.length) return selected;
+    const sectionsOnHome = new Set(selected.map(route => route.entry.section.id));
+    const homeOverrides = new Map(activeRules.homeOverrides);
+    const webSelections = new Set(activeRules.webSelections);
+    const missing = new Set<string>();
+    const missingSections = new Set<string>();
+    for (const { sectionId, teamId } of retainedHomeSelections) {
+      const key = `${sectionId}:${teamId}`;
+      const decision = activeRules.decisions.get(key);
+      if (sectionsOnHome.has(sectionId) || !decision?.tier || decision.override) continue;
+      missing.add(key);
+      missingSections.add(sectionId);
+      homeOverrides.set(key, { ...decision, override: "include" });
+      webSelections.add(key);
+    }
+    if (!missing.size) return selected;
+    const familiesOnHome = new Set(selected.flatMap(route => [route.familyId, ...(route.relatedFamilyIds ?? [])]));
+    const missingEntries = entries.filter(entry => missingSections.has(entry.section.id));
+    const extras = homeRouteCandidates(batch, missingEntries, true, { ...activeRules, homeOverrides, webSelections })
+      .filter(route => missing.has(`${route.entry.section.id}:${route.team.id}`) &&
+        ![route.familyId, ...(route.relatedFamilyIds ?? [])].some(id => familiesOnHome.has(id)));
+    return [...selected, ...selectRecommendationRoutes(extras)];
+  }
+
   const currentHomeEvidence = currentRecommendationEvidence(homeFamilyStats, season.id, patch, recommendations?.reviewedRollingPatch);
+  const currentHomeSnapshot = currentHomeEvidence ? homeFamilyStats : undefined;
   // Choose the batch independently of a visitor's search or filters.
   const currentHomeCandidates = recommended || showingTrends
-    ? homeRouteCandidates(currentHomeEvidence ? homeFamilyStats : undefined, homeEntries, true) : [];
-  const currentHomeRoutes = selectRecommendationRoutes(currentHomeCandidates);
+    ? homeRouteCandidates(currentHomeSnapshot, homeEntries, true) : [];
+  const currentHomeRoutes = recommended || showingTrends
+    ? selectHomeRoutes(currentHomeCandidates, currentHomeSnapshot, homeEntries, true) : [];
   const currentHomeReady = currentHomeEvidence || currentHomeRoutes.some(route => route.group !== "featured");
   const recommendationSnapshot = currentHomeReady ? (currentHomeEvidence ? homeFamilyStats : undefined)
     : previousDeadline !== undefined ? previousFamilyStats : undefined;
   const filteredHome = Boolean(cost || style);
+  const filteredHomeEntries = recommended && !equipmentQuery && filteredHome ? candidatesFor(homeEntries) : homeEntries;
   const homeCandidates = !equipmentQuery && recommended
     ? currentHomeReady && !filteredHome ? currentHomeCandidates
-      : homeRouteCandidates(recommendationSnapshot, filteredHome ? candidatesFor(homeEntries) : homeEntries, currentHomeReady)
+      : homeRouteCandidates(recommendationSnapshot, filteredHomeEntries, currentHomeReady)
     : [];
-  const homeSelections = homeCandidates === currentHomeCandidates ? currentHomeRoutes : selectRecommendationRoutes(homeCandidates);
+  const homeSelections = homeCandidates === currentHomeCandidates ? currentHomeRoutes : recommended && !equipmentQuery
+    ? selectHomeRoutes(homeCandidates, recommendationSnapshot, filteredHomeEntries, currentHomeReady) : [];
   function cardTitle(entry: HomeEntry, team: Team, name: string) {
     return guideTitleWithoutPlaystyle(displayGuideName(authoredDirectoryRoute(entry.section, team.id)?.directoryTitle ?? name), entry.playstyle);
   }
@@ -853,8 +885,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const unchanged = JSON.stringify(rows) === JSON.stringify(ownerEditor.published?.recommendations ?? []);
     const batch = unchanged ? publishedRecommendations : patch && applyOwnerHomeRecommendations(source, rows, patch);
     const draftRules = recommendationRules(batch, unchanged ? ownerHome?.recommendations : rows);
-    const routes = homeRouteCandidates(currentHomeEvidence ? homeFamilyStats : undefined, homeEntries, true, draftRules);
-    const projected = selectRecommendationRoutes(routes);
+    const routes = homeRouteCandidates(currentHomeSnapshot, homeEntries, true, draftRules);
+    const projected = selectHomeRoutes(routes, currentHomeSnapshot, homeEntries, true, draftRules);
     const hasCurrentRegular = currentHomeEvidence || projected.some(route => route.group !== "featured");
     const visible = !hasCurrentRegular && previousDeadline !== undefined
       ? selectRecommendationRoutes(homeRouteCandidates(previousFamilyStats, homeEntries, false, draftRules)) : projected;
@@ -950,11 +982,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     }
     const conditions = guideEquipmentConditions(section, entry.teams, data, patch?.build, team)?.rows
       .filter(condition => team.conditions || condition.featured || condition.kind === "required");
-    const manualCopy = webSelections.has(`${section.id}:${team.id}`)
-      ? recommendations?.manualCardCopy?.find(copy => copy.sectionId === section.id && copy.teamId === team.id)
-      : undefined;
-    const timing = decision?.timing ?? manualCopy?.timing;
-    const upgrade = decision?.upgrade ?? manualCopy?.upgrade;
+    const matchesBoard = (copy: { sectionId: string; teamId: string }) => copy.sectionId === section.id && copy.teamId === team.id;
+    const selectedCopy = webSelections.has(`${section.id}:${team.id}`) ? cardCopies?.selected.find(matchesBoard) : undefined;
+    const { timing, upgrade } = recommendationCardCopy(decision, cardCopies?.authored.find(matchesBoard), selectedCopy);
     return {
       group, tier: decision?.tier, rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
@@ -1325,6 +1355,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const sourceBatch = ownerHome?.recommendations ? baseRecommendations : publishedRecommendations;
   const timings = new Map(needsBoardNames && sourceBatch?.build === patch?.build
     ? sourceBatch?.entries.map(row => [row.teamId, row.timing] as const) : []);
+  const recommendedBoards = needsBoardNames
+    ? new Set(projectPlacements(ownerEditor.working?.recommendations ?? ownerHome?.recommendations ?? []).map(slot => slot.teamId))
+    : undefined;
   const recommendationChoices = needsBoardNames ? homeEntries.flatMap(entry => entry.teams.flatMap(team => {
     const route = team.pieces.length ? homeRouteContext(entry, team, true) : undefined;
     const boardTitle = guideBoardName(team);
@@ -1332,7 +1365,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const roster = new Set(team.pieces.map(piece => piece.unitId));
     return route ? [{
       sectionId: entry.section.id, teamId: team.id, title, boardTitle, group: route.group, defaultGroup: route.defaultGroup,
-      inheritedTiming: timings.get(team.id),
+      inheritedTiming: timings.get(team.id) ?? cardCopies?.authored.find(copy => copy.sectionId === entry.section.id && copy.teamId === team.id)?.timing,
+      currentlyRecommended: recommendedBoards?.has(team.id),
       tier: decisions.get(`${entry.section.id}:${team.id}`)?.tier,
       names: [entry.section.title, title, boardTitle,
         ...entry.data.units.filter(unit => roster.has(unit.id)).flatMap(unitSearchNames),

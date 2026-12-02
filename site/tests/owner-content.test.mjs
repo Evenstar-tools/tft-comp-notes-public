@@ -62,6 +62,8 @@ test("owner content isolates drafts, verifies authorization and publishes with c
   try {
     const { GET, PUT } = await import("../app/api/owner/content/route.ts");
     const { applyPublishedOwnerContent, exportPublishedOwnerEdits, listWebEdits } = await import("../server/owner-content.ts");
+    const { currentPatchRecommendations, homepageCardCopies } = await import("../server/patch-recommendations.ts");
+    const { recommendationCardCopy } = await import("../domain/patch-recommendations.ts");
     const { canonicalGuidePath } = await import("../domain/guide-slugs.ts");
     const route = `?section=${sectionId}&team=${boardId}`;
     assert.equal((await GET(request(route))).status, 401);
@@ -295,6 +297,62 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       patch.seasonId = initialEdition;
       globalThis.ownerContentTestPublication = original;
     }
+    await t.test("a patch rollover retains verified public selections and independent card copy", async () => {
+      const continuity = read("published-home-selection-continuity");
+      const [shown, excluded] = continuity.selections;
+      const hidden = { sectionId, teamId: stageId };
+      const fixture = { ...original, sections: [...original.sections,
+        ...[shown, excluded].map(({ sectionId: id, teamId }) => ({
+          ...original.sections[0], id, primaryTeamId: teamId, teams: [board(teamId, id)],
+        })),
+      ] };
+      const config = globalThis.ownerContentTestRecommendations;
+      const saved = { ...config };
+      try {
+        Object.assign(config, { build: continuity.build, reviewedRollingPatch: "19.1c",
+          entries: [
+            { ...shown, status: "recommended", timing: "旧版进场文案", upgrade: "已发布升等", override: "pin", note: "旧统计建议" },
+            { ...hidden, status: "avoid", timing: "不自动入榜的原文案", note: "另一期判断" },
+          ],
+          manualCardCopy: [{ ...shown, timing: "旧人工时机" }],
+        });
+        const rows = [
+          { ...shown, tier: "S", group: "fast8", position: 4, timing: "" },
+          { ...excluded, tier: "S", override: "exclude" },
+          { ...hidden, tier: "B", timing: "只保存评级和文案" },
+        ];
+        const live = await applyPublishedOwnerContent(fixture, [{
+          target: "home", scope: JSON.stringify([continuity.seasonId]),
+          published: JSON.stringify({ recommendations: { build: continuity.build, rows } }),
+        }]);
+        assert.deepEqual(live.ownerHome.recommendations, rows);
+        assert.deepEqual(live.retainedHomeSelections, [shown]);
+        const recommendations = currentPatchRecommendations(live);
+        const current = recommendations.entries.find(row => row.teamId === shown.teamId);
+        assert.deepEqual(recommendationCardCopy(current, homepageCardCopies(live).authored[0], homepageCardCopies(live).selected[0]),
+          { timing: "", upgrade: "已发布升等" });
+        assert.equal(recommendations.reviewedRollingPatch, undefined);
+        assert.equal(current.status, "recommended");
+        assert.equal(current.note, "");
+        assert.equal(current.override, undefined);
+        assert.equal(live.ownerHome.recommendations[0].position, 4);
+        assert.equal(recommendations.entries.find(row => row.teamId === hidden.teamId).override, undefined);
+        assert.equal(recommendations.entries.find(row => row.teamId === excluded.teamId).override, "exclude");
+        assert.equal(currentPatchRecommendations(fixture), undefined);
+        assert.equal(homepageCardCopies({ ...fixture, season: { ...fixture.season, id: "s19-live" } }), undefined);
+        const later = await applyPublishedOwnerContent(fixture, [{
+          target: "home", scope: JSON.stringify([continuity.seasonId]),
+          published: JSON.stringify({ recommendations: { build: currentPatchRecommendations(live).build,
+            rows, retained: [shown, excluded, hidden] } }),
+        }]);
+        assert.deepEqual(later.retainedHomeSelections, [shown]);
+      } finally {
+        delete config.reviewedRollingPatch;
+        delete config.manualCardCopy;
+        Object.assign(config, saved);
+      }
+    });
+
     await t.test("announcement drafts and published fields belong to a single build", async () => {
       const { applyAnnouncementEdits, publishedAnnouncementEdits } = await import("../server/owner-content.ts");
       const id = "build:6035832";
@@ -456,6 +514,15 @@ test("owner drawer can move a selected card to featured, grade it in position, a
   button("恢复推荐").props.onClick();
   assert.equal(editor.working.recommendations[0].override, "include");
   assert.equal(editor.working.recommendations[0].tier, "S-");
+
+  editor.working.recommendations = [];
+  button("S").props.onClick();
+  assert.equal(editor.working.recommendations[0].override, undefined);
+  editor.working.recommendations = [];
+  choice.currentlyRecommended = true;
+  button("S").props.onClick();
+  assert.equal(editor.working.recommendations[0].override, "include");
+  choice.currentlyRecommended = false;
 
   const other = { sectionId, teamId: stageId, override: "include" };
   const target = { sectionId, teamId: boardId };

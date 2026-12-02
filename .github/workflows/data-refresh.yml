@@ -15,7 +15,7 @@ on:
       profile:
         description: 采集配置
         type: choice
-        options: [fast, daily, all]
+        options: [fast, daily, all, launch]
         default: fast
         required: true
       dry_run:
@@ -33,7 +33,9 @@ permissions:
 
 jobs:
   check-launch:
-    if: github.repository == 'Evenstar-tools/tft-comp-notes-public' && github.ref == 'refs/heads/main' && github.event.schedule == '37 * * * *'
+    if: >-
+      ${{ github.repository == 'Evenstar-tools/tft-comp-notes-public' && github.ref == 'refs/heads/main' &&
+      (github.event.schedule == '37 * * * *' || inputs.profile == 'launch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -46,6 +48,8 @@ jobs:
       - id: plan
         env:
           SCHEDULE: ${{ github.event.schedule }}
+          DISPATCH_PROFILE: ${{ inputs.profile }}
+          DISPATCH_SLOT: ${{ inputs.slot }}
           LAUNCH_READ_TOKEN: ${{ github.token }}
         run: node site/scripts/select-data-refresh-plan.mjs
 
@@ -53,7 +57,7 @@ jobs:
     needs: check-launch
     if: >-
       ${{ !cancelled() && github.repository == 'Evenstar-tools/tft-comp-notes-public' && github.ref == 'refs/heads/main' &&
-      (github.event.schedule != '37 * * * *' || needs.check-launch.outputs.profile != '') }}
+      ((github.event.schedule != '37 * * * *' && inputs.profile != 'launch') || needs.check-launch.outputs.profile != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

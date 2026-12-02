@@ -8,7 +8,9 @@ import { homeRecommendationGroupLimit, recommendationGroupAllowsGuide, recommend
 import type { HomeFields } from "@/domain/owner-content";
 
 export type RecommendationSlot = { sectionId: string; teamId: string; group: RecommendationGroup; title: string; tier?: RecommendationStrengthTier };
-export type RecommendationChoice = RecommendationSlot & BoardChoice & { inheritedTiming?: string; inheritedUpgrade?: string };
+export type RecommendationChoice = RecommendationSlot & BoardChoice & {
+  inheritedTiming?: string; inheritedUpgrade?: string; currentlyRecommended?: boolean;
+};
 export type RecommendationRows = NonNullable<HomeFields["recommendations"]>;
 export type ProjectPlacements = (rows: RecommendationRows) => RecommendationSlot[];
 
@@ -96,9 +98,10 @@ export function RecommendationPlacement({ choices, rows, initialTeam, project, a
   const draft = useMemo(() => {
     if (!choice || !positioned || selectedTier === undefined) return positioned;
     const prior = positioned.find(row => row.teamId === choice.teamId);
-    const rating = { ...prior, sectionId: choice.sectionId, teamId: choice.teamId, tier: selectedTier || undefined };
+    const rating = { ...prior, sectionId: choice.sectionId, teamId: choice.teamId, tier: selectedTier || undefined,
+      ...(!prior?.override && existing && selectedTier && { override: "include" as const }) };
     return prior ? positioned.map(row => row === prior ? rating : row) : [...positioned, rating];
-  }, [choice, positioned, selectedTier]);
+  }, [choice, existing, positioned, selectedTier]);
   const after = useMemo(() => draft ? project(draft) : [], [draft, project]);
   const group = after.filter(slot => slot.group === choice?.group);
   const landed = group.findIndex(slot => slot.teamId === choice?.teamId);

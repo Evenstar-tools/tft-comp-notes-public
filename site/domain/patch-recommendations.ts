@@ -45,6 +45,9 @@ export type FixedBoardRecommendation = {
   url: string;
 };
 
+export type RecommendationCardCopy = Pick<PatchRecommendation, "sectionId" | "teamId" | "timing" | "upgrade">;
+export type HomepageCardCopies = { authored: RecommendationCardCopy[]; selected: RecommendationCardCopy[] };
+
 export type PatchRecommendationBatch = {
   seasonId: string;
   build: string;
@@ -55,9 +58,15 @@ export type PatchRecommendationBatch = {
   /** @deprecated Homepage ordering is derived from the current system statistics. */
   displayOrder?: string[];
   fixedBoardRecommendations?: FixedBoardRecommendation[];
-  manualCardCopy?: Array<Pick<PatchRecommendation, "sectionId" | "teamId" | "timing" | "upgrade">>;
+  manualCardCopy?: RecommendationCardCopy[];
   entries: PatchRecommendation[];
 };
+
+export function recommendationCardCopy(
+  current: RecommendationCardCopy | undefined, fallback: RecommendationCardCopy | undefined, selected: RecommendationCardCopy | undefined,
+) {
+  return { timing: current?.timing ?? fallback?.timing ?? selected?.timing, upgrade: current?.upgrade ?? fallback?.upgrade ?? selected?.upgrade };
+}
 
 export function activeHomeRecommendationOverrides(batch?: PatchRecommendationBatch, patch?: { seasonId: string; build: string }) {
   if (!batch || !patch || batch.seasonId !== patch.seasonId || batch.build !== patch.build) return [];
