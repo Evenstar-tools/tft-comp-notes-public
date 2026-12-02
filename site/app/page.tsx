@@ -11,7 +11,7 @@ import { guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
 import { validItemLibraryReturn } from "@/domain/links";
 import { heroAugmentCategory } from "@/domain/hero-augments";
 import { editionScope, isLiveLaunchTransition, isOfficialEdition, isVersionUpdate, sameEdition } from "@/domain/version-updates";
-import { currentPatchRecommendations } from "@/server/patch-recommendations";
+import { currentPatchRecommendations, homepageCardCopies } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
 import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
@@ -123,7 +123,9 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason)),
               recommendations: currentPatchRecommendations(live),
               baseRecommendations: live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined,
+              cardCopies: homepageCardCopies(live),
               ownerHome: live.ownerHome,
+              retainedHomeSelections: live.retainedHomeSelections,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}

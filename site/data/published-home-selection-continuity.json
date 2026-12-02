@@ -1,0 +1,12 @@
+{
+  "seasonId": "s19-pbe",
+  "build": "6056524",
+  "selections": [
+    { "sectionId": "sample-block-1020", "teamId": "00000000-0000-4000-8000-000000001158" },
+    { "sectionId": "sample-block-1110", "teamId": "00000000-0000-4000-8000-000000001252" },
+    { "sectionId": "sample-block-0051", "teamId": "00000000-0000-4000-8000-000000000059" },
+    { "sectionId": "sample-block-0338", "teamId": "00000000-0000-4000-8000-000000000078" },
+    { "sectionId": "sample-block-0275", "teamId": "00000000-0000-4000-8000-000000000014" },
+    { "sectionId": "sample-block-0229", "teamId": "00000000-0000-4000-8000-000000000017" }
+  ]
+}

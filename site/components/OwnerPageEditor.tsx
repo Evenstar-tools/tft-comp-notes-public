@@ -313,7 +313,10 @@ function RecommendationFields({ fields, choices, selected, select, update, place
         <legend>强度评级</legend>
         <div className="owner-recommendation-tiers">
           {recommendationTiers.map(tier => <button key={tier} type="button" data-tier={tier} aria-label={tier} aria-pressed={current?.tier === tier}
-            onClick={() => edit(choice, { tier: current?.tier === tier ? undefined : tier })}><span>{tier.replace("-", "–")}</span></button>)}
+            onClick={() => {
+              const nextTier = current?.tier === tier ? undefined : tier;
+              edit(choice, { tier: nextTier, ...(!current?.override && nextTier && choice.currentlyRecommended && { override: "include" }) });
+            }}><span>{tier.replace("-", "–")}</span></button>)}
           <button type="button" aria-pressed={!current?.tier} onClick={() => edit(choice, { tier: undefined })}>无评级</button>
         </div>
       </fieldset>

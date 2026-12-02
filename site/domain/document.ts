@@ -96,4 +96,5 @@ export interface Publication extends DocumentDraft {
   boardEdits?: PublishedBoardEdit[];
   boardOverrides?: PublishedBoardOverride[];
   ownerHome?: HomeFields;
+  retainedHomeSelections?: Array<{ sectionId: string; teamId: string }>;
 }
