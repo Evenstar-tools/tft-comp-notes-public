@@ -5,7 +5,7 @@ import { refreshCohort } from "./refresh-cohort.mjs";
 const hour = 60 * 60 * 1000;
 const launchCron = "37 * * * *";
 const launchOffsets = [12, 8, 4];
-const regularSchedules = new Map([
+export const regularSchedules = new Map([
   ...[1, 7, 13, 19].map(at => [`17 ${at} * * *`, "fast"]),
   ["53 2 * * *", "daily"],
 ]);

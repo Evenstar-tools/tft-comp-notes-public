@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { heroAugmentSourceUnits } from "./family-review.mjs";
+import { formatGithubRefreshSlot, githubRefreshHealth } from "./github-refresh-health.mjs";
 import { refreshCohort } from "./refresh-cohort.mjs";
 
 const site = new URL("../", import.meta.url);
@@ -178,6 +179,8 @@ export function refreshSummaryMarkdown(report) {
     `- 阵容趋势：${report.observationDays} 个 UTC 观测日`,
     `- 当前版本：${markdown(report.currentPatch)} · 构建 ${markdown(report.currentBuild ?? "未知")}`,
     `- 上游巡检：${markdown(report.upstreamStatus)}`,
+    ...(report.githubRefresh ?? []).filter(slot => ["candidate", "unchanged"].includes(slot.state))
+      .map(slot => "- GitHub " + markdown(formatGithubRefreshSlot(slot))),
     `- 判定：${report.needsAttention ? "有事项待核对" : "本次无待核对事项"}`,
   ];
   if (report.alerts.length) lines.push("", "### 待核对", ...report.alerts.map(alert => "- " + markdown(alert)));
@@ -259,7 +262,7 @@ function resolveGithubToken(useCliFallback) {
   return probe.status === 0 ? probe.stdout.trim() : "";
 }
 
-export async function checkGithubAlerts(repoSlug = defaultRepoSlug, fetcher = fetch) {
+export async function checkGithubAlerts(repoSlug = defaultRepoSlug, fetcher = fetch, options) {
   const alerts = [];
   const warnings = [];
   const headers = { Accept: "application/vnd.github+json" };
@@ -280,25 +283,23 @@ export async function checkGithubAlerts(repoSlug = defaultRepoSlug, fetcher = fe
   } catch (error) {
     warnings.push(`GitHub 巡检 Issue 暂未取得（${error?.message ?? "网络异常"}）`);
   }
+  let refresh;
   try {
-    const res = await fetcher(`https://api.github.com/repos/${repoSlug}/actions/workflows/data-refresh.yml/runs?branch=main&status=completed&per_page=1`, {
-      headers, signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) {
-      warnings.push(`GitHub Actions 运行状态未核实（HTTP ${res.status}）`);
-    } else {
-      const data = await res.json();
-      if (!Array.isArray(data?.workflow_runs)) throw new Error("返回结构异常");
-      const latest = data.workflow_runs[0];
-      if (!latest) warnings.push("GitHub Actions 暂无已完成的自动数据刷新记录");
-      if (latest && latest.status === "completed" && latest.conclusion && latest.conclusion !== "success") {
-        alerts.push(`最近一次自动数据刷新工作流异常（${latest.conclusion} · ${latest.html_url}）`);
-      }
-    }
+    const read = async (path, format = "json") => {
+      const res = await fetcher(`https://api.github.com/repos/${repoSlug}/actions${path}`, {
+        headers, signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return format === "text" ? res.text() : res.json();
+    };
+    const health = await githubRefreshHealth(read, options);
+    refresh = health.refresh;
+    alerts.push(...health.alerts);
+    warnings.push(...health.warnings);
   } catch (error) {
     warnings.push(`GitHub Actions 运行状态暂未取得（${error?.message ?? "网络异常"}）`);
   }
-  return { alerts, warnings };
+  return { alerts, warnings, refresh };
 }
 
 export function formatDotSummary(report) {
@@ -336,14 +337,15 @@ async function main() {
   ]);
   const [upstream, github] = await Promise.all([
     values["check-upstream"] ? checkUpstream(current, family) : undefined,
-    values["check-github"] ? checkGithubAlerts(values.repo || defaultRepoSlug) : undefined,
+    values["check-github"] ? checkGithubAlerts(values.repo || defaultRepoSlug, fetch, { current, family }) : undefined,
   ]);
   const report = summarizeRefresh({ current, trends, family, bindings, recommendations, review, upstream,
     modules: changedModules(), profile: values.profile, refreshOutcome: values["refresh-outcome"] });
   if (github) {
     report.alerts.push(...github.alerts);
     report.warnings.push(...github.warnings);
-    report.needsAttention = report.alerts.length > 0;
+    report.githubRefresh = github.refresh;
+    report.needsAttention ||= github.alerts.length > 0 || github.warnings.length > 0;
   }
   const summary = refreshSummaryMarkdown(report);
   for (const [target, content] of [[values["summary-out"], summary], [values["json-out"], JSON.stringify(report, null, 2) + "\n"]]) {
