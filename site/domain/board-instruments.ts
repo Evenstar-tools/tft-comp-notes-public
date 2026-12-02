@@ -8,8 +8,6 @@ export interface BoardInstrument {
   image: string;
 }
 
-export const BOARD_INSTRUMENT_NOTE = "乐器站位示意";
-
 export function boardReadbackCell(
   position: number,
   piece: PieceLoadout | undefined,
@@ -22,11 +20,6 @@ export function boardReadbackCell(
 const idol: BoardInstrument & { preferred: number } = {
   id: "infernalIdol", name: "地狱偶像", image: "/assets/infernal-idol-portrait.webp", preferred: 3,
 };
-
-export function boardMarkerNote(instruments: ReadonlyMap<number, BoardInstrument>) {
-  if (![...instruments.values()].some(instrument => instrument.id === idol.id)) return BOARD_INSTRUMENT_NOTE;
-  return instruments.size > 1 ? "乐器与地狱偶像站位示意" : "地狱偶像站位示意";
-}
 
 // 名称采用 PBE 简中，组合和位置用于示意。
 const examples: readonly (BoardInstrument & { preferred: number })[] = [
