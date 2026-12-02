@@ -3,6 +3,7 @@
 [CmdletBinding()]
 param(
     [switch]$Install,
+    [switch]$Listen,
     [switch]$Plan,
     [switch]$Check,
     [datetimeoffset]$At = [datetimeoffset]::UtcNow,
@@ -17,6 +18,51 @@ $times = [ordered]@{'01:17'='fast'; '02:53'='daily'; '07:17'='fast'; '13:17'='fa
 $clockDir = Join-Path $env:LOCALAPPDATA 'TftNotes\RefreshClock'
 $installed = Join-Path $clockDir 'refresh-clock.ps1'
 $selector = Join-Path $PSScriptRoot 'select-data-refresh-plan.mjs'
+$loginConfig = Join-Path $clockDir 'login-clock.json'
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+
+if ($Listen) {
+    # The mutex lives in this logon session. A second install updates the
+    # configuration without spawning a second dispatcher.
+    $mutex = New-Object System.Threading.Mutex($false, 'Local\TftNotesRefreshClock')
+    try {
+        try { $owned = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $owned = $true }
+        if (!$owned) { return }
+        $lastFile = Join-Path $clockDir 'last-clock-slot.txt'
+        $last = if (Test-Path -LiteralPath $lastFile) { [IO.File]::ReadAllText($lastFile).Trim() }
+        $reported = ''
+        while (Test-Path -LiteralPath $loginConfig) {
+            $cfg = Get-Content -Raw -Encoding UTF8 -LiteralPath $loginConfig | ConvertFrom-Json
+            $now = [datetime]::UtcNow
+            $dueDates = @(foreach ($time in $times.Keys) {
+                $today = $now.Date.Add([timespan]::Parse($time))
+                $today
+                $today.AddDays(1)
+            })
+            $dueDates += @(foreach ($start in $cfg.starts) { ([datetimeoffset]::Parse($start)).UtcDateTime })
+            $next = $dueDates | Where-Object {
+                $_ -gt $now.AddMinutes(-5) -and (!$last -or $_ -gt ([datetimeoffset]::Parse($last)).UtcDateTime)
+            } | Sort-Object | Select-Object -First 1
+            $slot = $next.ToString('yyyy-MM-ddTHH:mm:ssZ')
+            if ($reported -ne $slot) {
+                [IO.File]::WriteAllText((Join-Path $clockDir 'next-clock-slot.txt'), "$PID $slot")
+                $reported = $slot
+            }
+            if ($now -lt $next) {
+                Start-Sleep -Milliseconds ([int][Math]::Min(60000,[Math]::Ceiling(($next - $now).TotalMilliseconds)))
+                continue
+            }
+            try {
+                & $installed -At ([datetimeoffset]::UtcNow) -NodeExe $cfg.node -GhExe $cfg.gh -LaunchStarts ($cfg.starts -join ',')
+            } catch {
+                Add-Content -Encoding UTF8 -LiteralPath (Join-Path $clockDir 'dispatch.log') -Value ("{0:o} {1} error={2}" -f [datetimeoffset]::UtcNow,$slot,$_.Exception.Message)
+            }
+            [IO.File]::WriteAllText($lastFile,$slot)
+            $last = $slot
+        }
+    } finally { if ($owned) { $mutex.ReleaseMutex() }; $mutex.Dispose() }
+    return
+}
 
 function Read-LaunchClock([string]$Mode) {
     $json = & $NodeExe $selector $Mode $repository $At.ToUniversalTime().ToString('o') $GhExe
@@ -73,7 +119,27 @@ if ($Install -or $Plan) {
     $action = New-ScheduledTaskAction -Execute $powershell -Argument $arguments
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4)
     $account = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-    Register-ScheduledTask -TaskName $taskName -Trigger $triggers -Action $action -Settings $settings -User $account -Force | Out-Null
+    try {
+        Register-ScheduledTask -TaskName $taskName -Trigger $triggers -Action $action -Settings $settings -User $account -Force -ErrorAction Stop | Out-Null
+    } catch {
+        if ($_.Exception.HResult -ne -2147024891 -and $_.FullyQualifiedErrorId -notmatch '0x80070005|AccessDenied') { throw }
+        if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) { throw 'An existing system clock could not be updated.' }
+        $config = @{ node = $NodeExe; gh = $GhExe; starts = @($starts | Where-Object { $_ }) } | ConvertTo-Json
+        $tempConfig = $loginConfig + '.tmp'
+        [IO.File]::WriteAllText($tempConfig, $config)
+        if (Test-Path -LiteralPath $loginConfig) { [IO.File]::Replace($tempConfig, $loginConfig, [System.Management.Automation.Language.NullString]::Value) }
+        else { [IO.File]::Move($tempConfig, $loginConfig) }
+        $listenerArgs = '-NoProfile -NonInteractive -WindowStyle Hidden -File "{0}" -Listen' -f $installed
+        if (!(Test-Path -LiteralPath $runKey)) { $null = New-Item -Path $runKey }
+        New-ItemProperty -Path $runKey -Name 'TftNotesRefreshClock' -Value ('"{0}" {1}' -f $powershell,$listenerArgs) -PropertyType String -Force | Out-Null
+        Start-Process -FilePath $powershell -ArgumentList $listenerArgs -WindowStyle Hidden
+        Write-Output "Clock installed for the signed-in user; next slot: $clockDir\next-clock-slot.txt"
+        return
+    }
+    if (Test-Path -LiteralPath $loginConfig) {
+        Remove-Item -LiteralPath $loginConfig
+        Remove-ItemProperty -Path $runKey -Name 'TftNotesRefreshClock' -ErrorAction SilentlyContinue
+    }
     Get-ScheduledTaskInfo -TaskName $taskName | Select-Object NextRunTime, LastTaskResult
     return
 }
