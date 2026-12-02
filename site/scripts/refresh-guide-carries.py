@@ -62,7 +62,7 @@ def audit_games(records, plan, cohort, units, required, traits, full_gear, item_
         placement = record["placement"]
         identity = (record["match_id"], placement)
         hotfix = record.get("b_patch_version")
-        if not cohort.pbe and hotfix == "_":
+        if hotfix == "_":
             hotfix = ""
         match_id = str(identity[0])
         match_scope = (re.fullmatch(r"PBE1_\d+", match_id) if cohort.pbe

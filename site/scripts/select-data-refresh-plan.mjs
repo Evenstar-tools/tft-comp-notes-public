@@ -5,10 +5,33 @@ import { refreshCohort } from "./refresh-cohort.mjs";
 const hour = 60 * 60 * 1000;
 const launchCron = "37 * * * *";
 const launchOffsets = [12, 8, 4];
-const regularSchedules = new Map([
+export const regularSchedules = new Map([
   ...[1, 7, 13, 19].map(at => [`17 ${at} * * *`, "fast"]),
   ["53 2 * * *", "daily"],
 ]);
+
+// GitHub can deliver a scheduled event many hours late. A slot always refers
+// to its UTC collection window, including when the independent clock sends it.
+export function regularRefreshSlot({ schedule, dispatchSlot, dispatchProfile, now = Date.now() }) {
+  if (dispatchSlot) {
+    const time = new Date(dispatchSlot);
+    if (!Number.isFinite(+time) || time.toISOString().slice(0, 16) + "Z" !== dispatchSlot) {
+      throw new Error("无效 UTC 采集档位");
+    }
+    schedule = `${time.getUTCMinutes()} ${time.getUTCHours()} * * *`;
+    if (!regularSchedules.has(schedule) || regularSchedules.get(schedule) !== dispatchProfile) {
+      throw new Error("档位与采集配置不匹配");
+    }
+  }
+  if (!regularSchedules.has(schedule)) return;
+  const [minute, at] = schedule.split(" ").map(Number);
+  const start = new Date(dispatchSlot || now);
+  start.setUTCHours(at, minute, 0, 0);
+  if (!dispatchSlot && start.getTime() > now) start.setUTCDate(start.getUTCDate() - 1);
+  const age = now - start.getTime();
+  return { schedule, key: start.toISOString().slice(0, 16) + "Z", start: +start,
+    expired: age < 0 || age >= 45 * 60000 };
+}
 
 export function selectDataRefreshPlan({ event, schedule, dispatchProfile, current, family, now = Date.now() }) {
   if (event === "workflow_dispatch") {
@@ -40,8 +63,18 @@ export function selectDataRefreshPlan({ event, schedule, dispatchProfile, curren
 }
 
 const completionName = key => `Verified launch data ${key}`;
+const regularMarker = key => `Regular refresh slot ${key}`;
 
-export async function pendingLaunchWindow(windows, { repository, token, fetcher = fetch }) {
+export async function regularSlotClaimed(slot, api) {
+  const pending = await pendingMarkedWindow([{ windowStart: slot.start }], api, () => regularMarker(slot.key), false);
+  return !pending;
+}
+
+export function pendingLaunchWindow(windows, api) {
+  return pendingMarkedWindow(windows, api, window => completionName(window.launchKey), true);
+}
+
+async function pendingMarkedWindow(windows, { repository, token, fetcher = fetch }, markerFor, successfulOnly) {
   if (!windows.length) return;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !token) throw new Error("缺少读取 GitHub Actions 的权限");
   const endpoint = `https://api.github.com/repos/${repository}/actions`;
@@ -51,10 +84,11 @@ export async function pendingLaunchWindow(windows, { repository, token, fetcher 
     if (!response.ok) throw new Error(`读取 GitHub Actions 记录失败（${response.status}）`);
     return response.json();
   }
-  const pending = new Map(windows.map(window => [completionName(window.launchKey), window]));
+  const pending = new Map(windows.map(window => [markerFor(window), window]));
   const firstDueAt = Math.min(...windows.map(window => window.windowStart));
-  const query = new URLSearchParams({ event: "schedule", branch: "main", status: "success",
+  const query = new URLSearchParams({ branch: "main",
     created: ">=" + new Date(firstDueAt).toISOString(), per_page: "100" });
+  if (successfulOnly) query.set("status", "success");
   for (let page = 1; pending.size; page++) {
     query.set("page", String(page));
     const { workflow_runs: runs } = await read(`${endpoint}/workflows/data-refresh.yml/runs?${query}`);
@@ -78,16 +112,24 @@ export async function pendingLaunchWindow(windows, { repository, token, fetcher 
 
 async function main() {
   const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
-  const { GITHUB_EVENT_NAME, SCHEDULE, DISPATCH_PROFILE, GITHUB_REPOSITORY, LAUNCH_READ_TOKEN, GITHUB_OUTPUT } = process.env;
-  const schedule = selectDataRefreshPlan({ event: GITHUB_EVENT_NAME, schedule: SCHEDULE, dispatchProfile: DISPATCH_PROFILE,
+  const { GITHUB_EVENT_NAME, SCHEDULE, DISPATCH_PROFILE, DISPATCH_SLOT, GITHUB_REPOSITORY, LAUNCH_READ_TOKEN, GITHUB_OUTPUT } = process.env;
+  const api = { repository: GITHUB_REPOSITORY, token: LAUNCH_READ_TOKEN };
+  const slot = regularRefreshSlot({ schedule: SCHEDULE, dispatchSlot: DISPATCH_SLOT, dispatchProfile: DISPATCH_PROFILE });
+  if (slot && await regularSlotClaimed(slot, api)) {
+    console.log(`${slot.key} 已派采，同一档仅执行一次`);
+    return;
+  }
+  if (slot?.expired) throw new Error(`已错过 ${slot.key} 的采集窗口，此档无准时派采记录`);
+  const schedule = selectDataRefreshPlan({ event: slot ? "schedule" : GITHUB_EVENT_NAME, schedule: slot?.schedule ?? SCHEDULE, dispatchProfile: DISPATCH_PROFILE,
     current: read("current-patch"), family: read("guide-family-stats") });
   if (schedule.reason) console.log(schedule.reason);
   const plan = schedule.launchWindows
-    ? (await pendingLaunchWindow(schedule.launchWindows, { repository: GITHUB_REPOSITORY, token: LAUNCH_READ_TOKEN })) ?? schedule.fallback
+    ? (await pendingLaunchWindow(schedule.launchWindows, api)) ?? schedule.fallback
     : schedule;
   if (!plan.profile) return;
   if (plan.launchKey) console.log(`采集未完成的开服档 ${plan.launchKey}，实际采样时间见本次回执`);
   appendFileSync(GITHUB_OUTPUT, `profile=${plan.profile}\n` +
+    (slot ? `slot_marker=${regularMarker(slot.key)}\n` : "") +
     (plan.launchKey ? `launch_marker=${completionName(plan.launchKey)}\n` : ""), "utf8");
 }
 

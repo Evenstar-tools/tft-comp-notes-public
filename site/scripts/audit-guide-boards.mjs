@@ -160,11 +160,11 @@ export function auditGuideCopy(section) {
     ...(section.reroll?.stages ?? []).map(stage => ({ teamId: stage.teamId, text: stage.notes })),
     ...Object.entries(section.reroll?.advice ?? {}).map(([teamId, text]) => ({ teamId, text }))];
   const oldUnlock = /薇恩[^。！？\n]{0,24}(?:打满|打|挂满|战斗|上场)[^。！？\n]{0,12}[三3]\s*回合|(?:打满|打|挂满|战斗|上场)[^。！？\n]{0,12}[三3]\s*回合[^。！？\n]{0,24}(?:开|解锁)[^。！？\n]{0,4}薇恩/;
-  const oldStats = /(?:\bPBE\s*)?\b19\.1[a-z]?\b[^。！？\n]{0,40}\d[\d,，]*\s*场|棋盘均名\s*·/i;
+  const oldStats = /(?:\bPBE\s*)?\b19\.\d+[a-z]?\b[^。！？\n]{0,40}\d[\d,，]*\s*场|棋盘均名\s*·/i;
   const oldThresholdTag = /【特殊运营门槛】/;
   const authorChatter = /作者(?:把这套叫|示范|原称|称之为)/;
   const bodyRules = [
-    ["obsolete-copy-disclaimer", /站位为(?:建议|示意)|取自这\s*1\s*局|按\s*PBE\s*19\.1\.0\.\d+\s*核对/i, "删除旧版本核对和站位免责声明"],
+    ["obsolete-copy-disclaimer", /站位为(?:建议|示意)|取自这\s*1\s*局|按\s*PBE\s*19\.\d+\.\d+\.\d+\s*核对/i, "删除旧版本核对和站位免责声明"],
     ["bare-board-reference", /^[^\S\r\n]*棋盘参考[：:]/m, "棋盘来源使用独立原创署名或具名链接"],
     ["defensive-copy", /肉装给先两星的前排|前排质量没搜出来就留八|视对局灵活调整|仅供参考/, "用具体对局条件替换防御性套话"],
     ["visible-role-loadout", /^[^\S\r\n]*主[CＣ坦][^\S\r\n]*[：:]/im, "主C和主坦的默认配装只写入棋盘配装块"],

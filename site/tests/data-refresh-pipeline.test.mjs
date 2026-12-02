@@ -254,23 +254,62 @@ test("ranked launch accepts pending snapshots without dropping published guides 
   assert.ok(missing.errors.some(error => error.includes("发布目录遗漏 board:sample-block-0251/")));
 });
 
-test("release reconciliation rejects a missing fixed sample and an older same-patch batch", t => {
+test("release reconciliation rejects missing samples and stale data within the same published scope", t => {
   const cwd = fixture(t, { gitRepository: true });
   const git = (...args) => {
     const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 20000 });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout.trim();
   };
-  git("init", "--quiet", "..");
-  git("add", "--", "data");
-  git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
-    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "--quiet", "-m", "Capture baseline");
-  const baseline = git("rev-parse", "HEAD");
   const path = join(cwd, "data", "guide-placement.json");
   const batch = readJson(path);
   const fixed = row => row.conditions?.teamId && !row.sourcePeriod && !row.boardObservation &&
     !row.referencesAugment && !row.conditions.augmentId && row.conditions.kind !== "core" &&
     new URL(row.url).searchParams.get("tab") === "comps";
+  const target = batch.records.find(row => fixed(row) && row.observedOn === batch.date && row.games > 0);
+  assert.ok(target);
+  batch.records.push({ ...target, sampleScope: "同查询的另一处展示" });
+  writeFileSync(path, JSON.stringify(batch));
+  git("init", "--quiet", "..");
+  git("add", "--", "data");
+  git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
+    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "--quiet", "-m", "Capture baseline");
+  const baseline = git("rev-parse", "HEAD");
+  const [python, ...prefix] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const verify = () => {
+    const result = spawnSync(python, [...prefix, "scripts/verify-data-integrity.py", "--base", baseline],
+      { cwd, encoding: "utf8", timeout: 20000 });
+    assert.ok(result.stdout, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const staleDay = new Date(Date.parse(target.observedOn) - 86_400_000).toISOString().slice(0, 10);
+  const changeSample = sample => writeFileSync(path, JSON.stringify({ ...batch,
+    records: batch.records.map(row => row === target ? sample : row),
+  }));
+  const query = new URL(target.url);
+  query.search = new URLSearchParams([...query.searchParams].reverse()).toString();
+  changeSample({ ...target, url: query.href, observedOn: staleDay });
+  assert.ok(verify().errors.some(error => error.includes(target.conditions.teamId) &&
+    error.includes("同口径采样时间倒退")));
+
+  query.searchParams.set("days", String(Number(query.searchParams.get("days")) + 1));
+  changeSample({ ...target, url: query.href, observedOn: staleDay });
+  const changedScope = verify();
+  assert.equal(changedScope.ok, true, changedScope.errors.join("\n"));
+
+  const empty = { ...target, games: 0, placementCounts: Array(8).fill(0) };
+  delete empty.mean;
+  delete empty.topFourRate;
+  delete empty.winRate;
+  changeSample(empty);
+  const mixedBatch = readJson(path);
+  mixedBatch.records.push({ ...target, observedOn: staleDay,
+    sourcePeriod: { patch: batch.patch, window: "历史对照" },
+  });
+  writeFileSync(path, JSON.stringify(mixedBatch));
+  const emptySample = verify();
+  assert.equal(emptySample.ok, true, emptySample.errors.join("\n"));
+
   const { teamId } = batch.records.find(fixed).conditions;
   batch.records = batch.records.filter(row => !fixed(row) || row.conditions.teamId !== teamId);
   writeFileSync(path, JSON.stringify(batch));
@@ -279,11 +318,8 @@ test("release reconciliation rejects a missing fixed sample and an older same-pa
   heroes.updatedAt = new Date(Date.parse(heroes.updatedAt) - 1000).toISOString();
   writeFileSync(heroPath, JSON.stringify(heroes));
 
-  const [python, ...prefix] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
-  const result = spawnSync(python, [...prefix, "scripts/verify-data-integrity.py", "--base", baseline],
-    { cwd, encoding: "utf8", timeout: 20000 });
-  assert.equal(result.status, 1, result.stderr);
-  const { errors } = JSON.parse(result.stdout);
+  const { ok, errors } = verify();
+  assert.equal(ok, false);
   assert.ok(errors.some(error => error.includes(`发布目录遗漏 sample:fixed/${teamId}`)));
   assert.ok(errors.some(error => error.includes("data/hero-stats.json：采样时间倒退")));
 });
@@ -380,15 +416,18 @@ test("the homepage counts approved system cores with the current native cohort a
   const family = readJson(familyFile);
   const raw = { ...readJson(file), build, reviewedAt: effectiveAt, reviewedRollingPatch: family.patch };
   const familyMap = readJson(mapFile);
-  const writeCohort = rows => {
+  const writeCohort = (rows, fields = {}) => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
-    writeFileSync(familyFile, JSON.stringify({ ...family, rows, smallSamples: [] }));
+    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [] }));
     writeFileSync(mapFile, JSON.stringify({
       ...familyMap,
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),
     }));
   };
-  const kept = family.rows.filter(row => ["429018", "429003", "429024"].includes(String(row.clusterId)));
+  const kept = family.rows.filter(row => ["429018", "429003", "429024"].includes(String(row.clusterId)))
+    .map(row => row.clusterId === "429024"
+      ? { ...row, places: [0, 0, 0, 100, 100, 0, 0, 0], games: 200, mean: 4.5, topFourRate: 0.5, winRate: 0 }
+      : row);
   assert.equal(kept.length, 3);
   writeCohort(kept);
   const check = (overrides, fields = {}) => {
@@ -429,11 +468,12 @@ test("the homepage counts approved system cores with the current native cohort a
   writeCohort([...kept, hero]);
   assert.match(lowCount(check([])), /仅 3 套/);
   assert.equal(lowCount(check(manual.slice(0, 1))), undefined);
-  writeCohort(kept);
-
   const older = new Date(Date.parse(effectiveAt) - 1000).toISOString();
-  const stale = check(manual, { build: String(Number(raw.build) - 1), reviewedAt: older });
-  assert.match(lowCount(stale), /仅 0 套/);
+  const staleReview = { build: String(Number(raw.build) - 1), reviewedAt: older };
+  writeCohort(kept, { spansBuilds: false });
+  assert.match(lowCount(check(manual, staleReview)), /仅 2 套/);
+  writeCohort(kept, { spansBuilds: true });
+  assert.match(lowCount(check(manual, staleReview)), /仅 0 套/);
 });
 
 test("the gate rejects dropped bound clusters and invalid family-map board references", t => {
@@ -619,6 +659,18 @@ test("opening carry collection requires an audited loadout and keeps the 100-gam
     "    saved = target.read_bytes()",
     "    result = json.loads(saved)",
     "    assert result['minGames'] == 100 and result['rows'][0]['games'] == 12 and result['rows'][0]['completedGames'] == 1",
+    "    from types import SimpleNamespace",
+    "    pbe = SimpleNamespace(pbe=True, set_name='TFTSet19', match_queue='1090', window={'patch':'19.2','b_patch':''})",
+    "    first_patch = {**match, 'match_id':'PBE1_1', 'patch':'19.2', 'b_patch_version':'_', 'queue':'1090'}",
+    "    api_units = {'viego':'DA_Viego19', 'briar':'DA_Briar19'}",
+    "    params = (api_units, ['DA_Viego19_3_3'], [], set(gear), {}, None)",
+    "    assert mod.audit_games([first_patch], plan, pbe, *params)[0]['completedGames'] == 1",
+    "    pbe.window['b_patch'] = 'c'",
+    "    try:",
+    "        mod.audit_games([first_patch], plan, pbe, *params)",
+    "        raise AssertionError('a base-patch match must not count for a hotfix')",
+    "    except ValueError as error:",
+    "        assert 'Unexpected recent match cohort' in str(error)",
     "    for failure, value, rows in [('missing audited loadout', True, []), ('regular threshold', False, [match])]:",
     "        patch.write_text(json.dumps({**active,'launchTransition':value}), encoding='utf-8')",
     "        payloads['recent_matches']['data'] = rows",

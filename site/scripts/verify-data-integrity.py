@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import os
 from subprocess import CalledProcessError, run
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1050,6 +1050,36 @@ def check_new_board_queries(before, preview, reroll, family_map, placement, pr_b
         errors.append(f"PR 申报数据待复核 {label}，但本批新增棋盘没有该查询缺项")
 
 
+def placement_observations(snapshot):
+    def query_identity(url):
+        source = urlsplit(url)
+        return source.netloc.casefold(), source.path, tuple(sorted(parse_qsl(source.query, keep_blank_values=True)))
+
+    observations = {}
+    for index, row in enumerate(snapshot["records"]):
+        team_id = (row.get("conditions") or {}).get("teamId")
+        sampled = sample_date(row.get("observedOn"))
+        if not team_id or not sampled or row.get("sourcePeriod") or row.get("boardObservation"):
+            continue
+        parts = row.get("queryParts") or [{"url": row["url"]}]
+        queries = tuple(sorted((query_identity(part["url"]), query_identity(part.get("excludeUrl", ""))) for part in parts))
+        # A board can have several samples for different windows, filters or game builds.
+        key = (team_id, row.get("build") or snapshot.get("build"), row.get("windowHours"), queries)
+        observations.setdefault(key, []).append((sampled, index))
+    return observations
+
+
+def check_placement_observations(previous, current, errors):
+    before = placement_observations(previous)
+    for key, samples in placement_observations(current).items():
+        # The same query can appear under multiple labels. Match newest with newest first.
+        older = sorted(before.get(key, ()), reverse=True)
+        for (old_day, _), (sampled, index) in zip(older, sorted(samples, reverse=True)):
+            if sampled < old_day:
+                errors.append(f"data/guide-placement.json.records[{index}] ({key[0]})："
+                              f"同口径采样时间倒退（{old_day} → {sampled}）")
+
+
 def check_release_inventory(base, patch, modules, errors):
     if not re.fullmatch(r"[0-9a-f]{7,40}", base):
         errors.append("发布对账需要明确的 Git 基线提交")
@@ -1077,6 +1107,8 @@ def check_release_inventory(base, patch, modules, errors):
             before = {key for key in before if not key.startswith("family:")}
         if launch or any(previous[3].get(key) != current[3].get(key) for key in ("edition", "patch", "build")):
             before = {key for key in before if not key.startswith("sample:")}
+        else:
+            check_placement_observations(previous[3], current[3], errors)
         if edition(previous[0]["season"]["id"]) == edition(current[0]["season"]["id"]):
             for entry in modules:
                 module = entry["id"]
