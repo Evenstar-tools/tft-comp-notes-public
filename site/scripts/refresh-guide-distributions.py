@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
-from guide_stats_window import WINDOW_KEYS, current_cohort, scoped_url
+from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, scoped_url
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 BATCH = DATA / "guide-placement.json"
@@ -50,11 +50,25 @@ def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
             continue
         filters = [("tab", "comps"), ("set", cohort.set_name), ("level", population),
                    *((key, "0") for key in EXACT_EXCLUSIONS), *(("unit", unit) for unit in sorted(units))]
+        previous_scopes = [
+            (row, group) for row in batch["records"]
+            if row.get("conditions", {}).get("teamId") == team_id
+            and row.get("conditions", {}).get("kind") == "full" and not row.get("sourcePeriod")
+            and (group := equipped_item_group(parse_qsl(urlsplit(row["url"]).query),
+                                              {unit[:-2] for unit in units}))
+        ]
+        if len(previous_scopes) > 1:
+            raise ValueError(f"Published board {team_id} has more than one active equipment scope")
+        sample_scope = "固定名单 · 不限星级、装备与纹章 · 无重复棋子"
+        if previous_scopes:
+            previous, group = previous_scopes[0]
+            filters.extend(group)
+            sample_scope = previous["sampleScope"]
         prepared.append({
             "sectionId": section_id, "population": population, "roster": sorted(roster),
             "querySignature": signature, "build": cohort.build,
             "conditions": {"kind": "full", "teamId": team_id, "population": population},
-            "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+            "sampleScope": sample_scope,
             "url": scoped_url(EXPLORER + "?" + urlencode(filters), cohort.window),
         })
     return prepared
@@ -82,7 +96,7 @@ def fetch_counts(url, set_name):
     params = [*window.items(), ("formatnoarray", "true"), ("compact", "true"), ("permit_filter_adjustment", "false")]
     units, traits = set(), set()
     for key, value in pairs:
-        if key in ("tab", "set") or window.get(key) == value:
+        if key in ("tab", "set") or window.get(key) == value or key.startswith("sf["):
             continue
         if key in ("trait", "level", "emblem_count", "tactician_item_count", "duplicate_unit_count"):
             params.append((key, value))
@@ -97,6 +111,7 @@ def fetch_counts(url, set_name):
                 params.append(("unit_tier_numitems_unique", value if suffix.count("_") == 2 else value + "_.*"))
         else:
             raise ValueError(f"Unrecognised query parameter {key}={value}")
+    params.extend(equipped_item_group(pairs, units))
     import requests
     from requests.adapters import HTTPAdapter
     from urllib3.util.retry import Retry

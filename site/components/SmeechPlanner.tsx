@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowUpRight, ChevronDown, ChevronRight, Search, X } from "lucide-react";
+import { Select } from "@base-ui/react/select";
+import { ArrowUpRight, Check, ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { itemMap, season, traitMap, unitLabel, unitMap } from "@/data";
 import catalog from "@/data/medley-groups.json";
 import { emblemItemId } from "@/domain/links";
@@ -22,9 +23,44 @@ const locked = candidates.filter(hasUnlockCondition);
 const lockedIds = new Set(locked.map(unit => unit.id));
 const names = new Map(candidates.map(unit => [unit.id, unitSearchNames(unit).map(name => name.toLowerCase())]));
 const costs = [1, 2, 3, 4, 5];
+const medleyGroups = catalog.groups.map(({ number, unitIds }) => ({
+  number,
+  unitIds,
+  units: unitIds.flatMap(id => unitMap.get(id) ?? []),
+}));
 
 function Avatar({ unit, size }: { unit: Unit; size: number }) {
   return <Image className="smeech-avatar" src={unit.image} alt="" width={size} height={size} unoptimized />;
+}
+
+function MedleyGroupPicker({ selected, onSelect }: { selected?: number; onSelect: (number?: number) => void }) {
+  return <Select.Root value={selected ?? null} onValueChange={value => onSelect(value ?? undefined)}>
+    <Select.Trigger className="smeech-medley-select" aria-label={selected ? `合奏组：第 ${selected} 组` : "选择合奏组"}>
+      {selected ? `第 ${selected} 组` : "选择合奏组"} <ChevronDown size={14} aria-hidden />
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Positioner align="start" alignItemWithTrigger={false} sideOffset={5} collisionPadding={8}
+        className="smeech-medley-positioner">
+        <Select.Popup className="smeech-medley-popup">
+          <Select.Item value={null} className="smeech-medley-option smeech-medley-unset">
+            <Select.ItemText>不指定组</Select.ItemText>
+            <Select.ItemIndicator><Check size={15} aria-hidden /></Select.ItemIndicator>
+          </Select.Item>
+          {medleyGroups.map(({ number, units }) => <Select.Item key={number} value={number} label={String(number)} className="smeech-medley-option">
+            <Select.ItemText className="smeech-medley-option-label">
+              <span className="smeech-medley-number">第 {number} 组</span>
+              <span className="smeech-medley-option-units">
+                {units.map(unit => <span key={unit.id} className={`smeech-medley-option-unit cost-${unit.cost}`}>
+                  <Avatar unit={unit} size={26} /><span>{unit.name}</span>
+                </span>)}
+              </span>
+            </Select.ItemText>
+            <Select.ItemIndicator><Check size={15} aria-hidden /></Select.ItemIndicator>
+          </Select.Item>)}
+        </Select.Popup>
+      </Select.Positioner>
+    </Select.Portal>
+  </Select.Root>;
 }
 
 function PlannerSwitch({ pressed, onClick, children, medley, disabled }: {
@@ -106,7 +142,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   const population = input.crown ? 10 : 9;
   const hand = new Set(input.handUnitIds);
   const unlocks = new Set(input.unlockedUnitIds);
-  const group = catalog.groups.find(group => group.number === input.medleyGroup);
+  const group = medleyGroups.find(group => group.number === input.medleyGroup);
   const members = new Set(group?.unitIds);
   const medleyHref = group ? `/traits/medley?group=${group.number}` : undefined;
   const available = candidates.filter(unit => !lockedIds.has(unit.id) || unlocks.has(unit.id));
@@ -213,13 +249,10 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
       </div>
 
       {medleyOpen && <div className="smeech-medley-strip">
-        <select aria-label="合奏组" value={group?.number ?? ""} onChange={event => selectGroup(Number(event.target.value) || undefined)}>
-          <option value="">选择合奏组</option>
-          {catalog.groups.map(option => <option key={option.number} value={option.number}>第 {option.number} 组</option>)}
-        </select>
+        <MedleyGroupPicker selected={group?.number} onSelect={selectGroup} />
         {group && <div className="smeech-medley-units">
-          {group.unitIds.map(id => {
-            const unit = unitMap.get(id)!;
+          {group.units.map(unit => {
+            const id = unit.id;
             const owned = hand.has(id);
             return <button key={id} type="button" className={`smeech-medley-unit cost-${unit.cost}`}
               aria-label={owned ? `移出手牌：${unit.name}` : `加入手牌：${unit.name}`}

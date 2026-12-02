@@ -105,9 +105,16 @@ function launchPlacement(previous, { patch: { build }, catalog, boardQuery }) {
         for (const [key, value] of [["tab", "comps"], ["set", "TFTSet19"], ["level", queued.population], ["duplicate_unit_count", "0"]])
           url.searchParams.set(key, value);
         for (const unit of [...queued.units].sort()) url.searchParams.append("unit", unit);
+        const equippedFilters = [...new URL(record.url).searchParams].filter(([key]) => key.startsWith("sf["));
+        for (const [key, value] of equippedFilters) {
+          if (!queued.units.includes(value.split("&", 1)[0]))
+            throw new Error(`棋盘 ${sectionId}/${conditions?.teamId} 名单缺少装备筛选的棋子`);
+          url.searchParams.append(key, value);
+        }
         return { sectionId, population: queued.population, roster: [...queued.roster].sort(),
           conditions: { kind: "full", teamId: conditions.teamId, population: queued.population }, querySignature: queued.signature,
-          build, games: 0, sampleScope: "固定名单 · 不限星级、装备与纹章 · 无重复棋子", url: rankedQuery(url) };
+          build, games: 0, sampleScope: equippedFilters.length ? sampleScope : "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+          ...(equippedFilters.length && { sampleNote }), url: rankedQuery(url) };
       }
     }
     return { sectionId, conditions, roster, population, sampleScope, sampleNote, sampleLabel,

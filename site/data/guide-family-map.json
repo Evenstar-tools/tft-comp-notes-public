@@ -724,31 +724,6 @@
       ]
     },
     {
-      "clusterId": "429022",
-      "sourceName": "Ocean Song Ashe Jax",
-      "name": "海之歌艾希",
-      "sectionId": "sample-block-0327",
-      "teamId": "00000000-0000-4000-8000-000000000122",
-      "aliases": [
-        "海洋艾希",
-        "八级扎克蔚艾希"
-      ],
-      "carryIds": [
-        "ashe"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_OceanSong19-DA_Ashe19-DA_Jax19",
-      "representativeUnits": [
-        "DA_Ashe19",
-        "DA_Bard19",
-        "DA_Galio19",
-        "DA_Jax19",
-        "DA_KSante19",
-        "DA_Renekton19",
-        "DA_Vi19",
-        "DA_Zac19"
-      ]
-    },
-    {
       "clusterId": "429051",
       "sourceName": "K/DA Evelynn",
       "name": "K/DA伊芙琳&卡莎",
