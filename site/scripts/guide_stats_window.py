@@ -6,6 +6,25 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 WINDOW_KEYS = {"queue", "patch", "b_patch", "days", "rank"}
 RANKS = set("IRON BRONZE SILVER GOLD PLATINUM EMERALD DIAMOND MASTER GRANDMASTER CHALLENGER".split())
+ITEM_GROUP_KEY = re.compile(r"sf\[0\]\[(!?or)\]\[(\d+)\]\[unit_item_unique\]")
+ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+)-1")
+
+
+def equipped_item_group(pairs, allowed_units):
+    """Preserve one Explorer group of alternatives on a named holder."""
+    group = [(key, value) for key, value in pairs if key.startswith("sf[")]
+    if not group:
+        return []
+    keys = [ITEM_GROUP_KEY.fullmatch(key) for key, _ in group]
+    values = [ITEM_GROUP_VALUE.fullmatch(value) for _, value in group]
+    if (any(match is None for match in keys + values)
+            or len({match[1] for match in keys}) != 1
+            or {int(match[2]) for match in keys} != set(range(len(group)))
+            or len({match[1] for match in values}) != 1
+            or values[0][1] not in allowed_units
+            or len({match[2] for match in values}) != len(group)):
+        raise ValueError("Invalid Explorer item group on a named unit")
+    return group
 
 
 @dataclass(frozen=True)

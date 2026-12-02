@@ -10,6 +10,7 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
+from guide_stats_window import equipped_item_group
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -662,7 +663,7 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
             or query.get("queue") != (["PBE"] if queue == "PBE" else ["1100"])
             or query.get("patch") != [version[1]] or query.get("b_patch") != [version[2]]
             or len(query.get("days", [])) != 1 or not re.fullmatch(r"[1-9]\d*", query["days"][0])
-            or set(query) - EXPLORER_FILTERS):
+            or any(key not in EXPLORER_FILTERS and not key.startswith("sf[") for key in query)):
         raise ValueError("来源查询的站点、赛季、队列、补丁或筛选参数与战绩批次不符")
     if query.get("level", []) != ([str(population)] if population is not None else []):
         raise ValueError("来源查询的结算等级与核心样本不一致")
@@ -675,6 +676,9 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
         parsed_units[unit_id] = tuple(int(value) if value not in (None, ".*") else None for value in match.groups()[1:])
     if not core <= parsed_units.keys():
         raise ValueError("来源查询的棋子名单与核心样本不一致")
+    equipped_item_group(parse_qsl(source.query, keep_blank_values=True), {
+        api_id for api_id, unit_id in source_ids.items() if unit_id in parsed_units
+    })
     if any(parsed_units.get(unit_id) != expected for unit_id, expected in unit_filters.items()):
         raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
     if trait_tiers:
@@ -804,6 +808,12 @@ def check_sample_bindings(placement, boards, current, errors):
             if scope.get("kind") == "fixed" or signature is not None:
                 errors.append(f"{path}：固定终盘需要精确名单查询")
             continue
+        try:
+            equipped_item_group(parse_qsl(url.query, keep_blank_values=True), {
+                token.split("-", 1)[0] for token in query.get("unit", [])
+            })
+        except ValueError as exc:
+            errors.append(f"{path}：{exc}")
         if signature is not None:
             if (url.scheme != "https" or url.netloc != "www.metatft.com" or url.path != "/explorer"
                     or query.get("set") != ["TFTSet19"] or query.get("queue") != (["PBE"] if s19_pbe else ["1100"])

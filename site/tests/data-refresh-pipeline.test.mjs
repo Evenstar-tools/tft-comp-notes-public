@@ -23,7 +23,7 @@ function fixture(t, { gitRepository = false } = {}) {
   if (gitRepository) mkdirSync(cwd);
   mkdirSync(join(cwd, "scripts"));
   mkdirSync(join(cwd, "public"));
-  for (const name of ["run-data-refresh.mjs", "verify-data-integrity.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
+  for (const name of ["run-data-refresh.mjs", "verify-data-integrity.py", "guide_stats_window.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
     cpSync(join(site, "scripts", name), join(cwd, "scripts", name));
   }
   for (const name of ["data", "public/stats-history"]) {
@@ -640,7 +640,7 @@ test("opening carry collection requires an audited loadout and keeps the 100-gam
     "         'unit_tier_numitems':['DA_Viego19_3_3', 'DA_Briar19_2_0'], 'traits':[],",
     "         'unit_buildNames':['DA_Viego19&' + '|'.join(gear)]}",
     "schema = {'guide-carry-queries.json':[plan], 'season.json':edition, 'trait-reference.json':{},",
-    "          'hero-augments.json':[], 'item-reference.json':{'items':{}}}",
+    "          'hero-augments.json':[], 'item-reference.json':{'items':{}}, 'guide-placement.json':{'records':[]}}",
     "mod.read = schema.__getitem__",
     "payloads = {'recent_matches': {'data':[match]}, 'total':{'data':[{'placement_count':[12,0,0,0,0,0,0,0]}]}}",
     "def fetch(url):",
@@ -680,6 +680,38 @@ test("opening carry collection requires an audited loadout and keeps the 100-gam
     "        except ValueError as error:",
     "            assert 'No usable anchor sample' in str(error)",
     "        assert target.read_bytes() == saved",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test("a rebuilt fixed-board query retains its named-unit equipment filters", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib, sys",
+    "from types import SimpleNamespace",
+    "from urllib.parse import parse_qsl, urlencode, urlsplit",
+    "sys.path.insert(0, 'scripts')",
+    "mod = importlib.import_module('refresh-guide-distributions')",
+    "filters = [('sf[0][!or][0][unit_item_unique]', 'DA_Renekton19-1&DA_InfinityEdge-1'),",
+    "           ('sf[0][!or][1][unit_item_unique]', 'DA_Renekton19-1&DA_SteraksGage-1')]",
+    "old = {'url': mod.EXPLORER + '?' + urlencode(filters), 'sampleScope':'鳄鱼排除指定输出装',",
+    "       'conditions':{'teamId':'board', 'kind':'full'}}",
+    "cohort = SimpleNamespace(build='12345', set_name='TFTSet19', window={'queue':'PBE','patch':'19.2','b_patch':'','days':'3'})",
+    "ids = {'renekton':'DA_Renekton19', 'ashe':'DA_Ashe19'}",
+    "board = {'sectionId':'guide', 'teamId':'board', 'population':2, 'roster':['ashe','renekton'],",
+    "         'units':['DA_Ashe19-1','DA_Renekton19-1'], 'signature':'[2,[\"ashe\",\"renekton\"]]'}",
+    "plan = {'seasonId':'s19-pbe', 'build':cohort.build, 'boards':[board]}",
+    "result, = mod.prepare_board_queries({'records':[old]}, plan, 's19-pbe', cohort, ids)",
+    "query = parse_qsl(urlsplit(result['url']).query, keep_blank_values=True)",
+    "assert mod.equipped_item_group(query, set(ids.values())) == filters",
+    "assert result['sampleScope'] == old['sampleScope']",
+    "try:",
+    "    mod.equipped_item_group(query, {'DA_Ashe19'})",
+    "except ValueError:",
+    "    pass",
+    "else:",
+    "    raise AssertionError('A fixed board cannot silently lose the equipment filter holder')",
   ].join("\n");
   const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
