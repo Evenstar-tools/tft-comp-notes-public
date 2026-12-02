@@ -5,7 +5,7 @@ import { useBoardDrag, type BoardDragPreview } from "@/hooks/use-board-drag";
 import { Plus } from "lucide-react";
 import type { BoardInstrumentId, Piece, Season, Team } from "@/domain/types";
 import { itemMap, season, unitLabel, unitMap } from "@/data";
-import { BOARD_INSTRUMENT_NOTE, boardInstruments, boardMarkerNote, boardReadbackCell } from "@/domain/board-instruments";
+import { boardInstruments, boardReadbackCell } from "@/domain/board-instruments";
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -89,8 +89,6 @@ export const Board = memo(function Board({
   const itemsById = useMemo(() => data ? new Map(data.items.map(item => [item.id, item])) : itemMap, [data]);
   const flexByPosition = useMemo(() => new Map((flexSlots ?? []).map(slot => [slot.position, slot])), [flexSlots]);
   const instruments = useMemo(() => boardInstruments(pieces, data ?? season, instrumentPositions), [pieces, data, instrumentPositions]);
-  const markerNote = instruments.size ? boardMarkerNote(instruments) : "";
-  const visibleMarkerNote = data && markerNote === BOARD_INSTRUMENT_NOTE ? "" : markerNote;
   const [instrumentId, selectInstrument] = useState<BoardInstrumentId | null>(null);
   const currentInstrument = onMoveInstrument && !targeting
     ? [...instruments].find(([, instrument]) => instrument.id === instrumentId)
@@ -181,11 +179,9 @@ export const Board = memo(function Board({
               const isSelected = piece ? piece.instanceId === selectedId : !!instrument && selectedInstrument?.id === instrument.id;
               const occupantLabel = unit
                 ? `${unit.name} ${piece!.stars}星${items.length ? ` 装备：${items.map((item) => item?.name ?? "").join("、")}` : ""}`
-                : summon ? `${summon.name}，站位示意`
-                : instrument ? `空位，${instrument.name}，乐器站位示意`
-                : flexSlot ? `灵活位${flexSlot.label ? `，${flexSlot.label}` : ""}` : "空位";
+                : instrument?.name ?? (flexSlot ? `灵活位${flexSlot.label ? `，${flexSlot.label}` : ""}` : "空位");
               const cellTitle = [
-                instrument && `${instrument.name} · 站位示意`,
+                instrument?.name,
                 flexSlot && `灵活位${flexSlot.label ? ` · ${flexSlot.label}` : ""}`,
                 spotlight && "经纪人聚光灯",
               ].filter(Boolean).join(" · ");
@@ -320,8 +316,8 @@ export const Board = memo(function Board({
           </div>
         ))}
       </div>
-      {(visibleMarkerNote || onMoveInstrument || onMoveEquipment) && <p className="board-instrument-note" role={onMoveInstrument || onMoveEquipment ? "status" : undefined}>
-        <span ref={restingNote}>{visibleMarkerNote && `${visibleMarkerNote}${onMoveInstrument && selectedInstrument ? ` · 选空格移动${selectedInstrument.name}` : onMoveInstrument ? " · 可拖动" : ""}`}</span>
+      {(onMoveInstrument || onMoveEquipment) && <p className="board-instrument-note" role="status">
+        <span ref={restingNote}>{selectedInstrument && `选空格移动${selectedInstrument.name}`}</span>
         <span ref={dragNote} hidden />
       </p>}
       {!data && selectedPiece && selectedUnit && (
