@@ -57,6 +57,7 @@ async function inspectRun(run, read) {
   // Completed job logs are the public record of SCHEDULE/PROFILE for runs predating named slots.
   const logs = run.status === "completed" && job?.id && job.conclusion !== "skipped"
     ? await read(`/jobs/${job.id}/logs`, "text") : "";
+  if (logs.includes("已派采，同一档仅执行一次")) return;
   if (logs.includes("采集未完成的开服档") || steps.some(entry => /^Verified launch data /.test(entry.name))) return;
   const schedule = logEnv(logs, "SCHEDULE") || title.schedule;
   const planProfile = logEnv(logs, "PROFILE") || logEnv(logs, "DISPATCH_PROFILE");
@@ -64,7 +65,10 @@ async function inspectRun(run, read) {
   if (!profile && !schedule && run.conclusion !== "success") throw new Error("旧格式运行没有可核实的档位");
   if (!Object.hasOwn(profiles, profile) || (planProfile && profile !== planProfile)) return;
 
-  const evidence = { profile, schedule, event: run.event, slot: title.slot, createdAt: time(run.created_at),
+  const marker = title.slot && step(`Regular refresh slot ${new Date(title.slot).toISOString().slice(0, 16)}Z`);
+  const clock = Boolean(title.slot && (run.status !== "completed" || marker?.conclusion === "success"));
+  const evidence = { profile, schedule, event: run.event, slot: title.slot, clock, createdAt: time(run.created_at),
+    startedAt: time(job?.started_at) || time(run.run_started_at) || time(run.created_at),
     finishedAt: time(upload?.completed_at) || time(collect?.completed_at) || time(run.updated_at), url: run.html_url };
   if (run.status !== "completed") return { ...evidence, state: "running" };
   if (run.conclusion !== "success") {
@@ -90,13 +94,14 @@ async function inspectRun(run, read) {
 
 function summarizeSlot(slot, evidence, now) {
   const runs = evidence.filter(item => item.profile === slot.profile);
-  const natural = runs.filter(item => item.schedule === slot.cron && item.createdAt >= slot.due)
+  const timed = runs.filter(item => (item.schedule === slot.cron || (item.clock && item.slot === slot.due)) && item.createdAt >= slot.due)
     .sort((a, b) => b.createdAt - a.createdAt);
-  const current = natural[0];
-  const onTime = natural.find(item => verified.has(item.state) && item.finishedAt >= slot.due && item.finishedAt <= slot.deadline);
-  const late = natural.find(item => verified.has(item.state));
+  const current = timed[0];
+  const onTime = timed.find(item => verified.has(item.state) && item.startedAt < slot.due + 5 * minute &&
+    item.finishedAt >= slot.due && item.finishedAt <= slot.deadline);
+  const late = timed.find(item => verified.has(item.state));
   const collected = runs.filter(item => verified.has(item.state)).sort((a, b) => b.finishedAt - a.finishedAt)[0] ?? null;
-  const manual = runs.filter(item => item.event === "workflow_dispatch" &&
+  const manual = runs.filter(item => item.event === "workflow_dispatch" && !item.clock &&
     (item.slot === slot.due || (!item.slot && item.createdAt >= slot.due)))
     .sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
   const chosen = onTime ?? late ?? current ?? null;
@@ -109,8 +114,8 @@ function summarizeSlot(slot, evidence, now) {
 const stamp = value => new Date(value).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 const descriptions = { candidate: "候选已上传", unchanged: "核验完成，快照无变化", late: "迟到后产出",
   failed: "运行失败", blocked: "未通过采集校验", "no-result": "无有效采集回执", "missing-artifact": "候选附件不可用",
-  running: "运行中，尚未产出", awaiting: "等待本档结果", stale: "本档未见有效自然采集，上次结果已旧",
-  missing: "本档缺少自然采集", launch: "按开服流程调度" };
+  running: "运行中，尚未产出", awaiting: "等待本档结果", stale: "本档未见有效采集，上次结果已旧",
+  missing: "本档缺少定时采集", launch: "按开服流程调度" };
 
 export function formatGithubRefreshSlot(slot) {
   const trace = slot.scheduledRun;
@@ -118,7 +123,7 @@ export function formatGithubRefreshSlot(slot) {
   const last = slot.latestCollection;
   const manual = slot.manual;
   return `${profiles[slot.profile]} ${stamp(slot.due)} · ${outcome}` +
-    (trace ? `（${trace.reason ? `${trace.reason} · ` : ""}${trace.url}）` : "") +
+    (trace ? `（${trace.clock ? "维护机派发" : "GitHub 定时"} · 启动 ${stamp(trace.startedAt)} · ${trace.reason ? `${trace.reason} · ` : ""}${trace.url}）` : "") +
     (slot.state === "late" ? `；产出于 ${stamp(trace.finishedAt)}` : "") +
     (slot.state === "launch" ? `（${slot.launchReason}）` : "") +
     (manual && manual.url !== last?.url ? `；另有${manual.slot ? "同档" : "同配置"}派发 ${descriptions[manual.state]}（${manual.url}）` : "") +

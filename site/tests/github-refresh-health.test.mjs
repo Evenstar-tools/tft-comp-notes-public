@@ -41,7 +41,7 @@ function fixture(runs) {
     return response({ jobs: [
       { name: "check-launch", conclusion: launchOnly ? "success" : "skipped" },
       { id: Number(id), name: "refresh", conclusion: launchOnly ? "skipped" : "success",
-        steps: launchOnly ? [] : [plans, previewStep, collect, candidate] },
+        steps: launchOnly ? [] : [plans, ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []), previewStep, collect, candidate] },
     ] });
   };
 }
@@ -99,6 +99,15 @@ test("a missing run, unavailable evidence and an in-flight run remain explicit",
   assert.equal(report.alerts.length, 1);
   assert.match(report.warnings[0], /1 条步骤、日志或附件未核实/);
   assert.match(report.warnings[1], /运行中，尚未产出/);
+});
+
+test("punctual dispatch by the maintenance clock counts only with its own collection evidence", async () => {
+  const slot = "2026-12-02T01:17Z";
+  const clock = { id: 21, started: fast, profile: "fast", title: "Data refresh · fast · " + slot, clockSlot: slot };
+  const collect = async (run) => (await checkGithubAlerts(repo, fixture([run]), { now })).refresh[0];
+  assert.equal((await collect({ ...clock, upload: true })).state, "candidate");
+  assert.equal((await collect({ ...clock, upload: true, started: "2026-12-02T01:29:00Z" })).state, "late");
+  assert.equal((await collect(clock)).state, "no-result");
 });
 
 test("the confirmed ranked launch transition can intentionally hold a regular slot", async () => {
