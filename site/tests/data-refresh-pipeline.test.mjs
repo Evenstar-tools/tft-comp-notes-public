@@ -254,23 +254,62 @@ test("ranked launch accepts pending snapshots without dropping published guides 
   assert.ok(missing.errors.some(error => error.includes("发布目录遗漏 board:sample-block-0251/")));
 });
 
-test("release reconciliation rejects a missing fixed sample and an older same-patch batch", t => {
+test("release reconciliation rejects missing samples and stale data within the same published scope", t => {
   const cwd = fixture(t, { gitRepository: true });
   const git = (...args) => {
     const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 20000 });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout.trim();
   };
-  git("init", "--quiet", "..");
-  git("add", "--", "data");
-  git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
-    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "--quiet", "-m", "Capture baseline");
-  const baseline = git("rev-parse", "HEAD");
   const path = join(cwd, "data", "guide-placement.json");
   const batch = readJson(path);
   const fixed = row => row.conditions?.teamId && !row.sourcePeriod && !row.boardObservation &&
     !row.referencesAugment && !row.conditions.augmentId && row.conditions.kind !== "core" &&
     new URL(row.url).searchParams.get("tab") === "comps";
+  const target = batch.records.find(row => fixed(row) && row.observedOn === batch.date && row.games > 0);
+  assert.ok(target);
+  batch.records.push({ ...target, sampleScope: "同查询的另一处展示" });
+  writeFileSync(path, JSON.stringify(batch));
+  git("init", "--quiet", "..");
+  git("add", "--", "data");
+  git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
+    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "--quiet", "-m", "Capture baseline");
+  const baseline = git("rev-parse", "HEAD");
+  const [python, ...prefix] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const verify = () => {
+    const result = spawnSync(python, [...prefix, "scripts/verify-data-integrity.py", "--base", baseline],
+      { cwd, encoding: "utf8", timeout: 20000 });
+    assert.ok(result.stdout, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const staleDay = new Date(Date.parse(target.observedOn) - 86_400_000).toISOString().slice(0, 10);
+  const changeSample = sample => writeFileSync(path, JSON.stringify({ ...batch,
+    records: batch.records.map(row => row === target ? sample : row),
+  }));
+  const query = new URL(target.url);
+  query.search = new URLSearchParams([...query.searchParams].reverse()).toString();
+  changeSample({ ...target, url: query.href, observedOn: staleDay });
+  assert.ok(verify().errors.some(error => error.includes(target.conditions.teamId) &&
+    error.includes("同口径采样时间倒退")));
+
+  query.searchParams.set("days", String(Number(query.searchParams.get("days")) + 1));
+  changeSample({ ...target, url: query.href, observedOn: staleDay });
+  const changedScope = verify();
+  assert.equal(changedScope.ok, true, changedScope.errors.join("\n"));
+
+  const empty = { ...target, games: 0, placementCounts: Array(8).fill(0) };
+  delete empty.mean;
+  delete empty.topFourRate;
+  delete empty.winRate;
+  changeSample(empty);
+  const mixedBatch = readJson(path);
+  mixedBatch.records.push({ ...target, observedOn: staleDay,
+    sourcePeriod: { patch: batch.patch, window: "历史对照" },
+  });
+  writeFileSync(path, JSON.stringify(mixedBatch));
+  const emptySample = verify();
+  assert.equal(emptySample.ok, true, emptySample.errors.join("\n"));
+
   const { teamId } = batch.records.find(fixed).conditions;
   batch.records = batch.records.filter(row => !fixed(row) || row.conditions.teamId !== teamId);
   writeFileSync(path, JSON.stringify(batch));
@@ -279,11 +318,8 @@ test("release reconciliation rejects a missing fixed sample and an older same-pa
   heroes.updatedAt = new Date(Date.parse(heroes.updatedAt) - 1000).toISOString();
   writeFileSync(heroPath, JSON.stringify(heroes));
 
-  const [python, ...prefix] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
-  const result = spawnSync(python, [...prefix, "scripts/verify-data-integrity.py", "--base", baseline],
-    { cwd, encoding: "utf8", timeout: 20000 });
-  assert.equal(result.status, 1, result.stderr);
-  const { errors } = JSON.parse(result.stdout);
+  const { ok, errors } = verify();
+  assert.equal(ok, false);
   assert.ok(errors.some(error => error.includes(`发布目录遗漏 sample:fixed/${teamId}`)));
   assert.ok(errors.some(error => error.includes("data/hero-stats.json：采样时间倒退")));
 });
