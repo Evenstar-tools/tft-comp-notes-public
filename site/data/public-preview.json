@@ -8039,6 +8039,48 @@
           ]
         },
         {
+          "id": "57e8f8b7-d5f1-441c-876c-d003135a73c7",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 六护卫芬妮",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 六护卫芬妮"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ffab1f84-03ae-4f0e-b5c4-41b4ca0c550e",
+          "type": "text",
+          "text": "2-4 选秀前刷商店 4 次解锁芬妮。六级优先追烈娜塔、内瑟斯三星，贾克斯来得多且能合青龙刀、饮血和泰坦就一起追。两星芬妮能稳住就留，四张三星才升超级巨星。双三星稳血后升八，补凯南和蕾欧娜开六护卫。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "2-4 选秀前刷商店 4 次解锁芬妮。六级优先追烈娜塔、内瑟斯三星，贾克斯来得多且能合青龙刀、饮血和泰坦就一起追。两星芬妮能稳住就留，四张三星才升超级巨星。双三星稳血后升八，补凯南和蕾欧娜开六护卫。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cfc15e26-fb44-43ff-af99-2f86f86395d6",
+          "type": "text",
+          "text": "TFT Flow · 芬妮变阵",
+          "elements": [
+            {
+              "text_run": {
+                "content": "TFT Flow · 芬妮变阵",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tftflow.com/composition/set19/renata-bodyguards?variation=2"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-0200",
           "type": "text",
           "text": "棋盘配装 · 七级补阿狸\n主C：烈娜塔·戈拉斯克。朔极之矛、大天使之杖、海克斯科技枪刃。\n主坦：内瑟斯。狂徒铠甲、石像鬼石板甲、冕卫。\n副C：阿狸。有对应余装再补。\n功能装：莉莉娅。带日炎，近身给前排挂重伤。\n功能装：贾克斯。两星贾克斯带离子，邻近目标破魔抗。\n结算 2 局",
@@ -8381,6 +8423,18 @@
           ],
           "level": 0,
           "text": "棋盘配装 · 八级 · 六保镖贾克斯烈娜塔\n主C：烈娜塔·戈拉斯克。优先回蓝装。\n主坦：内瑟斯。日炎重伤、离子减魔抗。\n副C：贾克斯。有战士装再追三。"
+        },
+        {
+          "id": "421ab39e-1ef3-4e0a-b018-73d0f5fbf097",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 六护卫芬妮\n主C：烈娜塔·戈拉斯克。蓝霸符、大天使之杖、海克斯科技枪刃。\n主坦：内瑟斯。狂徒铠甲、日炎斗篷、离子火花。\n副C：贾克斯。朔极之矛、饮血剑、泰坦的坚决。\n副C：萨勒芬妮。升超级巨星后接剩余法装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 六护卫芬妮\n主C：烈娜塔·戈拉斯克。蓝霸符、大天使之杖、海克斯科技枪刃。\n主坦：内瑟斯。狂徒铠甲、日炎斗篷、离子火花。\n副C：贾克斯。朔极之矛、饮血剑、泰坦的坚决。\n副C：萨勒芬妮。升超级巨星后接剩余法装。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
@@ -8694,6 +8748,86 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "e7e90230-9e32-438b-8bbe-68fef038874c",
+          "name": "八级 · 六护卫芬妮",
+          "notes": "",
+          "category": "待分类",
+          "revision": 1,
+          "updatedAt": "2026-12-02T03:23:18.043Z",
+          "sectionId": "sample-block-0122",
+          "pieces": [
+            {
+              "instanceId": "26de5e82-06bd-49b7-b35d-3a737fb3a148",
+              "unitId": "kennen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5737f4bf-a1cd-490d-8355-590de7a0f1db",
+              "unitId": "nasus",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "44025f09-1ecf-4e3d-bde9-f76bdbefb3f0",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve"
+              ]
+            },
+            {
+              "instanceId": "fa5a8dd1-0fdc-42aa-b9ac-01575614c23b",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fc59b7a3-812a-48ce-945f-3d7758f49516",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "512cea72-639c-47e8-8a56-490b8689e0a8",
+              "unitId": "leona",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "88f21fbd-068d-4297-8c2e-fa1fa6f2b7ea",
+              "unitId": "renata-glasc",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "cd0531f9-e41b-4003-bcc0-a4b3f13e0b57",
+              "unitId": "seraphine",
+              "position": 27,
+              "stars": 3,
+              "items": []
+            }
+          ],
+          "boardRole": "variant"
         }
       ],
       "team": {

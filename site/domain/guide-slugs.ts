@@ -65,6 +65,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000114": "lv8-ahri",
   } },
   "sample-block-0122": { slug: "bodyguard-renata", boards: {
+    "e7e90230-9e32-438b-8bbe-68fef038874c": "lv8-seraphine",
     "00000000-0000-4000-8000-000000000023": "lv8-edm-jax",
     "00000000-0000-4000-8000-000000000044": "lv8-6-bodyguard",
     "00000000-0000-4000-8000-000000000046": "lv9-6-bodyguard",
