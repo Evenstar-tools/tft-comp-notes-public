@@ -8,7 +8,7 @@ import { guideCorePlacement, teamPlacement } from "@/components/GuidePlacement";
 import { sectionTeams } from "@/domain/document-flow";
 import { approvedGuideSystemCore, guideSystems, selectGuideSystem } from "@/domain/guide-variant-strip";
 import { canonicalGuidePath } from "@/domain/guide-slugs";
-import { isVersionUpdate, publishedVersionUpdates, versionUpdateLink } from "@/domain/version-updates";
+import { isOfficialEdition, isVersionUpdate, pbeUpdateEdition, publishedVersionUpdates, versionUpdateLink } from "@/domain/version-updates";
 import { season } from "@/data";
 import { validHomeReturn } from "@/lib/home-position";
 import { validHeroReturn } from "@/domain/library-navigation";
@@ -49,7 +49,10 @@ export default async function Guide({
   if (request.redirectTo !== undefined) permanentRedirect(request.redirectTo);
   const { section, teamId } = request;
   if (isVersionUpdate(section)) {
-    if (publishedVersionUpdates(season.id, live).some(update => update.id === section.id)) redirect(versionUpdateLink(section.id));
+    const pbe = isOfficialEdition(season.id) && pbeUpdateEdition(season.id);
+    const isRequested = (update: typeof section) => update.id === section.id;
+    if (publishedVersionUpdates(season.id, live).some(isRequested) ||
+      (pbe && publishedVersionUpdates(pbe, live, { archived: true }).some(isRequested))) redirect(versionUpdateLink(section.id));
     notFound();
   }
   const family = groupGuides(live.sections, live.season, teamPlacement).find(group => group.sections.some(s => s.id === section.id));

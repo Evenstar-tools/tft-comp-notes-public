@@ -44,6 +44,13 @@ export interface PatchReference {
   groups: Partial<Record<PatchCategory, PatchObject[]>>;
 }
 
+export function hasPatchUpdateContent(patch: PatchReference) {
+  const observations = typeof patch.observation === "string" ? [patch.observation] : patch.observation ?? [];
+  return [...patch.highlights, ...observations].some(line => line.trim()) ||
+    Boolean(patch.observationStats?.length || patch.impacts?.length) ||
+    Object.values(patch.groups).some(rows => !!rows?.length);
+}
+
 export function currentBuildReference(
   current: ActivePatchVersion & { build: string; updateId: string; sourceUrl: string },
   references: readonly PatchReference[],

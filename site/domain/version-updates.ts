@@ -32,6 +32,10 @@ export function editionScope(edition: string) {
   return edition.toLowerCase().match(/^(s\d+-(?:live|pbe))(?:-|$)/)?.[1];
 }
 
+export function pbeUpdateEdition(edition: string) {
+  return editionScope(edition)?.replace(/-live$/, "-pbe");
+}
+
 export function sameEdition(first: string, second: string) {
   const scope = editionScope(first);
   return Boolean(scope && scope === editionScope(second));
@@ -65,8 +69,8 @@ export function versionUpdateLink(sectionId: string, { query, category, anchor }
   return "/updates?" + params + (anchor ? "#" + anchor : "");
 }
 
-export function publishedVersionUpdates(edition: string, publication: DocumentDraft | null) {
-  if (!publication || !sameEdition(edition, publication.season.id)) return [];
+export function publishedVersionUpdates(edition: string, publication: DocumentDraft | null, { archived = false } = {}) {
+  if (!publication || (!archived && !sameEdition(edition, publication.season.id))) return [];
   return publication.sections.filter(section => ((section.category === updatesCategory && section.kind === "guide") || isPatchIntroduction(section)) &&
     section.blocks.length && sameEdition(edition, section.updateEdition ?? publication.season.id));
 }

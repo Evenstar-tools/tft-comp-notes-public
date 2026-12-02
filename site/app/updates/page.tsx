@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { DocumentView } from "@/components/DocumentView";
 import { PatchExplorer } from "@/components/PatchExplorer";
 import { PatchReadingLink } from "@/components/PatchReadingLink";
@@ -23,7 +23,7 @@ import { isLiveLaunchTransition, isOfficialEdition, isVersionUpdate, officialPat
 import { publishedSnapshot } from "@/server/publication";
 import { currentOwner, databaseConfigured } from "@/server/access";
 import { applyAnnouncementEdits, publishedAnnouncementEdits } from "@/server/owner-content";
-import { announcementBaseline, announcementId, impactNoteId, updateCatalog, updateTitle } from "@/server/update-catalog";
+import { announcementBaseline, announcementId, announcementKey, impactNoteId, updateCatalog, updateTitle } from "@/server/update-catalog";
 import placement from "@/data/guide-placement.json";
 import { PlacementBadge } from "@/components/GuidePlacement";
 import type { PlacementBatch } from "@/domain/guide-placement";
@@ -61,14 +61,19 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
   const [publication, { entry, q, category, lobby }, owner, edits] = await Promise.all([
     publishedSnapshot(), searchParams, currentOwner(), publishedAnnouncementEdits(),
   ]);
-  const { versions, intro, introReference, currentBuild, currentBuildEntry } = updateCatalog(publication);
+  const { versions, activeVersions, intro, introReference, currentBuild, omittedBuildIds } = updateCatalog(publication);
   const requested = entry === "introduction" && introReference ? introReference.id : entry;
   const current = requested
-    ? versions.find(version => version.id === requested || version.reference?.id === requested) ??
-      (requested === currentBuild?.id ? currentBuildEntry : undefined)
-    : currentBuildEntry ?? versions.find(version => version.reference?.id === (currentBuild?.id ?? currentPatch.updateId)) ?? versions[0];
-  const versionIndex = currentBuildEntry ? [currentBuildEntry, ...versions] : versions;
-  if (entry && !current) notFound();
+    ? versions.find(version => version.id === requested || version.reference?.id === requested)
+    : activeVersions.find(version => version.reference?.id === (currentBuild?.id ?? currentPatch.updateId)) ??
+      activeVersions.find(version => version.reference) ?? activeVersions[0];
+  const officialVersions = versions.filter(version => isOfficialEdition(version.edition));
+  const pbeArchive = versions.filter(version => !isOfficialEdition(version.edition))
+    .sort((a, b) => (b.reference?.date ?? "").localeCompare(a.reference?.date ?? ""));
+  if (requested && !current) {
+    if (omittedBuildIds.includes(requested)) redirect("/updates");
+    notFound();
+  }
   const patch = current?.reference;
   const samePublication = publication && sameEdition(season.id, publication.season.id) ? publication : undefined;
   const sameBuild = !!currentBuild && patch === currentBuild;
@@ -99,16 +104,33 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       <span>近 {familyStats.days} 天战绩跨构建</span>}
   </div>;
   const renderEdition = (version: (typeof versions)[number]) => <PatchReadingLink key={version.id}
-    href={version === currentBuildEntry ? "/updates" : versionUpdateLink(version.id, { query: q, category })}
+    href={versionUpdateLink(version.id, { query: q, category })}
     aria-current={version === current ? "page" : undefined}>
     {version.reference && <time dateTime={version.reference.date}>{version.reference.date.slice(5).replace("-", ".")}</time>}
-    <span>{edits.get(announcementId(version))?.announcementTitle ?? updateTitle(version.title, version.reference?.date)}</span>
+    <span>{edits.get(announcementKey(version.edition, announcementId(version)))?.announcementTitle ?? updateTitle(version.title, version.reference?.date)}</span>
   </PatchReadingLink>;
+  const index = <aside className="patch-index">
+    <h1>版本更新</h1>
+    {!!officialVersions.length && <>
+      <nav className="patch-editions patch-editions-desktop" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
+      <details className="patch-editions-mobile">
+        <summary>正式服版本</summary>
+        <nav className="patch-editions" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
+      </details>
+    </>}
+    {!!pbeArchive.length && <details className="patch-archive" open={Boolean(entry && current && pbeArchive.includes(current))}>
+      <summary>PBE 更新归档</summary>
+      <nav className="patch-editions" aria-label="PBE 更新归档">{pbeArchive.map(renderEdition)}</nav>
+    </details>}
+  </aside>;
   if (!current) return <div className="patch-page">
-    <h1>版本更新</h1><p className="muted">本赛季暂无版本更新。<a className="patch-source" href={officialPatchNotes}>Riot 公告</a></p>
+    <div className="patch-layout">
+      {index}
+      <div className="patch-content"><p className="muted">本赛季暂无版本更新。<a className="patch-source" href={officialPatchNotes}>Riot 公告</a></p></div>
+    </div>
   </div>;
   const id = announcementId(current);
-  const fields = applyAnnouncementEdits(announcementBaseline(current, intro), edits.get(id));
+  const fields = applyAnnouncementEdits(announcementBaseline(current), edits.get(announcementKey(current.edition, id)));
   const lineups = impacts.flatMap(record => {
     const guide = samePublication?.sections.find(section => section.id === record.sectionId);
     const teams = guide ? sectionTeams(guide) : [];
@@ -174,16 +196,9 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
   };
   return <div className="patch-page">
     <div className="patch-layout">
-      <aside className="patch-index">
-        <h1>版本更新</h1>
-        <nav className="patch-editions patch-editions-desktop" aria-label="版本列表">{versionIndex.map(renderEdition)}</nav>
-        <details className="patch-editions-mobile">
-          <summary>历史版本</summary>
-          <nav className="patch-editions" aria-label="历史版本">{versionIndex.map(renderEdition)}</nav>
-        </details>
-      </aside>
+      {index}
       <div className="patch-content">
-        {owner && databaseConfigured()
+        {owner && databaseConfigured() && sameEdition(current.edition, season.id)
           ? <OwnerAnnouncementEditor key={id} announcement={id} {...content} />
           : <UpdateAnnouncement {...content} />}
       </div>

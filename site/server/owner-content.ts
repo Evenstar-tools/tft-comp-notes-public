@@ -14,10 +14,10 @@ import {
   type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget, type PreviousRecommendations,
 } from "@/domain/owner-content";
 import type { Team } from "@/domain/types";
-import { editionScope, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, sameEdition, versionUpdateLink } from "@/domain/version-updates";
+import { editionScope, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, pbeUpdateEdition, sameEdition, versionUpdateLink } from "@/domain/version-updates";
 import { ApiError, database, databaseConfigured } from "./access";
 import { currentPatchRecommendations } from "./patch-recommendations";
-import { announcementBaseline, announcementId, updateCatalog } from "./update-catalog";
+import { announcementBaseline, announcementId, announcementKey, updateCatalog } from "./update-catalog";
 
 type GuideEdits = Partial<Pick<GuideFields, "title" | "opening">> & {
   boards?: Record<string, Partial<Pick<GuideFields, "boardTitle" | "notes" | "blocks">>>;
@@ -84,16 +84,13 @@ function targetGuide(publication: Publication, target: Extract<OwnerContentTarge
 }
 
 function announcementEntries(publication: Publication) {
-  const { versions, currentBuildEntry } = updateCatalog(publication);
-  return currentBuildEntry ? [currentBuildEntry, ...versions] : versions;
+  return updateCatalog(publication).activeVersions;
 }
 
 function targetAnnouncement(publication: Publication, id: string) {
-  const { versions, currentBuildEntry, intro } = updateCatalog(publication);
-  const version = versions.find(entry => announcementId(entry) === id) ??
-    (currentBuildEntry && announcementId(currentBuildEntry) === id ? currentBuildEntry : undefined);
+  const version = announcementEntries(publication).find(entry => announcementId(entry) === id);
   if (!version) throw new ApiError(404, "未找到可编辑的公告");
-  const baseline = announcementBaseline(version, intro);
+  const baseline = announcementBaseline(version);
   return {
     scope: announcementScope, target: announcementPrefix + id, draftKey: id, baseline,
     baseVersion: JSON.stringify([announcementScope, id, baseline]),
@@ -112,9 +109,10 @@ export function applyAnnouncementEdits(base: AnnouncementFields, edits?: Partial
 export async function publishedAnnouncementEdits() {
   if (!databaseConfigured()) return new Map<string, Partial<AnnouncementFields>>();
   const { results } = await database().prepare(
-    "SELECT target, published FROM owner_content WHERE scope=? AND target LIKE 'update:%' AND published<>'{}'",
-  ).bind(announcementScope).all<Pick<PublishedOwnerRow, "target" | "published">>();
-  return new Map(results.map(row => [row.target.slice(announcementPrefix.length), JSON.parse(row.published) as Partial<AnnouncementFields>]));
+    "SELECT scope, target, published FROM owner_content WHERE scope IN (?, ?) AND target LIKE 'update:%' AND published<>'{}'",
+  ).bind(announcementScope, pbeUpdateEdition(season.id) ?? announcementScope).all<PublishedOwnerRow>();
+  return new Map(results.map(row => [announcementKey(row.scope, row.target.slice(announcementPrefix.length)),
+    JSON.parse(row.published) as Partial<AnnouncementFields>]));
 }
 
 async function readRow(scope: string, target: string) {

@@ -356,6 +356,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     await t.test("announcement drafts and published fields belong to a single build", async () => {
       const { applyAnnouncementEdits, publishedAnnouncementEdits } = await import("../server/owner-content.ts");
       const id = "build:6035832";
+      const publicationKey = "s19-pbe/" + id;
       const path = "?announcement=" + encodeURIComponent(id);
       const initial = await (await GET(request(path))).json();
       assert.ok(initial.published.highlights.length > 1);
@@ -371,7 +372,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       assert.equal(response.status, 200);
       const saved = await response.json();
       assert.deepEqual(saved.draft, fields);
-      assert.equal((await publishedAnnouncementEdits()).get(id), undefined);
+      assert.equal((await publishedAnnouncementEdits()).get(publicationKey), undefined);
       const pendingUpdate = (await listWebEdits(original, "drafts")).find(entry => entry.href?.startsWith("/updates?"));
       assert.equal(pendingUpdate?.href, "/updates?entry=pbe-6035832&ownerEdit=1");
       const other = await (await GET(request("?announcement=build%3A6028987"))).json();
@@ -379,7 +380,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       assert.equal((await PUT(request("", { ...mutation, target: { announcement: "missing" } }))).status, 404);
       assert.equal((await PUT(request("", { ...mutation, publish: true }))).status, 409);
       assert.equal((await PUT(request("", { ...mutation, revision: saved.revision, publish: true }))).status, 200);
-      const published = (await publishedAnnouncementEdits()).get(id);
+      const published = (await publishedAnnouncementEdits()).get(publicationKey);
       assert.deepEqual(published, {
         announcementTitle: fields.announcementTitle, highlights: [],
         lineupNotes: { [noteId]: fields.lineupNotes[noteId] },
