@@ -295,28 +295,6 @@
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Malzahar19-1&unit=DA_Ekko19-1&queue=PBE&patch=19.1&b_patch=c&days=0.08333333333333333"
     },
     {
-      "sectionId": "sample-block-0327",
-      "teamId": "00000000-0000-4000-8000-000000000054",
-      "name": "海洋艾希",
-      "carryId": "ashe",
-      "games": 99,
-      "mean": 4.97979797979798,
-      "topFourRate": 0.42424242424242425,
-      "winRate": 0.0707070707070707,
-      "placementCounts": [
-        7,
-        9,
-        12,
-        14,
-        12,
-        13,
-        18,
-        14
-      ],
-      "queryUrl": "https://api-hc.metatft.com/tft-explorer-api/total?queue=PBE&patch=19.1&b_patch=c&days=0.08333333333333333&formatnoarray=true&compact=true&trait=DA_OceanSong19_1&unit_unique=DA_Ashe19-1&unit_unique=DA_Renekton19-1&permit_filter_adjustment=false",
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1&unit=DA_Renekton19-1&queue=PBE&patch=19.1&b_patch=c&days=0.08333333333333333"
-    },
-    {
       "sectionId": "sample-block-0219",
       "teamId": "00000000-0000-4000-8000-000000000106",
       "name": "四主宰派克泽丽",

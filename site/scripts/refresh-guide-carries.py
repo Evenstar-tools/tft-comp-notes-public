@@ -7,9 +7,9 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
-from guide_stats_window import current_cohort, scoped_url
+from guide_stats_window import current_cohort, equipped_item_group, scoped_url
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 EXPLORER = "https://www.metatft.com/explorer?"
@@ -105,8 +105,13 @@ def audit_games(records, plan, cohort, units, required, traits, full_gear, item_
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DATA / "guide-carry-stats.json")
+    parser.add_argument("--team", action="append", help="Refresh only these board IDs")
     args = parser.parse_args()
     plans, season = read("guide-carry-queries.json"), read("season.json")
+    if args.team:
+        plans = [plan for plan in plans if plan["teamId"] in args.team]
+        if set(args.team) != {plan["teamId"] for plan in plans}:
+            parser.error("--team includes a board without a carry query")
     cohort = current_cohort(DATA)
     window = cohort.window
     if not season["id"].startswith(cohort.edition + "."):
@@ -129,6 +134,11 @@ def main():
             and not i.get("associatedTraits") and "thiefsgloves" not in i["apiName"].lower()
             and not any(t.endswith((".Emblem", ".Component")) for t in i.get("tags", []))}
     item_ids = {k: v["pbeId"] for k, v in read("item-reference.json")["items"].items() if v.get("pbeId")}
+    equipment_scopes = {
+        row["sectionId"]: row for row in read("guide-placement.json")["records"]
+        if row.get("systemSample") and not row.get("sourcePeriod")
+        and any(key.startswith("sf[") for key, _ in parse_qsl(urlsplit(row["url"]).query))
+    }
     base = [*window.items(), ("compact", "true"), ("formatnoarray", "true"), ("permit_filter_adjustment", "false")]
 
     def query(plan):
@@ -163,6 +173,13 @@ def main():
                 params.append(("unit_unique", value))
             else:
                 params.append(("unit_tier_numitems_unique", value if value.rpartition("-")[2].count("_") == 2 else value + "_.*"))
+        equipment_scope = equipment_scopes.get(plan["sectionId"])
+        if equipment_scope:
+            equipment_group = equipped_item_group(parse_qsl(urlsplit(equipment_scope["url"]).query),
+                                                 {units[uid] for uid in [carry_id, *plan["anchorIds"]]})
+            filters.extend(equipment_group)
+            params.extend(equipment_group)
+            descriptions.append(equipment_scope.get("sampleNote") or equipment_scope["sampleScope"])
         suffix = "?" + urlencode([*base, *params])
         records = fetch(API + "recent_matches" + suffix)["data"]
         audit, verified = audit_games(records, plan, cohort, units, required, thresholds, full, item_ids,
@@ -191,7 +208,7 @@ def main():
     min_games = 100
     launch = cohort.number == 19 and not cohort.pbe and cohort.launch_transition
     collection_min = 1 if launch else min_games
-    if not any(r["games"] >= collection_min and r["completedGames"] > 0 for r in rows):
+    if not args.team and not any(r["games"] >= collection_min and r["completedGames"] > 0 for r in rows):
         raise ValueError("No usable anchor sample. Keeping previous file.")
     out = {"seasonId":season["id"],"queue":cohort.queue,"patch":cohort.version,"build":cohort.build,
            "window":f"近三天 · {cohort.version} 滚动","days":3,"minGames":min_games,

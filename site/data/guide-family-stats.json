@@ -573,38 +573,6 @@
       "topFourRate": 0.5783132530120482
     },
     {
-      "clusterId": "429022",
-      "sourceName": "Ocean Song Ashe Jax",
-      "name": "海之歌艾希",
-      "sectionId": "sample-block-0327",
-      "teamId": "00000000-0000-4000-8000-000000000122",
-      "aliases": [
-        "海洋艾希",
-        "八级扎克蔚艾希"
-      ],
-      "carryIds": [
-        "ashe"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_OceanSong19-DA_Ashe19-DA_Jax19",
-      "boardSignatures": {
-        "00000000-0000-4000-8000-000000000122": "[8,[\"ashe\",\"bard\",\"galio\",\"jax\",\"k-sante\",\"renekton\",\"vi\",\"zac\"]]"
-      },
-      "places": [
-        24,
-        52,
-        41,
-        35,
-        32,
-        38,
-        22,
-        19
-      ],
-      "games": 263,
-      "mean": 4.1254752851711025,
-      "winRate": 0.09125475285171103,
-      "topFourRate": 0.5779467680608364
-    },
-    {
       "clusterId": "429025",
       "sourceName": "K/DA Ahri",
       "name": "K/DA阿狸",
