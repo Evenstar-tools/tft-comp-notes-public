@@ -1,4 +1,5 @@
 name: Data refresh
+run-name: Data refresh · ${{ github.event.schedule || inputs.profile }} · ${{ inputs.slot || (inputs.dry_run && 'preview') || github.event_name }}
 
 on:
   # Stagger refreshes away from GitHub Actions peak load at the top of the hour.
@@ -21,6 +22,10 @@ on:
         description: 仅核查上游与采集计划
         type: boolean
         default: false
+      slot:
+        description: 定时派采的 UTC 档位，人工采集留空
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -53,6 +58,7 @@ jobs:
     timeout-minutes: 60
     concurrency:
       group: data-refresh-main
+      queue: max
       cancel-in-progress: false
     defaults:
       run:
@@ -68,8 +74,12 @@ jobs:
         env:
           SCHEDULE: ${{ github.event.schedule }}
           DISPATCH_PROFILE: ${{ inputs.profile }}
+          DISPATCH_SLOT: ${{ inputs.slot }}
           LAUNCH_READ_TOKEN: ${{ github.token }}
         run: node scripts/select-data-refresh-plan.mjs
+      - name: ${{ steps.plan.outputs.slot_marker || 'Regular refresh slot' }}
+        if: steps.plan.outputs.slot_marker != '' && inputs.dry_run != true
+        run: echo '已领取本档，采集结果见后续回执'
       - uses: actions/setup-node@v4
         if: steps.plan.outputs.profile != ''
         with:
@@ -101,6 +111,11 @@ jobs:
           PROFILE: ${{ steps.plan.outputs.profile }}
           REVIEW_OUTPUT: ${{ runner.temp }}/tft-data-review
         run: node scripts/run-conditional-refresh.mjs --profile "$PROFILE" --output "$REVIEW_OUTPUT"
+      - name: Require verified collection
+        if: steps.refresh.outcome == 'success' && steps.refresh.outputs.collected != 'true'
+        run: |
+          echo "::error::应采任务未取得有效战绩回执，请检查本次采集步骤"
+          exit 1
       - name: Upload data candidate
         id: review
         if: steps.refresh.outputs.candidate == 'true'

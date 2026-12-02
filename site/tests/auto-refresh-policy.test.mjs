@@ -9,7 +9,7 @@ import { changedDataFiles, preflightReason, verifyAlignment, verifyCollectedModu
 import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
-import { pendingLaunchWindow, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
+import { pendingLaunchWindow, regularRefreshSlot, regularSlotClaimed, selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
 import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
 const current = {
@@ -151,6 +151,34 @@ test("scheduled and manual runs export candidates without pushing or merging", (
   assert.match(workflow, /steps\.refresh\.outputs\.candidate == 'true'\s+uses: actions\/upload-artifact@v4/);
   assert.match(workflow, /steps\.plan\.outputs\.launch_marker != '' && steps\.review\.outcome == 'success'/);
   assert.doesNotMatch(workflow, /DATA_REFRESH_TOKEN|git push|gh pr |scripts\/run-data-refresh\.mjs|scripts\/publish-auto-refresh\.mjs/);
+});
+
+test("the independent clock and natural event identify the same UTC slot, even across local daylight changes", () => {
+  const slot = "2026-12-02T01:17Z";
+  const now = Date.parse("2026-12-02T01:18:00Z");
+  const natural = regularRefreshSlot({ schedule: "17 1 * * *", now });
+  assert.equal(natural.expired, false);
+  assert.equal(natural.key, slot);
+  assert.deepEqual(regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "fast", now }), natural);
+  assert.equal(regularRefreshSlot({ schedule: "17 1 * * *", now: now + 16 * 3600000 }).expired, true);
+  assert.equal(regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "fast", now: now + 86400000 }).expired, true);
+  assert.throws(() => regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "daily", now }));
+  assert.throws(() => regularRefreshSlot({ dispatchSlot: "2026-12-02T05:17Z", dispatchProfile: "fast", now }));
+  assert.equal(regularRefreshSlot({ schedule: "37 * * * *", now }), undefined);
+  assert.equal(regularRefreshSlot({ dispatchProfile: "fast", now }), undefined);
+});
+
+test("only a claimed UTC slot suppresses the duplicate clock; a preview or a different slot does not", async () => {
+  const slot = regularRefreshSlot({ schedule: "17 1 * * *", now: Date.parse("2026-12-02T01:17:04Z") });
+  const check = (name, conclusion) => regularSlotClaimed(slot, {
+    repository: "example/site", token: "test",
+    fetcher: async url => Response.json(url.includes("/workflows/")
+      ? { workflow_runs: [{ id: 42 }] }
+      : { jobs: [{ steps: [{ name, conclusion, completed_at: "2026-12-02T01:18:00Z" }] }] }),
+  });
+  assert.equal(await check("Regular refresh slot 2026-12-02T01:17Z", "success"), true);
+  assert.equal(await check("Regular refresh slot 2026-12-02T01:17Z", "skipped"), false);
+  assert.equal(await check("Regular refresh slot 2026-12-01T01:17Z", "success"), false);
 });
 
 test("a review artifact applies to its recorded base and contains only verified paths", t => {
