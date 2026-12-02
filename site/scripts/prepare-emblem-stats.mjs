@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fetchItemCohort } from "./special-item-cohort.mjs";
-import { refreshCohort, verifyLookup } from "./refresh-cohort.mjs";
+import { refreshCohort, loadLookup } from "./refresh-cohort.mjs";
+import { rankedExplorer, usesRankedExplorer } from "./ranked-gear-explorer.mjs";
 
 const json = async (file) => JSON.parse(await readFile(new URL(file, import.meta.url), "utf8"));
 const api = "https://api-hc.metatft.com/tft-stat-api/item_detail";
@@ -59,9 +60,8 @@ function statistics(places) {
 
 const cohort = refreshCohort(await json("../data/current-patch.json"));
 const [season, references, lookup] = await Promise.all([
-  json("../data/season.json"), json("../data/trait-reference.json"), recordsFor(cohort.lookupUrl),
+  json("../data/season.json"), json("../data/trait-reference.json"), loadLookup(cohort, recordsFor),
 ]);
-verifyLookup(lookup, cohort);
 if (!season.id.startsWith(cohort.edition + ".")) throw new Error("Season data does not match the active patch");
 const catalog = Object.entries(references).filter(([,entry]) => entry.emblem);
 const emblemIds = new Set(lookup.items.filter(item => item.associatedTraits?.length && item.name.endsWith(" Emblem")).map(item => item.apiName));
@@ -76,15 +76,19 @@ const unitIds = new Map(season.units.map(unit => {
   return [sourceId, unit.id];
 }));
 if (unitIds.size !== season.units.length) throw new Error("Source unit has duplicate mappings");
+const explorer = usesRankedExplorer(cohort) ? rankedExplorer(cohort, days) : undefined;
+const explorerOverall = explorer && await explorer.units();
 
 async function collect(traitId) {
   const sourceId = sourceIds[traitId];
   const params = new URLSearchParams({
     ...cohort.filters, days: String(days), permit_filter_adjustment: "false", itemName: sourceId,
   });
-  const { data: result, stats } = await fetchItemCohort(api + "?" + params, sourceId, cohort, days);
-  if (!Array.isArray(result.units_overall)) throw new Error("Missing wearer baseline for " + traitId);
-  const overall = new Map(result.units_overall.map(row => [row.unit, statistics(row.places)]));
+  const { data: result, stats } = explorer
+    ? await explorer.item(sourceId)
+    : await fetchItemCohort(api + "?" + params, sourceId, cohort, days);
+  if (!explorerOverall && !Array.isArray(result.units_overall)) throw new Error("Missing wearer baseline for " + traitId);
+  const overall = explorerOverall ?? new Map(result.units_overall.map(row => [row.unit, row.places]));
   const holders = [];
   for (const row of result.units) {
     const stats = statistics(row.places);
@@ -92,7 +96,8 @@ async function collect(traitId) {
     const unitId = unitIds.get(row.unit);
     if (!unitId && stats.games >= minGames) throw new Error("Unmapped wearer " + row.unit + " · " + sourceId);
     if (!unitId) continue;
-    const baseline = overall.get(row.unit);
+    const counts = overall.get(row.unit);
+    const baseline = counts && statistics(counts);
     const delta = baseline && baseline.games >= stats.games && baseline.mean !== null
       ? rounded(stats.mean - baseline.mean) : null;
     holders.push({ unitId, ...stats, delta });

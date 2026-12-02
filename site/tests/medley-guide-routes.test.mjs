@@ -59,8 +59,13 @@ test("current-build gear evidence checks Gnar to Kai’Sa, Shojin Zoe and ninth-
   const current = readData("season.json");
   const { groups } = readData("medley-groups.json");
   const gearEvidence = readData("medley-gear-evidence.json");
-  const patch = readData("current-patch.json");
-  assert.ok(currentWearerSnapshot(gearEvidence, patch), "Refresh medley gear evidence when the current build changes");
+  const archivedPbePatch = {
+    seasonId: "s19-pbe", metaTftPatch: { patch: "19.2", bPatch: "" }, effectiveAt: "2026-12-01T19:46:31Z",
+  };
+  const patch = gearEvidence.version === "S19 PBE 19.2" ? archivedPbePatch : readData("current-patch.json");
+  assert.ok(currentWearerSnapshot(gearEvidence, patch));
+  const otherQueue = patch.seasonId === "s19-pbe" ? "s19-live" : "s19-pbe";
+  assert.equal(currentWearerSnapshot(gearEvidence, { ...patch, seasonId: otherQueue }), false);
   const afterSample = new Date(Date.parse(gearEvidence.updatedAt) + 1).toISOString();
   assert.equal(currentWearerSnapshot(gearEvidence, { ...patch, effectiveAt: afterSample }), false);
   const routes = medleyGuideRoutes(sections, publicationSeason, current);

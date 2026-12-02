@@ -28,8 +28,13 @@ export default async function Traits({ searchParams }: { searchParams: Promise<Q
   const trait = season.traits.find(t => t.id === query.trait);
   const links: TraitBoardIndex = {};
   const duringLaunch = isLiveLaunchTransition(current);
-  const allScopes: Record<string, TraitScope> = duringLaunch ? {} : batch.scopes;
   const compatible = (edition: string) => compatibleTraitBatch(edition, batch.season, batch.queue, batch.patch);
+  const on = batch.asOf ?? "";
+  const sampledAt = Date.parse(on);
+  const version = current.metaTftPatch.patch + (current.metaTftPatch.bPatch ?? "");
+  const hasCurrent = compatible(season.id) && Number.isFinite(sampledAt) &&
+    (!duringLaunch || (batch.patch === version && sampledAt >= Date.parse(current.effectiveAt)));
+  const allScopes = hasCurrent ? batch.scopes : {};
   let context: TraitContext | undefined;
   for (const section of live?.sections ?? []) {
     const data = section.gameData ?? live!.season;
@@ -46,8 +51,8 @@ export default async function Traits({ searchParams }: { searchParams: Promise<Q
       const roster = board.pieces.map(p => p.unitId).sort();
       const level = usedPopulation(board.pieces);
       const heroAugment = section.category === heroAugmentCategory;
-      const rating = duringLaunch ? undefined : teamPlacement(board, section);
-      const fallback = !duringLaunch && !heroAugment && placements.edition && compatible(placements.edition) ? placements.records.find(r =>
+      const rating = hasCurrent ? teamPlacement(board, section) : undefined;
+      const fallback = hasCurrent && !duringLaunch && !heroAugment && placements.edition && compatible(placements.edition) ? placements.records.find(r =>
         r.population === level && r.roster.join(",") === roster.join(",") && !r.conditions && !r.referencesAugment && !r.sampleScope) : undefined;
       const source = rating?.url ?? fallback?.url;
       const key = traitScopeKey(source);
@@ -63,15 +68,13 @@ export default async function Traits({ searchParams }: { searchParams: Promise<Q
         }
       }
       // Both eight-unit Renata branches share the guide's documented tank/carry comparison.
-      if (!duringLaunch && section.id === GUIDE_SECTION_IDS.bodyguardRenata && level === 8 && roster.includes("renata-glasc") && roster.includes("nasus")) {
+      if (hasCurrent && section.id === GUIDE_SECTION_IDS.bodyguardRenata && level === 8 && roster.includes("renata-glasc") && roster.includes("nasus")) {
         compared.bodyguard = allScopes["8,DA_Nasus19-1,DA_RenataGlasc19-1_3_3"];
       }
       context = { title: section.title + " · " + boardName, back: url, stats: key ? allScopes[key] : undefined, pins, compared, heroAugment };
     }
   }
   const wantedTier = Number(query.tier);
-  const on = batch.asOf ?? "";
-  const hasCurrent = compatible(season.id) && Number.isFinite(Date.parse(on));
   const overall = hasCurrent ? duringLaunch
     ? Object.fromEntries(Object.entries(batch.rows).map(([id, tiers]) => [id,
       Object.fromEntries(Object.entries(tiers).filter(([, counts]) => counts.reduce((sum, value) => sum + value, 0) >= 100))]))
@@ -79,5 +82,5 @@ export default async function Traits({ searchParams }: { searchParams: Promise<Q
   return <TraitsLibrary initialQuery={query.q ?? trait?.name ?? ""} initialTrait={trait?.id}
     initialTier={trait?.thresholds.includes(wantedTier) ? wantedTier : undefined}
     meta={{ patch: batch.patch, queue: batch.queue, on, days: batch.days, url: batch.metaUrl, current: hasCurrent }}
-    overall={overall} context={context} links={links} comparison={duringLaunch ? null : batch.comparison ?? null} />;
+    overall={overall} context={context} links={links} comparison={hasCurrent && batch.comparison?.patch === version ? batch.comparison : null} />;
 }

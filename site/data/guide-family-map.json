@@ -1,6 +1,6 @@
 {
   "set": "TFTSet19",
-  "queue": "PBE",
+  "queue": "RANKED",
   "model": 429,
   "rows": [
     {
@@ -15,7 +15,7 @@
       "carryIds": [
         "vayne"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_DemonVision19-DA_Vayne19-DA_Yorick19",
+      "url": "https://www.metatft.com/comps#DA_DemonVision19-DA_Vayne19-DA_Yorick19",
       "representativeUnits": [
         "DA_Camille19",
         "DA_Gnar19",
@@ -38,15 +38,15 @@
         "vayne",
         "pyke"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_DemonVision19-DA_Vayne19-DA_Swain19",
+      "url": "https://www.metatft.com/comps#DA_DemonVision19-DA_Vayne19-DA_Swain19",
       "representativeUnits": [
         "DA_Camille19",
         "DA_Locke19",
         "DA_Olaf19",
         "DA_Pyke19",
-        "DA_Samira19",
         "DA_Shyvana19",
         "DA_Swain19",
+        "DA_TwistedFate19",
         "DA_Varus19",
         "DA_Vayne19"
       ]
@@ -66,7 +66,7 @@
         "graves",
         "taliyah"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_OceanSong19-DA_Zac19-DA_Graves19",
+      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Graves19",
       "landingTeamId": "00000000-0000-4000-8000-000000000075",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000000075"
@@ -84,33 +84,6 @@
       ]
     },
     {
-      "clusterId": "429008",
-      "sourceName": "Hyperpop Kobuko",
-      "name": "四主唱高能炸弹",
-      "sectionId": "sample-block-0420",
-      "teamId": "00000000-0000-4000-8000-000000000089",
-      "aliases": [
-        "四主唱高能",
-        "可酷伯吉格斯",
-        "四主唱炸弹"
-      ],
-      "carryIds": [
-        "ziggs"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_GlitterBomb19-DA_Kobuko19",
-      "representativeUnits": [
-        "DA_Elise19",
-        "DA_Kobuko19",
-        "DA_Lulu19",
-        "DA_Shyvana19",
-        "DA_Swain19",
-        "DA_Teemo19",
-        "DA_Tristana19",
-        "DA_Yunara19",
-        "DA_Ziggs19"
-      ]
-    },
-    {
       "clusterId": "429012",
       "sourceName": "Ionic Spark Jinx",
       "name": "七离子金克丝",
@@ -123,7 +96,7 @@
       "carryIds": [
         "jinx"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_IonicSpark19-DA_Jinx19",
+      "url": "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19",
       "landingTeamId": "00000000-0000-4000-8000-000000000007",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000000007"
@@ -149,7 +122,7 @@
       "carryIds": [
         "jinx"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Arcanist19-DA_Shyvana19",
+      "url": "https://www.metatft.com/comps#DA_Arcanist19-DA_Shyvana19",
       "landingTeamId": "00000000-0000-4000-8000-000000001252",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000001252"
@@ -178,7 +151,7 @@
       "carryIds": [
         "kayle"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Pentakill19-DA_Kayle19-DA_Olaf19",
+      "url": "https://www.metatft.com/comps#DA_Pentakill19-DA_Kayle19-DA_Olaf19",
       "landingTeamId": "00000000-0000-4000-8000-000000000064",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000000064"
@@ -207,7 +180,7 @@
       "carryIds": [
         "neeko"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_Neeko19",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_Neeko19",
       "representativeUnits": [
         "DA_19_Ahri",
         "DA_AkaliKDA19",
@@ -234,7 +207,7 @@
         "renata-glasc",
         "jax"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Bodyguard19-DA_RenataGlasc19",
+      "url": "https://www.metatft.com/comps#DA_Bodyguard19-DA_RenataGlasc19",
       "representativeUnits": [
         "DA_Garen19",
         "DA_Jax19",
@@ -259,7 +232,7 @@
       "carryIds": [
         "malzahar"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Prodigy19-DA_Malzahar19-DA_Amumu19",
+      "url": "https://www.metatft.com/comps#DA_Prodigy19-DA_Malzahar19-DA_Amumu19",
       "representativeUnits": [
         "DA_Alune19",
         "DA_BaronNashor19",
@@ -286,7 +259,7 @@
       "carryIds": [
         "xayah"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Heavenscale19-DA_Xayah19",
+      "url": "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19",
       "representativeUnits": [
         "DA_Alune19",
         "DA_DrMundo19",
@@ -314,7 +287,7 @@
         "ezreal",
         "lucian"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Encore19-DA_Ezreal19",
+      "url": "https://www.metatft.com/comps#DA_Encore19-DA_Ezreal19",
       "representativeUnits": [
         "DA_Ezreal19",
         "DA_Galio19",
@@ -341,7 +314,7 @@
       "carryIds": [
         "graves"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_OceanSong19-DA_Zac19-DA_Aurora19",
+      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Aurora19",
       "representativeUnits": [
         "DA_Annie19",
         "DA_Aurora19",
@@ -366,12 +339,13 @@
       "carryIds": [
         "draven"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Illbeats19-DA_Draven19",
+      "url": "https://www.metatft.com/comps#DA_Illbeats19-DA_Draven19",
       "representativeUnits": [
         "DA_Braum19",
         "DA_Draven19",
         "DA_Gnar19",
         "DA_Kaisa19",
+        "DA_TwistedFate19",
         "DA_Viego19",
         "DA_Yone19",
         "DA_Yorick19"
@@ -389,7 +363,7 @@
       "carryIds": [
         "zeri"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Jazz19-DA_Leona19",
+      "url": "https://www.metatft.com/comps#DA_Jazz19-DA_Leona19",
       "representativeUnits": [
         "DA_Bard19",
         "DA_DrMundo19",
@@ -417,7 +391,7 @@
         "pyke",
         "graves"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Renegade19-DA_Graves19-DA_Zac19",
+      "url": "https://www.metatft.com/comps#DA_Renegade19-DA_Graves19-DA_Zac19",
       "representativeUnits": [
         "DA_Aurora19",
         "DA_Evelynn19",
@@ -440,7 +414,7 @@
         "jhin",
         "miss-fortune"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Virtuosos19-DA_Thresh19",
+      "url": "https://www.metatft.com/comps#DA_Virtuosos19-DA_Thresh19",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000000034"
       ],
@@ -465,7 +439,7 @@
       "carryIds": [
         "ahri"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_19_Ahri-DA_Leona19",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Leona19",
       "representativeUnits": [
         "DA_19_Ahri",
         "DA_AkaliKDA19",
@@ -486,7 +460,7 @@
       "carryIds": [
         "renekton"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Renekton19_HeroAugment-DA_Zac19",
+      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Zac19",
       "representativeUnits": [
         "DA_Ashe19",
         "DA_Graves19",
@@ -507,7 +481,7 @@
       "carryIds": [
         "olaf"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Olaf19_HeroAugment-DA_Taric19",
+      "url": "https://www.metatft.com/comps#DA_Olaf19_HeroAugment-DA_Taric19",
       "representativeUnits": [
         "DA_Annie19",
         "DA_Braum19",
@@ -529,11 +503,12 @@
         "viego",
         "briar"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Mosher19-DA_Viego19-DA_Amumu19",
+      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Viego19-DA_Amumu19",
       "representativeUnits": [
         "DA_Amumu19",
         "DA_Briar19",
         "DA_Camille19",
+        "DA_Garen19",
         "DA_Kayn19",
         "DA_Viego19",
         "DA_Yasuo19",
@@ -549,7 +524,7 @@
       "carryIds": [
         "graves"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Juggernaut19-DA_Graves19",
+      "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Graves19",
       "representativeUnits": [
         "DA_Graves19",
         "DA_Kayle19",
@@ -571,7 +546,7 @@
       "carryIds": [
         "elise"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Elise19_HeroAugment",
+      "url": "https://www.metatft.com/comps#DA_Elise19_HeroAugment",
       "representativeUnits": [
         "DA_Annie19",
         "DA_Aurora19",
@@ -592,7 +567,7 @@
       "carryIds": [
         "lillia"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Lillia19_HeroAugment",
+      "url": "https://www.metatft.com/comps#DA_Lillia19_HeroAugment",
       "representativeUnits": [
         "DA_19_Ahri",
         "DA_AkaliKDA19",
@@ -616,7 +591,7 @@
       "carryIds": [
         "kennen"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Kennen19_HeroAugment",
+      "url": "https://www.metatft.com/comps#DA_Kennen19_HeroAugment",
       "representativeUnits": [
         "DA_Ekko19",
         "DA_Jax19",
@@ -637,7 +612,7 @@
       "carryIds": [
         "sett"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Sett19_HeroAugment",
+      "url": "https://www.metatft.com/comps#DA_Sett19_HeroAugment",
       "representativeUnits": [
         "DA_Alune19",
         "DA_Aphelios19",
@@ -658,13 +633,14 @@
       "carryIds": [
         "annie"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Annie19_HeroAugment",
+      "url": "https://www.metatft.com/comps#DA_Annie19_HeroAugment",
       "representativeUnits": [
         "DA_Annie19",
         "DA_Aurora19",
         "DA_Elise19",
         "DA_Gwen19",
-        "DA_Jinx19",
+        "DA_KSante19",
+        "DA_Lux19",
         "DA_Shyvana19",
         "DA_Tibbers19"
       ]
@@ -684,13 +660,14 @@
         "yasuo",
         "yone"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Mosher19-DA_Yasuo19",
+      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Yasuo19",
       "representativeUnits": [
         "DA_Briar19",
         "DA_KSante19",
         "DA_Katarina19",
         "DA_Kayn19",
         "DA_Nasus19",
+        "DA_Nidalee19",
         "DA_Viego19",
         "DA_Yasuo19",
         "DA_Yone19"
@@ -710,7 +687,7 @@
         "akali-true-damage",
         "yasuo"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_TrueDamage19-DA_Yasuo19",
+      "url": "https://www.metatft.com/comps#DA_TrueDamage19-DA_Yasuo19",
       "representativeUnits": [
         "DA_Akali_TrueDamage19",
         "DA_DrMundo19",
@@ -737,12 +714,13 @@
         "evelynn",
         "kai-sa"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_KDA19-DA_Evelynn19",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_Evelynn19",
       "representativeUnits": [
-        "DA_Ekko19",
+        "DA_AkaliKDA19",
         "DA_Evelynn19",
         "DA_Gragas19",
         "DA_Kaisa19",
+        "DA_Leona19",
         "DA_Lillia19",
         "DA_Neeko19",
         "DA_Samira19"
@@ -762,7 +740,7 @@
         "karthus",
         "mel"
       ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Arcanist19-DA_Karthus19",
+      "url": "https://www.metatft.com/comps#DA_Arcanist19-DA_Karthus19",
       "representativeUnits": [
         "DA_Annie19",
         "DA_Karthus19",
@@ -772,31 +750,6 @@
         "DA_Vladimir19",
         "DA_Yorick19",
         "DA_Zoe19"
-      ]
-    },
-    {
-      "clusterId": "429052",
-      "sourceName": "Heartsteel Yone",
-      "name": "心之钢永恩",
-      "sectionId": "sample-block-0411",
-      "teamId": "00000000-0000-4000-8000-000000000095",
-      "aliases": [
-        "五心之钢永恩"
-      ],
-      "carryIds": [
-        "yone"
-      ],
-      "url": "https://www.metatft.com/pbe-comps#DA_Heartsteel19-DA_Yone19",
-      "representativeUnits": [
-        "DA_Draven19",
-        "DA_Galio19",
-        "DA_Illaoi19",
-        "DA_Lucian19",
-        "DA_MissFortune19",
-        "DA_Rell19",
-        "DA_Smeech19",
-        "DA_TwistedFate19",
-        "DA_Yone19"
       ]
     }
   ]

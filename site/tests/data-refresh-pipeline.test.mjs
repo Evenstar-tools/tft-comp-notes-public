@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
 const archivedFiles = ["hero-stats.json", "item-wearers.json", "special-item-wearers.json"];
+const pbeFixturePatch = {
+  seasonId: "s19-pbe", build: "6045507", label: "PBE 19.1c", metaTftPatch: { patch: "19.1", bPatch: "c" },
+  effectiveAt: "2026-11-28T00:00:00Z",
+};
 
 function run(cwd, ...args) {
   const result = spawnSync(process.execPath, ["scripts/run-data-refresh.mjs", ...args], {
@@ -28,7 +32,11 @@ function fixture(t, { gitRepository = false } = {}) {
   }
   for (const name of ["data", "public/stats-history"]) {
     // Keep the JS copy path for Windows workspaces with non-ASCII directory names.
-    cpSync(join(site, name), join(cwd, name), { recursive: true, filter: () => true });
+    // A real refresh may hold its lock while this isolated fixture runs.
+    cpSync(join(site, name), join(cwd, name), {
+      recursive: true,
+      filter: path => basename(path) !== ".data-refresh.lock",
+    });
   }
   return cwd;
 }
@@ -62,8 +70,16 @@ test("the committed data passes the gate and status reports all 11 modules", () 
   ].sort());
   for (const entry of state.modules) {
     assert.equal(entry.file, `data/${entry.id}.json`);
-    assert.ok(entry.records > 0 && entry.sampledAt);
-    assert.ok(["aligned", "lagging"].includes(entry.alignment));
+    if (entry.alignment === "pending") {
+      assert.match(state.currentPatch.seasonId, /^s\d+-live$/);
+      assert.equal(state.currentPatch.launchTransition, true);
+      assert.equal(readJson(join(site, entry.file)).sampleStatus, "pending");
+      assert.equal(entry.records, 0);
+      assert.equal(entry.sampledAt, null);
+    } else {
+      assert.ok(entry.records > 0 && entry.sampledAt);
+      assert.ok(["aligned", "lagging"].includes(entry.alignment));
+    }
     assert.ok(entry.script?.startsWith("scripts/") || entry.id.startsWith("patch-recommendation"));
     if (entry.updatedAtUtc8) assert.match(entry.updatedAtUtc8, /\+08:00$/);
   }
@@ -176,6 +192,10 @@ test("ranked launch accepts pending snapshots without dropping published guides 
   };
   const path = name => join(cwd, "data", name + ".json");
   const write = (name, data) => writeFileSync(path(name), JSON.stringify(data));
+  const preview = readJson(path("public-preview"));
+  preview.season.id = `${pbeFixturePatch.seasonId}-19.1.0.${pbeFixturePatch.build}`;
+  write("current-patch", pbeFixturePatch);
+  write("public-preview", preview);
   git("init", "--quiet", "..");
   git("add", "--", "data");
   git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
@@ -194,7 +214,6 @@ test("ranked launch accepts pending snapshots without dropping published guides 
   const ranked = { sampleStatus: "pending", seasonId: "s19-live", queue: "RANKED", patch: "19.1", build };
   write("current-patch", { seasonId: ranked.seasonId, build, launchTransition: true, label: "S19 正式服 19.1",
     metaTftPatch: { patch: "19.1" }, effectiveAt: "2026-12-02T19:00:00Z" });
-  const preview = readJson(path("public-preview"));
   preview.season.id = "s19-live-19.1.0." + build;
   write("public-preview", preview);
   const source = "https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=1100&patch=19.1&b_patch=&days=3";
@@ -810,6 +829,8 @@ test("trait refresh preserves Senna filters and skips compound system samples", 
 
 test("daily dry-run lists every step in order and leaves the checkout unchanged", t => {
   const cwd = fixture(t);
+  const config = join(cwd, "data", "current-patch.json");
+  writeFileSync(config, JSON.stringify(pbeFixturePatch));
   const baseline = snapshot(cwd);
   const result = run(cwd, "--profile", "daily", "--archive", "--dry-run");
   assert.equal(result.status, 0, result.stderr);
@@ -827,8 +848,7 @@ test("daily dry-run lists every step in order and leaves the checkout unchanged"
   assert.match(steps.at(-1), /scripts\/verify-data-integrity\.py$/);
   assert.deepEqual(snapshot(cwd), baseline);
 
-  const config = join(cwd, "data", "current-patch.json");
-  writeFileSync(config, JSON.stringify({ ...readJson(config), seasonId: "s19-live", queue: "RANKED",
+  writeFileSync(config, JSON.stringify({ ...pbeFixturePatch, seasonId: "s19-live", queue: "RANKED",
     tierFilter: "DIAMOND,MASTER", metaTftPatch: { patch: "19.1" } }));
   const liveBaseline = snapshot(cwd);
   const ranked = run(cwd, "--profile", "daily", "--archive", "--dry-run");

@@ -256,11 +256,16 @@ test("Zeri and Xayah retain their reviewed families and board-specific core samp
     assert.equal(binding.teamId, team.id);
     assert.equal(pick.status, status);
     assert.equal(pick.group, group);
-    if (suffix === "0235") {
-      assert.equal(pick.override, "pin");
-      assert.equal(homeRecommendationEligible(families.rows.find(row => row.clusterId === clusterId)), false);
+    if (currentPatch.launchTransition) {
+      assert.equal(pick.launchEntry, true);
+      assert.equal(pick.override, "include");
+    } else {
+      if (suffix === "0235") {
+        assert.equal(pick.override, "pin");
+        assert.equal(homeRecommendationEligible(families.rows.find(row => row.clusterId === clusterId)), false);
+      }
+      assert.deepEqual(pick.sources, [binding.url]);
     }
-    assert.deepEqual(pick.sources, [binding.url]);
     const roles = readingNotes(section, team, preview.season).roles;
     const sourceCarries = roles.find(role => role.label === "主C").units;
     const trendCarries = roles.filter(role => role.label === "主C" || role.label === "副C").flatMap(role =>
@@ -269,7 +274,8 @@ test("Zeri and Xayah retain their reviewed families and board-specific core samp
     const familyRow = [...families.rows, ...(families.smallSamples ?? [])].find(row => row.clusterId === clusterId);
     assert.deepEqual(familyRow?.carryIds, sourceCarries);
     const archived = trend.series.find(row => row.sectionId === section.id && row.teamId === team.id);
-    assert.deepEqual(archived.carryIds, trendCarries);
+    if (trend.scope === "PBE") assert.deepEqual(archived.carryIds, trendCarries);
+    else assert.deepEqual(archived.carryIds, familyRow.carryIds);
     // A provider can change its representative board without changing the model ID.
     for (const family of guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section))) {
       assert.equal(family.stat.clusterId, clusterId);
@@ -287,7 +293,7 @@ test("Zeri and Xayah retain their reviewed families and board-specific core samp
   }
 });
 
-test("the retired Smeech family keeps its trend history and original board queries", () => {
+test("the retired Smeech family keeps its original board queries across queues", () => {
   const section = guide("0275");
   const landing = board(section, "0014");
   const anchor = board(section, "0082");
@@ -298,7 +304,8 @@ test("the retired Smeech family keeps its trend history and original board queri
   assert.ok(!bindings.rows.some(row => row.clusterId === "429004"));
   assert.ok(![...families.rows, ...(families.smallSamples ?? [])].some(row => row.clusterId === "429004"));
   const series = trends.series.find(row => row.sectionId === section.id && row.teamId === anchor.id);
-  assert.ok(series?.points.some(point => point.clusterId === "429004"));
+  if (trends.scope === "PBE") assert.ok(series?.points.some(point => point.clusterId === "429004"));
+  else assert.ok(trends.series.every(row => row.points.every(point => point.clusterId !== "429004")));
   for (const [team, population] of [[landing, 8], [anchor, 9]]) {
     const records = placement.records.filter(row => row.sectionId === section.id && !row.sourcePeriod && !row.windowHours &&
       row.conditions?.teamId === team.id && row.conditions.population === population);
@@ -330,7 +337,8 @@ test("Jazz Jinx shares one native rating from the fast-eight landing to the nine
   assert.ok(landing.pieces.every(piece => piece.unitId !== "smeech"));
   assert.equal(pick.teamId, landing.id);
   assert.ok(homeRecommendationEligible(family.stat));
-  assert.deepEqual(pick.sources, [family.stat.url]);
+  if (pick.launchEntry) assert.equal(pick.override, "include");
+  else assert.deepEqual(pick.sources, [family.stat.url]);
 
   const small = { ...batch, rows: [], smallSamples: [{ ...family.stat, games: 99 }] };
   assert.deepEqual(guideFamilyRows(small, preview.season.id, section.id, teams), []);

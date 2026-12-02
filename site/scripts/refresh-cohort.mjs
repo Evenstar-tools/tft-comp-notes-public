@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 const rankedQueues = new Set(["RANKED", "RANKED_TFT", "1100"]);
 const ranks = /^(?:IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)$/;
 const queueKey = value => String(value ?? "").toUpperCase();
@@ -39,6 +41,28 @@ export function verifyLookup(lookup, cohort) {
   if (metadata?.set !== cohort.set || (cohort.pbe ? metadata.patch !== "pbe" : pbeLookup) ||
       /^rls-(\d+\.\d+)\./.exec(release)?.[1] !== cohort.patch) {
     throw new Error("MetaTFT lookup does not match the active season and patch");
+  }
+}
+
+// A checked-in Riot crosswalk supplies identifiers only while MetaTFT's
+// ranked alias still returns the PBE dictionary. Queries keep their ranked scope.
+export async function loadLookup(cohort, fetchLookup) {
+  const lookup = await fetchLookup(cohort.lookupUrl);
+  try {
+    verifyLookup(lookup, cohort);
+    return lookup;
+  } catch (error) {
+    if (cohort.pbe || String(lookup?._metadata?.patch).toLowerCase() !== "pbe" ||
+        !/^\d+$/.test(cohort.build)) throw error;
+    const path = new URL(`../data/ranked-lookup/${cohort.set}-${cohort.patch}-${cohort.build}-en_us.json`, import.meta.url);
+    const reference = JSON.parse(await readFile(path, "utf8").catch(reason => {
+      if (reason.code === "ENOENT") throw error;
+      throw reason;
+    }));
+    const { set, patch, build, locale } = reference.rankedReference ?? {};
+    if (set !== cohort.set || patch !== cohort.patch || build !== cohort.build || locale !== "en_us" ||
+        ![reference.units, reference.items, reference.traits].every(rows => Array.isArray(rows) && rows.length)) throw error;
+    return reference;
   }
 }
 

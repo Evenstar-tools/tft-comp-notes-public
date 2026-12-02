@@ -1,0 +1,2944 @@
+{
+  "_metadata": {
+    "set": "TFTSet19",
+    "setName": "Set 19",
+    "patch": "pbe",
+    "generated": "2026-12-01T09:41:07.660Z",
+    "coreHash": "d934355b694e30daca35ca6cd4e0d832949bbc4f",
+    "release": "rls-19.1.0.6056524.Set19.Shipping.pbe",
+    "manifest": "531D4B0E09D27E8A",
+    "tooltips": "curvetable"
+  },
+  "units": [
+    {
+      "apiName": "DA_19_Ahri",
+      "name": "Ahri",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Akali_TrueDamage19",
+      "name": "Akali",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_AkaliKDA19",
+      "name": "Akali",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Alistar19",
+      "name": "Alistar",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Alune19",
+      "name": "Alune",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Amumu19",
+      "name": "Amumu",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Annie19",
+      "name": "Annie",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Aphelios19",
+      "name": "Aphelios",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Ashe19",
+      "name": "Ashe",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Aurora19",
+      "name": "Aurora",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Bard19",
+      "name": "Bard",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_BaronNashor19",
+      "name": "Baron Nashor",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Braum19",
+      "name": "Braum",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Briar19",
+      "name": "Briar",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Camille19",
+      "name": "Camille",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Draven19",
+      "name": "Draven",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_DrMundo19",
+      "name": "Dr. Mundo",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Ekko19",
+      "name": "Ekko",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Elise19",
+      "name": "Elise",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Evelynn19",
+      "name": "Evelynn",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Ezreal19",
+      "name": "Ezreal",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Galio19",
+      "name": "Galio",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Garen19",
+      "name": "Garen",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Gnar19",
+      "name": "Gnar",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Gragas19",
+      "name": "Gragas",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Graves19",
+      "name": "Graves",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Gwen19",
+      "name": "Gwen",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Illaoi19",
+      "name": "Illaoi",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Janna19",
+      "name": "Janna",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Jax19",
+      "name": "Jax",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Jhin19",
+      "name": "Jhin",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Jinx19",
+      "name": "Jinx",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Kaisa19",
+      "name": "Kai'Sa",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Karthus19",
+      "name": "Karthus",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Katarina19",
+      "name": "Katarina",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Kayle19",
+      "name": "Kayle",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Kayn19",
+      "name": "Kayn",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Kennen19",
+      "name": "Kennen",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Kobuko19",
+      "name": "Kobuko",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_KSante19",
+      "name": "K'Sante",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_LeeSin19",
+      "name": "Lee Sin",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Leona19",
+      "name": "Leona",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Lillia19",
+      "name": "Lillia",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Locke19",
+      "name": "Locke",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Lucian19",
+      "name": "Lucian",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Lulu19",
+      "name": "Lulu",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Lux19",
+      "name": "Lux",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Malzahar19",
+      "name": "Malzahar",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Mel19",
+      "name": "Mel",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_MissFortune19",
+      "name": "Miss Fortune",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Mordekaiser19",
+      "name": "Mordekaiser",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Nasus19",
+      "name": "Nasus",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Neeko19",
+      "name": "Neeko",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Nidalee19",
+      "name": "Nidalee",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Nunu19",
+      "name": "Nunu & Willump",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Olaf19",
+      "name": "Olaf",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Pyke19",
+      "name": "Pyke",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Qiyana19",
+      "name": "Qiyana",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Rakan19",
+      "name": "Rakan",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Rell19",
+      "name": "Rell",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_RenataGlasc19",
+      "name": "Renata Glasc",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Renekton19",
+      "name": "Renekton",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Samira19",
+      "name": "Samira",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Senna19",
+      "name": "Senna",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Seraphine19_Indie",
+      "name": "Seraphine",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Sett19",
+      "name": "Sett",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Shyvana19",
+      "name": "Shyvana",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Smeech19",
+      "name": "Smeech",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Sona19",
+      "name": "Sona",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Swain19",
+      "name": "Swain",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Syndra19",
+      "name": "Syndra",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Taliyah19",
+      "name": "Taliyah",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Taric19",
+      "name": "Taric",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Teemo19",
+      "name": "Teemo",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Thresh19",
+      "name": "Thresh",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Tibbers19",
+      "name": "Tibbers",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Tristana19",
+      "name": "Tristana",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_TwistedFate19",
+      "name": "Twisted Fate",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Varus19",
+      "name": "Varus",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Vayne19",
+      "name": "Vayne",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Vi19",
+      "name": "Vi",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Viego19",
+      "name": "Viego",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Vladimir19",
+      "name": "Vladimir",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Wukong19",
+      "name": "Wukong",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Xayah19",
+      "name": "Xayah",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yasuo19",
+      "name": "Yasuo",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yone19",
+      "name": "Yone",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yorick19",
+      "name": "Yorick",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yunara19",
+      "name": "Yunara",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Yuumi19",
+      "name": "Yuumi",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Zac19",
+      "name": "Zac",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Zeri19",
+      "name": "Zeri",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Ziggs19",
+      "name": "Ziggs",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Zoe19",
+      "name": "Zoe",
+      "shopUnit": true,
+      "cost": 1
+    }
+  ],
+  "items": [
+    {
+      "apiName": "DA_AdaptiveHelm",
+      "name": "Adaptive Helm",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_AdaptiveHelm_Radiant",
+      "name": "Radiant Adaptive Helm",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Arcanist19_Emblem",
+      "name": "Arcanist Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Arcanist19"
+      ]
+    },
+    {
+      "apiName": "DA_ArchangelsStaff",
+      "name": "Archangel's Staff",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ArchangelsStaffRadiant",
+      "name": "Radiant Archangel's Staff",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_AegisOfDawn",
+      "name": "Aegis of Dawn",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_AegisOfDusk",
+      "name": "Aegis of Dusk",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_BlightingJewel",
+      "name": "Blighting Jewel",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_CappaJuice",
+      "name": "Cappa Juice",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Dawncore",
+      "name": "Dawncore",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_DeathsDefiance",
+      "name": "Death's Defiance",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_EternalPact",
+      "name": "Eternal Pact",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Fishbones",
+      "name": "Fishbones",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_ForbiddenIdol",
+      "name": "Forbidden Idol",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Identifier.ForbiddenIdol"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_GamblersBlade",
+      "name": "Gambler's Blade",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.GoldGenerating"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_GoldCollector",
+      "name": "Gold Collector",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.GoldGenerating"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_HellfireHatchet",
+      "name": "Hellfire Hatchet",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_HorizonFocus",
+      "name": "Horizon Focus",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Hullcrusher",
+      "name": "Hullcrusher",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_InfinityForce",
+      "name": "Infinity Force",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_LichBane",
+      "name": "Lich Bane",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_LightshieldCrest",
+      "name": "Lightshield Crest",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_LudensTempest",
+      "name": "Luden's Tempest",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Manazane",
+      "name": "Manazane",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Mittens",
+      "name": "Mittens",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_MogulsMail",
+      "name": "Mogul's Mail",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Item.GoldGenerating"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_NavoriFlickerblade",
+      "name": "Flickerblades",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_RapidFireCannon",
+      "name": "Rapid Firecannon",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_SeekersArmguard",
+      "name": "Seeker's Armguard",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_SilvermereDawn",
+      "name": "Silvermere Dawn",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_StatikkShiv",
+      "name": "Statikk Shiv",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_TheIndomitable",
+      "name": "The Indomitable",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_TitanicHydra",
+      "name": "Titanic Hydra",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_VoidGauntlet",
+      "name": "Void Gauntlet",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_WitsEnd",
+      "name": "Wit's End",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_ZhonyasParadox",
+      "name": "Zhonya's Paradox",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Bard19_UniqueItem",
+      "name": "Bard's Horn of the Traveler",
+      "tags": [
+        "Item.Equippable.Item.Set19.BardUnique",
+        "Item.Equippable.CantReforge",
+        "Item.Equippable.SlamminExclude"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Bloodthirster",
+      "name": "Bloodthirster",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BloodthirsterRadiant",
+      "name": "Radiant Bloodthirster",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BlueBuff",
+      "name": "Blue Buff",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BlueBuffRadiant",
+      "name": "Radiant Blue Buff",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Bodyguard19_Emblem",
+      "name": "Bodyguard Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.WeStickTogetherBanned"
+      ],
+      "associatedTraits": [
+        "DA_Bodyguard19"
+      ]
+    },
+    {
+      "apiName": "DA_BrambleVest",
+      "name": "Bramble Vest",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BrambleVestRadiant",
+      "name": "Radiant Bramble Vest",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ChaliceOfPower",
+      "name": "Chalice of Power",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Choreographer19_Emblem",
+      "name": "Choreographer Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_Choreographer19"
+      ]
+    },
+    {
+      "apiName": "DA_Component_BFSword",
+      "name": "B.F. Sword",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_ChainVest",
+      "name": "Chain Vest",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_FryingPan",
+      "name": "Frying Pan",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component.SpatOrPan",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_GiantsBelt",
+      "name": "Giant's Belt",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_NeedlesslyLargeRod",
+      "name": "Needlessly Large Rod",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_NegatronCloak",
+      "name": "Negatron Cloak",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_RecurveBow",
+      "name": "Recurve Bow",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_SparringGloves",
+      "name": "Sparring Gloves",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_Spatula",
+      "name": "Spatula",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component.SpatOrPan",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_TearOfTheGoddess",
+      "name": "Tear Of The Goddess",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_ChampionDuplicator",
+      "name": "Champion Duplicator",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_GoldenItemRemover",
+      "name": "Golden Item Remover",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_ItemRemover",
+      "name": "Item Remover",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_LesserChampionDuplicator",
+      "name": "Lesser Champion Duplicator",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Crownguard",
+      "name": "Crownguard",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_CrownguardRadiant",
+      "name": "Prismatic Crownguard",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Deathblade",
+      "name": "Deathblade",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_DeathbladeRadiant",
+      "name": "Radiant Deathblade",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_DemonVision19_Emblem",
+      "name": "Rock Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_DemonVision19"
+      ]
+    },
+    {
+      "apiName": "DA_DragonsClaw",
+      "name": "Dragon's Claw",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_DragonsClawRadiant",
+      "name": "Radiant Dragon's Claw",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_EdgeOfNight",
+      "name": "Edge of Night",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_EdgeOfNightRadiant",
+      "name": "Radiant Edge of Night",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Evenshroud",
+      "name": "Evenshroud",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_EvenshroudRadiant",
+      "name": "Radiant Evenshroud",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Frontman19_Emblem",
+      "name": "Frontman Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.WeStickTogetherBanned"
+      ],
+      "associatedTraits": [
+        "DA_Frontman19"
+      ]
+    },
+    {
+      "apiName": "DA_GargoyleStoneplate",
+      "name": "Gargoyle Stoneplate",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GargoyleStoneplate_Radiant",
+      "name": "Radiant Gargoyle Stoneplate",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GiantSlayer",
+      "name": "Giant Slayer",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GiantSlayer_Radiant",
+      "name": "Radiant Giant Slayer",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GlitterBomb19_Emblem",
+      "name": "Hyperpop Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_GlitterBomb19"
+      ]
+    },
+    {
+      "apiName": "DA_GuinsoosRageblade",
+      "name": "Guinsoo's Rageblade",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GuinsoosRagebladeRadiant",
+      "name": "Radiant Guinsoo's Rageblade",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HandOfJustice",
+      "name": "Hand Of Justice",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HandOfJusticeRadiant",
+      "name": "Radiant Hand of Justice",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Heartsteel19_Emblem",
+      "name": "Heartsteel Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.HeartsteelEmblem"
+      ],
+      "associatedTraits": [
+        "DA_Heartsteel19"
+      ]
+    },
+    {
+      "apiName": "DA_Heartsteel19_PrismaticQuestItem",
+      "name": "Heartsteel Prismatic Quest",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Heavenscale19_DangerousItem",
+      "name": "Scroll of The Beast",
+      "tags": [
+        "Item.Equippable.Item.Set19.Heavenscale.DangerousItem",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Heavenscale19_HeavenlyPrayer",
+      "name": "Scroll of Heavenly Prayer",
+      "tags": [
+        "Item.Equippable.Item.Set19.Heavenscale.SafeItem",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HextechGunblade",
+      "name": "Hextech Gunblade",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HextechGunbladeRadiant",
+      "name": "Radiant Hextech Gunblade",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Hitmaker19_Emblem",
+      "name": "Hitmaker Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Hitmaker19"
+      ]
+    },
+    {
+      "apiName": "DA_IllBeats19_Emblem",
+      "name": "IllBeats Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Illbeats19"
+      ]
+    },
+    {
+      "apiName": "DA_InfinityEdge",
+      "name": "Infinity Edge",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_InfinityEdgeRadiant",
+      "name": "Radiant Infinity Edge",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark",
+      "name": "Ionic Spark",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_Emblem",
+      "name": "Ionic Spark Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.IonicSparkEmblem"
+      ],
+      "associatedTraits": [
+        "DA_IonicSpark19"
+      ]
+    },
+    {
+      "apiName": "DA_IonicSpark19_GreaterEncore",
+      "name": "Encore",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeAPConsumable",
+      "name": "Large Hex Mix",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeASConsumable",
+      "name": "Large Shark Chips",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeCritConsumable",
+      "name": "Large Purritos Bag",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeHPConsumable",
+      "name": "Large SHREDDED Celery",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LesserEncore",
+      "name": "Small Encore",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_PrismaticQuestItem",
+      "name": "Ionic Spark Prismatic Quest",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallADConsumable",
+      "name": "Fearless Charm",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallAPConsumable",
+      "name": "Passion Charm",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallASConsumable",
+      "name": "Energetic Charm",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallCritConsumable",
+      "name": "Lucky Charm",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallHPConsumable",
+      "name": "Joyous Charm",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSparkRadiant",
+      "name": "Radiant Ionic Spark",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Item_Artifact_TalismanOfAscension",
+      "name": "Talisman of Ascension",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Jazz19_Emblem",
+      "name": "Jazz Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_Jazz19"
+      ]
+    },
+    {
+      "apiName": "DA_JeweledGauntlet",
+      "name": "Jeweled Gauntlet",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_JeweledGauntletRadiant",
+      "name": "Radiant Jeweled Gauntlet",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Juggernaut19_Emblem",
+      "name": "Juggernaut Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive",
+        "Item.Equippable.WeStickTogetherBanned"
+      ],
+      "associatedTraits": [
+        "DA_Juggernaut19"
+      ]
+    },
+    {
+      "apiName": "DA_KDA19_Emblem",
+      "name": "K/DA Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.KDAEmblem"
+      ],
+      "associatedTraits": [
+        "DA_KDA19"
+      ]
+    },
+    {
+      "apiName": "DA_KDA19_PrismaticQuestItem",
+      "name": "KDA Prismatic Quest",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_KrakensFury",
+      "name": "Kraken's Fury",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_KrakensFury_Radiant",
+      "name": "Radiant Kraken's Fury",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_LastWhisper",
+      "name": "Last Whisper",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_LastWhisperRadiant",
+      "name": "Radiant Last Whisper",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_LuckyItemChest",
+      "name": "Lucky Item Chest",
+      "tags": [
+        "Item.Equippable.Consumable"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Manager19_Emblem",
+      "name": "Manager Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_Manager19"
+      ]
+    },
+    {
+      "apiName": "DA_MasterworkUpgrade",
+      "name": "Masterwork Upgrade",
+      "tags": [
+        "Item.Equippable.Consumable"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Morellonomicon",
+      "name": "Morellonomicon",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_MorellonomiconRadiant",
+      "name": "Radiant Morellonomicon",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Mosher19_Emblem",
+      "name": "Slayer Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Mosher19"
+      ]
+    },
+    {
+      "apiName": "DA_NashorsTooth",
+      "name": "Nashor's Tooth",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_NashorsToothRadiant",
+      "name": "Radiant Nashor's Tooth",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Oceansong19_Emblem",
+      "name": "Beach Pop Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_OceanSong19"
+      ]
+    },
+    {
+      "apiName": "DA_Pentakill19_Emblem",
+      "name": "Pentakill Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.PentakillEmblem"
+      ],
+      "associatedTraits": [
+        "DA_Pentakill19"
+      ]
+    },
+    {
+      "apiName": "DA_Pentakill19_PrismaticQuestItem",
+      "name": "Pentakill Prismatic Quest",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ProtectorsVow",
+      "name": "Protector's Vow",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ProtectorsVowRadiant",
+      "name": "Radiant Protector's Vow",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Quicksilver",
+      "name": "Quicksilver",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_QuicksilverRadiant",
+      "name": "Radiant Quicksilver",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RabadonsDeathcap",
+      "name": "Rabadon's Deathcap",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RabadonsDeathcap_Radiant",
+      "name": "Radiant Rabadon's Deathcap",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RadiantLuckyItemChest",
+      "name": "Radiant Lucky Item Chest",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Consumable.Radiant"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RanduinsOmen",
+      "name": "Randuin's Omen",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RedBuff",
+      "name": "Red Buff",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RedBuffRadiant",
+      "name": "Radiant Red Buff",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Reforger",
+      "name": "Reforger",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Renegade19_Emblem",
+      "name": "Renegade Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Renegade19"
+      ]
+    },
+    {
+      "apiName": "DA_ScissorSalvager",
+      "name": "Salvager",
+      "tags": [
+        "Item.Equippable.Consumable",
+        "Item.Equippable.Item.Salvager"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpearOfShojin",
+      "name": "Spear of Shojin",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpearOfShojinRadiant",
+      "name": "Radiant Spear of Shojin",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpiritVisage",
+      "name": "Spirit Visage",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.SpiritVisage",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpiritVisage_Radiant",
+      "name": "Radiant Spirit Visage",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.SpiritVisage",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteadfastHeart",
+      "name": "Steadfast Heart",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.SteadfastHeart",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteadfastHeartRadiant",
+      "name": "Radiant Steadfast Heart",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.SteadfastHeart",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteraksGage",
+      "name": "Sterak's Gage",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteraksGageRadiant",
+      "name": "Radiant Sterak's Gage",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_StrikersFlail",
+      "name": "Striker's Flail",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_StrikersFlailRadiant",
+      "name": "Radiant Striker's Flail",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SunfireCape",
+      "name": "Sunfire Cape",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SunfireCape_Radiant",
+      "name": "Radiant Sunfire Cape",
+      "tags": [
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Swiftstriker19_Emblem",
+      "name": "Swiftstriker Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Swiftstriker19"
+      ]
+    },
+    {
+      "apiName": "DA_TacticiansCape",
+      "name": "Tactician's Cape",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Tacticians"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TacticiansCrown",
+      "name": "Tacticians Crown",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Tacticians"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TacticiansShield",
+      "name": "Tacticians Shield",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Tacticians"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ThiefsGloves",
+      "name": "Thief's Gloves",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.ThiefsGloves"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ThiefsGlovesRadiant",
+      "name": "Radiant Thief's Gloves",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.ThiefsGloves"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TitansResolve",
+      "name": "Titan's Resolve",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TitansResolve_Radiant",
+      "name": "Radiant Titan's Resolve",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TrueDamage19_Emblem",
+      "name": "True Damage Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive",
+        "Item.Equippable.Item.Set19.TrueDamageEmblem"
+      ],
+      "associatedTraits": [
+        "DA_TrueDamage19"
+      ]
+    },
+    {
+      "apiName": "DA_TrueDamage19_PrismaticQuestItem",
+      "name": "True Damage Prismatic Quest",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Virtuosos19_Emblem",
+      "name": "Classical Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Virtuosos19"
+      ]
+    },
+    {
+      "apiName": "DA_VoidStaff",
+      "name": "Void Staff",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_VoidStaffRadiant",
+      "name": "Radiant Void Staff",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_WarmogsArmor",
+      "name": "Warmog's Armor",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_WarmogsArmorRadiant",
+      "name": "Radiant Warmog's Armor",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ZZRotPortal",
+      "name": "Zz'Rot Portal",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ZekesHerald",
+      "name": "Zeke's Herald",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "TFT_Consumable_ChampionDuplicator_I",
+      "name": "Tiny Champion Duplicator",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "TFT_Emblem_CHANGEME",
+      "name": "Prodigy Emblem",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Prodigy19"
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "apiName": "DA_Akali_TrueDamage19_UniqueTrait",
+      "name": "Freestyle",
+      "en_name": "Freestyle",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Alistar19_UniqueTrait",
+      "name": "Country",
+      "en_name": "Country",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Amumu19_UniqueTrait",
+      "name": "Emo",
+      "en_name": "Emo",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Arcanist19",
+      "name": "Arcanist",
+      "en_name": "Arcanist",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_BaronNashor19_UniqueTrait",
+      "name": "One Monster Band",
+      "en_name": "One Monster Band",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Bodyguard19",
+      "name": "Bodyguard",
+      "en_name": "Bodyguard",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Choreographer19",
+      "name": "Choreographer",
+      "en_name": "Choreographer",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Collab19",
+      "name": "Collab",
+      "en_name": "Collab",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_DemonVision19",
+      "name": "Rock",
+      "en_name": "Rock",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        }
+      ]
+    },
+    {
+      "apiName": "DA_DrMundo19_UniqueTrait",
+      "name": "Record Mogul",
+      "en_name": "Record Mogul",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_EDM19",
+      "name": "EDM",
+      "en_name": "EDM",
+      "effects": [
+        {
+          "minUnits": 2
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Encore19",
+      "name": "Encore",
+      "en_name": "Encore",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Frontman19",
+      "name": "Frontman",
+      "en_name": "Frontman",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Garen19_UniqueTrait",
+      "name": "Synthwave",
+      "en_name": "Synthwave",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_GlitterBomb19",
+      "name": "Hyperpop",
+      "en_name": "Hyperpop",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Gwen19_UniqueTrait",
+      "name": "Melodic Heart",
+      "en_name": "Melodic Heart",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Heartsteel19",
+      "name": "Heartsteel",
+      "en_name": "Heartsteel",
+      "effects": [
+        {
+          "minUnits": 1
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 7
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Heavenscale19",
+      "name": "Gu Feng",
+      "en_name": "Gu Feng",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Hitmaker19",
+      "name": "Hitmaker",
+      "en_name": "Hitmaker",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Illbeats19",
+      "name": "Illbeats",
+      "en_name": "Illbeats",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_IonicSpark19",
+      "name": "Ionic Spark",
+      "en_name": "Ionic Spark",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 10
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Janna19_UniqueTrait",
+      "name": "Windblessed",
+      "en_name": "Windblessed",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Jazz19",
+      "name": "Jazz",
+      "en_name": "Jazz",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Juggernaut19",
+      "name": "Juggernaut",
+      "en_name": "Juggernaut",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_KDA19",
+      "name": "K/DA",
+      "en_name": "K/DA",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 10
+        },
+        {
+          "minUnits": 13
+        },
+        {
+          "minUnits": 15
+        },
+        {
+          "minUnits": 21
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Malzahar19_UniqueTrait",
+      "name": "Composer",
+      "en_name": "Composer",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Manager19",
+      "name": "Manager",
+      "en_name": "Manager",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_MissFortune19_UniqueTrait",
+      "name": "8-Bit",
+      "en_name": "8-Bit",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Mosher19",
+      "name": "Slayer",
+      "en_name": "Slayer",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_MysticInstrument19",
+      "name": "Mystical Instrument",
+      "en_name": "Mystical Instrument",
+      "effects": [
+        {
+          "minUnits": 0
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Nidalee19_UniqueTrait",
+      "name": "Mariachi",
+      "en_name": "Mariachi",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Nunu19_UniqueTrait",
+      "name": "Disco",
+      "en_name": "Disco",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_OceanSong19",
+      "name": "Beach Pop",
+      "en_name": "Beach Pop",
+      "effects": [
+        {
+          "minUnits": 0
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Pentakill19",
+      "name": "Pentakill",
+      "en_name": "Pentakill",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 7
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Prodigy19",
+      "name": "Prodigy",
+      "en_name": "Prodigy",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Rakan19_UniqueTrait",
+      "name": "Boy Band",
+      "en_name": "Boy Band",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Rell19_UniqueTrait",
+      "name": "Beat Master",
+      "en_name": "Beat Master",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Renegade19",
+      "name": "Renegade",
+      "en_name": "Renegade",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_RnB19",
+      "name": "R&B",
+      "en_name": "R&B",
+      "effects": [
+        {
+          "minUnits": 1
+        },
+        {
+          "minUnits": 2
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Seraphine19_IndieTrait",
+      "name": "Indie",
+      "en_name": "Indie",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Seraphine19_RisingStarTrait",
+      "name": "Rising Star",
+      "en_name": "Rising Star",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Seraphine19_SuperstarTrait",
+      "name": "Superstar",
+      "en_name": "Superstar",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Sona19_UniqueTrait",
+      "name": "Producer",
+      "en_name": "Producer",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Swiftstriker19",
+      "name": "Swiftstriker",
+      "en_name": "Swiftstriker",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Teemo19_UniqueTrait",
+      "name": "Hype Man",
+      "en_name": "Hype Man",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Trickshot19",
+      "name": "Trickshot",
+      "en_name": "Trickshot",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_TrueDamage19",
+      "name": "True Damage",
+      "en_name": "True Damage",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_TwistedFate19_UniqueTrait",
+      "name": "Tango",
+      "en_name": "Tango",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Virtuosos19",
+      "name": "Classical",
+      "en_name": "Classical",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Zeri19_UniqueTrait",
+      "name": "Goth",
+      "en_name": "Goth",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    }
+  ],
+  "rankedReference": {
+    "set": "TFTSet19",
+    "patch": "19.1",
+    "build": "6064718",
+    "locale": "en_us"
+  },
+  "referenceSources": {
+    "release": "https://sieve.services.riotcdn.net/api/v1/products/teamfighttactics/version-sets/live-global",
+    "riotStatic": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/",
+    "rankedUnits": "https://api-hc.metatft.com/tft-stat-api/units?queue=1100&patch=19.1",
+    "rankedTraits": "https://api-hc.metatft.com/tft-explorer-api/traits?queue=1100&patch=19.1&permit_filter_adjustment=false",
+    "classificationReference": "https://data.metatft.com/lookups/TFTSet19_latest_en_us.json"
+  }
+}

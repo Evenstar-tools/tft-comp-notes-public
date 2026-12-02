@@ -20,7 +20,7 @@ export function tierPerformance(counts?: number[]) {
 export function traitScopeKey(url?: string, released: readonly string[] = []) {
   if (!url) return;
   const params = new URL(url).searchParams;
-  if (params.get("set") !== "TFTSet19") return;
+  if (params.get("set") !== "TFTSet19" || [...params.keys()].some(key => key.startsWith("sf["))) return;
   const fixed = Array.from(new Set(params.getAll("trait")))
     .filter(pin => !pin.split(",").every(tier => released.includes(tier)))
     .sort().map(pin => pin.replaceAll(",", "%2C"));

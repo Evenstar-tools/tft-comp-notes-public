@@ -1,12 +1,14 @@
 {
-  "seasonId": "s19-pbe",
-  "build": "6059170",
-  "label": "PBE 19.2",
+  "seasonId": "s19-live",
+  "build": "6064718",
+  "label": "19.1",
+  "queue": "1100",
   "metaTftPatch": {
-    "patch": "19.2",
+    "patch": "19.1",
     "bPatch": ""
   },
-  "effectiveAt": "2026-12-01T19:46:31Z",
-  "updateId": "pbe-6059170",
-  "sourceUrl": "https://matches3.metatft.com/PBE1_4538141300.json"
+  "effectiveAt": "2026-12-02T11:13:50Z",
+  "updateId": "ranked-19-1",
+  "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+  "launchTransition": true
 }

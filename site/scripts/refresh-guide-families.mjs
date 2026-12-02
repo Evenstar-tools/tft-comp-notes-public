@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { changeSignals, compatibleFamilyBoard, exactFamilyBoardSignature, heroAugmentSourceUnits, makeReviewQueue, matchBoundCluster, sourceProfile } from "./family-review.mjs";
 import { crossCheck } from "./family-evidence.mjs";
 import { saveCompTrendBatch } from "./refresh-comp-trends.mjs";
-import { refreshCohort, verifyLookup } from "./refresh-cohort.mjs";
+import { refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -97,8 +97,7 @@ async function fetchJson(url) {
   if (!res.ok) throw Error(url+" "+res.status);
   return res.json();
 }
-const lookup = await fetchJson(cohort.lookupUrl);
-verifyLookup(lookup, cohort);
+const lookup = await loadLookup(cohort, fetchJson);
 const localUnits = new Map(season.units.map(u=>[u.nameEn.toLowerCase().trim(),u.id]));
 const forms = {DA_Nunu19:"nunu-willump",DA_AkaliKDA19:"akali-kda",DA_Akali_TrueDamage19:"akali-true-damage"};
 const unitIds = new Map(lookup.units.filter(u=>u.apiName && (u.name || forms[u.apiName])).map(u=>[u.apiName,forms[u.apiName] ?? localUnits.get(u.name.toLowerCase().trim())]));
