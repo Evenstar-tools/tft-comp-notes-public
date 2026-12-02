@@ -8037,20 +8037,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Galio19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        3257,
-        2516,
-        2297,
-        1418,
-        754,
-        375,
-        182,
+        3294,
+        2543,
+        2320,
+        1432,
+        762,
+        380,
+        185,
         59
       ],
-      "games": 10858,
+      "games": 10975,
       "observedOn": "2026-12-02",
       "mean": 2.64,
-      "topFourRate": 0.873825750598637,
-      "winRate": 0.2999631608030945
+      "topFourRate": 0.8737129840546697,
+      "winRate": 0.3001366742596811
     }
   ],
   "renataNasusReference": {
