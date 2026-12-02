@@ -72,7 +72,9 @@ export function resolveGuideRequest(id: string, rawTeam: string | undefined, sec
   }
   const section = sections.find(entry => entry.id === sectionId);
   if (!section) return;
-  const teamId = resolveBoardTeamId(sectionId, rawTeam);
+  const retiredMedleyStage = sectionId === "medley-sona" &&
+    (rawTeam === "lv8" || rawTeam === "384e0481-971e-4c90-a71c-7dd2781df2b2");
+  const teamId = resolveBoardTeamId(sectionId, retiredMedleyStage ? "lv9" : rawTeam);
   if (id !== guidePublicSlug(sectionId) || (teamId !== undefined && rawTeam !== boardPublicSlug(sectionId, teamId))) {
     return { redirectTo: canonicalGuidePath(sectionId, teamId, params) };
   }

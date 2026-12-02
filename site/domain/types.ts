@@ -66,8 +66,10 @@ export type BoardInstrumentId = "maracas" | "rainstick" | "infernalIdol";
 export type BoardStage = "early" | "mid" | "late";
 export type TeamCondition = { kind: "required" | "option" | "upgrade" } &
   ({ augmentId: string } | { itemId: string; recipientId?: string; replaces?: string });
+export type FlexBoardSlot = { position: number; label?: string };
 export interface BoardSetup {
   pieces: Piece[];
+  flexSlots?: FlexBoardSlot[];
   instrumentPositions?: Partial<Record<BoardInstrumentId, number>>;
 }
 export type SourceGuide = { sectionId: string; teamId: string; href: string; title: string };

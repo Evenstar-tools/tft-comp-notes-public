@@ -613,8 +613,10 @@ def check_recommendation_entries(recommendations, family, placement, boards, pri
 
 def board_population(board):
     pieces = board.get("pieces")
-    return sum(2 if piece.get("unitId") == "baron-nashor" else 1
-               for piece in pieces if isinstance(piece, dict)) if isinstance(pieces, list) else 0
+    flex = board.get("flexSlots")
+    filled = sum(2 if piece.get("unitId") == "baron-nashor" else 1
+                 for piece in pieces if isinstance(piece, dict)) if isinstance(pieces, list) else 0
+    return filled + (len(flex) if isinstance(flex, list) else 0)
 
 
 def qualified_home_guides(families, primaries, boards, decisions, excluded, sections_by_id, featured):

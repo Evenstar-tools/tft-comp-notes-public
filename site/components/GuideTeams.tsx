@@ -29,7 +29,7 @@ import { editorLink, itemLink, posterShareLink, readPosterShare, type PosterShar
 import { smeechGuideHand, smeechUnlockPath } from "@/domain/smeech-links";
 import { posterStageTitle } from "@/domain/poster";
 import { boardStages, readTeamStage, stageLabels } from "@/domain/team-stages";
-import { traitCounts, traitGroup, usedPopulation } from "@/domain/team";
+import { boardPopulation, traitCounts, traitGroup, usedPopulation } from "@/domain/team";
 import { displayTraitNames } from "@/domain/trait-names.mjs";
 import { heroAugmentForGuide, heroAugmentCategory, omitRepeatedHeroEntry } from "@/domain/hero-augments";
 import familyData from "@/data/guide-family-stats.json";
@@ -242,7 +242,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const boardData = showPlayerBoard ? season : data;
   const posterBoard = showFlex || hasPlayerBoard ? shownBoard : team;
   const stageTeams = teams.filter(entry => guideBoardKind(section, entry, primary) === "过渡")
-    .sort((a, b) => usedPopulation(a.pieces) - usedPopulation(b.pieces));
+    .sort((a, b) => boardPopulation(a) - boardPopulation(b));
   const route = guideRoute(section, teams, team);
   const kind = guideBoardKind(section, team, primary);
   const mainRoute = !route && section.reroll && kind === "变阵" ? guideRoute(section, teams, primary) : undefined;
@@ -448,13 +448,13 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     setSelectedFlex(flex); setPiece(""); setZoomed(false);
     if (publicationId) window.history.replaceState(window.history.state, "", boardViewLink(activeStage, flex));
   }
-  const shownPopulation = usedPopulation(shownBoard.pieces);
+  const shownPopulation = boardPopulation(shownBoard);
   const formation = guideStrategyLabel(section, team, data, primary)?.match(/^(\d+)级成型$/)?.[1];
   const parentId = section.reroll?.stages.find(stage => stage.teamId === team.id && stage.boardRole === "stage")?.parentTeamId;
   const stageParent = displayedSystemBoards.find(board => board.id === parentId);
   const capKind = stageParent ? guideBoardKind(section, team, stageParent) : kind;
   const hasHigherPhase = boardPhaseIndex >= 0 && phaseSteps?.slice(boardPhaseIndex + 1)
-    .some(step => step.team && usedPopulation(step.team.pieces) > shownPopulation);
+    .some(step => step.team && boardPopulation(step.team) > shownPopulation);
   const cap = mainBoardActive && !swapIds.has(team.id) && !hasHigherPhase && (reviewedPhases ? reviewedPhases.at(-1)?.team.id === team.id
     : capKind === "上限" || currentPhase?.label.endsWith("级上限") ||
       (kind === "主阵" && formation && shownPopulation > Number(formation)));
@@ -725,7 +725,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   </>;
   const stageComparison = mainBoardActive && !showFlex && comparisonFrom && !!(added.length || removed.length || changedTraits.length) &&
     <div className="guide-board-changes" role="group" aria-label={comparisonFrom + "到" + comparisonTo + "的换人和羁绊"}>
-      <span className="guide-board-change-from" title={comparisonFrom}>较{prev && usedPopulation(prev.pieces) !== usedPopulation(team.pieces)
+      <span className="guide-board-change-from" title={comparisonFrom}>较{prev && boardPopulation(prev) !== boardPopulation(team)
         ? comparisonFrom.split(" · ")[0] : comparisonFrom}</span>
       {([["上场", added], ["下场", removed]] as const).map(([label, pieces]) => pieces.length > 0 &&
         <div className="guide-board-change-units" key={label}>
@@ -858,7 +858,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             setPiece(""); setZoomed(false);
           }}>{showPlayerBoard ? "查看官方原盘" : "切回我的站位"}</button>
         </div>}
-        <div className="read-board" data-guide-team-id={team.id} ref={board}><Board data={boardData} pieces={shownBoard.pieces} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
+        <div className="read-board" data-guide-team-id={team.id} ref={board}><Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
           priorityPortraitUnitIds={detailView ? mobileCoreRoles.flatMap(role => role.units) : undefined}
           onCell={(_, picked, trigger) => selectPiece(picked?.instanceId === selectedPiece ? "" : picked?.instanceId ?? "", trigger)} /></div>
         <div className="guide-board-footer">

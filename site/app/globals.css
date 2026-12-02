@@ -562,7 +562,22 @@ body:has(.editor) .site-header {
   background: var(--board-cell);
   pointer-events: auto;
 }
-.board-hex:is(.is-filled, .is-summon) .board-surface { inset: 3px; }
+.board-hex:is(.is-filled, .is-summon, .is-flex-slot) .board-surface { inset: 3px; }
+.board-hex.is-flex-slot::before { background: color-mix(in srgb, var(--accent) 52%, var(--board-edge)); }
+.board-hex.is-flex-slot .board-surface { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.board-flex-slot {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  padding-bottom: 10%;
+}
+.board-flex-q {
+  font-family: "Palatino Linotype", "Constantia", "Book Antiqua", Georgia, serif;
+  font-size: clamp(20px, 5.2cqw, 34px); font-weight: 700; line-height: 1;
+  color: color-mix(in srgb, var(--accent) 84%, var(--text));
+}
+.board-flex-name {
+  background: color-mix(in srgb, var(--panel) 88%, transparent) !important;
+  color: var(--accent) !important;
+}
 .board-hex:hover { background: transparent; }
 .board-hex:hover .board-surface { background: var(--board-hover); }
 .board-selection {

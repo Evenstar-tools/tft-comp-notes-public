@@ -20,7 +20,7 @@ import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
 import { itemAliases } from "@/domain/roster-import";
-import { usedPopulation } from "@/domain/team";
+import { boardPopulation, usedPopulation } from "@/domain/team";
 import type { Section } from "@/domain/document";
 import type { Season, Team } from "@/domain/types";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
@@ -1113,7 +1113,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const namedRoute = routes?.length && matches.some(match => match.board.id === team?.id && match.namedFamily);
       const hasRoutes = routes && routes.length > 1;
       const landingBoard = routes?.find(board => board.id === section.reroll?.entryTeamId);
-      const population = team && usedPopulation(team.pieces);
+      const population = team && boardPopulation(team);
       const titleShowsPopulation = needle && alternative &&
         [...title.normalize("NFKC").matchAll(/[\d一二两三四五六七八九十]+\s*(?:人口|级)/g)].some(([label]) => {
           const filter = homeGuideFilter(label, data);

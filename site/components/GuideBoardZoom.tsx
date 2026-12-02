@@ -46,7 +46,7 @@ export function GuideBoardZoom({ title, stage, team, data, roles, initialPiece, 
         </div>
         <div ref={boardViewport} className="read-board read-board-large" data-magnified={magnified}
           role="region" aria-label="棋盘站位" tabIndex={0}>
-          <Board data={data} pieces={team.pieces} instrumentPositions={team.instrumentPositions} targeting={null}
+          <Board data={data} pieces={team.pieces} flexSlots={team.flexSlots} instrumentPositions={team.instrumentPositions} targeting={null}
             selectedId={piece?.instanceId ?? null} changedPositions={changedPositions}
             onCell={(_, picked) => { if (picked) setSelected(picked.instanceId); }} />
         </div>

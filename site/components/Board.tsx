@@ -47,6 +47,7 @@ export const Board = memo(function Board({
   onSelectInstrument,
   onDropUnit,
   onRemove,
+  flexSlots,
   data,
   changedPositions,
   managerSpotlight = false,
@@ -54,6 +55,7 @@ export const Board = memo(function Board({
   verifyReadback = false,
   readOnly = false,
 }: {
+  flexSlots?: Team["flexSlots"];
   data?: Season;
   changedPositions?: number[];
   managerSpotlight?: boolean;
@@ -85,6 +87,7 @@ export const Board = memo(function Board({
   const restingNote = useRef<HTMLSpanElement>(null);
   const units = useMemo(() => data ? new Map(data.units.map(unit => [unit.id, unit])) : unitMap, [data]);
   const itemsById = useMemo(() => data ? new Map(data.items.map(item => [item.id, item])) : itemMap, [data]);
+  const flexByPosition = useMemo(() => new Map((flexSlots ?? []).map(slot => [slot.position, slot])), [flexSlots]);
   const instruments = useMemo(() => boardInstruments(pieces, data ?? season, instrumentPositions), [pieces, data, instrumentPositions]);
   const markerNote = instruments.size ? boardMarkerNote(instruments) : "";
   const visibleMarkerNote = data && markerNote === BOARD_INSTRUMENT_NOTE ? "" : markerNote;
@@ -170,6 +173,7 @@ export const Board = memo(function Board({
               const alternate = piece?.alternate && units.get(piece.alternate.unitId);
               const Alternate = onSwitchAlternate ? "button" : "span";
               const instrument = !piece ? instruments.get(position) : undefined;
+              const flexSlot = !piece && !instrument ? flexByPosition.get(position) : undefined;
               const summon = instrument?.id === "infernalIdol" ? instrument : undefined;
               const portrait = unit?.image ?? summon?.image;
               const items = piece?.items.map((id) => itemsById.get(id)) ?? [];
@@ -178,15 +182,17 @@ export const Board = memo(function Board({
               const occupantLabel = unit
                 ? `${unit.name} ${piece!.stars}星${items.length ? ` 装备：${items.map((item) => item?.name ?? "").join("、")}` : ""}`
                 : summon ? `${summon.name}，站位示意`
-                : instrument ? `空位，${instrument.name}，乐器站位示意` : "空位";
+                : instrument ? `空位，${instrument.name}，乐器站位示意`
+                : flexSlot ? `灵活位${flexSlot.label ? `，${flexSlot.label}` : ""}` : "空位";
               const cellTitle = [
                 instrument && `${instrument.name} · 站位示意`,
+                flexSlot && `灵活位${flexSlot.label ? ` · ${flexSlot.label}` : ""}`,
                 spotlight && "经纪人聚光灯",
               ].filter(Boolean).join(" · ");
               return <Fragment key={position}>
                 <button
                   type="button"
-                  className={`board-hex${unit ? ` is-filled cost-${unit.cost}` : ""}${instrument ? " has-instrument" : ""}${summon ? " is-summon" : ""}${isSelected ? " is-selected" : ""}${changedPositions?.includes(position) ? " read-change" : ""}${coverage.includes(position) ? " instrument-coverage" : ""}`}
+                  className={`board-hex${unit ? ` is-filled cost-${unit.cost}` : ""}${instrument ? " has-instrument" : ""}${summon ? " is-summon" : ""}${flexSlot ? " is-flex-slot" : ""}${isSelected ? " is-selected" : ""}${changedPositions?.includes(position) ? " read-change" : ""}${coverage.includes(position) ? " instrument-coverage" : ""}`}
                   style={CELL_STYLE[position]}
                   data-board-slot={!data ? position : undefined}
                   data-read-board-cell={verifyReadback ? JSON.stringify(boardReadbackCell(
@@ -239,6 +245,10 @@ export const Board = memo(function Board({
                         <img src={instrument.image} alt="" width={28} height={28} draggable={false} />
                         <span>{instrument.name}</span>
                       </span>
+                    ) : flexSlot ? (
+                      <span className="board-flex-slot" aria-hidden="true">
+                        <span className="board-flex-q">?</span>
+                      </span>
                     ) : (
                       <span className="empty-hex">
                         {!data && <span className="empty-hex-dot" aria-hidden><Plus /></span>}
@@ -246,6 +256,7 @@ export const Board = memo(function Board({
                     )}
                   </span>
                   {summon && <span className="board-unit-name">{summon.name}</span>}
+                  {flexSlot?.label && <span className="board-unit-name board-flex-name">{flexSlot.label}</span>}
                   {unit && (
                     <>
                       {data && <span className="read-cost">{unit.cost}</span>}
