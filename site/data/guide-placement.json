@@ -9543,6 +9543,127 @@
       "mean": 2.1,
       "topFourRate": 0.8808510638297873,
       "winRate": 0.6212765957446809
+    },
+    {
+      "sectionId": "sample-block-0122",
+      "roster": [
+        "jax",
+        "nasus",
+        "renata-glasc",
+        "seraphine"
+      ],
+      "build": "6059170",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e7e90230-9e32-438b-8bbe-68fef038874c",
+        "coreRoster": [
+          "jax",
+          "nasus",
+          "renata-glasc",
+          "seraphine"
+        ],
+        "units": [
+          {
+            "unitId": "nasus",
+            "stars": 3
+          },
+          {
+            "unitId": "renata-glasc",
+            "stars": 3
+          }
+        ]
+      },
+      "sampleScope": "烈娜塔、内瑟斯三星 · 贾克斯、萨勒芬妮同场 · 不限结算人口",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1_3&unit=DA_RenataGlasc19-1_3&unit=DA_Seraphine19_Indie-1&queue=PBE&patch=19.2&b_patch=&days=3",
+      "placementCounts": [
+        2,
+        8,
+        1,
+        2,
+        2,
+        0,
+        4,
+        2
+      ],
+      "games": 21,
+      "observedOn": "2026-12-02",
+      "mean": 3.95,
+      "topFourRate": 0.6190476190476191,
+      "winRate": 0.09523809523809523
+    },
+    {
+      "sectionId": "sample-block-0122",
+      "population": 6,
+      "roster": [
+        "jax",
+        "k-sante",
+        "lillia",
+        "nasus",
+        "renata-glasc",
+        "seraphine"
+      ],
+      "querySignature": "[6,[\"jax\",\"k-sante\",\"lillia\",\"nasus\",\"renata-glasc\",\"seraphine\"]]",
+      "build": "6059170",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000000058",
+        "population": 6
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_RenataGlasc19-1&unit=DA_Seraphine19_Indie-1&queue=PBE&patch=19.2&b_patch=&days=3",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        1
+      ],
+      "games": 5,
+      "observedOn": "2026-12-02",
+      "mean": 7.2,
+      "topFourRate": 0,
+      "winRate": 0
+    },
+    {
+      "sectionId": "sample-block-0122",
+      "population": 8,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "renata-glasc",
+        "seraphine"
+      ],
+      "querySignature": "[8,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"renata-glasc\",\"seraphine\"]]",
+      "build": "6059170",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e7e90230-9e32-438b-8bbe-68fef038874c",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_RenataGlasc19-1&unit=DA_Seraphine19_Indie-1&queue=PBE&patch=19.2&b_patch=&days=3",
+      "placementCounts": [
+        2,
+        5,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "games": 10,
+      "observedOn": "2026-12-02",
+      "mean": 2.7,
+      "topFourRate": 0.9,
+      "winRate": 0.2
     }
   ],
   "edition": "s19-pbe-19.2",
