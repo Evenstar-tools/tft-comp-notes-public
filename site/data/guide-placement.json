@@ -6050,22 +6050,22 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、梅尔同场 · 结算等级、星级与装备不限",
-      "games": 108588,
+      "games": 108824,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        19308,
-        14228,
-        14957,
-        14539,
-        13702,
-        12662,
-        11191,
-        8001
+        19360,
+        14254,
+        14986,
+        14563,
+        13729,
+        12690,
+        11223,
+        8019
       ],
       "observedOn": "2026-12-02",
-      "mean": 4.030076988249162,
-      "topFourRate": 0.5804692967915424,
-      "winRate": 0.17780970272958338,
+      "mean": 4.030140410203631,
+      "topFourRate": 0.5804142468573109,
+      "winRate": 0.17790193339704477,
       "sectionId": "sample-block-0854",
       "systemSample": true
     },
@@ -6998,22 +6998,22 @@
       "population": 7,
       "sampleScope": "全人口 · 德莱文、佛耶戈、布隆同场",
       "systemSample": true,
-      "games": 30337,
+      "games": 30438,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=DA_Viego19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        4616,
-        4026,
-        3745,
-        3739,
-        3720,
-        3824,
-        3570,
-        3097
+        4633,
+        4040,
+        3752,
+        3758,
+        3733,
+        3832,
+        3583,
+        3107
       ],
       "observedOn": "2026-12-02",
-      "mean": 4.290767050136797,
-      "topFourRate": 0.5315621188647526,
-      "winRate": 0.1521574315192669
+      "mean": 4.290525001642684,
+      "topFourRate": 0.5316709376437349,
+      "winRate": 0.15221105197450555
     },
     {
       "sectionId": "sample-block-1020",
@@ -7032,7 +7032,7 @@
       "population": 7,
       "sampleScope": "全人口 · 德莱文、布隆、2–4 花式 · 排除佛耶戈",
       "systemSample": true,
-      "games": 75360,
+      "games": 75661,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=%21DA_Viego19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "queryParts": [
         {
@@ -7049,19 +7049,19 @@
         }
       ],
       "placementCounts": [
-        11348,
-        12764,
-        11120,
-        9801,
-        8539,
-        8078,
-        7356,
-        6354
+        11391,
+        12815,
+        11159,
+        9845,
+        8585,
+        8103,
+        7387,
+        6376
       ],
       "observedOn": "2026-12-02",
-      "mean": 4.01973195329087,
-      "topFourRate": 0.5975716560509554,
-      "winRate": 0.15058386411889596
+      "mean": 4.019745972165317,
+      "topFourRate": 0.5975337360066613,
+      "winRate": 0.15055312512390795
     },
     {
       "sectionId": "jazz-vladimir-zeri",
@@ -7416,22 +7416,22 @@
       "population": 9,
       "sampleScope": "全人口 · 希瓦娜、安妮、斯维因、玛尔扎哈同场（含未上九对局）",
       "systemSample": true,
-      "games": 742,
+      "games": 744,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Annie19-1&unit=DA_Malzahar19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        86,
+        87,
         152,
         163,
         124,
         83,
         55,
-        48,
+        49,
         31
       ],
       "observedOn": "2026-12-02",
-      "mean": 3.6442048517520216,
-      "topFourRate": 0.7075471698113207,
-      "winRate": 0.11590296495956873
+      "mean": 3.6451612903225805,
+      "topFourRate": 0.706989247311828,
+      "winRate": 0.11693548387096774
     },
     {
       "sectionId": "sample-block-0229",
@@ -7878,22 +7878,22 @@
       "sampleScope": "艾希、贾克斯、雷克顿同场 · 鳄鱼排除指定输出装 · 不限结算人口",
       "sampleNote": "鳄鱼排除指定输出装",
       "systemSample": true,
-      "games": 2347,
+      "games": 2359,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdge-1&sf%5B0%5D%5B%21or%5D%5B1%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGage-1&sf%5B0%5D%5B%21or%5D%5B2%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJustice-1&sf%5B0%5D%5B%21or%5D%5B3%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Bloodthirster-1&sf%5B0%5D%5B%21or%5D%5B4%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_TitansResolve-1&sf%5B0%5D%5B%21or%5D%5B5%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Deathblade-1&sf%5B0%5D%5B%21or%5D%5B6%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_StrikersFlail-1&sf%5B0%5D%5B%21or%5D%5B7%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GiantSlayer-1&sf%5B0%5D%5B%21or%5D%5B8%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GuinsoosRageblade-1&sf%5B0%5D%5B%21or%5D%5B9%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5B%21or%5D%5B10%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HextechGunblade-1&sf%5B0%5D%5B%21or%5D%5B11%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Quicksilver-1&sf%5B0%5D%5B%21or%5D%5B12%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury-1&sf%5B0%5D%5B%21or%5D%5B13%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_RedBuff-1&sf%5B0%5D%5B%21or%5D%5B14%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGageRadiant-1&sf%5B0%5D%5B%21or%5D%5B15%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdgeRadiant-1&sf%5B0%5D%5B%21or%5D%5B16%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJusticeRadiant-1&sf%5B0%5D%5B%21or%5D%5B17%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury_Radiant-1&sf%5B0%5D%5B%21or%5D%5B18%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_GoldCollector-1&sf%5B0%5D%5B%21or%5D%5B19%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_HellfireHatchet-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
         158,
-        277,
+        278,
         318,
-        328,
-        336,
-        316,
-        280,
-        334
+        329,
+        339,
+        318,
+        283,
+        336
       ],
       "observedOn": "2026-12-02",
-      "mean": 4.766084363016617,
-      "topFourRate": 0.4605879846612697,
-      "winRate": 0.06731998295696634
+      "mean": 4.771513353115727,
+      "topFourRate": 0.45909283594743533,
+      "winRate": 0.06697753285290377
     },
     {
       "sectionId": "sample-block-0122",
@@ -8136,35 +8136,41 @@
         "kind": "core",
         "teamId": "e0b040c0-33fd-4518-ad07-ee92367599af",
         "coreRoster": [
-          "vayne"
-        ],
-        "traits": {
-          "juggernaut": 4,
-          "trickshot": 4
-        }
+          "vayne",
+          "draven",
+          "gnar"
+        ]
       },
       "roster": [
+        "draven",
+        "gnar",
         "vayne"
       ],
       "population": 8,
-      "sampleScope": "全人口 · 薇恩上场 · 4 主宰、4 花式射手",
+      "sampleScope": "全人口 · 薇恩、德莱文、纳尔同场 · 排除三星德莱文",
       "systemSample": true,
-      "games": 29766,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_2&trait=DA_Trickshot19_3&unit=DA_Vayne19-1&queue=1100&patch=19.1&b_patch=&days=3",
+      "games": 40551,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Vayne19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        5782,
-        7046,
-        5752,
-        4124,
-        2856,
-        2040,
-        1409,
-        757
+        6009,
+        7387,
+        6463,
+        5423,
+        4541,
+        4153,
+        3636,
+        2939
       ],
       "observedOn": "2026-12-02",
-      "mean": 3.2273399180272793,
-      "topFourRate": 0.7627494456762749,
-      "winRate": 0.19424847141033394
+      "mean": 3.9074498779314935,
+      "topFourRate": 0.6234618135187788,
+      "winRate": 0.14818376858770438,
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Vayne19-1&queue=1100&patch=19.1&b_patch=&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1_3&unit=DA_Gnar19-1&unit=DA_Vayne19-1&queue=1100&patch=19.1&b_patch=&days=3"
+        }
+      ]
     },
     {
       "sectionId": "juggernaut-trickshot-vayne",
