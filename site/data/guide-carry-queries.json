@@ -1417,5 +1417,85 @@
       "TFT_Item_Redemption",
       "TFT_Item_SpectralGauntlet"
     ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "teamId": "e0b040c0-33fd-4518-ad07-ee92367599af",
+    "board": "八级 · 四主宰四花式",
+    "carryId": "vayne",
+    "tankId": "zac",
+    "anchorIds": [
+      "zac",
+      "yorick",
+      "draven"
+    ],
+    "traits": {
+      "juggernaut": 4,
+      "trickshot": 4
+    },
+    "carryItems": [
+      "TFT_Item_GuinsoosRageblade",
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_RunaansHurricane"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_FrozenHeart",
+      "TFT_Item_Redemption"
+    ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "teamId": "f0f82999-ddbc-47e7-b111-9199774b1400",
+    "board": "九级 · 补派克",
+    "carryId": "vayne",
+    "tankId": "zac",
+    "anchorIds": [
+      "zac",
+      "yorick",
+      "pyke",
+      "twisted-fate"
+    ],
+    "traits": {
+      "juggernaut": 4,
+      "trickshot": 4
+    },
+    "carryItems": [
+      "TFT_Item_GuinsoosRageblade",
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_RunaansHurricane"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_FrozenHeart",
+      "TFT_Item_Redemption"
+    ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "teamId": "f477a01a-7cb2-42e6-ad33-0f4e6363f761",
+    "board": "九级 · 蔚替扎克",
+    "carryId": "vayne",
+    "tankId": "yorick",
+    "anchorIds": [
+      "yorick",
+      "vi",
+      "pyke",
+      "twisted-fate"
+    ],
+    "traits": {
+      "juggernaut": 4,
+      "trickshot": 4
+    },
+    "carryItems": [
+      "TFT_Item_GuinsoosRageblade",
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_RunaansHurricane"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_WarmogsArmor",
+      "TFT_Item_Redemption"
+    ]
   }
 ]

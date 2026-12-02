@@ -64,6 +64,18 @@
       "note": "眼泪回蓝装与护甲肉装顺，烈娜塔、狗头来得多。六级追烈娜塔三星，稳住上八开六护卫。"
     },
     {
+      "sectionId": "juggernaut-trickshot-vayne",
+      "teamId": "e0b040c0-33fd-4518-ad07-ee92367599af",
+      "group": "fast8",
+      "tier": "S+",
+      "timing": "反曲弓多做羊刀海妖、前排能合扎克肉装，七级开扎克与薇恩就进。",
+      "upgrade": "八级两星薇恩、扎克、约里克稳血，升九补派克开三摇滚大成，来两星蔚可替扎克。",
+      "status": "recommended",
+      "override": "include",
+      "launchEntry": true,
+      "note": "反曲弓做羊刀海妖配扎克肉装，七级开扎克与薇恩，有经济顺手存 85 金解锁派克。八级搜两星稳血，九级补派克同时开四主宰四花式三摇滚。"
+    },
+    {
       "sectionId": "sample-block-0338",
       "teamId": "00000000-0000-4000-8000-000000000078",
       "group": "fast8",
