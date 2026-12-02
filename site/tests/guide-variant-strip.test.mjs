@@ -180,6 +180,16 @@ test("other authored branches retain independent cores and choose the best valid
   assert.equal(rankGuideSystems([...zeri, sister])[0], sister);
 });
 
+test("Choreographer Ahri uses the all-level core for recommendations", () => {
+  const sectionId = "sample-block-0854";
+  const core = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.systemSample && !row.sourcePeriod);
+  assert.deepEqual(core.map(row => row.conditions.teamId), [resolveBoardTeamId(sectionId, "lv8-flex")]);
+  const filters = new URL(core[0].url).searchParams;
+  assert.equal(filters.get("tab"), "units");
+  assert.equal(filters.has("level"), false);
+  assert.deepEqual(filters.getAll("trait"), []);
+});
+
 test("Hyperpop shares one route across both nine-level boards and retains the old links", () => {
   const { section, systems, boards } = guide(hyperpopSeraphine);
   const slugs = ["lv5", "lv6", "lv6-4-lead", "lv7-4-lead", "lv8-garen", "lv8-jazz", "lv9-choreo", "lv9-4-lead"];

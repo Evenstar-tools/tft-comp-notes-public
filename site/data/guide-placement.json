@@ -695,20 +695,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Garen19-1&unit=DA_Kobuko19-1&unit=DA_Lulu19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Swain19-1&unit=DA_Teemo19-1&unit=DA_Tristana19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        2456,
-        2776,
-        3135,
-        2714,
-        1998,
-        1188,
-        509,
-        110
+        2503,
+        2818,
+        3187,
+        2761,
+        2035,
+        1202,
+        521,
+        112
       ],
-      "games": 14886,
+      "games": 15139,
       "observedOn": "2026-12-02",
       "mean": 3.35,
-      "topFourRate": 0.7443907026736531,
-      "winRate": 0.16498723632943704
+      "topFourRate": 0.7443688486690005,
+      "winRate": 0.1653345663518066
     },
     {
       "roster": [
@@ -5912,22 +5912,22 @@
       ],
       "population": 8,
       "sampleScope": "八级结算 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 2072,
+      "games": 2182,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Swain19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Lucian19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        58,
-        73,
-        188,
-        290,
-        375,
-        417,
-        388,
-        283
+        61,
+        78,
+        203,
+        304,
+        392,
+        437,
+        410,
+        297
       ],
       "observedOn": "2026-12-02",
-      "mean": 5.45,
-      "topFourRate": 0.2939189189189189,
-      "winRate": 0.027992277992277992
+      "mean": 5.44,
+      "topFourRate": 0.29605866177818513,
+      "winRate": 0.027956003666361137
     },
     {
       "conditions": {
@@ -6050,22 +6050,24 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、梅尔同场 · 结算等级、星级与装备不限",
-      "games": 105700,
+      "games": 108160,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        18782,
-        13873,
-        14543,
-        14141,
-        13327,
-        12346,
-        10899,
-        7789
+        19224,
+        14183,
+        14894,
+        14483,
+        13643,
+        12620,
+        11144,
+        7969
       ],
       "observedOn": "2026-12-02",
-      "mean": 4.03,
-      "topFourRate": 0.5803122043519394,
-      "winRate": 0.17769157994323556
+      "mean": 4.0301312869822485,
+      "topFourRate": 0.580473372781065,
+      "winRate": 0.17773668639053256,
+      "sectionId": "sample-block-0854",
+      "systemSample": true
     },
     {
       "conditions": {
@@ -6311,20 +6313,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        899,
-        700,
-        509,
-        371,
-        260,
-        183,
-        99,
+        911,
+        705,
+        513,
+        379,
+        263,
+        184,
+        100,
         38
       ],
-      "games": 3059,
+      "games": 3093,
       "observedOn": "2026-12-02",
-      "mean": 2.85,
-      "topFourRate": 0.810395554102648,
-      "winRate": 0.2938868911408957
+      "mean": 2.84,
+      "topFourRate": 0.8108632395732299,
+      "winRate": 0.2945360491432266
     },
     {
       "sectionId": "sample-block-0203",
@@ -7765,23 +7767,23 @@
       ],
       "population": 9,
       "sampleScope": "全人口 · 阿狸、盖伦、蕾欧娜同场 · 4 编舞师、3 经纪人",
-      "systemSample": true,
-      "games": 910,
+      "games": 946,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Choreographer19_3&trait=DA_Manager19_2&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&queue=1100&patch=19.1&b_patch=&days=3",
       "placementCounts": [
-        409,
-        242,
-        114,
-        56,
-        33,
-        27,
-        20,
+        428,
+        250,
+        117,
+        58,
+        35,
+        28,
+        21,
         9
       ],
       "observedOn": "2026-12-02",
-      "mean": 2.195604395604396,
-      "topFourRate": 0.9021978021978022,
-      "winRate": 0.44945054945054946
+      "mean": 2.19,
+      "topFourRate": 0.9016913319238901,
+      "winRate": 0.452431289640592,
+      "detailOnly": true
     },
     {
       "sectionId": "sample-block-0854",
