@@ -1,12 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { preflightReason, readPublishedFamily, verifyRefreshChanges } from "./check-auto-refresh.mjs";
 import { checkUpstream } from "./check-refresh-alerts.mjs";
-import { automaticRefreshModules } from "./run-data-refresh.mjs";
+import { publishedBoardQueryConflict } from "./run-conditional-refresh.mjs";
 
 const repository = "Evenstar-tools/tft-comp-notes-public";
 const remoteHome = `https://github.com/${repository}`;
@@ -55,8 +56,24 @@ function requireCurrentMain(base) {
   if (main !== base) throw new Error("公开 main 已变化，请用新基线重新采集和校验");
 }
 
-function validatedPaths(profile, receipt) {
-  return verifyRefreshChanges(profile, receipt);
+function readJson(file) {
+  return readFile(file, "utf8").then(text => JSON.parse(text.replace(/^\uFEFF/, "")));
+}
+
+export function verifyCandidateChanges(candidate, profile, base, changes) {
+  if (candidate.profile !== profile || candidate.base !== base || !Number.isFinite(Date.parse(candidate.collectedAt)) ||
+      !isDeepStrictEqual(candidate.changes, changes)) {
+    throw new Error("本次采集的配置、基线或改动与候选清单不一致");
+  }
+}
+
+function measuredBoardPlan(receipt, current) {
+  const plan = receipt.onlineBoardQueries;
+  if (plan?.build !== current.build || typeof plan.edition !== "string" ||
+      ![plan.queued, plan.review, plan.sampled].every(Array.isArray)) {
+    throw new Error("候选缺少同构建的线上改盘对账回执");
+  }
+  return { edition: plan.edition, boards: plan.queued, review: plan.review, sampled: plan.sampled };
 }
 
 function assertCandidate(pull, branch, head) {
@@ -103,36 +120,37 @@ async function confirmMerge(url, head) {
   throw new Error("GitHub 尚未读回这笔合并");
 }
 
-async function waitForProduction(merge) {
-  const verifier = fileURLToPath(new URL("./verify-live-guides.mjs", import.meta.url));
-  const deadline = Date.now() + 7 * 60 * 1000;
-  let result;
-  do {
-    result = invoke(process.execPath, [verifier, "--data-at", "candidate"], 35_000);
-    if (result.status === 0) {
-      process.stdout.write(result.stdout);
-      return;
-    }
-    const [main] = git("ls-remote", "--exit-code", "origin", "refs/heads/main").trim().split(/\s+/);
-    if (main !== merge) throw new Error("本批已合并，公开 main 已切到更新的提交，按新提交继续生产读回");
-    await delay(15_000);
-  } while (Date.now() < deadline);
-  if (result?.stdout) process.stdout.write(result.stdout);
-  if (result?.stderr) process.stderr.write(result.stderr);
-  throw new Error("本批已合并，EdgeOne 正式域名在等待时间内未读回本批目录和数据时间");
+function waitForProduction() {
+  const verifier = fileURLToPath(new URL("./verify-automatic-data-live.mjs", import.meta.url));
+  const result = invoke(process.execPath, ["--experimental-strip-types", verifier, "--candidate", repoRoot, "--timeout-ms", "420000"], 445_000);
+  process.stdout.write(result.stdout ?? "");
+  process.stderr.write(result.stderr ?? "");
+  if (result.status !== 0) throw new Error("本批已合入 main，正式域名数据仍待核实，见回查结果");
 }
 
 async function main() {
-  const { values: { profile, receipt } } = parseArgs({ options: {
-    profile: { type: "string" }, receipt: { type: "string" },
+  const { values: { profile, candidate } } = parseArgs({ options: {
+    profile: { type: "string" }, candidate: { type: "string" },
   } });
-  automaticRefreshModules(profile);
-  if (!receipt) throw new Error("自动发布须提供本次采集回执 --receipt");
-  const changes = validatedPaths(profile, receipt);
-  if (!changes.length) return;
+  if (!profile || !candidate) throw new Error("自动发布须提供本次采集配置和候选目录");
   verifyRemote();
   const base = git("rev-parse", "HEAD").trim();
   requireCurrentMain(base);
+
+  const manifest = await readJson(join(candidate, "candidate.json"));
+  const receiptPath = join(candidate, "receipt.json");
+  const receipt = await readJson(receiptPath);
+  const current = await readJson(new URL("../data/current-patch.json", import.meta.url));
+  const boardPlan = measuredBoardPlan(receipt, current);
+  // The collector staged these files for the attachment. Reuse the same
+  // allowlist on the working tree before the public commit.
+  git("restore", "--staged", "--", ".");
+  const changes = verifyRefreshChanges(profile, receiptPath);
+  verifyCandidateChanges(manifest, profile, base, changes);
+  if (!changes.length) throw new Error("候选附件与待发布的工作树没有对应的数据变更");
+  const family = await readJson(new URL("../data/guide-family-stats.json", import.meta.url));
+  const firstConflict = await publishedBoardQueryConflict(current, boardPlan);
+  if (firstConflict) throw new Error(firstConflict + "，需按最新实盘重采");
 
   const branch = `automation/data-refresh-${Date.now()}-${randomUUID().slice(0, 8)}`;
   const timestamp = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format();
@@ -153,23 +171,29 @@ async function main() {
   git("push", "origin", `HEAD:refs/heads/${branch}`);
   console.log(`已推送候选分支 ${remoteHome}/tree/${branch}`);
 
-  const url = gh("pr", "create", "--base", "main", "--head", branch, "--title", title,
-    "--body", "本批仅更新已校验的战绩数据。候选提交通过现有 PR 检查后自动合并。").trim();
+  const runUrl = /^\d+$/.test(process.env.GITHUB_RUN_ID ?? "") ? `${remoteHome}/actions/runs/${process.env.GITHUB_RUN_ID}` : null;
+  const body = [
+    `本批自动采集 ${profile}。版本 ${current.label}，构建 ${current.build}，采样时间 ${family.updatedAt}。`,
+    `采集模块 ${receipt.modules.join("、")}。先核对逐盘查询和正式盘，再按当前主线通过完整 CI 后合并。`,
+    runUrl && `[采集运行及回执](${runUrl})`,
+  ].filter(Boolean).join("\n\n");
+  const url = gh("pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", body).trim();
   if (!url.startsWith(`${remoteHome}/pull/`) || !/^\d+$/.test(url.slice(`${remoteHome}/pull/`.length))) {
     throw new Error("创建 PR 后未读到公开仓库的有效入口");
   }
   console.log(`已创建候选 PR ${url}`);
   await waitForChecks(url, branch, head);
-  const current = JSON.parse(await readFile(new URL("../data/current-patch.json", import.meta.url), "utf8"));
   const publishedFamily = readPublishedFamily(base);
   const reason = preflightReason(current, publishedFamily, { upstream: await checkUpstream(current, publishedFamily) });
   if (reason) throw new Error(`候选 PR 已保留，合并前来源条件变化。 ${reason}`);
+  const conflict = await publishedBoardQueryConflict(current, boardPlan);
+  if (conflict) throw new Error(`${conflict}，已保留候选 PR 待重采。 ${url}`);
   requireCurrentMain(base);
   gh("pr", "merge", url, "--squash", "--match-head-commit", head);
   const merge = await confirmMerge(url, head);
   console.log(`已合并到公开 main ${merge} · ${url}，等待正式域名读回`);
-  await waitForProduction(merge);
-  console.log(`EdgeOne 正式域名已读回本批数据 · ${url}`);
+  waitForProduction();
+  console.log(`EdgeOne 正式域名回查完成 · ${url}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

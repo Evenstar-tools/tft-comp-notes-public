@@ -36,12 +36,14 @@ function fixture(runs) {
     const plans = { name: "Select refresh plan", conclusion: "success" };
     const previewStep = { name: "Preview conditional refresh", conclusion: preview ? "success" : "skipped", started_at: data.started };
     const collect = { name: "Collect verified data for local review", completed_at: finished,
-      conclusion: running ? null : preview ? "skipped" : failure ? "failure" : "success" };
+      conclusion: running ? null : preview ? "skipped" : failure && !upload ? "failure" : "success" };
     const candidate = { name: "Upload data candidate", completed_at: finished, conclusion: upload ? "success" : "skipped" };
     return response({ jobs: [
       { name: "check-launch", conclusion: launchOnly ? "success" : "skipped" },
       { id: Number(id), name: "refresh", conclusion: launchOnly ? "skipped" : "success",
-        steps: launchOnly ? [] : [plans, ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []), previewStep, collect, candidate] },
+        steps: launchOnly ? [] : [plans, ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []), previewStep, collect, candidate, ...(data.publication ? [
+          { name: "Publish verified data through protected main", conclusion: data.publication },
+        ] : [])] },
     ] });
   };
 }
@@ -75,6 +77,18 @@ test("the current attempt must have its own usable candidate, and verified uncha
   assert.deepEqual(confirmed.refresh.map(slot => slot.state), ["candidate", "unchanged"]);
   assert.deepEqual(confirmed.alerts, []);
   assert.deepEqual(confirmed.warnings, []);
+});
+
+test("publish failure keeps a valid collection and reports a separate release problem", async () => {
+  const report = await checkGithubAlerts(repo, fixture([
+    { id: 22, started: fast, schedule: "17 1 * * *", profile: "fast", upload: true, failure: true, publication: "failure" },
+    { id: 23, started: daily, schedule: "53 2 * * *", profile: "daily", upload: true, publication: "success" },
+  ]), { now });
+  assert.equal(report.refresh[0].state, "candidate");
+  assert.equal(report.refresh[0].scheduledRun.publication, "failed");
+  assert.equal(report.refresh[1].scheduledRun.publication, "verified");
+  assert.equal(report.alerts.length, 1);
+  assert.match(report.alerts[0], /数据发布待处理.*runs\/22/);
 });
 
 test("a late completion and a named manual recovery do not make natural scheduling healthy", async () => {

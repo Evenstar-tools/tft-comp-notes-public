@@ -54,6 +54,7 @@ async function inspectRun(run, read) {
   if (preview?.conclusion === "success" || (preview?.started_at && preview.conclusion !== "skipped")) return;
   const collect = step("Collect verified data for local review");
   const upload = step("Upload data candidate");
+  const publish = step("Publish verified data through protected main");
   // Completed job logs are the public record of SCHEDULE/PROFILE for runs predating named slots.
   const logs = run.status === "completed" && job?.id && job.conclusion !== "skipped"
     ? await read(`/jobs/${job.id}/logs`, "text") : "";
@@ -71,7 +72,7 @@ async function inspectRun(run, read) {
     startedAt: time(job?.started_at) || time(run.run_started_at) || time(run.created_at),
     finishedAt: time(upload?.completed_at) || time(collect?.completed_at) || time(run.updated_at), url: run.html_url };
   if (run.status !== "completed") return { ...evidence, state: "running" };
-  if (run.conclusion !== "success") {
+  if (run.conclusion !== "success" && upload?.conclusion !== "success") {
     const binding = /Error: (已绑定体系未对齐（[^\r\n]{1,150}）)/.exec(logs)?.[1];
     return { ...evidence, state: "failed", reason: binding ?? run.conclusion };
   }
@@ -82,7 +83,8 @@ async function inspectRun(run, read) {
     const candidate = artifacts.find(artifact => artifact.name === `data-review-${run.id}-${run.run_attempt}` &&
       artifact.expired === false && artifact.size_in_bytes > 0);
     return candidate ? { ...evidence, finishedAt: time(candidate.created_at) || evidence.finishedAt,
-      state: "candidate", artifact: candidate.name } : { ...evidence, state: "missing-artifact" };
+      state: "candidate", artifact: candidate.name,
+      publication: publish?.conclusion === "success" ? "verified" : publish ? "failed" : undefined } : { ...evidence, state: "missing-artifact" };
   }
   if (logs.includes("结果：所选模块已采集和核验，本轮快照未变化")) return { ...evidence, state: "unchanged" };
   if (/结果：[^\r\n]*(?:上游条件待核，本轮未采集|本轮保留生产批次)/.test(logs)) {
@@ -119,7 +121,8 @@ const descriptions = { candidate: "候选已上传", unchanged: "核验完成，
 
 export function formatGithubRefreshSlot(slot) {
   const trace = slot.scheduledRun;
-  const outcome = descriptions[slot.state];
+  const outcome = trace?.publication === "verified" ? "正式站已回读" :
+    trace?.publication === "failed" ? "采集已出包，发布待处理" : descriptions[slot.state];
   const last = slot.latestCollection;
   const manual = slot.manual;
   return `${profiles[slot.profile]} ${stamp(slot.due)} · ${outcome}` +
@@ -156,6 +159,8 @@ export async function githubRefreshHealth(read, { now = Date.now(), current, fam
   const refresh = slots.map(slot => summarizeSlot(slot, evidence, now));
   const alerts = [];
   for (const slot of refresh) {
+    const failedPublish = [slot.scheduledRun, slot.manual].find(entry => entry?.publication === "failed");
+    if (failedPublish) alerts.push(`已生成回执，数据发布待处理（${failedPublish.url}）`);
     if (verified.has(slot.state)) continue;
     const line = formatGithubRefreshSlot(slot);
     if (["awaiting", "launch"].includes(slot.state) || (slot.state === "running" && now < slot.deadline)) warnings.push(line);

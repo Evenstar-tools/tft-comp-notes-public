@@ -131,4 +131,16 @@ jobs:
           retention-days: 7
       - name: ${{ steps.plan.outputs.launch_marker || 'Record verified launch data' }}
         if: steps.plan.outputs.launch_marker != '' && steps.review.outcome == 'success'
-        run: echo '本次开服档已通过采集校验，候选已供本地验收'
+        run: echo '本次开服档已通过采集校验，回执已上传'
+      - name: Publish verified data through protected main
+        if: steps.review.outcome == 'success'
+        env:
+          PROFILE: ${{ steps.plan.outputs.profile }}
+          REVIEW_OUTPUT: ${{ runner.temp }}/tft-data-review
+          GH_TOKEN: ${{ secrets.DATA_REFRESH_TOKEN }}
+        run: |
+          : "${GH_TOKEN:?DATA_REFRESH_TOKEN is required for automatic publication}"
+          gh auth setup-git --hostname github.com
+          git config --local user.name 'github-actions[bot]'
+          git config --local user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node scripts/publish-auto-refresh.mjs --profile "$PROFILE" --candidate "$REVIEW_OUTPUT"

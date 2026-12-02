@@ -137,7 +137,7 @@ test("the live catalog retries one timeout before checking the current build", a
   assert.equal(attempts, 1);
 });
 
-test("scheduled and manual runs export candidates without pushing or merging", () => {
+test("scheduled and manual refreshes publish only after uploading a verified candidate", () => {
   const workflow = readFileSync(new URL("../../.github/workflows/data-refresh.yml", import.meta.url), "utf8");
   const fastTimes = [1, 7, 13, 19].map(hour => `17 ${hour} * * *`);
   assert.deepEqual([...workflow.matchAll(/cron: '([^']+)'/g)].map(match => match[1]).sort(),
@@ -151,7 +151,11 @@ test("scheduled and manual runs export candidates without pushing or merging", (
   assert.match(workflow, /run-conditional-refresh\.mjs --profile "\$PROFILE" --output "\$REVIEW_OUTPUT"/);
   assert.match(workflow, /steps\.refresh\.outputs\.candidate == 'true'\s+uses: actions\/upload-artifact@v4/);
   assert.match(workflow, /steps\.plan\.outputs\.launch_marker != '' && steps\.review\.outcome == 'success'/);
-  assert.doesNotMatch(workflow, /DATA_REFRESH_TOKEN|git push|gh pr |scripts\/run-data-refresh\.mjs|scripts\/publish-auto-refresh\.mjs/);
+  const publication = workflow.indexOf("      - name: Publish verified data through protected main");
+  assert.ok(publication > workflow.indexOf("      - name: Upload data candidate"));
+  assert.doesNotMatch(workflow.slice(0, publication), /DATA_REFRESH_TOKEN|git push|gh pr |publish-auto-refresh/);
+  assert.match(workflow.slice(publication), /if: steps\.review\.outcome == 'success'/);
+  assert.match(workflow.slice(publication), /scripts\/publish-auto-refresh\.mjs --profile "\$PROFILE" --candidate "\$REVIEW_OUTPUT"/);
 });
 
 test("the independent clock and natural event identify the same UTC slot, even across local daylight changes", () => {
