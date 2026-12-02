@@ -9961,7 +9961,7 @@
         {
           "id": "sample-block-0142",
           "type": "text",
-          "text": "棋盘配装 · 六级慢搜\n主C：艾希。鬼索的狂暴之刃、最后的轻语、海妖之怒。\n主坦：雷克顿。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n功能装：艾希。带轻语，快速连射可持续刷新破甲。\n功能装：雷克顿。鳄鱼第三件日炎补重伤，两件肉装先解锁艾希。\n结算 80 局",
+          "text": "棋盘配装 · 六级慢搜\n主C：艾希。鬼索的狂暴之刃、最后的轻语、海妖之怒。\n主坦：雷克顿。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n功能装：艾希。带轻语，快速连射可持续刷新破甲。\n功能装：雷克顿。鳄鱼第三件日炎补重伤，两件肉装先解锁艾希。",
           "elements": [
             {
               "text_run": {
@@ -10009,21 +10009,6 @@
             {
               "text_run": {
                 "content": "功能装：雷克顿。鳄鱼第三件日炎补重伤，两件肉装先解锁艾希。"
-              }
-            },
-            {
-              "text_run": {
-                "content": "\n"
-              }
-            },
-            {
-              "text_run": {
-                "content": "结算 80 局",
-                "text_element_style": {
-                  "link": {
-                    "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=6&unit=DA_Taric19-1&unit=DA_Renekton19-1&unit=DA_Galio19-1&unit=DA_Jax19-1&unit=DA_Ashe19-1&unit=DA_Bard19-1"
-                  }
-                }
               }
             }
           ]
@@ -10107,49 +10092,6 @@
           ],
           "level": 0,
           "text": "艾希、雷克顿三星能打再存钱升八，贾克斯差几张才继续追。"
-        },
-        {
-          "id": "sample-block-0716",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "八级整盘",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "link": {
-                    "url": "https://www.metatft.com/explorer?set=TFTSet19&days=3&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&tab=comps&level=8&unit=DA_Ashe19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&unit=DA_Zac19-1&unit=DA_Vi19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Bard19-1"
-                  },
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            },
-            {
-              "text_run": {
-                "content": " · "
-              }
-            },
-            {
-              "text_run": {
-                "content": "艾希、贾克斯、鳄鱼三星",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "link": {
-                    "url": "https://www.metatft.com/explorer?set=TFTSet19&days=3&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&tab=units&unit=DA_Ashe19-1_3_3&unit=DA_Jax19-1_3&unit=DA_Renekton19-1_3_3"
-                  },
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 0,
-          "text": "八级整盘 · 艾希、贾克斯、鳄鱼三星"
         },
         {
           "id": "sample-block-0790",
