@@ -31759,6 +31759,476 @@
       "summaryBlockId": "juggernaut-taliyah-start"
     },
     {
+      "id": "juggernaut-trickshot-vayne",
+      "title": "四主宰花式薇恩",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "juggernaut-trickshot-vayne-start",
+          "type": "text",
+          "text": "反曲弓多做羊刀海妖、前排能合扎克肉装就进，前期用纳尔或德莱文带物理装连胜过渡。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "反曲弓多做羊刀海妖、前排能合扎克肉装就进，前期用纳尔或德莱文带物理装连胜过渡。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-style",
+          "type": "text",
+          "text": "打法：速八运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：速八运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-rhythm",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-step-1",
+          "type": "bullet",
+          "text": "七级上五名不同海之歌或主宰棋子开扎克（塔里克只算 1 名），并用不同名摇滚或花式射手凑满 5 星开薇恩。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级上五名不同海之歌或主宰棋子开扎克（塔里克只算 1 名），并用不同名摇滚或花式射手凑满 5 星开薇恩。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-step-2",
+          "type": "bullet",
+          "text": "经济宽裕时七级起留一回合 85 金解锁派克，供九级开三摇滚；没解锁派克九级也可补洛克开三摇滚。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "经济宽裕时七级起留一回合 85 金解锁派克，供九级开三摇滚；没解锁派克九级也可补洛克开三摇滚。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-step-3",
+          "type": "bullet",
+          "text": "4-2 升八搜两星薇恩、扎克与约里克稳血，八级没来崔斯特先用卡莎或莎弥拉顶四花式。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "4-2 升八搜两星薇恩、扎克与约里克稳血，八级没来崔斯特先用卡莎或莎弥拉顶四花式。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-step-4",
+          "type": "bullet",
+          "text": "前排与薇恩两星锁血后直接升九补派克，同步开出四主宰四花式三摇滚；十级按来牌补蔚、芮尔或洛。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前排与薇恩两星锁血后直接升九补派克，同步开出四主宰四花式三摇滚；十级按来牌补蔚、芮尔或洛。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-adjustment",
+          "type": "text",
+          "text": "德莱文带最后的轻语借花式射手弹射挂破甲，解放薇恩极限纯输出，前排不再叠薄暮法袍；扎克第三件可灵活换冕卫或狂徒，多余窃贼手套优先给派克或约里克。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "德莱文带最后的轻语借花式射手弹射挂破甲，解放薇恩极限纯输出，前排不再叠薄暮法袍；扎克第三件可灵活换冕卫或狂徒，多余窃贼手套优先给派克或约里克。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv9-pyke-heading",
+          "type": "heading",
+          "text": "九级 · 补派克",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 补派克"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv9-pyke-copy",
+          "type": "text",
+          "text": "八级稳血升九直接补派克开三摇滚，是这套阵容最稳定的吃分完全体；多余法装给崔斯特，多余战士装或窃贼手套给派克。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级稳血升九直接补派克开三摇滚，是这套阵容最稳定的吃分完全体；多余法装给崔斯特，多余战士装或窃贼手套给派克。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv9-vi-heading",
+          "type": "heading",
+          "text": "九级 · 蔚替扎克",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 蔚替扎克"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv9-vi-copy",
+          "type": "text",
+          "text": "九级搜到两星蔚替换扎克，约里克转主坦接肉装，进一步拉高前排质量与吃鸡上限。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级搜到两星蔚替换扎克，约里克转主坦接肉装，进一步拉高前排质量与吃鸡上限。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-loadouts",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv8-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四主宰四花式\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：扎克。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、珠光护手。\n副坦：约里克。日炎斗篷，补重伤并接剩余肉装。\n功能装：德莱文。最后的轻语，借弹射挂破甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四主宰四花式\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：扎克。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、珠光护手。\n副坦：约里克。日炎斗篷，补重伤并接剩余肉装。\n功能装：德莱文。最后的轻语，借弹射挂破甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv9-pyke-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补派克\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：扎克。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、珠光护手。\n副坦：约里克。日炎斗篷，补重伤并接剩余肉装。\n功能装：德莱文。最后的轻语，借弹射挂破甲；派克接剩余战士装或窃贼手套。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补派克\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：扎克。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、珠光护手。\n副坦：约里克。日炎斗篷，补重伤并接剩余肉装。\n功能装：德莱文。最后的轻语，借弹射挂破甲；派克接剩余战士装或窃贼手套。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-trickshot-vayne-lv9-vi-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 蔚替扎克\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、珠光护手。\n副坦：蔚。日炎斗篷，补重伤并接剩余战士或肉装。\n功能装：德莱文。最后的轻语，借弹射挂破甲；派克接剩余战士装或窃贼手套。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 蔚替扎克\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：崔斯特。鬼索的狂暴之刃、海克斯科技枪刃、珠光护手。\n副坦：蔚。日炎斗篷，补重伤并接剩余战士或肉装。\n功能装：德莱文。最后的轻语，借弹射挂破甲；派克接剩余战士装或窃贼手套。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "e0b040c0-33fd-4518-ad07-ee92367599af",
+          "name": "八级 · 四主宰四花式",
+          "category": "高费阵容",
+          "notes": "八级搜两星薇恩、扎克和约里克稳血，未到崔斯特先用卡莎或莎弥拉顶四花式，稳血升九补派克。",
+          "revision": 1,
+          "updatedAt": "2026-12-02T22:49:29Z",
+          "sectionId": "juggernaut-trickshot-vayne",
+          "pieces": [
+            {
+              "instanceId": "f55091bd-7c3a-444b-ba8b-7f4abf8fb0f2",
+              "unitId": "yorick",
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ],
+              "position": 0
+            },
+            {
+              "instanceId": "5eabaf89-ec6c-46c1-8ac0-78f926373eab",
+              "unitId": "zac",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "bb3a372d-eee1-4021-8f65-7f3cb603d9ae",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "36ab1feb-17f8-4ca7-b156-a0aeb57b0d47",
+              "unitId": "olaf",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "5354642a-f45f-487a-bd8f-a107e30ea093",
+              "unitId": "vayne",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_RunaansHurricane"
+              ],
+              "position": 21
+            },
+            {
+              "instanceId": "455bcd59-3b83-44be-997e-825ecf3847b2",
+              "unitId": "draven",
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 23
+            },
+            {
+              "instanceId": "131177e2-7532-4aff-96cd-421ab47adb93",
+              "unitId": "gnar",
+              "stars": 2,
+              "items": [],
+              "position": 25
+            },
+            {
+              "instanceId": "5796e78b-e1d2-4342-8af0-c624c939abd0",
+              "unitId": "twisted-fate",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
+              ],
+              "position": 27
+            }
+          ]
+        },
+        {
+          "id": "f0f82999-ddbc-47e7-b111-9199774b1400",
+          "name": "九级 · 补派克",
+          "category": "高费阵容",
+          "notes": "九级补派克同时开出四主宰、四花式、三摇滚、三五杀与双酷炫节拍，零废羁绊完全体。",
+          "revision": 1,
+          "updatedAt": "2026-12-02T22:49:29Z",
+          "sectionId": "juggernaut-trickshot-vayne",
+          "pieces": [
+            {
+              "instanceId": "21b6a912-0610-4769-b361-90f7572436a9",
+              "unitId": "yorick",
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ],
+              "position": 0
+            },
+            {
+              "instanceId": "7b4b3481-9733-42de-9cf6-73c18bfdc637",
+              "unitId": "zac",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "1efb70e2-f605-4e19-8c68-5c4f0510640c",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "04c64be7-6a52-4a5b-af6f-b1dfc61960b3",
+              "unitId": "olaf",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "077f2432-84e6-4735-8a6d-e9255a2da891",
+              "unitId": "pyke",
+              "stars": 2,
+              "items": [],
+              "position": 12
+            },
+            {
+              "instanceId": "e3399c5d-5b77-4494-88cb-cb59b1db308e",
+              "unitId": "vayne",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_RunaansHurricane"
+              ],
+              "position": 21
+            },
+            {
+              "instanceId": "eda36283-5f41-42b1-a7e6-9693dbada129",
+              "unitId": "draven",
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 23
+            },
+            {
+              "instanceId": "a2c4cc22-02d6-4a0d-9315-2f841b4a9a0f",
+              "unitId": "gnar",
+              "stars": 2,
+              "items": [],
+              "position": 25
+            },
+            {
+              "instanceId": "cf3b6ccf-14ac-4e39-a276-c19e3fc157b8",
+              "unitId": "twisted-fate",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
+              ],
+              "position": 27
+            }
+          ]
+        },
+        {
+          "id": "f477a01a-7cb2-42e6-ad33-0f4e6363f761",
+          "name": "九级 · 蔚替扎克",
+          "category": "高费阵容",
+          "notes": "九级来两星蔚替换扎克，约里克转主坦接石像鬼三件，进一步抬升前排坦度与吃鸡上限。",
+          "revision": 1,
+          "updatedAt": "2026-12-02T22:49:29Z",
+          "sectionId": "juggernaut-trickshot-vayne",
+          "pieces": [
+            {
+              "instanceId": "b8ab40a5-bf57-4d82-b8c6-20a859aae088",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [],
+              "position": 0
+            },
+            {
+              "instanceId": "95538139-ef79-4ff0-9736-8d9c2b6dac4c",
+              "unitId": "yorick",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "0f8684a1-9668-403f-9b1b-1efd195c024b",
+              "unitId": "vi",
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ],
+              "position": 6
+            },
+            {
+              "instanceId": "29750db6-605c-4092-8e75-fa5ca57269c1",
+              "unitId": "olaf",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "61eb290d-e6e9-4c01-b220-e925a9b40938",
+              "unitId": "pyke",
+              "stars": 2,
+              "items": [],
+              "position": 12
+            },
+            {
+              "instanceId": "1c96189b-4a14-4ef2-8945-1152825e30f8",
+              "unitId": "vayne",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_RunaansHurricane"
+              ],
+              "position": 21
+            },
+            {
+              "instanceId": "f6a8b00d-ddb9-4b92-a5ea-0f6845db7a74",
+              "unitId": "draven",
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 23
+            },
+            {
+              "instanceId": "3d90bd47-0d62-4997-b07c-5624fb629232",
+              "unitId": "gnar",
+              "stars": 2,
+              "items": [],
+              "position": 25
+            },
+            {
+              "instanceId": "0e3d0755-e799-4990-9f6b-104aee7f92bb",
+              "unitId": "twisted-fate",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
+              ],
+              "position": 27
+            }
+          ]
+        }
+      ],
+      "summaryBlockId": "juggernaut-trickshot-vayne-start"
+    },
+    {
       "id": "jazz-vladimir-zeri",
       "title": "三爵士吸血鬼",
       "category": "高费阵容",

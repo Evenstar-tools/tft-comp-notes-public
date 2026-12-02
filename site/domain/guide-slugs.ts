@@ -303,6 +303,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",
     "9583ca20-c0b0-4922-8990-b2f8bebd28be": "lv10",
   } },
+  "juggernaut-trickshot-vayne": { slug: "juggernaut-trickshot-vayne", searchAliases: {
+    "lv8": ["四主宰薇恩", "四花式薇恩", "主宰花式薇恩", "4主宰4花式VN", "4主宰4花式薇恩", "84薇恩", "主宰花式VN"],
+    "lv9-pyke": ["九级派克薇恩", "四主宰四花式派克"],
+    "lv9-vi": ["四主宰花式蔚"],
+  }, boards: {
+    "e0b040c0-33fd-4518-ad07-ee92367599af": "lv8",
+    "f0f82999-ddbc-47e7-b111-9199774b1400": "lv9-pyke",
+    "f477a01a-7cb2-42e6-ad33-0f4e6363f761": "lv9-vi",
+  } },
 };
 
 const sectionIdsBySlug = new Map(Object.entries(guideSlugs).map(([id, guide]) => [guide.slug, id]));
