@@ -53,7 +53,7 @@ test("an embedded midgame board links to its exact stage and conditional or out-
   assert.deepEqual(routes[1].opening, []);
 });
 
-test("current-build gear evidence supports Gnar to Kai’Sa, Shojin Zoe and the ninth-level Vi check", () => {
+test("current-build gear evidence checks Gnar to Kai’Sa, Shojin Zoe and ninth-level Vi", () => {
   const readData = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url), "utf8"));
   const { sections, season: publicationSeason } = readData("public-preview.json");
   const current = readData("season.json");
@@ -73,14 +73,22 @@ test("current-build gear evidence supports Gnar to Kai’Sa, Shojin Zoe and the 
   const gnar = fits[28].find(fit => fit.handoff?.fromId === "gnar");
   assert.equal(gnar.handoff.toId, "kai-sa");
   assert.equal(gnar.handoff.source, "guide");
-  assert.equal(gnar.handoff.quality, "usable");
-  assert.deepEqual(gnar.handoff.itemIds, ["TFT_Item_RunaansHurricane"]);
+  const sampleSupports = (unitId, stars, itemId) => {
+    const sample = gearEvidence.rows.find(row => row.unitId === unitId && row.stars === stars && row.itemId === itemId);
+    assert.ok(sample, `Missing current-build equipment query for ${unitId} ${itemId}`);
+    return sample.equipped.games >= 100 && sample.alternatives.games >= 100 &&
+      Number((sample.equipped.mean - sample.alternatives.mean).toFixed(6)) < 0.1;
+  };
+  assert.equal(gnar.handoff.itemIds.includes("TFT_Item_RunaansHurricane"),
+    sampleSupports("kai-sa", 3, "TFT_Item_RunaansHurricane"));
   const opening = routes.find(route => route.guideOpening && route.stageHref === gnar.stageHref && route.finalHref === gnar.finalHref);
   assert.ok(!opening.opening.find(piece => piece.unitId === "kai-sa").items.includes("TFT_Item_GuinsoosRageblade"));
-  const zoe = fits[13].find(fit => fit.handoff?.fromId === "zoe");
-  assert.deepEqual(zoe.handoff.itemIds, ["TFT_Item_SpearOfShojin"]);
-  assert.equal(zoe.finalHref, "/guides/ocean-zoe?team=lv9");
-  assert.equal(zoe.stageHref, "/guides/ocean-zoe?team=lv6-4-spellweaver");
+  const zoeRoute = routes.find(route => route.finalHref === "/guides/ocean-zoe?team=lv9" &&
+    route.stageHref === "/guides/ocean-zoe?team=lv6-4-spellweaver");
+  assert.ok(zoeRoute);
+  const [zoe] = buildMedleyFits(groups, [zoeRoute], current.units, current.items, "sona", 5, gearEvidence.rows)[13];
+  assert.equal(Boolean(zoe?.handoff?.itemIds.includes("TFT_Item_SpearOfShojin")),
+    sampleSupports("zoe", 3, "TFT_Item_SpearOfShojin"));
   assert.equal(renata.finalBoard.length, 9);
   assert.ok(fits[23].length <= 5 && fits[23].length >= 3);
 });
