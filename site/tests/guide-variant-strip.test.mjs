@@ -32,6 +32,7 @@ const season = read("season");
 const publication = includeRerollBoards(migrateS19GuideSnapshot(read("public-preview")), season);
 const id = suffix => "00000000-0000-4000-8000-00000000" + suffix;
 const patch = { seasonId: "s19-pbe", label: "PBE 19.1c", build: "6037882", effectiveAt: "2026-11-26T03:29:46Z" };
+const pbeEdition = patch.seasonId + "-19.1.0." + patch.build;
 const placement = { minGames: 100, greenThrough: 3.4, redFrom: 4.25 };
 const metatft = "https://www.metatft.com/explorer?tab=comps";
 const {
@@ -41,9 +42,9 @@ const row = (sectionId, suffix, name, mean, overrides = {}) => ({
   sectionId, teamId: id(suffix), clusterId: suffix, name, mean, games: 500, topFourRate: 0.55,
   winRate: 0.12, sourceName: "MetaTFT", carryIds: [], url: metatft, ...overrides,
 });
-// Keep all numerical inputs fixed while exercising the site's authored board IDs and stages.
+// Exercise the site's authored board IDs using a fixed matching PBE cohort.
 const family = {
-  seasonId: publication.season.id, queue: "PBE", patch: "19.1c", build: patch.build, days: 3,
+  seasonId: pbeEdition, queue: "PBE", patch: "19.1c", build: patch.build, days: 3,
   updatedAt: "2026-11-27T14:48:18Z",
   rows: [
     row(oceanGraves, "0076", "七海洋扎克男枪", 4.15, { landingTeamId: id("0075") }),
@@ -75,8 +76,7 @@ function guide(sectionId, batch = family, reviewedRollingPatch) {
   const section = publication.sections.find(section => section.id === sectionId);
   assert.ok(section);
   const teams = sectionTeams(section);
-  const data = section.gameData ?? publication.season;
-  const systems = guideSystems(section, batch, data.id, patch, placement.minGames, reviewedRollingPatch);
+  const systems = guideSystems(section, batch, pbeEdition, patch, placement.minGames, reviewedRollingPatch);
   const boards = system => teams.filter(board => system.boardIds.includes(board.id));
   const comparison = (system, currentId = system.teamId) =>
     guidePromotionRows(guideSystemDisplayBoards(section, boards(system), teams.find(team => team.id === currentId)), rate, placement);

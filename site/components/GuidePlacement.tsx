@@ -1,8 +1,8 @@
 import batch from "@/data/guide-placement.json";
-import coreStats from "@/data/patch-recommendation-stats.json";
+import coreData from "@/data/patch-recommendation-stats.json";
 import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
-import { canRankRecommendations, type GuideFamilyBatch } from "@/domain/guide-family-stats";
+import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
 import { findPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
 import { primaryFirst } from "@/domain/guide-reading";
@@ -15,6 +15,7 @@ import type { Team } from "@/domain/types";
 import { isLiveLaunchTransition, isOfficialEdition, sameEdition } from "@/domain/version-updates";
 import { formatGameCount } from "@/lib/game-count";
 
+const coreStats: RecommendationStats = coreData;
 const placementBatch = batch as PlacementBatch;
 const systemSampleTeams = new Set(placementBatch.records.filter(row => row.systemSample)
   .map(row => row.conditions?.teamId));

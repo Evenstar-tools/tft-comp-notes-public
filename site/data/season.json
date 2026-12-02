@@ -1,7 +1,7 @@
 {
-  "id": "s19-pbe-19.2.0.6059170",
+  "id": "s19-live-19.1.0.6064718",
   "title": "S19 棱彩音乐盛典",
-  "sourceDate": "2026-11-18",
+  "sourceDate": "2026-12-02",
   "units": [
     {
       "id": "elise",
@@ -4366,6 +4366,8 @@
     }
   ],
   "sources": [
+    "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+    "https://sieve.services.riotcdn.net/api/v1/products/teamfighttactics/version-sets/live-global",
     "https://www.metatft.com/new-set#Units",
     "用户本地 S19-资料站/index.html",
     "https://www.datatft.com/database?season=19",

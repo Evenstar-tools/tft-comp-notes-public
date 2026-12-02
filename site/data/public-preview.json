@@ -32531,9 +32531,9 @@
     }
   ],
   "season": {
-    "id": "s19-pbe-19.2.0.6059170",
+    "id": "s19-live-19.1.0.6064718",
     "title": "S19 棱彩音乐盛典",
-    "sourceDate": "2026-11-18",
+    "sourceDate": "2026-12-02",
     "units": [
       {
         "id": "elise",
@@ -32551,15 +32551,15 @@
           "yilisi",
           "yls"
         ],
-        "ability": "变为蜘蛛形态，获得280/330/400生命值。随后向本回合造成最多伤害的敌人发射蛛网，晕眩命中的第一个敌人1.5秒，并造成90/135/200魔法伤害。\n后续施放会治疗230/300/350生命值，然后发射蛛网。",
+        "ability": "变为蜘蛛形态，获得280/330/400/470生命值。随后向本回合造成最多伤害的敌人发射蛛网，晕眩命中的第一个敌人1.5秒，并造成90/135/200/345魔法伤害。\n后续施放会治疗230/300/350/400生命值，然后发射蛛网。",
         "splashImage": "/assets/datatft/elise-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919060&race=&job=&cost=&role=&q=#unit",
         "abilityName": "结茧",
         "mana": "60/120",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32632,15 +32632,15 @@
           "kaiyin",
           "ky"
         ],
-        "ability": "冲刺并挥击，对直线 2 格内的敌人造成 (105/160/240%攻击力＋15/25/45%法强) 物理伤害。\n心之钢升级：降至 70% 生命值时变为暗影刺客，短暂无法被选中，剩余战斗时间内额外造成 35% 魔法伤害。",
+        "ability": "冲刺并挥击，对直线 2 格内的敌人造成 (105/160/240/410% 攻击力＋15/25/45/75% 法强) 物理伤害。\n心之钢本命：降至 70% 生命值时变为影流刺客，短暂无法被选中，剩余战斗时间内额外造成 35% 魔法伤害。",
         "splashImage": "/assets/datatft/kayn-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919141&race=&job=&cost=&role=&q=#unit",
         "abilityName": "夜之黑影",
         "mana": "0/30",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32659,15 +32659,15 @@
           "kainan",
           "kn"
         ],
-        "ability": "被动：受到的所有伤害降低13/16/21。每秒电击邻格的敌人们，造成12/18/30魔法伤害。",
+        "ability": "被动：受到的所有伤害降低13/16/21/24。每秒电击邻格的敌人们，造成12/18/30/50魔法伤害。",
         "splashImage": "/assets/datatft/kennen-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919085&race=&job=&cost=&role=&q=#unit",
         "abilityName": "电流冲击",
         "mana": "0/0",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6014015",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-22"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32725,15 +32725,15 @@
           "liliya",
           "lly"
         ],
-        "ability": "治疗305/375/575/775生命值并打击目标位置，对1格圆形范围内的敌人造成120/180/270魔法伤害和持续5秒的10%弱化。\n弱化：降低造成的伤害",
+        "ability": "治疗305/375/575/775生命值并打击目标位置，对1格圆形范围内的敌人造成120/180/270/460魔法伤害和持续5秒的10%弱化。\n弱化：降低伤害增幅",
         "splashImage": "/assets/datatft/lillia-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919876&race=&job=&cost=&role=&q=#unit",
         "abilityName": "我们爱你们，K/DA",
         "mana": "40/100",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32753,15 +32753,15 @@
           "nikou",
           "nk"
         ],
-        "ability": "召集K/DA粉丝俱乐部，向目标投掷3条彩带，每条彩带造成70/105/155魔法伤害。如果他们击杀敌人，永久获得1%法术加成。",
+        "ability": "召集K/DA粉丝俱乐部，向目标投掷3条彩带，每条彩带造成70/105/155/275 魔法伤害。彩带击杀敌人时，永久获得1%法术加成。",
         "splashImage": "/assets/datatft/neeko-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919518&race=&job=&cost=&role=&q=#unit",
         "abilityName": "K/DA粉丝俱乐部",
         "mana": "0/40",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6014015",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-22"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32784,12 +32784,12 @@
         "ability": "被动：攻击时，治疗自身(12/16/25%法强＋1%最大生命值)生命值。\n阵亡时，转而治疗至满生命值并获得100%攻击速度，但每秒持续失去22%最大生命值。",
         "splashImage": "/assets/datatft/olaf-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919002&race=&job=&cost=&role=&q=#unit",
-        "abilityName": "诸神黄昏摇滚",
+        "abilityName": "末日摇滚",
         "mana": "0/0",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32808,16 +32808,15 @@
           "seti",
           "st"
         ],
-        "ability": "被动：从所有来源获得的最大生命值提高 30%。\n主动：回复 (200/210/220%法强＋4%最大生命值) 生命值，对目标连打两拳，每拳造成相当于自身 7% 最大生命值的物理伤害。\n心之钢升级：每 4 秒回复 4% 最大生命值，血量越低治疗越高，最多提高 100%。",
+        "ability": "被动：从所有来源获得的最大生命值提高 30%。\n主动：回复 (200/210/220/230% 法强＋4% 最大生命值) 生命值，对目标连打两拳，每拳造成相当于自身 7% 最大生命值的物理伤害。\n心之钢本命：每 4 秒回复 4% 最大生命值，血量越低治疗越高，最多提高 100%。",
         "splashImage": "/assets/datatft/sett-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919875&race=&job=&cost=&role=&q=#unit",
         "abilityName": "我行我路",
         "mana": "30/90",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19",
-          "note": "据当前英文说明翻译"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32922,15 +32921,15 @@
           "吉格斯",
           "Ziggs"
         ],
-        "ability": "被动：攻击造成40/60/90额外魔法伤害。\n主动：向目标投掷一颗炸弹，对其造成155/235/355魔法伤害，并对邻格的敌人们造成70/105/160魔法伤害。",
+        "ability": "被动：攻击造成40/60/90/150额外魔法伤害。\n主动：向目标投掷一颗炸弹，对其造成155/235/355/600魔法伤害，并对邻格的敌人们造成70/105/160/275魔法伤害。",
         "splashImage": "/assets/datatft/ziggs-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919115&race=&job=&cost=&role=&q=#unit",
-        "abilityName": "闪粉炸弹",
+        "abilityName": "闪耀三连弹",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -32977,15 +32976,15 @@
           "anni",
           "an"
         ],
-        "ability": "获得持续4秒的325/375/525/700护盾。释放一道锥形火焰，造成80/120/180魔法伤害和持续4秒的1%灼烧和重伤。",
+        "ability": "获得持续4秒的325/375/525/700护盾。释放一道锥形火焰，造成80/120/180/305魔法伤害和持续4秒的1%灼烧和重伤。",
         "splashImage": "/assets/datatft/annie-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919001&race=&job=&cost=&role=&q=#unit",
         "abilityName": "就是我们点的火",
         "mana": "20/80",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33073,15 +33072,15 @@
           "yizeruier",
           "yzre"
         ],
-        "ability": "发射导弹标记目标，再以第二发引爆。爆炸对目标造成 (190/285/440%攻击力＋30/45/70%法强) 物理伤害，对 1 格内的其他敌人造成主目标爆炸伤害 33% 的物理伤害。\n心之钢升级：爆炸伤害提高 25%，每第三次施放改为命中 2 格内的敌人。",
+        "ability": "发射导弹标记目标，再以第二发引爆。爆炸对目标造成 (190/285/440/750% 攻击力＋30/45/70/120% 法强) 物理伤害，对 1 格内的其他敌人造成主目标爆炸伤害 33% 的物理伤害。\n心之钢本命：爆炸伤害提高 25%，每第三次施放改为命中 2 格内的敌人。",
         "splashImage": "/assets/datatft/ezreal-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919081&race=&job=&cost=&role=&q=#unit",
         "abilityName": "咬紧牙关",
         "mana": "0/35",
         "abilitySource": {
-          "label": "Riot PBE 19.1.0.6028987",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-25"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33100,15 +33099,15 @@
           "gulajiasi",
           "gljs"
         ],
-        "ability": "在5秒内变得活力四射，从而每秒回复(2%最大生命值＋60/66/74/85%法强)生命值并且攻击造成(6%最大生命值＋60/80/100%法强)额外魔法伤害。\n每有一名3星【K/DA】友军，这两个效果都会提升12%。",
+        "ability": "在5秒内变得活力四射，从而每秒回复(2%最大生命值＋60/66/74/85%法强)生命值并且攻击造成(6%最大生命值＋60/80/100/170% 法强)额外魔法伤害。\n每有一名3星【K/DA】友军，这两个效果都会提升12%。",
         "splashImage": "/assets/datatft/gragas-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919079&race=&job=&cost=&role=&q=#unit",
         "abilityName": "粉丝欢闹",
         "mana": "30/80",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33127,15 +33126,15 @@
           "eluoyi",
           "ely"
         ],
-        "ability": "主动：治疗300/350/550/900生命值并在一条长2格的直线上造成 120/180/270魔法伤害。\n任务：在玩家战斗期间施放技能时，你每拥有10金币，【俄洛伊】就会获得2名望，每次获得名望最大值出现在70金币。在185名望时，【俄洛伊】晋升为白金认证，从而获得15%伤害减免，并且每次施放技能时转而掉落1金币。\n【俄洛伊】晋升为白金认证！",
+        "ability": "主动：治疗300/350/550/900生命值并在一条长2格的直线上造成 120/180/270/460魔法伤害。\n任务：在玩家战斗期间施放技能时，【俄洛伊】每次获得 2 点基础名望，持有金币每满 10 枚再加 1 点，最多按 70 金币计算。在185名望时，【俄洛伊】晋升为白金认证，从而获得15%伤害减免，并且每次施放技能时转而掉落1金币。",
         "splashImage": "/assets/datatft/illaoi-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919420&race=&job=&cost=&role=&q=#unit",
         "abilityName": "金曲版税",
         "mana": "30/90",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33277,15 +33276,15 @@
           "lakesi",
           "lks"
         ],
-        "ability": "将棱镜抛向空中，随后发出光束轰击棱镜。光束分裂，对目标造成 300/450/675魔法伤害，并对另一名附近的敌人造成160/240/360伤害。每有一个敌人因此阵亡，就会获得8法力值。",
+        "ability": "将棱镜抛向空中，随后发出光束轰击棱镜。光束分裂，对目标造成 300/450/675/1150魔法伤害，并对另一名附近的敌人造成160/240/360/610伤害。每有一个敌人因此阵亡，就会获得8法力值。",
         "splashImage": "/assets/datatft/lux-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919099&race=&job=&cost=&role=&q=#unit",
         "abilityName": "拉克丝拉克丝射线！",
         "mana": "0/40",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33304,15 +33303,15 @@
           "neisesi",
           "nss"
         ],
-        "ability": "创造一个大小为2格的华丽领域，持续5秒。在激活状态下，每秒治疗自身100/130/225生命值，并为领域内的友军治疗20/30/50生命值。敌人会受到30/45/70魔法伤害，如果他们的最大生命值低于【内瑟斯】，则会被沉醉。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
+        "ability": "创造一个大小为2格的华丽领域，持续5秒。在激活状态下，每秒治疗自身100/130/225/335生命值，并为领域内的友军治疗20/30/50/75生命值。敌人会受到30/45/70/120魔法伤害，如果他们的最大生命值低于【内瑟斯】，则会被沉醉。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
         "splashImage": "/assets/datatft/nasus-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919075&race=&job=&cost=&role=&q=#unit",
         "abilityName": "文艺恩主",
         "mana": "25/75",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33331,15 +33330,15 @@
           "qiyana",
           "qyn"
         ],
-        "ability": "被动：奇亚娜的圆环每秒变换颜色。她的技能会根据颜色获得额外效果。\n主动：冲刺，攻击一条直线上的敌人，对目标造成(30/45/70%法强＋210/315/475%攻击力)物理伤害，对其他命中的敌人造成溅射物理伤害。\n红色：造成20%额外伤害\n绿色：治疗自身，数值为造成伤害的20%\n蓝色：返还10法力值\n金色：获得1枚金币，并随机施加其他效果中的一种",
+        "ability": "被动：奇亚娜的圆环会定期改变颜色。她的技能会根据颜色获得额外效果。\n主动：冲刺，攻击一条直线上的敌人，对目标造成(30/45/70%法强＋210/315/475%攻击力)物理伤害，对其他命中的敌人造成一半的物理伤害。\n红色：造成20%额外伤害\n绿色：治疗自身，数值为造成伤害的20%\n蓝色：返还10法力值\n金色：获得1枚金币，并随机施加其他效果中的一种",
         "splashImage": "/assets/datatft/qiyana-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919246&race=&job=&cost=&role=&q=#unit",
         "abilityName": "随机播放歌单",
         "mana": "0/40",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33455,16 +33454,15 @@
           "salefenni",
           "slfn"
         ],
-        "ability": "独立音乐人：向目标释放音符洪流，同时为粉丝摆出造型，在2.5秒里持续造成550/825/1240魔法伤害。\n明日新星：对附近的敌人额外释放 6 枚音符。\n超级巨星：对每个敌人投掷高音音符。",
+        "ability": "独立音乐人：向目标释放音符洪流，同时为粉丝摆出造型，在2.5秒里持续造成550/825/1240/2110魔法伤害。\n明日新星：对附近的敌人额外释放 6 枚音符。\n超级巨星：对每个敌人投掷高音音符。",
         "splashImage": "/assets/datatft/seraphine-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919147&race=&job=&cost=&role=&q=#unit",
         "abilityName": "宠粉直播",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26",
-          "note": "感恩节补丁降低了生成高价值弈子的概率。"
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "在第 2 阶段选秀开始前，刷新商店 4 次。",
@@ -33642,15 +33640,15 @@
           "delaiwen",
           "dlw"
         ],
-        "ability": "向目标投掷一张巨大的旋转唱片，造成155/235/370物理伤害。唱片会留下一个持续3秒的漩涡，使1格内的敌人每秒分摊（125/190/300%攻击力＋15/25/35%法强）物理伤害。",
+        "ability": "向目标投掷一张巨大的旋转唱片，造成155/235/370/630 物理伤害。唱片会留下一个持续3秒的漩涡，使1格内的敌人每秒分摊（125/190/300/510% 攻击力＋15/25/35/60% 法强）物理伤害。",
         "splashImage": "/assets/datatft/draven-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919119&race=&job=&cost=&role=&q=#unit",
         "abilityName": "你让我团团转(就像把飞斧)",
         "mana": "0/60",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33697,15 +33695,15 @@
           "yifulin",
           "yfl"
         ],
-        "ability": "被动：在战斗开始时，传送至当前目标的背后，然后获得持续15秒的隐蔽状态。处于隐蔽状态时，不可被普攻选取，在至少有3名友军存活时，获得50%伤害减免。\n主动：对当前目标造成230/345/550魔法伤害，并对半圆范围内的其他敌人造成90/135/215魔法伤害。无视敌人的40%魔抗。",
+        "ability": "被动：在战斗开始时，传送至当前目标的背后，然后获得持续15秒的隐蔽状态。处于隐蔽状态时，不可被普攻选取，在至少有3 名其他友军存活时，获得50%伤害减免。\n主动：对当前目标造成230/345/550/980魔法伤害，并对半圆范围内的其他敌人造成90/135/215/385魔法伤害。无视敌人的40%魔抗。",
         "splashImage": "/assets/datatft/evelynn-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919028&race=&job=&cost=&role=&q=#unit",
         "abilityName": "VILLAIN(反派)",
         "mana": "0/40",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6014015",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-22"
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "上场 3 名不同的 K/DA 或「非主流」弈子，两种羁绊合计。",
@@ -33737,15 +33735,15 @@
           "jialiao",
           "jla"
         ],
-        "ability": "获得持续4秒的(325/400/550%法强＋10%最大生命值)护盾值。向本场战斗中造成最多伤害的敌人发射风弹，造成120/180/300魔法伤害，并将其晕眩1秒。",
+        "ability": "获得持续4秒的(325/400/550%法强＋10%最大生命值)护盾值。晕眩本场战斗中造成最多伤害的敌人 1 秒，并对其造成 120/180/300 魔法伤害。",
         "splashImage": "/assets/datatft/galio-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919003&race=&job=&cost=&role=&q=#unit",
         "abilityName": "奏响风暴",
         "mana": "50/120",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33766,16 +33764,15 @@
           "奎桑提",
           "kuisangti"
         ],
-        "ability": "获得 550/650/800 护盾，持续 4 秒。冲向并推开目标，使目标和其他被击中的敌人晕眩 1.25 秒，随后重击这些敌人，造成 150/225/360 物理伤害。冲锋结束后嘲讽附近敌人。\n心之钢升级：获得 25 护甲和魔抗，普攻额外造成 (50/75/120%护甲＋50/75/120%魔抗) 物理伤害。",
+        "ability": "获得 550/650/800 护盾，持续 4 秒。冲向并推开目标，使目标和其他被击中的敌人晕眩 1.25 秒，随后重击目标，造成 150/225/360 物理伤害。冲锋结束后嘲讽附近敌人。\n心之钢本命：获得 25 护甲和魔抗，普攻额外造成 (50/75/120%护甲＋50/75/120%魔抗) 物理伤害。",
         "splashImage": "/assets/datatft/k-sante-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919897&race=&job=&cost=&role=&q=#unit",
         "abilityName": "在你的世界！",
         "mana": "70/140",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26",
-          "note": "感恩节补丁修复了护盾异常。"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33794,15 +33791,15 @@
           "kasha",
           "ks"
         ],
-        "ability": "被动：每3次攻击发射3枚飞弹，造成(33/50/80%攻击力＋6/9/15%法强)物理伤害。\n主动：获得持续到战斗结束的15%攻击速度。",
+        "ability": "被动：每3次攻击发射3枚飞弹，造成(33/50/80/135% 攻击力＋6/9/15/25% 法强)物理伤害。\n主动：获得持续到战斗结束的15%攻击速度。",
         "splashImage": "/assets/datatft/kai-sa-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919145&race=&job=&cost=&role=&q=#unit",
         "abilityName": "弹如雨下",
         "mana": "0/30",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33851,12 +33848,12 @@
         "ability": "轰击目标，造成(175/265/450%攻击力＋25/35/60%法强)物理伤害并标记该目标。如果其已被标记，则转而将它引爆，造成额外伤害。\n在引爆或击杀被标记的敌人后，获得持续到战斗结束的8%伤害增幅。",
         "splashImage": "/assets/datatft/senna-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919235&race=&job=&cost=&role=&q=#unit",
-        "abilityName": "混响消亡",
+        "abilityName": "毁灭回响",
         "mana": "0/20",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -33994,15 +33991,15 @@
           "ali",
           "al"
         ],
-        "ability": "被动：战斗开始时拥有6团狐火，并且在施放技能后获得2/2/4团，最多至14团。然后进入心流状态，移动速度提升，并强化后续技能。\n主动：向目标发射所有狐火，每团造成28/42/400魔法伤害。如果在心流状态中，改为向目标发射一颗爱心，造成235/350/2000魔法伤害，并将狐火分摊给2格内的所有敌人。",
+        "ability": "被动：战斗开始时拥有6团狐火，并且在施放技能后获得2/2/4/2 团，最多至14团。然后进入心流状态，移动速度提升，并强化后续技能。\n主动：向目标发射所有狐火，每团造成28/42/400/680 魔法伤害。如果在心流状态中，改为向目标发射一颗爱心，造成235/350/2000/2720 魔法伤害，并将狐火分摊给2格内的所有敌人。",
         "splashImage": "/assets/datatft/ahri-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919103&race=&job=&cost=&role=&q=#unit",
         "abilityName": "让星火坠落",
         "mana": "0/30",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -34063,15 +34060,15 @@
           "laluen",
           "lle"
         ],
-        "ability": "聚光灯照向目标，造成 315/475/2250 魔法伤害。目标周围 2 格内的敌人分摊 340/510/2750 魔法伤害。若目标阵亡，溢出的伤害由最近的 2 名敌人分摊。\n心之钢升级：对目标发射 5 次冲击，每次造成 30/45/72 魔法伤害。",
+        "ability": "聚光灯照向目标，造成 315/475/2250 魔法伤害。目标周围 2 格内的敌人分摊 340/510/2750 魔法伤害。若目标阵亡，溢出的伤害由最近的 2 名敌人分摊。\n心之钢本命：对目标发射 5 次冲击，每次造成 30/45/72 魔法伤害。",
         "splashImage": "/assets/datatft/alune-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919955&race=&job=&cost=&role=&q=#unit",
         "abilityName": "聚光灯",
         "mana": "20/65",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "7 级及以上，上场 4 名不同的「心之钢」或「天才」弈子，两种羁绊合计。",
@@ -34266,7 +34263,7 @@
           "updatedAt": "2026.11.23"
         },
         "unlock": {
-          "text": "7 级及以上，上场 4 名不同的「五杀乐队」或「迅击鼓手」弈子，两种羁绊合计。",
+          "text": "7 级及以上，上场 4 名不同的「五杀摇滚」或「疾风射手」弈子，两种羁绊合计。",
           "raw": "4 unique Pentakill or Swiftstriker Champions.",
           "note": "",
           "source": {
@@ -34296,15 +34293,15 @@
           "leiouna",
           "lon"
         ],
-        "ability": "获得持续4秒的600/750/2000护盾值。召唤7/7/25道光束轰击附近的敌人，每道光束造成50/75/1500魔法伤害，并使目标的魔法抗性降低4。",
+        "ability": "获得持续4秒的600/750/2000/3500护盾值。召唤7/7/25/25 道光束轰击附近的敌人，每道光束造成50/75/1500/2550魔法伤害，并使目标的魔法抗性降低4。",
         "splashImage": "/assets/datatft/leona-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919089&race=&job=&cost=&role=&q=#unit",
         "abilityName": "协调灯光秀",
         "mana": "60/115",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -34455,7 +34452,7 @@
           "updatedAt": "2026.11.23"
         },
         "unlock": {
-          "text": "7 级及以上，场上不同名的「摇滚恶魔」或「花式射手」弈子合计达到 5 星。",
+          "text": "7 级及以上，场上不同名的「摇滚」或「花式射手」弈子合计达到 5 星。",
           "raw": "5 unique star levels of Rock or Trickshot + Level 7",
           "note": "",
           "source": {
@@ -34592,15 +34589,15 @@
           "yongen",
           "ye"
         ],
-        "ability": "被动：技能依赖攻击力与法强中的较高者。普攻造成 58/87/130.5 物理伤害。\n主动：对目标及最多 2 名附近敌人快速挥击 10/10/30 次，每次造成 40/60/350 物理伤害。随后斩击当前目标，造成 185/280/1500 物理伤害。\n心之钢升级：挥击次数多 2 次，且无视 25% 护甲。",
+        "ability": "被动：技能依赖攻击力与法强中的较高者。普攻造成 58/87/130.5 物理伤害。\n主动：对目标及最多 2 名附近敌人快速挥击 10/10/30 次，每次造成 40/60/350 物理伤害。随后斩击当前目标，造成 185/280/1500 物理伤害。\n心之钢本命：挥击次数多 2 次，且无视 25% 护甲。",
         "splashImage": "/assets/datatft/yone-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919777&race=&job=&cost=&role=&q=#unit",
         "abilityName": "两面",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         }
       },
       {
@@ -34714,15 +34711,15 @@
           "akali（K/DA）",
           "akl（K/DA）"
         ],
-        "ability": "踩着滑板滑过由未被喷涂的敌人所连成的最长直线，对这些敌人造成(70/105/5000%攻击力＋10/15/999%法强)物理伤害并且对他们及沿途的格子喷涂颜料。被涂上颜料或处于颜料格子上的敌人会被施加10%的易损效果。\n每施放3次技能后，将引燃颜料，对所有被涂上颜料或处于颜料格子上的敌人造成260/390/19496.75物理伤害。\n易损：提升受到的伤害",
+        "ability": "踩着滑板滑过由未被喷涂的敌人所连成的最长直线，对这些敌人造成(70/105/5000/10000% 攻击力＋10/15/999/2000% 法强)物理伤害并且对他们及沿途的格子喷涂颜料。被涂上颜料或处于颜料格子上的敌人会被施加10%的易损效果。\n每施放3次技能后，将引燃颜料，对所有被涂上颜料或处于颜料格子上的敌人造成260/390/19496.75/39000物理伤害。\n易损：提升受到的伤害",
         "splashImage": "/assets/datatft/akali-kda-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919952&race=&job=&cost=&role=&q=#unit",
         "abilityName": "滑板少女",
         "mana": "0/45",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "MetaTFT PBE 19.1.0.6045507",
+          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "在尚未解锁「真实伤害」阿卡丽时，让不同名的 K/DA 弈子合计达到 12 星。",
@@ -34757,12 +34754,12 @@
         "ability": "B面被动：每参与击杀4次，获得1/1/10玩家生命值。\n主动：快速斩击当前目标，造成520/780/9999魔法伤害，对坦克额外造成50%伤害。在施放技能的状态下，获得25%伤害减免并且无法被攻击选作目标。\n随后，闪烁越过目标并投掷一枚炸弹，造成560/875/9999魔法伤害，该伤害由2/2/8格内的所有敌人分摊。",
         "splashImage": "/assets/datatft/akali-true-damage-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919953&race=&job=&cost=&role=&q=#unit",
-        "abilityName": "多米诺式击杀",
+        "abilityName": "像多米诺被推翻",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "另一形态的阿卡丽尚未解锁时，累计获得 320 点「真实伤害」珠光贵气。",
@@ -34792,15 +34789,15 @@
           "efeiliusi",
           "efls"
         ],
-        "ability": "被动：每攻击 4 次获得一把飞轮刃，最多 15 把。每把飞轮刃使普攻额外造成 7/10/200 物理伤害。飞轮刃叠满后获得 30/30/500% 攻击力和无限射程。\n主动：向最近的 3 名敌人发射弹体，造成 (315/475/3000%攻击力＋60/90/300%法强) 物理伤害。弹体分裂成 16 发，每发对路径上的敌人造成 56.25/84.75/3300 物理伤害。获得 75% 攻速，持续 4 秒。\n心之钢升级：开战时自带 5 把飞轮刃。",
+        "ability": "被动：每攻击 4 次获得一把飞轮刃，最多 15 把。每把飞轮刃使普攻额外造成 7/10/200 物理伤害。飞轮刃叠满后获得 30/30/500% 攻击力和无限射程。\n主动：向最近的 3 名敌人发射弹体，造成 (315/475/3000%攻击力＋60/90/300%法强) 物理伤害。弹体分裂成 16 发，每发对路径上的敌人造成 56.25/84.75/3300 物理伤害。获得 75% 攻速，持续 4 秒。\n心之钢本命：开战时自带 5 把飞轮刃。",
         "splashImage": "/assets/datatft/aphelios-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919523&race=&job=&cost=&role=&q=#unit",
         "abilityName": "“邦呀 邦呀 邦呀”",
         "mana": "40/180",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "上场 2 星拉露恩或 2 星永恩。",
@@ -35013,7 +35010,7 @@
           "updatedAt": "2026.11.19"
         },
         "unlock": {
-          "text": "让场上不同名的「五杀乐队」弈子合计达到 9 星。",
+          "text": "让场上不同名的「五杀摇滚」弈子合计达到 9 星。",
           "raw": "9 unique star levels of Pentakill.",
           "note": "",
           "source": {
@@ -35438,15 +35435,15 @@
           "shimiqi",
           "Smeech（译名待核）"
         ],
-        "ability": "被动：每次攻击获得 1～4 节拍，三星时获得 4～10 节拍。每 4 秒施放一次技能。\n主动：获得 250/375/40000 护盾，持续 3/3/10 秒，并对 2 格内的敌人造成物理伤害。随后连击当前目标 4 次，每击的伤害随节拍增加。\n当累积释放的节拍达到门槛，获得一个当前未激活羁绊的纹章，随后提高下一次的门槛。",
+        "ability": "被动：每次攻击获得 1～4 节拍，三星时获得 4～10 节拍。每 4 秒施放一次技能。\n主动：获得 250/375/40000 护盾，持续 3/3/10 秒，对 2 格内的敌人造成 100/150/4000 物理伤害，再连击当前目标 4 次。每击造成 215/325/2600 物理伤害，每点节拍再加 12/18/350。\n首次累积释放 15 点节拍时，获得一个当前未激活羁绊的纹章，随后提高下一次的门槛。",
         "splashImage": "/assets/datatft/smeech-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919958&race=&job=&cost=&role=&q=#unit",
         "abilityName": "节奏上扬",
         "mana": "0/4",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "9 级及以上，同时激活至少 9 个非唯一羁绊。",
@@ -35474,15 +35471,15 @@
           "suona",
           "sn"
         ],
-        "ability": "被动：娑娜免疫控制且不会普攻。每 3 秒回复 30/30/100 法力，对最近的 3/3/10 名敌人造成 120/180/1000 魔法伤害，并给 2/2/5 名友军各施加 40/65/9999 护盾，持续 3/3/10 秒。\n主动：释放音波，对全体敌人造成共计 1650/2600/9999999 魔法伤害，由敌人分摊，并将他们晕眩 2/2/30 秒。友军分摊 250/500/99999 护盾，持续 5/5/10 秒。",
+        "ability": "被动：娑娜不可阻挡且不会普攻。每 3 秒回复 30/30/100 基础法力，对最近的 3/3/10 名敌人造成 120/180/1000 魔法伤害，并给 2/2/5 名友军各施加 40/65/9999 护盾，持续 3/3/10 秒。\n主动：释放音波，对全体敌人造成共计 1650/2600/9999999 魔法伤害，由敌人分摊，并将他们晕眩 2/2/30 秒。友军分摊 250/500/99999 护盾，持续 5/5/10 秒。\n心之钢本命（客串心之钢时）：额外获得 2/2/30 法力回复。",
         "splashImage": "/assets/datatft/sona-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919037&race=&job=&cost=&role=&q=#unit",
         "abilityName": "客串：娑娜",
         "mana": "0/220",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
+          "label": "MetaTFT PBE 19.1.0.6045507",
           "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "updatedAt": "2026-11-28"
         },
         "unlock": {
           "text": "10 级及以上，让「合奏」弈子在玩家对战中累计获得 20 次灵感。",
@@ -35501,26 +35498,26 @@
     "traits": [
       {
         "id": "8-bit",
-        "name": "8比特",
+        "name": "8 位机",
         "nameEn": "8-Bit",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "全队造成的伤害计入总分，厄运小姐的伤害算三倍。每次打破一个分数纪录就能领奖。",
+        "description": "(1) 记录你队伍造成的伤害，其中厄运小姐的伤害按三倍计算。每当你刷新最高分，就能获得一份奖励。",
         "image": "/assets/trait-8bit.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "8位电玩乐",
-          "8 位机"
-        ],
-        "gameName": "8比特"
+          "8比特",
+          "8比特音乐",
+          "8位电玩乐"
+        ]
       },
       {
         "id": "beach-pop",
-        "name": "海之歌",
+        "name": "海滩流行",
         "nameEn": "Beach Pop",
         "axis": "row",
         "thresholds": [
@@ -35535,49 +35532,46 @@
         "countMode": "unique",
         "aliases": [
           "海洋之歌",
-          "海滩流行"
-        ],
-        "gameName": "海之歌"
+          "海之歌"
+        ]
       },
       {
         "id": "beat-master",
-        "name": "节奏大师",
+        "name": "节拍大师",
         "nameEn": "Beat Master",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "芮尔降到 50% 生命值时上马，2 秒内回满血。骑乘时最大法力值减少 40，每第三次普攻按自身护甲和魔抗对一条直线造成魔法伤害。",
+        "description": "芮尔降到 50% 生命值时上马，1.5 秒内回满血。骑乘时最大法力值减少 45，每第三次普攻对直线上的敌人造成相当于自身护甲与魔抗之和 70%／105%／500% 的魔法伤害（一至三星）。",
         "image": "/assets/trait-beatmaster.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "节拍大师"
-        ],
-        "gameName": "节奏大师"
+          "节奏大师"
+        ]
       },
       {
         "id": "boy-band",
-        "name": "幻翎BOYS",
+        "name": "男团",
         "nameEn": "Boy Band",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "一、二星洛带 2 个可摆放的分身，三星洛带 9 个。分身有洛 50% 的最大生命值，造成他 30% 的伤害，并复制他的成装、光明装备和纹章。",
+        "description": "(1) 洛会伴随可放置的分身作战，分身拥有他一部分最大生命值、可造成伤害，并复制他的成装与光明装（Completed and Radiant items）。",
         "image": "/assets/trait-boyband.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "男团"
-        ],
-        "gameName": "幻翎BOYS"
+          "幻翎BOYS"
+        ]
       },
       {
         "id": "classical",
-        "name": "古典乐",
+        "name": "古典",
         "nameEn": "Classical",
         "axis": "row",
         "thresholds": [
@@ -35585,15 +35579,14 @@
           4,
           6
         ],
-        "description": "成员以各自的方式使敌人陷入迷醉。每名敌人每维持 6 秒迷醉，成员的伤害增幅就提高 1%。",
+        "description": "古典英雄会以各自独特的方式「迷醉」（Captivate）敌人。他们获得伤害增幅，且每当有敌人处于迷醉状态时，伤害增幅会周期性提高。 (2) 额外伤害增幅；被迷醉的敌人造成的伤害降低。 (4) 额外伤害增幅；被迷醉的敌人阵亡时抛出玫瑰，为一名古典英雄治疗。 (6) 额外伤害增幅；被迷醉的敌人阵亡时有机会加入你的备战席。",
         "image": "/assets/traits/classical.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "古典"
-        ],
-        "gameName": "古典乐"
+          "古典乐"
+        ]
       },
       {
         "id": "composer",
@@ -35603,7 +35596,7 @@
         "thresholds": [
           1
         ],
-        "description": "商店可能刷出神秘乐器，每种稀有度各一件。每收集一件，全队获得 3% 法强，玛尔扎哈获得双倍。集齐五件且最强的玛尔扎哈累计造成 6 万伤害，解锁纳什男爵。",
+        "description": "(1) 商店中可能出现「神秘乐器」（Mystical Instruments）。每种稀有度各有一件。 每拥有 1 件，你的队伍就获得额外法术强度。玛尔扎哈获得双倍。 若他已造成足够伤害且你集齐全部 5 件乐器，玛尔扎哈会写出他的杰作，解锁纳什男爵。",
         "image": "/assets/trait-composer.svg",
         "dynamic": false,
         "provisional": true,
@@ -35611,21 +35604,20 @@
       },
       {
         "id": "country",
-        "name": "乡村音乐",
+        "name": "乡村",
         "nameEn": "Country",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "开战时，最强的阿利斯塔若有超过 500 点额外生命值，获得 15% 伤害减免。",
+        "description": "开战时，最强的阿利斯塔若有超过 450 点额外生命值，获得 15% 伤害减免。",
         "image": "/assets/trait-country.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "乡村"
-        ],
-        "gameName": "乡村音乐"
+          "乡村音乐"
+        ]
       },
       {
         "id": "disco",
@@ -35635,7 +35627,7 @@
         "thresholds": [
           1
         ],
-        "description": "全队每秒回复 0.8% 最大生命值。努努和威朗普在一场战斗中施法 6 次，全队获得 125% 攻速。",
+        "description": "全队每秒回复 0.8% 最大生命值。累计施放 6 次技能后进入迪斯科狂热，全队获得 125% 攻速。",
         "image": "/assets/trait-disco.svg",
         "dynamic": false,
         "provisional": true,
@@ -35649,7 +35641,7 @@
         "thresholds": [
           2
         ],
-        "description": "贾克斯施法时发射光束，蔚的技能获得额外猛击和治疗。",
+        "description": "(2) EDM 技能会变得更难、更好、更快、更强。",
         "image": "/assets/trait-edm.svg",
         "dynamic": false,
         "provisional": true,
@@ -35663,7 +35655,7 @@
         "thresholds": [
           1
         ],
-        "description": "开战时，若阿木木身边六格都没有友军，按他的一、二、三星分别获得 25、40、55 点护甲和魔抗。",
+        "description": "(1) 若阿木木在战斗开始时没有相邻友军，他会获得额外护甲与魔法抗性。",
         "image": "/assets/trait-emo.svg",
         "dynamic": false,
         "provisional": true,
@@ -35674,22 +35666,21 @@
       },
       {
         "id": "freestyle",
-        "name": "说唱女王",
+        "name": "自由说唱",
         "nameEn": "Freestyle",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "真实伤害阿卡丽的被动随唱片切换。A 面赚金币，B 面回复小小英雄生命值。",
+        "description": "(1) 阿卡丽会在真实伤害唱片的两面获得不同的被动。A 面产出金币，B 面恢复玩家生命值。",
         "image": "/assets/trait-freestyle.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "即兴说唱",
-          "自由说唱"
-        ],
-        "gameName": "说唱女王"
+          "说唱女王",
+          "即兴说唱"
+        ]
       },
       {
         "id": "goth",
@@ -35699,7 +35690,7 @@
         "thresholds": [
           1
         ],
-        "description": "每场战斗中，最强的泽丽首次对某个敌人造成伤害时，从该敌人身上偷取 8% 攻击力。",
+        "description": "每场战斗中，最强的泽丽首次对一名敌人造成伤害时，蝙蝠从该敌人处偷取 8% 攻击力并交给泽丽。",
         "image": "/assets/trait-goth.svg",
         "dynamic": false,
         "provisional": true,
@@ -35707,7 +35698,7 @@
       },
       {
         "id": "gu-feng",
-        "name": "国风",
+        "name": "古风",
         "nameEn": "Gu Feng",
         "axis": "row",
         "thresholds": [
@@ -35721,9 +35712,8 @@
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "古风"
-        ],
-        "gameName": "国风"
+          "国风"
+        ]
       },
       {
         "id": "heartsteel",
@@ -35753,7 +35743,7 @@
           4,
           5
         ],
-        "description": "高能流行弈子获得生命值和攻速。玩家对战后，一至四星分别产生 3/6/12/40 点热度，每次参与击杀额外产生 1 点。达到新的热度等级时获得奖励。200 热度奖励 1 个微型英雄复制器和 1 金币。",
+        "description": "弈子按星级在玩家对战后获得 3/6/12/40 点热力值，每次参与击杀再得 1 点。累积热力升级可领取奖励。 (2) 获得 100 生命值和 10% 攻速。 (3) 获得 200 生命值和 15% 攻速，热力值变为 1.5 倍。 (4) 获得 300 生命值和 25% 攻速，热力值变为 3 倍。 (5) 获得 500 生命值和 40% 攻速，热力值变为 3.5 倍。",
         "image": "/assets/traits/hyperpop.svg",
         "dynamic": false,
         "provisional": true,
@@ -35765,7 +35755,7 @@
       },
       {
         "id": "illbeats",
-        "name": "大触打击乐",
+        "name": "酷炫节拍",
         "nameEn": "Illbeats",
         "axis": "row",
         "thresholds": [
@@ -35773,35 +35763,32 @@
           3,
           4
         ],
-        "description": "在混音器里分配分贝来选择属性。大触打击乐弈子获得完整混音加成，其余队友获得一半。",
+        "description": "打开「酷炫节拍混音器」（Illbeats Mixer）来分配「分贝」（Decibels）。酷炫节拍英雄会根据你的混音获得不同属性。你的队伍获得该混音的一部分。 (2) 分贝 (3) 分贝 (4) 分贝。混音效果更强。 生命值 攻击力 法术强度 击杀时的金币概率",
         "image": "/assets/trait-illbeats.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "病拍",
-          "酷炫节拍"
-        ],
-        "gameName": "大触打击乐"
+          "大触打击乐",
+          "病拍"
+        ]
       },
       {
         "id": "indie",
-        "name": "独立音乐人",
+        "name": "独立",
         "nameEn": "Indie",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "战斗结束后，萨勒芬妮吸引粉丝并送出随机弈子。你第一次合出三星弈子时，她成为新星，升级技能并发放订阅奖励。累计合出 4 个三星弈子后，她成为巨星。",
+        "description": "(1) 战斗结束后，萨勒芬妮会吸引新的粉丝，为你提供一个随机英雄。 当你把某个英雄升到 3 星时，她会成为「新星」（Rising Star），升级她的技能并给予你一份特别的订阅者奖励。 在足够多的英雄达到 3 星后，她会成为「巨星」（Superstar）！",
         "image": "/assets/trait-indie.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "独立音乐",
-          "独立"
-        ],
-        "gameName": "独立音乐人"
+          "独立音乐"
+        ]
       },
       {
         "id": "ionic-spark",
@@ -35814,7 +35801,7 @@
           7,
           10
         ],
-        "description": "成员获得生命值。每 4 秒，粉丝向成员送出一轮信件或礼物。\n（3）获得 100 生命值。每封信回复 2% 生命值并提供 8% 攻速。\n（5）获得 225 生命值。专属礼物提供 22% 攻击力或法术强度。\n（7）获得 400 生命值。每打完两场玩家对战获得金币和一个消耗品。\n（10）完成专属棱彩任务后，粉丝冲上舞台，造成波次伤害。",
+        "description": "成员获得生命值。每 4 秒，粉丝向成员送出一轮信件或礼物。\n（3）获得 100 生命值。每封信回复 2% 生命值并提供 7% 攻速。\n（5）获得 225 生命值。专属礼物提供 22% 攻击力或法术强度。\n（7）获得 400 生命值。每打完两场玩家对战获得金币和一个消耗品。\n（10）完成专属棱彩任务后，粉丝冲上舞台，造成波次伤害。",
         "image": "/assets/trait-ionicspark.svg",
         "dynamic": false,
         "provisional": true,
@@ -35822,7 +35809,7 @@
       },
       {
         "id": "jazz",
-        "name": "爵士乐",
+        "name": "爵士",
         "nameEn": "Jazz",
         "axis": "row",
         "thresholds": [
@@ -35830,15 +35817,14 @@
           3,
           4
         ],
-        "description": "每激活一种非唯一羁绊，全队就能获得一份生命值和伤害增幅。",
+        "description": "每有 1 个已激活的羁绊（唯一羁绊除外），你的队伍就获得额外生命值与伤害增幅。 (2) 额外生命值、额外伤害增幅 (3) 额外生命值、额外伤害增幅 (4) 额外生命值、额外伤害增幅",
         "image": "/assets/trait-jazz.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "爵士"
-        ],
-        "gameName": "爵士乐"
+          "爵士乐"
+        ]
       },
       {
         "id": "k-da",
@@ -35854,7 +35840,7 @@
           15,
           21
         ],
-        "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使最大法力值降低 10%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
+        "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使技能的法力消耗降低 10%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
         "image": "/assets/traits/k-da.svg",
         "dynamic": false,
         "provisional": true,
@@ -35866,26 +35852,25 @@
       },
       {
         "id": "mariachi",
-        "name": "马里亚奇",
+        "name": "墨西哥流浪乐",
         "nameEn": "Mariachi",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "奈德丽施法时若生命值高于 75%，变为豹形扑击。否则先治疗自己，再投出标枪。生命值降到 50% 以下时，她跳开并变回人形。",
+        "description": "(1) 当奈德丽在生命值高于某阈值时施放技能，她会变身为美洲狮形态并施放「扑击派对」（Pounce Party）。否则她施放「生命之舞」（Dance of Life）。 每当她生命值降到阈值以下，她会跳开并变回人形态。",
         "image": "/assets/trait-mariachi.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "流浪乐队",
-          "墨西哥流浪乐"
-        ],
-        "gameName": "马里亚奇"
+          "马里亚奇",
+          "流浪乐队"
+        ]
       },
       {
         "id": "melodic-heart",
-        "name": "灵罗吉他",
+        "name": "旋律之心",
         "nameEn": "Melodic Heart",
         "axis": "special",
         "thresholds": [
@@ -35897,32 +35882,30 @@
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "旋律之心"
-        ],
-        "gameName": "灵罗吉他"
+          "灵罗吉他"
+        ]
       },
       {
         "id": "one-monster-band",
-        "name": "一只怪乐团",
+        "name": "一人乐队",
         "nameEn": "One Monster Band",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "纳什男爵占 2 人口，并且不可阻挡。他第一次施法后，从所有敌人身上偷取攻击力、法强、攻速和暴击率。",
+        "description": "纳什男爵占 2 人口，并且不可阻挡。他第一次施法后，从所有敌人身上各偷取 5% 攻击力、法强、攻速和暴击率。",
         "image": "/assets/trait-onemonsterband.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "怪兽乐队",
-          "一人乐队"
-        ],
-        "gameName": "一只怪乐团"
+          "一只怪乐团",
+          "怪兽乐队"
+        ]
       },
       {
         "id": "pentakill",
-        "name": "五杀乐队",
+        "name": "五杀摇滚",
         "nameEn": "Pentakill",
         "axis": "row",
         "thresholds": [
@@ -35936,35 +35919,32 @@
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "五杀",
-          "五杀摇滚"
-        ],
-        "gameName": "五杀乐队"
+          "五杀乐队",
+          "五杀"
+        ]
       },
       {
         "id": "r-b",
-        "name": "R&B",
+        "name": "节奏布鲁斯",
         "nameEn": "R&B",
         "axis": "row",
         "thresholds": [
           1,
           2
         ],
-        "description": "队伍受到的技能伤害降低。两位成员同时登场时，最强的梅尔和芮尔会共享伤害与治疗。",
+        "description": "(1) 你的队伍受到的技能伤害降低。 (2) 你最强的梅尔与芮尔会被「灵魂链接」。梅尔受到的一部分伤害会转移给芮尔。芮尔会按梅尔造成伤害的一定比例治疗。",
         "image": "/assets/trait-rb.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "R＆B",
-          "RB",
-          "节奏布鲁斯"
-        ],
-        "gameName": "R&B"
+          "RB"
+        ]
       },
       {
         "id": "rock",
-        "name": "摇滚恶魔",
+        "name": "摇滚",
         "nameEn": "Rock",
         "axis": "row",
         "thresholds": [
@@ -35973,34 +35953,32 @@
           5,
           7
         ],
-        "description": "召唤地狱偶像。上场的摇滚恶魔星级越高，偶像越强。\n（3）召唤地狱偶像。\n（4）摇滚恶魔造成伤害时，偶像回复相当于该伤害 10% 的生命值。\n（5）偶像的法力为 30。每第三次攻击改为重击，造成 110% 攻击力的物理伤害并回复相当于 85% 法强的生命值。施法的冲击波造成 450 魔法伤害。\n（7）偶像的法力为 80，重击伤害提高到 175% 攻击力，治疗提高到 120% 法强，冲击波伤害提高到 650。每存活 3 秒发射 2 道电击，重复摇滚恶魔伤害的 18%。",
+        "description": "召唤地狱偶像。上场的摇滚恶魔星级越高，偶像越强。\n（3）召唤地狱偶像。\n（4）摇滚恶魔造成伤害时，偶像回复相当于该伤害 10% 的生命值。\n（5）偶像起始／最大法力变为 30／80。每第三次攻击改为重击，造成 115% 攻击力的物理伤害并回复相当于 85% 法强的生命值。向敌人最多的方向发出冲击波，造成 450 魔法伤害，每穿过一个敌人伤害降低 40%。\n（7）偶像重击伤害提高到 175% 攻击力，治疗提高到 120% 法强，冲击波伤害提高到 650。每存活 3 秒发射 2 道电击，重复摇滚恶魔伤害的 18%。",
         "image": "/assets/traits/rock.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "摇滚乐",
-          "摇滚"
-        ],
-        "gameName": "摇滚恶魔"
+          "摇滚恶魔"
+        ]
       },
       {
         "id": "synthwave",
-        "name": "合成器浪潮",
+        "name": "合成波",
         "nameEn": "Synthwave",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "盖伦降到 35% 生命值时，获得持续 6 秒的护盾。护盾值等于他本场战斗已获得治疗量与护盾量之和的 50%。",
+        "description": "(1) 达到某个生命值阈值时，获得一个临时护盾，护盾值相当于本场战斗中获得的治疗与护盾量的一部分。",
         "image": "/assets/trait-synthwave.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "合成波"
-        ],
-        "gameName": "合成器浪潮"
+          "合成器浪潮"
+        ]
       },
       {
         "id": "tango",
@@ -36010,7 +35988,7 @@
         "thresholds": [
           1
         ],
-        "description": "崔斯特选择最近的一名友军当舞伴。两人获得 15% 攻速，造成伤害时给目标施加持续 3 秒的 1% 灼烧和 33% 重伤。",
+        "description": "(1) 卡牌大师会把距离最近的友军标记为他的「探戈舞伴」。两人因热情而燃烧，获得攻击速度。他们的伤害会让敌人灼烧与重伤一段时间。 灼烧（Burn）：每秒造成目标最大生命值一定百分比真实伤害。 重伤（Wound）：降低受到的治疗效果。",
         "image": "/assets/trait-tango.svg",
         "dynamic": false,
         "provisional": true,
@@ -36041,7 +36019,7 @@
           4,
           6
         ],
-        "description": "全队获得法术强度，法师获得更高的加成。",
+        "description": "你的队伍获得法术强度，法师获得更多。 (2) 额外法术强度，法师获得更多 (4) 额外法术强度，法师获得更多 (6) 额外法术强度，法师获得更多",
         "image": "/assets/trait-arcanist.svg",
         "dynamic": false,
         "provisional": true,
@@ -36052,7 +36030,7 @@
       },
       {
         "id": "bodyguard",
-        "name": "护卫",
+        "name": "保镖",
         "nameEn": "Bodyguard",
         "axis": "column",
         "thresholds": [
@@ -36060,19 +36038,18 @@
           4,
           6
         ],
-        "description": "激活护卫后，只要有护卫存活，全队就获得 15 点护甲和魔抗。护卫按档位获得额外双抗。",
+        "description": "只要至少有一名保镖存活，你的队伍就获得额外护甲与魔法抗性。保镖获得更多。 (2) 保镖获得额外护甲与魔法抗性 (4) 保镖获得额外护甲与魔法抗性 (6) 保镖获得额外护甲与魔法抗性",
         "image": "/assets/trait-bodyguard.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "保镖"
-        ],
-        "gameName": "护卫"
+          "护卫"
+        ]
       },
       {
         "id": "choreographer",
-        "name": "编舞师",
+        "name": "编舞",
         "nameEn": "Choreographer",
         "axis": "column",
         "thresholds": [
@@ -36081,15 +36058,14 @@
           4,
           5
         ],
-        "description": "开战时，前两排友军获得护盾，后两排友军获得伤害增幅。编舞师获得双倍效果。",
+        "description": "在前 2 排开战的友军获得护盾。其他所有友军获得伤害增幅。编舞英雄获得双倍效果。 (2) 护盾；伤害增幅 (3) 护盾；伤害增幅 (4) 护盾；伤害增幅 (5) 护盾；伤害增幅",
         "image": "/assets/trait-choreographer.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
-          "编舞"
-        ],
-        "gameName": "编舞师"
+          "编舞师"
+        ]
       },
       {
         "id": "collab",
@@ -36100,7 +36076,7 @@
           3,
           5
         ],
-        "description": "合奏弈子每累计造成或受到 8 次伤害就获得灵感，提高攻击力和法强。玩家对战中每触发 7 次灵感，获得合奏弈子的复制体。",
+        "description": "娑娜自带合奏，其余成员每局重新选定。合奏弈子每累计造成或受到 8 次伤害就获得灵感，增强攻击力和法术强度。玩家对战中每触发 7 次灵感，获得合奏弈子的复制体。 (3) 灵感提供 8% 攻击力和法术强度。 (5) 灵感提供 20% 攻击力和法术强度。",
         "image": "/assets/trait-collab.svg",
         "dynamic": true,
         "provisional": true,
@@ -36118,7 +36094,7 @@
           2,
           4
         ],
-        "description": "成员用技能发射飞行道具时，会额外发射一枚较弱的飞行道具。",
+        "description": "当安可英雄用技能发射投射物时，会额外发射一个效果降低的投射物。 (2) 降低的投射物效果 (4) 降低的投射物效果",
         "image": "/assets/trait-encore.svg",
         "dynamic": false,
         "provisional": true,
@@ -36129,7 +36105,7 @@
       },
       {
         "id": "frontman",
-        "name": "主唱",
+        "name": "泰坦",
         "nameEn": "Frontman",
         "axis": "column",
         "thresholds": [
@@ -36137,58 +36113,48 @@
           4,
           6
         ],
-        "description": "全队获得 100 最大生命值。主唱获得额外生命值，首次施法后加成提高。",
+        "description": "全队获得 100 最大生命值。泰坦获得额外生命值，首次施法后加成提高。 (2) 额外生命值为 15%，首次施法后提高到 25%。 (4) 额外生命值为 22%，首次施法后提高到 40%。 (6) 额外生命值为 35%，首次施法后提高到 60%。",
         "image": "/assets/trait-frontman.svg",
         "dynamic": false,
         "provisional": true,
-        "countMode": "unique",
-        "gameName": "主唱",
-        "aliases": [
-          "泰坦"
-        ]
+        "countMode": "unique"
       },
       {
         "id": "hitmaker",
-        "name": "制作人",
+        "name": "金曲制作人",
         "nameEn": "Hitmaker",
         "axis": "column",
         "thresholds": [
           2,
           4
         ],
-        "description": "制作人获得 12% 攻击力。携带装备最多的制作人成为大腕射手，获得额外攻击力。",
+        "description": "制作人获得 12% 攻击力。携带装备最多的制作人成为金曲制作人，获得额外攻击力。\n（2）1 名金曲制作人额外获得 20% 攻击力。\n（4）2 名金曲制作人各额外获得 40% 攻击力。",
         "image": "/assets/trait-hitmaker.svg",
         "dynamic": false,
         "provisional": true,
-        "countMode": "unique",
-        "gameName": "制作人",
-        "aliases": [
-          "金曲制作人"
-        ]
+        "countMode": "unique"
       },
       {
         "id": "hype-man",
-        "name": "气氛大王",
+        "name": "气氛组",
         "nameEn": "Hype Man",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "高能流行弈子每造成 2500 伤害，或每承受 2500 伤害，额外攒 1 点热力。",
+        "description": "(1) 每当超流行英雄造成足够伤害或承受足够伤害时，额外储存 1 点超流行「Hype」。",
         "image": "/assets/trait-hypeman.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "气氛组大王",
-          "气氛担当",
-          "气氛组"
-        ],
-        "gameName": "气氛大王"
+          "气氛担当"
+        ]
       },
       {
         "id": "juggernaut",
-        "name": "主宰",
+        "name": "主唱",
         "nameEn": "Juggernaut",
         "axis": "column",
         "thresholds": [
@@ -36196,13 +36162,14 @@
           4,
           6
         ],
-        "description": "主宰获得伤害减免。损失生命值越多，减免越高。",
+        "description": "主唱获得伤害减免。损失生命值越多，减免越高。 (2) 伤害减免从 15% 增至 25%。 (4) 伤害减免从 25% 增至 35%。 (6) 伤害减免从 35% 增至 45%。",
         "image": "/assets/trait-juggernaut.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
-        "aliases": [],
-        "gameName": "主宰"
+        "aliases": [
+          "主宰"
+        ]
       },
       {
         "id": "manager",
@@ -36214,7 +36181,7 @@
           3,
           4
         ],
-        "description": "开战时站在聚光灯格的友军立即获得加成，此后每 5 秒触发一次。",
+        "description": "获得 1 个「聚光灯格」（Spotlight Hex）。在该格开始战斗的友军会在战斗开始时以及此后周期性获得增益。 (2) 额外攻击力与法术强度 (3) 以及法力 (4) 并且他们会掉落金币！",
         "image": "/assets/trait-manager.svg",
         "dynamic": false,
         "provisional": true,
@@ -36234,7 +36201,7 @@
           4,
           5
         ],
-        "description": "全队获得 1 法力回复，天才获得更高的法力回复。",
+        "description": "你的队伍获得额外法力回复。天才获得更多。 (2) 额外法力回复 (3) 额外法力回复 (4) 额外法力回复 (5) 额外法力回复；生命值最低的友军会按天才技能造成伤害的一定比例治疗。",
         "image": "/assets/trait-prodigy.svg",
         "dynamic": false,
         "provisional": true,
@@ -36242,19 +36209,20 @@
       },
       {
         "id": "producer",
-        "name": "音乐总监",
+        "name": "制作人",
         "nameEn": "Producer",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "娑娜上场后可选择一支乐队加入，为该乐队提供羁绊数。她的额外攻击力和攻速全部转为法强。",
+        "description": "(1) 当场上有娑娜时，选择一支乐队作为「主打」，并获得该乐队的羁绊。 娑娜会把所有额外攻击力与攻击速度转化为法术强度。",
         "image": "/assets/trait-producer.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
-        "aliases": [],
-        "gameName": "音乐总监"
+        "aliases": [
+          "音乐总监"
+        ]
       },
       {
         "id": "record-mogul",
@@ -36264,7 +36232,7 @@
         "thresholds": [
           1
         ],
-        "description": "立即获得一份唱片合同，此后每 4 回合再得一份。签约弈子获得 5% 伤害增幅，每次击杀为蒙多医生增加 25 点永久生命值。卖掉签约弈子或把他放回备战席可收回合同。",
+        "description": "(1) 立即获得一份「唱片合同」（Record Contract），此后周期性获得。签约英雄获得伤害增幅，且他们的击杀会为蒙多医生提供永久生命值。 当「录音艺人」被出售或放回备战席时，「唱片合同」会被归还。",
         "image": "/assets/trait-recordmogul.svg",
         "dynamic": false,
         "provisional": true,
@@ -36281,19 +36249,18 @@
           4,
           5
         ],
-        "description": "非主流弈子获得技能暴击、暴击几率和暴击伤害。",
+        "description": "非主流弈子获得技能暴击、暴击几率和暴击伤害。5 非主流时还获得 10% 伤害减免。",
         "image": "/assets/trait-renegade.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "混沌战士"
-        ],
-        "gameName": "非主流"
+        ]
       },
       {
         "id": "slayer",
-        "name": "舞者",
+        "name": "屠戮者",
         "nameEn": "Slayer",
         "axis": "column",
         "thresholds": [
@@ -36301,20 +36268,19 @@
           4,
           6
         ],
-        "description": "成员获得攻速与全能吸血。随已损失生命值提高，两项加成最多翻倍。",
+        "description": "屠戮者获得攻击速度与全能吸血，并随其已损失生命值提高，直到上限。 (2) 额外攻击速度、额外全能吸血 (4) 额外攻击速度、额外全能吸血 (6) 额外攻击速度、额外全能吸血",
         "image": "/assets/trait-slayer.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "裁决战士",
-          "屠戮者"
-        ],
-        "gameName": "舞者"
+          "舞者"
+        ]
       },
       {
         "id": "swiftstriker",
-        "name": "迅击鼓手",
+        "name": "疾风射手",
         "nameEn": "Swiftstriker",
         "axis": "column",
         "thresholds": [
@@ -36323,16 +36289,15 @@
           4,
           5
         ],
-        "description": "全队获得 10% 攻速。迅击鼓手每 2 秒额外叠加攻速，最多 5 层。",
+        "description": "你的队伍获得攻击速度。 疾风射手会周期性获得更多攻速，直到叠加上限。 (2) 每层额外攻击速度 (3) 每层额外攻击速度 (4) 每层额外攻击速度 (5) 每层额外攻击速度",
         "image": "/assets/trait-swiftstriker.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "迅捷攻手",
-          "疾风射手"
-        ],
-        "gameName": "迅击鼓手"
+          "迅击鼓手"
+        ]
       },
       {
         "id": "trickshot",
@@ -36344,7 +36309,7 @@
           3,
           4
         ],
-        "description": "成员的普攻和技能都可以在敌人之间弹射。",
+        "description": "花式射手的攻击与技能会弹射。每次弹射造成前一次弹射伤害的一定百分比。 (2) 弹射；前一次伤害的一部分 (3) 弹射；前一次伤害的一部分 (4) 弹射；前一次伤害的一部分",
         "image": "/assets/trait-trickshot.svg",
         "dynamic": false,
         "provisional": true,
@@ -36355,23 +36320,21 @@
       },
       {
         "id": "windblessed",
-        "name": "风仙子",
+        "name": "风佑",
         "nameEn": "Windblessed",
         "axis": "special",
         "thresholds": [
           1
         ],
-        "description": "开战时，最强的迦娜向前放出一道龙卷风。一、二、三星分别击飞沿途敌人 1.25、1.75、99 秒。",
+        "description": "(1) 战斗开始时：你最强的迦娜会释放一道向前推进的龙卷风，击飞沿途的敌人。",
         "image": "/assets/trait-windblessed.svg",
         "dynamic": false,
         "provisional": true,
         "countMode": "unique",
         "aliases": [
           "赐福之风",
-          "风之祝福",
-          "风佑"
-        ],
-        "gameName": "风仙子"
+          "风之祝福"
+        ]
       }
     ],
     "items": [
@@ -36932,1648 +36895,11 @@
         "category": "team-size",
         "description": "通用装备参考 · S19 效果待核",
         "status": "generic-reference-s19-unverified"
-      },
-      {
-        "name": "海洋之歌纹章",
-        "image": "/assets/traits/emblem-beach-pop.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_TearOfTheGoddess"
-        ],
-        "id": "emblem-beach-pop",
-        "category": "emblem",
-        "traitId": "beach-pop",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "古典乐纹章",
-        "image": "/assets/traits/emblem-classical.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_RecurveBow"
-        ],
-        "id": "emblem-classical",
-        "category": "emblem",
-        "traitId": "classical",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "心之钢纹章",
-        "image": "/assets/traits/emblem-heartsteel.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_ChainVest"
-        ],
-        "id": "emblem-heartsteel",
-        "category": "emblem",
-        "traitId": "heartsteel",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "超流行乐纹章",
-        "image": "/assets/traits/emblem-hyperpop.webp",
-        "id": "emblem-hyperpop",
-        "category": "emblem",
-        "traitId": "hyperpop",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "酷炫节拍纹章",
-        "image": "/assets/traits/emblem-illbeats.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_GiantsBelt"
-        ],
-        "id": "emblem-illbeats",
-        "category": "emblem",
-        "traitId": "illbeats",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "离子火花纹章",
-        "image": "/assets/traits/emblem-ionic-spark.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_NegatronCloak"
-        ],
-        "id": "emblem-ionic-spark",
-        "category": "emblem",
-        "traitId": "ionic-spark",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "爵士乐纹章",
-        "image": "/assets/traits/emblem-jazz.webp",
-        "id": "emblem-jazz",
-        "category": "emblem",
-        "traitId": "jazz",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "K/DA纹章",
-        "image": "/assets/traits/emblem-k-da.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_NeedlesslyLargeRod"
-        ],
-        "id": "emblem-k-da",
-        "category": "emblem",
-        "traitId": "k-da",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "五杀摇滚纹章",
-        "image": "/assets/traits/emblem-pentakill.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_BFSword"
-        ],
-        "id": "emblem-pentakill",
-        "category": "emblem",
-        "traitId": "pentakill",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "摇滚乐纹章",
-        "image": "/assets/traits/emblem-rock.webp",
-        "components": [
-          "TFT_Item_Spatula",
-          "TFT_Item_SparringGloves"
-        ],
-        "id": "emblem-rock",
-        "category": "emblem",
-        "traitId": "rock",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "真实伤害纹章",
-        "image": "/assets/traits/emblem-true-damage.webp",
-        "id": "emblem-true-damage",
-        "category": "emblem",
-        "traitId": "true-damage",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "黑魔法师纹章",
-        "image": "/assets/traits/emblem-arcanist.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_NeedlesslyLargeRod"
-        ],
-        "id": "emblem-arcanist",
-        "category": "emblem",
-        "traitId": "arcanist",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "保镖纹章",
-        "image": "/assets/traits/emblem-bodyguard.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_ChainVest"
-        ],
-        "id": "emblem-bodyguard",
-        "category": "emblem",
-        "traitId": "bodyguard",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "编舞师纹章",
-        "image": "/assets/traits/emblem-choreographer.webp",
-        "id": "emblem-choreographer",
-        "category": "emblem",
-        "traitId": "choreographer",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "泰坦纹章",
-        "image": "/assets/traits/emblem-frontman.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_GiantsBelt"
-        ],
-        "id": "emblem-frontman",
-        "category": "emblem",
-        "traitId": "frontman",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "金曲制作人纹章",
-        "image": "/assets/traits/emblem-hitmaker.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_BFSword"
-        ],
-        "id": "emblem-hitmaker",
-        "category": "emblem",
-        "traitId": "hitmaker",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "主唱纹章",
-        "image": "/assets/traits/emblem-juggernaut.webp",
-        "id": "emblem-juggernaut",
-        "category": "emblem",
-        "traitId": "juggernaut",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "经理纹章",
-        "image": "/assets/traits/emblem-manager.webp",
-        "id": "emblem-manager",
-        "category": "emblem",
-        "traitId": "manager",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "天才纹章",
-        "image": "/assets/traits/emblem-prodigy.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_TearOfTheGoddess"
-        ],
-        "id": "emblem-prodigy",
-        "category": "emblem",
-        "traitId": "prodigy",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "非主流纹章",
-        "image": "/assets/traits/emblem-renegade.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_SparringGloves"
-        ],
-        "id": "emblem-renegade",
-        "category": "emblem",
-        "traitId": "renegade",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "裁决战士纹章",
-        "image": "/assets/traits/emblem-slayer.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_NegatronCloak"
-        ],
-        "id": "emblem-slayer",
-        "category": "emblem",
-        "traitId": "slayer",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "name": "迅捷攻手纹章",
-        "image": "/assets/traits/emblem-swiftstriker.webp",
-        "components": [
-          "TFT_Item_FryingPan",
-          "TFT_Item_RecurveBow"
-        ],
-        "id": "emblem-swiftstriker",
-        "category": "emblem",
-        "traitId": "swiftstriker",
-        "description": "携带者获得相应羁绊。"
-      },
-      {
-        "id": "DA_ChaliceOfPower",
-        "category": "support",
-        "image": "/assets/items/DA_ChaliceOfPower.webp",
-        "name": "能量圣杯",
-        "description": "携带者及同一排2格内的友军获得25%法术加成和1法力回复。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+150"
-          }
-        ]
-      },
-      {
-        "id": "DA_RanduinsOmen",
-        "category": "support",
-        "image": "/assets/items/DA_RanduinsOmen.webp",
-        "name": "兰顿之兆",
-        "description": "携带者及1格内的友军获得33护甲和魔抗。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+150"
-          }
-        ]
-      },
-      {
-        "id": "DA_ZekesHerald",
-        "category": "support",
-        "image": "/assets/items/DA_ZekesHerald.webp",
-        "name": "基克的先驱",
-        "description": "携带者及同一排2格内的友军获得33%攻速。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+150"
-          }
-        ]
-      },
-      {
-        "id": "DA_ZZRotPortal",
-        "category": "support",
-        "image": "/assets/items/DA_ZZRotPortal.webp",
-        "name": "兹若特传送门",
-        "description": "召唤一只大型虚空生物。它的强度随阶段提升。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+150"
-          }
-        ]
-      },
-      {
-        "id": "DA_AdaptiveHelm_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_AdaptiveHelm_Radiant.webp",
-        "name": "光明版适应性头盔",
-        "description": "从所有来源中获得额外的30%法力值。携带者获得基于其角色定位的一个额外加成：\n\n坦克和战士：获得80护甲和魔抗。\n\n其它角色定位：获得35%物理加成和法术加成。",
-        "stats": [
-          {
-            "label": "魔抗",
-            "value": "+40"
-          },
-          {
-            "label": "法力回复",
-            "value": "+6"
-          }
-        ]
-      },
-      {
-        "id": "DA_ArchangelsStaffRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_ArchangelsStaffRadiant.webp",
-        "name": "光明版大天使之杖",
-        "description": "在战斗期间，每5秒获得40%法术加成。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+60%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_AegisOfDawn",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_AegisOfDawn.webp",
-        "name": "黎明圣盾",
-        "description": "每2.5秒从1格内的敌人处偷取3护甲，并按自身护甲治疗，治疗量随阶段提升。同时携带黄昏圣盾时，每1.25秒触发。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+400"
-          },
-          {
-            "label": "护甲",
-            "value": "+50"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_AegisOfDusk",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_AegisOfDusk.webp",
-        "name": "黄昏圣盾",
-        "description": "每2.5秒，从1格内的敌人处偷取3魔抗，并造成相当于携带者18%魔抗值的魔法伤害。\n\n如果还携带了【黎明圣盾】，则转而每1.25秒触发这件装备的效果。\n\n造成的伤害基于阶段提升。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+400"
-          },
-          {
-            "label": "魔抗",
-            "value": "+70"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_BlightingJewel",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_BlightingJewel.webp",
-        "name": "枯萎珠宝",
-        "description": "造成魔法伤害时使目标降低3魔抗。目标魔抗为0时，携带者改为获得2法力值。持续伤害对每名目标每0.5秒最多触发一次。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+20%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ],
-        "build": "19.1.0.6018196",
-        "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
-      },
-      {
-        "id": "DA_Artifact_CappaJuice",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_CappaJuice.webp",
-        "name": "帽子饮品",
-        "description": "携带者在每次参与击杀后戴上1顶帽子。携带者从每顶帽子中获得1%物理加成和法术加成。阵亡时，失去20%总帽子数。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+25%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+25%"
-          },
-          {
-            "label": "攻速",
-            "value": "+25%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_Dawncore",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_Dawncore.webp",
-        "name": "黎明核心",
-        "description": "携带者的最大法力值缩减10。后续的技能施放会使最大法力值缩减5%，直至最小值15。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+20%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+20%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+1"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_DeathsDefiance",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_DeathsDefiance.webp",
-        "name": "死亡蔑视",
-        "description": "携带者受到伤害的50%会转而在4秒内作为非致命伤害逐渐承受。\n\n唯一 - 每个弈子仅可装备1件",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+25%"
-          },
-          {
-            "label": "护甲",
-            "value": "+40"
-          },
-          {
-            "label": "攻速",
-            "value": "+15%"
-          },
-          {
-            "label": "全能吸血",
-            "value": "+25%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_EternalPact",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_EternalPact.webp",
-        "name": "永恒契约",
-        "description": "每场战斗绑定最大生命值最高的友军。该友军阵亡时，携带者获得10法力回复和40%法术加成。\n\n该友军施放技能时，携带者回复10法力。每6秒，携带者为该友军提供相当于自身200%法术加成的护盾。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+35%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+1"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_Fishbones",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_Fishbones.webp",
-        "name": "鱼骨头",
-        "description": "携带者的攻击会瞄准随机的敌人。获得+2攻击距离。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+35%"
-          },
-          {
-            "label": "攻速",
-            "value": "+25%"
-          }
-        ],
-        "build": "19.1.0.6018196",
-        "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
-      },
-      {
-        "id": "DA_Artifact_ForbiddenIdol",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_ForbiddenIdol.webp",
-        "name": "禁忌雕像",
-        "description": "护盾效果会将其40%的护盾值转化为最大生命值作为替代。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+500"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_GamblersBlade",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_GamblersBlade.webp",
-        "name": "投机者之刃",
-        "description": "获得1%x你金币存款的额外攻击速度（在30金币时达到最大值）。\n\n每次攻击有6%几率掉落1金币。\n\n唯一 - 每位英雄仅可装备1件",
-        "stats": [
-          {
-            "label": "攻速",
-            "value": "+55%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_GoldCollector",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_GoldCollector.webp",
-        "name": "金币收集者",
-        "description": "攻击和技能会处决生命值低于最大生命值12%的目标。处决有33%几率掉落1金币。\n\n唯一 - 每个弈子仅可装备1件",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+35%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_HellfireHatchet",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_HellfireHatchet.webp",
-        "name": "恶火小斧",
-        "description": "攻击造成相当于携带者最大生命值3%的额外物理伤害。每损失1%生命值，获得1.5%攻击速度。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+400"
-          },
-          {
-            "label": "全能吸血",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_HorizonFocus",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_HorizonFocus.webp",
-        "name": "视界专注",
-        "description": "将一名敌人眩晕时会引发闪电对其进行打击，造成相当于其30%最大生命值的魔法伤害。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+250"
-          },
-          {
-            "label": "护甲",
-            "value": "+20"
-          },
-          {
-            "label": "魔抗",
-            "value": "+20"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_Hullcrusher",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_Hullcrusher.webp",
-        "name": "碎舰者",
-        "description": "战斗开始时：如果邻格内没有友军，获得500生命值、15%物理加成和15%法术加成。",
-        "stats": [
-          {
-            "label": "护甲",
-            "value": "+60"
-          },
-          {
-            "label": "魔抗",
-            "value": "+60"
-          }
-        ],
-        "build": "19.1.0.6018196",
-        "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
-      },
-      {
-        "id": "DA_Artifact_InfinityForce",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_InfinityForce.webp",
-        "name": "三相之力",
-        "description": "成吨的一切！",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "物理加成",
-            "value": "+30%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "护甲",
-            "value": "+30"
-          },
-          {
-            "label": "魔抗",
-            "value": "+30"
-          },
-          {
-            "label": "攻速",
-            "value": "+30%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_LichBane",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_LichBane.webp",
-        "name": "巫妖之祸",
-        "description": "每次施放技能后的第一次普攻造成额外魔法伤害。第1至第6阶段分别造成200、200、300、400、500、600伤害，此后保持600。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+55%"
-          },
-          {
-            "label": "攻速",
-            "value": "+10%"
-          }
-        ],
-        "build": "19.1.0.6018196",
-        "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
-      },
-      {
-        "id": "DA_Artifact_LightshieldCrest",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_LightshieldCrest.webp",
-        "name": "光盾徽章",
-        "description": "每3秒，为生命值百分比最低的友军提供持续5秒的护盾，护盾值相当于携带者70%的护甲与魔法抗性总和。\n\n阵亡时，为所有友军提供该护盾。",
-        "stats": [
-          {
-            "label": "护甲",
-            "value": "+55"
-          },
-          {
-            "label": "魔抗",
-            "value": "+55"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_LudensTempest",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_LudensTempest.webp",
-        "name": "卢登的激荡",
-        "description": "在击杀目标时，会对与目标相距最近的两个敌人造成魔法伤害，伤害值为过量伤害的100%外加130。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+55%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+55%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_Manazane",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_Manazane.webp",
-        "name": "魔蕴",
-        "description": "在战斗中首次施放技能后，在5秒内持续回复共110法力值。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+15%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+15%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+1"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_Mittens",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_Mittens.webp",
-        "name": "连指手套",
-        "description": "将携带者缩小，为其提供移动速度提升并免疫缓速、灼烧、以及重伤。\n\n缓速：降低攻击速度。\n灼烧：每秒造成目标一部分最大生命值的真实伤害。\n重伤：降低受到的治疗效果。",
-        "stats": [
-          {
-            "label": "攻速",
-            "value": "+65%"
-          },
-          {
-            "label": "伤害增幅",
-            "value": "+15%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_MogulsMail",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_MogulsMail.webp",
-        "name": "大亨之铠",
-        "description": "在承受伤害时提供1护甲、1魔抗和3生命值，这个效果至多叠加至35次。\n\n在满层时，提供1金币并且每11秒继续提供1金币。\n\n唯一 - 每位弈子仅可装备1件",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          }
-        ],
-        "build": "19.1.0.6018196",
-        "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
-      },
-      {
-        "id": "DA_Artifact_NavoriFlickerblade",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_NavoriFlickerblade.webp",
-        "name": "纳沃利烁刃",
-        "description": "攻击提供4%可叠加的攻击速度。每3次攻击还会提供2%物理加成和2%法术加成。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+10%"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_RapidFireCannon",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_RapidFireCannon.webp",
-        "name": "疾射火炮",
-        "description": "获得+1攻击距离，并且这个距离会在携带者每击败一个敌人时提升1。",
-        "stats": [
-          {
-            "label": "攻速",
-            "value": "+55%"
-          },
-          {
-            "label": "伤害增幅",
-            "value": "+5%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_SeekersArmguard",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_SeekersArmguard.webp",
-        "name": "探索者的护臂",
-        "description": "参与击杀后会使携带者的护甲、魔抗和法术加成提升20。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+25%"
-          },
-          {
-            "label": "护甲",
-            "value": "+10"
-          },
-          {
-            "label": "魔抗",
-            "value": "+10"
-          },
-          {
-            "label": "全能吸血",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_SilvermereDawn",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_SilvermereDawn.webp",
-        "name": "密银黎明",
-        "description": "为携带者提供免疫晕眩，并且携带者的攻击可以使目标晕眩0.8秒。\n\n携带者的攻击速度被锁定在0.5。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+150%"
-          },
-          {
-            "label": "护甲",
-            "value": "+30"
-          },
-          {
-            "label": "魔抗",
-            "value": "+30"
-          },
-          {
-            "label": "全能吸血",
-            "value": "+30%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_SnipersFocus",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_SnipersFocus.webp",
-        "name": "狙击手的专注",
-        "description": "在对抗相距4格或更远的目标们时获得40%伤害增幅。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+20%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+20%"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+3"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_StatikkShiv",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_StatikkShiv.webp",
-        "name": "斯塔缇克电刃",
-        "description": "每第3次攻击对6名敌人造成15+携带者35%法术加成的额外魔法伤害。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+25%"
-          },
-          {
-            "label": "攻速",
-            "value": "+40%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Item_Artifact_TalismanOfAscension",
-        "category": "artifact",
-        "image": "/assets/items/DA_Item_Artifact_TalismanOfAscension.webp",
-        "name": "飞升护符",
-        "description": "在22秒后，获得100%最大生命值、12法力回复和120%伤害增幅，持续到战斗环节结束。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+450"
-          },
-          {
-            "label": "物理加成",
-            "value": "+20%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_TheIndomitable",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_TheIndomitable.webp",
-        "name": "顽强不屈",
-        "description": "携带者的移动速度大幅降低。\n\n获得15%最大生命值、不可阻挡效果，并将当前目标拉到近战距离。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+500"
-          },
-          {
-            "label": "护甲",
-            "value": "+20"
-          },
-          {
-            "label": "魔抗",
-            "value": "+20"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_TitanicHydra",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_TitanicHydra.webp",
-        "name": "巨型九头蛇",
-        "description": "攻击对目标和邻格敌人造成相当于携带者最大生命值2%外加4%物理加成的额外物理伤害。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "物理加成",
-            "value": "+20%"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_VoidGauntlet",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_VoidGauntlet.webp",
-        "name": "虚空护手",
-        "description": "储存30%最大生命值且每秒再额外储存2.5%。阵亡时，释放相当于已储存生命值的魔法伤害，由4格内的敌人均摊。\n\n唯一 - 每个弈子仅可装备1件",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "伤害减免",
-            "value": "+10%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_WitsEnd",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_WitsEnd.webp",
-        "name": "智慧末刃",
-        "description": "普攻造成25–100额外魔法伤害，伤害随阶段提升。携带者按其造成魔法伤害的25%回复生命值。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "护甲",
-            "value": "+20"
-          },
-          {
-            "label": "魔抗",
-            "value": "+20"
-          },
-          {
-            "label": "攻速",
-            "value": "+25%"
-          }
-        ]
-      },
-      {
-        "id": "DA_Artifact_ZhonyasParadox",
-        "category": "artifact",
-        "image": "/assets/items/DA_Artifact_ZhonyasParadox.webp",
-        "name": "中娅悖论",
-        "description": "每场战斗仅触发1次：在40%生命值时，携带者获得持续3秒的免疫伤害、不可阻挡和不可被选取效果。\n\n唯一 - 每个弈子仅可装备1件",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+25%"
-          },
-          {
-            "label": "护甲",
-            "value": "+25"
-          },
-          {
-            "label": "魔抗",
-            "value": "+25"
-          }
-        ]
-      },
-      {
-        "id": "DA_BloodthirsterRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_BloodthirsterRadiant.webp",
-        "name": "光明版饮血剑",
-        "description": "每场战斗一次。生命值降至60%时，获得相当于50%最大生命值的护盾，并在此后获得30%额外全能吸血，持续到战斗结束。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+30%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "魔抗",
-            "value": "+40"
-          },
-          {
-            "label": "全能吸血",
-            "value": "+40%"
-          }
-        ]
-      },
-      {
-        "id": "DA_BlueBuffRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_BlueBuffRadiant.webp",
-        "name": "光明版蓝霸符",
-        "description": "战斗开始时获得20法力值。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+40%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+40%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+12"
-          }
-        ]
-      },
-      {
-        "id": "DA_BrambleVestRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_BrambleVestRadiant.webp",
-        "name": "光明版棘刺背心",
-        "description": "获得12%最大生命值。\n\n使来自攻击的伤害降低10%。在被任一攻击命中时，对邻格所有敌人造成200魔法伤害。\n\n冷却时间：2秒",
-        "stats": [
-          {
-            "label": "护甲",
-            "value": "+100"
-          }
-        ]
-      },
-      {
-        "id": "DA_CrownguardRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_CrownguardRadiant.webp",
-        "name": "光明版冕卫",
-        "description": "战斗开始时获得20%最大生命值的护盾，持续8秒。携带者受到的治疗和护盾效果提高25%。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+100"
-          },
-          {
-            "label": "法术加成",
-            "value": "+10%"
-          },
-          {
-            "label": "护甲",
-            "value": "+20"
-          }
-        ]
-      },
-      {
-        "id": "DA_DeathbladeRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_DeathbladeRadiant.webp",
-        "name": "光明版死亡之刃",
-        "description": "从所有来源获得的物理加成提高30%。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+100%"
-          }
-        ]
-      },
-      {
-        "id": "DA_DragonsClawRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_DragonsClawRadiant.webp",
-        "name": "光明版巨龙之爪",
-        "description": "获得28%最大生命值。\n\n每2秒，回复5%最大生命值。",
-        "stats": [
-          {
-            "label": "魔抗",
-            "value": "+120"
-          }
-        ]
-      },
-      {
-        "id": "DA_EdgeOfNightRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_EdgeOfNightRadiant.webp",
-        "name": "光明版夜之锋刃",
-        "description": "在40%生命值时，短暂变为不可被选取状态、摆脱负面效果并治疗所有已损失生命值。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+30%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "护甲",
-            "value": "+40"
-          },
-          {
-            "label": "攻速",
-            "value": "+30%"
-          }
-        ]
-      },
-      {
-        "id": "DA_EvenshroudRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_EvenshroudRadiant.webp",
-        "name": "光明版薄暮法袍",
-        "description": "3格内的敌人们会被施加30%护甲击碎。在战斗的最初20秒获得50护甲和魔抗。\n\n护甲击碎：降低护甲值",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+500"
-          },
-          {
-            "label": "魔抗",
-            "value": "+40"
-          }
-        ]
-      },
-      {
-        "id": "DA_GargoyleStoneplate_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_GargoyleStoneplate_Radiant.webp",
-        "name": "光明版石像鬼石板甲",
-        "description": "每有一个敌人以携带者为目标，携带者就会获得20护甲和20魔抗。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+400"
-          },
-          {
-            "label": "护甲",
-            "value": "+50"
-          },
-          {
-            "label": "魔抗",
-            "value": "+50"
-          }
-        ]
-      },
-      {
-        "id": "DA_GiantSlayer_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_GiantSlayer_Radiant.webp",
-        "name": "光明版巨人杀手",
-        "description": "对抗坦克时获得30%额外伤害增幅。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+30%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "攻速",
-            "value": "+30%"
-          },
-          {
-            "label": "伤害增幅",
-            "value": "+30%"
-          }
-        ]
-      },
-      {
-        "id": "DA_GuinsoosRagebladeRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_GuinsoosRagebladeRadiant.webp",
-        "name": "光明版鬼索的狂暴之刃",
-        "description": "每秒获得16%可叠加的攻击速度。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+20%"
-          },
-          {
-            "label": "攻速",
-            "value": "+25%"
-          }
-        ]
-      },
-      {
-        "id": "DA_HandOfJusticeRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_HandOfJusticeRadiant.webp",
-        "name": "光明版正义之手",
-        "description": "获得2个效果：\n• 35%物理加成和35%法术加成。\n• 25%全能吸血。\n\n生命值高于50%时，物理加成和法术加成翻倍。生命值低于50%时，全能吸血翻倍。",
-        "stats": [
-          {
-            "label": "暴击率",
-            "value": "+40%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_HextechGunbladeRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_HextechGunbladeRadiant.webp",
-        "name": "光明版海克斯科技枪刃",
-        "description": "为生命值百分比最低的友军提供相当于造成伤害40%的治疗。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+40%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+40%"
-          },
-          {
-            "label": "全能吸血",
-            "value": "+30%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_InfinityEdgeRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_InfinityEdgeRadiant.webp",
-        "name": "光明版无尽之刃",
-        "description": "获得技能暴击。\n\n技能暴击：技能伤害可以造成暴击。额外的【技能暴击】提供10%暴击伤害。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+75%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+75%"
-          }
-        ]
-      },
-      {
-        "id": "DA_IonicSparkRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_IonicSparkRadiant.webp",
-        "name": "光明版离子火花",
-        "description": "对2格内的敌人们施加30%魔抗击碎。在敌人施放一次技能时，对该敌人造成相当于其300%法力值消耗的魔法伤害。\n\n魔抗击碎：降低魔法抗性",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+700"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "魔抗",
-            "value": "+70"
-          }
-        ]
-      },
-      {
-        "id": "DA_JeweledGauntletRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_JeweledGauntletRadiant.webp",
-        "name": "光明版珠光护手",
-        "description": "获得技能暴击。\n\n技能暴击：技能伤害可以造成暴击。额外的【技能暴击】提供10%暴击伤害。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+75%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+75%"
-          }
-        ]
-      },
-      {
-        "id": "DA_KrakensFury_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_KrakensFury_Radiant.webp",
-        "name": "光明版海妖之怒",
-        "description": "每次普攻提供7%可叠加物理加成，最多叠加15次。攻击15次后，获得30%攻击速度。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+20%"
-          },
-          {
-            "label": "魔抗",
-            "value": "+40"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_LastWhisperRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_LastWhisperRadiant.webp",
-        "name": "光明版最后的轻语",
-        "description": "攻击和技能伤害都会对目标施加持续至战斗环节结束的30%护甲击碎。这个效果不会叠加。\n\n护甲击碎：降低护甲值",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+45%"
-          },
-          {
-            "label": "攻速",
-            "value": "+40%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+40%"
-          }
-        ]
-      },
-      {
-        "id": "DA_MorellonomiconRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_MorellonomiconRadiant.webp",
-        "name": "光明版莫雷洛秘典",
-        "description": "攻击和技能的伤害对敌人们造成持续10秒的2%灼烧效果和33%重伤效果。\n\n灼烧：每秒造成目标一部分最大生命值的真实伤害\n重伤：降低受到的治疗效果",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "法术加成",
-            "value": "+35%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_NashorsToothRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_NashorsToothRadiant.webp",
-        "name": "光明版纳什之牙",
-        "description": "每次普攻提供4额外法力值，如果暴击则提升至6额外法力值。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+40%"
-          }
-        ]
-      },
-      {
-        "id": "DA_ProtectorsVowRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_ProtectorsVowRadiant.webp",
-        "name": "光明版圣盾使的誓约",
-        "description": "战斗开始时：获得40法力值。\n\n生命值达到40%时，获得30法力值和相当于最大生命值50%的护盾值。",
-        "stats": [
-          {
-            "label": "护甲",
-            "value": "+50"
-          },
-          {
-            "label": "魔抗",
-            "value": "+50"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_QuicksilverRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_QuicksilverRadiant.webp",
-        "name": "光明版水银",
-        "description": "在战斗的最初45秒内获得不可阻挡效果。\n\n每秒获得6%可叠加的攻击速度。",
-        "stats": [
-          {
-            "label": "魔抗",
-            "value": "+40"
-          },
-          {
-            "label": "攻速",
-            "value": "+40%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+40%"
-          }
-        ]
-      },
-      {
-        "id": "DA_RabadonsDeathcap_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_RabadonsDeathcap_Radiant.webp",
-        "name": "光明版灭世者的死亡之帽",
-        "description": "从所有来源获得的法术加成提高30%。",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+115%"
-          }
-        ]
-      },
-      {
-        "id": "DA_RedBuffRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_RedBuffRadiant.webp",
-        "name": "光明版红霸符",
-        "description": "攻击和技能的伤害对敌人们造成持续5秒的2%灼烧效果和33%重伤效果。\n\n灼烧：每秒造成目标一部分最大生命值的真实伤害\n重伤：降低受到的治疗效果",
-        "stats": [
-          {
-            "label": "攻速",
-            "value": "+80%"
-          },
-          {
-            "label": "伤害增幅",
-            "value": "+6%"
-          }
-        ]
-      },
-      {
-        "id": "DA_SpearOfShojinRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_SpearOfShojinRadiant.webp",
-        "name": "光明版朔极之矛",
-        "description": "每次攻击提供10 额外法力值。",
-        "stats": [
-          {
-            "label": "物理加成",
-            "value": "+30%"
-          },
-          {
-            "label": "法术加成",
-            "value": "+30%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_SpiritVisage_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_SpiritVisage_Radiant.webp",
-        "name": "光明版振奋盔甲",
-        "description": "每秒回复4%已损失生命值。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+700"
-          },
-          {
-            "label": "伤害减免",
-            "value": "+18%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+4"
-          }
-        ]
-      },
-      {
-        "id": "DA_SteadfastHeartRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_SteadfastHeartRadiant.webp",
-        "name": "光明版坚定之心",
-        "description": "获得10%伤害减免。在高于50%生命值时，转而获得30%伤害减免。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+500"
-          },
-          {
-            "label": "护甲",
-            "value": "+40"
-          },
-          {
-            "label": "暴击率",
-            "value": "+40%"
-          }
-        ]
-      },
-      {
-        "id": "DA_SteraksGageRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_SteraksGageRadiant.webp",
-        "name": "光明版斯特拉克的挑战护手",
-        "description": "在40%生命值时，获得相当于携带者40%最大生命值的护盾值，在4秒内快速衰减。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "物理加成",
-            "value": "+45%"
-          }
-        ]
-      },
-      {
-        "id": "DA_StrikersFlailRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_StrikersFlailRadiant.webp",
-        "name": "光明版强袭者的链枷",
-        "description": "暴击提供持续5秒的10%伤害增幅，可叠加至多4次。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+300"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          },
-          {
-            "label": "暴击率",
-            "value": "+40%"
-          },
-          {
-            "label": "伤害增幅",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_SunfireCape_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_SunfireCape_Radiant.webp",
-        "name": "光明版日炎斗篷",
-        "description": "获得8%最大生命值。\n\n每过2秒，对2格内的一名敌人施加持续10秒的1%灼烧效果和33%重伤效果。\n\n灼烧：每秒造成目标一部分最大生命值的真实伤害\n重伤：降低受到的治疗效果。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+150"
-          },
-          {
-            "label": "护甲",
-            "value": "+20"
-          }
-        ]
-      },
-      {
-        "id": "DA_ThiefsGlovesRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_ThiefsGlovesRadiant.webp",
-        "name": "光明版窃贼手套",
-        "description": "每回合：装备2件随机光明版装备\n\n[需要用掉3个装备格。]",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+150"
-          },
-          {
-            "label": "暴击率",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_TitansResolve_Radiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_TitansResolve_Radiant.webp",
-        "name": "光明版泰坦的坚决",
-        "description": "攻击或受到伤害时获得4%物理加成和法术加成，最多叠加25次。叠满后获得30%额外最大生命值并免疫控制。",
-        "stats": [
-          {
-            "label": "护甲",
-            "value": "+40"
-          },
-          {
-            "label": "攻速",
-            "value": "+20%"
-          }
-        ]
-      },
-      {
-        "id": "DA_VoidStaffRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_VoidStaffRadiant.webp",
-        "name": "光明版虚空之杖",
-        "description": "攻击和技能伤害都会对目标施加持续至战斗环节结束的30%魔抗击碎。这个效果不会叠加。\n\n魔抗击碎：降低魔法抗性",
-        "stats": [
-          {
-            "label": "法术加成",
-            "value": "+75%"
-          },
-          {
-            "label": "攻速",
-            "value": "+30%"
-          },
-          {
-            "label": "法力回复",
-            "value": "+2"
-          }
-        ]
-      },
-      {
-        "id": "DA_WarmogsArmorRadiant",
-        "category": "radiant",
-        "image": "/assets/items/DA_WarmogsArmorRadiant.webp",
-        "name": "光明版狂徒铠甲",
-        "description": "获得36%最大生命值。",
-        "stats": [
-          {
-            "label": "生命值",
-            "value": "+1200"
-          }
-        ]
       }
     ],
     "sources": [
+      "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+      "https://sieve.services.riotcdn.net/api/v1/products/teamfighttactics/version-sets/live-global",
       "https://www.metatft.com/new-set#Units",
       "用户本地 S19-资料站/index.html",
       "https://www.datatft.com/database?season=19",

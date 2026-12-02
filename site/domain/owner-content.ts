@@ -102,10 +102,11 @@ export function applyOwnerHomeRecommendations(
   const entries = new Map<string, PatchRecommendation>();
   for (const entry of batch?.entries ?? []) {
     const { override, pinOrder, position, group, tier, ...data } = entry;
+    const openingCard = entry.launchEntry && override === "include";
     entries.set(key(entry), {
       ...data,
-      ...(group && group !== "featured" && { group }),
-      ...(entry.retainWithoutStats && override === "include" && { override }),
+      ...(group && (openingCard || group !== "featured") && { group }),
+      ...((openingCard || entry.retainWithoutStats) && override === "include" && { override }),
     });
   }
   rows.forEach((row, index) => {

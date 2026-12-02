@@ -14,6 +14,7 @@ import { validHeroReturn } from "../domain/library-navigation.ts";
 
 const json = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const data = json("../data/season.json");
+const pbeAugmentEdition = "s19-pbe-19.2.0.6059170";
 const meta = json("../data/combos-s19-meta.json");
 const tiers = json("../data/combo-tiers-s19.json").traits;
 const teams = [{id:"jazz",name:"备选",pieces:[{unitId:"bard"},{unitId:"ziggs"}]}, {id:"nine",name:"九人口",pieces:[{unitId:"ziggs"},{unitId:"nidalee"}]}];
@@ -64,9 +65,9 @@ test("hero positioning uses the actual linked board and only recommends solo Amu
   assert.equal(unknown.example.positioning, undefined);
 });
 
-test("hero augment skills and recommended gear track all seven current PBE augments", () => {
+test("hero augment skills and recommended gear track all seven catalogued S19 PBE augments", () => {
   const catalog = json("../data/augment-catalog.json");
-  const choices = data.units.flatMap(unit => heroAugmentForUnit(unit.id, data.id) ?? []);
+  const choices = data.units.flatMap(unit => heroAugmentForUnit(unit.id, pbeAugmentEdition) ?? []);
   assert.equal(choices.length, 7);
   assert.deepEqual(choices.map(choice => choice.id).sort(), catalog.rows.filter(row => row.kind === "hero").map(row => row.apiName).sort());
   const itemIds = new Set(data.items.map(item => item.id));
@@ -91,9 +92,10 @@ test("an augment guide is only an enhanced example for its matching champion", (
     id: "electric", title: "电能凯南", category: "英雄强化阵容", kind: "guide", teams: [team],
     blocks: [{ type: "text", text: "专属强化：他是电 他是光" }],
   };
-  const result = heroGuideIndex([guide], data);
+  const result = heroGuideIndex([guide], { ...data, id: pbeAugmentEdition });
   assert.equal(result.kennen[0].augmentId, "DA_Kennen19_HeroAugment");
   assert.equal(result.lillia[0].augmentId, undefined);
+  assert.equal(heroGuideIndex([guide], { ...data, id: "s19-live-19.1" }).kennen[0].augmentId, undefined);
 });
 
 test("guide copy removes repeated gear and sentences while keeping swaps and alternate builds", () => {

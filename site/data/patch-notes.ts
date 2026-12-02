@@ -3,6 +3,29 @@ import type { PatchReference } from "../domain/patch-reference";
 // Numbers cover the star level or breakpoint named in each row.
 export const patchReferences: PatchReference[] = [
   {
+    id: "ranked-19-1",
+    edition: "s19-live",
+    title: "S19 正式服 19.1",
+    date: "2026-12-02",
+    dateLabel: "国际服实装 · 北京时间",
+    build: "6064718",
+    source: { name: "Riot 正式服公告", url: "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/" },
+    highlights: [
+      "升人口：7 升 8 需要 60 经验。准备上八搜牌时，先留够升人口后的启动钱。",
+      "解锁：完成条件后，下次刷新商店最右侧会出现该弈子。解锁棋子仍与其他玩家共享卡池。",
+      "装备：蓝霸符改为开战回蓝，泰坦的坚决叠满后给额外生命值，饮血剑在护盾触发后再加全能吸血。",
+    ],
+    groups: {
+      "装备": [
+        { name: "蓝霸符", values: [["开战触发", "额外攻击力和法强", "10 法力值"], ["法力回复", "5", "6"]] },
+        { name: "泰坦的坚决", values: [["满层奖励", "10% 增伤", "15% 额外生命值"]] },
+        { name: "饮血剑", values: [["护盾生命值比例", "30%", "25%"], ["护盾触发后", "—", "额外 15% 全能吸血"]] },
+        { name: "朔极之矛", values: [["攻击力和法强", "15%", "18%"]] },
+        { name: "离子火花", values: [["生命值", "250", "350"]] },
+      ],
+    },
+  },
+  {
     id: "pbe-final-balance-20261130",
     edition: "s19-pbe",
     title: "开服前最后一轮 PBE 预告",

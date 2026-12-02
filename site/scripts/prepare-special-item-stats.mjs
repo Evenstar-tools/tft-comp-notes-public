@@ -1,7 +1,8 @@
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { EOL } from "node:os";
 import { fetchItemCohort, placements, rounded } from "./special-item-cohort.mjs";
-import { refreshCohort, verifyLookup } from "./refresh-cohort.mjs";
+import { refreshCohort, loadLookup } from "./refresh-cohort.mjs";
+import { rankedExplorer, usesRankedExplorer } from "./ranked-gear-explorer.mjs";
 
 const api = "https://api-hc.metatft.com/tft-stat-api/item_detail";
 const days = 3;
@@ -28,16 +29,17 @@ const cohort = refreshCohort(current);
 const [season, catalog, lookup] = await Promise.all([
   readFile(new URL("../data/season.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/special-equipment.json", import.meta.url), "utf8").then(JSON.parse),
-  getJson(cohort.lookupUrl),
+  loadLookup(cohort, getJson),
 ]);
-verifyLookup(lookup, cohort);
 if (!season.id.startsWith(cohort.edition + ".")) throw new Error("Season data does not match the active patch");
 const sourceIds = lookup.items
   .filter(row => row.tags.some(tag => itemTags.includes(tag)) && !row.tags.includes("Item.Equippable.Consumable"))
   .map(row => row.apiName);
 const liveIds = new Set(sourceIds);
-if (!sourceIds.length || liveIds.size !== sourceIds.length || catalog.items.length !== liveIds.size ||
-    catalog.items.some(item => !liveIds.has(item.id)))
+const catalogIds = new Set(catalog.items.map(item => item.id));
+const absentFromRanked = new Set(usesRankedExplorer(cohort) ? ["DA_Artifact_SnipersFocus"] : []);
+if (!sourceIds.length || liveIds.size !== sourceIds.length || sourceIds.some(id => !catalogIds.has(id)) ||
+    catalog.items.some(item => !liveIds.has(item.id) && !absentFromRanked.has(item.id)))
   throw new Error("Refresh the special equipment catalogue before collecting stats");
 
 const unitIds = new Map(season.units.map(unit => {
@@ -47,20 +49,24 @@ const unitIds = new Map(season.units.map(unit => {
   return [sourceId, unit.id];
 }));
 if (unitIds.size !== season.units.length) throw new Error("Duplicate unit mappings");
+const explorer = usesRankedExplorer(cohort) ? rankedExplorer(cohort, days) : undefined;
+const explorerOverall = explorer && await explorer.units();
 
 async function collect(itemId) {
   const params = new URLSearchParams({
     itemName: itemId, ...cohort.filters, days: String(days), permit_filter_adjustment: "false",
   });
-  const { data, stats: { games: totalGames, mean, winRate } } =
-    await fetchItemCohort(api + "?" + params, itemId, cohort, days);
-  const overall = new Map(data.units_overall.map(row => [row.unit, placements(row.places).games]));
+  const { data, stats: { games: totalGames, mean, winRate } } = explorer
+    ? await explorer.item(itemId)
+    : await fetchItemCohort(api + "?" + params, itemId, cohort, days);
+  const overall = explorerOverall ?? new Map(data.units_overall.map(row => [row.unit, row.places]));
   const rows = data.units.flatMap(row => {
     const stats = placements(row.places);
     const unitId = unitIds.get(row.unit);
     if (!unitId && stats.games >= minGames) throw new Error("Unmapped wearer " + row.unit + " · " + itemId);
     if (!unitId || !stats.games) return [];
-    const appearances = overall.get(row.unit);
+    const baseline = overall.get(row.unit);
+    const appearances = baseline && placements(baseline).games;
     return [{ unitId, ...stats, ...(appearances >= stats.games ? { rate: rounded(stats.games / appearances) } : {}) }];
   }).sort((a, b) => b.games - a.games || a.unitId.localeCompare(b.unitId));
   if (new Set(rows.map(row => row.unitId)).size !== rows.length) throw new Error("Duplicate wearer for " + itemId);

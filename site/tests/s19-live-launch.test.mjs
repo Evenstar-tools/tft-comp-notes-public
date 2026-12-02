@@ -82,10 +82,17 @@ test("opening card readback includes rated cards, featured groups and manual add
   const card = (n, group) => ({ sectionId: "guide-" + n, teamId: "00000000-0000-4000-8000-" + String(n).padStart(12, "0"), group });
   const featured = card(1, "featured");
   const fast8 = Array.from({ length: 13 }, (_, i) => card(i + 2, "fast8"));
-  const htmlCard = ({ sectionId, teamId }) => `<article data-tier="S" class="home-patch-card" id="guide-card-patch-${sectionId}-${teamId}" data-extra="true"></article>`;
+  const htmlCard = ({ sectionId, teamId }, index) => {
+    const id = `guide-card-patch-${sectionId}-${teamId}`;
+    const copy = index ? `<p id="${id}-note">公开短评</p>` :
+      `<dl id="${id}-note"><dt>时机</dt><dd>看到A&amp;B再进。</dd><dt>升等</dt><dd>8级找两星。</dd></dl>`;
+    return `<article data-tier="S" class="home-patch-card" id="${id}"><span class="home-patch-mean">3.90</span>${copy}</article>`;
+  };
   const group = (name, cards) => `<section aria-labelledby="home-patch-${name}" class="home-patch-group">${cards.map(htmlCard).join("")}</section>`;
   const html = group("featured", [featured]) + group("fast8", fast8);
-  assert.deepEqual(readOpeningRecommendations(html), [featured, ...fast8]);
+  const detailed = (row, index) => ({ ...row, tier: "S", ...(index ? { note: "公开短评" } :
+    { timing: "看到A&B再进。", upgrade: "8级找两星。" }) });
+  assert.deepEqual(readOpeningRecommendations(html), [detailed(featured, 0), ...fast8.map(detailed)]);
   assert.throws(() => readOpeningRecommendations(html + group("fast8", [featured])), /完整/);
   assert.throws(() => readOpeningRecommendations(html.replace(`guide-card-patch-${featured.sectionId}-${featured.teamId}`, "missing")), /棋盘标识/);
 });

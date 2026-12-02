@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { refreshCohort, verifyItemWindow, verifyLookup } from "./refresh-cohort.mjs";
+import { refreshCohort, verifyItemWindow, loadLookup } from "./refresh-cohort.mjs";
+import { rankedExplorer, usesRankedExplorer } from "./ranked-gear-explorer.mjs";
 
 const api = "https://api-hc.metatft.com/tft-stat-api/item_detail";
 const days = 3;
@@ -36,18 +37,18 @@ const cohort = refreshCohort(current);
 const filters = { ...cohort.filters, days: String(days) };
 const itemName = "TFT_Item_RapidFireCannon";
 const query = new URLSearchParams({ ...filters, permit_filter_adjustment: "false", itemName });
+const explorer = usesRankedExplorer(cohort) ? rankedExplorer(cohort, days) : undefined;
 const [season, lookup, result, saved] = await Promise.all([
   readFile(new URL("../data/season.json", import.meta.url), "utf8").then(JSON.parse),
-  getJson(cohort.lookupUrl),
-  getJson(`${api}?${query}`),
+  loadLookup(cohort, getJson),
+  explorer ? explorer.units() : getJson(`${api}?${query}`),
   readFile(output, "utf8").then(JSON.parse).catch(error => {
     if (error.code !== "ENOENT") throw error;
   }),
 ]);
-verifyLookup(lookup, cohort);
 if (!season.id.startsWith(cohort.edition + ".")) throw new Error("Season data does not match the active patch");
-verifyItemWindow(result, cohort, itemName);
-const overall = histogramMap(result);
+if (!explorer) verifyItemWindow(result, cohort, itemName);
+const overall = explorer ? result : histogramMap(result);
 const used = new Set();
 const rows = {};
 const sum = counts => counts.reduce((total, count) => total + count, 0);
@@ -70,7 +71,7 @@ for (const unit of season.units) {
 }
 if (!Object.keys(rows).length) throw new Error("No matching hero samples");
 
-const updated = new Date(result.updated);
+const updated = new Date(explorer?.updated ?? result.updated);
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(updated);
 const snapshot = {
   source: "MetaTFT", sourceUrl: `https://www.metatft.com/units?${new URLSearchParams({ set: cohort.set, ...filters })}`,

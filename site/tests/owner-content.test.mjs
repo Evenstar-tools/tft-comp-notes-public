@@ -8,6 +8,10 @@ import { newOwnerSession, ownerCookieName } from "../server/owner-session.ts";
 import { getDatabaseClient } from "../server/runtime-db.ts";
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
+const pbePatch = {
+  seasonId: "s19-pbe", build: "6059170", label: "PBE 19.2",
+  metaTftPatch: { patch: "19.2", bPatch: "" }, effectiveAt: "2026-12-01T19:46:31Z",
+};
 const boardId = "00000000-0000-4000-8000-000000000050";
 const stageId = "00000000-0000-4000-8000-000000000052";
 const sectionId = "sample-block-0254";
@@ -17,7 +21,7 @@ const board = (id, name) => ({
 });
 const original = {
   id: "owner-content-test-publication", title: "阵容笔记", revision: 1, warnings: [], media: [], publishedAt: "2026-11-28T00:00:00Z",
-  season: read("season"),
+  season: { ...read("season"), id: `${pbePatch.seasonId}-${pbePatch.metaTftPatch.patch}.0.${pbePatch.build}` },
   sections: [{
     id: sectionId, title: "四安可伊泽瑞尔", category: "慢搜阵容", kind: "guide", primaryTeamId: boardId,
     summaryBlockId: "opening",
@@ -34,9 +38,10 @@ test("owner content isolates drafts, verifies authorization and publishes with c
   process.env.DATABASE_URL = "file::memory:";
   process.env.OWNER_ACCESS_CODE = "owner-content-test";
   globalThis.ownerContentTestPublication = original;
-  const current = read("current-patch");
+  const patch = structuredClone(pbePatch);
+  globalThis.ownerContentTestPatch = patch;
   const baseRecommendations = [{ sectionId, teamId: boardId, tier: "A" }, { sectionId, teamId: stageId, group: "featured" }];
-  globalThis.ownerContentTestRecommendations = { ...current, reviewedAt: current.effectiveAt,
+  globalThis.ownerContentTestRecommendations = { ...pbePatch, reviewedAt: pbePatch.effectiveAt,
     entries: baseRecommendations.map(row => ({ ...row, status: "conditional", note: "原推荐条件" })) };
   const hooks = registerHooks({
     resolve(specifier, context, next) {
@@ -48,6 +53,12 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       ), context);
       if (specifier === "@/data/patch-recommendations.json") return next(module(
         "export default globalThis.ownerContentTestRecommendations;"
+      ), context);
+      if (specifier === "@/data/current-patch.json") return next(module(
+        "export default globalThis.ownerContentTestPatch;"
+      ), context);
+      if (specifier === "@/data/season.json") return next(module(
+        "export default globalThis.ownerContentTestPublication.season;"
       ), context);
       const target = specifier.startsWith("@/") ? new URL("../" + specifier.slice(2), import.meta.url).href : specifier;
       try { return next(target, context); } catch (error) {
@@ -187,10 +198,60 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     assert.equal(homeDraft.status, 200);
     const { revision: oldBuildRevision, baseVersion: oldBuildBase } = await homeDraft.json();
 
-    const { default: patch } = await import("../data/current-patch.json", { with: { type: "json" } });
     const initialBuild = patch.build;
     const initialEdition = patch.seasonId;
     const excluded = { sectionId, teamId: boardId, override: "exclude" };
+    await t.test("ranked launch inherits only public homepage edits and saves ranked changes separately", async () => {
+      const rankedScope = JSON.stringify(["s19-live"]);
+      const rankedHome = { ...original, season: { ...original.season, id: "s19-live-19.1" } };
+      const previous = { ...recommendations };
+      try {
+        patch.seasonId = "s19-live";
+        patch.launchTransition = true;
+        globalThis.ownerContentTestPublication = rankedHome;
+        Object.assign(recommendations, patch, { entries: [
+          { sectionId, teamId: boardId, group: "reroll", override: "include", launchEntry: true,
+            status: "recommended", timing: "公开旧时机", note: "公开短评" },
+          { sectionId, teamId: stageId, group: "featured", override: "include", launchEntry: true,
+            status: "recommended", note: "公开过渡" },
+        ] });
+        const inheritedResponse = await GET(request("?home=1"));
+        assert.equal(inheritedResponse.status, 200);
+        const inherited = await inheritedResponse.json();
+        assert.deepEqual(inherited.published.recommendations, homeFields.recommendations);
+        assert.deepEqual(inherited.published.cardNotes, homeFields.cardNotes);
+        assert.equal(inherited.published.intro, "");
+        assert.equal(inherited.draft, undefined);
+        const inheritedVisitor = await applyPublishedOwnerContent(rankedHome);
+        const [first, second] = currentPatchRecommendations(inheritedVisitor).entries;
+        assert.deepEqual([first.tier, first.group, first.position, first.timing, first.upgrade],
+          ["OP", "featured", 9, "", "八级找前排两星。"]);
+        assert.deepEqual([second.override, second.group, second.note], ["include", "featured", "公开过渡"]);
+
+        const edit = { target: { home: true }, revision: inherited.revision, baseVersion: inherited.baseVersion,
+          fields: { ...inherited.published, cardNotes: {}, recommendations: [excluded] } };
+        const draftResponse = await PUT(request("", { ...edit, publish: false }));
+        assert.equal(draftResponse.status, 200);
+        const draftState = await draftResponse.json();
+        assert.deepEqual(draftState.draft.recommendations, [excluded]);
+        assert.deepEqual((await exportPublishedOwnerEdits(rankedHome)).home.recommendations, homeFields.recommendations);
+        const publish = await PUT(request("", { ...edit, revision: draftState.revision, publish: true }));
+        assert.equal(publish.status, 200);
+        const visitor = await applyPublishedOwnerContent(rankedHome);
+        assert.deepEqual(visitor.ownerHome.cardNotes, {});
+        assert.equal(currentPatchRecommendations(visitor).entries[0].override, "exclude");
+        assert.deepEqual((await exportPublishedOwnerEdits(original)).home, undefined);
+      } finally {
+        await (await getDatabaseClient()).execute({ sql: "DELETE FROM owner_content WHERE scope=? AND target=?", args: [rankedScope, "home"] });
+        await (await getDatabaseClient()).execute({ sql: "DELETE FROM owner_recommendation_history WHERE scope=?", args: [rankedScope] });
+        patch.seasonId = initialEdition;
+        delete patch.launchTransition;
+        Object.assign(recommendations, previous);
+        globalThis.ownerContentTestPublication = original;
+      }
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home, homeFields);
+      assert.deepEqual((await (await GET(request("?home=1"))).json()).draft.recommendations, [excluded]);
+    });
     try {
       // Simulate upgrading a database that only has the older, build-tagged owner_content rows.
       await (await getDatabaseClient()).execute("DELETE FROM owner_recommendation_history");
@@ -266,7 +327,9 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       patch.seasonId = initialEdition;
       // Known intervening builds without saved adjustments must have an empty history view.
       const { default: periods } = await import("../data/stats-history.json", { with: { type: "json" } });
-      const intervening = { ...periods[0], build: String(Number(initialBuild) + 3) };
+      const initialPeriod = periods.find(period => period.channel === "pbe" && period.build === initialBuild);
+      assert.ok(initialPeriod);
+      const intervening = { ...initialPeriod, build: String(Number(initialBuild) + 3) };
       periods.unshift(intervening);
       let skipped;
       try {
@@ -394,6 +457,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     hooks.deregister();
     delete globalThis.ownerContentTestCookie;
     delete globalThis.ownerContentTestPublication;
+    delete globalThis.ownerContentTestPatch;
     delete globalThis.ownerContentTestRecommendations;
     delete process.env.DATABASE_URL;
     delete process.env.OWNER_ACCESS_CODE;

@@ -73,6 +73,26 @@ class Cohort:
             raise ValueError("MetaTFT PBE lookup does not match the active build")
 
 
+def load_lookup(cohort, data, locale, fetch_lookup, *, exact_pbe_build=False):
+    lookup = fetch_lookup(cohort.lookup_url(locale))
+    try:
+        cohort.verify_lookup(lookup, exact_pbe_build=exact_pbe_build)
+        return lookup
+    except ValueError:
+        stale_pbe_alias = str(lookup.get("_metadata", {}).get("patch", "")).lower() == "pbe"
+        if cohort.pbe or not stale_pbe_alias:
+            raise
+        file = data / "ranked-lookup" / f"{cohort.set_name}-{cohort.window['patch']}-{cohort.build}-{locale}.json"
+        if not file.is_file():
+            raise
+        reference = json.loads(file.read_text(encoding="utf-8"))
+        if reference.get("rankedReference") != {
+            "set": cohort.set_name, "patch": cohort.window["patch"], "build": cohort.build, "locale": locale,
+        } or not all(isinstance(reference.get(key), list) and reference[key] for key in ("units", "items", "traits")):
+            raise
+        return reference
+
+
 def current_cohort(data):
     active = json.loads((data / "current-patch.json").read_text(encoding="utf-8-sig"))
     scope = re.fullmatch(r"s([1-9]\d*)-(pbe|live)", active.get("seasonId", ""))

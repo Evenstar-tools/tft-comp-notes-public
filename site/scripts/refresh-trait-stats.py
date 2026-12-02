@@ -14,7 +14,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from guide_stats_window import WINDOW_KEYS, current_cohort
+from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, load_lookup
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ENDPOINT = "https://api-hc.metatft.com/tft-explorer-api/traits"
@@ -67,6 +67,10 @@ def published_scopes(mapping, set_name):
         if ("set", set_name) not in parts:
             continue
         units = sorted(set(v for k, v in parts if k == "unit"))
+        # Conditional equipment samples have their own denominators in the
+        # guide. The trait comparison index uses unconditioned board scopes.
+        if equipped_item_group(parts, {unit.split("-1", 1)[0] for unit in units}):
+            continue
         levels = [v for k, v in parts if k == "level"]
         if len(levels) > 1 or any(k not in ("set", "tab", "unit", "level", "trait", *BOARD_FILTERS) for k, _ in parts):
             raise ValueError(f"Unsupported guide query: {url}")
@@ -218,8 +222,7 @@ def main():
     window = cohort.window
     if not season["id"].startswith(cohort.edition + "."):
         raise ValueError("Season data does not match the active patch")
-    lookup = fetch(cohort.lookup_url("zh_cn")).json()
-    cohort.verify_lookup(lookup)
+    lookup = load_lookup(cohort, DATA, "zh_cn", lambda url: fetch(url).json())
     mapping, sources = lookup_mapping(lookup, season)
     overall = summarize(placements(window), mapping)
     required = {row["id"] for row in season["traits"] if row["axis"] != "special" and not row["dynamic"]}

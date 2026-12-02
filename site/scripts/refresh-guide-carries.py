@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
-from guide_stats_window import current_cohort, equipped_item_group, scoped_url
+from guide_stats_window import current_cohort, equipped_item_group, scoped_url, load_lookup
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 EXPLORER = "https://www.metatft.com/explorer?"
@@ -116,8 +116,7 @@ def main():
     window = cohort.window
     if not season["id"].startswith(cohort.edition + "."):
         raise ValueError("Season data does not match the active patch")
-    source = fetch(cohort.lookup_url("en_us"))
-    cohort.verify_lookup(source, exact_pbe_build=True)
+    source = load_lookup(cohort, DATA, "en_us", fetch, exact_pbe_build=True)
     known = {unit["id"]: unit for unit in season["units"]}
     used = {unit for plan in plans for unit in [plan["carryId"], *plan["anchorIds"]]}
     units = {}
