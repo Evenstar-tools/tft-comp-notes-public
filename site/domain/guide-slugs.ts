@@ -26,6 +26,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000089": "lv9-4-lead",
     "144cb8a8-4046-4b85-8acc-f6610fa882c1": "lv6-4-lead",
     "f8b6749a-eb90-491d-9ada-35e35aa0a9eb": "lv7-4-lead",
+    "d83f9ed7-b171-45c7-ab38-22840c872813": "lv8-garen",
     "00000000-0000-4000-8000-000000000096": "lv6",
     "00000000-0000-4000-8000-000000000098": "lv8-jazz",
   } },
@@ -83,6 +84,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001177": "lv7",
     "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1": "lv8-kaisa",
     "15ba1611-9075-4e8d-8a51-50de11fb1a1c": "lv8-twisted-fate",
+    "e19e0e15-8bb6-407f-848b-6b3e18ecd2ad": "lv8-garen",
     "8f034ab3-54b3-4d12-8223-5bd0bfffb799": "lv9-garen",
   } },
   "sample-block-0327": { slug: "ocean-ashe", searchAliases: { "lv8-zac-vi": ["鳄鱼艾希双追", "艾希鳄鱼双追"] }, boards: {
