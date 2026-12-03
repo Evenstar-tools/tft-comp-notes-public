@@ -352,31 +352,6 @@
       ]
     },
     {
-      "clusterId": "429055",
-      "sourceName": "Swiftstriker Zeri",
-      "name": "双电子泽丽",
-      "sectionId": "sample-block-0235",
-      "teamId": "00000000-0000-4000-8000-000000000105",
-      "aliases": [
-        "迅击泽丽"
-      ],
-      "carryIds": [
-        "zeri"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Jazz19-DA_Leona19",
-      "representativeUnits": [
-        "DA_Bard19",
-        "DA_DrMundo19",
-        "DA_Galio19",
-        "DA_Gragas19",
-        "DA_Jax19",
-        "DA_Leona19",
-        "DA_Nunu19",
-        "DA_Vi19",
-        "DA_Zeri19"
-      ]
-    },
-    {
       "clusterId": "429013",
       "sourceName": "Renegade Graves Zac",
       "name": "五非主流派克男枪",

@@ -50,7 +50,8 @@ export function currentGuidePlacementBatch(edition: string) {
     placementBatch.patch === "Ranked " + metaTftPatch.patch + (metaTftPatch.bPatch ?? "");
 }
 
-export function teamPlacement(team: Team, section: Section, scope?: PlacementScope, { includeEmpty = false } = {}) {
+export function teamPlacement(team: Team, section: Section, scope?: PlacementScope, { includeEmpty = false, systemOnly = false } = {}) {
+  if (systemOnly && !systemSampleTeams.has(team.id)) return;
   const augment = heroAugmentForGuide(section);
   if ((section.category === heroAugmentCategory && !augment) || (team.publishedRosterNeedsReview && scope !== "augment")) return;
   const augmentId = scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
@@ -58,11 +59,12 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   const traitLevels = Object.fromEntries(traitCounts(team.pieces, data.units, data.traits, data.items).map(({ id, level }) => [id, level]));
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;
   if (isOfficialEdition(data.id) && sameEdition(data.id, currentPatch.seasonId) && !currentGuidePlacementBatch(data.id)) return;
+  const eligibleSamples = systemOnly ? { ...samples, records: samples.records.filter(record => record.systemSample) } : samples;
   const visibleSamples = guideStatsLaunch(data.id) ? {
     ...samples,
-    records: samples.records.filter(record => !record.sourcePeriod && record.games >=
+    records: eligibleSamples.records.filter(record => !record.sourcePeriod && record.games >=
       (placementEvidenceKind(record) === "augment" ? 1 : samples.minGames)),
-  } : samples;
+  } : eligibleSamples;
   return findPlacement(visibleSamples, team.pieces.map(piece => piece.unitId), boardPopulation(team), {
     edition: data.id,
     augmentId,
@@ -87,8 +89,9 @@ export function guideCorePlacement(section: Section, boards: Team[], entryId: st
   if (systemOnly && !boards.some(team => systemSampleTeams.has(team.id))) return;
   const ordered = primaryFirst(boards, entryId);
   const placement = placementBatch.build === currentPatch.build && guideHeaderCoreSample(ordered, board => {
-    const sample = teamPlacement(board, section, "core") ?? teamPlacement(board, section, "lineup");
-    if (systemOnly && !sample?.systemSample) return;
+    const system = teamPlacement(board, section, "core", { systemOnly: true });
+    const sample = systemOnly || system?.mean !== undefined ? system :
+      teamPlacement(board, section, "core") ?? teamPlacement(board, section, "lineup");
     return !boundOnly || sample?.conditions?.teamId === board.id ? sample : undefined;
   }, placementBatch.minGames);
   if (placement) return placement;

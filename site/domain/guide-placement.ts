@@ -1,6 +1,6 @@
 import { tierPerformance } from "./trait-performance.ts";
 
-type SampleUnit = { unitId: string; stars?: number; items?: number; completedItems?: number; itemIds?: string[] };
+type SampleUnit = { unitId: string; stars?: number | number[]; items?: number; completedItems?: number; itemIds?: string[] };
 type SampleBoard = {
   edition?: string;
   augmentId?: string;
@@ -235,7 +235,7 @@ export function findPlacement(batch: PlacementBatch, roster: string[], populatio
     }
     if (!scope) return !entry.sampleScope;
     return !!board && (scope.units ?? []).every(rule => board.pieces.some(piece =>
-      piece.unitId === rule.unitId && (rule.stars === undefined || piece.stars === rule.stars) &&
+      piece.unitId === rule.unitId && (Array.isArray(rule.stars) ? rule.stars.includes(piece.stars) : rule.stars === undefined || piece.stars === rule.stars) &&
       (rule.items === undefined || piece.items.length === rule.items) &&
       (rule.completedItems === undefined || piece.items.filter(id => board.completedItems?.has(id)).length === rule.completedItems) &&
       (rule.itemIds ?? []).every(id => piece.items.includes(id))));

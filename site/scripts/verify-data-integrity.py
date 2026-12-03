@@ -702,6 +702,50 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
     return query, parsed_units
 
 
+def valid_core_stars(stars, items):
+    if type(stars) is int:
+        return 1 <= stars <= 4
+    return (items is not None and isinstance(stars, list) and len(stars) >= 2
+            and all(type(star) is int and 1 <= star <= 4 for star in stars)
+            and len(set(stars)) == len(stars))
+
+
+def partitioned_core_stars(url, parts, unit_id, stars, source_ids):
+    part_stars = []
+    tokens = set()
+    common = None
+    for part in parts:
+        if "excludeUrl" in part or not isinstance(part["url"], str):
+            raise ValueError("分星级核心样本须按星级独立查询")
+        query = parse_qs(urlsplit(part["url"]).query, keep_blank_values=True)
+        unit_tokens = query.pop("unit", [])
+        matching = [(token, match) for token in unit_tokens
+                    if (match := EXPLORER_UNIT.fullmatch(token)) and source_ids.get(match[1]) == unit_id]
+        if len(matching) != 1 or matching[0][1][2] in (None, ".*"):
+            raise ValueError("分星级查询须限定一个具体星级")
+        token, match = matching[0]
+        part_stars.append(int(match[2]))
+        tokens.add(token)
+        query["unit"] = sorted(other for other in unit_tokens if other != token)
+        if common is not None and query != common:
+            raise ValueError("分星级查询须沿用同一来源筛选")
+        common = query
+    if sorted(part_stars) != sorted(stars):
+        raise ValueError("分星级查询须完整覆盖声明的互斥星级")
+
+    if not isinstance(url, str):
+        raise ValueError("分星级核心样本缺少合并查询链接")
+    source = urlsplit(url)
+    query = parse_qs(source.query, keep_blank_values=True)
+    displayed = query.pop("unit", [])
+    combined = [token for token in displayed if "," in token]
+    query["unit"] = sorted(token for token in displayed if "," not in token)
+    if ((source.scheme, source.netloc, source.path) != ("https", "www.metatft.com", "/explorer")
+            or query != common or len(combined) != 1 or sorted(combined[0].split(",")) != sorted(tokens)):
+        raise ValueError("合并查询链接与分星级筛选不一致")
+    return part_stars
+
+
 def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors):
     core = set(scope["coreRoster"])
     unit_filters = {unit_id: (None, None) for unit_id in core}
@@ -709,7 +753,7 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
     if not isinstance(declared, list) or any(
             not isinstance(unit, dict) or not isinstance(unit.get("unitId"), str) or unit["unitId"] not in core
             or ("stars" not in unit and "items" not in unit)
-            or ("stars" in unit and (type(unit["stars"]) is not int or not 1 <= unit["stars"] <= 4))
+            or ("stars" in unit and not valid_core_stars(unit["stars"], unit.get("items")))
             or ("items" in unit and (type(unit["items"]) is not int or not 0 <= unit["items"] <= 3))
             for unit in declared):
         errors.append(f"{path}：核心样本的棋子星级或装数声明无效")
@@ -729,8 +773,21 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
         errors.append(f"{path}：组合核心样本缺少可执行查询")
         return
-    filters = (placement_window, core, unit_filters, trait_filters, scope.get("population"), source_ids, trait_tiers)
+    alternatives = [(unit_id, stars, items) for unit_id, (stars, items) in unit_filters.items()
+                    if isinstance(stars, list)]
+    if alternatives:
+        if len(alternatives) != 1 or "queryParts" not in row:
+            errors.append(f"{path}：分星级核心样本须为一名棋子登记可执行查询")
+            return
+        unit_id, stars, items = alternatives[0]
+        try:
+            part_stars = partitioned_core_stars(row.get("url"), parts, unit_id, stars, source_ids)
+        except ValueError as exc:
+            errors.append(f"{path}：{exc}")
+            return
     for index, part in enumerate(parts, 1):
+        part_unit_filters = {**unit_filters, unit_id: (part_stars[index - 1], items)} if alternatives else unit_filters
+        filters = (placement_window, core, part_unit_filters, trait_filters, scope.get("population"), source_ids, trait_tiers)
         try:
             included, included_units = core_query(part["url"], *filters)
             if set(included_units) != core:

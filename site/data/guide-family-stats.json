@@ -758,37 +758,6 @@
       "topFourRate": 0.4822179533772909
     },
     {
-      "clusterId": "429055",
-      "sourceName": "Swiftstriker Zeri",
-      "name": "双电子泽丽",
-      "sectionId": "sample-block-0235",
-      "teamId": "00000000-0000-4000-8000-000000000105",
-      "aliases": [
-        "迅击泽丽"
-      ],
-      "carryIds": [
-        "zeri"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Jazz19-DA_Leona19",
-      "boardSignatures": {
-        "00000000-0000-4000-8000-000000000105": "[9,[\"bard\",\"dr-mundo\",\"galio\",\"gragas\",\"jax\",\"leona\",\"nunu-willump\",\"vi\",\"zeri\"]]"
-      },
-      "places": [
-        29009,
-        19275,
-        14037,
-        14085,
-        15678,
-        19569,
-        24928,
-        42485
-      ],
-      "games": 179066,
-      "mean": 4.893112036902594,
-      "winRate": 0.16200172003618776,
-      "topFourRate": 0.42669183429573454
-    },
-    {
       "clusterId": "429000",
       "sourceName": "Encore Ezreal",
       "name": "四安可伊泽瑞尔",
