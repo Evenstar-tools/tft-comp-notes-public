@@ -58,17 +58,28 @@ export function assertSameOrigin(request: Request) {
   }
   if (!origin || !allowed.has(origin)) throw new ApiError(403, "请求来源不匹配");
 }
+const safeErrorPaths = new Set([
+  "/api/document/open",
+  "/api/owner/content",
+  "/api/owner/export",
+  "/api/publication",
+  "/api/publication/board",
+  "/api/session",
+  "/api/teams",
+  "/api/writeback",
+]);
+
 function requestPath(request: Request) {
   try {
-    return new URL(request.url).pathname;
+    const path = new URL(request.url).pathname;
+    if (safeErrorPaths.has(path)) return path;
+    if (path.startsWith("/api/media/")) return "/api/media/[token]";
   } catch {
     return undefined;
   }
 }
 
-// Unexpected failures are logged as one JSON line with the route and a request
-// id that is also returned to the client, so a reported error can be matched to
-// its log entry. Request bodies, cookies and headers are never logged.
+// Log only known route names and a request ID for support diagnostics.
 export function apiError(error: unknown, request?: Request) {
   if (error instanceof ApiError)
     return Response.json({ error: error.message }, { status: error.status });
@@ -79,7 +90,6 @@ export function apiError(error: unknown, request?: Request) {
     requestId,
     method: request?.method,
     path: request ? requestPath(request) : undefined,
-    error: error instanceof Error ? error.message : "unknown",
   }));
   return Response.json(
     { error: "操作未完成，请稍后重试；草稿仍保留。", requestId },

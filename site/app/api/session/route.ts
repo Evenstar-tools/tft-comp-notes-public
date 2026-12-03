@@ -26,6 +26,8 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     if (!ownerLoginConfigured()) throw new ApiError(503, "站主口令尚未配置");
+    const body = await readJsonBody(request, bodyLimits.session) as { code?: unknown } | null;
+    if (typeof body?.code !== "string") throw new ApiError(400, "请输入站主口令");
     const key = loginClientKey(request);
     const limit = await checkLoginAllowed(key);
     if (!limit.allowed) {
@@ -33,8 +35,7 @@ export async function POST(request: Request) {
         status: 429, headers: { ...headers, "Retry-After": String(limit.retryAfterSeconds) },
       });
     }
-    const body = await readJsonBody(request, bodyLimits.session) as { code?: unknown } | null;
-    if (!acceptsOwnerCode(body?.code)) {
+    if (!acceptsOwnerCode(body.code)) {
       await recordLoginFailure(key);
       throw new ApiError(401, "站主口令不正确");
     }

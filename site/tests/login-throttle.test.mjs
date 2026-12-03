@@ -19,7 +19,6 @@ const {
   lockoutMs,
   loginClientKey,
   maxFailuresPerClient,
-  maxFailuresSiteWide,
   recordLoginFailure,
   resetLoginThrottleMemory,
 } = await import("../server/login-throttle.ts");
@@ -74,34 +73,42 @@ async function exerciseWindowReset() {
   assert.equal((await checkLoginAllowed(key, now + failureWindowMs + 2)).allowed, true);
 }
 
-async function exerciseSiteWideLimit() {
-  // Rotating client keys (e.g. spoofed headers) still hits the site-wide limit.
-  for (let i = 0; i < maxFailuresSiteWide; i++) await recordLoginFailure(`ip:rotating-${i}`, now + i);
-  const blocked = await checkLoginAllowed("ip:fresh-client", now + maxFailuresSiteWide);
-  assert.equal(blocked.allowed, false);
+async function exerciseIndependentClients() {
+  for (let i = 0; i < 60; i++) await recordLoginFailure(`ip:other-${i}`, now);
+  assert.equal((await checkLoginAllowed("ip:owner", now)).allowed, true);
 }
 
-test("login throttle without a database locks per client, resets by window and site-wide", async () => {
+async function exerciseConcurrentFailures() {
+  const key = "ip:parallel";
+  const thresholdTime = now + failureWindowMs - 1000;
+  await recordLoginFailure(key, now);
+  await Promise.all(Array.from({ length: maxFailuresPerClient }, () => recordLoginFailure(key, thresholdTime)));
+  assert.deepEqual(await checkLoginAllowed(key, thresholdTime), { allowed: false, retryAfterSeconds: lockoutMs / 1000 });
+  await recordLoginFailure(key, thresholdTime + 4000);
+  // The lock survives the original counting window and expires on schedule.
+  assert.equal((await checkLoginAllowed(key, thresholdTime + 4000)).retryAfterSeconds, lockoutMs / 1000 - 4);
+  assert.equal((await checkLoginAllowed(key, thresholdTime + lockoutMs)).allowed, true);
+}
+
+test("login throttle without a database keeps separate clients and preserves the lockout window", async () => {
   await withDatabase(undefined, async () => {
     await exerciseClientLockout();
-    resetLoginThrottleMemory();
     await exerciseWindowReset();
-    resetLoginThrottleMemory();
-    await exerciseSiteWideLimit();
+    await exerciseIndependentClients();
+    await exerciseConcurrentFailures();
   });
 });
 
 test("login throttle with a database stores shared counters in login_attempts", async () => {
   await withDatabase("file::memory:", async () => {
     await exerciseClientLockout();
-    await database().prepare("DELETE FROM login_attempts").run();
     await exerciseWindowReset();
-    await database().prepare("DELETE FROM login_attempts").run();
-    await exerciseSiteWideLimit();
+    await exerciseIndependentClients();
+    await exerciseConcurrentFailures();
 
     // Counters live in the database, not in this instance's memory.
     resetLoginThrottleMemory();
-    assert.equal((await checkLoginAllowed("ip:fresh-client", now + maxFailuresSiteWide)).allowed, false);
+    assert.equal((await checkLoginAllowed("ip:parallel", now + failureWindowMs)).allowed, false);
     const rows = await database().prepare("SELECT key FROM login_attempts WHERE key LIKE 'ip:%' LIMIT 1").all();
     assert.match(rows.results[0].key, /^ip:/);
   });
@@ -113,6 +120,6 @@ test("login client key prefers the EdgeOne edge address and never stores raw IPs
   assert.equal(edge, loginClientKey(request({ "eo-connecting-ip": "203.0.113.9", "x-forwarded-for": "10.0.0.1" })));
   assert.notEqual(edge, loginClientKey(request({ "x-forwarded-for": "198.51.100.1" })));
   assert.equal(loginClientKey(request({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" })),
-    loginClientKey(request({ "x-forwarded-for": "198.51.100.1" })));
+    loginClientKey(request({ "x-forwarded-for": "10.0.0.1" })));
   assert.doesNotMatch(edge, /203\.0\.113\.9/);
 });
