@@ -22,6 +22,9 @@ export type GearPageParams = {
   q?: string; order?: string; sort?: string; exclude?: string; wearer?: string;
   item?: string; view?: string; unit?: string; trait?: string; from?: string; builds?: string;
 };
+export type ItemGuideUse = {
+  sectionId: string; teamId: string; title: string; boardName: string; unitId: string; boardUnitIds: string[];
+};
 
 export const cookware = new Set(["TFT_Item_Spatula", "TFT_Item_FryingPan"]);
 export const isCookRecipe = (item: Item) => item.components?.some(id => cookware.has(id));

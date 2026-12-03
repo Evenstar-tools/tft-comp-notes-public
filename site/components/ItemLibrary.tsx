@@ -9,7 +9,7 @@ import { specialItemWearers } from "@/data/special-item-wearers";
 import { guideLink } from "@/domain/guide-reading";
 import { compareGearSamples, currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
 import { compareGearWearerSamples, cookware, emblemMatches, emblemSnapshot, filterEmblems, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
-  type GearFilters, type GearGroup, type GearOrder, type ItemGroup } from "@/domain/gear-library";
+  type GearFilters, type GearGroup, type GearOrder, type ItemGroup, type ItemGuideUse } from "@/domain/gear-library";
 import { emblemItemId, type itemGuideOrigin } from "@/domain/links";
 import { itemAliases } from "@/domain/roster-import";
 import { withStatPeriod } from "@/domain/stat-periods";
@@ -26,9 +26,6 @@ import { GearSortButton, GearSortSelect } from "./GearSortControls";
 import { GearWearerSearch } from "./GearWearerSearch";
 import { StatPeriodSelect, useStatArchive, useStatPeriod } from "./StatPeriod";
 
-export type ItemGuideUse = {
-  sectionId: string; teamId: string; title: string; boardName: string; isPrimary: boolean; unitId: string; boardUnitIds?: string[];
-};
 type GuideOrigin = NonNullable<ReturnType<typeof itemGuideOrigin>>;
 type ItemBoardUse = { href: string; label: string; holders: Set<string>; unitIds: Set<string>; sectionId: string; title: string };
 type ReverseGearRow = { entry: Item; category: GearGroup; sample: ReturnType<typeof gearWearerStats>; rankedMinimum: number; rate?: number; trait: string };
@@ -100,9 +97,9 @@ function specificItemFilters(item: Item, filters: GearFilters) {
   return gearMatches(item, filters.query) ? filters : { ...filters, query: "" };
 }
 
-export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examples, origin, openBuilds }: {
+export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origin, openBuilds }: {
   itemId?: string; unitId?: string; initialView?: string; initialFilters: GearFilters;
-  examples: Record<string, ItemGuideUse[]>; origin?: GuideOrigin; openBuilds?: boolean;
+  origin?: GuideOrigin; openBuilds?: boolean;
 }) {
   const initialGroup = viewFor(initialView, itemId);
   const [selected, setSelected] = useState(itemId && itemMap.has(itemId) ? itemId : defaultSelection(initialGroup, initialFilters));
@@ -357,7 +354,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
               <span className="gear-rank-number">{formatGameCount(sample.games)}</span>
             </a>
             {open && <div className="gear-rank-detail">
-              <ItemReading item={entry} wearer={reverseWearer.id} filters={filters} uses={examples[entry.id] ?? []} equipment={equipment} period={period?.id}
+              <ItemReading item={entry} wearer={reverseWearer.id} filters={filters} equipment={equipment} period={period?.id}
                 onRecipe={openItem} onWearer={(event, unit) => openWearer(event, entry.id, unit)}
                 wearerHref={unit => wearerLink(entry.id, unit)} returnHref={itemHref(group, filters, { item: entry.id, unit: wearer })}
                 inRanking origin={origin} />
@@ -376,7 +373,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
         </div>
       </div>
       {referenceOnly && <div className="gear-rank-detail"><ItemReading
-        item={referenceOnly} wearer={wearer} filters={filters} uses={examples[referenceOnly.id] ?? []}
+        item={referenceOnly} wearer={wearer} filters={filters}
         onRecipe={openItem} equipment={equipment} period={period?.id}
         onWearer={(event, unit) => openWearer(event, referenceOnly.id, unit)} wearerHref={unit => wearerLink(referenceOnly.id, unit)}
         returnHref={itemHref(group, filters, { item: referenceOnly.id, unit: wearer })} origin={origin} />
@@ -433,7 +430,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
               </div>
             </div>
             {open && <div className="gear-rank-detail">
-              <ItemReading item={entry} wearer={wearer} filters={filters} uses={examples[entry.id] ?? []} onRecipe={openItem} equipment={equipment} period={period?.id}
+              <ItemReading item={entry} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id}
                 onWearer={(event, unit) => openWearer(event, entry.id, unit)} wearerHref={unit => wearerLink(entry.id, unit)}
                 returnHref={itemHref(group, filters, { item: entry.id, unit: wearer })}
                 inRanking origin={origin} />
@@ -453,7 +450,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
       {item && <section className="gear-detail" ref={detail} aria-labelledby="gear-item-name">
         <a className="gear-back-to-index text-link" href="#gear-rankings">装备列表</a>
         {archiveMessage}
-        <ItemReading key={item.id} item={item} wearer={wearer} filters={filters} uses={examples[item.id] ?? []} onRecipe={openItem} equipment={equipment} period={period?.id}
+        <ItemReading key={item.id} item={item} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id}
           onWearer={(event, unit) => openWearer(event, item.id, unit)} wearerHref={unit => wearerLink(item.id, unit)}
           returnHref={itemHref(group, filters, { item: item.id, unit: wearer })}
           origin={origin} openBuilds={openBuilds} />
@@ -462,11 +459,11 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, examp
   </>;
 }
 
-function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHref, equipment, period, inRanking = false, origin, returnHref, openBuilds = false }: {
+function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, equipment, period, inRanking = false, origin, returnHref, openBuilds = false }: {
   inRanking?: boolean;
   openBuilds?: boolean;
   origin?: GuideOrigin;
-  item: Item; wearer: string; filters: GearFilters; uses: ItemGuideUse[]; returnHref: string;
+  item: Item; wearer: string; filters: GearFilters; returnHref: string;
   equipment: EquipmentStats | undefined; period?: string;
   onRecipe: (event: MouseEvent<HTMLAnchorElement>, entry: Item, targetGroup?: ItemGroup) => void;
   onWearer: (event: MouseEvent<HTMLAnchorElement>, unit: string) => void;
@@ -482,6 +479,8 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
   const showBuildQuery = item.category === "completed" && item.id !== "TFT_Item_ThiefsGloves";
   const [buildsOpen, setBuildsOpen] = useState(openBuilds);
   const [buildsRevision, setBuildsRevision] = useState(0);
+  const [guideUseResult, setGuideUseResult] = useState<{ itemId: string; uses?: ItemGuideUse[] }>();
+  const currentGuideUses = guideUseResult?.itemId === item.id ? guideUseResult : undefined;
   const buildsId = useId();
   const wearerTitle = useId();
   const buildsPanel = useRef<HTMLDivElement>(null);
@@ -490,6 +489,19 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
     const frame = requestAnimationFrame(() => buildsPanel.current?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [buildsOpen]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/item-guide-uses?" + new URLSearchParams({ item: item.id }), { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Item guide uses unavailable");
+        return await response.json() as { uses: ItemGuideUse[] };
+      }).then(({ uses }) => {
+        if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id, uses });
+      }).catch(() => {
+        if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id });
+      });
+    return () => controller.abort();
+  }, [item.id]);
   const radiant = item.category === "radiant";
   const special = item.category === "artifact" || item.category === "support";
   const cookRecipe = isCookRecipe(item);
@@ -511,7 +523,7 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
   }, [item.id, selectedWearer?.unitId, order]);
   const maxWearerGames = known.reduce((max, row) => Math.max(max, row.games), selectedWearer?.games || 1);
   const boardUses = new Map<string, ItemBoardUse>();
-  const relevant = uses.filter(use => (!reverse || use.unitId === filters.wearer) && unitMap.has(use.unitId) &&
+  const relevant = (currentGuideUses?.uses ?? []).filter(use => (!reverse || use.unitId === filters.wearer) && unitMap.has(use.unitId) &&
     !(use.sectionId === origin?.sectionId && use.teamId === origin.teamId));
   for (const use of [...relevant.filter(use => use.unitId === wearer), ...relevant.filter(use => use.unitId !== wearer)]) {
     const href = withStatPeriod(guideLink(use.sectionId, use.teamId, reverse ? returnHref : undefined), period);
@@ -519,7 +531,7 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
       href, label: use.boardName, holders: new Set<string>(), unitIds: new Set<string>(), sectionId: use.sectionId, title: use.title,
     };
     board.holders.add(use.unitId);
-    for (const id of use.boardUnitIds ?? []) board.unitIds.add(id);
+    for (const id of use.boardUnitIds) board.unitIds.add(id);
     boardUses.set(href, board);
   }
   const guideExamples = new Map<string, { title: string; boards: ItemBoardUse[] }>();
@@ -694,7 +706,8 @@ function ItemReading({ item, wearer, filters, uses, onRecipe, onWearer, wearerHr
               <div>{others.map(board => boardLink(board))}</div>
             </details>}
           </li>;
-        })}</ul> : <p className="gear-empty">暂无实戴阵容</p>}
+        })}</ul> : <p className="gear-empty" role="status">{!currentGuideUses ? "正在读取实戴阵容…" :
+          currentGuideUses.uses ? "暂无实戴阵容" : "暂时无法读取实戴阵容"}</p>}
       </section>}
     </div>}
     {cookComponent && !!builds.length && <section className="gear-cook-results" aria-labelledby="gear-cook-title">
