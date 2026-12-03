@@ -1563,6 +1563,38 @@
       "winRate": 0.03278688524590164
     },
     {
+      "sectionId": "sample-block-0367",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000094",
+        "coreRoster": [
+          "seraphine"
+        ]
+      },
+      "roster": [
+        "seraphine"
+      ],
+      "population": 7,
+      "sampleScope": "全人口 · 萨勒芬妮同场 · 3/5/7/10/13/15 星 K/DA · 纹章、棋子星级与装备不限",
+      "systemSample": true,
+      "games": 75889,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=&days=3",
+      "placementCounts": [
+        16406,
+        11593,
+        8711,
+        7656,
+        7267,
+        7544,
+        7883,
+        8829
+      ],
+      "observedOn": "2026-12-03",
+      "mean": 4.002701313760888,
+      "topFourRate": 0.5846170064172673,
+      "winRate": 0.21618416371279106
+    },
+    {
       "conditions": {
         "kind": "core",
         "teamId": "00000000-0000-4000-8000-000000000059",
