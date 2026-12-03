@@ -293,7 +293,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
   const placement = detailView && showMatchStats && !overall && !heroGuide && (!fixedStatsOnly || !team.publishedRosterChanged)
     ? team.publishedRosterChanged
-      ? editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined
+      ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) ??
+        (editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined)
       : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id, { systemOnly: fixedStatsOnly })
     : undefined;
   const overview = detailView && (showMatchStats ? overall ?? placement : undefined);
