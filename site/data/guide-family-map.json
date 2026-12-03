@@ -751,32 +751,6 @@
         "DA_Yorick19",
         "DA_Zoe19"
       ]
-    },
-    {
-      "clusterId": "429015",
-      "sourceName": "Choreographer Ahri",
-      "name": "编舞师阿狸",
-      "sectionId": "sample-block-0854",
-      "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
-      "aliases": [
-        "三编舞阿狸",
-        "佛耶戈阿狸"
-      ],
-      "carryIds": [
-        "ahri"
-      ],
-      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Garen19",
-      "representativeUnits": [
-        "DA_19_Ahri",
-        "DA_Galio19",
-        "DA_Garen19",
-        "DA_KSante19",
-        "DA_Leona19",
-        "DA_Mel19",
-        "DA_Smeech19",
-        "DA_Swain19",
-        "DA_Viego19"
-      ]
     }
   ]
 }

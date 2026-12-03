@@ -26,6 +26,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000089": "lv9-4-lead",
     "144cb8a8-4046-4b85-8acc-f6610fa882c1": "lv6-4-lead",
     "f8b6749a-eb90-491d-9ada-35e35aa0a9eb": "lv7-4-lead",
+    "d83f9ed7-b171-45c7-ab38-22840c872813": "lv8-garen",
     "00000000-0000-4000-8000-000000000096": "lv6",
     "00000000-0000-4000-8000-000000000098": "lv8-jazz",
   } },
@@ -83,6 +84,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001177": "lv7",
     "fbe3bfcb-cb2d-4811-badd-a4b3e983feb1": "lv8-kaisa",
     "15ba1611-9075-4e8d-8a51-50de11fb1a1c": "lv8-twisted-fate",
+    "e19e0e15-8bb6-407f-848b-6b3e18ecd2ad": "lv8-garen",
     "8f034ab3-54b3-4d12-8223-5bd0bfffb799": "lv9-garen",
   } },
   "sample-block-0327": { slug: "ocean-ashe", searchAliases: { "lv8-zac-vi": ["鳄鱼艾希双追", "艾希鳄鱼双追"] }, boards: {
@@ -302,6 +304,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七"] }, boards: {
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",
     "9583ca20-c0b0-4922-8990-b2f8bebd28be": "lv10",
+  } },
+  "juggernaut-trickshot-vayne": { slug: "juggernaut-trickshot-vayne", searchAliases: {
+    "lv8": ["四主宰薇恩", "四花式薇恩", "主宰花式薇恩", "4主宰4花式VN", "4主宰4花式薇恩", "84薇恩", "主宰花式VN"],
+    "lv9-pyke": ["九级派克薇恩", "四主宰四花式派克"],
+    "lv9-vi": ["四主宰花式蔚"],
+  }, boards: {
+    "e0b040c0-33fd-4518-ad07-ee92367599af": "lv8",
+    "f0f82999-ddbc-47e7-b111-9199774b1400": "lv9-pyke",
+    "f477a01a-7cb2-42e6-ad33-0f4e6363f761": "lv9-vi",
   } },
 };
 
