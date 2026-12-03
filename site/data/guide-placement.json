@@ -1569,30 +1569,48 @@
         "teamId": "00000000-0000-4000-8000-000000000094",
         "coreRoster": [
           "seraphine"
+        ],
+        "units": [
+          {
+            "unitId": "seraphine",
+            "stars": [
+              2,
+              3
+            ],
+            "items": 3
+          }
         ]
       },
       "roster": [
         "seraphine"
       ],
       "population": 7,
-      "sampleScope": "全人口 · 萨勒芬妮同场 · 3/5/7/10/13/15 星 K/DA · 纹章、棋子星级与装备不限",
+      "sampleScope": "全人口 · 二星或三星萨勒芬妮携带三件装 · 3/5/7/10/13/15 星 K/DA · 纹章、具体装备不限",
       "systemSample": true,
-      "games": 75889,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=&days=3",
+      "games": 56208,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3%2CDA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=&days=3",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=&days=3"
+        },
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=&days=3"
+        }
+      ],
       "placementCounts": [
-        16406,
-        11593,
-        8711,
-        7656,
-        7267,
-        7544,
-        7883,
-        8829
+        15102,
+        10312,
+        7242,
+        5902,
+        5011,
+        4672,
+        4343,
+        3624
       ],
       "observedOn": "2026-12-03",
-      "mean": 4.002701313760888,
-      "topFourRate": 0.5846170064172673,
-      "winRate": 0.21618416371279106
+      "mean": 3.443282095075434,
+      "topFourRate": 0.6859877597495019,
+      "winRate": 0.2686806148590948
     },
     {
       "conditions": {
@@ -4015,6 +4033,43 @@
       "mean": 3.65,
       "topFourRate": 0.6623665318319303,
       "winRate": 0.19379760212820232
+    },
+    {
+      "sectionId": "sample-block-0235",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000105",
+        "coreRoster": [
+          "dr-mundo",
+          "zeri"
+        ],
+        "traits": {
+          "edm": 2
+        }
+      },
+      "roster": [
+        "dr-mundo",
+        "zeri"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 双电子 · 泽丽、蒙多同场 · 史密奇、星级、装备与纹章不限",
+      "systemSample": true,
+      "games": 82149,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_EDM19_1&unit=DA_Zeri19-1&unit=DA_DrMundo19-1&queue=1100&patch=19.1&b_patch=&days=3",
+      "placementCounts": [
+        21388,
+        10881,
+        9589,
+        9065,
+        8768,
+        8809,
+        8133,
+        5516
+      ],
+      "observedOn": "2026-12-03",
+      "mean": 3.724086720471339,
+      "topFourRate": 0.6198858172345373,
+      "winRate": 0.2603561820594286
     },
     {
       "sectionId": "sample-block-0275",

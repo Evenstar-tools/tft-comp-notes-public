@@ -237,7 +237,7 @@ test("published guide data resolves every section and board reference", () => {
   assert.equal(jazzJhin.games, jazzJhin.placementCounts.reduce((sum, count) => sum + count, 0));
 });
 
-test("Zeri and Xayah retain their reviewed families and board-specific core samples", () => {
+test("Zeri uses the reviewed EDM system sample and Xayah retains her native family", () => {
   const batch = json("../data/guide-placement.json");
   const families = json("../data/guide-family-stats.json");
   const bindings = json("../data/guide-family-map.json");
@@ -251,29 +251,45 @@ test("Zeri and Xayah retain their reviewed families and board-specific core samp
     const section = guide(suffix);
     const team = section.team;
     const pick = picks.entries.find(entry => entry.sectionId === section.id && entry.teamId === team.id);
-    const binding = bindings.rows.find(row => row.clusterId === clusterId);
-    assert.equal(binding.sectionId, section.id);
-    assert.equal(binding.teamId, team.id);
     assert.equal(pick.status, status);
     assert.equal(pick.group, group);
     if (currentPatch.launchTransition) {
       assert.equal(pick.launchEntry, true);
       assert.equal(pick.override, "include");
-    } else {
-      if (suffix === "0235") {
-        assert.equal(pick.override, "pin");
-        assert.equal(homeRecommendationEligible(families.rows.find(row => row.clusterId === clusterId)), false);
-      }
-      assert.deepEqual(pick.sources, [binding.url]);
     }
+    const binding = bindings.rows.find(row => row.clusterId === clusterId);
+    const familyRow = [...families.rows, ...(families.smallSamples ?? [])].find(row => row.clusterId === clusterId);
+    const archived = trend.series.find(row => row.sectionId === section.id && row.teamId === team.id);
+    if (suffix === "0235") {
+      assert.equal(binding, undefined);
+      assert.equal(familyRow, undefined);
+      assert.ok(archived?.points.some(point => point.clusterId === clusterId));
+      if (!currentPatch.launchTransition) assert.equal(pick.override, "pin");
+      const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
+      const system = records.find(row => row.systemSample);
+      assert.equal(system?.conditions.population, undefined);
+      const filters = new URL(system.url).searchParams;
+      assert.deepEqual(filters.getAll("unit").sort(), ["DA_DrMundo19-1", "DA_Zeri19-1"]);
+      assert.equal(filters.get("trait"), "DA_EDM19_1");
+      assert.equal(filters.get("level"), null);
+      const traitLevels = Object.fromEntries(active(team.pieces).map(trait => [trait.id, trait.level]));
+      const sample = findPlacement({ ...batch, records }, team.pieces.map(piece => piece.unitId), usedPopulation(team.pieces), {
+        edition: preview.season.id, teamId: team.id, traitLevels, pieces: team.pieces,
+      });
+      assert.equal(batch.build, currentPatch.build);
+      assert.equal(sample?.conditions?.population, 9);
+      assert.equal(sample.conditions.kind, "core");
+      continue;
+    }
+    assert.equal(binding.sectionId, section.id);
+    assert.equal(binding.teamId, team.id);
+    if (!currentPatch.launchTransition) assert.deepEqual(pick.sources, [binding.url]);
     const roles = readingNotes(section, team, preview.season).roles;
     const sourceCarries = roles.find(role => role.label === "主C").units;
     const trendCarries = roles.filter(role => role.label === "主C" || role.label === "副C").flatMap(role =>
       role.units.filter(id => team.pieces.some(piece => piece.unitId === id && piece.items.length)));
     assert.deepEqual(binding.carryIds, sourceCarries);
-    const familyRow = [...families.rows, ...(families.smallSamples ?? [])].find(row => row.clusterId === clusterId);
     assert.deepEqual(familyRow?.carryIds, sourceCarries);
-    const archived = trend.series.find(row => row.sectionId === section.id && row.teamId === team.id);
     if (trend.scope === "PBE") assert.deepEqual(archived.carryIds, trendCarries);
     else assert.deepEqual(archived.carryIds, familyRow.carryIds);
     // A provider can change its representative board without changing the model ID.
@@ -281,16 +297,28 @@ test("Zeri and Xayah retain their reviewed families and board-specific core samp
       assert.equal(family.stat.clusterId, clusterId);
       assert.equal(family.team.id, team.id);
     }
-    if (suffix === "0214") continue;
-    const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
-    const traitLevels = Object.fromEntries(active(team.pieces).map(trait => [trait.id, trait.level]));
-    const sample = findPlacement({ ...batch, records }, team.pieces.map(piece => piece.unitId), usedPopulation(team.pieces), {
-      edition: preview.season.id, teamId: team.id, traitLevels, pieces: team.pieces,
-    });
-    assert.equal(batch.build, currentPatch.build);
-    assert.equal(sample?.conditions?.population, 9);
-    assert.equal(sample.conditions.kind, "core");
   }
+});
+
+test("Seraphine system samples match only two- or three-star boards with three item slots", () => {
+  const team = board(guide("0367"), "0094");
+  const batch = json("../data/guide-placement.json");
+  const record = batch.records.find(row => row.conditions?.teamId === team.id && row.systemSample);
+  assert.deepEqual(record.conditions.units, [{ unitId: "seraphine", stars: [2, 3], items: 3 }]);
+  const sourceUnits = url => new URL(url).searchParams.get("unit");
+  assert.deepEqual(sourceUnits(record.url).split(","), record.queryParts.map(part => sourceUnits(part.url)));
+  const sample = (stars, items = 3) => {
+    const pieces = team.pieces.map(piece => piece.unitId === "seraphine"
+      ? { ...piece, stars, items: piece.items.slice(0, items) } : piece);
+    return findPlacement({ ...batch, records: [record] }, pieces.map(piece => piece.unitId), usedPopulation(pieces), {
+      edition: preview.season.id, teamId: team.id, pieces,
+    });
+  };
+  assert.equal(sample(2)?.games, record.games);
+  assert.equal(sample(3)?.games, record.games);
+  assert.equal(sample(1), undefined);
+  assert.equal(sample(4), undefined);
+  assert.equal(sample(3, 2), undefined);
 });
 
 test("the retired Smeech family keeps its original board queries across queues", () => {
