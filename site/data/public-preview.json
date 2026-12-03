@@ -10725,6 +10725,723 @@
       "summaryBlockId": "sample-block-0583"
     },
     {
+      "id": "ocean-ashe-lulu",
+      "title": "冰露",
+      "category": "慢搜阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "ocean-ashe-lulu-start",
+          "type": "text",
+          "text": "艾希和安妮来得多，手里能做物理装和至少一件回蓝装，就走冰露。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "艾希和安妮来得多，手里能做物理装和至少一件回蓝装，就走冰露。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-style",
+          "type": "text",
+          "text": "打法：2费慢搜",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：2费慢搜"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-credit",
+          "type": "text",
+          "text": "B站：桃子别烦我",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "桃子别烦我",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-rhythm",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ocean-ashe-lulu-unlock",
+          "type": "bullet",
+          "text": "让塔里克或雷克顿带两件开艾希。两星吉格斯带一件解锁可酷伯，两人开高能累计施法十次解锁璐璐，璐璐换可酷伯。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "让塔里克或雷克顿带两件开艾希。两星吉格斯带一件解锁可酷伯，两人开高能累计施法十次解锁璐璐，璐璐换可酷伯。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-chase",
+          "type": "bullet",
+          "text": "六级先追艾希和安妮，璐璐顺牌一起追。艾希三星、安妮两星三件就上七，璐璐差得多先用二星双启动。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "六级先追艾希和安妮，璐璐顺牌一起追。艾希三星、安妮两星三件就上七，璐璐差得多先用二星双启动。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-level7",
+          "type": "bullet",
+          "text": "七级临时上任一名还没上场的主宰或海之歌，凑五个不同名解锁扎克。买到扎克就换掉临时棋子。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级临时上任一名还没上场的主宰或海之歌，凑五个不同名解锁扎克。买到扎克就换掉临时棋子。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-level8",
+          "type": "bullet",
+          "text": "八级先开四主宰，蔚没来用约里克。扎克带薄暮和艾希站同侧。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级先开四主宰，蔚没来用约里克。扎克带薄暮和艾希站同侧。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-upper",
+          "type": "bullet",
+          "text": "拿到蔚后，临时让 1–5 费各一名棋子开战时站在海之歌强化格上，解锁塔莉垭。九级上塔莉垭开五海，十级补奈德丽开三编舞。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "拿到蔚后，临时让 1–5 费各一名棋子开战时站在海之歌强化格上，解锁塔莉垭。九级上塔莉垭开五海，十级补奈德丽开三编舞。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-source",
+          "type": "text",
+          "text": "MetaTFT 国际服排位",
+          "elements": [
+            {
+              "text_run": {
+                "content": "MetaTFT 国际服排位",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ashe19-1&unit=DA_Lulu19-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Vi19-1&unit=DA_Zac19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=&days=3"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-gear-heading",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ocean-ashe-lulu-gear-lv6",
+          "type": "text",
+          "text": "棋盘配装 · 六级追三\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 六级追三\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-gear-lv7",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 换扎克\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 换扎克\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-gear-lv8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四主宰\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四主宰\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-gear-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五海之歌\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五海之歌\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ocean-ashe-lulu-gear-lv10",
+          "type": "text",
+          "text": "棋盘配装 · 十级 · 补奈德丽\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 十级 · 补奈德丽\n主C：艾希。海妖之怒、无尽之刃、强袭者的链枷。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：璐璐。蓝霸符、朔极之矛、大天使之杖。\n功能装：扎克。薄暮法袍。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+          "name": "六级追三",
+          "category": "慢搜阵容",
+          "notes": "六级安妮、艾希和璐璐到两星再存钱追三。艾希先拿成装，璐璐启动装齐了再补大天使。",
+          "revision": 1,
+          "updatedAt": "2026-12-03T16:33:30+00:00",
+          "sectionId": "ocean-ashe-lulu",
+          "pieces": [
+            {
+              "instanceId": "73caf453-f60b-4914-a379-cb76785b2e1d",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "84313b1e-c745-473c-aed9-3e2aa4f1229f",
+              "unitId": "taric",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c3f7ae6d-d527-402d-aa77-3755b5b0f015",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "0f6bd8d2-a3c8-477a-82c2-60a122b96bcc",
+              "unitId": "lulu",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_ArchangelsStaff"
+              ]
+            },
+            {
+              "instanceId": "63febf2e-03eb-4b2f-8d71-4cdfd85c6da1",
+              "unitId": "syndra",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ee95962f-2c46-4366-8932-cb81da11d60c",
+              "unitId": "ziggs",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          }
+        },
+        {
+          "id": "36dc3051-004a-43d5-b392-6b8020bdedb9",
+          "name": "七级 · 换扎克",
+          "category": "慢搜阵容",
+          "notes": "先让雷克顿和辛德拉一起上场解锁扎克，买到扎克再换下雷克顿。",
+          "revision": 1,
+          "updatedAt": "2026-12-03T16:33:30+00:00",
+          "sectionId": "ocean-ashe-lulu",
+          "pieces": [
+            {
+              "instanceId": "e3eb757a-cc1a-4fc7-af77-16e589abc286",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "feab3cbb-8a8e-43b5-9a86-8a0992472d96",
+              "unitId": "taric",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "509eb520-e490-4a4d-a8cc-90ff59f04fdc",
+              "unitId": "zac",
+              "position": 8,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "e0b5e9f2-ec68-4c24-bf21-cf2955d3b9c0",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "e00322fe-5846-4d68-8308-a9d3f525d5b0",
+              "unitId": "lulu",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_ArchangelsStaff"
+              ]
+            },
+            {
+              "instanceId": "b2caab2e-6bfa-4ac0-bb47-dd0cab3f8e79",
+              "unitId": "syndra",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "45f1fff1-f7d9-4f2f-8f69-7eabe62b3157",
+              "unitId": "ziggs",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          },
+          "boardRole": "stage"
+        },
+        {
+          "id": "a4a944d7-71ee-485f-b426-5a98b62c5772",
+          "name": "八级 · 四主宰",
+          "category": "慢搜阵容",
+          "notes": "有蔚便开四主宰。没来先用约里克，扎克带薄暮和艾希站同侧。",
+          "revision": 1,
+          "updatedAt": "2026-12-03T16:33:30+00:00",
+          "sectionId": "ocean-ashe-lulu",
+          "pieces": [
+            {
+              "instanceId": "4b7b826a-173b-42f9-8270-7275e885f1b1",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "f07c83a3-7b95-4660-8dd1-9f2d53e314f5",
+              "unitId": "taric",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5d152b79-f394-4c9e-93d2-997f1ac8662e",
+              "unitId": "zac",
+              "position": 8,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "cac03a9a-cf09-4ac9-b016-808dc6cf6329",
+              "unitId": "vi",
+              "position": 16,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "0679fddb-9bab-4cdf-9c0d-c3d477bb460d",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "58c4a468-1944-4db9-88cd-179bffdf596c",
+              "unitId": "lulu",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_ArchangelsStaff"
+              ]
+            },
+            {
+              "instanceId": "11755396-216f-47b0-b442-e26cb84e0750",
+              "unitId": "syndra",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "210f2362-1e7f-4b19-8207-603fe52089c4",
+              "unitId": "ziggs",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          },
+          "boardRole": "stage"
+        },
+        {
+          "id": "1eabd5c6-fa14-4492-97dd-2ff949ba8e9f",
+          "name": "九级 · 五海之歌",
+          "category": "慢搜阵容",
+          "notes": "上塔莉垭开五海。雨棍放后排右侧，让辛德拉和吉格斯也能吃乐器。",
+          "revision": 1,
+          "updatedAt": "2026-12-03T16:33:30+00:00",
+          "sectionId": "ocean-ashe-lulu",
+          "pieces": [
+            {
+              "instanceId": "b685d0fb-e79c-4b3c-9a2a-8123d6c7165e",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "74df377e-a3cb-4c9f-afac-849c0ab3386b",
+              "unitId": "taric",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "be7cdf07-1619-4677-b1e7-81095af24859",
+              "unitId": "zac",
+              "position": 8,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "40000cff-958a-41a5-84ff-4f2328087dae",
+              "unitId": "taliyah",
+              "position": 14,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "487cfe6b-5ab7-4d29-ae74-d6973e0417b2",
+              "unitId": "vi",
+              "position": 16,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "6e0fea6e-65b8-49f9-9027-4e4be5cb00bc",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "b4952a7c-ca23-4da2-9bc7-f205e9bf1da8",
+              "unitId": "lulu",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_ArchangelsStaff"
+              ]
+            },
+            {
+              "instanceId": "a990caa5-18ff-4696-846b-c24ade491c28",
+              "unitId": "syndra",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "df550356-c292-4a3d-bd68-dc5b9d1fded6",
+              "unitId": "ziggs",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15,
+            "rainstick": 20
+          },
+          "boardRole": "stage"
+        },
+        {
+          "id": "4da8d17a-3eec-4d05-a34e-8dfa8bf86251",
+          "name": "十级 · 补奈德丽",
+          "category": "慢搜阵容",
+          "notes": "补奈德丽开三编舞，艾希和璐璐仍放左边。",
+          "revision": 1,
+          "updatedAt": "2026-12-03T16:33:30+00:00",
+          "sectionId": "ocean-ashe-lulu",
+          "pieces": [
+            {
+              "instanceId": "a192c447-ded7-4d0b-972b-8f9873fe0a16",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "094f21cf-e4b8-442c-b8bd-9c7d6d1774c2",
+              "unitId": "taric",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "72bba0e4-b239-4e17-b670-a2a8736f2128",
+              "unitId": "zac",
+              "position": 8,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "4e482edd-ad2d-46d6-9ba4-dc77d39ed17a",
+              "unitId": "taliyah",
+              "position": 14,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8c74e198-3567-415f-a074-e2292655cc66",
+              "unitId": "vi",
+              "position": 16,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "26dbdd63-ff66-419c-a52a-4b979f439197",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "75204aa9-8304-401f-b4ed-b4bff7bab42d",
+              "unitId": "lulu",
+              "position": 22,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_ArchangelsStaff"
+              ]
+            },
+            {
+              "instanceId": "388a2882-f4b2-4672-991a-c5e08100fccc",
+              "unitId": "nidalee",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c6b4c5ef-7b25-42c2-9fb1-045c361ae241",
+              "unitId": "syndra",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dc44c5ea-a826-4110-979d-c09146ff51e1",
+              "unitId": "ziggs",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15,
+            "rainstick": 20
+          },
+          "boardRole": "stage"
+        }
+      ],
+      "team": {
+        "id": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+        "name": "六级追三",
+        "category": "慢搜阵容",
+        "notes": "六级安妮、艾希和璐璐到两星再存钱追三。艾希先拿成装，璐璐启动装齐了再补大天使。",
+        "revision": 1,
+        "updatedAt": "2026-12-03T16:33:30+00:00",
+        "sectionId": "ocean-ashe-lulu",
+        "pieces": [
+          {
+            "instanceId": "73caf453-f60b-4914-a379-cb76785b2e1d",
+            "unitId": "annie",
+            "position": 3,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "84313b1e-c745-473c-aed9-3e2aa4f1229f",
+            "unitId": "taric",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "c3f7ae6d-d527-402d-aa77-3755b5b0f015",
+            "unitId": "ashe",
+            "position": 21,
+            "stars": 3,
+            "items": [
+              "TFT_Item_RunaansHurricane",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_PowerGauntlet"
+            ]
+          },
+          {
+            "instanceId": "0f6bd8d2-a3c8-477a-82c2-60a122b96bcc",
+            "unitId": "lulu",
+            "position": 22,
+            "stars": 3,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_ArchangelsStaff"
+            ]
+          },
+          {
+            "instanceId": "63febf2e-03eb-4b2f-8d71-4cdfd85c6da1",
+            "unitId": "syndra",
+            "position": 26,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "ee95962f-2c46-4366-8932-cb81da11d60c",
+            "unitId": "ziggs",
+            "position": 27,
+            "stars": 2,
+            "items": []
+          }
+        ],
+        "instrumentPositions": {
+          "maracas": 15
+        }
+      },
+      "primaryTeamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+      "stageTeamIds": [
+        "36dc3051-004a-43d5-b392-6b8020bdedb9",
+        "a4a944d7-71ee-485f-b426-5a98b62c5772",
+        "1eabd5c6-fa14-4492-97dd-2ff949ba8e9f",
+        "4da8d17a-3eec-4d05-a34e-8dfa8bf86251"
+      ],
+      "summaryBlockId": "ocean-ashe-lulu-start"
+    },
+    {
       "id": "sample-block-1090",
       "title": "爵士派克兔牛",
       "category": "高费阵容",
