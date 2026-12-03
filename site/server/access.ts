@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { database } from "./runtime-db";
 import { defaultOwnerId, hasOwnerSession } from "./owner-session";
 
@@ -57,15 +58,31 @@ export function assertSameOrigin(request: Request) {
   }
   if (!origin || !allowed.has(origin)) throw new ApiError(403, "请求来源不匹配");
 }
-export function apiError(error: unknown) {
+function requestPath(request: Request) {
+  try {
+    return new URL(request.url).pathname;
+  } catch {
+    return undefined;
+  }
+}
+
+// Unexpected failures are logged as one JSON line with the route and a request
+// id that is also returned to the client, so a reported error can be matched to
+// its log entry. Request bodies, cookies and headers are never logged.
+export function apiError(error: unknown, request?: Request) {
   if (error instanceof ApiError)
     return Response.json({ error: error.message }, { status: error.status });
-  console.error(
-    "API failure",
-    error instanceof Error ? error.message : "unknown",
-  );
+  const requestId = randomUUID();
+  console.error(JSON.stringify({
+    level: "error",
+    msg: "API failure",
+    requestId,
+    method: request?.method,
+    path: request ? requestPath(request) : undefined,
+    error: error instanceof Error ? error.message : "unknown",
+  }));
   return Response.json(
-    { error: "操作未完成，请稍后重试；草稿仍保留。" },
+    { error: "操作未完成，请稍后重试；草稿仍保留。", requestId },
     { status: 500 },
   );
 }

@@ -8,7 +8,10 @@ const SCHEMA_STATEMENTS = [
   "CREATE TABLE IF NOT EXISTS `teams` (`id` text PRIMARY KEY NOT NULL, `owner_id` text NOT NULL, `body` text NOT NULL, `revision` integer DEFAULT 1 NOT NULL, `updated_at` text NOT NULL)",
   "CREATE TABLE IF NOT EXISTS owner_content (scope text NOT NULL, target text NOT NULL, revision integer NOT NULL, published_revision integer NOT NULL, published text NOT NULL, drafts text NOT NULL, PRIMARY KEY (scope,target))",
   "CREATE TABLE IF NOT EXISTS owner_recommendation_history (scope text NOT NULL, build integer NOT NULL, body text NOT NULL, PRIMARY KEY (scope,build))",
+  "CREATE TABLE IF NOT EXISTS `login_attempts` (`key` text PRIMARY KEY NOT NULL, `count` integer NOT NULL, `window_start` integer NOT NULL, `locked_until` integer DEFAULT 0 NOT NULL)",
 ];
+
+export const runtimeSchemaStatements: readonly string[] = SCHEMA_STATEMENTS;
 
 type DatabaseConnection = { key: string; client: Promise<Client>; initialized?: Promise<Client> };
 let cached: DatabaseConnection | undefined;

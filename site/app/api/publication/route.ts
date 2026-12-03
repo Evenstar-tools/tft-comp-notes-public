@@ -16,6 +16,7 @@ import {
 import { listWebEdits } from "@/server/owner-content";
 import { snapshotChanges, type RestorePreview } from "@/domain/publication-review";
 import { z } from "zod";
+import { bodyLimits, readJsonBody } from "@/server/request-body";
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("sync") }),
   z.object({ action: z.literal("preview"), draftId: z.string().uuid(), sectionId: z.string().max(100), primaryTeamId: z.string().uuid(), summaryBlockId: z.string().max(100).optional(), stageTeamIds: z.array(z.string().uuid()).max(100).optional() }),
@@ -60,13 +61,13 @@ export async function GET(request: Request) {
       { headers },
     );
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }
 export async function POST(request: Request) {
   try {
     await requireOwner(request);
-    const parsed = actionSchema.safeParse(await request.json());
+    const parsed = actionSchema.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "请求格式错误");
     const body = parsed.data;
     if (body.action === "sync")
@@ -95,6 +96,6 @@ export async function POST(request: Request) {
     }
     throw new ApiError(400, "未知操作");
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }

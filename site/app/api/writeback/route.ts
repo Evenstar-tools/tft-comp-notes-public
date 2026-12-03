@@ -35,6 +35,6 @@ export async function POST(request: Request) {
       await writeTeam(readSavedTeam(row), sectionId, image, size),
     );
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }

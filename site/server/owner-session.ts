@@ -4,44 +4,38 @@ export const ownerCookieName = "tft_owner_session";
 export const ownerSessionSeconds = 7 * 24 * 60 * 60;
 export const defaultOwnerId = "edgeone-owner";
 export const minOwnerCodeLength = 6;
-const maxFailedAttempts = 5;
-const lockoutWindowMs = 15 * 60 * 1000;
-const failedAttempts = new Map<string, { count: number; lockedUntil: number }>();
 
 function ownerCode() {
   const code = process.env.OWNER_ACCESS_CODE?.trim();
   return code && code.length >= minOwnerCodeLength && code.length <= 256 ? code : null;
 }
 
+export const minSessionSecretLength = 16;
+let warnedWeakSessionSecret = false;
+
+export function sessionSecretConfigured() {
+  const secret = process.env.OWNER_SESSION_SECRET?.trim();
+  return Boolean(secret && secret.length >= minSessionSecretLength);
+}
+
+// Without a dedicated secret the access code doubles as the HMAC key, so any
+// leaked cookie allows offline guessing of a short code. Keep signing (an
+// existing deployment must not lock its owner out) but say so in the logs.
 function sessionSecret(code: string) {
   const secret = process.env.OWNER_SESSION_SECRET?.trim();
-  return secret && secret.length >= 16 ? secret : code;
+  if (secret && secret.length >= minSessionSecretLength) return secret;
+  if (!warnedWeakSessionSecret && process.env.NODE_ENV === "production") {
+    warnedWeakSessionSecret = true;
+    console.warn(JSON.stringify({
+      level: "warn",
+      msg: "OWNER_SESSION_SECRET is missing or shorter than 16 characters; owner sessions are signed with the access code",
+    }));
+  }
+  return code;
 }
 
 export function ownerLoginConfigured() {
   return ownerCode() !== null;
-}
-
-export function checkOwnerLoginRateLimit(key: string, now = Date.now()) {
-  const entry = failedAttempts.get(key);
-  if (!entry) return { allowed: true, retryAfterSeconds: 0 };
-  if (entry.lockedUntil > now) {
-    return { allowed: false, retryAfterSeconds: Math.ceil((entry.lockedUntil - now) / 1000) };
-  }
-  if (entry.lockedUntil > 0 && entry.lockedUntil <= now) failedAttempts.delete(key);
-  return { allowed: true, retryAfterSeconds: 0 };
-}
-
-export function recordOwnerLoginFailure(key: string, now = Date.now()) {
-  const prev = failedAttempts.get(key);
-  const count = prev && prev.lockedUntil <= now ? prev.count + 1 : 1;
-  const lockedUntil = count >= maxFailedAttempts ? now + lockoutWindowMs : 0;
-  failedAttempts.set(key, { count, lockedUntil });
-}
-
-export function clearOwnerLoginFailures(key?: string) {
-  if (key === undefined) failedAttempts.clear();
-  else failedAttempts.delete(key);
 }
 
 function equal(first: string, second: string) {

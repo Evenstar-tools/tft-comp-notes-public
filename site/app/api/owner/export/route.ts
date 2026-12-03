@@ -25,6 +25,6 @@ export async function GET(request: Request) {
       build: currentPatch.build, publishedAt: publication.publishedAt, boards, content,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }

@@ -36,3 +36,9 @@ export const ownerRecommendationHistory = sqliteTable("owner_recommendation_hist
   build: integer("build").notNull(),
   body: text("body").notNull(),
 }, table => [primaryKey({ columns: [table.scope, table.build] })]);
+export const loginAttempts = sqliteTable("login_attempts", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStart: integer("window_start").notNull(),
+  lockedUntil: integer("locked_until").notNull().default(0),
+});

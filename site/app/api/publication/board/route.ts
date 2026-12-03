@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ApiError, apiError, requireDatabase, requireOwner } from "@/server/access";
 import { editablePublishedBoard, publishBoardFormation, publishBoardPositions } from "@/server/publish-board";
 import { teamBoardSchema, teamConditionsSchema } from "@/server/validate-team";
+import { bodyLimits, readJsonBody } from "@/server/request-body";
 
 const position = z.number().int().min(0).max(27);
 const identifier = z.string().min(1).max(100);
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
     const { publication: current, team } = await editablePublishedBoard(publication, section, id);
     return Response.json({ team, publicationId: current.id }, { headers });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }
 
@@ -50,12 +51,12 @@ export async function POST(request: Request) {
   try {
     await requireOwner(request);
     requireDatabase();
-    const parsed = submission.safeParse(await request.json().catch(() => null));
+    const parsed = submission.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard } = parsed.data;
     return Response.json(await publishBoardPositions(publicationId, sectionId, team, expectedBoard), { headers });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }
 
@@ -63,11 +64,11 @@ export async function PUT(request: Request) {
   try {
     await requireOwner(request);
     requireDatabase();
-    const parsed = formation.safeParse(await request.json().catch(() => null));
+    const parsed = formation.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard } = parsed.data;
     return Response.json(await publishBoardFormation(publicationId, sectionId, team, expectedBoard), { headers });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }
