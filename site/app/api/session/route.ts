@@ -1,18 +1,13 @@
 import { NextResponse } from "next/server";
 import { apiError, assertSameOrigin, database, databaseConfigured, ApiError } from "@/server/access";
+import { checkLoginAllowed, clearLoginFailures, loginClientKey, recordLoginFailure } from "@/server/login-throttle";
 import {
-  acceptsOwnerCode, checkOwnerLoginRateLimit, clearOwnerLoginFailures, defaultOwnerId,
-  hasOwnerSession, newOwnerSession, ownerCookieName, ownerCookieOptions, ownerLoginConfigured,
-  recordOwnerLoginFailure,
+  acceptsOwnerCode, defaultOwnerId, hasOwnerSession, newOwnerSession, ownerCookieName, ownerCookieOptions,
+  ownerLoginConfigured,
 } from "@/server/owner-session";
+import { bodyLimits, readJsonBody } from "@/server/request-body";
 
 const headers = { "Cache-Control": "no-store" };
-
-function clientKey(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return forwarded || realIp || "default";
-}
 
 function isOwner(signedIn: boolean) {
   return {
@@ -31,16 +26,20 @@ export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     if (!ownerLoginConfigured()) throw new ApiError(503, "站主口令尚未配置");
-    const key = clientKey(request);
-    const limit = checkOwnerLoginRateLimit(key);
-    if (!limit.allowed) throw new ApiError(429, "口令尝试次数过多，请稍后再试");
-    if (Number(request.headers.get("content-length")) > 4096) throw new ApiError(413, "请求内容过长");
-    const body = await request.json().catch(() => null) as { code?: unknown } | null;
-    if (!acceptsOwnerCode(body?.code)) {
-      recordOwnerLoginFailure(key);
+    const body = await readJsonBody(request, bodyLimits.session) as { code?: unknown } | null;
+    if (typeof body?.code !== "string") throw new ApiError(400, "请输入站主口令");
+    const key = loginClientKey(request);
+    const limit = await checkLoginAllowed(key);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: "口令尝试次数过多，请稍后再试" }, {
+        status: 429, headers: { ...headers, "Retry-After": String(limit.retryAfterSeconds) },
+      });
+    }
+    if (!acceptsOwnerCode(body.code)) {
+      await recordLoginFailure(key);
       throw new ApiError(401, "站主口令不正确");
     }
-    clearOwnerLoginFailures(key);
+    await clearLoginFailures(key);
 
     if (databaseConfigured()) {
       // Imported sites keep their existing owner id so current drafts stay editable.
@@ -52,7 +51,7 @@ export async function POST(request: Request) {
     response.cookies.set(ownerCookieName, newOwnerSession(), ownerCookieOptions(request));
     return response;
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }
 
@@ -63,6 +62,6 @@ export async function DELETE(request: Request) {
     response.cookies.set(ownerCookieName, "", { ...ownerCookieOptions(request), maxAge: 0 });
     return response;
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }

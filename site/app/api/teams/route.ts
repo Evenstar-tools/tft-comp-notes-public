@@ -11,6 +11,7 @@ import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments
 import { usedPopulation } from "@/domain/team";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { season } from "@/data";
+import { bodyLimits, readJsonBody } from "@/server/request-body";
 
 export async function GET(request: Request) {
   try {
@@ -59,14 +60,14 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }
 export async function PUT(request: Request) {
   try {
     const user = await requireOwner(request);
     requireDatabase();
-    const team = validateTeam(await request.json());
+    const team = validateTeam(await readJsonBody(request, bodyLimits.owner));
     const saved = {
       ...team,
       revision: team.revision + 1,
@@ -106,6 +107,6 @@ export async function PUT(request: Request) {
       );
     return Response.json({ team: saved });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }

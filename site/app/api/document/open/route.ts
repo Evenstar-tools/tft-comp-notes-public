@@ -9,6 +9,6 @@ export async function GET(request: Request) {
     if (section && section.length <= 100) target.hash = encodeURIComponent(section);
     return new Response(null, { status: 302, headers: { Location: target.href, "Cache-Control": "no-store" } });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, request);
   }
 }

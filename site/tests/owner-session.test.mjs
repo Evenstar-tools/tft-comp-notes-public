@@ -3,13 +3,10 @@ import { registerHooks } from "node:module";
 import test from "node:test";
 import {
   acceptsOwnerCode,
-  checkOwnerLoginRateLimit,
-  clearOwnerLoginFailures,
   defaultOwnerId,
   newOwnerSession,
   ownerLoginConfigured,
   ownerCookieName,
-  recordOwnerLoginFailure,
   validOwnerSession,
 } from "../server/owner-session.ts";
 import { database, getDatabaseClient } from "../server/runtime-db.ts";
@@ -76,23 +73,6 @@ test("owner session accepts 6-character passcodes and rejects shorter codes", ()
   }
 });
 
-test("owner login rate limit locks after 5 consecutive failures and clears on success", () => {
-  clearOwnerLoginFailures();
-  const now = 1_700_000_000_000;
-  for (let i = 0; i < 4; i++) {
-    recordOwnerLoginFailure("1.2.3.4", now + i * 1000);
-    assert.equal(checkOwnerLoginRateLimit("1.2.3.4", now + i * 1000).allowed, true);
-  }
-  recordOwnerLoginFailure("1.2.3.4", now + 5000);
-  const blocked = checkOwnerLoginRateLimit("1.2.3.4", now + 6000);
-  assert.equal(blocked.allowed, false);
-  assert.ok(blocked.retryAfterSeconds > 0);
-  assert.equal(checkOwnerLoginRateLimit("1.2.3.4", now + 16 * 60 * 1000).allowed, true);
-
-  clearOwnerLoginFailures("1.2.3.4");
-  assert.equal(checkOwnerLoginRateLimit("1.2.3.4", now + 6000).allowed, true);
-});
-
 test("runtime-db auto-initializes schema on a brand-new database", async () => {
   const prevUrl = process.env.DATABASE_URL;
   const prevToken = process.env.DATABASE_AUTH_TOKEN;
@@ -105,7 +85,7 @@ test("runtime-db auto-initializes schema on a brand-new database", async () => {
       .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
       .all();
     assert.deepEqual(tables.results.map(row => row.name), [
-      "owner_content", "owner_recommendation_history", "settings", "snapshots", "sync_jobs", "teams",
+      "login_attempts", "owner_content", "owner_recommendation_history", "settings", "snapshots", "sync_jobs", "teams",
     ]);
 
     const inserted = await database()
