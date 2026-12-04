@@ -14,38 +14,6 @@
   "totalFinishes": 4684534,
   "rows": [
     {
-      "clusterId": "430001",
-      "sourceName": "Choreographer Ahri",
-      "name": "编舞师阿狸",
-      "sectionId": "sample-block-0854",
-      "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "landingTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "aliases": [
-        "阿狸拉露恩",
-        "编舞阿狸",
-        "K/DA阿狸"
-      ],
-      "carryIds": [
-        "ahri",
-        "alune"
-      ],
-      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Alune19",
-      "places": [
-        32894,
-        30880,
-        29093,
-        24315,
-        21020,
-        18801,
-        17565,
-        15224
-      ],
-      "games": 189792,
-      "mean": 3.908731664137582,
-      "winRate": 0.17331605125611196,
-      "topFourRate": 0.6174232844377002
-    },
-    {
       "clusterId": "430000",
       "sourceName": "Classical Jhin",
       "name": "四古典烬",

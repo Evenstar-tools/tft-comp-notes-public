@@ -702,34 +702,6 @@
       ]
     },
     {
-      "clusterId": "430001",
-      "sourceName": "Choreographer Ahri",
-      "name": "编舞师阿狸",
-      "sectionId": "sample-block-0854",
-      "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "landingTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "aliases": [
-        "阿狸拉露恩",
-        "编舞阿狸",
-        "K/DA阿狸"
-      ],
-      "carryIds": [
-        "ahri",
-        "alune"
-      ],
-      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Alune19",
-      "representativeUnits": [
-        "DA_19_Ahri",
-        "DA_Alune19",
-        "DA_Garen19",
-        "DA_KSante19",
-        "DA_Leona19",
-        "DA_Malzahar19",
-        "DA_Viego19",
-        "DA_Yone19"
-      ]
-    },
-    {
       "clusterId": "430005",
       "sourceName": "Trickshot Vayne",
       "name": "四主宰花式薇恩",
