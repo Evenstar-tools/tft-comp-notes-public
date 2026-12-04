@@ -29150,6 +29150,496 @@
       "summaryBlockId": "renegade-qiyana-samira-start"
     },
     {
+      "id": "renegade-qiyana-evelynn",
+      "title": "非主流奇亚娜伊芙琳",
+      "category": "慢搜阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "renegade-qiyana-evelynn-start",
+          "type": "text",
+          "text": "奇亚娜、酒桶来牌多，能合夜之锋刃和坦装就进。两张都少或已有同行，先用现有两星打工。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "奇亚娜、酒桶来牌多，能合夜之锋刃和坦装就进。两张都少或已有同行，先用现有两星打工。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-tempo",
+          "type": "text",
+          "text": "打法：2费慢搜",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：2费慢搜"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-unlocks",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "renegade-qiyana-evelynn-unlock-evelynn",
+          "type": "bullet",
+          "text": "先用奇亚娜、酒桶和莉莉娅等不同的 K/DA／非主流棋子凑 3 名解锁伊芙琳，搜到后再换下挂件。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先用奇亚娜、酒桶和莉莉娅等不同的 K/DA／非主流棋子凑 3 名解锁伊芙琳，搜到后再换下挂件。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-slow-roll",
+          "type": "bullet",
+          "text": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-stage-lv8",
+          "type": "heading",
+          "text": "八级 · 四非主流",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四非主流"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "renegade-qiyana-evelynn-plan-lv8",
+          "type": "text",
+          "text": "伊芙琳差得多就上八补男枪、阿萝拉。额外物理装给两星男枪，多的法装给阿萝拉。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "伊芙琳差得多就上八补男枪、阿萝拉。额外物理装给两星男枪，多的法装给阿萝拉。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-stage-lv9",
+          "type": "heading",
+          "text": "九级 · 补派克",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 补派克"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "renegade-qiyana-evelynn-plan-lv9",
+          "type": "text",
+          "text": "八级稳血再上九补派克。七级起需要在一场战斗结束时留够 85 金解锁，掉血时先花钱提质量。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级稳血再上九补派克。七级起需要在一场战斗结束时留够 85 金解锁，掉血时先花钱提质量。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-reference",
+          "type": "text",
+          "text": "打法参考：TFT Flow",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法参考：TFT Flow",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tftflow.com/composition/set19/renegade-reroll"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-loadouts",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "renegade-qiyana-evelynn-items-lv6",
+          "type": "text",
+          "text": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-items-lv8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四非主流\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四非主流\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-items-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+          "name": "六级 · 双两星起搜",
+          "category": "待分类",
+          "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+          "revision": 1,
+          "updatedAt": "2026-12-04T23:25:03Z",
+          "sectionId": "renegade-qiyana-evelynn",
+          "pieces": [
+            {
+              "instanceId": "6dadc584-f53d-4318-b1df-135e20fd2be9",
+              "unitId": "gragas",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "30a4c056-1fbe-4749-b6ab-cf4b7ead118d",
+              "unitId": "k-sante",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f279a64a-874f-4b02-b4f8-90ad83467c5e",
+              "unitId": "qiyana",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "4cdb639e-c55c-49d2-aca8-14472e0ce462",
+              "unitId": "evelynn",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "89d7879a-7df3-461a-8fff-b424e1334386",
+              "unitId": "ekko",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "50348098-72fa-456c-9b00-a2bdd4a9d56d",
+              "unitId": "kennen",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
+          "name": "八级 · 四非主流",
+          "category": "待分类",
+          "notes": "伊芙琳离三星还远就先上八。补格雷福斯和阿萝拉开四非主流，额外物理装给两星格雷福斯。",
+          "revision": 1,
+          "updatedAt": "2026-12-04T23:25:03Z",
+          "sectionId": "renegade-qiyana-evelynn",
+          "pieces": [
+            {
+              "instanceId": "b8fd84e3-fa1f-4c27-84d5-44cde832e012",
+              "unitId": "gragas",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "803f9a9f-97e5-43cd-b616-6aba56173c5d",
+              "unitId": "k-sante",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "95261b27-ff42-4a94-a9b0-96c93d036702",
+              "unitId": "qiyana",
+              "position": 12,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "77f71429-3a9f-411f-a206-6fa0ac37f4ed",
+              "unitId": "evelynn",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "5b8969a9-acc1-49ab-942a-7845cdfee9f7",
+              "unitId": "ekko",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ca9e6858-4147-4153-a27e-5d3d8f39cac5",
+              "unitId": "kennen",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9daaa059-6a04-4bdd-b82e-6f9421016024",
+              "unitId": "graves",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a8f8576c-f7c9-4952-ab3c-fe034cf9aa81",
+              "unitId": "aurora",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "c94b8687-91d0-4454-b124-c3b0e191d04c",
+          "name": "九级 · 补派克",
+          "category": "待分类",
+          "notes": "八级稳住再上九。七级起高血有钱时可以先解锁派克，九级补上开五非主流。",
+          "revision": 1,
+          "updatedAt": "2026-12-04T23:25:03Z",
+          "sectionId": "renegade-qiyana-evelynn",
+          "pieces": [
+            {
+              "instanceId": "c30a3ace-fb6f-44d5-a745-975d9098ddf4",
+              "unitId": "gragas",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "4db156d8-e9b0-483f-876a-7056cef0e5e6",
+              "unitId": "k-sante",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7bebc08e-41da-426b-b8db-a1c2241b49ff",
+              "unitId": "qiyana",
+              "position": 12,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "1c193a6e-a670-40b7-b744-5c23806c3628",
+              "unitId": "evelynn",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "9739cb8c-0f27-4be2-a4da-ffa2980a65b9",
+              "unitId": "ekko",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "35dc7d6e-7c45-4c58-a7f4-58d2248fad62",
+              "unitId": "kennen",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b1b76d99-f121-4ca9-88de-84e4720f7928",
+              "unitId": "graves",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "733318dc-990d-4fc0-a09c-10bbc3dac1ff",
+              "unitId": "aurora",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5ed76e74-51aa-404c-be07-067ad3c02999",
+              "unitId": "pyke",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ],
+      "team": {
+        "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+        "name": "六级 · 双两星起搜",
+        "category": "待分类",
+        "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+        "revision": 1,
+        "updatedAt": "2026-12-04T23:25:03Z",
+        "sectionId": "renegade-qiyana-evelynn",
+        "pieces": [
+          {
+            "instanceId": "6dadc584-f53d-4318-b1df-135e20fd2be9",
+            "unitId": "gragas",
+            "position": 4,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_Crownguard"
+            ]
+          },
+          {
+            "instanceId": "30a4c056-1fbe-4749-b6ab-cf4b7ead118d",
+            "unitId": "k-sante",
+            "position": 0,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "f279a64a-874f-4b02-b4f8-90ad83467c5e",
+            "unitId": "qiyana",
+            "position": 12,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_Deathblade"
+            ]
+          },
+          {
+            "instanceId": "4cdb639e-c55c-49d2-aca8-14472e0ce462",
+            "unitId": "evelynn",
+            "position": 7,
+            "stars": 2,
+            "items": [
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
+            ]
+          },
+          {
+            "instanceId": "89d7879a-7df3-461a-8fff-b424e1334386",
+            "unitId": "ekko",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "50348098-72fa-456c-9b00-a2bdd4a9d56d",
+            "unitId": "kennen",
+            "position": 16,
+            "stars": 2,
+            "items": []
+          }
+        ]
+      },
+      "primaryTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+      "stageTeamIds": [
+        "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
+        "c94b8687-91d0-4454-b124-c3b0e191d04c"
+      ],
+      "summaryBlockId": "renegade-qiyana-evelynn-start"
+    },
+    {
       "id": "true-damage-senna",
       "title": "真伤制作人赛娜",
       "category": "慢搜阵容",

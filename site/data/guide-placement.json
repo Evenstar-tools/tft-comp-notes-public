@@ -8442,6 +8442,165 @@
       "mean": 6.23,
       "topFourRate": 0.11585365853658537,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+        "population": 6
+      },
+      "roster": [
+        "ekko",
+        "evelynn",
+        "gragas",
+        "k-sante",
+        "kennen",
+        "qiyana"
+      ],
+      "population": 6,
+      "sampleScope": "6级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[6,[\"ekko\",\"evelynn\",\"gragas\",\"k-sante\",\"kennen\",\"qiyana\"]]",
+      "build": "6072346",
+      "games": 287,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        2,
+        15,
+        41,
+        74,
+        155
+      ],
+      "observedOn": "2026-12-04",
+      "mean": 7.27,
+      "topFourRate": 0.006968641114982578,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "conditions": {
+        "kind": "full",
+        "teamId": "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
+        "population": 8
+      },
+      "roster": [
+        "aurora",
+        "ekko",
+        "evelynn",
+        "gragas",
+        "graves",
+        "k-sante",
+        "kennen",
+        "qiyana"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Aurora19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[8,[\"aurora\",\"ekko\",\"evelynn\",\"gragas\",\"graves\",\"k-sante\",\"kennen\",\"qiyana\"]]",
+      "build": "6072346",
+      "games": 1554,
+      "placementCounts": [
+        136,
+        270,
+        315,
+        279,
+        240,
+        172,
+        97,
+        45
+      ],
+      "observedOn": "2026-12-04",
+      "mean": 3.87,
+      "topFourRate": 0.6435006435006435,
+      "winRate": 0.08751608751608751
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "conditions": {
+        "kind": "full",
+        "teamId": "c94b8687-91d0-4454-b124-c3b0e191d04c",
+        "population": 9
+      },
+      "roster": [
+        "aurora",
+        "ekko",
+        "evelynn",
+        "gragas",
+        "graves",
+        "k-sante",
+        "kennen",
+        "pyke",
+        "qiyana"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Aurora19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Pyke19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[9,[\"aurora\",\"ekko\",\"evelynn\",\"gragas\",\"graves\",\"k-sante\",\"kennen\",\"pyke\",\"qiyana\"]]",
+      "build": "6072346",
+      "games": 287,
+      "placementCounts": [
+        72,
+        79,
+        55,
+        45,
+        25,
+        6,
+        5,
+        0
+      ],
+      "observedOn": "2026-12-04",
+      "mean": 2.69,
+      "topFourRate": 0.8745644599303136,
+      "winRate": 0.2508710801393728
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "conditions": {
+        "kind": "core",
+        "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+        "coreRoster": [
+          "qiyana",
+          "evelynn",
+          "gragas"
+        ],
+        "units": [
+          {
+            "unitId": "gragas",
+            "items": 3
+          }
+        ]
+      },
+      "sampleScope": "奇亚娜、伊芙琳、古拉加斯同场 · 古拉加斯三装且至少一件指定坦装 · 不限结算人口",
+      "sampleNote": "双C同场，古拉加斯三装且至少一件坦装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Qiyana19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1_.%2A_3&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_GargoyleStoneplate-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_SpiritVisage-1&sf%5B0%5D%5Bor%5D%5B2%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_Crownguard-1&sf%5B0%5D%5Bor%5D%5B3%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_WarmogsArmor-1&sf%5B0%5D%5Bor%5D%5B4%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_BrambleVest-1&sf%5B0%5D%5Bor%5D%5B5%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_DragonsClaw-1&sf%5B0%5D%5Bor%5D%5B6%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_SunfireCape-1&sf%5B0%5D%5Bor%5D%5B7%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_Evenshroud-1&sf%5B0%5D%5Bor%5D%5B8%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_ProtectorsVow-1&sf%5B0%5D%5Bor%5D%5B9%5D%5Bunit_item_unique%5D=DA_Gragas19-1%26DA_Redemption-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "roster": [
+        "ekko",
+        "evelynn",
+        "gragas",
+        "k-sante",
+        "kennen",
+        "qiyana"
+      ],
+      "population": 6,
+      "build": "6072346",
+      "games": 8977,
+      "placementCounts": [
+        1226,
+        1391,
+        1454,
+        1256,
+        1128,
+        969,
+        901,
+        652
+      ],
+      "observedOn": "2026-12-04",
+      "mean": 4.05,
+      "topFourRate": 0.5934053692770414,
+      "winRate": 0.13657123760721845
     }
   ],
   "renataNasusReference": {

@@ -288,6 +288,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1c424859-acec-469d-afda-be5244334c5d": "lv9",
     "86805d25-91a4-4fc1-89fc-ae4d92b5022d": "lv8",
   } },
+  "renegade-qiyana-evelynn": { slug: "renegade-qiyana-evelynn", searchAliases: {
+    "lv6": ["奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
+    "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇"],
+  }, boards: {
+    "3ef809aa-be66-4eb0-872f-b44a9255cce0": "lv6",
+    "595c947b-8eb0-4e81-bdcb-9ca1142638f1": "lv8",
+    "c94b8687-91d0-4454-b124-c3b0e191d04c": "lv9",
+  } },
   "renegade-qiyana-samira": { slug: "renegade-qiyana-samira", searchAliases: { "lv6": ["非主流奇亚娜", "赌奇亚娜莎弥拉"] }, boards: {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
