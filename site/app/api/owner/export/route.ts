@@ -23,6 +23,8 @@ export async function GET(request: Request) {
     return Response.json({
       schemaVersion: 1, publicationId: publication.id, seasonId: publication.season.id,
       build: currentPatch.build, publishedAt: publication.publishedAt, boards, content,
+      // Guides written on the site, for the release thread to add to the repository.
+      webGuides: publication.webGuides ?? [],
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return apiError(error, request);

@@ -92,6 +92,7 @@ const safeErrorPaths = new Set([
   "/api/publication",
   "/api/publication/board",
   "/api/session",
+  "/api/web-guides",
   "/api/teams",
   "/api/writeback",
   "/api/account",

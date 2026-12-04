@@ -12,6 +12,7 @@ import {
   livePublication,
   ownerContentBasePublication,
   publishSections,
+  publishedSnapshotSource,
   restorePublication,
   synchronizeDocument,
 } from "@/server/publication";
@@ -56,6 +57,7 @@ export async function GET(request: Request) {
       {
         draft: await draftDocument(),
         live: await livePublication(),
+        liveSource: (await publishedSnapshotSource()).repository ? "repository" : "snapshot",
         history: history.results,
         jobs: jobs.results,
         webDrafts: await listWebEdits(await ownerContentBasePublication(), "drafts"),

@@ -442,6 +442,11 @@ export async function publishSections(
   sectionIds: string[],
   removeIds: string[],
 ) {
+  // A whole-section publish stores a full copy of the site. While the live
+  // site follows the repository, that copy would hide every later repository
+  // update and offer to delete guides that only exist in the repository.
+  if ((await publishedSnapshotSource()).repository)
+    throw new ApiError(409, "公开站现在以仓库内容为准，飞书章节不能整篇发布或下线。新攻略请在「新建攻略」里写好后发布。");
   const draft = await draftDocument();
   if (!draft || draft.id !== draftId)
     throw new ApiError(409, "预览已更新，请重新检查后发布");

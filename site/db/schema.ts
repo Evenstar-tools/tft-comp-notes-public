@@ -102,3 +102,13 @@ export const auditLog = sqliteTable("audit_log", {
   target: text("target").notNull(),
   summary: text("summary").notNull(),
 }, table => [index("audit_log_at").on(table.at)]);
+// Guides written on the site. body holds the draft; published_revision is the
+// draft revision that went live, or null while it has never been published.
+export const webGuides = sqliteTable("web_guides", {
+  slug: text("slug").primaryKey(),
+  body: text("body").notNull(),
+  revision: integer("revision").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+  publishedRevision: integer("published_revision"),
+});

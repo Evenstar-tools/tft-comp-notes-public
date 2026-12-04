@@ -3,7 +3,7 @@ import { sectionTeams } from "@/domain/document-flow";
 import { sharedConditionBoard } from "@/domain/guide-equipment-conditions";
 import { isEditorialSection } from "@/domain/guide-reading";
 import { applyBoardLayout, boardContentVersion, boardLayout, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts, sameBoardLayout, type PublishedBoardContent } from "@/domain/published-board-layout";
-import type { RepositoryBoardRevision } from "@/domain/publication-record";
+import { revisionWebGuides, type RepositoryBoardRevision } from "@/domain/publication-record";
 import { sameEdition } from "@/domain/version-updates";
 import type { BoardSetup, PieceLoadout } from "@/domain/types";
 import { ApiError } from "./access";
@@ -57,6 +57,7 @@ async function publishBoardOverride({ publication, team, edition, repository }: 
     previousId: publication.id,
     publishedAt: new Date().toISOString(),
     boardOverrides,
+    ...revisionWebGuides(publication),
   };
   await installPublication(repository ? revision : {
     ...publication, id: revision.id, previousId: revision.previousId, publishedAt: revision.publishedAt, boardOverrides,
