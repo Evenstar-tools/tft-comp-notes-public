@@ -523,7 +523,7 @@ test("owner drawer can move a selected card to featured, grade it in position, a
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
   const dependencies = new Map([
     ["@/domain/owner-content", await import("../domain/owner-content.ts")], ["next/navigation", {}], ["./api", {}], ["./owner-page-editor.css", {}],
-    ["./AnnouncementHighlightFields", {}],
+    ["./AnnouncementHighlightFields", {}], ["./OwnerSession", { useCan: () => true }],
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
     ["@/domain/version-updates", await import("../domain/version-updates.ts")],

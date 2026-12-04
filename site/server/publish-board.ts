@@ -13,7 +13,7 @@ import { migrateS19GuideSnapshot } from "./s19-guide-cleanup";
 import { validateBoard, validateTeamConditions } from "./validate-team";
 
 export async function editablePublishedBoard(publicationId: string | undefined, sectionId: string, teamId: string) {
-  const { publication: snapshot, repository } = await publishedSnapshotSource();
+  const { publication: snapshot, repository, storedWebGuides } = await publishedSnapshotSource();
   if (publicationId !== undefined && snapshot.id !== publicationId) throw new ApiError(409, "公开棋盘已有新版本，请返回攻略后重新打开");
   const migrated = migrateS19GuideSnapshot(snapshot);
   const section = migrated.sections.find(entry => entry.id === sectionId);
@@ -31,7 +31,7 @@ export async function editablePublishedBoard(publicationId: string | undefined, 
   const publication = snapshot.sections.includes(section) ? snapshot : migrated;
   const requireVersion = repository || generated;
   const useBoardOverride = requireVersion || !!publication.boardOverrides?.some(edit => edit.sectionId === sectionId && edit.teamId === teamId);
-  return { publication, source: source ?? team, team, repository, requireVersion, useBoardOverride, edition, sharedBoardId: renderedSection && sharedConditionBoard(renderedSection, sectionTeams(renderedSection))?.id };
+  return { publication, source: source ?? team, team, repository, storedWebGuides, requireVersion, useBoardOverride, edition, sharedBoardId: renderedSection && sharedConditionBoard(renderedSection, sectionTeams(renderedSection))?.id };
 }
 
 type EditableBoard = Awaited<ReturnType<typeof editablePublishedBoard>>;
@@ -41,7 +41,7 @@ function requireCurrentBoard({ requireVersion, team }: EditableBoard, expectedBo
     throw new ApiError(409, "公开棋盘已有新版本，请返回攻略后重新打开");
 }
 
-async function publishBoardOverride({ publication, team, edition, repository }: EditableBoard, sectionId: string, content: PublishedBoardContent) {
+async function publishBoardOverride({ publication, team, edition, repository, storedWebGuides }: EditableBoard, sectionId: string, content: PublishedBoardContent) {
   const base = publication.boardOverrides?.length
     ? includeRerollBoards({ ...publication, boardOverrides: undefined }, season).sections.find(section => section.id === sectionId)
     : undefined;
@@ -57,6 +57,7 @@ async function publishBoardOverride({ publication, team, edition, repository }: 
     previousId: publication.id,
     publishedAt: new Date().toISOString(),
     boardOverrides,
+    ...(storedWebGuides?.length && { webGuides: storedWebGuides }),
   };
   await installPublication(repository ? revision : {
     ...publication, id: revision.id, previousId: revision.previousId, publishedAt: revision.publishedAt, boardOverrides,

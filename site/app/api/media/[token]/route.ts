@@ -1,5 +1,5 @@
 import { mediaStore } from "@/server/runtime-media";
-import { apiError, ApiError, database, requireOwner } from "@/server/access";
+import { apiError, ApiError, database, requirePermission } from "@/server/access";
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ token: string }> },
@@ -13,7 +13,7 @@ export async function GET(
        WHERE snapshots.id=(SELECT value FROM settings WHERE key='published_id')
          AND json_type(snapshots.body, '$.media')='array' AND published_media.value=? LIMIT 1`,
     ).bind(token).first();
-    if (!published) await requireOwner();
+    if (!published) await requirePermission(undefined, "draft:read");
     const storage = mediaStore();
     const key = `media/${token}`;
     const object = await storage.get(key);

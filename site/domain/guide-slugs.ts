@@ -1,3 +1,5 @@
+import type { Section } from "./document";
+
 type GuideSlugs = { slug: string; boards: Record<string, string>; searchAliases?: Record<string, string[]> };
 
 // Public URL names are permanent. Existing section and board IDs remain the data keys.
@@ -341,6 +343,22 @@ export function boardPublicSlug(sectionId: string, teamId: string): string {
   return (guide && mappedSlug(guide.boards, teamId)) ?? teamId;
 }
 
+type BoardSlugSection = Pick<Section, "id" | "boardSlugs">;
+
+export function boardPublicSlugFor(section: BoardSlugSection, teamId: string): string {
+  return (section.boardSlugs && mappedSlug(section.boardSlugs, teamId)) ?? boardPublicSlug(section.id, teamId);
+}
+
+export function resolveBoardTeamIdFor(section: BoardSlugSection, teamOrSlug: string | undefined): string | undefined {
+  if (teamOrSlug === undefined) return;
+  if (section.boardSlugs) {
+    if (Object.hasOwn(section.boardSlugs, teamOrSlug)) return teamOrSlug;
+    const match = Object.entries(section.boardSlugs).find(([, slug]) => slug === teamOrSlug);
+    if (match) return match[0];
+  }
+  return resolveBoardTeamId(section.id, teamOrSlug);
+}
+
 export function guideBoardSearchAliases(sectionId: string, teamId: string): readonly string[] {
   const aliases = mappedSlug(guideSlugs, sectionId)?.searchAliases;
   return (aliases && mappedSlug(aliases, boardPublicSlug(sectionId, teamId))) ?? [];
@@ -350,12 +368,13 @@ export function resolveBoardTeamId(sectionId: string, teamOrSlug: string | undef
   return teamOrSlug === undefined ? undefined : teamIdsBySlug.get(sectionId)?.get(teamOrSlug) ?? teamOrSlug;
 }
 
-export function canonicalGuidePath(sectionId: string, teamId?: string, params?: Record<string, string | undefined>): string {
+export function canonicalGuidePath(section: string | BoardSlugSection, teamId?: string, params?: Record<string, string | undefined>): string {
+  const guide = typeof section === "string" ? { id: section } : section;
   const query = new URLSearchParams();
-  if (teamId) query.set("team", boardPublicSlug(sectionId, teamId));
+  if (teamId) query.set("team", boardPublicSlugFor(guide, teamId));
   for (const [key, value] of Object.entries(params ?? {})) {
     if (key !== "team" && value !== undefined) query.set(key, value);
   }
-  const path = "/guides/" + encodeURIComponent(guidePublicSlug(sectionId));
+  const path = "/guides/" + encodeURIComponent(guidePublicSlug(guide.id));
   return path + (query.size ? "?" + query : "");
 }

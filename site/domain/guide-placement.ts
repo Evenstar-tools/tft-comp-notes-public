@@ -1,3 +1,6 @@
+import type { Section } from "./document";
+import { boardPopulation } from "./team.ts";
+import type { Team } from "./types";
 import { tierPerformance } from "./trait-performance.ts";
 
 type SampleUnit = { unitId: string; stars?: number | number[]; items?: number; completedItems?: number; itemIds?: string[] };
@@ -17,6 +20,7 @@ export interface PlacementRecord {
   population: number;
   roster: string[];
   querySignature?: string;
+  webGuide?: true;
   games: number;
   mean?: number;
   topFourRate?: number;
@@ -207,6 +211,19 @@ export function orderByPlacement<T extends { rating?: PlacementSample }>(entries
 
 export function isLowWinRate(rating?: PlacementRating) {
   return !rating?.sourcePeriod && rating?.tone === "weak" && rating.winRate !== undefined && rating.winRate < 0.05;
+}
+
+export function allowsWebGuideStats(section: Pick<Section, "statsTeamIds">, teamId: string) {
+  return section.statsTeamIds?.includes(teamId) ?? true;
+}
+
+export function currentFixedBoardStats(batch: PlacementBatch, build: string, edition: string, team: Team) {
+  if (batch.build !== build || batch.sampleStatus === "pending") return;
+  const records = batch.records.filter(record => !record.sourcePeriod && !record.boardObservation &&
+    record.conditions?.teamId === team.id && placementEvidenceKind(record) === "fixed");
+  return findPlacement({ ...batch, records }, team.pieces.map(piece => piece.unitId), boardPopulation(team), {
+    edition, teamId: team.id, requireBoundFull: true, includeEmpty: true, pieces: team.pieces,
+  });
 }
 
 export function findPlacement(batch: PlacementBatch, roster: string[], population: number, board?: SampleBoard): PlacementRating | undefined {

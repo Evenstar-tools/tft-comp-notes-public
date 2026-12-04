@@ -1,5 +1,6 @@
+import type { Section } from "./document";
 import type { PosterFormat } from "./poster.ts";
-import { boardPublicSlug, canonicalGuidePath, resolveBoardTeamId, resolveGuideSectionId } from "./guide-slugs.ts";
+import { boardPublicSlugFor, canonicalGuidePath, resolveBoardTeamIdFor, resolveGuideSectionId } from "./guide-slugs.ts";
 
 export function feishuSection(id?: string) {
   return "/api/document/open" + (id ? "?" + new URLSearchParams({ section: id }) : "");
@@ -59,25 +60,27 @@ function readLocalGuideHref(href: string) {
   return { url, sectionId: resolveGuideSectionId(path[1]) };
 }
 
-export function canonicalGuideHref(href: string): string {
+export function canonicalGuideHref(href: string, section?: Pick<Section, "id" | "boardSlugs">): string {
   const guide = readLocalGuideHref(href);
   if (!guide) return href;
   const { url, sectionId } = guide;
+  const target = section?.id === sectionId ? section : { id: sectionId };
   const teams = url.searchParams.getAll("team");
-  const teamId = teams.length === 1 ? resolveBoardTeamId(sectionId, teams[0]) : undefined;
-  const board = teamId === undefined ? undefined : boardPublicSlug(sectionId, teamId);
+  const teamId = teams.length === 1 ? resolveBoardTeamIdFor(target, teams[0]) : undefined;
+  const board = teamId === undefined ? undefined : boardPublicSlugFor(target, teamId);
   if (board !== undefined && board !== teams[0]) url.searchParams.set("team", board);
   return canonicalGuidePath(sectionId) + url.search + url.hash;
 }
 
-export function itemGuideOrigin(value: unknown) {
+export function itemGuideOrigin(value: unknown, section?: Pick<Section, "id" | "boardSlugs">) {
   if (typeof value !== "string" || value.length > 1800) return;
   const guide = readLocalGuideHref(value);
   if (!guide || guide.url.hash) return;
   const { sectionId, url } = guide;
   const [team, ...duplicates] = url.searchParams.getAll("team");
   if (!team || duplicates.length || !/^[\w-]+$/.test(team)) return;
-  const teamId = resolveBoardTeamId(sectionId, team)!;
-  return { href: canonicalGuideHref(value), sectionId, teamId };
+  const target = section?.id === sectionId ? section : { id: sectionId };
+  const teamId = resolveBoardTeamIdFor(target, team)!;
+  return { href: canonicalGuideHref(value, target), sectionId, teamId };
 }
 export function manageLink(sectionId?: string) { return "/manage" + (sectionId ? "?section=" + encodeURIComponent(sectionId) : ""); }

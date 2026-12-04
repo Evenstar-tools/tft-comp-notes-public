@@ -10,6 +10,7 @@ import { recommendationTiers } from "@/domain/patch-recommendations";
 import { RecommendationGuidePicker } from "./RecommendationGuidePicker";
 import { RecommendationHistory } from "./RecommendationHistory";
 import { RequestError, request } from "./api";
+import { useCan } from "./OwnerSession";
 import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, type FieldConflict, type PageFields, type PageSnapshot } from "./owner-page-recovery";
 import currentPatch from "@/data/current-patch.json";
 import { recommendationGroups } from "@/domain/guide-family-stats";
@@ -223,6 +224,7 @@ export function OwnerInlineEdit({ label, caption, onClick }: { label: string; ca
 export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation, announcement = false }: {
   editor: Editor<T>; onAddRecommendation?: () => void; announcement?: boolean;
 }) {
+  const canPublish = useCan("publish");
   if (!editor.enabled) return null;
   return <div className="owner-page-bar" aria-label="页面编辑操作">
     <span role="status">{editor.previewing ? "草稿预览" : editor.status ?? (editor.unsaved ? "仅在此标签页" : editor.hasCloudDraft ? "云端草稿 · 待发布" : "编辑模式")}</span>
@@ -242,8 +244,8 @@ export function OwnerEditBar<T extends Fields>({ editor, onAddRecommendation, an
     <div className="owner-bar-actions">
       <button type="button" disabled={!editor.working || editor.busy} onClick={editor.preview}>{editor.previewing ? "返回编辑" : "预览草稿"}</button>
       {editor.editing && <button type="button" disabled={!editor.unsaved || editor.busy || editor.conflict} onClick={() => void editor.persist(false)}>保存草稿</button>}
-      <button type="button" className="owner-page-primary" disabled={!editor.changed || editor.busy || editor.conflict}
-        onClick={() => editor.open("review")}>{announcement ? "发布公告" : "发布"}</button>
+      {canPublish && <button type="button" className="owner-page-primary" disabled={!editor.changed || editor.busy || editor.conflict}
+        onClick={() => editor.open("review")}>{announcement ? "发布公告" : "发布"}</button>}
     </div>
     {editor.editing && editor.unsaved && !editor.conflict && <button type="button" className="owner-bar-discard" disabled={editor.busy} onClick={() => editor.open("discard")}>放弃未存修改</button>}
   </div>;
@@ -466,6 +468,7 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
   { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void } |
   { editor: Editor<AnnouncementFields>; kind: "announcement"; scope: string; impactLabels: Record<string, string> })) {
   const highlightForm = "owner-announcement-highlights";
+  const canPublish = useCan("publish");
   const panel = editor.active;
   if (!panel || !editor.working) return null;
   let body: ReactNode;
@@ -533,7 +536,7 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       <button type="button" onClick={editor.close}>返回</button><button type="button" onClick={editor.discardLocal}>确认放弃</button>
     </> : panel.kind === "review" ? <>
       <button type="button" disabled={editor.busy} onClick={editor.close}>返回</button>
-      <button type="button" className="owner-page-primary" disabled={editor.busy} onClick={() => void editor.persist(true)}>发布到公开站</button>
+      {canPublish && <button type="button" className="owner-page-primary" disabled={editor.busy} onClick={() => void editor.persist(true)}>发布到公开站</button>}
     </> : panel.kind === "addRecommendation" || panel.kind === "compare" ? null : announcementPanel ? <>
       {props.kind === "announcement" && panel.kind === "highlights" && <button type="submit" form={highlightForm} className="owner-highlight-add"
         disabled={(editor.working as AnnouncementFields).highlights.length >= 32}><Plus size={16} aria-hidden />添加一条</button>}

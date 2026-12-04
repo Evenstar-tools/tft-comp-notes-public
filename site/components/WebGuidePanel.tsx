@@ -1,0 +1,253 @@
+"use client";
+import { useEffect, useState } from "react";
+import { season, unitMap } from "@/data";
+import { editorLink, ownerEditorPath } from "@/domain/links";
+import { usedPopulation } from "@/domain/team";
+import type { Team } from "@/domain/types";
+import type { WebGuideSummary } from "@/server/web-guides";
+import { detectWebGuideRoles, webGuideCategories, webGuidePlaystyles, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
+import { jsonPost, request } from "./api";
+import { WebGuideBoardStats } from "./WebGuideBoardStats";
+import "./web-guide-panel.css";
+
+type Board = WebGuideDraft["boards"][number];
+type Role = "carry" | "tank" | "second";
+const roles = ["carry", "tank", "second"] as const;
+const roleNames: Record<Role, string> = { carry: "主C", tank: "主坦", second: "副C" };
+type Form = Omit<WebGuideInput, "boards" | "tips" | "aliases"> & { tips: string; aliases: string; boards: Board[] };
+
+const statusLabels: Record<WebGuideSummary["status"], string> = { draft: "草稿", live: "已上线", changed: "有未发布的修改", offline: "已下线" };
+const emptyForm = (): Form => ({
+  slug: "", title: "", category: webGuideCategories[0], playstyle: "84", summary: "", tips: "", aliases: "", credit: "", boards: [], primaryTeamId: "",
+});
+const fromDraft = (draft: WebGuideDraft): Form => ({
+  ...draft, credit: draft.credit ?? "", tips: draft.tips.join("\n"), aliases: (draft.aliases ?? []).join("、"),
+});
+const toInput = (form: Form): WebGuideInput => {
+  const aliases = [...new Set(form.aliases.split(/[,，、;；\n]/).map(alias => alias.trim()).filter(Boolean))];
+  return {
+    ...form, credit: form.credit?.trim() || undefined,
+    tips: form.tips.split("\n").map(tip => tip.trim()).filter(Boolean),
+    aliases: aliases.length ? aliases : undefined,
+    boards: form.boards.map(({ team, carry, tank, second, stats }) => ({
+      teamId: team.id, carry, tank, ...(second?.length && { second }), ...(stats === false && { stats }),
+    })),
+  };
+};
+const roleOf = (board: Board, unitId: string) => roles.find(role => board[role]?.includes(unitId));
+const unitName = (id: string) => unitMap.get(id)?.name ?? id;
+
+export function WebGuidePanel() {
+  const [guides, setGuides] = useState<WebGuideSummary[] | null>(null);
+  const [library, setLibrary] = useState<Team[]>([]);
+  const [form, setForm] = useState<Form | null>(null);
+  const [revision, setRevision] = useState<number | null>(null);
+  const [issues, setIssues] = useState<WebGuideIssue[] | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [published, setPublished] = useState("");
+
+  async function refresh() {
+    const [list, teams] = await Promise.all([
+      request<{ guides: WebGuideSummary[] }>("/api/web-guides"),
+      request<{ teams: Team[] }>("/api/teams"),
+    ]);
+    setGuides(list.guides);
+    setLibrary(teams.teams.filter(team => team.pieces.length));
+  }
+  useEffect(() => {
+    let active = true;
+    Promise.all([request<{ guides: WebGuideSummary[] }>("/api/web-guides"), request<{ teams: Team[] }>("/api/teams")])
+      .then(([list, teams]) => {
+        if (!active) return;
+        setGuides(list.guides);
+        setLibrary(teams.teams.filter(team => team.pieces.length));
+      })
+      .catch(reason => { if (active) setError(reason.message); });
+    return () => { active = false; };
+  }, []);
+
+  async function run(work: () => Promise<void>) {
+    setBusy(true); setError(""); setStatus(""); setPublished("");
+    try { await work(); } catch (reason) { setError(reason instanceof Error ? reason.message : "操作失败"); } finally { setBusy(false); }
+  }
+  const open = (slug: string) => run(async () => {
+    const result = await request<{ draft: WebGuideDraft; revision: number; issues: WebGuideIssue[] }>("/api/web-guides?slug=" + encodeURIComponent(slug));
+    setForm(fromDraft(result.draft)); setRevision(result.revision); setIssues(result.issues); setConfirmed(false);
+  });
+  const update = (change: Partial<Form>) => { setForm(value => value && { ...value, ...change }); setIssues(null); };
+  const updateBoard = (id: string, change: Partial<Board>) => form && update({
+    boards: form.boards.map(board => board.team.id === id ? { ...board, ...change } : board),
+  });
+
+  if (!form) return <section className="web-guide-panel" aria-label="网页攻略">
+    <div className="web-guide-intro">
+      <p>新攻略在编辑器里建：摆好棋盘，点工具栏的「发布成攻略」。这里看每张棋盘的战绩状态，加变阵棋盘、补通用运营或下线；已上线攻略的标题和正文在攻略页「编辑本页」里改。</p>
+      <a className="button primary" href={ownerEditorPath}>去编辑器新建</a>
+    </div>
+    {error && <p className="error" role="alert">{error}</p>}
+    {!guides && !error && <p className="helper" role="status">正在读取…</p>}
+    {guides && !guides.length && <p className="empty-inline">还没有网页攻略。</p>}
+    {guides && <p className="helper"><button type="button" className="ghost" onClick={() => { setForm(emptyForm()); setRevision(null); setIssues(null); setConfirmed(false); }}>
+      不用编辑器，从阵容库组一篇多棋盘攻略</button></p>}
+    {!!guides?.length && <ul className="web-guide-list">{guides.map(guide => <li key={guide.slug}>
+      <div><strong>{guide.title}</strong>
+        <WebGuideBoardStats boards={guide.boards} />
+        <small>/guides/{guide.slug} · {guide.updatedBy} · {new Date(guide.updatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}</small>
+      </div>
+      <span className={"web-guide-status " + guide.status}>{statusLabels[guide.status]}</span>
+      <button type="button" disabled={busy} onClick={() => open(guide.slug)} aria-label={"打开 " + guide.title}>打开</button>
+    </li>)}</ul>}
+  </section>;
+
+  const chosen = new Set(form.boards.map(board => board.team.id));
+  const errors = issues?.filter(issue => issue.severity === "error") ?? [];
+  const warnings = issues?.filter(issue => issue.severity === "warning") ?? [];
+  const isNew = revision === null;
+  const save = () => run(async () => {
+    const result = await request<{ revision: number; issues: WebGuideIssue[] }>("/api/web-guides",
+      jsonPost({ action: "save", revision, guide: toInput(form) }));
+    setRevision(result.revision); setIssues(result.issues); setConfirmed(false);
+    setForm(value => value && { ...value, refreshTeamIds: undefined });
+    setStatus(result.issues.length ? "已保存。发布前还要处理下面的提示。" : "已保存，检查通过，可以发布。");
+    await refresh();
+  });
+
+  const refreshBoard = (board: Board) => run(async () => {
+    const { teams } = await request<{ teams: Team[] }>("/api/teams");
+    const team = teams.find(entry => entry.id === board.team.id);
+    if (!team?.pieces.length) throw new Error("阵容库里没有这张棋盘，或棋盘是空的");
+    const units = new Set(team.pieces.map(piece => piece.unitId));
+    setForm(value => value && {
+      ...value,
+      boards: value.boards.map(entry => entry.team.id === team.id ? {
+        ...entry, team, carry: entry.carry.filter(id => units.has(id)), tank: entry.tank.filter(id => units.has(id)),
+        second: entry.second?.filter(id => units.has(id)),
+      } : entry),
+      refreshTeamIds: [...new Set([...(value.refreshTeamIds ?? []), team.id])],
+    });
+    setIssues(null);
+  });
+
+  const pageStatus = guides?.find(guide => guide.slug === form.slug)?.status;
+  const textOnPage = !isNew && pageStatus !== undefined && pageStatus !== "draft";
+  return <section className="web-guide-panel" aria-label="编辑网页攻略">
+    <div className="web-guide-toolbar">
+      <button type="button" className="ghost" disabled={busy} onClick={() => { setForm(null); setError(""); setStatus(""); }}>← 返回列表</button>
+      <h2>{isNew ? "新建攻略" : form.title}</h2>
+    </div>
+    <div className="web-guide-form">
+      {textOnPage ? <p className="wide web-guide-text">标题和正文已上线，到攻略页右上角「编辑本页」里改。
+        <a href={"/guides/" + form.slug} target="_blank" rel="noreferrer">去攻略页</a></p>
+        : <label className="wide">攻略标题<input value={form.title} maxLength={40} placeholder="例：六法四主宰卡尔萨斯" onChange={event => update({ title: event.target.value })} /></label>}
+      <label>分类<select value={form.category} onChange={event => update({ category: event.target.value as Form["category"] })}>
+        {webGuideCategories.map(category => <option key={category}>{category}</option>)}</select></label>
+      <label>打法<input value={form.playstyle} list="web-guide-playstyles" maxLength={20} onChange={event => update({ playstyle: event.target.value })} />
+        <datalist id="web-guide-playstyles">{webGuidePlaystyles.map(style => <option key={style} value={style} />)}</datalist></label>
+      {!textOnPage && <label className="wide">什么时候玩这套<textarea rows={2} maxLength={300} value={form.summary}
+        placeholder="进场条件和核心思路，例：前两件出法爆就进，四阶段拉八找卡尔萨斯" onChange={event => update({ summary: event.target.value })} /></label>}
+      <label className="wide">搜索外号<input value={form.aliases} placeholder="玩家常叫的名字，用顿号隔开，例：法师卡牌、六法" onChange={event => update({ aliases: event.target.value })} /></label>
+      <label>网址短名
+        <input value={form.slug} disabled={!isNew} maxLength={60} placeholder="例：arcanist-karthus" spellCheck={false}
+          onChange={event => update({ slug: event.target.value.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "") })} />
+        <small>{isNew ? "小写英文、数字、短横线，保存后不能改" : `/guides/${form.slug}`}</small>
+      </label>
+      <label>署名（可空）<input value={form.credit ?? ""} maxLength={60} placeholder="B站：作者名" onChange={event => update({ credit: event.target.value })} /></label>
+      <details className="wide web-guide-more" open={!!form.tips.trim() || undefined}>
+        <summary>通用运营（可空）</summary>
+        <textarea rows={3} value={form.tips} aria-label="通用运营，一行一条"
+          placeholder={"一行一条，例：3-2 上六补法师保血\n4-1 拉八找卡尔萨斯和辛德拉"} onChange={event => update({ tips: event.target.value })} />
+      </details>
+    </div>
+
+    <h3>棋盘 <small className="helper">角色按装备自动标好，不对再改</small></h3>
+    {form.boards.map(board => <div className="web-guide-board" key={board.team.id}>
+      <div className="web-guide-board-head">
+        <strong>{board.team.name}</strong>
+        <span className="helper">{usedPopulation(board.team.pieces)} 人口</span>
+        <label className="check"><input type="radio" name="primary-board" checked={form.primaryTeamId === board.team.id}
+          onChange={() => update({ primaryTeamId: board.team.id })} />默认打开</label>
+        <label className="check" title="上线后按这张棋盘的固定棋子，每天自动统计均名和场数"><input type="checkbox" checked={board.stats !== false}
+          onChange={event => updateBoard(board.team.id, { stats: event.target.checked ? undefined : false })} />每日战绩</label>
+        <span className="web-guide-board-links">
+          <a href={editorLink(board.team.id)}>改棋盘</a>
+          <button type="button" className="ghost" disabled={busy} onClick={() => refreshBoard(board)}>用阵容库里的最新棋盘</button>
+          <button type="button" className="ghost" disabled={busy} onClick={() => update({
+            boards: form.boards.filter(entry => entry.team.id !== board.team.id),
+            refreshTeamIds: form.refreshTeamIds?.filter(id => id !== board.team.id),
+            primaryTeamId: form.primaryTeamId === board.team.id ? "" : form.primaryTeamId,
+          })}>移除</button>
+        </span>
+      </div>
+      {board.team.notes?.trim() && <p className="web-guide-notes">{board.team.notes}</p>}
+      <ul className="web-guide-pieces">{board.team.pieces.map(piece => {
+        const role = roleOf(board, piece.unitId);
+        return <li key={piece.instanceId} data-role={role}>
+          <span>{unitName(piece.unitId)}<small>{piece.items.length} 件</small></span>
+          <select value={role ?? ""} aria-label={unitName(piece.unitId) + " 的角色"} onChange={event => {
+            const next = event.target.value as Role | "";
+            const change: Partial<Board> = {};
+            for (const key of roles) {
+              const kept = (board[key] ?? []).filter(id => id !== piece.unitId);
+              change[key] = key === next ? [...kept, piece.unitId].slice(-3) : kept;
+            }
+            updateBoard(board.team.id, change);
+          }}>
+            <option value="">—</option>
+            {roles.map(key => <option key={key} value={key}>{roleNames[key]}</option>)}
+          </select>
+        </li>;
+      })}</ul>
+    </div>)}
+    {form.boards.length < 6 && <label className="web-guide-add">加入棋盘
+      <select value="" disabled={busy} onChange={event => {
+        const team = library.find(entry => entry.id === event.target.value);
+        if (team) update({
+          boards: [...form.boards, { team, ...detectWebGuideRoles(team, season) }], primaryTeamId: form.primaryTeamId || team.id,
+          refreshTeamIds: [...(form.refreshTeamIds ?? []), team.id],
+        });
+      }}>
+        <option value="">{library.length ? "从我的阵容库选择" : "阵容库是空的，先去编辑器摆好棋盘并存到云端"}</option>
+        {library.filter(team => !chosen.has(team.id)).map(team => <option key={team.id} value={team.id}>{team.name} · {usedPopulation(team.pieces)} 人口</option>)}
+      </select></label>}
+
+    {issues && <section className="web-guide-issues" aria-label="发布前检查">
+      <h3>发布前检查</h3>
+      {!issues.length && <p className="ok">全部通过。</p>}
+      {errors.length > 0 && <ul className="bad">{errors.map((issue, index) => <li key={index}>{issue.board && <b>{issue.board}：</b>}{issue.message}</li>)}</ul>}
+      {warnings.length > 0 && <>
+        <ul className="warn">{warnings.map((issue, index) => <li key={index}>{issue.board && <b>{issue.board}：</b>}{issue.message}</li>)}</ul>
+        <label className="check"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />已逐条核对上面的提示，按现状发布</label>
+      </>}
+      {form.boards.some(board => board.stats !== false) && <p className="helper">勾了「每日战绩」的棋盘上线后，随下一次每日更新按固定棋子统计均名和场数，在那之前显示「待复核」。</p>}
+    </section>}
+
+    {error && <p className="error" role="alert">{error}</p>}
+    {status && <p className="notice" role="status">{status}</p>}
+    {published && <p className="notice" role="status">已上线：<a href={"/guides/" + published}>打开攻略</a></p>}
+    <div className="web-guide-actions">
+      <button type="button" className="primary" disabled={busy} onClick={save}>{busy ? "处理中…" : "保存并检查"}</button>
+      {revision !== null && <button type="button" className="primary"
+        disabled={busy || !issues || errors.length > 0 || (warnings.length > 0 && !confirmed)}
+        onClick={() => run(async () => {
+          await request("/api/web-guides", jsonPost({ action: "publish", slug: form.slug, revision, confirmWarnings: confirmed }));
+          setPublished(form.slug);
+          await refresh();
+        })}>发布上线</button>}
+      {guides?.some(guide => guide.slug === form.slug && (guide.status === "live" || guide.status === "changed")) &&
+        <button type="button" disabled={busy} onClick={() => window.confirm("下线后访客将看不到这篇攻略，草稿保留。确定下线？") && run(async () => {
+          await request("/api/web-guides", jsonPost({ action: "unpublish", slug: form.slug }));
+          setStatus("已下线，草稿仍保留。");
+          await refresh();
+        })}>下线</button>}
+      {revision !== null && !guides?.some(guide => guide.slug === form.slug && (guide.status === "live" || guide.status === "changed")) &&
+        <button type="button" className="ghost" disabled={busy} onClick={() => window.confirm("删除这篇草稿？") && run(async () => {
+          await request("/api/web-guides", jsonPost({ action: "delete", slug: form.slug }));
+          setForm(null);
+          await refresh();
+        })}>删除草稿</button>}
+    </div>
+  </section>;
+}

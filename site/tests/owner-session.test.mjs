@@ -22,7 +22,8 @@ test("authenticated owner resolves without a database and cloud access returns 5
   const hooks = registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier === "next/headers") return nextResolve(headers, context);
-      if (["./runtime-db", "./owner-session"].includes(specifier)) return nextResolve(specifier + ".ts", context);
+      if (/^\.\.?\//.test(specifier) && !/\.[cm]?[jt]sx?$/.test(specifier) && context.parentURL?.includes("/server/"))
+        return nextResolve(specifier + ".ts", context);
       return nextResolve(specifier, context);
     },
   });
@@ -31,7 +32,7 @@ test("authenticated owner resolves without a database and cloud access returns 5
     for (const url of [undefined, "  "]) {
       if (url === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = url;
-      assert.deepEqual(await requireOwner(), { userId: defaultOwnerId, displayName: "站主" });
+      assert.deepEqual(await requireOwner(), { userId: defaultOwnerId, displayName: "站主", role: "owner" });
       assert.throws(requireDatabase, error => {
         assert.equal(apiError(error).status, 503);
         assert.equal(error.message, "云端数据库尚未配置，暂无法读写云端数据");
@@ -85,7 +86,8 @@ test("runtime-db auto-initializes schema on a brand-new database", async () => {
       .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
       .all();
     assert.deepEqual(tables.results.map(row => row.name), [
-      "login_attempts", "owner_content", "owner_recommendation_history", "settings", "snapshots", "sync_jobs", "teams",
+      "audit_log", "invitations", "login_attempts", "memberships", "owner_content", "owner_recommendation_history",
+      "password_credentials", "sessions", "settings", "snapshots", "sync_jobs", "teams", "user_identities", "users", "web_guides",
     ]);
 
     const inserted = await database()

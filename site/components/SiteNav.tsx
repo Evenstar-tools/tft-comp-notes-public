@@ -103,9 +103,9 @@ export function SiteNav() {
             <div className="task-mobile-tools">
               <a href="/updates" aria-current={isCurrent("/updates") ? "page" : undefined}>版本更新</a>
               {session?.isOwner && <>
-                <a href={ownerEditorPath} aria-current={isCurrent(ownerEditorPath) ? "page" : undefined}>站主工作区</a>
+                <a href={ownerEditorPath} aria-current={isCurrent(ownerEditorPath) ? "page" : undefined}>工作区</a>
                 <a href="/manage">发布管理</a>
-                <button type="button" className="theme-toggle" disabled={signingOut} onClick={() => void signOut()}>退出站主</button>
+                <button type="button" className="theme-toggle" disabled={signingOut} onClick={() => void signOut()}>退出登录</button>
               </>}
               <ThemeToggle />
             </div>
@@ -121,14 +121,14 @@ export function SiteNav() {
           <a className="studio-primary" href="/editor" aria-label="阵容编辑器" aria-current={pathname === "/editor" ? "page" : undefined}>
             <SquarePen size={16} aria-hidden /><span className="studio-action-label">编辑器</span>
           </a>
-          {session?.isOwner && <a href={ownerEditorPath} aria-label="站主工作区" title="站主工作区"
+          {session?.isOwner && <a href={ownerEditorPath} aria-label="工作区" title="工作区"
             aria-current={isCurrent(ownerEditorPath) ? "page" : undefined}>
             <PanelsTopLeft size={16} aria-hidden />
           </a>}
           {session?.isOwner && <a href="/manage" aria-label="发布管理" title="发布管理" aria-current={isCurrent("/manage") ? "page" : undefined}>
             <ClipboardList size={16} aria-hidden />
           </a>}
-          {session?.isOwner && <button type="button" className="theme-toggle" aria-label="退出站主" title="退出站主"
+          {session?.isOwner && <button type="button" className="theme-toggle" aria-label="退出登录" title={session.user ? `退出登录（${session.user.displayName} · ${session.user.roleLabel}）` : "退出登录"}
             disabled={signingOut} onClick={() => void signOut()}><LogOut size={16} aria-hidden /></button>}
         </nav>
         {signOutError && <span role="alert">{signOutError}</span>}

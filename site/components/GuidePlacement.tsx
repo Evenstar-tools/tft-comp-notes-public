@@ -3,7 +3,7 @@ import coreData from "@/data/patch-recommendation-stats.json";
 import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
-import { findPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
+import { allowsWebGuideStats, findPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
 import { primaryFirst } from "@/domain/guide-reading";
 import { AD_GRAVES_BOARD_IDS } from "@/domain/guide-identities";
@@ -59,7 +59,10 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   const traitLevels = Object.fromEntries(traitCounts(team.pieces, data.units, data.traits, data.items).map(({ id, level }) => [id, level]));
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;
   if (isOfficialEdition(data.id) && sameEdition(data.id, currentPatch.seasonId) && !currentGuidePlacementBatch(data.id)) return;
-  const eligibleSamples = systemOnly ? { ...samples, records: samples.records.filter(record => record.systemSample) } : samples;
+  const allowWebStats = allowsWebGuideStats(section, team.id);
+  const eligibleSamples = !systemOnly && allowWebStats ? samples : {
+    ...samples, records: samples.records.filter(record => (!systemOnly || record.systemSample) && (allowWebStats || !record.webGuide)),
+  };
   const visibleSamples = guideStatsLaunch(data.id) ? {
     ...samples,
     records: eligibleSamples.records.filter(record => !record.sourcePeriod && record.games >=

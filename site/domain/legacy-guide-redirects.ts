@@ -1,7 +1,7 @@
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
 import { AD_GRAVES_BOARD_IDS, DRAVEN_VIEGO_BOARD_ID, GUIDE_SECTION_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
-import { boardPublicSlug, canonicalGuidePath, guidePublicSlug, resolveBoardTeamId, resolveGuideSectionId } from "./guide-slugs.ts";
+import { boardPublicSlugFor, canonicalGuidePath, guidePublicSlug, resolveBoardTeamIdFor, resolveGuideSectionId } from "./guide-slugs.ts";
 
 const [adGraves, adGravesTwistedFate] = AD_GRAVES_BOARD_IDS;
 
@@ -74,9 +74,11 @@ export function resolveGuideRequest(id: string, rawTeam: string | undefined, sec
   if (!section) return;
   const retiredMedleyStage = sectionId === "medley-sona" &&
     (rawTeam === "lv8" || rawTeam === "384e0481-971e-4c90-a71c-7dd2781df2b2");
-  const teamId = resolveBoardTeamId(sectionId, retiredMedleyStage ? "lv9" : rawTeam);
-  if (id !== guidePublicSlug(sectionId) || (teamId !== undefined && rawTeam !== boardPublicSlug(sectionId, teamId))) {
-    return { redirectTo: canonicalGuidePath(sectionId, teamId, params) };
+  const teamId = resolveBoardTeamIdFor(section, retiredMedleyStage ? "lv9" : rawTeam);
+  // Keep stable UUID links usable if an edited web board later gets a different level slug.
+  const stableBoardLink = rawTeam !== undefined && section.boardSlugs && Object.hasOwn(section.boardSlugs, rawTeam);
+  if (id !== guidePublicSlug(sectionId) || (!stableBoardLink && teamId !== undefined && rawTeam !== boardPublicSlugFor(section, teamId))) {
+    return { redirectTo: canonicalGuidePath(section, teamId, params) };
   }
   return { section, teamId };
 }

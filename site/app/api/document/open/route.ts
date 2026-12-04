@@ -1,9 +1,9 @@
-import { apiError, requireOwner } from "@/server/access";
+import { apiError, requirePermission } from "@/server/access";
 import { documentId } from "@/server/feishu";
 
 export async function GET(request: Request) {
   try {
-    await requireOwner();
+    await requirePermission(request, "draft:read");
     const section = new URL(request.url).searchParams.get("section");
     const target = new URL("https://my.feishu.cn/docx/" + encodeURIComponent(documentId()));
     if (section && section.length <= 100) target.hash = encodeURIComponent(section);
