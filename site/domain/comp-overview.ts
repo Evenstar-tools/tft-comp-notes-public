@@ -26,7 +26,7 @@ export type CompOverview = { comps: OverviewComp[]; days: number; updatedAt?: st
 export function overviewTier(mean: number, winRate: number): CompTier {
   if (mean >= 4.60) return "trap";
   if (mean <= 4.10 && winRate >= 0.15) return "t0";
-  return mean <= 4.40 ? "t1" : "t2";
+  return mean <= 4.28 ? "t1" : "t2";
 }
 
 export function overviewGuideHref(guide: string, from: string) {
@@ -95,6 +95,60 @@ export function overviewMedian(values: number[]) {
 }
 
 type Bubble = { id: string; x: number; y: number; radius: number };
+
+export function overviewAppearanceAxis(maximum: number) {
+  const maximumAppearance = Math.max(0.1, maximum);
+  const targetStep = maximumAppearance / 4;
+  const magnitude = Math.floor(Math.log10(targetStep));
+  const unit = 10 ** magnitude;
+  const factor = [1, 2, 5, 10].find(value => targetStep <= value * unit) ?? 10;
+  const step = factor * unit;
+  const decimals = Math.max(2, -magnitude);
+  const count = Math.ceil(Number((maximumAppearance / step).toFixed(10)));
+  const ticks = Array.from({ length: count + 1 }, (_, index) => {
+    const label = (index * step).toFixed(decimals);
+    return { value: Number(label), label };
+  });
+  return { max: ticks[count].value, ticks };
+}
+
+type LabelRect = { left: number; top: number; width: number; height: number };
+type LabelledBubble = Bubble & Pick<OverviewComp, "name" | "tier" | "appearances">;
+
+function overlaps(a: LabelRect, b: LabelRect) {
+  return a.left < b.left + b.width && a.left + a.width > b.left &&
+    a.top < b.top + b.height && a.top + a.height > b.top;
+}
+
+export function placeOverviewLabels(bubbles: LabelledBubble[], width: number, height: number) {
+  const labels: (LabelRect & { id: string; name: string })[] = [];
+  const ordered = [...bubbles].sort((a, b) =>
+    Number(b.tier === "t0") - Number(a.tier === "t0") || b.appearances - a.appearances || a.id.localeCompare(b.id));
+  const limit = Math.max(5, ordered.filter(bubble => bubble.tier === "t0").length);
+  const boxes = bubbles.map(({ x, y, radius }) => ({
+    left: x - radius - 2, top: y - radius - 2, width: 2 * radius + 4, height: 2 * radius + 4,
+  }));
+  for (const { id, name, x, y, radius } of ordered) {
+    if (labels.length >= limit) break;
+    const labelWidth = name.length * 12 + 8;
+    const labelHeight = 20;
+    const gap = radius + 6;
+    const above = { left: x - labelWidth / 2, top: y - gap - labelHeight };
+    const below = { ...above, top: y + gap };
+    const left = { left: x - gap - labelWidth, top: y - labelHeight / 2 };
+    const right = { ...left, left: x + gap };
+    const positions = x > width * 0.72 ? [left, above, below, right] : [above, right, left, below];
+    for (const position of positions) {
+      const rect = { ...position, width: labelWidth, height: labelHeight };
+      if (rect.left < 4 || rect.left + rect.width > width - 4 ||
+          rect.top < 4 || rect.top + rect.height > height - 4 ||
+          boxes.some(box => overlaps(rect, box)) || labels.some(label => overlaps(rect, label))) continue;
+      labels.push({ ...rect, id, name });
+      break;
+    }
+  }
+  return labels;
+}
 
 export function placeOverviewBubbles(bubbles: Bubble[], width: number, height: number, maxShift: number) {
   const placed: (Bubble & { anchorX: number; anchorY: number })[] = [];

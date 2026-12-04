@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompOverview, overviewGuideHref, overviewMedian, overviewTier, placeOverviewBubbles } from "../domain/comp-overview.ts";
+import { buildCompOverview, overviewAppearanceAxis, overviewGuideHref, overviewMedian, overviewTier, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
 
 const patch = { seasonId: "s19-live", build: "6072346", label: "19.1b", effectiveAt: "2026-12-03T00:00:00Z" };
@@ -29,8 +29,8 @@ const build = (source = batch, guides = [section]) => buildCompOverview(source, 
 test("tiers use the raw mean and apply the T0 win and trap boundaries", () => {
   assert.equal(overviewTier(4.10, 0.15), "t0");
   assert.equal(overviewTier(4.10, 0.1499), "t1");
-  assert.equal(overviewTier(4.40, 0.2), "t1");
-  assert.equal(overviewTier(4.4001, 0.2), "t2");
+  assert.equal(overviewTier(4.28, 0.2), "t1");
+  assert.equal(overviewTier(4.2801, 0.2), "t2");
   assert.equal(overviewTier(4.5999, 0.2), "t2");
   assert.equal(overviewTier(4.60, 0.2), "trap");
 });
@@ -67,4 +67,24 @@ test("median is independent of input order and bubble displacement keeps metric 
     assert.ok(Math.hypot(point.x - 70, point.y - 50) <= 52.01);
     for (const prior of placed.slice(0, index)) assert.ok(Math.hypot(point.x - prior.x, point.y - prior.y) >= 33);
   }
+});
+
+test("appearance ticks use round steps and cover all data, including exact multiples", () => {
+  const axis = overviewAppearanceAxis(0.605);
+  assert.equal(axis.max, 0.8);
+  assert.deepEqual(axis.ticks.map(tick => tick.label), ["0.00", "0.20", "0.40", "0.60", "0.80"]);
+  assert.equal(overviewAppearanceAxis(0.8).max, 0.8);
+  assert.equal(overviewAppearanceAxis(0).max, 0.1);
+});
+
+test("chart labels prioritize T0 and stay inside the plot near edges", () => {
+  const jhin = { id: "jhin", name: "四古典烬", tier: "t0", appearances: 0.61, x: 770, y: 24, radius: 20 };
+  const ahri = { id: "ahri", name: "编舞师阿狸", tier: "t0", appearances: 0.10, x: 400, y: 26, radius: 20 };
+  const popular = { id: "popular", name: "爵士金克丝", tier: "t1", appearances: 0.55, x: 630, y: 150, radius: 20 };
+  const lessPopular = { ...popular, id: "other", appearances: 0.32, x: 100, y: 150 };
+  const labels = placeOverviewLabels([lessPopular, popular, ahri, jhin], 800, 220);
+  assert.deepEqual(labels.map(label => label.id), ["jhin", "ahri", "popular", "other"]);
+  assert.ok(labels[0].left + labels[0].width < jhin.x - jhin.radius);
+  assert.ok(labels.every(label => label.left >= 4 && label.left + label.width <= 796 &&
+    label.top >= 4 && label.top + label.height <= 216));
 });

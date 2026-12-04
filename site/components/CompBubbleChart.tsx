@@ -1,12 +1,12 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { compTiers, overviewGuideHref, overviewMedian, placeOverviewBubbles, type CompOverview, type CompTier } from "@/domain/comp-overview";
+import { compTiers, overviewAppearanceAxis, overviewGuideHref, overviewMedian, placeOverviewBubbles, placeOverviewLabels, type CompOverview, type CompTier } from "@/domain/comp-overview";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
 
 const filters = [{ id: "all", label: "总览" }, ...compTiers] as const;
 const quadrants = ["冷门高上限", "热门强势", "冷门低上限", "热门但登顶难"];
-const ticks = [0, 0.25, 0.5, 0.75, 1];
+const winRateTicks = [0, 0.25, 0.5, 0.75, 1];
 
 export function CompBubbleChart({ model, from }: { model?: CompOverview; from: string }) {
   return <section className="comp-overview comp-bubble-chart" aria-labelledby="comp-bubble-title">
@@ -37,7 +37,7 @@ function CompBubblePlot({ comps, from }: { comps: CompOverview["comps"]; from: s
   const visible = comps.filter(comp => filter === "all" || comp.tier === filter);
   const selected = visible.find(comp => comp.id === selection.selected?.id);
   const active = selection.active;
-  const maxX = Math.ceil(Math.max(0.1, ...comps.map(comp => comp.appearances)) * 10) / 10;
+  const { max: maxX, ticks: appearanceTicks } = overviewAppearanceAxis(Math.max(...comps.map(comp => comp.appearances)));
   const maxY = Math.ceil(Math.max(0.05, ...comps.map(comp => comp.winRate)) * 20) / 20;
   const medianX = overviewMedian(comps.map(comp => comp.appearances));
   const medianY = overviewMedian(comps.map(comp => comp.winRate));
@@ -46,12 +46,12 @@ function CompBubblePlot({ comps, from }: { comps: CompOverview["comps"]; from: s
   const y = (value: number) => height - inset - value / maxY * (height - 2 * inset);
   const layout = useMemo(() => {
     if (width < 2 * inset || height < 2 * inset) return new Map<string, ReturnType<typeof placeOverviewBubbles>[number]>();
-    const compact = width < 580;
+    const compact = width < 600;
     const points = comps.map(comp => ({
       id: comp.id,
       x: inset + comp.appearances / maxX * (width - 2 * inset),
       y: height - inset - comp.winRate / maxY * (height - 2 * inset),
-      radius: compact ? 11 + 10 * comp.topFourRate : 15 + 13 * comp.topFourRate,
+      radius: compact ? 10 + 9 * comp.topFourRate : 15 + 13 * comp.topFourRate,
     }));
     // On narrow plots, place the crowded low-appearance edge before points with room to move right.
     if (compact) points.sort((a, b) => a.x - b.x);
@@ -59,26 +59,10 @@ function CompBubblePlot({ comps, from }: { comps: CompOverview["comps"]; from: s
     return new Map(placed.map(point => [point.id, point]));
   }, [comps, width, height, maxX, maxY]);
 
-  const labels = new Map<string, { left: number; top: number; width: number }>();
-  if (width >= 620) {
-    for (const comp of [...visible].sort((a, b) => b.games - a.games)) {
-      if (labels.size === 4) break;
-      const point = layout.get(comp.id);
-      if (!point) continue;
-      const labelWidth = Math.ceil(comp.name.length * 12 + 10);
-      const left = Math.min(width - labelWidth - 4, Math.max(4, point.x - labelWidth / 2));
-      const top = point.y - point.radius - 23;
-      const overlaps = visible.some(other => {
-        const neighbour = layout.get(other.id);
-        return neighbour && other.id !== comp.id && neighbour.x + neighbour.radius + 2 > left &&
-          neighbour.x - neighbour.radius - 2 < left + labelWidth &&
-          neighbour.y + neighbour.radius + 2 > top && neighbour.y - neighbour.radius - 2 < top + 20;
-      });
-      const labelOverlap = [...labels.values()].some(label => label.left + label.width > left &&
-        label.left < left + labelWidth && Math.abs(label.top - top) < 20);
-      if (top >= 4 && !overlaps && !labelOverlap) labels.set(comp.id, { left, top, width: labelWidth });
-    }
-  }
+  const labels = width >= 620 ? placeOverviewLabels(visible.flatMap(comp => {
+    const point = layout.get(comp.id);
+    return point ? [{ ...point, name: comp.name, tier: comp.tier, appearances: comp.appearances }] : [];
+  }), width, height) : [];
 
   return <>
     <div className="comp-bubble-filters chip-group" role="group" aria-label="按梯队筛选气泡">
@@ -92,11 +76,11 @@ function CompBubblePlot({ comps, from }: { comps: CompOverview["comps"]; from: s
       <div className="comp-bubble-plane" ref={plane}>
         {quadrants.map((label, index) => <span key={label} className={"comp-bubble-quadrant q" + index}>{label}</span>)}
         {width > 0 && <div className="comp-bubble-guides" aria-hidden="true">
-          {ticks.map(tick => <div className="comp-bubble-grid-line" style={{ top: y(maxY * tick) }} key={tick}>
+          {winRateTicks.map(tick => <div className="comp-bubble-grid-line" style={{ top: y(maxY * tick) }} key={tick}>
             <span>{Number((maxY * tick * 100).toFixed(1))}%</span>
           </div>)}
-          {ticks.map(tick => <span className="comp-bubble-x-tick" style={{ left: x(maxX * tick) }} key={tick}>
-            {(maxX * tick).toFixed(2)}
+          {appearanceTicks.map(({ value, label }) => <span className="comp-bubble-x-tick" style={{ left: x(value) }} key={value}>
+            {label}
           </span>)}
           <div className="comp-bubble-median median-x" style={{ left: x(medianX) }} />
           <div className="comp-bubble-median median-y" style={{ top: y(medianY) }} />
@@ -109,8 +93,8 @@ function CompBubblePlot({ comps, from }: { comps: CompOverview["comps"]; from: s
             return shift >= 4 && <span key={comp.id} className="comp-bubble-leader" data-active={active?.comp.id === comp.id || undefined}
               style={{ left: anchorX, top: anchorY, width: shift, rotate: Math.atan2(dy, dx) + "rad" }} />;
           })}
-          {[...labels].map(([id, style]) => <span key={id} className="comp-bubble-label" style={style}>
-            {visible.find(comp => comp.id === id)?.name}
+          {labels.map(({ id, name, ...style }) => <span key={id} className="comp-bubble-label" style={style}>
+            {name}
           </span>)}
         </div>}
         {visible.map(comp => {
