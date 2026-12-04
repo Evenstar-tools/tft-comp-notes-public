@@ -100,5 +100,22 @@
     "teamId": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
     "positions": {"zac": 3, "k-sante": 7, "galio": 8, "renekton": 14, "vi": 16, "ashe": 21, "jax": 22, "bard": 27, "zeri": 25},
     "checks": [{"rule": "melee-flank", "unitId": "renekton"}]
+  },
+  {
+    "sectionId": "ocean-ashe-lulu",
+    "teamId": "4da8d17a-3eec-4d05-a34e-8dfa8bf86251",
+    "positions": {
+      "annie": 3,
+      "taric": 7,
+      "zac": 8,
+      "taliyah": 14,
+      "vi": 16,
+      "ashe": 21,
+      "lulu": 22,
+      "nidalee": 25,
+      "syndra": 26,
+      "ziggs": 27
+    },
+    "checks": []
   }
 ]
