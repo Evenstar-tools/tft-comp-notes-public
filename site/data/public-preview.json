@@ -36146,15 +36146,15 @@
           "suona",
           "sn"
         ],
-        "ability": "被动：娑娜不可阻挡且不会普攻。每 3 秒回复 30/30/100 基础法力，对最近的 3/3/10 名敌人造成 120/180/1000 魔法伤害，并给 2/2/5 名友军各施加 40/65/9999 护盾，持续 3/3/10 秒。\n主动：释放音波，对全体敌人造成共计 1650/2600/9999999 魔法伤害，由敌人分摊，并将他们晕眩 2/2/30 秒。友军分摊 250/500/99999 护盾，持续 5/5/10 秒。\n心之钢本命（客串心之钢时）：额外获得 2/2/30 法力回复。",
+        "ability": "被动：娑娜不可阻挡且不会普攻。每 3 秒回复 30/30/100 基础法力，对最近的 3/3/10 名敌人造成 120/180/1000 魔法伤害，并给 2/2/5 名友军各施加 40/65/9999 护盾，持续 3/3/10 秒。\n主动：释放音波，对全体敌人造成共计 1750/2750/9999999 魔法伤害，由敌人分摊，并将他们晕眩 2/2/30 秒。友军分摊 300/650/99999 护盾，持续 5/5/10 秒。\n客串 K/DA 时：每 3 秒回复 22 法力值。\n心之钢本命（客串心之钢时）：额外获得 2/2/30 法力回复。",
         "splashImage": "/assets/datatft/sona-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919037&race=&job=&cost=&role=&q=#unit",
         "abilityName": "客串：娑娜",
-        "mana": "0/220",
+        "mana": "0/240",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "19.1 正式服 · Riot 热补",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-02"
         },
         "unlock": {
           "text": "10 级及以上，让「合奏」弈子在玩家对战中累计获得 20 次灵感。",
