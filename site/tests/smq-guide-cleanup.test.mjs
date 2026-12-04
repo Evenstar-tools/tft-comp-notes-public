@@ -100,7 +100,7 @@ test("guide entry boards follow the playable level and retain the family results
   const seven = vr.stages.find(stage => stage.teamId === vr.entryTeamId);
   assert.equal(usedPopulation(seven.pieces), 7);
   assert.ok(seven.pieces.some(piece => piece.unitId === "amumu"));
-  assert.equal(map.rows.find(row => row.clusterId === "429002").teamId, viego.primaryTeamId);
+  assert.equal(map.rows.find(row => row.clusterId === "430004")?.teamId, viego.primaryTeamId);
 
   const renata = guide("0122");
   const sixGuards = board(renata, "0044");
@@ -122,7 +122,7 @@ test("guide entry boards follow the playable level and retain the family results
   assert.deepEqual(steady.pieces.map(piece => piece.unitId).sort(),
     ["gnar", "locke", "olaf", "pyke", "shyvana", "swain", "vayne", "yorick"]);
   assert.equal(active(steady.pieces).find(trait => trait.id === "frontman").level, 2);
-  const variantBinding = map.rows.find(row => row.clusterId === "429029");
+  const variantBinding = map.rows.find(row => row.clusterId === "430036");
   const variant = sectionTeams(vayne).find(team => team.id === variantBinding.teamId);
   assert.equal(variant.boardRole, "variant");
   assert.equal(active(variant.pieces).find(trait => trait.id === "rock").level, 7);
@@ -246,7 +246,7 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
   const currentPatch = json("../data/current-patch.json");
   for (const [suffix, clusterId, status, group] of [
     ["0235", "429055", "conditional", "fast9"],
-    ["0214", "429021", "conditional", "fast9"],
+    ["0214", "430022", "conditional", "fast9"],
   ]) {
     const section = guide(suffix);
     const team = section.team;
@@ -263,8 +263,10 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
     if (suffix === "0235") {
       assert.equal(binding, undefined);
       assert.equal(familyRow, undefined);
+      assert.ok(!bindings.rows.some(row => row.sectionId === section.id && row.teamId === team.id));
+      assert.ok(![...families.rows, ...(families.smallSamples ?? [])].some(row => row.sectionId === section.id && row.teamId === team.id));
       assert.ok(archived?.points.some(point => point.clusterId === clusterId));
-      if (!currentPatch.launchTransition) assert.equal(pick.override, "pin");
+      assert.equal(pick.override, currentPatch.seasonId === "s19-live" ? "include" : "pin");
       const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
       const system = records.find(row => row.systemSample);
       assert.equal(system?.conditions.population, undefined);
@@ -358,7 +360,7 @@ test("Jazz Jinx shares one native rating from the fast-eight landing to the nine
   const picks = json("../data/patch-recommendations.json");
   const [family] = guideFamilyRows(batch, preview.season.id, section.id, teams);
   const pick = picks.entries.find(entry => entry.sectionId === section.id);
-  assert.equal(family.stat.clusterId, "429018");
+  assert.equal(family.stat.clusterId, "430007");
   assert.equal(family.team.id, anchor.id);
   assert.deepEqual(family.boards.map(team => team.id), [landing.id, anchor.id]);
   assert.equal(usedPopulation(landing.pieces), 8);

@@ -562,8 +562,8 @@ def check_recommendation_entries(recommendations, family, placement, boards, pri
         stage = (team_id in stage_ids if isinstance(stage_ids, list) else False) or board.get("boardRole") == "stage"
         primary_id = primaries[section_id]
         main_board = boards.get((section_id, primary_id), {})
-        launch_entry = (active and current.get("launchTransition") is True and override == "include"
-                        and entry.get("launchEntry") is True)
+        launch_entry = (active and override == "include" and entry.get("launchEntry") is True
+                        and (current.get("launchTransition") is True or entry.get("retainWithoutStats") is True))
         if (stage and team_id != primary_id and key not in landing_boards and not launch_entry
                 and board_population(board) <= board_population(main_board)):
             errors.append(f"{path}.override：过渡盘不能置顶或手动入榜")
