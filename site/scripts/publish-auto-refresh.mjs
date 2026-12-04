@@ -9,7 +9,7 @@ import { preflightReason, readPublishedFamily, verifyRefreshChanges } from "./ch
 import { checkUpstream } from "./check-refresh-alerts.mjs";
 import { publishedBoardQueryConflict } from "./run-conditional-refresh.mjs";
 
-const repository = "Evenstar-tools/tft-comp-notes-public";
+const repository = process.env.GITHUB_REPOSITORY || process.env.TFT_NOTES_REPOSITORY || "Evenstar-tools/tft-comp-notes-public";
 const remoteHome = `https://github.com/${repository}`;
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const ciPath = "checks.yml";

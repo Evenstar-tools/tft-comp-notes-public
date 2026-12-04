@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checkGithubAlerts, formatDotSummary } from "../scripts/check-refresh-alerts.mjs";
+import { formatGithubRefreshSlot } from "../scripts/github-refresh-health.mjs";
 
 const repo = "example/data";
 const now = Date.parse("2026-12-02T04:00:00Z");
@@ -122,6 +123,21 @@ test("punctual dispatch by the maintenance clock counts only with its own collec
   assert.equal((await collect({ ...clock, upload: true })).state, "candidate");
   assert.equal((await collect({ ...clock, upload: true, started: "2026-12-02T01:29:00Z" })).state, "late");
   assert.equal((await collect(clock)).state, "no-result");
+});
+
+test("巡检按云定时领取步骤确认原档，忽略已由其他触发完成的迟到运行", async () => {
+  const report = await checkGithubAlerts(repo, fixture([
+    { id: 24, started: "2026-12-02T03:58:00Z", schedule: "17 1 * * *", profile: "fast",
+      title: "Data refresh · 17 1 * * * · schedule", logs: "2026-12-02T01:17Z 该档已由其他触发完成" },
+    { id: 25, started: fast, profile: "fast", title: "Data refresh · fast · auto",
+      clockSlot: "2026-12-02T01:17Z", upload: true },
+    { id: 26, started: daily, profile: "daily", title: "Data refresh · daily · auto", logs: "跳过本次派发" },
+  ]), { now });
+  assert.equal(report.refresh[0].state, "candidate");
+  assert.match(report.refresh[0].scheduledRun.url, /runs\/25$/);
+  assert.match(formatGithubRefreshSlot(report.refresh[0]), /云定时派发/);
+  assert.equal(report.refresh[1].state, "missing");
+  assert.equal(report.refresh[1].manual, null);
 });
 
 test("the confirmed ranked launch transition can intentionally hold a regular slot", async () => {

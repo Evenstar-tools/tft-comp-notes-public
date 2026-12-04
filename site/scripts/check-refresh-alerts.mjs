@@ -251,7 +251,7 @@ export async function checkUpstream(current, family, fetcher = fetch) {
   return observations;
 }
 
-const defaultRepoSlug = "Evenstar-tools/tft-comp-notes-public";
+const defaultRepoSlug = process.env.GITHUB_REPOSITORY || process.env.TFT_NOTES_REPOSITORY || "Evenstar-tools/tft-comp-notes-public";
 const inspectionIssueTitle = "[数据巡检] 待核对新补丁或新阵容线索";
 
 function resolveGithubToken(useCliFallback) {

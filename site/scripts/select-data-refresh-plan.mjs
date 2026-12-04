@@ -14,6 +14,13 @@ export const regularSchedules = new Map([
 // GitHub can deliver a scheduled event many hours late. A slot always refers
 // to its UTC collection window, including when the independent clock sends it.
 export function regularRefreshSlot({ schedule, dispatchSlot, dispatchProfile, now = Date.now() }) {
+  if (dispatchSlot === "auto") {
+    return [...regularSchedules]
+      .filter(([, profile]) => profile === dispatchProfile)
+      .map(([schedule]) => regularRefreshSlot({ schedule, now }))
+      .filter(slot => !slot.expired)
+      .sort((a, b) => b.start - a.start)[0];
+  }
   if (dispatchSlot) {
     const time = new Date(dispatchSlot);
     if (!Number.isFinite(+time) || time.toISOString().slice(0, 16) + "Z" !== dispatchSlot) {
@@ -83,9 +90,41 @@ export function launchClockStarts(current, now = Date.now()) {
 const completionName = key => `Verified launch data ${key}`;
 const regularMarker = key => `Regular refresh slot ${key}`;
 
-export async function regularSlotClaimed(slot, api) {
-  const pending = await pendingMarkedWindow([{ windowStart: slot.start }], api, () => regularMarker(slot.key), false);
+export async function regularSlotClaimed(slot, api, { collectedOnly = false } = {}) {
+  const pending = await pendingMarkedWindow([{ windowStart: slot.start }], api,
+    () => regularMarker(slot.key), false, collectedOnly ? verifiedRegularCollection : undefined);
   return !pending;
+}
+
+function verifiedRegularCollection(job) {
+  const step = name => job.steps.find(step => step.name === name);
+  const record = step("记录常规档有效回执");
+  if (record) return record.conclusion === "success";
+
+  // Existing runs recorded the claim before collection. Check their receipt
+  // steps in the same attempt, including candidates whose publication failed.
+  if (job.steps.some(step => step.name.startsWith("Verified launch data "))) return false;
+  if (step("Collect verified data for local review")?.conclusion !== "success") return false;
+  const upload = step("Upload data candidate")?.conclusion;
+  return upload === "success" || (upload === "skipped" && job.conclusion === "success" &&
+    step("Require verified collection")?.conclusion === "skipped");
+}
+
+export async function planRegularSlot({ event, schedule, dispatchSlot, dispatchProfile, now }, api) {
+  const slot = regularRefreshSlot({ schedule, dispatchSlot, dispatchProfile, now });
+  if (!slot) return dispatchSlot === "auto" ? { notice: "当前没有处于 45 分钟窗口内的常规采集档位，跳过本次派发" } : {};
+
+  if (slot.expired && event === "schedule") {
+    if (await regularSlotClaimed(slot, api, { collectedOnly: true })) {
+      return { notice: `${slot.key} 该档已由其他触发完成` };
+    }
+    throw new Error(`丢档：已错过 ${slot.key} 的采集窗口，未找到该档的有效采集回执`);
+  }
+  if (await regularSlotClaimed(slot, api)) {
+    return { notice: `${slot.key} 已派采，同一档仅执行一次` };
+  }
+  if (slot.expired) throw new Error(`已错过 ${slot.key} 的采集窗口，此档无准时派采记录`);
+  return { slot };
 }
 
 export function pendingLaunchWindow(windows, api) {
@@ -114,7 +153,7 @@ export async function readLaunchClock({ repository, token, now = Date.now(), win
   return plan.launchKey ? { key: plan.launchKey, profile: plan.profile } : null;
 }
 
-async function pendingMarkedWindow(windows, { repository, token, fetcher = fetch }, markerFor, successfulOnly) {
+async function pendingMarkedWindow(windows, { repository, token, fetcher = fetch }, markerFor, successfulOnly, verifyJob = () => true) {
   if (!windows.length) return;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !token) throw new Error("缺少读取 GitHub Actions 的权限");
   const endpoint = `https://api.github.com/repos/${repository}/actions`;
@@ -137,10 +176,12 @@ async function pendingMarkedWindow(windows, { repository, token, fetcher = fetch
       const jobsByRun = await Promise.all(runs.slice(start, start + 6).map(run =>
         read(`${endpoint}/runs/${run.id}/jobs?filter=all&per_page=100`)));
       for (const { jobs } of jobsByRun) {
-        for (const step of jobs.flatMap(job => job.steps ?? [])) {
-          const window = pending.get(step.name);
-          if (window && step.conclusion === "success" && Date.parse(step.completed_at) >= window.windowStart) {
-            pending.delete(step.name);
+        for (const job of jobs) {
+          for (const step of job.steps ?? []) {
+            const window = pending.get(step.name);
+            if (window && step.conclusion === "success" && Date.parse(step.completed_at) >= window.windowStart && verifyJob(job)) {
+              pending.delete(step.name);
+            }
           }
         }
       }
@@ -165,12 +206,12 @@ async function main() {
   const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
   const { GITHUB_EVENT_NAME, SCHEDULE, DISPATCH_PROFILE, DISPATCH_SLOT, GITHUB_REPOSITORY, LAUNCH_READ_TOKEN, GITHUB_OUTPUT } = process.env;
   const api = { repository: GITHUB_REPOSITORY, token: LAUNCH_READ_TOKEN };
-  const slot = regularRefreshSlot({ schedule: SCHEDULE, dispatchSlot: DISPATCH_SLOT, dispatchProfile: DISPATCH_PROFILE });
-  if (slot && await regularSlotClaimed(slot, api)) {
-    console.log(`${slot.key} 已派采，同一档仅执行一次`);
+  const { slot, notice } = await planRegularSlot({ event: GITHUB_EVENT_NAME, schedule: SCHEDULE,
+    dispatchSlot: DISPATCH_SLOT, dispatchProfile: DISPATCH_PROFILE }, api);
+  if (notice) {
+    console.log(`::notice::${notice}`);
     return;
   }
-  if (slot?.expired) throw new Error(`已错过 ${slot.key} 的采集窗口，此档无准时派采记录`);
   const schedule = selectDataRefreshPlan({ event: slot ? "schedule" : GITHUB_EVENT_NAME, schedule: slot?.schedule ?? SCHEDULE, dispatchProfile: DISPATCH_PROFILE,
     current: read("current-patch"), family: read("guide-family-stats") });
   if (schedule.reason) console.log(schedule.reason);
