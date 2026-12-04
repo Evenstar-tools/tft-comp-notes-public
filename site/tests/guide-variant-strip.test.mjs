@@ -190,30 +190,23 @@ test("Choreographer Ahri uses the all-level core for recommendations", () => {
   assert.deepEqual(filters.getAll("trait"), []);
 });
 
-test("Hyperpop shares one route across both nine-level boards and retains the old links", () => {
+test("Hyperpop keeps one streamlined three-stage route across levels six, eight and nine", () => {
   const { section, systems, boards } = guide(hyperpopSeraphine);
-  const slugs = ["lv5", "lv6", "lv7-4-lead", "lv8-garen", "lv9-choreo", "lv9-4-lead"];
+  const slugs = ["lv6", "lv8-garen", "lv9-choreo"];
   const ids = Object.fromEntries(slugs.map(slug => [slug, resolveBoardTeamId(section.id, slug)]));
   assert.equal(systems.length, 1);
   const [system] = systems;
   assert.equal(system.teamId, ids.lv6);
   assert.equal(system.title, "高能流行芬妮&炸弹");
-  assert.equal(system.stat, undefined, "The four-lead cluster must not replace the shared core sample");
+  assert.equal(system.stat, undefined, "No stray variant cluster replaces the shared core sample");
   assert.equal(section.reroll.stages.find(stage => stage.teamId === ids["lv9-choreo"]).preferCoreComparison, true);
   assert.deepEqual(new Set(system.boardIds), new Set(Object.values(ids)));
   const branch = boards(system);
   const threeChoreo = branch.find(board => board.id === ids["lv9-choreo"]);
-  const fourLead = branch.find(board => board.id === ids["lv9-4-lead"]);
-  assert.deepEqual(guideSameLevelSwaps(section, branch), [{ board: fourLead, parent: threeChoreo }]);
-  const sameLevelBoardIds = new Set([threeChoreo.id, fourLead.id]);
-  const rows = guidePromotionRows(branch, rate, placement, { sameLevelBoardIds, swapsOnly: true });
-  assert.deepEqual(new Set(rows.map(row => row.board.id)), sameLevelBoardIds);
-  for (const board of [threeChoreo, fourLead]) {
-    assert.equal(usedPopulation(board.pieces), 9);
-    const { phases } = guideRoute(section, branch, board);
-    assert.equal(phases.some(phase => phase.team?.id === ids.lv6), true);
-    assert.equal(phases.some(phase => phase.team?.id === ids["lv8-garen"]), true);
-  }
+  assert.equal(usedPopulation(threeChoreo.pieces), 9);
+  const { phases } = guideRoute(section, branch, threeChoreo);
+  assert.equal(phases.some(phase => phase.team?.id === ids.lv6), true);
+  assert.equal(phases.some(phase => phase.team?.id === ids["lv8-garen"]), true);
   assert.equal(guide(hyperpopSeraphine, { ...family, rows: [] }).systems.length, 1);
 });
 
