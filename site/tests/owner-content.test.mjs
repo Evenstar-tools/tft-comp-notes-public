@@ -72,6 +72,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
   });
   try {
     const { GET, PUT } = await import("../app/api/owner/content/route.ts");
+    const history = await import("../app/api/owner/content/history/route.ts");
     const { applyPublishedOwnerContent, exportPublishedOwnerEdits, listWebEdits } = await import("../server/owner-content.ts");
     const { currentPatchRecommendations, homepageCardCopies } = await import("../server/patch-recommendations.ts");
     const { recommendationCardCopy } = await import("../domain/patch-recommendations.ts");
@@ -451,6 +452,100 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       assert.deepEqual(applyAnnouncementEdits(initial.published, published), fields);
       assert.equal((await (await GET(request(path))).json()).draft, undefined);
       assert.deepEqual((await exportPublishedOwnerEdits(original)).announcements.map(entry => entry.announcement), [id]);
+      const versions = await (await history.GET(request("/history" + path))).json();
+      assert.deepEqual(versions.entries.map(entry => entry.kind), ["publish", "draft"]);
+      assert.deepEqual(versions.entries[0].fields, fields);
+    });
+
+    await t.test("content history deduplicates saves, retains 50 drafts plus publications and restores through compare-and-swap", async () => {
+      const id = "content-history-guide";
+      const target = { sectionId: id, teamId: boardId };
+      const query = `?section=${id}&team=${boardId}`;
+      const client = await getDatabaseClient();
+      const auditTarget = `guide:${id}/${boardId}`;
+      const published = { ...original, sections: [...original.sections, { ...original.sections[0], id }] };
+      globalThis.ownerContentTestPublication = published;
+      const cookie = globalThis.ownerContentTestCookie;
+      const histories = () => history.GET(request("/history" + query));
+      const restore = (body, origin = "http://127.0.0.1") => history.POST(new Request("http://127.0.0.1/api/owner/content/history", {
+        method: "POST", headers: { "Content-Type": "application/json", origin }, body: JSON.stringify(body),
+      }));
+
+      try {
+        delete globalThis.ownerContentTestCookie;
+        assert.equal((await histories()).status, 401);
+        assert.equal((await restore({ target, revision: 0, id: crypto.randomUUID() })).status, 401);
+        globalThis.ownerContentTestCookie = cookie;
+        const base = await (await GET(request(query))).json();
+        let revision = base.revision;
+        const save = async (notes, publish = false) => {
+          const response = await PUT(request("", { target, revision, baseVersion: base.baseVersion, fields: { ...base.published, notes }, publish }));
+          assert.equal(response.status, 200);
+          const state = await response.json();
+          revision = state.revision;
+          return state;
+        };
+        const stored = async () => (await client.execute({
+          sql: "SELECT revision, kind, author_id, author_name FROM owner_content_revisions WHERE target=? ORDER BY revision",
+          args: [id],
+        })).rows;
+        await save("第 1 份草稿");
+        await save("第 2 份草稿");
+        assert.deepEqual((await stored()).map(row => [row.revision, row.author_id, row.author_name]), [
+          [1, "edgeone-owner", "站主"], [2, "edgeone-owner", "站主"],
+        ]);
+        await save("第 2 份草稿");
+        assert.equal((await stored()).length, 2);
+        assert.equal((await PUT(request("", { target, revision: 2, baseVersion: base.baseVersion, fields: base.published, publish: false }))).status, 409);
+        assert.equal((await stored()).length, 2);
+        for (let i = 3; i <= 55; i++) {
+          await save(`第 ${i} 份草稿`);
+          if (i === 10) await save("公开内容", true);
+        }
+        const rows = await stored();
+        assert.equal(rows.length, 51);
+        assert.equal(rows.filter(row => row.kind === "publish").length, 1);
+        assert.equal(rows.filter(row => row.kind === "draft").at(0).revision, 7);
+        const response = await histories();
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        const listing = await response.json();
+        assert.equal(listing.entries.length, 50);
+        assert.equal(listing.entries[0].fields.notes, "第 55 份草稿");
+        assert.equal(listing.current.lastEditedBy, "站主");
+        assert.equal(listing.current.lastEditedAt, listing.entries[0].at);
+        assert.equal(listing.current.lastPublishedBy, "站主");
+        assert.equal(listing.current.lastPublishedAt, listing.entries.find(row => row.kind === "publish").at);
+        const old = listing.entries.find(row => row.fields.notes === "第 10 份草稿");
+        assert.equal((await restore({ target, id: old.id, revision: revision - 1 })).status, 409);
+        assert.equal((await restore({ target, id: old.id, revision }, "https://example.invalid")).status, 403);
+        assert.equal((await restore({ target: { ...target, sectionId }, id: old.id, revision })).status, 404);
+        const updates = await Promise.all([restore({ target, id: old.id, revision }), restore({ target, id: old.id, revision })]);
+        assert.deepEqual(updates.map(result => result.status).sort(), [200, 409]);
+        const restored = await updates.find(result => result.ok).json();
+        assert.equal(restored.revision, revision + 1);
+        assert.deepEqual(restored.draft, old.fields);
+        assert.deepEqual(restored.published, { ...base.published, notes: "公开内容" });
+        assert.deepEqual(await (await GET(request(query))).json(), restored);
+        assert.equal((await stored()).filter(row => row.kind === "restore").length, 1);
+        const audit = (await client.execute({
+          sql: "SELECT action, actor_name, summary FROM audit_log WHERE target=?", args: [auditTarget],
+        })).rows;
+        assert.equal(audit.filter(row => row.action === "content.draft").length, 1);
+        const event = audit.find(row => row.action === "content.restore");
+        assert.equal(event.actor_name, "站主");
+        assert.match(event.summary, /把攻略棋盘恢复成了 .* 的版本/);
+        await client.execute({ sql: "UPDATE audit_log SET at=0 WHERE action='content.draft' AND target=?", args: [auditTarget] });
+        revision = restored.revision;
+        await save("第 56 份草稿");
+        const renewed = await client.execute({
+          sql: "SELECT at FROM audit_log WHERE action='content.draft' AND target=? ORDER BY at", args: [auditTarget],
+        });
+        assert.equal(renewed.rows.length, 2);
+        assert.ok(renewed.rows[1].at > 0);
+      } finally {
+        globalThis.ownerContentTestPublication = original;
+        globalThis.ownerContentTestCookie = cookie;
+      }
     });
   } finally {
     (await getDatabaseClient()).close();
@@ -522,8 +617,8 @@ test("owner drawer can move a selected card to featured, grade it in position, a
   const source = readFileSync(new URL("../components/OwnerPageEditor.tsx", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });
   const dependencies = new Map([
-    ["@/domain/owner-content", await import("../domain/owner-content.ts")], ["next/navigation", {}], ["./api", {}], ["./owner-page-editor.css", {}],
-    ["./AnnouncementHighlightFields", {}], ["./OwnerSession", { useCan: () => true }],
+    ["@/domain/owner-content", await import("../domain/owner-content.ts")], ["next/navigation", {}], ["./api", {}],
+    ["./AnnouncementHighlightFields", {}], ["./ContentHistory", {}], ["./OwnerSession", { useCan: () => true }],
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
     ["@/domain/version-updates", await import("../domain/version-updates.ts")],
