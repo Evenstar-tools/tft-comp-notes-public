@@ -26273,11 +26273,11 @@
         {
           "id": "choreo-ahri-flex-nine",
           "type": "heading",
-          "text": "九级 · 史密奇三编舞",
+          "text": "九级 · 三编舞史密奇",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 史密奇三编舞"
+                "content": "九级 · 三编舞史密奇"
               }
             }
           ],
@@ -26286,11 +26286,11 @@
         {
           "id": "choreo-ahri-flex-shop",
           "type": "bullet",
-          "text": "梅尔分支拉九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双屠戮者。",
+          "text": "梅尔分支拉九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双屠戮者。佛耶戈没来可先留卢锡安。",
           "elements": [
             {
               "text_run": {
-                "content": "梅尔分支拉九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双屠戮者。"
+                "content": "梅尔分支拉九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双屠戮者。佛耶戈没来可先留卢锡安。"
               }
             }
           ]
@@ -26347,11 +26347,11 @@
         {
           "id": "choreo-ahri-flex-loadout-1",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 史密奇三编舞\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。",
+          "text": "棋盘配装 · 九级 · 三编舞史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 史密奇三编舞\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。"
+                "content": "棋盘配装 · 九级 · 三编舞史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。"
               }
             }
           ]
@@ -26614,90 +26614,98 @@
         },
         {
           "id": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
-          "name": "九级 · 史密奇三编舞",
+          "name": "九级 · 三编舞史密奇",
           "category": "待分类",
-          "notes": "梅尔分支上九解史密奇后替换妮蔻，并把卢锡安换佛耶戈开三编舞。",
+          "notes": "梅尔分支上九，先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双屠戮者。",
           "revision": 2,
           "updatedAt": "2026-12-04T06:00:00.000000+00:00",
           "sectionId": "sample-block-0854",
           "boardRole": "stage",
           "pieces": [
             {
+              "instanceId": "4f4f56c2-0e0a-4746-9664-f07d5ce2f08c",
+              "unitId": "k-sante",
+              "stars": 2,
+              "items": [],
+              "position": 0
+            },
+            {
               "instanceId": "09a86397-cd12-4999-9d2c-3e3fd8bd06b0",
               "unitId": "swain",
-              "position": 1,
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 1
             },
             {
               "instanceId": "22198b1d-195d-4491-994a-b5e05957d4f6",
               "unitId": "galio",
-              "position": 2,
               "stars": 2,
-              "items": []
+              "items": [],
+              "position": 2
+            },
+            {
+              "instanceId": "661b0feb-a38b-4d63-9832-20582df81e40",
+              "unitId": "garen",
+              "stars": 2,
+              "items": [],
+              "position": 3
             },
             {
               "instanceId": "c5de4779-71ba-4628-a3cb-2ed082dc4536",
               "unitId": "leona",
-              "position": 3,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
                 "TFT_Item_WarmogsArmor",
                 "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "4f4f56c2-0e0a-4746-9664-f07d5ce2f08c",
-              "unitId": "k-sante",
-              "position": 4,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "75642234-5009-4feb-8c03-595d1b8a1abd",
-              "unitId": "garen",
-              "position": 5,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SteraksGage"
-              ]
-            },
-            {
-              "instanceId": "smeech9-viego",
-              "unitId": "viego",
-              "position": 13,
-              "stars": 2,
-              "items": []
+              ],
+              "position": 4
             },
             {
               "instanceId": "ae62c4f5-ca21-41ae-b4f0-b62880e273b9",
               "unitId": "smeech",
-              "position": 20,
               "stars": 1,
-              "items": []
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Bloodthirster"
+              ],
+              "position": 20
+            },
+            {
+              "instanceId": "e0a46eeb-1207-4fa3-a080-103515b5dc7e",
+              "unitId": "viego",
+              "stars": 1,
+              "items": [],
+              "position": 21,
+              "alternate": {
+                "instanceId": "3174662d-9fd5-4af9-82ea-4ea7ed850f8f",
+                "unitId": "lucian",
+                "stars": 1,
+                "items": []
+              }
             },
             {
               "instanceId": "954bea9f-a3a4-4771-9c7d-0a1782642910",
               "unitId": "mel",
-              "position": 25,
               "stars": 2,
               "items": [
                 "TFT_Item_BlueBuff",
                 "TFT_Item_Morellonomicon",
                 "TFT_Item_StatikkShiv"
-              ]
+              ],
+              "position": 25
             },
             {
               "instanceId": "bd0e0b4c-fdab-41cd-a8d6-60901a206501",
               "unitId": "ahri",
-              "position": 27,
               "stars": 2,
               "items": [
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_Leviathan",
                 "TFT_Item_JeweledGauntlet"
-              ]
+              ],
+              "position": 27
             }
           ]
         }
@@ -26817,8 +26825,8 @@
           {
             "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
             "parentTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
-            "name": "9级 · 史密奇三编舞",
-            "notes": "梅尔分支上九解史密奇后换下妮蔻，并用佛耶戈替卢锡安开三编舞。",
+            "name": "九级 · 三编舞史密奇",
+            "notes": "梅尔分支上九，先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双屠戮者。",
             "boardRole": "stage"
           }
         ],

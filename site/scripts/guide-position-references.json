@@ -26,13 +26,13 @@
     "sectionId": "sample-block-0854",
     "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
     "positions": {
+      "k-sante": 0,
       "swain": 1,
       "galio": 2,
-      "leona": 3,
-      "k-sante": 4,
-      "garen": 5,
-      "viego": 13,
+      "garen": 3,
+      "leona": 4,
       "smeech": 20,
+      "viego": 21,
       "mel": 25,
       "ahri": 27
     },
@@ -41,8 +41,8 @@
         "rule": "crowded-frontline"
       },
       {
-        "rule": "stoneplate-crowded",
-        "unitId": "leona"
+        "rule": "melee-flank",
+        "unitId": "smeech"
       }
     ]
   },
