@@ -22,7 +22,7 @@ import { useCan } from "./OwnerSession";
 interface State {
   draft: DocumentDraft | null;
   live: Publication | null;
-  history: { id: string; created_at: string }[];
+  history: { id: string; created_at: string; created_by_name: string | null; note: string | null; parent_id: string | null }[];
   jobs: { id: string; kind: string; status: string; updated_at: string }[];
   webDrafts: WebEditEntry[];
   liveSource?: "repository" | "snapshot";
@@ -72,6 +72,7 @@ export function PublicationManager() {
   const canPublish = useCan("publish");
   const canManage = useCan("members:manage");
   const [published, setPublished] = useState<string[]>([]);
+  const [publishNote, setPublishNote] = useState("");
   const [state, setState] = useState<State | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
@@ -84,6 +85,7 @@ export function PublicationManager() {
   const [impactError, setImpactError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const liveId = state?.live?.id;
+  const historyOpen = tab === "history";
   useEffect(() => {
     if (!rollback || rollback === liveId) return;
     const controller = new AbortController();
@@ -99,7 +101,7 @@ export function PublicationManager() {
       .then(next => { if (!controller.signal.aborted) setState(next); })
       .catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
-  }, []);
+  }, [historyOpen]);
   async function action(body: unknown, message: string) {
     setBusy(true);
     setError("");
@@ -209,7 +211,7 @@ export function PublicationManager() {
         <button type="button" aria-pressed={tab === "web"} onClick={() => setTab("web")}>
           网页草稿{state && <span>{state.webDrafts.length}</span>}
         </button>
-        {canPublish && <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>网页攻略</button>}
+        <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>网页攻略</button>
         <button type="button" aria-pressed={tab === "feishu"} onClick={() => setTab("feishu")}>
           飞书待发布章节{state?.draft && !feishuLocked && <span>{changed.length + missing.length}</span>}
         </button>
@@ -217,7 +219,7 @@ export function PublicationManager() {
         {canManage && <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")}>成员</button>}
         <button type="button" aria-pressed={tab === "account"} onClick={() => setTab("account")}>我的账号</button>
       </div>
-      {tab === "guides" && canPublish && <WebGuidePanel />}
+      {tab === "guides" && <WebGuidePanel />}
       {tab === "members" && canManage && <MembersPanel />}
       {tab === "account" && <AccountPanel />}
       {!canPublish && ["feishu", "history"].includes(tab) && <p className="notice">当前身份可以查看，发布、同步和恢复需要「发布」身份。</p>}
@@ -307,7 +309,9 @@ export function PublicationManager() {
               {missing.filter(entry => removed.includes(entry.id)).map(entry => <li key={entry.id}>下线 {chapterTitle(entry)}</li>)}</ul>
           </section>}
           {recommendationBlocked && <p className="error" role="alert">{recommendation?.issues[0]}</p>}
-          {canPublish && !feishuLocked && <button
+          {canPublish && !feishuLocked && <><label>发布说明（选填）
+            <input maxLength={80} value={publishNote} disabled={busy} onChange={event => setPublishNote(event.target.value)} />
+          </label><button
             className="primary wide"
             disabled={busy || recommendationBlocked || (!selected.length && !removed.length)}
             onClick={async () => {
@@ -318,18 +322,20 @@ export function PublicationManager() {
                   draftId: state?.draft?.id,
                   sectionIds: selected,
                   removeIds: removed,
+                  note: publishNote.trim() || undefined,
                 },
                 selected.length ? removed.length ? "已发布并下线所选条目" : "已发布所选章节" : "已移除所选条目",
               );
               if (next) {
                 setPublished(ids.filter((id) => next.live?.sections.some((entry) => entry.id === id)));
                 setSelected([]);
+                setPublishNote("");
               }
             }}
           >
             {selected.length && removed.length ? `发布 ${selected.length} 项、下线 ${removed.length} 项` :
               selected.length ? `发布到公开站（${selected.length}）` : removed.length ? `确认下线（${removed.length}）` : "发布到公开站"}
-          </button>}
+          </button></>}
         </section>
         <section id="draft-preview" className="preview-panel">
           {section ? (
@@ -386,6 +392,8 @@ export function PublicationManager() {
           {state?.history.map((entry) => (
             <option key={entry.id} value={entry.id}>
               {new Date(entry.created_at).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}
+              {entry.created_by_name && " · " + entry.created_by_name}
+              {entry.note && " · " + entry.note}
               {entry.id === state.live?.id ? " · 当前线上" : ""}
             </option>
           ))}

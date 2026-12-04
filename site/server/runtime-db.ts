@@ -19,6 +19,9 @@ const SCHEMA_STATEMENTS = [
   "CREATE TABLE IF NOT EXISTS `audit_log` (`id` text PRIMARY KEY NOT NULL, `at` integer NOT NULL, `actor_id` text NOT NULL, `actor_name` text NOT NULL, `action` text NOT NULL, `target` text NOT NULL, `summary` text NOT NULL)",
   "CREATE INDEX IF NOT EXISTS `audit_log_at` ON `audit_log` (`at`)",
   "CREATE TABLE IF NOT EXISTS `web_guides` (`slug` text PRIMARY KEY NOT NULL, `body` text NOT NULL, `revision` integer NOT NULL, `updated_by` text NOT NULL, `updated_at` integer NOT NULL, `published_revision` integer)",
+  "CREATE TABLE IF NOT EXISTS `owner_content_revisions` (`id` text PRIMARY KEY NOT NULL, `scope` text NOT NULL, `target` text NOT NULL, `draft_key` text NOT NULL, `revision` integer NOT NULL, `kind` text NOT NULL, `body` text NOT NULL, `author_id` text NOT NULL, `author_name` text NOT NULL, `created_at` integer NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS `owner_content_revisions_target` ON `owner_content_revisions` (`scope`, `target`, `draft_key`, `created_at`)",
+  "CREATE TABLE IF NOT EXISTS `snapshot_meta` (`id` text PRIMARY KEY NOT NULL, `created_by` text NOT NULL, `created_by_name` text NOT NULL, `note` text, `parent_id` text)",
 ];
 
 export const runtimeSchemaStatements: readonly string[] = SCHEMA_STATEMENTS;

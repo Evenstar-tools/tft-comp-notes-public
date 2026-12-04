@@ -7,7 +7,7 @@ import { sectionTeams } from "@/domain/document-flow";
 import { boardTitle } from "@/domain/guide-families";
 import { allBlocks, boardLoadoutHeading, guideBoardName, guideBody, guideCredit, guidePlaystyle, guideTitleWithoutPlaystyle, isBoardLoadout, primaryFirst, type GuideRole } from "@/domain/guide-reading";
 import { compactGuideParagraph, guideCopyKey, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
-import { rerollRoute } from "@/domain/reroll-stages";
+import { rerollHeadingTeam } from "@/domain/reroll-stages";
 import { sourceSectionTitle } from "@/domain/source-category-display";
 import { heroAugmentCategory, heroAugmentForGuide, heroAugmentLabel, heroAugmentLibrary } from "@/domain/hero-augments";
 import { displayTraitNames } from "@/domain/trait-names.mjs";
@@ -297,8 +297,7 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   function teamHeader(team: Team, performance?: ReactNode, owner?: { title?: string; editTitle?: ReactNode }) {
     const editedTitle = owner?.title ?? section.ownerTitle;
     if (editedTitle) return header(editedTitle, undefined, performance, team, owner?.editTitle);
-    const stage = section.reroll?.stages.find(entry => entry.teamId === team.id);
-    const formation = stage && stage.boardRole !== "variant" ? rerollRoute(section, team)?.final ?? team : team;
+    const formation = rerollHeadingTeam(section, team);
     if (section.stageTeamIds?.includes(team.id) && !section.reroll) return header(section.title, undefined, performance, team, owner?.editTitle);
     const title = boardTitle(section, formation);
     if (formation.id !== primary?.id && title !== section.title && !title.startsWith(section.title + " · ")) return header(title, section.title, performance, team, owner?.editTitle);

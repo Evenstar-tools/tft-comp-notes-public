@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     const parsed = submission.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard } = parsed.data;
-    const result = await publishBoardPositions(publicationId, sectionId, team, expectedBoard);
+    const result = await publishBoardPositions(publicationId, sectionId, team, user, expectedBoard);
     await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘站位");
     return Response.json(result, { headers });
   } catch (error) {
@@ -70,7 +70,7 @@ export async function PUT(request: Request) {
     const parsed = formation.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard } = parsed.data;
-    const result = await publishBoardFormation(publicationId, sectionId, team, expectedBoard);
+    const result = await publishBoardFormation(publicationId, sectionId, team, user, expectedBoard);
     await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘阵容");
     return Response.json(result, { headers });
   } catch (error) {
