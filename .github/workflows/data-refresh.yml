@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       slot:
-        description: 定时派采的 UTC 档位，人工采集留空
+        description: 定时派采填 auto 或具体 UTC 档位，人工采集留空
         type: string
         required: false
 
@@ -34,8 +34,8 @@ permissions:
 jobs:
   check-launch:
     if: >-
-      ${{ github.repository == 'Evenstar-tools/tft-comp-notes-public' && github.ref == 'refs/heads/main' &&
-      (github.event.schedule == '37 * * * *' || inputs.profile == 'launch') }}
+      ${{ !github.event.repository.fork && github.ref == 'refs/heads/main' &&
+      (github.event.schedule == '37 * * * *' || (inputs.profile == 'launch' && inputs.slot != 'auto')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -56,8 +56,9 @@ jobs:
   refresh:
     needs: check-launch
     if: >-
-      ${{ !cancelled() && github.repository == 'Evenstar-tools/tft-comp-notes-public' && github.ref == 'refs/heads/main' &&
-      ((github.event.schedule != '37 * * * *' && inputs.profile != 'launch') || needs.check-launch.outputs.profile != '') }}
+      ${{ !cancelled() && !github.event.repository.fork && github.ref == 'refs/heads/main' &&
+      ((github.event.schedule != '37 * * * *' && (inputs.profile != 'launch' || inputs.slot == 'auto')) ||
+      needs.check-launch.outputs.profile != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -132,15 +133,58 @@ jobs:
       - name: ${{ steps.plan.outputs.launch_marker || 'Record verified launch data' }}
         if: steps.plan.outputs.launch_marker != '' && steps.review.outcome == 'success'
         run: echo '本次开服档已通过采集校验，回执已上传'
+      - name: 记录常规档有效回执
+        if: steps.plan.outputs.slot_marker != '' && steps.plan.outputs.launch_marker == '' && steps.refresh.outputs.collected == 'true'
+        run: echo '本次常规档已取得有效采集回执'
+      - name: 核对自动发布凭据
+        if: steps.review.outcome == 'success'
+        env:
+          APP_ID: ${{ vars.DATA_REFRESH_APP_ID }}
+          HAS_APP_KEY: ${{ secrets.DATA_REFRESH_APP_PRIVATE_KEY != '' }}
+          HAS_LEGACY_TOKEN: ${{ secrets.DATA_REFRESH_TOKEN != '' }}
+        run: |
+          if [[ -n "$APP_ID" && "$HAS_APP_KEY" != true ]]; then
+            echo '::error::已设置 DATA_REFRESH_APP_ID，请在仓库密钥中添加 DATA_REFRESH_APP_PRIVATE_KEY'
+            exit 1
+          fi
+          if [[ -z "$APP_ID" && "$HAS_LEGACY_TOKEN" != true ]]; then
+            echo '::error::缺少自动发布凭据，请配置发布 GitHub App 或设置 DATA_REFRESH_TOKEN'
+            exit 1
+          fi
+      - name: 获取本仓库的 GitHub App 短期令牌
+        id: app-token
+        if: steps.review.outcome == 'success' && vars.DATA_REFRESH_APP_ID != ''
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.DATA_REFRESH_APP_ID }}
+          private-key: ${{ secrets.DATA_REFRESH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-actions: read
+          permission-checks: read
+          permission-statuses: read
       - name: Publish verified data through protected main
         if: steps.review.outcome == 'success'
         env:
           PROFILE: ${{ steps.plan.outputs.profile }}
           REVIEW_OUTPUT: ${{ runner.temp }}/tft-data-review
-          GH_TOKEN: ${{ secrets.DATA_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ vars.DATA_REFRESH_APP_ID == '' && secrets.DATA_REFRESH_TOKEN || steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
-          : "${GH_TOKEN:?DATA_REFRESH_TOKEN is required for automatic publication}"
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::未取得自动发布令牌，请检查仓库的 GitHub App 或备用令牌配置'
+            exit 1
+          fi
+          bot_name='github-actions[bot]'
+          bot_id=41898282
+          if [[ -n "$APP_SLUG" ]]; then
+            bot_name="${APP_SLUG}[bot]"
+            if ! bot_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id) || [[ ! "$bot_id" =~ ^[0-9]+$ ]]; then
+              echo '::error::无法读取发布 GitHub App 的机器人账号 ID'
+              exit 1
+            fi
+          fi
           gh auth setup-git --hostname github.com
-          git config --local user.name 'github-actions[bot]'
-          git config --local user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config --local user.name "$bot_name"
+          git config --local user.email "${bot_id}+${bot_name}@users.noreply.github.com"
           node scripts/publish-auto-refresh.mjs --profile "$PROFILE" --candidate "$REVIEW_OUTPUT"
