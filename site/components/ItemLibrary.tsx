@@ -24,7 +24,7 @@ import { WearerExclusion } from "./WearerExclusion";
 import { GearCategoryEmpty, GearCategoryNav } from "./GearCategoryNav";
 import { GearSortButton, GearSortSelect } from "./GearSortControls";
 import { GearWearerSearch } from "./GearWearerSearch";
-import { StatPeriodSelect, useStatArchive, useStatPeriod } from "./StatPeriod";
+import { StatPeriodSelect, useClientStatPeriod, useStatArchive } from "./StatPeriod";
 
 type GuideOrigin = NonNullable<ReturnType<typeof itemGuideOrigin>>;
 type ItemBoardUse = { href: string; label: string; holders: Set<string>; unitIds: Set<string>; sectionId: string; title: string };
@@ -110,7 +110,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   useEffect(() => setShowAllWearers(true), []);
   const [savedFilters, setFilters] = usePageReturnView("gearLibraryVisit", initialFilters);
   const filters = Array.isArray(savedFilters.excluded) ? savedFilters : { ...savedFilters, excluded: initialFilters.excluded };
-  const { period, selectPeriod } = useStatPeriod();
+  const { period, selectPeriod } = useClientStatPeriod();
   const archive = useStatArchive<EquipmentStats>(period, "equipment");
   const equipment = period ? archive.status === "ready" ? archive.data : undefined : currentEquipment;
   const specialStats = equipment?.special;
