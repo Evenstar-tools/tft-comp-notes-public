@@ -83,12 +83,12 @@ export async function saveGuideCopy(page, text) {
   await drawer.getByRole("button", { name: "关闭编辑面板" }).click();
 }
 
-export async function assertNoHorizontalOverflow(page) {
+export async function assertNoHorizontalOverflow(page, expectedWidth = mobile.width) {
   const { viewport, width, content, body } = await page.evaluate(async () => {
     await document.fonts.ready;
     const html = document.documentElement;
     return { viewport: innerWidth, width: html.clientWidth, content: html.scrollWidth, body: document.body.scrollWidth };
   });
-  assert.equal(viewport, mobile.width, page.url());
+  assert.equal(viewport, expectedWidth, page.url());
   assert.ok(Math.max(content, body) <= width, page.url() + " 横向溢出 " + JSON.stringify({ width, content, body }));
 }
