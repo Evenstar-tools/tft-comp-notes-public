@@ -29,9 +29,6 @@ const guideSlugs: Record<string, GuideSlugs> = {
   } },
   "sample-block-0420": { slug: "hyperpop-ziggs", boards: {
     "00000000-0000-4000-8000-000000000042": "lv9-choreo",
-    "00000000-0000-4000-8000-000000000066": "lv5",
-    "00000000-0000-4000-8000-000000000089": "lv9-4-lead",
-    "f8b6749a-eb90-491d-9ada-35e35aa0a9eb": "lv7-4-lead",
     "d83f9ed7-b171-45c7-ab38-22840c872813": "lv8-garen",
     "00000000-0000-4000-8000-000000000096": "lv6",
   } },

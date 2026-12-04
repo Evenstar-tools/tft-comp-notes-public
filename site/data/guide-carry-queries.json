@@ -1035,31 +1035,6 @@
     ]
   },
   {
-    "sectionId": "sample-block-0420",
-    "teamId": "00000000-0000-4000-8000-000000000089",
-    "board": "九级 · 四主唱高能炸弹",
-    "carryId": "ziggs",
-    "tankId": "kobuko",
-    "anchorIds": [
-      "kobuko",
-      "yunara",
-      "elise"
-    ],
-    "traits": {
-      "frontman": 4
-    },
-    "carryItems": [
-      "TFT_Item_GuinsoosRageblade",
-      "TFT_Item_JeweledGauntlet",
-      "TFT_Item_PowerGauntlet"
-    ],
-    "tankItems": [
-      "TFT_Item_GargoyleStoneplate",
-      "TFT_Item_GargoyleStoneplate",
-      "TFT_Item_WarmogsArmor"
-    ]
-  },
-  {
     "sectionId": "sample-block-0122",
     "teamId": "00000000-0000-4000-8000-000000000044",
     "board": "八级 · 六保镖贾克斯烈娜塔",

@@ -3562,11 +3562,11 @@
         {
           "id": "sample-block-0672",
           "type": "text",
-          "text": "吉格斯、可酷伯来得多且有法装再进，2-4 选秀前刷 4 次开萨勒芬妮；错过芬妮解锁可转九级四主唱。",
+          "text": "吉格斯、可酷伯来得多且有法装再进，2-4 选秀前刷 4 次开萨勒芬妮。五级追双三、六级凑四三星开巨星、有提莫拉七开五高能，八级补盖伦、九级补奈德丽。",
           "elements": [
             {
               "text_run": {
-                "content": "吉格斯、可酷伯来得多且有法装再进，2-4 选秀前刷 4 次开萨勒芬妮；错过芬妮解锁可转九级四主唱。"
+                "content": "吉格斯、可酷伯来得多且有法装再进，2-4 选秀前刷 4 次开萨勒芬妮。五级追双三、六级凑四三星开巨星、有提莫拉七开五高能，八级补盖伦、九级补奈德丽。"
               }
             }
           ]
@@ -3599,11 +3599,11 @@
         {
           "id": "sample-block-0101",
           "type": "text",
-          "text": "2-4 选秀前 D 4 次开芬妮；两星吉格斯带一件开可酷伯，高能棋子施法 10 次开璐璐，队伍累计 5 击杀开崔丝塔娜。",
+          "text": "2-4 选秀前 D 4 次开芬妮；两星吉格斯带一件开可酷伯（未开前用瑟提顶），高能棋子施法 10 次开璐璐，队伍累计 5 击杀开崔丝塔娜。",
           "elements": [
             {
               "text_run": {
-                "content": "2-4 选秀前 D 4 次开芬妮；两星吉格斯带一件开可酷伯，高能棋子施法 10 次开璐璐，队伍累计 5 击杀开崔丝塔娜。"
+                "content": "2-4 选秀前 D 4 次开芬妮；两星吉格斯带一件开可酷伯（未开前用瑟提顶），高能棋子施法 10 次开璐璐，队伍累计 5 击杀开崔丝塔娜。"
               }
             }
           ]
@@ -3611,11 +3611,11 @@
         {
           "id": "sample-block-0365",
           "type": "text",
-          "text": "五级慢搜吉格斯、可酷伯双三星；双三后上六开四高能，顺追芬妮、璐璐、小炮凑够四个三星让芬妮升巨星。",
+          "text": "五级慢搜吉格斯、可酷伯双三星；双三后上六开四高能+斯维因，顺追芬妮、璐璐、小炮凑够四个三星让芬妮升巨星。",
           "elements": [
             {
               "text_run": {
-                "content": "五级慢搜吉格斯、可酷伯双三星；双三后上六开四高能，顺追芬妮、璐璐、小炮凑够四个三星让芬妮升巨星。"
+                "content": "五级慢搜吉格斯、可酷伯双三星；双三后上六开四高能+斯维因，顺追芬妮、璐璐、小炮凑够四个三星让芬妮升巨星。"
               }
             }
           ]
@@ -3635,11 +3635,11 @@
         {
           "id": "sample-block-0040",
           "type": "text",
-          "text": "缺减抗与重伤时先让芬妮或璐璐带虚空之杖、鬼书，提莫到后再补输出法装。",
+          "text": "缺减抗与重伤时先让芬妮或璐璐带虚空之杖、鬼书，提莫到位后再接法装输出。",
           "elements": [
             {
               "text_run": {
-                "content": "缺减抗与重伤时先让芬妮或璐璐带虚空之杖、鬼书，提莫到后再补输出法装。"
+                "content": "缺减抗与重伤时先让芬妮或璐璐带虚空之杖、鬼书，提莫到位后再接法装输出。"
               }
             }
           ]
@@ -3647,36 +3647,11 @@
         {
           "id": "sample-block-0071",
           "type": "text",
-          "text": "五高能成型后上八补盖伦撑前排（热力未满可先挂加里奥过渡），稳血有余钱再上九补奈德丽开三编舞。",
+          "text": "五高能成型后上八补盖伦撑前排（热力未满可先挂加里奥过渡），稳血有余钱再上九补奈德丽开三编舞；若前期错过芬妮解锁，可改走九级四主唱（希瓦娜、芸阿娜、伊莉丝）。",
           "elements": [
             {
               "text_run": {
-                "content": "五高能成型后上八补盖伦撑前排（热力未满可先挂加里奥过渡），稳血有余钱再上九补奈德丽开三编舞。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-0420-frontman",
-          "type": "heading",
-          "text": "9级 · 四主唱高能炸弹（无芬妮备选）",
-          "elements": [
-            {
-              "text_run": {
-                "content": "9级 · 四主唱高能炸弹（无芬妮备选）"
-              }
-            }
-          ],
-          "level": 3
-        },
-        {
-          "id": "sample-block-0807",
-          "type": "text",
-          "text": "若前期错过芬妮解锁，依然先在五级追吉格斯、可酷伯双三星，解锁提莫后直接走四主唱路线，九级补希瓦娜与芸阿娜成型。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "若前期错过芬妮解锁，依然先在五级追吉格斯、可酷伯双三星，解锁提莫后直接走四主唱路线，九级补希瓦娜与芸阿娜成型。"
+                "content": "五高能成型后上八补盖伦撑前排（热力未满可先挂加里奥过渡），稳血有余钱再上九补奈德丽开三编舞；若前期错过芬妮解锁，可改走九级四主唱（希瓦娜、芸阿娜、伊莉丝）。"
               }
             }
           ]
@@ -3707,18 +3682,6 @@
           ]
         },
         {
-          "id": "sample-block-0420-four-lead-mid-loadout",
-          "type": "text",
-          "text": "棋盘配装 · 7级开五高能\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "棋盘配装 · 7级开五高能\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。"
-              }
-            }
-          ]
-        },
-        {
           "id": "hyperpop-eight-garen-loadout",
           "type": "text",
           "text": "棋盘配装 · 8级补盖伦\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。",
@@ -3726,18 +3689,6 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 8级补盖伦\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。莫雷洛秘典、朔极之矛、虚空之杖。\n副C：提莫。珠光护手、强袭者的链枷、朔极之矛。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-0753",
-          "type": "text",
-          "text": "棋盘配装 · 9级 · 四主唱高能炸弹\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、石像鬼石板甲、狂徒铠甲。\n副C：提莫。莫雷洛秘典、朔极之矛、虚空之杖。\n功能装：提莫。莫雷洛秘典、朔极之矛、虚空之杖。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "棋盘配装 · 9级 · 四主唱高能炸弹\n主C：吉格斯。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：可酷伯。石像鬼石板甲、石像鬼石板甲、狂徒铠甲。\n副C：提莫。莫雷洛秘典、朔极之矛、虚空之杖。\n功能装：提莫。莫雷洛秘典、朔极之矛、虚空之杖。"
               }
             }
           ]
@@ -3840,169 +3791,6 @@
             }
           ],
           "webTitle": "九级上限 · 五高能三编舞师"
-        },
-        {
-          "id": "00000000-0000-4000-8000-000000000089",
-          "name": "9级 · 四主唱高能炸弹",
-          "category": "待分类",
-          "notes": "错过芬妮解锁时走四主唱，提莫到位后补希瓦娜、芸阿娜成型。",
-          "revision": 1,
-          "updatedAt": "2026-11-21T16:06:05.490Z",
-          "sectionId": "sample-block-0420",
-          "pieces": [
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000473",
-              "unitId": "kobuko",
-              "position": 3,
-              "stars": 3,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000458",
-              "unitId": "ziggs",
-              "position": 21,
-              "stars": 3,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000621",
-              "unitId": "teemo",
-              "position": 23,
-              "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_StatikkShiv"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000328",
-              "unitId": "lulu",
-              "position": 25,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000343",
-              "unitId": "shyvana",
-              "position": 10,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000187",
-              "unitId": "swain",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000972",
-              "unitId": "tristana",
-              "position": 24,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000754",
-              "unitId": "elise",
-              "position": 8,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000551",
-              "unitId": "yunara",
-              "position": 27,
-              "stars": 2,
-              "items": []
-            }
-          ]
-        },
-        {
-          "id": "f8b6749a-eb90-491d-9ada-35e35aa0a9eb",
-          "name": "7级开五高能",
-          "category": "待分类",
-          "notes": "攒满 900 热力解锁提莫，一星直接拉七开五高能，余法装给提莫。",
-          "revision": 0,
-          "updatedAt": "2026-11-25T05:52:59.340Z",
-          "sectionId": "sample-block-0420",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "a6ec2694-4f61-4f02-b384-5298f63b4c26",
-              "unitId": "kobuko",
-              "position": 3,
-              "stars": 3,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption",
-                "TFT_Item_WarmogsArmor"
-              ]
-            },
-            {
-              "instanceId": "8de78ce4-93f6-4703-8182-f6b03214ea57",
-              "unitId": "swain",
-              "position": 10,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "7c25f1a1-bf64-4388-b482-890ada56ea6c",
-              "unitId": "ziggs",
-              "position": 21,
-              "stars": 3,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
-              ]
-            },
-            {
-              "instanceId": "8eba28b1-5696-4757-b2a5-f54b080ccb31",
-              "unitId": "seraphine",
-              "position": 22,
-              "stars": 3,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_StatikkShiv"
-              ]
-            },
-            {
-              "instanceId": "b4e178b8-389d-4310-9689-462e302705c5",
-              "unitId": "lulu",
-              "position": 23,
-              "stars": 3,
-              "items": []
-            },
-            {
-              "instanceId": "e9b3db4e-11fa-4a25-a452-7fccb4fe80a8",
-              "unitId": "tristana",
-              "position": 24,
-              "stars": 3,
-              "items": []
-            },
-            {
-              "instanceId": "d929d1cf-77d4-4fb2-bbd7-008c50064d80",
-              "unitId": "teemo",
-              "position": 25,
-              "stars": 1,
-              "items": [
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet",
-                "TFT_Item_SpearOfShojin"
-              ]
-            }
-          ]
         },
         {
           "id": "d83f9ed7-b171-45c7-ab38-22840c872813",
@@ -4187,7 +3975,6 @@
       },
       "summaryBlockId": "sample-block-0672",
       "stageTeamIds": [
-        "f8b6749a-eb90-491d-9ada-35e35aa0a9eb",
         "d83f9ed7-b171-45c7-ab38-22840c872813"
       ]
     },

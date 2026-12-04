@@ -2664,24 +2664,6 @@
         }
       },
       {
-        "teamId": "00000000-0000-4000-8000-000000000066",
-        "originalPositions": {
-          "ziggs": 22
-        },
-        "positions": {
-          "ziggs": 21,
-          "elise": 8
-        },
-        "alternates": {
-          "kobuko": {
-            "instanceId": "cd710bea-0b39-4758-95e9-f8ade9f1e1f1",
-            "unitId": "sett",
-            "stars": 2,
-            "items": []
-          }
-        }
-      },
-      {
         "teamId": "00000000-0000-4000-8000-000000000096",
         "originalPositions": {
           "ziggs": 22,
@@ -2692,21 +2674,6 @@
           "seraphine": 27,
           "swain": 8,
           "lulu": 24
-        }
-      },
-      {
-        "teamId": "00000000-0000-4000-8000-000000000089",
-        "positions": {
-          "shyvana": 10,
-          "elise": 8,
-          "teemo": 23,
-          "lulu": 25
-        },
-        "stoneplateHolder": "kobuko",
-        "originalPositions": {
-          "kobuko": 3,
-          "shyvana": 4,
-          "elise": 2
         }
       }
     ],
@@ -2720,104 +2687,17 @@
         "notes": ""
       },
       {
-        "teamId": "00000000-0000-4000-8000-000000000089",
-        "parentTeamId": "00000000-0000-4000-8000-000000000042",
-        "boardRole": "stage",
-        "name": "9级 · 四主唱高能炸弹",
-        "notes": "错过芬妮解锁时走四主唱，希瓦娜补前排，芸阿娜配小炮开迅击。"
-      },
-      {
         "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
         "parentTeamId": "00000000-0000-4000-8000-000000000042",
         "name": "8级补盖伦",
         "boardRole": "stage",
         "ownEvidenceOnly": true,
-        "notes": "五高能成型后上八补盖伦撑前排，稳血有余钱再上九补奈德丽。"
-      },
-      {
-        "teamId": "f8b6749a-eb90-491d-9ada-35e35aa0a9eb",
-        "parentTeamId": "00000000-0000-4000-8000-000000000042",
-        "name": "7级开五高能",
-        "notes": "900 热力解锁提莫，一星直接拉七开五高能，余法装给提莫。",
-        "boardRole": "stage"
-      },
-      {
-        "teamId": "00000000-0000-4000-8000-000000000066",
-        "name": "5级追三",
-        "notes": "两星吉格斯带一件开可酷伯，没来用瑟提先扛。",
-        "pieces": [
-          {
-            "unitId": "elise",
-            "stars": 2,
-            "position": 8,
-            "items": []
-          },
-          {
-            "unitId": "kobuko",
-            "stars": 3,
-            "position": 3,
-            "items": [
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
-            ],
-            "alternate": {
-              "instanceId": "cd710bea-0b39-4758-95e9-f8ade9f1e1f1",
-              "unitId": "sett",
-              "stars": 2,
-              "items": []
-            }
-          },
-          {
-            "unitId": "ziggs",
-            "stars": 3,
-            "position": 21,
-            "items": [
-              "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_JeweledGauntlet",
-              "TFT_Item_HextechGunblade"
-            ]
-          },
-          {
-            "unitId": "seraphine",
-            "stars": 2,
-            "position": 23,
-            "items": [
-              "TFT_Item_SpearOfShojin"
-            ]
-          },
-          {
-            "unitId": "yunara",
-            "stars": 2,
-            "position": 26,
-            "items": []
-          }
-        ],
-        "roles": [
-          {
-            "label": "主C",
-            "units": [
-              "ziggs"
-            ]
-          },
-          {
-            "label": "主坦",
-            "units": [
-              "kobuko"
-            ]
-          },
-          {
-            "label": "副C",
-            "units": [
-              "seraphine"
-            ]
-          }
-        ]
+        "notes": "900 热力开提莫先拉七上五高能，成型后上八补盖伦撑前排，稳血再上九补奈德丽。"
       },
       {
         "teamId": "00000000-0000-4000-8000-000000000096",
         "name": "6级追三",
-        "notes": "六级开四高能，芬妮、璐璐、小炮顺牌追三凑四个三星开巨星。",
+        "notes": "五级追吉格斯、可酷伯双三后上六开四高能，芬妮、璐璐、小炮顺牌追三凑四个三星开巨星。",
         "pieces": [
           {
             "unitId": "kobuko",
