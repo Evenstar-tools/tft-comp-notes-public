@@ -79,6 +79,11 @@ function searchGuides(live: Publication | null) {
   return index;
 }
 
+/** 每盘分档（推荐／次选／待复核）与体系行；命令行 notes 复用同一口径。 */
+export function siteSearchGuideIndex(live: Publication | null) {
+  return searchGuides(live);
+}
+
 function buildSearchGuideIndex(live: Publication) {
   const recommendations = currentPatchRecommendations(live);
   const withFamilies = currentRecommendationEvidence(familyStats, live.season.id, currentPatch, recommendations?.reviewedRollingPatch);
