@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { publicGuidePublication } from "@/server/publication";
 import { packedHomeGuideIndex } from "@/server/home-guide-index";
 import type { Publication, Section } from "@/domain/document";
@@ -15,6 +17,9 @@ import { currentPatchRecommendations, homepageCardCopies } from "@/server/patch-
 import currentPatch from "@/data/current-patch.json";
 import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
+import guideFamilyStats from "@/data/guide-family-stats.json";
+import { buildCompOverview } from "@/domain/comp-overview";
+import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { GuideList } from "@/components/GuideList";
 import { OwnerGate } from "@/components/OwnerGate";
@@ -22,27 +27,21 @@ import { HomeGuidePosition } from "@/components/HomeGuidePosition";
 import { HomeGuideBanner } from "@/components/GuideNavigation";
 import { performSiteSearch } from "@/server/site-search";
 import "./home-recommendations.css";
+import "@/components/comp-overview.css";
 
 export const dynamic = "force-dynamic";
 
 type HomeQuery = Record<string, string | string[] | undefined>;
 
 function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fromItem?: string; retry?: string }) {
-  const tabs = [
-    { label: "本版推荐", filters: { sort: "recommended" as const } },
-    { label: "全部攻略", filters: { sort: "category" as const } },
-    { label: "英雄强化", filters: { view: "hero-augments" } },
-    { label: "阵容趋势", filters: { view: "comp-trends" } },
-  ];
-  const active = filters.view === "comp-trends" ? 3 : filters.view === "hero-augments" ? 2
-    : filters.sort === "mean" || filters.sort === "category" ? 1 : 0;
+  const active = homeTab(filters);
   return <div className="home-library">
     <div className="home-guide-library">
       <HomeGuideBanner patch={currentPatch} />
       <div className="home-browse-controls">
         <div className="guide-order-row">
           <nav className="guide-library-tabs home-patch-tabs" aria-label="阵容分栏">
-            {tabs.map((tab, i) => <a key={tab.label} aria-current={i === active ? "page" : undefined}
+            {homeTabs.map(tab => <a key={tab.id} aria-current={tab.id === active ? "page" : undefined}
               href={guideNavigationHref("/", tab.filters, fromItem)}>{tab.label}</a>)}
           </nav>
         </div>
@@ -50,7 +49,7 @@ function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fr
       </div>
       <div className="home-first-results">
         {retry ? <p role="alert">阵容暂时无法加载。<a href={retry}>重试</a></p> : <>
-          <p role="status">正在加载{active === 3 ? "阵容趋势" : "阵容"}…</p>
+          <p role="status">正在加载{homeTabs.find(tab => tab.id === active)?.label}…</p>
           <div className="home-patch-cards" aria-hidden="true">
             {[0, 1, 2].map(index => <div key={index} className="home-patch-card home-first-card">
               <span /><span /><span />
@@ -100,7 +99,8 @@ async function HomeContent({ publication, query, filters, fromItem }: {
     }
     return <HomeFirstView filters={filters} fromItem={fromItem} retry={retry.size ? "/?" + retry : "/"} />;
   }
-  const term = filters.view === "comp-trends" ? undefined : splitGuideConditions(filters.q ?? "")[0];
+  const showingOverview = isHomeOverview(filters.view);
+  const term = showingOverview ? undefined : splitGuideConditions(filters.q ?? "")[0];
   const initialSearch = term && !filters.scope && !guideWearerQuery(term)
     ? await performSiteSearch(term, filters.exclude, live).catch(() => undefined) : undefined;
   const sections = live?.sections.filter(section => readableSection(section) && !isEditorialSection(section) && !isVersionUpdate(section)) ?? [];
@@ -112,8 +112,10 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
   const homeSeason = live && sameEdition(live.season.id, currentSeason.id) ? currentSeason : live?.season;
-  const launchTransition = isLiveLaunchTransition(patch);
-  const trends = live && (showingTrends || launchTransition) ? homeTrends(live, regularGuides, patch) : undefined;
+  const trends = live && showingTrends ? homeTrends(live, regularGuides, patch) : undefined;
+  const overviewRecommendations = showingOverview ? currentPatchRecommendations(live) : undefined;
+  const overview = showingOverview && homeSeason ? buildCompOverview(guideFamilyStats, patch, homeSeason, guides, overviewRecommendations,
+    path => existsSync(join(process.cwd(), "public", path.slice(1)))) : undefined;
   return (
     <div className="home-library">
       {live && homeSeason && guides.length ? (
@@ -121,7 +123,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
           <GuideList index={packedHomeGuideIndex(live, () => ({
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason)),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason)),
-              recommendations: currentPatchRecommendations(live),
+              recommendations: showingOverview ? overviewRecommendations : currentPatchRecommendations(live),
               baseRecommendations: live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined,
               cardCopies: homepageCardCopies(live),
               ownerHome: live.ownerHome,
@@ -129,13 +131,12 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
-            trendsAvailable={!launchTransition || !!trends}
-            patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
+            overview={overview} patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />
         </>
       ) : <>
         <HomeGuideBanner patch={patch} />
-        {showingHeroAugments && <a className="text-link" href={guideNavigationHref("/", { ...filters, view: undefined }, fromItem)}>常规阵容</a>}
+        {showingHeroAugments && <a className="text-link" href={guideNavigationHref("/", { ...filters, view: undefined, sort: "category" }, fromItem)}>常规阵容</a>}
         <section className="empty-state">
           <h2>{showingHeroAugments ? "暂无已发布英雄强化阵容" : "暂无已发布阵容"}</h2>
           <a className="text-link" href="/heroes">查看英雄图鉴</a>

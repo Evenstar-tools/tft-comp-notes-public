@@ -7,6 +7,7 @@ import { AD_GRAVES_BOARD_IDS, GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES
 import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
 import { displayGuideName } from "./trait-names.mjs";
+import { isHomeOverview } from "./home-view.ts";
 
 export function allBlocks(blocks: ContentBlock[]): ContentBlock[] {
   return blocks.flatMap(block => [block, ...allBlocks(block.children ?? [])]);
@@ -182,7 +183,7 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const exclude = read("exclude");
   const metric = read("metric"), direction = read("direction");
   return {
-    view: view === "comp-trends" ? view : hero ? "hero-augments" : undefined,
+    view: isHomeOverview(view) ? view : hero ? "hero-augments" : undefined,
     sort: sort === "mean" || sort === "category" ? sort : oldCategory && !archiveTier && !hero ? "category" : undefined,
     ...(scope === "carry" || scope === "unit" ? { scope } : {}),
     ...(exclude === "rakan" || exclude === "none" ? { exclude } : {}),

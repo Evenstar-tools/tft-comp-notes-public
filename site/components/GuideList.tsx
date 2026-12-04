@@ -51,14 +51,18 @@ import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
 import { decodeHomeGuideIndex } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
+import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
+import type { CompOverview } from "@/domain/comp-overview";
 
 const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => module.CompTrendPanel), {
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
 });
+const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
+const CompBubbleChart = dynamic(() => import("./CompBubbleChart").then(module => module.CompBubbleChart));
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
-type View = "regular" | "hero-augments" | "comp-trends";
+type View = "regular" | "hero-augments" | HomeOverviewView;
 type ArchiveSort = Exclude<GuideSort, "recommended">;
 type Selections = { category: string; style: string; cost: number };
 type Choices = Partial<Record<View, Selections>>;
@@ -72,7 +76,7 @@ const recommendationSecondaryCarries = new Map<string, { unitId: string; boardId
 ]);
 
 function filterView(view: GuideFilters["view"]): View {
-  return view === "hero-augments" || view === "comp-trends" ? view : "regular";
+  return view === "hero-augments" || isHomeOverview(view) ? view : "regular";
 }
 
 function guideFromTrends(href: string | undefined, home: string) {
@@ -133,10 +137,10 @@ const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } 
 const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
-export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, trendsAvailable, patch, fromItem, checkedAt }: {
+export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, overview, patch, fromItem, checkedAt }: {
   index: string; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
-  trendsAvailable: boolean;
+  overview?: CompOverview;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
     metaTftPatch: { patch: string; bPatch?: string } };
   fromItem?: string;
@@ -156,7 +160,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     ? applyOwnerHomeRecommendations(ownerHome?.recommendations ? baseRecommendations : publishedRecommendations, draftRows, patch)
     : publishedRecommendations;
   const launchTransition = isLiveLaunchTransition(patch);
-  const initialView = filterView(!trendsAvailable && initial.view === "comp-trends" ? undefined : initial.view);
+  const initialView = filterView(initial.view);
   const [archiveReady, setArchiveReady] = useState(() =>
     initialView !== "regular" || initial.sort !== "category" || Boolean(initial.q || initial.category || initial.style || initial.cost));
   useLayoutEffect(() => {
@@ -185,8 +189,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const lastInlineSearchKey = useRef<string | null>(null);
   const filterPanel = useRef<HTMLDetailsElement>(null);
   const showingTrends = view === "comp-trends";
+  const showingOverview = isHomeOverview(view);
   const recommendationTab = view === "regular" && sort === "recommended";
-  const needle = showingTrends ? "" : query.trim();
+  const activeTab = homeTab({ view, sort });
+  const needle = showingOverview ? "" : query.trim();
   const recommended = recommendationTab && !needle;
   const selections = choices[view] ?? emptyFilters;
   const active = recommendationTab && tierOrder.includes(selections.category) ? { ...selections, category: "" } : selections;
@@ -205,7 +211,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
   function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort) {
-    if (target === "comp-trends") {
+    if (isHomeOverview(target)) {
       const href = guideNavigationHref("/", { view: target }, fromItem);
       return ownerEditor.enabled ? href + "&ownerEdit=1" : href;
     }
@@ -248,10 +254,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const restore = () => {
       if (window.location.pathname !== "/") return;
       const params = parseGuideFilters(Object.fromEntries(new URLSearchParams(window.location.search)));
-      const tab = filterView(!trendsAvailable && params.view === "comp-trends" ? undefined : params.view);
+      const tab = filterView(params.view);
       setView(tab);
       setFiltersOpen(false);
-      if (tab === "comp-trends") return;
+      if (isHomeOverview(tab)) return;
       restoredInlineQuery.current = (params.q ?? "").trim() || null;
       setQuery(params.q ?? "");
       setSort(defaultSort(tab, params));
@@ -265,10 +271,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     };
     const upgradeTrendAnchor = () => {
       if (window.location.pathname !== "/" || window.location.hash !== "#comp-trends") return;
-      const url = guideNavigationHref("/", trendsAvailable ? { view: "comp-trends" } : {}, fromItem);
-      if (trendsAvailable && !trends) { window.location.replace(url); return; }
-      window.history.replaceState(window.history.state, "", url);
-      restore();
+      const current = new URLSearchParams(window.location.search);
+      if (current.get("view") === "comp-trends") return;
+      const url = guideNavigationHref("/", { view: "comp-trends" }, fromItem);
+      window.location.replace(url + (current.get("ownerEdit") === "1" ? "&ownerEdit=1" : "") + "#comp-trends");
     };
     const frame = window.requestAnimationFrame(upgradeTrendAnchor);
     window.addEventListener("popstate", restore);
@@ -278,7 +284,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", upgradeTrendAnchor);
     };
-  }, [fromItem, trends, trendsAvailable]);
+  }, [fromItem]);
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -345,7 +351,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return { regular: prepare(sections), "hero-augments": prepare(heroSections) };
   }, [sections, heroSections, season, patch?.build]);
 
-  const visible = view === "comp-trends" ? [] : library[view];
+  const visible = showingOverview ? [] : library[view];
   const hasCurrentStats = currentRecommendationEvidence(familyStats, season.id, patch, recommendations?.reviewedRollingPatch);
   const familyDataEnd = Date.parse(familyStats.updatedAt ?? "");
   const patchStart = patch ? Date.parse(patch.effectiveAt) : NaN;
@@ -406,7 +412,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return override?.group === "featured" || activeRules.webSelections.has(key) || (status !== "review" && status !== "avoid");
   }
   const nextSelections = (target: View) => {
-    if (target === "comp-trends") return emptyFilters;
+    if (isHomeOverview(target)) return emptyFilters;
     if (choices[target]) return choices[target]!;
     const entries = library[target];
     return {
@@ -1375,7 +1381,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         .flatMap(row => [row.stat.name, ...(row.stat.aliases ?? [])])].map(guideSearchKey),
     }] : [];
   })) : [];
-  return <div ref={libraryRoot} className="home-guide-library" data-archive={view === "regular" && !recommended || undefined} data-trends={showingTrends || undefined} onClickCapture={handleLibraryClickCapture}>
+  return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
+    data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
     {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
       : <HomeGuideBanner patch={patch} />}
     <OwnerEditBar editor={ownerEditor}
@@ -1386,16 +1393,16 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     <div className="home-browse-controls">
       <div className="guide-order-row">
         <nav className="guide-library-tabs home-patch-tabs" aria-label="阵容分栏">
-          <a href={homeLink("regular", nextSelections("regular"), "recommended")}
-            aria-current={recommendationTab ? "page" : undefined} onClick={event => changeView(event, "regular", "recommended")}>本版推荐</a>
-          <a href={homeLink("regular", nextSelections("regular"), archiveSort)}
-            aria-current={view === "regular" && !recommendationTab ? "page" : undefined} onClick={event => changeView(event, "regular", archiveSort)}>全部攻略</a>
-          {heroSections.length > 0 && <a href={homeLink("hero-augments", nextSelections("hero-augments"), sort)}
-            aria-current={view === "hero-augments" ? "page" : undefined} onClick={event => changeView(event, "hero-augments")}>英雄强化</a>}
-          {trendsAvailable && <a href={homeLink("comp-trends", emptyFilters, sort)} aria-current={showingTrends ? "page" : undefined}>阵容趋势</a>}
+          {homeTabs.map(tab => {
+            const target = isHomeOverview(tab.id) ? tab.id : tab.id === "archive" && isHeroList ? view : "regular";
+            const targetSort = tab.id === "archive" ? isHeroList ? sort : archiveSort : "recommended";
+            return <a key={tab.id} href={homeLink(target, nextSelections(target), targetSort)}
+              aria-current={activeTab === tab.id ? "page" : undefined}
+              onClick={!isHomeOverview(target) ? event => changeView(event, target, targetSort) : undefined}>{tab.label}</a>;
+          })}
         </nav>
       </div>
-      {!showingTrends && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
+      {!showingOverview && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
         <div className="guide-search-field" data-equipment={selectedGear ? true : undefined}>
           {!selectedGear && <Search className="home-search-icon" size={16} aria-hidden />}
           {selectedGear && <button className="home-gear-chip" type="button" aria-label={"移除" + selectedGear.name}
@@ -1461,11 +1468,19 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         </div>}
       </div>}
     </div>
+    {activeTab === "archive" && <nav className="home-archive-switch home-archive-scope" aria-label="攻略分类">
+      <a href={homeLink("regular", nextSelections("regular"), archiveSort)} aria-current={!isHeroList ? "true" : undefined}
+        onClick={event => changeView(event, "regular", archiveSort)}>常规阵容</a>
+      <a href={homeLink("hero-augments", nextSelections("hero-augments"), sort)} aria-current={isHeroList ? "true" : undefined}
+        onClick={event => changeView(event, "hero-augments")}>英雄强化</a>
+    </nav>}
+    {view === "tier-wall" && <CompTierWall model={overview} from={home} />}
     {showingTrends && <>
-      {trendModel ? <CompTrendPanel model={trendModel} /> : <p className="site-lookup-message">阵容趋势数据待更新</p>}
+      <CompBubbleChart model={overview} from={home} />
+      {trendModel ? <CompTrendPanel model={trendModel} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
       {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
     </>}
-    {!showingTrends && <>
+    {!showingOverview && <>
     {showTiers && <div className="home-archive-tools">
       <nav className="home-archive-switch" aria-label="全部攻略视图">
           {archiveViews.filter(([option]) => !launchTransition || option === "category" || (hasCurrentStats && familyStats.rows.length > 0) || hasCurrentCore).map(([option, label]) =>
