@@ -19,6 +19,7 @@ next-env.d.ts
 
 # Test output
 /coverage/
+/test-results/e2e/
 
 # Package-manager logs
 npm-debug.log*
