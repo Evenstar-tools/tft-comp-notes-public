@@ -82,31 +82,6 @@
     }
   },
   {
-    "sectionId": "sample-block-0420",
-    "teamId": "00000000-0000-4000-8000-000000000098",
-    "board": "备选 · 三爵士吉格斯",
-    "carryId": "ziggs",
-    "tankId": "kobuko",
-    "anchorIds": [
-      "kobuko",
-      "bard",
-      "tristana"
-    ],
-    "traits": {
-      "jazz": 3
-    },
-    "carryItems": [
-      "TFT_Item_GuinsoosRageblade",
-      "TFT_Item_JeweledGauntlet",
-      "TFT_Item_HextechGunblade"
-    ],
-    "tankItems": [
-      "TFT_Item_GargoyleStoneplate",
-      "TFT_Item_WarmogsArmor",
-      "TFT_Item_Redemption"
-    ]
-  },
-  {
     "sectionId": "sample-block-0229",
     "teamId": "00000000-0000-4000-8000-000000000017",
     "board": "七人口五天才 · 追三费",
