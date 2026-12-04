@@ -1,11 +1,14 @@
 import { season } from "@/data";
+import currentPatch from "@/data/current-patch.json";
+import placement from "@/data/guide-placement.json";
 import { sectionTeams } from "@/domain/document-flow";
 import { guideBoardSearchAliases, resolveGuideSectionId } from "@/domain/guide-slugs";
 import { guideSearchKey } from "@/domain/guide-search";
+import { currentFixedBoardStats, type PlacementBatch } from "@/domain/guide-placement";
 import { mergedGuideIds } from "@/domain/legacy-guide-redirects";
 import type { RepositoryBoardRevision } from "@/domain/publication-record";
-import { composeWebGuide, webGuideIssues, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
-import type { Team } from "@/domain/types";
+import { composeWebGuide, webGuideIssues, type WebGuideBoardSummary, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
+import { usedPopulation } from "@/domain/team";
 import { ApiError, database, type SignedInUser } from "./access";
 import { recordAudit } from "./auth/audit";
 import { installPublication, publishedSnapshotSource } from "./publication";
@@ -15,6 +18,7 @@ type Row = { slug: string; body: string; revision: number; updated_by: string; u
 export type WebGuideSummary = {
   slug: string; title: string; revision: number; updatedBy: string; updatedAt: number; teamIds: string[];
   status: "draft" | "live" | "changed" | "offline";
+  boards: WebGuideBoardSummary[];
 };
 
 const readDraft = (row: Row) => JSON.parse(row.body) as WebGuideDraft;
@@ -29,11 +33,22 @@ export async function listWebGuides(): Promise<WebGuideSummary[]> {
     publishedSnapshotSource(),
   ]);
   const live = new Set(publication.webGuides?.map(guide => guide.id) ?? []);
-  return results.map(entry => ({
-    slug: entry.slug, title: readDraft(entry).title, teamIds: readDraft(entry).boards.map(board => board.team.id), revision: entry.revision, updatedBy: entry.updated_by, updatedAt: entry.updated_at,
-    status: !live.has(entry.slug) ? (entry.published_revision === null ? "draft" : "offline")
-      : entry.published_revision === entry.revision ? "live" : "changed",
-  }));
+  return results.map(entry => {
+    const draft = readDraft(entry);
+    const boards: WebGuideBoardSummary[] = draft.boards.map(({ team, stats }) => {
+      const sample = stats !== false && currentFixedBoardStats(placement as PlacementBatch, currentPatch.build, season.id, team);
+      return {
+        teamId: team.id, name: team.name, population: usedPopulation(team.pieces),
+        stats: stats === false ? "off" : sample ? { mean: sample.mean ?? null, games: sample.games } : "pending",
+      };
+    });
+    return {
+      slug: entry.slug, title: draft.title, teamIds: boards.map(board => board.teamId), boards,
+      revision: entry.revision, updatedBy: entry.updated_by, updatedAt: entry.updated_at,
+      status: !live.has(entry.slug) ? (entry.published_revision === null ? "draft" : "offline")
+        : entry.published_revision === entry.revision ? "live" : "changed",
+    };
+  });
 }
 
 export async function readWebGuide(slug: string) {
@@ -48,12 +63,15 @@ export async function readWebGuide(slug: string) {
 async function resolveBoards(user: SignedInUser, input: WebGuideInput, previous: WebGuideDraft | null) {
   const ids = input.boards.map(board => board.teamId);
   if (new Set(ids).size !== ids.length) throw new ApiError(400, "同一张棋盘不能加两次");
-  const { results } = await database().prepare(
+  const saved = new Map(previous?.boards.map(({ team }) => [team.id, team]));
+  const refresh = new Set(input.refreshTeamIds);
+  const libraryIds = ids.filter(id => refresh.has(id) || !saved.has(id));
+  const { results } = libraryIds.length ? await database().prepare(
     "SELECT body, revision FROM teams WHERE owner_id=? AND id IN (SELECT value FROM json_each(?))",
-  ).bind(user.userId, JSON.stringify(ids)).all<{ body: string; revision: number }>();
+  ).bind(user.userId, JSON.stringify(libraryIds)).all<{ body: string; revision: number }>() : { results: [] };
   const library = new Map(results.map(entry => readSavedTeam(entry)).map(team => [team.id, team]));
   return input.boards.map(({ teamId, carry, tank, second, stats }) => {
-    const team: Team | undefined = library.get(teamId) ?? previous?.boards.find(board => board.team.id === teamId)?.team;
+    const team = refresh.has(teamId) || !saved.has(teamId) ? library.get(teamId) : saved.get(teamId);
     if (!team) throw new ApiError(400, "有一张棋盘不在你的阵容库里，请先在编辑器里存到云端");
     return { team: { ...team }, carry, tank, ...(second?.length && { second }), ...(stats === false && { stats }) };
   });
@@ -64,16 +82,27 @@ export async function saveWebGuide(user: SignedInUser, input: WebGuideInput, exp
   if (expectedRevision === null && current) throw new ApiError(409, `网址短名「${input.slug}」已有网页攻略，请换一个或打开原稿`);
   if (expectedRevision !== null && current?.revision !== expectedRevision)
     throw new ApiError(409, "这篇攻略刚被其他人改过，请刷新后再保存");
-  const draft: WebGuideDraft = { ...input, boards: await resolveBoards(user, input, current ? readDraft(current) : null) };
+  if (expectedRevision === null) {
+    const { taken } = await takenSlugs();
+    const title = taken(input.slug);
+    if (title) throw new ApiError(409, `网址短名「${input.slug}」已被「${title}」使用，请换一个`);
+  }
+  const { refreshTeamIds: _refreshTeamIds, ...fields } = input;
+  const draft: WebGuideDraft = { ...fields, boards: await resolveBoards(user, input, current ? readDraft(current) : null) };
+  const issues = await checkDraft(draft);
   const now = Date.now();
   const result = current
     ? await database().prepare("UPDATE web_guides SET body=?, revision=revision+1, updated_by=?, updated_at=? WHERE slug=? AND revision=?")
       .bind(JSON.stringify(draft), user.displayName, now, input.slug, expectedRevision).run()
     : await database().prepare("INSERT OR IGNORE INTO web_guides (slug, body, revision, updated_by, updated_at) VALUES (?,?,1,?,?)")
       .bind(input.slug, JSON.stringify(draft), user.displayName, now).run();
-  if (!result.meta.changes) throw new ApiError(409, "这篇攻略刚被其他人改过，请刷新后再保存");
+  if (!result.meta.changes) {
+    throw new ApiError(409, expectedRevision === null
+      ? `网址短名「${input.slug}」已有网页攻略，请换一个或打开原稿`
+      : "这篇攻略刚被其他人改过，请刷新后再保存");
+  }
   await recordAudit(user, current ? "guide.edit" : "guide.create", `guide:${input.slug}`, `${current ? "修改" : "新建"}了网页攻略「${input.title}」`);
-  return { revision: (current?.revision ?? 0) + 1, issues: await checkDraft(draft) };
+  return { revision: (current?.revision ?? 0) + 1, issues };
 }
 
 async function takenSlugs(own?: string) {
@@ -83,7 +112,8 @@ async function takenSlugs(own?: string) {
   const taken = (slug: string) => {
     const section = others.find(entry => entry.id === slug || entry.id === resolveGuideSectionId(slug));
     if (section) return section.title;
-    if (mergedGuideIds.includes(slug)) return "已合并的旧攻略";
+    if (mergedGuideIds.includes(slug) || (/^\d{4}$/.test(slug) && mergedGuideIds.includes("sample-block-" + slug)))
+      return "已合并的旧攻略";
   };
   return { others, taken };
 }
@@ -109,14 +139,14 @@ async function checkDraft(draft: WebGuideDraft): Promise<WebGuideIssue[]> {
     const term = guideSearchKey(alias);
     const owner = others.find(section => [section.title, ...(section.searchAliases ?? []),
       ...sectionTeams(section).flatMap(team => guideBoardSearchAliases(section.id, team.id))].some(name => guideSearchKey(name) === term));
-    if (owner) issues.push({ severity: "warning", message: `外号「${alias}」已指向「${owner.title}」，搜索时会先出那篇` });
+    if (owner) issues.push({ severity: "warning", message: `外号「${alias}」和「${owner.title}」重名，搜索时两篇都会出现` });
   }
   return issues;
 }
 
 async function installWebGuides(change: (guides: NonNullable<RepositoryBoardRevision["webGuides"]>) => RepositoryBoardRevision["webGuides"]) {
-  const { publication, repository } = await publishedSnapshotSource();
-  const webGuides = change(publication.webGuides ?? []) ?? [];
+  const { publication, repository, storedWebGuides } = await publishedSnapshotSource();
+  const webGuides = change((repository ? storedWebGuides : publication.webGuides) ?? []) ?? [];
   const id = crypto.randomUUID();
   const publishedAt = new Date().toISOString();
   if (repository) {

@@ -51,6 +51,7 @@ export interface Section {
   teams?: Team[];
   primaryTeamId?: string;
   stageTeamIds?: string[];
+  boardSlugs?: Record<string, string>;
   summaryBlockId?: string;
   /** Guide-level search nicknames written on the site; they open the default board. */
   searchAliases?: string[];

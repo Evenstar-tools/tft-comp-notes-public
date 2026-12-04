@@ -508,7 +508,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       return {
         id: board.id, name: guideTitleWithoutPlaystyle(boardTitle(section, board), playstyle), image: wearers[0].image,
         detail: stage + " · " + wearerNames.join("、") + "携带",
-        href: guideLink(section.id, board.id, homeGuideReturn(home, "gear-" + board.id, board.id)),
+        href: guideLink(section, board.id, homeGuideReturn(home, "gear-" + board.id, board.id)),
       };
     });
   }) : [];
@@ -573,7 +573,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const ordered = [carry, tank, ...cores, ...roster].filter(item => item !== undefined);
       const portraits = [...new Map(ordered.map(({ unit }) => [unit.id, unit])).values()].slice(0, 4);
       const cardId = section.id + "-stats-" + stat.clusterId;
-      const href = guideLink(section.id, team.id, homeGuideReturn(home, cardId, team.id));
+      const href = guideLink(section, team.id, homeGuideReturn(home, cardId, team.id));
       comparedBoards.add(team.id);
       return {
         id: "guide-card-" + cardId, name, note: displayTraitNames(context || homeOpening(advice, name)), tier: boardTier(section, team, hasCurrentStats ? stat : undefined),
@@ -622,7 +622,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const ordered = [carry, tank, ...cores, ...roster].filter(item => item !== undefined);
     const portraits = [...new Map(ordered.map(({ unit }) => [unit.id, unit])).values()].slice(0, 4);
     const cardId = section.id + "-core-stats";
-    const href = guideLink(section.id, team.id, homeGuideReturn(home, cardId, team.id));
+    const href = guideLink(section, team.id, homeGuideReturn(home, cardId, team.id));
     comparedBoards.add(team.id);
     return {
       id: "guide-card-" + cardId, name, note: displayTraitNames(context || homeOpening(advice, name)), tier,
@@ -1122,7 +1122,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const formation = rating && !core && team ? formationCoreResult(team, data.id, patch?.build) : undefined;
       const sampleLabel = coreScope && !showMean ? coreScope + "样本" : formation && "跨人口样本";
       const useGuideEntry = team && (!needle || matches.some(match => match.board.id === team.id && match.namedFamily));
-      const link = guideLink(section.id, (useGuideEntry ? rerollEntryTeamId(section, team.id) : undefined) ?? team?.id,
+      const link = guideLink(section, (useGuideEntry ? rerollEntryTeamId(section, team.id) : undefined) ?? team?.id,
         homeGuideReturn(home, cardId, team?.id));
       const notes = team && readingNotes(section, team, data);
       const roles = notes?.roles ?? [];
@@ -1191,7 +1191,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         const name = origin.id !== section.id ? boardTitle(origin, option) : guideBoardName(option);
         const label = kind;
         const variantReview = reviewFor(origin.id, option.id);
-        return <li key={option.id}><a href={guideLink(origin.id, option.id, homeGuideReturn(home, cardId, option.id))} data-home-board={option.id}>
+        return <li key={option.id}><a href={guideLink(origin, option.id, homeGuideReturn(home, cardId, option.id))} data-home-board={option.id}>
           {!name.includes(label) && <span className="guide-variant-kind">{label}</span>}
           <span>{name}</span>
           {variantReview && <span className="guide-review-badge" title={variantReview.note}>待复核</span>}
@@ -1264,7 +1264,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             }} />
           {expanded && <GuideQuickView id={previewId} team={team} data={data} roles={roles}
             note={quickNote}
-            href={guideLink(section.id, team.id, homeGuideReturn(home, cardId, team.id))} />}
+            href={guideLink(section, team.id, homeGuideReturn(home, cardId, team.id))} />}
         </>}
         {routes && routes.length > 1 && <nav className="guide-lineup-routes" aria-label={section.title + "的棋盘"}>
           {routes.map(board => {
@@ -1276,7 +1276,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             if (landingBoard?.id === board.id) role = "主阵";
             else if (landingBoard && board.id === primary.id && level > usedPopulation(landingBoard.pieces)) role = "上限";
             return <a key={board.id} data-home-board={board.id}
-              href={guideLink(section.id, board.id, homeGuideReturn(home, cardId, board.id))}>
+              href={guideLink(section, board.id, homeGuideReturn(home, cardId, board.id))}>
               <span>{level} 级{role}</span>
               {guideBoardName(board).split("·").at(-1)?.trim()}
               {routeReview && <span className="guide-review-badge" title={routeReview.note}>待复核</span>}
@@ -1516,7 +1516,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           const decision = team && decisions.get(`${section.id}:${team.id}`);
           const status = decision?.status;
           return <article id={"guide-card-" + id} key={id}>
-            <a href={guideLink(section.id, team?.id, homeGuideReturn(home, id, team?.id))}
+            <a href={guideLink(section, team?.id, homeGuideReturn(home, id, team?.id))}
               data-home-board={team?.id} className="site-lookup-result guide-result-main">
               {lead && <img src={lead.image} width={34} height={34} className={"cost-" + lead.cost} alt="" loading="lazy" />}
               <span className="site-lookup-label">
@@ -1584,7 +1584,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const cards = renderCards(preview, name, index === 0);
       const textLinks = !archiveReady && preview.length < entries.length && <noscript>
         <ul>{entries.slice(preview.length).map(({ section, team, cardId }) => <li key={cardId}>
-          <a href={guideLink(section.id, team?.id, homeGuideReturn(home, cardId, team?.id))}>{section.title}</a>
+          <a href={guideLink(section, team?.id, homeGuideReturn(home, cardId, team?.id))}>{section.title}</a>
         </li>)}</ul>
       </noscript>;
       const headingId = "guide-group-" + index;

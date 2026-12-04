@@ -1,17 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
 import { season, unitMap } from "@/data";
+import { readTeamStage } from "@/domain/team-stages";
 import type { Team } from "@/domain/types";
+import type { WebGuideSummary } from "@/server/web-guides";
 import {
   detectWebGuideRoles, suggestWebGuideSlug, webGuideCategories, webGuidePlaystyles,
+  type WebGuideBoardSummary,
   type WebGuideDraft, type WebGuideInput, type WebGuideIssue,
 } from "@/domain/web-guide";
-import { jsonPost, request } from "./api";
+import { jsonPost, request, RequestError } from "./api";
 import { MatrixDialog } from "./MatrixDetails";
 import "./publish-guide-dialog.css";
+import { WebGuideBoardStats } from "./WebGuideBoardStats";
 
 type Role = "carry" | "tank" | "second";
-type Summary = { slug: string; title: string; teamIds: string[] };
+const revisionConflict = "这篇攻略刚被其他人改过，请关掉弹窗重新打开";
 const roleNames: Record<Role, string> = { carry: "主C", tank: "主坦", second: "副C" };
 const cycle: (Role | undefined)[] = [undefined, "carry", "tank", "second"];
 const unitName = (id: string) => unitMap.get(id)?.name ?? id;
@@ -23,8 +27,10 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
   team: Team; save: () => Promise<Team>; onClose: () => void;
 }) {
   // Keep the board as it was when the dialog opened; saving refreshes the editor copy.
-  const [team] = useState(current);
-  const [existing, setExisting] = useState<{ draft: WebGuideDraft; revision: number } | null>(null);
+  const [team] = useState(() => readTeamStage(current, "late"));
+  const [draft, setDraft] = useState<WebGuideDraft | null>(null);
+  const [revision, setRevision] = useState<number | null>(null);
+  const [boardStats, setBoardStats] = useState<WebGuideBoardSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [title, setTitle] = useState(team.name.trim());
@@ -43,29 +49,44 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [published, setPublished] = useState("");
+  const [slugError, setSlugError] = useState("");
+  const [slugExpanded, setSlugExpanded] = useState(false);
+  const [conflicted, setConflicted] = useState(false);
+  // Once a guide has gone live its title and text belong to the page pencil, like repository guides.
+  const [textOnPage, setTextOnPage] = useState(false);
+  const [published, setPublished] = useState<{ slug: string; title: string } | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      const { guides } = await request<{ guides: Summary[] }>("/api/web-guides");
-      const owner = guides.find(guide => guide.teamIds.includes(team.id));
+      const { guides } = await request<{ guides: WebGuideSummary[] }>("/api/web-guides");
+      const matches = guides.filter(guide => guide.teamIds.includes(team.id)).sort((a, b) => b.updatedAt - a.updatedAt);
+      const owner = matches.find(guide => guide.status === "live" || guide.status === "changed") ??
+        matches.find(guide => guide.status === "draft") ?? matches[0];
       if (owner) {
         const result = await request<{ draft: WebGuideDraft; revision: number }>("/api/web-guides?slug=" + encodeURIComponent(owner.slug));
         if (!active) return;
         const { draft } = result;
         const board = draft.boards.find(entry => entry.team.id === team.id);
-        setExisting(result); setUpdating(true);
+        setUpdating(true);
+        if (!board) {
+          setConflicted(true);
+          setError("这张棋盘已从攻略移除，请关掉弹窗重新打开");
+          return;
+        }
+        setDraft(draft); setRevision(result.revision); setBoardStats(owner.boards); setTextOnPage(owner.status !== "draft");
         setTitle(draft.title); setCategory(draft.category); setPlaystyle(draft.playstyle); setSummary(draft.summary);
-        setAliases((draft.aliases ?? []).join("、")); setSlug(draft.slug); setStats(board?.stats !== false);
-        if (board) setRoles(Object.fromEntries((["carry", "tank", "second"] as const)
+        setAliases((draft.aliases ?? []).join("、")); setSlug(draft.slug); setStats(board.stats !== false);
+        setRoles(Object.fromEntries((["carry", "tank", "second"] as const)
           .flatMap(role => (board[role] ?? []).map(id => [id, role]))));
       } else {
         const base = suggestWebGuideSlug(detectWebGuideRoles(team, season).carry, season);
         const { slug: free } = await request<{ slug: string }>("/api/web-guides?suggest=" + encodeURIComponent(base));
         if (active) setSlug(free);
       }
-    })().catch(reason => { if (active) setError(reason.message); }).finally(() => { if (active) setLoading(false); });
+    })().catch(reason => {
+      if (active) { setError(reason.message); setConflicted(true); }
+    }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [team]);
 
@@ -76,9 +97,21 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
   const changed = () => { setIssues(null); setConfirmed(false); };
 
   const publish = async () => {
-    setBusy(true); setError("");
+    if (busy || conflicted) return;
+    setBusy(true); setError(""); setSlugError("");
+    let publishing = false;
     try {
+      if (updating && !draft?.boards.some(entry => entry.team.id === team.id)) {
+        setConflicted(true);
+        setError("这张棋盘已从攻略移除，请关掉弹窗重新打开");
+        return;
+      }
       const latest = await save();
+      if (updating && latest.id !== team.id) {
+        setConflicted(true);
+        setError("当前棋盘已切换，请关掉弹窗重新打开");
+        return;
+      }
       const board = { teamId: latest.id, carry: pick("carry"), tank: pick("tank"),
         ...(pick("second").length && { second: pick("second") }), ...(!stats && { stats: false }) };
       const asInput = ({ team: other, carry, tank, second, stats: otherStats }: WebGuideDraft["boards"][number]) => ({
@@ -86,45 +119,55 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
       const names = splitList(aliases);
       const guide: WebGuideInput = {
         slug, title: title.trim(), category, playstyle: playstyle.trim(), summary: summary.trim(),
-        tips: existing?.draft.tips ?? [], ...(existing?.draft.credit && { credit: existing.draft.credit }),
+        tips: draft?.tips ?? [], ...(draft?.credit && { credit: draft.credit }),
         ...(names.length && { aliases: names }),
-        boards: existing ? existing.draft.boards.map(entry => entry.team.id === latest.id ? board : asInput(entry)) : [board],
-        primaryTeamId: existing?.draft.primaryTeamId ?? latest.id,
+        boards: draft ? draft.boards.map(entry => entry.team.id === latest.id ? board : asInput(entry)) : [board],
+        primaryTeamId: draft?.primaryTeamId ?? latest.id,
+        refreshTeamIds: [latest.id],
       };
       const saved = await request<{ revision: number; issues: WebGuideIssue[] }>("/api/web-guides",
-        jsonPost({ action: "save", revision: existing?.revision ?? null, guide }));
-      setExisting(await request<{ draft: WebGuideDraft; revision: number }>("/api/web-guides?slug=" + encodeURIComponent(slug)));
+        jsonPost({ action: "save", revision, guide }));
+      setRevision(saved.revision);
       const found = saved.issues;
       const blocking = found.filter(issue => issue.severity === "error");
       const mustConfirm = found.length > 0 && !confirmed;
       setIssues(found);
       if (blocking.length || mustConfirm) return;
+      publishing = true;
       await request("/api/web-guides", jsonPost({ action: "publish", slug, revision: saved.revision, confirmWarnings: found.length > 0 }));
-      setPublished(slug);
+      setPublished({ slug: guide.slug, title: guide.title });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "发布未完成");
+      if (reason instanceof RequestError && reason.status === 409) {
+        if (!publishing && revision === null) { setSlugError(reason.message); setSlugExpanded(true); }
+        else { setConflicted(true); setError(revisionConflict); }
+      } else {
+        setError(reason instanceof Error ? reason.message : "发布未完成");
+      }
     } finally {
       setBusy(false);
     }
   };
 
-  return <MatrixDialog title={updating ? "更新攻略" : "发布成攻略"} closeLabel="关闭发布" className="publish-guide-dialog" onClose={onClose}>
+  return <MatrixDialog title={updating ? "更新攻略" : "发布成攻略"} closeLabel="关闭发布" className="publish-guide-dialog" onClose={() => { if (!busy) onClose(); }}>
     {loading ? <p className="helper" role="status">正在读取…</p> : published ? <div className="publish-guide-done" role="status">
-      <p>「{title}」已上线。</p>
-      <a className="button primary" href={"/guides/" + published}>打开攻略</a>
+      <p>「{published.title}」已上线。</p>
+      <a className="button primary" href={"/guides/" + published.slug}>打开攻略</a>
       <button type="button" onClick={onClose}>继续编辑</button>
     </div> : <form className="publish-guide-form" onSubmit={event => { event.preventDefault(); void publish(); }}>
-      {updating && existing && <p className="helper">这张棋盘已在攻略「{existing.draft.title}」里，发布会更新这篇攻略。</p>}
-      <label>攻略标题<input value={title} maxLength={40} required onChange={event => { setTitle(event.target.value); changed(); }} /></label>
+      {draft && <p className="helper">这张棋盘已在攻略「{draft.title}」里，发布会更新这篇攻略。</p>}
+      <WebGuideBoardStats boards={boardStats} />
+      {textOnPage ? <p className="publish-guide-text">标题和正文已上线，到攻略页右上角「编辑本页」里改。
+        <a href={"/guides/" + slug} target="_blank" rel="noreferrer">去攻略页</a></p>
+        : <label>攻略标题<input disabled={busy} value={title} maxLength={40} required onChange={event => { setTitle(event.target.value); changed(); }} /></label>}
       <div className="publish-guide-row">
-        <label>分类<select value={category} onChange={event => { setCategory(event.target.value as WebGuideInput["category"]); changed(); }}>
+        <label>分类<select disabled={busy} value={category} onChange={event => { setCategory(event.target.value as WebGuideInput["category"]); changed(); }}>
           {webGuideCategories.map(option => <option key={option}>{option}</option>)}</select></label>
-        <label>打法<select value={playstyle} onChange={event => { setPlaystyle(event.target.value); changed(); }}>
+        <label>打法<select disabled={busy} value={playstyle} onChange={event => { setPlaystyle(event.target.value); changed(); }}>
           {[...new Set([playstyle, ...webGuidePlaystyles])].map(option => <option key={option}>{option}</option>)}</select></label>
       </div>
-      <label>什么时候玩这套<textarea rows={2} maxLength={300} required value={summary} placeholder="进场条件和核心思路"
-        onChange={event => { setSummary(event.target.value); changed(); }} /></label>
-      <fieldset className="publish-guide-roles">
+      {!textOnPage && <label>什么时候玩这套<textarea disabled={busy} rows={2} maxLength={300} required value={summary} placeholder="进场条件和核心思路"
+        onChange={event => { setSummary(event.target.value); changed(); }} /></label>}
+      <fieldset className="publish-guide-roles" disabled={busy}>
         <legend>角色 <small>按装备自动标好，点棋子可改</small></legend>
         {pieces.map(piece => {
           const role = roles[piece.unitId];
@@ -142,26 +185,27 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
           </button>;
         })}
       </fieldset>
-      <label>搜索外号 <small>可空，用顿号隔开</small><input value={aliases} placeholder="例：六法、法师卡牌"
+      <label>搜索外号 <small>可空，用顿号隔开</small><input disabled={busy} value={aliases} placeholder="例：六法、法师卡牌"
         onChange={event => { setAliases(event.target.value); changed(); }} /></label>
-      <label className="check"><input type="checkbox" checked={stats} onChange={event => { setStats(event.target.checked); changed(); }} />
+      <label className="check"><input type="checkbox" disabled={busy} checked={stats} onChange={event => { setStats(event.target.checked); changed(); }} />
         接入每日战绩（按这套棋子每天统计均名和场数）</label>
-      {!updating && <details className="publish-guide-more">
+      {!updating && <details className="publish-guide-more" open={slugExpanded} onToggle={event => setSlugExpanded(event.currentTarget.open)}>
         <summary>网址 /guides/{slug}</summary>
-        <input value={slug} maxLength={60} spellCheck={false} aria-label="网址短名" disabled={!!existing}
-          onChange={event => { setSlug(event.target.value.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "")); changed(); }} />
+        <input value={slug} maxLength={60} spellCheck={false} aria-label="网址短名" disabled={busy || revision !== null}
+          onChange={event => { setSlug(event.target.value.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "")); setSlugError(""); changed(); }} />
+        {slugError && <p className="error" role="alert">{slugError}</p>}
       </details>}
       {issues && issues.length > 0 && <section className="publish-guide-issues" aria-label="发布前检查">
         {errors.length > 0 && <ul className="bad">{errors.map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>}
         {warnings.length > 0 && <>
           <ul className="warn">{warnings.map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>
-          {!errors.length && <label className="check"><input type="checkbox" checked={confirmed}
+          {!errors.length && <label className="check"><input type="checkbox" disabled={busy} checked={confirmed}
             onChange={event => setConfirmed(event.target.checked)} />已核对上面的提示，照常发布</label>}
         </>}
       </section>}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="publish-guide-actions">
-        <button type="submit" className="primary" disabled={busy || !slug || !title.trim() || !summary.trim() ||
+        <button type="submit" className="primary" disabled={busy || conflicted || !slug || !title.trim() || !summary.trim() ||
           errors.length > 0 && issues !== null || (warnings.length > 0 && !errors.length && !confirmed)}>
           {busy ? "正在发布…" : updating ? "更新攻略" : "发布"}</button>
         <span className="helper">发布前自动检查站位和装备，棋盘同时存到云端。</span>

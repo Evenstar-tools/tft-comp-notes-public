@@ -24,11 +24,6 @@ export function publicationWithBoardRevision(base: Publication, { id, previousId
   return {
     ...base, id, previousId, publishedAt: publishedAt > base.publishedAt ? publishedAt : base.publishedAt, boardOverrides,
     ...(added.length && { sections: [...base.sections, ...added.map(guide => structuredClone(guide))] }),
-    ...(webGuides?.length && { webGuides }),
+    webGuides: added.length ? added : undefined,
   };
-}
-
-// Revisions after this one keep the web guides that are already live.
-export function revisionWebGuides(publication: Publication) {
-  return publication.webGuides?.length ? { webGuides: publication.webGuides } : {};
 }

@@ -1,7 +1,7 @@
 import type { Publication, Section } from "./document";
 import { sectionTeams, sharedConditionBoard } from "./document-flow.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
-import type { PlacementBatch } from "./guide-placement";
+import { allowsWebGuideStats, type PlacementBatch } from "./guide-placement.ts";
 import { usedPopulation } from "./team.ts";
 import type { Piece, Season, Team, TeamCondition } from "./types";
 import { sameEdition } from "./version-updates.ts";
@@ -71,14 +71,14 @@ export function publishedBoardRefreshPlan(
     const sectionId = section.id;
     const data = section.gameData ?? publication.season;
     const webGuide = webGuides.has(sectionId);
-    const statsBoards = new Set(webGuide ? section.statsTeamIds ?? [] : []);
+
     const overridden = new Set((publication.boardOverrides ?? [])
       .filter(edit => edit.sectionId === sectionId && sameEdition(edit.edition, data.id)).map(edit => edit.teamId));
-    if (!overridden.size && !statsBoards.size) return [];
+    if (!overridden.size && !webGuide) return [];
     const shared = sharedRequirements(section);
     return sectionTeams(section).flatMap(team => {
       const teamId = team.id;
-      if (webGuide ? !statsBoards.has(teamId)
+      if (webGuide ? !allowsWebGuideStats(section, teamId)
         : !team.publishedRosterNeedsReview && !(team.publishedRosterChanged && overridden.has(teamId))) return [];
       const roster = team.pieces.map(piece => piece.unitId).sort();
       const signature = boardQuerySignature(team.pieces);

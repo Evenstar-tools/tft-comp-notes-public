@@ -72,6 +72,9 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
   const entry = (board: Team, rank: number, kind: Match["kind"] = "board"): Match => ({ board, rank, kind });
   if (!query.trim()) return teams.map(board => entry(board, 0, "guide"));
   if (!term) return [];
+  if (scope === "all" && !wearer && section.searchAliases?.some(alias => guideSearchKey(alias) === term) && teams[0]) {
+    return [entry(teams[0], 6)];
+  }
 
   // Published guides can embed only the heroes on their own boards. Resolve a
   // season-wide nickname first, so 天使 never becomes a search for 大天使之杖.

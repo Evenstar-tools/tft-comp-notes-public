@@ -196,7 +196,19 @@ def pending_query(url, current):
             and query.get("days") == ["3"])
 
 
-def check_web_guide_query(row, scope, build, path, errors):
+def fixed_board_query_scope_matches(url, query, active_patch, s19_pbe):
+    return (url.scheme == "https" and url.netloc == "www.metatft.com" and url.path == "/explorer"
+            and query.get("set") == ["TFTSet19"] and query.get("queue") == (["PBE"] if s19_pbe else ["1100"])
+            and active_patch and query.get("patch") == [active_patch[1]] and query.get("b_patch") == [active_patch[2]]
+            and query.get("duplicate_unit_count") == ["0"]
+            and all(re.fullmatch(r"[A-Za-z0-9_]+-1", token) for token in query.get("unit", [])))
+
+
+def fixed_board_query_units(query, source_ids):
+    return Counter(source_ids.get(token.split("-", 1)[0]) for token in query.get("unit", []))
+
+
+def check_web_guide_query(row, scope, build, active_patch, s19_pbe, source_ids, path, errors):
     roster = row.get("roster")
     signature = row.get("querySignature")
     if (scope.get("kind") != "full" or not isinstance(row.get("sectionId"), str) or row.get("build") != build
@@ -209,10 +221,16 @@ def check_web_guide_query(row, scope, build, path, errors):
             or signature != json.dumps([population, sorted(roster)], ensure_ascii=False, separators=(",", ":"))):
         errors.append(f"{path}：网页攻略的查询签名未与人口、名单对齐")
         return
-    query = parse_qs(urlsplit(row.get("url") or "").query, keep_blank_values=True)
+    try:
+        url = urlsplit(row.get("url") or "")
+        query = parse_qs(url.query, keep_blank_values=True)
+    except (ValueError, TypeError, AttributeError):
+        errors.append(f"{path}：样本查询链接无效")
+        return
     if (query.get("tab") != ["comps"] or query.get("level") != [str(population)]
-            or query.get("duplicate_unit_count") != ["0"] or len(query.get("unit", [])) != len(roster)):
-        errors.append(f"{path}：网页攻略的来源查询与固定名单不一致")
+            or not fixed_board_query_scope_matches(url, query, active_patch, s19_pbe)
+            or fixed_board_query_units(query, source_ids) != Counter(roster)):
+        errors.append(f"{path}：网页攻略的来源查询、版本或固定名单不一致")
 
 
 def pending_placement(records, anchor, current):
@@ -858,7 +876,7 @@ def check_sample_bindings(placement, boards, current, errors):
             # Guides written on the site live in the published overlay, not in Git:
             # only the fixed-roster query itself can be checked here.
             if row.get("webGuide") is True and isinstance(team_id, str):
-                check_web_guide_query(row, scope, placement.get("build"), path, errors)
+                check_web_guide_query(row, scope, placement.get("build"), active_patch, s19_pbe, source_ids, path, errors)
             else:
                 errors.append(f"{path}：战绩绑定的公开棋盘不存在")
             continue
@@ -911,13 +929,8 @@ def check_sample_bindings(placement, boards, current, errors):
             })
         except ValueError as exc:
             errors.append(f"{path}：{exc}")
-        if signature is not None:
-            if (url.scheme != "https" or url.netloc != "www.metatft.com" or url.path != "/explorer"
-                    or query.get("set") != ["TFTSet19"] or query.get("queue") != (["PBE"] if s19_pbe else ["1100"])
-                    or not active_patch or query.get("patch") != [active_patch[1]] or query.get("b_patch") != [active_patch[2]]
-                    or query.get("duplicate_unit_count") != ["0"]
-                    or any(not re.fullmatch(r"[A-Za-z0-9_]+-1", token) for token in query.get("unit", []))):
-                errors.append(f"{path}：线上固定终盘的来源、版本或排除条件不符")
+        if signature is not None and not fixed_board_query_scope_matches(url, query, active_patch, s19_pbe):
+            errors.append(f"{path}：线上固定终盘的来源、版本或排除条件不符")
         roster = row.get("roster")
         if (row.get("population") != population or not isinstance(roster, list)
                 or not all(isinstance(unit, str) for unit in roster) or Counter(roster) != units):
@@ -925,7 +938,7 @@ def check_sample_bindings(placement, boards, current, errors):
         if query.get("level") != [str(row.get("population"))]:
             errors.append(f"{path}：来源查询的结算等级与固定终盘样本不一致")
         if s19_pbe or signature is not None:
-            query_units = Counter(source_ids.get(token.split("-", 1)[0]) for token in query.get("unit", []))
+            query_units = fixed_board_query_units(query, source_ids)
             if query_units != units:
                 errors.append(f"{path}：来源查询的棋子名单与绑定棋盘不一致")
 
@@ -1089,9 +1102,12 @@ def release_inventory(preview, reroll, family_map, placement):
     inventory = {*(f"guide:{section_id}" for section_id, _ in boards),
                  *(f"board:{section_id}/{team_id}" for section_id, team_id in boards),
                  *(f"family:{row['clusterId']}" for row in family_map["rows"])}
+    repository_team_ids = {team_id for _, team_id in boards}
     for row in placement["records"]:
         scope = row.get("conditions") or {}
-        if not scope.get("teamId") or row.get("sourcePeriod") or row.get("boardObservation") or row.get("webGuide"):
+        team_id = scope.get("teamId")
+        if (not team_id or row.get("sourcePeriod") or row.get("boardObservation")
+                or (row.get("webGuide") and team_id not in repository_team_ids)):
             continue
         kind = "augment" if scope.get("augmentId") or row.get("referencesAugment") else scope.get("kind")
         if kind in {"full", "fixed"}:

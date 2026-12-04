@@ -75,7 +75,7 @@ function legacyRepositoryOverrides(base: Publication, legacy: Publication): Publ
   });
 }
 
-type PublishedSource = { publication: Publication; repository: boolean };
+type PublishedSource = { publication: Publication; repository: boolean; storedWebGuides?: Section[] };
 
 async function storedPublication(id?: string): Promise<PublishedSource | null> {
   const row = await database().prepare(
@@ -87,7 +87,7 @@ async function storedPublication(id?: string): Promise<PublishedSource | null> {
 async function decodeStoredPublication(row: StoredPublicationRow): Promise<PublishedSource> {
   const record = JSON.parse(row.body) as PublicationRecord;
   if (isRepositoryBoardRevision(record)) {
-    return { publication: publicationWithBoardRevision(await bundlePreviewSnapshot(), record), repository: true };
+    return { publication: publicationWithBoardRevision(await bundlePreviewSnapshot(), record), repository: true, storedWebGuides: record.webGuides };
   }
   // Older board writes stored a complete copy, without the draft or archive used for document publications.
   if (!row.has_document && !Array.isArray(record.boardOverrides) && record.previousId &&

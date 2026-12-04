@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { publicationWithBoardRevision } from "../domain/publication-record.ts";
 import { familyRosterMatches } from "../domain/guide-family-stats.ts";
 import { boardQuerySignature, publishedBoardRefreshPlan } from "../domain/owner-board-query.ts";
 import { applyBoardOverrides, publishedBoardContent } from "../domain/published-board-layout.ts";
@@ -50,6 +51,26 @@ test("站主挪格或重新添加同名棋子不重查，换任意实际上场�
   assert.equal(publishedBoardRefreshPlan(different, {
     build, records: [{ ...completed, build: "prior" }],
   }, build, unitIds).boards.length, 1);
+});
+
+test("仓库接管网页攻略后，换人沿用仓库的原盘重查路径", () => {
+  const baseSection = { id: "guide", category: "普通攻略", team: original };
+  const base = { season: { id: edition, items: [] }, sections: [baseSection], publishedAt: "2026-12-01" };
+  const pieces = [piece("a", 0), piece("c", 9)];
+  const revision = {
+    kind: "repository-board-revision", id: "revision", previousId: "base", publishedAt: "2026-12-04",
+    webGuides: [{ ...baseSection, statsTeamIds: [] }],
+    boardOverrides: [{ sectionId: "guide", teamId: "board", edition,
+      source: publishedBoardContent(original), content: publishedBoardContent({ pieces }) }],
+  };
+  const publication = applyBoardOverrides(publicationWithBoardRevision(base, revision));
+  assert.deepEqual(publication.webGuides ?? [], []);
+  assert.equal(revision.webGuides.length, 1);
+  assert.deepEqual(publishedBoardRefreshPlan(publication, { build, records: [] }, build, unitIds), {
+    boards: [{ sectionId: "guide", teamId: "board", population: 2, roster: ["a", "c"],
+      units: ["TFT19_A-1", "TFT19_C-1"], signature: boardQuerySignature(pieces) }],
+    review: [],
+  });
 });
 
 test("必需条件、英雄强化、重复棋子和灵活格交数据维护复核，冲突源盘不生效", () => {

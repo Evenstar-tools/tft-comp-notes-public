@@ -75,6 +75,22 @@ def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
     return prepared
 
 
+def retire_unplanned_web_guide_records(batch, plan):
+    """Park web-guide samples whose board left the published plan (stats off, offline or edited away).
+
+    Web guides live in the site database, so the plan is the only list of boards still collecting.
+    Parked rows keep their numbers as an old period and are no longer refreshed or shown as current.
+    """
+    planned = {board.get("teamId") for board in plan.get("boards", []) if isinstance(board, dict)}
+    retired = []
+    for row in batch["records"]:
+        if (row.get("webGuide") is True and not row.get("sourcePeriod")
+                and row.get("conditions", {}).get("teamId") not in planned):
+            row["sourcePeriod"] = {"patch": batch["patch"], "window": "已停止统计 · " + batch["window"]}
+            retired.append(row["conditions"]["teamId"])
+    return retired
+
+
 def install_board_queries(batch, records):
     changed_teams = {row["conditions"]["teamId"] for row in records}
     for row in batch["records"]:
@@ -325,6 +341,7 @@ def main():
         active_season = json.loads((DATA / "current-patch.json").read_text(encoding="utf-8-sig"))["seasonId"]
         unit_ids = json.loads((DATA / "conditional-gear-unit-ids.json").read_text(encoding="utf-8"))["units"]
         requested = prepare_board_queries(batch, plan, active_season, cohort, unit_ids)
+        retire_unplanned_web_guide_records(batch, plan)
         install_board_queries(batch, requested)
     full_refresh = not (args.team or args.board_queries_only or args.system_cores_only)
     # Curated short-window and hero-augment observations keep their own capture date.

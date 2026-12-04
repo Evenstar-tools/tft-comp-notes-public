@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatGameCount } from "../lib/game-count.ts";
 import type { ContentBlock, Section } from "./document.ts";
 import { auditGuideBoard, auditGuideCopy, type GuideAuditIssue } from "./guide-audit.ts";
 import { boardLoadoutHeading, readingNotes } from "./guide-reading.ts";
@@ -36,10 +37,24 @@ export const webGuideInput = z.strictObject({
   credit: z.string().trim().max(60).regex(/^$|^(B站|阵容原创)[：:]\S/u).optional(),
   boards: z.array(webGuideBoardInput).min(1).max(6),
   primaryTeamId: z.string().uuid(),
+  refreshTeamIds: z.array(z.string().uuid()).max(6).optional(),
 });
 export type WebGuideInput = z.infer<typeof webGuideInput>;
 export type WebGuideBoard = Omit<z.infer<typeof webGuideBoardInput>, "teamId"> & { team: Team };
-export type WebGuideDraft = Omit<WebGuideInput, "boards"> & { boards: WebGuideBoard[] };
+export type WebGuideDraft = Omit<WebGuideInput, "boards" | "refreshTeamIds"> & { boards: WebGuideBoard[] };
+export type WebGuideBoardSummary = {
+  teamId: string; name: string; population: number;
+  stats: "off" | "pending" | { mean: number | null; games: number };
+};
+
+export function webGuideBoardStatsText(boards: WebGuideBoardSummary[]) {
+  return boards.map(({ name, stats }) => {
+    if (stats === "off") return `${name}：未接入战绩`;
+    if (stats === "pending") return `${name}：等待首次统计（每日更新后出现）`;
+    const games = `${formatGameCount(stats.games)} 场`;
+    return stats.mean === null ? `${name}：${games} · 样本不足` : `${name}：均名 ${stats.mean.toFixed(2)} · ${games}`;
+  }).join(" · ");
+}
 
 const text = (id: string, value: string, extra: Partial<ContentBlock> = {}): ContentBlock =>
   ({ id, type: "text", text: value, elements: [{ text_run: { content: value } }], ...extra });
@@ -62,6 +77,13 @@ function loadoutText(board: WebGuideBoard, data: Pick<Season, "units" | "items">
 export function composeWebGuide(draft: WebGuideDraft, data: Pick<Season, "units" | "items">): Section {
   const id = draft.slug;
   const teams = draft.boards.map(board => ({ ...board.team, sectionId: id, category: draft.category }));
+  const slugCounts = new Map<number, number>();
+  const boardSlugs = Object.fromEntries(teams.map(team => {
+    const population = usedPopulation(team.pieces);
+    const count = (slugCounts.get(population) ?? 0) + 1;
+    slugCounts.set(population, count);
+    return [team.id, `lv${population}${count > 1 ? "-" + count : ""}`];
+  }));
   const primary = teams.find(team => team.id === draft.primaryTeamId) ?? teams[0];
   const stages = teams.filter(team => team.id !== primary.id)
     .sort((a, b) => usedPopulation(a.pieces) - usedPopulation(b.pieces));
@@ -79,25 +101,25 @@ export function composeWebGuide(draft: WebGuideDraft, data: Pick<Season, "units"
   return {
     id, title: draft.title, category: draft.category, kind: "guide", blocks,
     team: primary, teams: [primary, ...stages], primaryTeamId: primary.id,
-    stageTeamIds: stages.map(team => team.id), summaryBlockId: `${id}-start`,
+    stageTeamIds: stages.map(team => team.id), boardSlugs, summaryBlockId: `${id}-start`,
     ...(draft.aliases?.length && { searchAliases: [...new Set(draft.aliases)] }),
     statsTeamIds: draft.boards.filter(board => board.stats !== false).map(board => board.team.id),
   };
 }
 
-// Roles read off the board the way players read it: a piece with three
-// items is a main tank when at least two of them are defensive, otherwise a
-// main C. Authors can still change any role before publishing.
-const defensiveItems = new Set(["BrambleVest", "DragonsClaw", "Evenshroud", "GargoyleStoneplate", "ProtectorsVow",
-  "SpiritVisage", "SunfireCape", "WarmogsArmor"].map(name => "TFT_Item_" + name));
-export function detectWebGuideRoles(team: Pick<Team, "pieces">, data: Pick<Season, "units">) {
+const defensiveComponents = new Set(["TFT_Item_ChainVest", "TFT_Item_NegatronCloak", "TFT_Item_GiantsBelt"]);
+const defensiveExceptions = new Set(["TFT_Item_Redemption", "TFT_Item_Crownguard"]);
+
+export function detectWebGuideRoles(team: Pick<Team, "pieces">, data: Pick<Season, "units" | "items">) {
+  const defensiveItems = new Set(data.items.filter(item => item.category === "completed" &&
+    (defensiveExceptions.has(item.id) || (item.components?.length &&
+      item.components.every(component => defensiveComponents.has(component))))).map(item => item.id));
   const cost = (id: string) => data.units.find(unit => unit.id === id)?.cost ?? 0;
-  const equipped = team.pieces.filter(piece => piece.items.length >= 3)
-    .sort((a, b) => cost(b.unitId) - cost(a.unitId) || b.stars - a.stars);
+  const equipped = [...team.pieces].sort((a, b) => cost(b.unitId) - cost(a.unitId) || b.stars - a.stars);
   const isTank = (items: string[]) => items.filter(item => defensiveItems.has(item)).length >= 2;
   const unique = (ids: string[]) => [...new Set(ids)].slice(0, 3);
   return {
-    carry: unique(equipped.filter(piece => !isTank(piece.items)).map(piece => piece.unitId)),
+    carry: unique(equipped.filter(piece => piece.items.length >= 3 && !isTank(piece.items)).map(piece => piece.unitId)),
     tank: unique(equipped.filter(piece => isTank(piece.items)).map(piece => piece.unitId)),
   };
 }

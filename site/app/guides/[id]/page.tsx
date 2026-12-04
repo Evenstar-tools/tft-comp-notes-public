@@ -83,7 +83,8 @@ export default async function Guide({
   const allowSibling = team === undefined && !initialStage && !initialFlex && !linkParams.poster && !linkParams.stats;
   const selection = selectGuideSystem([...localSystems, ...siblingSystems], { sectionId: section.id, teamId: authoredTeam }, allowSibling);
   if (selection.sectionId !== section.id) {
-    redirect(canonicalGuidePath(selection.sectionId, selection.teamId, linkParams));
+    const sibling = live.sections.find(candidate => candidate.id === selection.sectionId);
+    redirect(canonicalGuidePath(sibling ?? selection.sectionId, selection.teamId, linkParams));
   }
   const patchAdvice = recommendations?.entries.filter(entry => entry.sectionId === section.id).map(entry => ({
     teamId: entry.teamId, note: entry.note, label: "本版 · " + patchRecommendationLabels[entry.status],
@@ -101,5 +102,5 @@ export default async function Guide({
     </div>
   );
   return ownerEdit === "1" ? <OwnerGate resumeTitle={"编辑 · " + section.title}
-    readerHref={canonicalGuidePath(section.id, teamId, { ...linkParams, ownerEdit: undefined })}>{content}</OwnerGate> : content;
+    readerHref={canonicalGuidePath(section, teamId, { ...linkParams, ownerEdit: undefined })}>{content}</OwnerGate> : content;
 }

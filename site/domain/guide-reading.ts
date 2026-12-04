@@ -195,8 +195,8 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   };
 }
 
-export function guideLink(sectionId: string, teamId?: string, from?: string) {
-  return canonicalGuidePath(sectionId, teamId, { from: from || undefined });
+export function guideLink(section: string | Pick<Section, "id" | "boardSlugs">, teamId?: string, from?: string) {
+  return canonicalGuidePath(section, teamId, { from: from || undefined });
 }
 
 export function validVersionReturn(value: unknown) {

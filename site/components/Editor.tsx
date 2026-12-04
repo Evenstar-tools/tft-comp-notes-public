@@ -196,6 +196,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
   const publishOriginal = !!guideTarget && stage === "late" && canPublish;
   const [publishGuideOpen, setPublishGuideOpen] = useState(false);
   const team = useMemo(() => readTeamStage(draftTeam, stage), [draftTeam, stage]);
+  const lateBoard = readTeamStage(draftTeam, "late");
   const [showPoster, setShowPoster] = useState(false);
   const [saved, setSaved] = useState<Team[] | null>(initialTeams ?? null);
   const [cloudReadFailed, setCloudReadFailed] = useState(false);
@@ -1468,7 +1469,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
           </button>
         </div>
         {ownerMode && canPublish && !guideTarget && <button type="button" className="btn secondary tb-publish-guide"
-          disabled={!!busy || !team.name.trim() || !team.pieces.length || mixedForms(team.pieces)} onClick={() => setPublishGuideOpen(true)}
+          disabled={!!busy || !lateBoard.name.trim() || !lateBoard.pieces.length || mixedForms(lateBoard.pieces)} onClick={() => setPublishGuideOpen(true)}
           title="把这套棋盘写成攻略发布到网站">
           <Send size={16} aria-hidden />发布成攻略
         </button>}

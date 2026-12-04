@@ -69,6 +69,7 @@ const fieldNames: Record<string, string> = {
   aliases: "外号最多 10 个，每个不超过 20 字",
   boards: "请加入 1–6 张棋盘",
   primaryTeamId: "请选择默认打开的棋盘",
+  refreshTeamIds: "每次最多更新 6 张棋盘，请重新选择",
 };
 function fieldMessage(path: string) {
   const key = path.replace(/^guide\./, "").split(".")[0];
