@@ -2,7 +2,7 @@ import { z } from "zod";
 import { webGuideInput } from "@/domain/web-guide";
 import { ApiError, apiError, requireDatabase, requirePermission } from "@/server/access";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
-import { deleteWebGuide, listWebGuides, publishWebGuide, readWebGuide, saveWebGuide, unpublishWebGuide } from "@/server/web-guides";
+import { deleteWebGuide, freeWebGuideSlug, listWebGuides, publishWebGuide, readWebGuide, saveWebGuide, unpublishWebGuide } from "@/server/web-guides";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
@@ -18,7 +18,13 @@ export async function GET(request: Request) {
   try {
     await requirePermission(request, "draft:read");
     requireDatabase();
-    const requested = new URL(request.url).searchParams.get("slug");
+    const params = new URL(request.url).searchParams;
+    const suggest = params.get("suggest");
+    if (suggest !== null) {
+      const base = suggest.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+      return Response.json({ slug: await freeWebGuideSlug(base.length >= 3 ? base : "guide") }, { headers });
+    }
+    const requested = params.get("slug");
     if (requested !== null) return Response.json(await readWebGuide(requested), { headers });
     return Response.json({ guides: await listWebGuides() }, { headers });
   } catch (error) {

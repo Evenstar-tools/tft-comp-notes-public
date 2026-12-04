@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { unitMap } from "@/data";
+import { season, unitMap } from "@/data";
 import { editorLink, ownerEditorPath } from "@/domain/links";
 import { usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
-import { webGuideCategories, webGuidePlaystyles, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
+import { detectWebGuideRoles, webGuideCategories, webGuidePlaystyles, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
 import { jsonPost, request } from "./api";
 import "./web-guide-panel.css";
 
@@ -81,14 +81,16 @@ export function WebGuidePanel() {
     boards: form.boards.map(board => board.team.id === id ? { ...board, ...change } : board),
   });
 
-  if (!form) return <section className="web-guide-panel" aria-label="新建攻略">
+  if (!form) return <section className="web-guide-panel" aria-label="网页攻略">
     <div className="web-guide-intro">
-      <p>先在<a href={ownerEditorPath}>阵容编辑器</a>摆好棋盘并存到云端，再回来写攻略、加棋盘、发布。</p>
-      <button type="button" className="primary" onClick={() => { setForm(emptyForm()); setRevision(null); setIssues(null); setConfirmed(false); }}>新建一篇攻略</button>
+      <p>新攻略在编辑器里建：摆好棋盘，点工具栏的「发布成攻略」。这里管理已建的攻略：改文字、加变阵棋盘、下线。</p>
+      <a className="button primary" href={ownerEditorPath}>去编辑器新建</a>
     </div>
     {error && <p className="error" role="alert">{error}</p>}
     {!guides && !error && <p className="helper" role="status">正在读取…</p>}
     {guides && !guides.length && <p className="empty-inline">还没有网页攻略。</p>}
+    {guides && <p className="helper"><button type="button" className="ghost" onClick={() => { setForm(emptyForm()); setRevision(null); setIssues(null); setConfirmed(false); }}>
+      不用编辑器，从阵容库组一篇多棋盘攻略</button></p>}
     {!!guides?.length && <ul className="web-guide-list">{guides.map(guide => <li key={guide.slug}>
       <div><strong>{guide.title}</strong><small>/guides/{guide.slug} · {guide.updatedBy} · {new Date(guide.updatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}</small></div>
       <span className={"web-guide-status " + guide.status}>{statusLabels[guide.status]}</span>
@@ -135,7 +137,7 @@ export function WebGuidePanel() {
       </details>
     </div>
 
-    <h3>棋盘 <small className="helper">每个棋子后面选角色，主C和主坦要配满三件装备</small></h3>
+    <h3>棋盘 <small className="helper">角色按装备自动标好，不对再改</small></h3>
     {form.boards.map(board => <div className="web-guide-board" key={board.team.id}>
       <div className="web-guide-board-head">
         <strong>{board.team.name}</strong>
@@ -175,7 +177,7 @@ export function WebGuidePanel() {
     {form.boards.length < 6 && <label className="web-guide-add">加入棋盘
       <select value="" onChange={event => {
         const team = library.find(entry => entry.id === event.target.value);
-        if (team) update({ boards: [...form.boards, { team, carry: [], tank: [] }], primaryTeamId: form.primaryTeamId || team.id });
+        if (team) update({ boards: [...form.boards, { team, ...detectWebGuideRoles(team, season) }], primaryTeamId: form.primaryTeamId || team.id });
       }}>
         <option value="">{library.length ? "从我的阵容库选择" : "阵容库是空的，先去编辑器摆好棋盘并存到云端"}</option>
         {library.filter(team => !chosen.has(team.id)).map(team => <option key={team.id} value={team.id}>{team.name} · {usedPopulation(team.pieces)} 人口</option>)}

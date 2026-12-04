@@ -209,7 +209,7 @@ export function PublicationManager() {
         <button type="button" aria-pressed={tab === "web"} onClick={() => setTab("web")}>
           网页草稿{state && <span>{state.webDrafts.length}</span>}
         </button>
-        {canPublish && <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>新建攻略</button>}
+        {canPublish && <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>网页攻略</button>}
         <button type="button" aria-pressed={tab === "feishu"} onClick={() => setTab("feishu")}>
           飞书待发布章节{state?.draft && !feishuLocked && <span>{changed.length + missing.length}</span>}
         </button>
@@ -281,7 +281,7 @@ export function PublicationManager() {
             <summary>已发布（{current.length}）</summary>
             {current.map(chapter)}
           </details>}
-          {feishuLocked && <p className="notice">公开站现在以仓库内容为准。这里只用来预览飞书正文和核对写回的一图流，不能整篇发布或下线：整篇发布会让之后的仓库更新不再显示。新攻略请在「新建攻略」里写好后发布。</p>}
+          {feishuLocked && <p className="notice">公开站现在以仓库内容为准。这里只用来预览飞书正文和核对写回的一图流，不能整篇发布或下线：整篇发布会让之后的仓库更新不再显示。新攻略请在编辑器摆好棋盘后点「发布成攻略」。</p>}
           {!feishuLocked && missing.map((entry) => (
             <label key={entry.id} className="check">
               <input

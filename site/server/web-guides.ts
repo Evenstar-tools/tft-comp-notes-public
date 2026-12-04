@@ -13,7 +13,7 @@ import { readSavedTeam } from "./teams";
 
 type Row = { slug: string; body: string; revision: number; updated_by: string; updated_at: number; published_revision: number | null };
 export type WebGuideSummary = {
-  slug: string; title: string; revision: number; updatedBy: string; updatedAt: number;
+  slug: string; title: string; revision: number; updatedBy: string; updatedAt: number; teamIds: string[];
   status: "draft" | "live" | "changed" | "offline";
 };
 
@@ -30,7 +30,7 @@ export async function listWebGuides(): Promise<WebGuideSummary[]> {
   ]);
   const live = new Set(publication.webGuides?.map(guide => guide.id) ?? []);
   return results.map(entry => ({
-    slug: entry.slug, title: readDraft(entry).title, revision: entry.revision, updatedBy: entry.updated_by, updatedAt: entry.updated_at,
+    slug: entry.slug, title: readDraft(entry).title, teamIds: readDraft(entry).boards.map(board => board.team.id), revision: entry.revision, updatedBy: entry.updated_by, updatedAt: entry.updated_at,
     status: !live.has(entry.slug) ? (entry.published_revision === null ? "draft" : "offline")
       : entry.published_revision === entry.revision ? "live" : "changed",
   }));
@@ -76,15 +76,30 @@ export async function saveWebGuide(user: SignedInUser, input: WebGuideInput, exp
   return { revision: (current?.revision ?? 0) + 1, issues: await checkDraft(draft) };
 }
 
-async function checkDraft(draft: WebGuideDraft): Promise<WebGuideIssue[]> {
+async function takenSlugs(own?: string) {
   const { publication } = await publishedSnapshotSource();
   const web = new Set(publication.webGuides?.map(guide => guide.id) ?? []);
-  const others = publication.sections.filter(section => section.id !== draft.slug || !web.has(section.id));
+  const others = publication.sections.filter(section => section.id !== own || !web.has(section.id));
   const taken = (slug: string) => {
     const section = others.find(entry => entry.id === slug || entry.id === resolveGuideSectionId(slug));
     if (section) return section.title;
     if (mergedGuideIds.includes(slug)) return "已合并的旧攻略";
   };
+  return { others, taken };
+}
+
+// The first short name no published guide, merged guide or web draft uses.
+export async function freeWebGuideSlug(base: string) {
+  const { taken } = await takenSlugs();
+  for (let index = 1; index < 50; index++) {
+    const slug = index === 1 ? base : `${base}-${index}`;
+    if (!taken(slug) && !(await row(slug))) return slug;
+  }
+  return `${base}-${Date.now().toString(36)}`;
+}
+
+async function checkDraft(draft: WebGuideDraft): Promise<WebGuideIssue[]> {
+  const { others, taken } = await takenSlugs(draft.slug);
   const issues = webGuideIssues(draft, season, taken);
   for (const board of draft.boards) {
     const owner = others.find(section => sectionTeams(section).some(team => team.id === board.team.id));

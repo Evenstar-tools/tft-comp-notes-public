@@ -69,6 +69,7 @@ import { TraitTracker } from "./TraitTracker";
 import { SelectionSheet, UnitBrowser, UnitDetails, type BrowserFilters } from "./UnitBrowser";
 import { request } from "./api";
 import { useCan } from "./OwnerSession";
+import { PublishGuideDialog } from "./PublishGuideDialog";
 import { downloadBlob, exportTeamImage } from "./export-team";
 import { GuidePoster } from "./GuidePoster";
 import { clearGuideBoardTransfer, readGuideBoardSource, readGuideBoardTransfer, storeGuideBoardSource, type GuideBoardSource } from "./guide-board-transfer";
@@ -193,6 +194,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
   // Publishing a guide board needs the publish role; other members save their copy.
   const canPublish = useCan("publish");
   const publishOriginal = !!guideTarget && stage === "late" && canPublish;
+  const [publishGuideOpen, setPublishGuideOpen] = useState(false);
   const team = useMemo(() => readTeamStage(draftTeam, stage), [draftTeam, stage]);
   const [showPoster, setShowPoster] = useState(false);
   const [saved, setSaved] = useState<Team[] | null>(initialTeams ?? null);
@@ -1465,6 +1467,11 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
             <Redo2 size={16} aria-hidden /><span>重做</span>
           </button>
         </div>
+        {ownerMode && canPublish && !guideTarget && <button type="button" className="btn secondary tb-publish-guide"
+          disabled={!!busy || !team.name.trim() || !team.pieces.length || mixedForms(team.pieces)} onClick={() => setPublishGuideOpen(true)}
+          title="把这套棋盘写成攻略发布到网站">
+          <Send size={16} aria-hidden />发布成攻略
+        </button>}
         <button
           type="button"
           className={`btn primary tb-save${publishOriginal ? " tb-publish-board" : ""}`}
@@ -1664,6 +1671,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
           </>}
         </aside>
       </div>
+      {publishGuideOpen && <PublishGuideDialog team={draftTeam} save={() => save()} onClose={() => setPublishGuideOpen(false)} />}
       {notesOpen && <MatrixDialog title="阵容备注" closeLabel="关闭阵容备注" className="editor-notes-dialog" onClose={() => setNotesOpen(false)}>
         {noteField}
       </MatrixDialog>}

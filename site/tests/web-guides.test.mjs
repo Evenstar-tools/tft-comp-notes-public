@@ -89,6 +89,21 @@ test("web guides sit on top of the repository bundle until the repository has th
   assert.equal(after.sections.find(entry => entry.id === section.id).title, "仓库版冰露");
 });
 
+test("the editor publish reads main C and main tank off the gear and suggests a short name", async () => {
+  const { detectWebGuideRoles, suggestWebGuideSlug } = await import("../domain/web-guide.ts");
+  const team = board();
+  const roles = detectWebGuideRoles(team, season);
+  const equipped = team.pieces.filter(piece => piece.items.length >= 3).map(piece => piece.unitId);
+  assert.deepEqual([...roles.carry, ...roles.tank].sort(), [...new Set(equipped)].sort());
+  assert.ok(roles.tank.includes("annie"), "a piece with two defensive items is the main tank");
+  assert.ok(roles.carry.includes("ashe"));
+  const tank = { ...team, pieces: team.pieces.map(piece => piece.unitId === "ashe"
+    ? { ...piece, items: ["TFT_Item_WarmogsArmor", "TFT_Item_BrambleVest", "TFT_Item_InfinityEdge"] } : piece) };
+  assert.ok(detectWebGuideRoles(tank, season).tank.includes("ashe"));
+  assert.match(suggestWebGuideSlug(["ashe", "lulu"], season), /^ashe-lulu$/);
+  assert.match(suggestWebGuideSlug([], season), /^guide-/);
+});
+
 test("nicknames find a web guide and its boards join the daily stats by fixed roster", async () => {
   const { guideBoardBySearchAlias } = await import("../domain/guide-search.ts");
   const { publishedBoardRefreshPlan } = await import("../domain/owner-board-query.ts");
@@ -151,6 +166,9 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
     assert.match(webSection.blocks.at(-1).text, /\n副C：璐璐。/);
     const list = await (await GET(new Request("http://127.0.0.1/api/web-guides"))).json();
     assert.equal(list.guides[0].status, "live");
+    assert.deepEqual(list.guides[0].teamIds, [team.id], "the editor finds the guide a board is already in");
+    const suggested = await (await GET(new Request("http://127.0.0.1/api/web-guides?suggest=web-ashe-lulu"))).json();
+    assert.equal(suggested.slug, "web-ashe-lulu-2", "a taken short name gets the next free number");
 
     // A later position edit on any board keeps the web guide live.
     const { boardContentVersion } = await import("../domain/published-board-layout.ts");

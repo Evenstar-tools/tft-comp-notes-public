@@ -85,6 +85,31 @@ export function composeWebGuide(draft: WebGuideDraft, data: Pick<Season, "units"
   };
 }
 
+// Roles read off the board the way players read it: a piece with three
+// items is a main tank when at least two of them are defensive, otherwise a
+// main C. Authors can still change any role before publishing.
+const defensiveItems = new Set(["BrambleVest", "DragonsClaw", "Evenshroud", "GargoyleStoneplate", "ProtectorsVow",
+  "SpiritVisage", "SunfireCape", "WarmogsArmor"].map(name => "TFT_Item_" + name));
+export function detectWebGuideRoles(team: Pick<Team, "pieces">, data: Pick<Season, "units">) {
+  const cost = (id: string) => data.units.find(unit => unit.id === id)?.cost ?? 0;
+  const equipped = team.pieces.filter(piece => piece.items.length >= 3)
+    .sort((a, b) => cost(b.unitId) - cost(a.unitId) || b.stars - a.stars);
+  const isTank = (items: string[]) => items.filter(item => defensiveItems.has(item)).length >= 2;
+  const unique = (ids: string[]) => [...new Set(ids)].slice(0, 3);
+  return {
+    carry: unique(equipped.filter(piece => !isTank(piece.items)).map(piece => piece.unitId)),
+    tank: unique(equipped.filter(piece => isTank(piece.items)).map(piece => piece.unitId)),
+  };
+}
+
+// A readable short name from the main C names, e.g. "ashe-lulu".
+export function suggestWebGuideSlug(carry: string[], data: Pick<Season, "units">) {
+  const words = carry.map(id => (data.units.find(unit => unit.id === id)?.nameEn ?? id).toLowerCase()
+    .normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean);
+  const slug = words.slice(0, 2).join("-");
+  return slug.length >= 3 ? slug : "guide-" + Date.now().toString(36);
+}
+
 export type WebGuideIssue = { severity: "error" | "warning"; message: string; board?: string };
 
 // The same rules the repository audit enforces, plus the guide-level rules
@@ -121,6 +146,6 @@ export function webGuideIssues(draft: WebGuideDraft, data: Season, takenIds: (id
 
 function plain(issue: GuideAuditIssue, data: Pick<Season, "units">, board?: string): WebGuideIssue {
   const unit = issue.unitId && data.units.find(entry => entry.id === issue.unitId)?.name;
-  const message = issue.rule === "missing-roles" ? "请在这张棋盘上勾选主C和主坦，并给他们配好装备" : issue.message;
+  const message = issue.rule === "missing-roles" ? "这张棋盘还没标出主C和主坦（点棋子切换角色），并要给他们配好装备" : issue.message;
   return { severity: issue.severity === "warning" ? "warning" : "error", message: unit ? `${unit}：${message}` : message, ...(board && { board }) };
 }
