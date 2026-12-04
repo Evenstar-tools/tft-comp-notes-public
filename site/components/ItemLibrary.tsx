@@ -32,6 +32,7 @@ type ReverseGearRow = { entry: Item; category: GearGroup; sample: ReturnType<typ
 type EquipmentStats = { standard: WearerSnapshot; special: WearerSnapshot };
 
 const defaultItem = "TFT_Item_RapidFireCannon";
+const initialWearerRows = 12;
 const rankedGroup = (view: ItemGroup) => view === "special" || view === "radiant";
 const isReverseView = (view: ItemGroup, wearer: string) => !!wearer && view !== "component" && view !== "craft";
 const defaultSelection = (view: ItemGroup, filters: GearFilters) =>
@@ -105,6 +106,8 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   const [selected, setSelected] = useState(itemId && itemMap.has(itemId) ? itemId : defaultSelection(initialGroup, initialFilters));
   const [wearer, setWearer] = useState(unitId && unitMap.has(unitId) ? unitId : "");
   const [group, setGroup] = useState(initialGroup);
+  const [showAllWearers, setShowAllWearers] = useState(false);
+  useEffect(() => setShowAllWearers(true), []);
   const [savedFilters, setFilters] = usePageReturnView("gearLibraryVisit", initialFilters);
   const filters = Array.isArray(savedFilters.excluded) ? savedFilters : { ...savedFilters, excluded: initialFilters.excluded };
   const { period, selectPeriod } = useStatPeriod();
@@ -354,7 +357,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
               <span className="gear-rank-number">{formatGameCount(sample.games)}</span>
             </a>
             {open && <div className="gear-rank-detail">
-              <ItemReading item={entry} wearer={reverseWearer.id} filters={filters} equipment={equipment} period={period?.id}
+              <ItemReading item={entry} wearer={reverseWearer.id} filters={filters} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
                 onRecipe={openItem} onWearer={(event, unit) => openWearer(event, entry.id, unit)}
                 wearerHref={unit => wearerLink(entry.id, unit)} returnHref={itemHref(group, filters, { item: entry.id, unit: wearer })}
                 inRanking origin={origin} />
@@ -374,7 +377,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
       </div>
       {referenceOnly && <div className="gear-rank-detail"><ItemReading
         item={referenceOnly} wearer={wearer} filters={filters}
-        onRecipe={openItem} equipment={equipment} period={period?.id}
+        onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
         onWearer={(event, unit) => openWearer(event, referenceOnly.id, unit)} wearerHref={unit => wearerLink(referenceOnly.id, unit)}
         returnHref={itemHref(group, filters, { item: referenceOnly.id, unit: wearer })} origin={origin} />
       </div>}
@@ -430,7 +433,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
               </div>
             </div>
             {open && <div className="gear-rank-detail">
-              <ItemReading item={entry} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id}
+              <ItemReading item={entry} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
                 onWearer={(event, unit) => openWearer(event, entry.id, unit)} wearerHref={unit => wearerLink(entry.id, unit)}
                 returnHref={itemHref(group, filters, { item: entry.id, unit: wearer })}
                 inRanking origin={origin} />
@@ -450,7 +453,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
       {item && <section className="gear-detail" ref={detail} aria-labelledby="gear-item-name">
         <a className="gear-back-to-index text-link" href="#gear-rankings">装备列表</a>
         {archiveMessage}
-        <ItemReading key={item.id} item={item} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id}
+        <ItemReading key={item.id} item={item} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
           onWearer={(event, unit) => openWearer(event, item.id, unit)} wearerHref={unit => wearerLink(item.id, unit)}
           returnHref={itemHref(group, filters, { item: item.id, unit: wearer })}
           origin={origin} openBuilds={openBuilds} />
@@ -459,11 +462,12 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   </>;
 }
 
-function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, equipment, period, inRanking = false, origin, returnHref, openBuilds = false }: {
+function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, equipment, period, showAllWearers, inRanking = false, origin, returnHref, openBuilds = false }: {
   inRanking?: boolean;
   openBuilds?: boolean;
   origin?: GuideOrigin;
   item: Item; wearer: string; filters: GearFilters; returnHref: string;
+  showAllWearers: boolean;
   equipment: EquipmentStats | undefined; period?: string;
   onRecipe: (event: MouseEvent<HTMLAnchorElement>, entry: Item, targetGroup?: ItemGroup) => void;
   onWearer: (event: MouseEvent<HTMLAnchorElement>, unit: string) => void;
@@ -516,11 +520,13 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
   known.sort(order === "mean"
     ? (a, b) => rankedMean(a) - rankedMean(b) || b.games - a.games
     : (a, b) => b.games - a.games);
-  const shown = known;
+  // The browser already has the rows. Send only the initial rows and the linked wearer in HTML.
+  const shown = showAllWearers ? known : known.slice(0, initialWearerRows);
+  if (!showAllWearers && selectedWearer && !shown.includes(selectedWearer)) shown.push(selectedWearer);
   useEffect(() => {
-    if (!selectedWearer) return;
+    if (!showAllWearers || !selectedWearer) return;
     wearerTable.current?.querySelector<HTMLTableRowElement>("tr[data-selected]")?.scrollIntoView({ block: "nearest" });
-  }, [item.id, selectedWearer?.unitId, order]);
+  }, [item.id, selectedWearer?.unitId, order, showAllWearers]);
   const maxWearerGames = known.reduce((max, row) => Math.max(max, row.games), selectedWearer?.games || 1);
   const boardUses = new Map<string, ItemBoardUse>();
   const relevant = (currentGuideUses?.uses ?? []).filter(use => (!reverse || use.unitId === filters.wearer) && unitMap.has(use.unitId) &&
@@ -542,7 +548,7 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
   }
   const parts = recipeParts(item);
   const builds = item.category === "component" ? season.items.filter(entry => entry.components?.includes(item.id)) : [];
-  const withRate = !radiant && shown.some(row => row.rate !== undefined);
+  const withRate = !radiant && known.some(row => row.rate !== undefined);
   const attributeText = reference?.stats.map(({ value, label }) => value + label).join("、");
   const lines = reference?.description.replace(/\s/g, "") === attributeText ? [] : reference?.description.split(/\n+/).filter(Boolean) ?? [];
   const effect = lines.filter(line => !isGlossary(line)).join("\n");
