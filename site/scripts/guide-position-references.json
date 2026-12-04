@@ -209,5 +209,62 @@
         "unitId": "renekton"
       }
     ]
+  },
+  {
+    "sectionId": "sample-block-0251",
+    "teamId": "00000000-0000-4000-8000-000000001261",
+    "positions": {
+      "yorick": 2,
+      "taric": 7,
+      "zac": 8,
+      "olaf": 10,
+      "pyke": 14,
+      "graves": 16,
+      "vayne": 21,
+      "gnar": 27
+    },
+    "checks": [
+      {
+        "rule": "stoneplate-front",
+        "unitId": "zac"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "graves"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0251",
+    "teamId": "00000000-0000-4000-8000-000000001262",
+    "positions": {
+      "yorick": 2,
+      "taric": 7,
+      "zac": 8,
+      "olaf": 10,
+      "pyke": 14,
+      "graves": 16,
+      "vayne": 21,
+      "gnar": 27,
+      "twisted-fate": 25
+    },
+    "checks": [
+      {
+        "rule": "stoneplate-front",
+        "unitId": "zac"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "graves"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
   }
 ]

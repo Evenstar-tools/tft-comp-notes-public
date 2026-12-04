@@ -12687,7 +12687,7 @@
           "category": "待分类",
           "notes": "战士装备多可走四主宰，七级战后留85金开派克。",
           "revision": 1,
-          "updatedAt": "2026-11-26T02:55:46Z",
+          "updatedAt": "2026-12-04T08:00:00.000000+00:00",
           "sectionId": "sample-block-0251",
           "pieces": [
             {
@@ -12699,14 +12699,14 @@
                 "TFT_Item_Redemption",
                 "TFT_Item_SpectralGauntlet"
               ],
-              "position": 4
+              "position": 8
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001327",
               "unitId": "taric",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 7
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001328",
@@ -12717,7 +12717,7 @@
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 12
+              "position": 16
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001329",
@@ -12726,14 +12726,14 @@
               "items": [
                 "TFT_Item_RedBuff"
               ],
-              "position": 6
+              "position": 2
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001330",
               "unitId": "olaf",
               "stars": 2,
               "items": [],
-              "position": 8
+              "position": 10
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001331",
@@ -12744,26 +12744,26 @@
                 "TFT_Item_RunaansHurricane",
                 "TFT_Item_InfinityEdge"
               ],
-              "position": 27
+              "position": 21
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001332",
               "unitId": "pyke",
               "stars": 1,
               "items": [],
-              "position": 13
+              "position": 14
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001333",
               "unitId": "gnar",
               "stars": 2,
               "items": [],
-              "position": 24
+              "position": 27
             }
           ],
           "instrumentPositions": {
-            "maracas": 5,
-            "infernalIdol": 2
+            "maracas": 15,
+            "infernalIdol": 22
           },
           "boardRole": "variant"
         },
@@ -12773,7 +12773,7 @@
           "category": "待分类",
           "notes": "男枪、扎克、薇恩两星后存钱，九级补崔斯特。",
           "revision": 1,
-          "updatedAt": "2026-11-26T02:55:46Z",
+          "updatedAt": "2026-12-04T08:00:00.000000+00:00",
           "sectionId": "sample-block-0251",
           "pieces": [
             {
@@ -12785,14 +12785,14 @@
                 "TFT_Item_Redemption",
                 "TFT_Item_SpectralGauntlet"
               ],
-              "position": 4
+              "position": 8
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001335",
               "unitId": "taric",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 7
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001336",
@@ -12803,7 +12803,7 @@
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 12
+              "position": 16
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001337",
@@ -12812,14 +12812,14 @@
               "items": [
                 "TFT_Item_RedBuff"
               ],
-              "position": 6
+              "position": 2
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001338",
               "unitId": "olaf",
               "stars": 2,
               "items": [],
-              "position": 8
+              "position": 10
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001339",
@@ -12830,21 +12830,21 @@
                 "TFT_Item_RunaansHurricane",
                 "TFT_Item_InfinityEdge"
               ],
-              "position": 27
+              "position": 21
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001340",
               "unitId": "pyke",
               "stars": 2,
               "items": [],
-              "position": 13
+              "position": 14
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001341",
               "unitId": "gnar",
               "stars": 2,
               "items": [],
-              "position": 24
+              "position": 27
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001342",
@@ -12855,8 +12855,8 @@
             }
           ],
           "instrumentPositions": {
-            "maracas": 5,
-            "infernalIdol": 2
+            "maracas": 15,
+            "infernalIdol": 22
           },
           "boardRole": "variant"
         },
