@@ -59,9 +59,20 @@ const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFracti
 const familyStats = familyData as GuideFamilyBatch;
 const sampleScopes = { fixed: "固定终盘", core: "核心样本", lineup: "名单共现", augment: "强化样本" };
 
-function GuideVariantList({ id, overflow, children }: { id: string; overflow: boolean; children: ReactNode }) {
+function GuideVariantList({ id, overflow, currentKey, children }: {
+  id: string; overflow: boolean; currentKey?: string; children: ReactNode;
+}) {
   const drag = useRef<{ pointerId: number; startX: number; startScroll: number } | null>(null);
   const dragged = useRef(false);
+  const list = useRef<HTMLUListElement>(null);
+  // The board being read must stay visible when the strip scrolls sideways.
+  useEffect(() => {
+    const element = list.current;
+    const item = element?.querySelector<HTMLElement>(":scope > li[data-current]");
+    if (!element || !item || element.scrollWidth <= element.clientWidth) return;
+    const box = element.getBoundingClientRect(), target = item.getBoundingClientRect();
+    if (target.left < box.left || target.right > box.right) element.scrollLeft += target.left - box.left;
+  }, [currentKey]);
 
   function finishDrag(event: PointerEvent<HTMLUListElement>) {
     if (drag.current?.pointerId !== event.pointerId) return;
@@ -69,7 +80,7 @@ function GuideVariantList({ id, overflow, children }: { id: string; overflow: bo
     delete event.currentTarget.dataset.dragging;
   }
 
-  return <ul id={id} className="guide-variant-strip-list" role="list" data-overflow={overflow || undefined}
+  return <ul ref={list} id={id} className="guide-variant-strip-list" role="list" data-overflow={overflow || undefined}
     onPointerDown={event => {
       dragged.current = false;
       const list = event.currentTarget;
@@ -542,7 +553,22 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   }
   function renderVariantStrip() {
     if (!systems || systems.length < 2) return null;
-    const showSystemScope = systems.some(system => !system.stat && system.approvedCore);
+    const mainSystem = systems.find(system => system.sectionId === section.id && !!primary && system.boardIds.includes(primary.id));
+    const options = systems.map(system => {
+      const board = system.sectionId === section.id ? teams.find(option => option.id === system.teamId) : undefined;
+      const current = system === currentSystem;
+      const swap = !current && board ? boardRosterChange(systemEntry ?? team, board, data) : undefined;
+      // Four or more swapped units make a different lineup; its title already names the carry and trait.
+      const distant = !!swap && Math.max(swap.add.length, swap.drop.length) >= 4;
+      const change = distant ? undefined : swap?.describe(3) || system.change;
+      const core = !system.stat && !heroGuide ? system.approvedCore?.sample ?? (board && guideCorePlacement(section,
+        teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined;
+      return { system, board, current, change, fullChange: distant ? undefined : swap?.describe() || system.change, core };
+    });
+    // Native cluster means and narrower core samples are not comparable: list them as two groups.
+    const mixed = options.some(option => option.system.stat) && options.some(option => !option.system.stat);
+    const ordered = mixed ? [...options.filter(option => option.system.stat), ...options.filter(option => !option.system.stat)] : options;
+    const currentKey = currentSystem && currentSystem.sectionId + ":" + currentSystem.teamId;
     return <nav className="guide-variant-strip" aria-label="同套变种" data-count={systems.length} data-mobile-open={variantOpen}>
       <div className="guide-variant-strip-head">
         <h3>同套变种（{systems.length}）</h3>
@@ -552,28 +578,24 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         <span><small>当前变种</small><strong>{currentSystem?.title ?? selectedBoardLabel}</strong></span>
         <span>换变种 <ChevronDown size={16} aria-hidden /></span>
       </button>
-      <GuideVariantList id={variantOptionsId} overflow={systems.length > 4}>{systems.map((system, index) => {
-        const board = system.sectionId === section.id ? teams.find(option => option.id === system.teamId) : undefined;
-        const current = system === currentSystem;
-        const swap = !current && board ? boardRosterChange(systemEntry ?? team, board, data) : undefined;
-        const change = swap?.describe() || system.change;
-        const core = !system.stat && !heroGuide ? system.approvedCore?.sample ?? (board && guideCorePlacement(section,
-          teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined;
+      <GuideVariantList id={variantOptionsId} overflow={systems.length > 4} currentKey={currentKey}>{ordered.map(({ system, board, current, change, fullChange, core }, index) => {
         const sample = guideSystemSample(system.stat ?? core);
         const source = system.stat ? `${system.stat.sourceName} · ${familyStats.patch} · 近 ${familyStats.days} 天`
           : core && [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ");
         const scope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名")
-          : system.stat && showSystemScope ? "体系均名" : undefined;
+          : system.stat && mixed ? "体系均名" : undefined;
+        const groupStart = mixed && index > 0 && !system.stat && !!ordered[index - 1].system.stat;
         const contents = <>
           <span className="guide-variant-option-copy">
             <strong>{system.title}</strong>
-            {index > 0 && <small className="guide-variant-kind">变种</small>}
+            {system === mainSystem && <small className="guide-variant-kind">主线</small>}
             {current && <small className="guide-variant-current">当前</small>}
-            {change && <small className="guide-variant-change" title={change}>{swap?.describe(3) || change}</small>}
+            {change && <small className="guide-variant-change" title={fullChange}>{change}</small>}
           </span>
           {(!launchStats || system.stat || core) && optionStats(sample, scope, source)}
         </>;
-        return <li key={system.sectionId + ":" + system.teamId}>{board
+        return <li key={system.sectionId + ":" + system.teamId} data-current={current || undefined}
+          data-group-start={groupStart || undefined}>{board
           ? <button type="button" className="guide-variant-option" aria-pressed={current} onClick={() => {
             pickTeam(board);
             if (variantOpen) {
