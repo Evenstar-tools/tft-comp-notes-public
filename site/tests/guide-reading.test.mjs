@@ -11,6 +11,7 @@ import { compactGuideParagraph, compactUtilityCopy, rememberGuideCopy } from "..
 import { heroGuideIndex } from "../domain/hero-guides.ts";
 import { heroAugmentForUnit, heroAugmentProfileLink } from "../domain/hero-augments.ts";
 import { validHeroReturn } from "../domain/library-navigation.ts";
+import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 
 const json = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const data = json("../data/season.json");
@@ -18,6 +19,17 @@ const pbeAugmentEdition = "s19-pbe-19.2.0.6059170";
 const meta = json("../data/combos-s19-meta.json");
 const tiers = json("../data/combo-tiers-s19.json").traits;
 const teams = [{id:"jazz",name:"备选",pieces:[{unitId:"bard"},{unitId:"ziggs"}]}, {id:"nine",name:"九人口",pieces:[{unitId:"ziggs"},{unitId:"nidalee"}]}];
+
+test("mutually linked stages keep the selected board's heading", () => {
+  const [transition, primary] = teams;
+  const transitionStage = { teamId: transition.id, boardRole: "stage" };
+  const section = { primaryTeamId: primary.id, teams, reroll: { stages: [transitionStage] } };
+  assert.equal(rerollHeadingTeam(section, transition), primary);
+
+  section.reroll.stages.push({ teamId: primary.id, parentTeamId: transition.id, boardRole: "stage" });
+  assert.equal(rerollHeadingTeam(section, transition), transition);
+  assert.equal(rerollHeadingTeam(section, primary), primary);
+});
 
 test("S19 guide titles and stage labels use current trait names with the original board IDs", () => {
   const guide = { id: "original", title: "四酷炫德莱文", category: "慢搜阵容", primaryTeamId: "draven",
