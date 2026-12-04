@@ -22,6 +22,15 @@ export function isArchivedRerollBoard(section: Section, teamId: string) {
   return section.reroll?.stages.some(stage => stage.teamId === teamId && stage.archived) ?? false;
 }
 
+export function rerollHeadingTeam(section: Section, team: Team) {
+  const stage = section.reroll?.stages.find(entry => entry.teamId === team.id);
+  if (!stage || stage.boardRole === "variant") return team;
+  const final = rerollRoute(section, team)?.final;
+  if (!final || final.id === team.id) return team;
+  // When two stages point to each other, each keeps the selected board's title.
+  return rerollRoute(section, final)?.final.id === team.id ? team : final;
+}
+
 export function rerollRoute(section: Section, current: Team) {
   const guide = section.reroll;
   if (!guide) return;
