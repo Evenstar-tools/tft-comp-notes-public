@@ -88,6 +88,7 @@ export function assertSameOrigin(request: Request) {
 const safeErrorPaths = new Set([
   "/api/document/open",
   "/api/owner/content",
+  "/api/owner/content/history",
   "/api/owner/export",
   "/api/publication",
   "/api/publication/board",

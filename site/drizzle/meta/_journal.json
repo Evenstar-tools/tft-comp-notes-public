@@ -36,6 +36,13 @@
       "when": 1796359483123,
       "tag": "0004_web_guides",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796381588200,
+      "tag": "0005_content_history",
+      "breakpoints": true
     }
   ]
 }
