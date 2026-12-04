@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useSyncExternalStore, type ComponentProps } from "react";
 import { gearFilters, type GearPageParams } from "@/domain/gear-library";
-import { pendingAttribute } from "@/domain/item-library-url";
+import { clearUrlPending } from "@/domain/url-pending";
 import { itemGuideOrigin } from "@/domain/links";
 import { ItemLibrary } from "./ItemLibrary";
 import { ItemRequestsReady } from "./item-library-requests";
@@ -36,9 +36,9 @@ export function ItemLibraryFromUrl() {
   const urlProps = useMemo(() => hydrated && window.location.search ? propsFromUrl(window.location.search) : undefined,
     [hydrated]);
   useEffect(() => {
-    if (hydrated) document.documentElement.removeAttribute(pendingAttribute);
+    if (hydrated) clearUrlPending();
   }, [hydrated]);
-  return <div className="gear-url-scope">
+  return <div className="url-pending-scope">
     <ItemRequestsReady value={hydrated}>
       <ItemLibrary key={urlProps ? "url" : "static"} {...(urlProps ?? staticProps)} />
     </ItemRequestsReady>

@@ -434,7 +434,3 @@
   .gear-wearer-rate { display: none; }
 }
 
-/* Static page: hide the default selection until the URL's selection is applied. */
-.gear-url-scope {display:contents;}
-html[data-gear-pending] .gear-url-scope {visibility:hidden;animation:gear-url-reveal 0s 3s forwards;}
-@keyframes gear-url-reveal {to {visibility:visible;}}
