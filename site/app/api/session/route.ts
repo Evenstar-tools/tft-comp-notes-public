@@ -1,9 +1,11 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { apiError, assertSameOrigin, database, databaseConfigured, ApiError } from "@/server/access";
+import { apiError, assertSameOrigin, currentOwner, databaseConfigured, ApiError } from "@/server/access";
+import { createSession, revokeSession, sessionCookieName, sessionCookieOptions } from "@/server/auth/session";
+import { ensureOwnerUser } from "@/server/auth/users";
 import { checkLoginAllowed, clearLoginFailures, loginClientKey, recordLoginFailure } from "@/server/login-throttle";
 import {
-  acceptsOwnerCode, defaultOwnerId, hasOwnerSession, newOwnerSession, ownerCookieName, ownerCookieOptions,
-  ownerLoginConfigured,
+  acceptsOwnerCode, newOwnerSession, ownerCookieName, ownerCookieOptions, ownerLoginConfigured,
 } from "@/server/owner-session";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
 
@@ -18,8 +20,12 @@ function isOwner(signedIn: boolean) {
   };
 }
 
+function clearCookie(response: NextResponse, name: string, request: Request) {
+  response.cookies.set(name, "", { ...ownerCookieOptions(request), maxAge: 0 });
+}
+
 export async function GET() {
-  return NextResponse.json(isOwner(await hasOwnerSession()), { headers });
+  return NextResponse.json(isOwner(Boolean(await currentOwner())), { headers });
 }
 
 export async function POST(request: Request) {
@@ -41,14 +47,17 @@ export async function POST(request: Request) {
     }
     await clearLoginFailures(key);
 
-    if (databaseConfigured()) {
-      // Imported sites keep their existing owner id so current drafts stay editable.
-      await database().prepare(
-        "INSERT INTO settings (key,value) VALUES ('owner_id',?) ON CONFLICT(key) DO NOTHING",
-      ).bind(defaultOwnerId).run();
-    }
     const response = NextResponse.json(isOwner(true), { headers });
-    response.cookies.set(ownerCookieName, newOwnerSession(), ownerCookieOptions(request));
+    if (databaseConfigured()) {
+      // The access code signs in the owner account (its breakglass identity);
+      // the session lives in the database so it can be revoked.
+      const ownerId = await ensureOwnerUser();
+      const token = await createSession(ownerId, request.headers.get("user-agent"));
+      response.cookies.set(sessionCookieName, token, sessionCookieOptions(request));
+      clearCookie(response, ownerCookieName, request);
+    } else {
+      response.cookies.set(ownerCookieName, newOwnerSession(), ownerCookieOptions(request));
+    }
     return response;
   } catch (error) {
     return apiError(error, request);
@@ -58,8 +67,14 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     assertSameOrigin(request);
+    const token = (await cookies()).get(sessionCookieName)?.value;
+    // Signing out still clears this browser's cookies if the revoke fails.
+    if (token && databaseConfigured()) await revokeSession(token).catch(() => {
+      console.error(JSON.stringify({ level: "error", msg: "Session revoke failed", path: "/api/session" }));
+    });
     const response = NextResponse.json(isOwner(false), { headers });
-    response.cookies.set(ownerCookieName, "", { ...ownerCookieOptions(request), maxAge: 0 });
+    clearCookie(response, sessionCookieName, request);
+    clearCookie(response, ownerCookieName, request);
     return response;
   } catch (error) {
     return apiError(error, request);

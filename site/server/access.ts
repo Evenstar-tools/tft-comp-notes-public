@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { database } from "./runtime-db";
-import { defaultOwnerId, hasOwnerSession } from "./owner-session";
+import { readSession, sessionCookieName } from "./auth/session";
+import { defaultOwnerId, ownerCookieName, validOwnerSession } from "./owner-session";
 
 export { database };
 export async function setting(key: string) {
@@ -32,18 +33,32 @@ export function databaseConfigured() {
 export function requireDatabase() {
   if (!databaseConfigured()) throw new ApiError(503, "云端数据库尚未配置，暂无法读写云端数据");
 }
-async function ownerIdentity() {
-  const userId = databaseConfigured() ? await setting("owner_id") || defaultOwnerId : defaultOwnerId;
-  return { userId, displayName: "站主" };
+async function ownerId() {
+  return databaseConfigured() ? await setting("owner_id") || defaultOwnerId : defaultOwnerId;
+}
+// Server-side sessions (tft_session) when the database is configured; signed
+// v1 cookies are still accepted so owners signed in before the switch, and
+// local sites without a database, keep working until those cookies expire.
+async function signedInOwner() {
+  const { cookies } = await import("next/headers");
+  const jar = await cookies();
+  const token = jar.get(sessionCookieName)?.value;
+  if (token && databaseConfigured()) {
+    const user = await readSession(token);
+    if (user && user.userId === await ownerId()) return user;
+  }
+  if (validOwnerSession(jar.get(ownerCookieName)?.value)) return { userId: await ownerId(), displayName: "站主" };
+  return null;
 }
 export async function requireOwner(request?: Request) {
   if (request && !["GET", "HEAD"].includes(request.method)) assertSameOrigin(request);
-  if (!(await hasOwnerSession())) throw new ApiError(401, "请先登录站主账号");
-  return ownerIdentity();
+  const owner = await signedInOwner();
+  if (!owner) throw new ApiError(401, "请先登录站主账号");
+  return owner;
 }
 export async function currentOwner() {
   try {
-    return await hasOwnerSession() ? await ownerIdentity() : null;
+    return await signedInOwner();
   } catch {
     return null;
   }

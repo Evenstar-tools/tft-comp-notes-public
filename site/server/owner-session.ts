@@ -70,11 +70,6 @@ export function validOwnerSession(value: string | undefined, now = Date.now()) {
     equal(signature(`v1.${expires}.${nonce}`, code), received);
 }
 
-export async function hasOwnerSession() {
-  const { cookies } = await import("next/headers");
-  return validOwnerSession((await cookies()).get(ownerCookieName)?.value);
-}
-
 export function ownerCookieOptions(request: Request) {
   const origin = new URL(process.env.SITE_ORIGIN || request.url);
   const localHttp = origin.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
