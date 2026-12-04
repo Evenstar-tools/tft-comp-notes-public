@@ -1683,3 +1683,9 @@ body:has(.editor) .site-header {
     gap: 8px;
   }
 }
+
+/* Prerendered library pages: hide the default view on deep links until the URL
+   selection is applied (domain/url-pending.ts); reveal after 3s regardless. */
+.url-pending-scope {display:contents;}
+html[data-url-pending] .url-pending-scope {visibility:hidden;animation:url-pending-reveal 0s 3s forwards;}
+@keyframes url-pending-reveal {to {visibility:visible;}}

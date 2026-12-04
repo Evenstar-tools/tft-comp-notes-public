@@ -1,12 +1,12 @@
 "use client";
-import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { itemMap, season, unitMap, traitMap } from "@/data";
 import rawLiveStats from "@/data/hero-stats.json";
 import currentPatch from "@/data/current-patch.json";
 import type { WearerSnapshot } from "@/data/item-wearers";
 import { currentWearerSnapshot } from "@/domain/gear-wearer";
+import { clearUrlPending } from "@/domain/url-pending";
 import { commonHeroItems, type HeroItemSample } from "@/domain/hero-insights";
 import type { Unit } from "@/domain/types";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
@@ -23,7 +23,7 @@ import {
 import { HeroBattleSummary, HeroCommonItems, HeroResultsTable, HeroStatSources, type HeroSort, type HeroStats } from "./HeroPerformance";
 import { HeroLoadout } from "./HeroLoadout";
 import { HeroProfile } from "./HeroProfile";
-import { StatPeriodSelect, useStatArchive, useStatPeriod } from "./StatPeriod";
+import { StatPeriodSelect, useClientStatPeriod, useStatArchive } from "./StatPeriod";
 import { usePageReturnView } from "./usePageReturnView";
 
 const lockedCount = season.units.filter(hasUnlockCondition).length;
@@ -77,17 +77,19 @@ function HeroUnlockList({ units, onSelect }: { units: Unit[]; onSelect: (id: str
   </div>;
 }
 
-export function HeroLibrary({ guides, commonItems, gearSource: liveGearSource }: {
-  guides: HeroGuideIndex | null;
+export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
   commonItems: Record<string, HeroItemSample[]>;
   gearSource: Omit<WearerSnapshot, "items">;
 }) {
-  const pageParams = useSearchParams();
-  const queryString = useSyncExternalStore(subscribeToHeroQuery, browserQuery, () => pageParams.toString());
+  // The page is prerendered without a query; the URL applies after hydration.
+  const queryString = useSyncExternalStore(subscribeToHeroQuery, browserQuery, () => "");
+  useEffect(() => {
+    if (queryString === browserQuery()) clearUrlPending();
+  }, [queryString]);
   const params = useMemo(() => new URLSearchParams(queryString), [queryString]);
   const unit = unitMap.get(params.get("unit") ?? "");
   const statistics = params.get("tab") === "stats";
-  const { period, selectPeriod } = useStatPeriod();
+  const { period, selectPeriod } = useClientStatPeriod();
   const heroArchive = useStatArchive<HeroStats>(unit || statistics ? period : undefined, "heroes");
   const gearArchive = useStatArchive<{ standard: WearerSnapshot }>(unit ? period : undefined, "equipment");
   const archivedGear = gearArchive.data?.standard;
@@ -148,7 +150,25 @@ export function HeroLibrary({ guides, commonItems, gearSource: liveGearSource }:
     const frame = requestAnimationFrame(() => restorePosition(saved));
     return () => cancelAnimationFrame(frame);
   }, [focused]);
-  const related = (unit && guides?.[unit.id]) || [];
+  // Related guides of the open hero: undefined while loading, null when unavailable.
+  const [guideResult, setGuideResult] = useState<{ unit: string; guides: HeroGuideIndex[string] | null }>();
+  const unitId = unit?.id;
+  useEffect(() => {
+    if (!unitId) return;
+    const controller = new AbortController();
+    fetch("/api/hero-guides?" + new URLSearchParams({ unit: unitId }), { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Hero guides unavailable");
+        const { guides } = await response.json() as { guides: HeroGuideIndex[string] };
+        if (!controller.signal.aborted) setGuideResult({ unit: unitId, guides });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setGuideResult({ unit: unitId, guides: null });
+      });
+    return () => controller.abort();
+  }, [unitId]);
+  const guides = guideResult && guideResult.unit === unitId ? guideResult.guides : undefined;
+  const related = guides ?? [];
   const augment = unit && heroAugmentForUnit(unit.id, season.id);
   const enhanced = !!augment && params.get("augment") === augment.id;
   const returnHref = libraryHref(new URLSearchParams(params.toString()));

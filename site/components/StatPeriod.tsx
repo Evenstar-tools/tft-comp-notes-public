@@ -21,6 +21,29 @@ export function useStatPeriod() {
   return { period, selectPeriod };
 }
 
+// For statically rendered pages: reads ?stats= after mount instead of through
+// useSearchParams, which would force the whole page to render on the client.
+export function useClientStatPeriod() {
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => setId(new URLSearchParams(window.location.search).get("stats"));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  function selectPeriod(next: string) {
+    const url = new URL(window.location.href);
+    if (getStatPeriod(next)) url.searchParams.set("stats", next);
+    else url.searchParams.delete("stats");
+    const state = { ...window.history.state };
+    delete state.__NA;
+    delete state._N;
+    window.history.replaceState(state, "", url);
+    setId(getStatPeriod(next) ? next : null);
+  }
+  return { period: getStatPeriod(id), selectPeriod };
+}
+
 export function useStatArchive<T>(period: StatPeriod | undefined, dataset: "heroes" | "equipment") {
   const url = period && `/stats-history/${period.id}/${dataset}.json`;
   const [result, setResult] = useState<{ url: string; data?: T }>();

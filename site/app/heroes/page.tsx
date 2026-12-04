@@ -1,22 +1,25 @@
 import { itemMap } from "@/data";
 import { itemWearers } from "@/data/item-wearers";
 import { commonHeroItems } from "@/domain/hero-insights";
+import { heroLibraryUrlKeys } from "@/domain/hero-library-url";
+import { urlPendingScript } from "@/domain/url-pending";
 import { HeroLibrary } from "@/components/HeroLibrary";
-import { publicGuidePublication } from "@/server/publication";
-import { heroGuideIndex, type HeroGuideIndex } from "@/domain/hero-guides";
 import "./hero-library.css";
 export const metadata = { title: "英雄图鉴" };
-export const dynamic = "force-dynamic";
+
+// Prerendered at build time like the equipment page: dynamic HTML on EdgeOne
+// Pages is sent uncompressed and uncached. The URL selection is applied on the
+// client and related guides are fetched from /api/hero-guides when needed.
+export const dynamic = "force-static";
 const { items, ...gearSource } = itemWearers;
 const commonItems = commonHeroItems(itemMap, items, gearSource.minGames);
+const hideUntilApplied = urlPendingScript(heroLibraryUrlKeys);
 
-export default async function Heroes() {
-  let guides: HeroGuideIndex | null = null;
-  try {
-    const live = await publicGuidePublication();
-    if (live) guides = heroGuideIndex(live.sections, live.season);
-  } catch {
-    // The static hero library remains usable when published guides cannot load.
-  }
-  return <HeroLibrary guides={guides} commonItems={commonItems} gearSource={gearSource} />;
+export default function Heroes() {
+  return <>
+    <script dangerouslySetInnerHTML={{ __html: hideUntilApplied }} />
+    <div className="url-pending-scope">
+      <HeroLibrary commonItems={commonItems} gearSource={gearSource} />
+    </div>
+  </>;
 }
