@@ -12,6 +12,7 @@ import { heroGuideIndex } from "../domain/hero-guides.ts";
 import { heroAugmentForUnit, heroAugmentProfileLink } from "../domain/hero-augments.ts";
 import { validHeroReturn } from "../domain/library-navigation.ts";
 import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
+import { homeTab, homeTabs } from "../domain/home-view.ts";
 
 const json = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const data = json("../data/season.json");
@@ -19,6 +20,20 @@ const pbeAugmentEdition = "s19-pbe-19.2.0.6059170";
 const meta = json("../data/combos-s19-meta.json");
 const tiers = json("../data/combo-tiers-s19.json").traits;
 const teams = [{id:"jazz",name:"备选",pieces:[{unitId:"bard"},{unitId:"ziggs"}]}, {id:"nine",name:"九人口",pieces:[{unitId:"ziggs"},{unitId:"nidalee"}]}];
+
+test("homepage views and legacy hero augment deep links select the right tab", () => {
+  assert.deepEqual(homeTabs.map(tab => [homeTab(parseGuideFilters(tab.filters)), tab.label]), [
+    ["recommended", "本版推荐"], ["tier-wall", "梯队速览"], ["comp-trends", "气泡与趋势"], ["archive", "全部攻略"],
+  ]);
+  for (const query of [{ view: "hero-augments" }, { category: "英雄强化阵容" }]) {
+    const filters = parseGuideFilters({ ...query, q: "安妮", cost: "2" });
+    assert.equal(homeTab(filters), "archive");
+    assert.equal(filters.view, "hero-augments");
+    assert.equal(filters.q, "安妮");
+    assert.equal(filters.cost, "2");
+  }
+  assert.equal(homeTab(parseGuideFilters({ sort: "mean" })), "archive");
+});
 
 test("mutually linked stages keep the selected board's heading", () => {
   const [transition, primary] = teams;

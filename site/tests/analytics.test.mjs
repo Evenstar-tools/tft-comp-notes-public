@@ -77,6 +77,11 @@ test("public page resolution maps primary sections cleanly while ignoring filter
     key: "home:comp_trends",
     canonicalPath: "/?view=comp-trends",
   });
+  assert.deepEqual(resolvePublicPage("/", "?view=tier-wall"), {
+    category: "home",
+    key: "home:tier_wall",
+    canonicalPath: "/?view=tier-wall",
+  });
   assert.deepEqual(resolvePublicPage("/guides/sample-block-0001", "?team=board-1&stage=mid&from=%2F"), {
     category: "guide",
     key: "guide:sample-block-0001",

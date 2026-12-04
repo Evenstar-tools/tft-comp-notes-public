@@ -1,6 +1,6 @@
 .home-guide-library .home-patch-tabs { flex: 1; flex-wrap: nowrap; }
 .home-patch-tabs a { flex: none; white-space: nowrap; }
-.home-library:has(.home-guide-library[data-trends]) > .home-notes { display: none; }
+.home-library:has(.home-guide-library[data-overview]) > .home-notes { display: none; }
 .home-first-search {
   display: flex; align-items: center; min-height: 40px; margin-block: 0 6px; padding-inline: 10px;
   border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--accent);
@@ -151,6 +151,7 @@
   display: flex; align-items: stretch; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--line);
   border-radius: 7px; background: var(--panel);
 }
+.home-archive-scope { inline-size: fit-content; margin-block-end: 10px; }
 .home-archive-switch a {
   display: inline-flex; align-items: center; min-height: 34px; padding: 4px 10px;
   border: 1px solid transparent; border-radius: 4px; font-size: .875rem; font-weight: 650; white-space: nowrap;
@@ -190,7 +191,7 @@
     border-block-end: 1px solid var(--line);
   }
   .home-guide-library .home-browse-controls .guide-order-row { margin: 0; border-bottom: 0; }
-  .home-guide-library[data-trends] .home-browse-controls { display: block; }
+  .home-guide-library[data-overview] .home-browse-controls { display: block; }
   .home-guide-library .home-browse-controls .guide-filters { margin: 0 0 6px; }
   .home-patch-recommendations { gap: 22px; }
   .home-patch-group-head { margin-bottom: 10px; }

@@ -984,7 +984,6 @@ test("fast refresh rebuilds a published board query and preserves its old exact 
   const plan = { seasonId: patch.seasonId, build: patch.build, boards: [board, duplicates] };
   writeFileSync(planPath, JSON.stringify(plan));
   writeFileSync(join(cwd, "catalog.json"), JSON.stringify({ seasonId: edition, boards: [{ edition }] }));
-  cpSync(join(site, "scripts", "guide_stats_window.py"), join(cwd, "scripts", "guide_stats_window.py"));
   cpSync(join(site, "scripts", "refresh-guide-distributions.py"), join(cwd, "scripts", "collector.py"));
   writeFileSync(join(cwd, "scripts", "refresh-guide-distributions.py"), [
     "import collector",

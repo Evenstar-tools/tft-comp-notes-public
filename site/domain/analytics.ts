@@ -276,6 +276,9 @@ export function resolvePublicPage(pathname: string, search = ""): PublicPageDesc
     if (view === "comp-trends") {
       return { category: "home", key: "home:comp_trends", canonicalPath: "/?view=comp-trends" };
     }
+    if (view === "tier-wall") {
+      return { category: "home", key: "home:tier_wall", canonicalPath: "/?view=tier-wall" };
+    }
     if (view === "hero-augments") {
       return { category: "home", key: "home:hero_augments", canonicalPath: "/?view=hero-augments" };
     }
@@ -381,7 +384,7 @@ function classifyHomePath(pathWithSearch: string): GuideEntrySource {
     if (parsed.searchParams.get("q")?.trim()) return "site_search";
     const view = parsed.searchParams.get("view");
     const sort = parsed.searchParams.get("sort");
-    if (view === "hero-augments" || view === "comp-trends" || sort === "category" || sort === "mean") {
+    if (view === "hero-augments" || view === "comp-trends" || view === "tier-wall" || sort === "category" || sort === "mean") {
       return "guide_list";
     }
     return "home_rec";

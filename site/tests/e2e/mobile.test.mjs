@@ -1,14 +1,37 @@
+import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assertNoHorizontalOverflow, goto, guidePath, manageTabs, mobile, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
-test("手机 390px：首页、攻略与发布管理无横向溢出", async t => {
+test("手机端首页、梯队与气泡、攻略和发布管理无横向溢出", async t => {
   await withSite(t, "mobile", async site => {
     const guest = await site.newPage("mobile-guest", { viewport: mobile });
     await goto(guest, "/");
     await guest.getByRole("main").getByRole("link", { name: "本版推荐", exact: true }).waitFor();
     await assertNoHorizontalOverflow(guest);
 
+    for (const [width, columns] of [[390, 4], [320, 3]]) {
+      await guest.setViewportSize({ ...mobile, width });
+      await goto(guest, "/?view=tier-wall");
+      const tierGrid = guest.locator(".comp-tier-comps ul").first();
+      await tierGrid.locator("li").first().waitFor();
+      assert.equal(await tierGrid.evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length), columns);
+      await assertNoHorizontalOverflow(guest, width);
+
+      await goto(guest, "/?view=comp-trends");
+      await guest.locator(".comp-bubble-point").first().waitFor();
+      await guest.locator("#comp-trends").waitFor();
+      await assertNoHorizontalOverflow(guest, width);
+      const outOfBounds = await guest.locator([
+        ".comp-overview-header p", ".comp-bubble-frame", ".comp-bubble-point",
+        ".comp-bubble-quadrant", ".comp-bubble-x-tick", ".comp-bubble-grid-line span", ".comp-bubble-key",
+      ].join(",")).evaluateAll(nodes => nodes.filter(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.left < 0 || rect.right > document.documentElement.clientWidth || node.scrollWidth > node.clientWidth + 1;
+      }).map(node => node.getAttribute("aria-label") ?? node.textContent));
+      assert.deepEqual(outOfBounds, [], width + "px 气泡图有内容移出视口");
+    }
+    await guest.setViewportSize(mobile);
     await goto(guest, guidePath);
     await guest.getByRole("heading", { level: 1 }).waitFor();
     await assertNoHorizontalOverflow(guest);

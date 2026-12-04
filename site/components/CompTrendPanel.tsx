@@ -138,6 +138,10 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
     setHovered(undefined);
   }
 
+  useEffect(() => {
+    if (window.location.hash === "#comp-trends") document.getElementById("comp-trends")?.scrollIntoView();
+  }, []);
+
   return <section className="comp-trend-panel" id="comp-trends" aria-labelledby={id + "-title"}>
     <header className="comp-trend-header">
       <h2 id={id + "-title"}>阵容趋势</h2>
