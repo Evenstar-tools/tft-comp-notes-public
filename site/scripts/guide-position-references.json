@@ -2,62 +2,148 @@
   {
     "sectionId": "sample-block-0854",
     "teamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
-    "positions": {"swain": 1, "galio": 2, "leona": 3, "k-sante": 4, "garen": 5, "lucian": 21, "mel": 25, "ahri": 27},
-    "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "leona"}]
+    "positions": {
+      "swain": 1,
+      "galio": 2,
+      "leona": 3,
+      "k-sante": 4,
+      "garen": 5,
+      "lucian": 21,
+      "mel": 25,
+      "ahri": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "stoneplate-crowded",
+        "unitId": "leona"
+      }
+    ]
   },
   {
     "sectionId": "sample-block-0854",
     "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
-    "positions": {"swain": 1, "galio": 2, "leona": 3, "k-sante": 4, "garen": 5, "smeech": 20, "lucian": 21, "mel": 25, "ahri": 27},
-    "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "leona"}]
-  },
-  {
-    "sectionId": "sample-block-0854",
-    "teamId": "9e3202c6-84e7-4fbc-b092-24f2818bbc3b",
-    "positions": {"swain": 1, "galio": 2, "leona": 3, "k-sante": 4, "garen": 5, "neeko": 20, "lucian": 21, "mel": 25, "ahri": 27},
-    "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "leona"}]
-  },
-  {
-    "sectionId": "sample-block-0854",
-    "teamId": "2ebc0e10-00bd-415f-9ba9-5f7f888ccf61",
-    "positions": {"dr-mundo": 2, "leona": 3, "k-sante": 4, "garen": 5, "vladimir": 18, "smeech": 20, "renata-glasc": 21, "mel": 25, "ahri": 27},
-    "checks": [{"rule": "crowded-frontline"}]
-  },
-  {
-    "sectionId": "sample-block-0854",
-    "teamId": "1808c76f-5fa3-4ccd-b1e3-8fdf6f5f03fe",
-    "positions": {"galio": 0, "dr-mundo": 1, "k-sante": 2, "yone": 3, "leona": 4, "garen": 5, "smeech": 20, "aphelios": 24, "ahri": 27},
-    "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "dr-mundo"}]
+    "positions": {
+      "swain": 1,
+      "galio": 2,
+      "leona": 3,
+      "k-sante": 4,
+      "garen": 5,
+      "viego": 13,
+      "smeech": 20,
+      "mel": 25,
+      "ahri": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "stoneplate-crowded",
+        "unitId": "leona"
+      }
+    ]
   },
   {
     "sectionId": "sample-block-1020",
     "teamId": "00000000-0000-4000-8000-000000001158",
-    "positions": {"lillia": 1, "leona": 2, "gragas": 3, "braum": 4, "samira": 23, "kai-sa": 25, "draven": 27},
-    "checks": [{"rule": "crowded-frontline"}]
+    "positions": {
+      "lillia": 1,
+      "leona": 2,
+      "gragas": 3,
+      "braum": 4,
+      "samira": 23,
+      "kai-sa": 25,
+      "draven": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
   },
   {
     "sectionId": "sample-block-1020",
     "teamId": "2c797a5f-2ed1-442c-86b9-f2fe48f39526",
-    "positions": {"lillia": 1, "leona": 2, "gragas": 3, "braum": 4, "samira": 23, "kai-sa": 25, "draven": 27, "vayne": 21},
-    "checks": [{"rule": "crowded-frontline"}]
+    "positions": {
+      "lillia": 1,
+      "leona": 2,
+      "gragas": 3,
+      "braum": 4,
+      "samira": 23,
+      "kai-sa": 25,
+      "draven": 27,
+      "vayne": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
   },
   {
     "sectionId": "sample-block-0338",
     "teamId": "afd26325-6c8d-4153-af37-de8310e5c48c",
-    "positions": {"shyvana": 3, "swain": 12, "olaf": 13, "pyke": 14, "locke": 16, "camille": 17, "vayne": 21, "samira": 23, "varus": 27},
-    "checks": [{"rule": "melee-flank", "unitId": "pyke"}]
+    "positions": {
+      "shyvana": 3,
+      "swain": 12,
+      "olaf": 13,
+      "pyke": 14,
+      "locke": 16,
+      "camille": 17,
+      "vayne": 21,
+      "samira": 23,
+      "varus": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
   },
   {
     "sectionId": "choreographer-draven-viego",
     "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
-    "positions": {"braum": 4, "yorick": 15, "yone": 19, "viego": 20, "gnar": 21, "kai-sa": 22, "draven": 26, "twisted-fate": 27},
-    "checks": [{"rule": "melee-flank", "unitId": "viego"}]
+    "positions": {
+      "braum": 4,
+      "yorick": 15,
+      "yone": 19,
+      "viego": 20,
+      "gnar": 21,
+      "kai-sa": 22,
+      "draven": 26,
+      "twisted-fate": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "viego"
+      }
+    ]
   },
   {
     "sectionId": "choreographer-draven-viego",
     "teamId": "8f034ab3-54b3-4d12-8223-5bd0bfffb799",
-    "positions": {"braum": 4, "garen": 9, "yorick": 15, "yone": 19, "viego": 20, "gnar": 21, "kai-sa": 22, "draven": 26, "twisted-fate": 27},
-    "checks": [{"rule": "melee-flank", "unitId": "viego"}]
+    "positions": {
+      "braum": 4,
+      "garen": 9,
+      "yorick": 15,
+      "yone": 19,
+      "viego": 20,
+      "gnar": 21,
+      "kai-sa": 22,
+      "draven": 26,
+      "twisted-fate": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "viego"
+      }
+    ]
   },
   {
     "sectionId": "jazz-vladimir-zeri",
@@ -84,21 +170,44 @@
     ]
   },
   {
-    "sectionId": "sample-block-0854",
-    "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-    "positions": {"swain": 1, "galio": 2, "leona": 3, "k-sante": 4, "garen": 5, "alune": 21, "mel": 25, "ahri": 27},
-    "checks": [{"rule": "crowded-frontline"}, {"rule": "stoneplate-crowded", "unitId": "leona"}]
-  },
-  {
     "sectionId": "sample-block-0171",
     "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
-    "positions": {"zac": 3, "k-sante": 7, "galio": 8, "renekton": 14, "vi": 16, "ashe": 21, "jax": 22, "bard": 27},
-    "checks": [{"rule": "melee-flank", "unitId": "renekton"}]
+    "positions": {
+      "zac": 3,
+      "k-sante": 7,
+      "galio": 8,
+      "renekton": 14,
+      "vi": 16,
+      "ashe": 21,
+      "jax": 22,
+      "bard": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "renekton"
+      }
+    ]
   },
   {
     "sectionId": "sample-block-0171",
     "teamId": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
-    "positions": {"zac": 3, "k-sante": 7, "galio": 8, "renekton": 14, "vi": 16, "ashe": 21, "jax": 22, "bard": 27, "zeri": 25},
-    "checks": [{"rule": "melee-flank", "unitId": "renekton"}]
+    "positions": {
+      "zac": 3,
+      "k-sante": 7,
+      "galio": 8,
+      "renekton": 14,
+      "vi": 16,
+      "ashe": 21,
+      "jax": 22,
+      "bard": 27,
+      "zeri": 25
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "renekton"
+      }
+    ]
   }
 ]

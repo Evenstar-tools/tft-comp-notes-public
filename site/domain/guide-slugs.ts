@@ -238,17 +238,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "2c797a5f-2ed1-442c-86b9-f2fe48f39526": "lv8-vayne",
   } },
   "sample-block-0854": { slug: "choreo-ahri", searchAliases: {
+    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "K/DA阿狸"],
+    "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
     "lv8-flex": ["编舞狐狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
     "lv9-smeech": ["编舞史密奇", "阿狸史密奇"],
-    "lv8-alune": ["八级拉露恩", "编舞阿狸拉露恩", "双经纪阿狸"],
   }, boards: {
-    "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
     "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
+    "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854": "lv9-alune",
+    "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
-    "9e3202c6-84e7-4fbc-b092-24f2818bbc3b": "lv9-unlock",
-    "2ebc0e10-00bd-415f-9ba9-5f7f888ccf61": "lv9-arcanists",
-    "1808c76f-5fa3-4ccd-b1e3-8fdf6f5f03fe": "lv9-heartsteel",
-    "00000000-0000-4000-8000-000000001146": "95-lv9",
   } },
   "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"], "lv9-smeech-vlad": ["史密奇卡牌", "吸血鬼卡牌", "爵士史密奇卡牌", "崔斯特弗拉基米尔"] }, boards: {
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",

@@ -113,15 +113,15 @@
     },
     {
       "sectionId": "sample-block-0854",
-      "teamId": "00000000-0000-4000-8000-000000001146",
+      "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
       "group": "fast8",
       "tier": "S",
-      "timing": "眼泪、大棒多做回蓝法爆，八级搜两星阿狸，可以解锁拉露恩后期开3经纪人",
-      "upgrade": "九级能开史密奇走三爵士，已有两星拉露恩可补奈德丽。",
+      "timing": "法装和坦装来得早可进，七级先开拉露恩，八级搜两星阿狸与前排稳血。",
+      "upgrade": "稳血升九补蒙多开三经纪人；未开拉露恩时可走梅尔八级线，九级转史密奇。",
       "status": "conditional",
       "override": "include",
       "launchEntry": true,
-      "note": "八级拉露恩开双经纪，蒙多到手开三经纪。九级补奈德丽，聚光灯优先给阿狸。"
+      "note": "七级先开拉露恩，八级找两星阿狸和前排稳血，有余力上九补蒙多开三经纪人。"
     },
     {
       "sectionId": "juggernaut-taliyah",

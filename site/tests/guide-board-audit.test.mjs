@@ -201,7 +201,7 @@ test("the 14 featured guides pass on the combined public boards and retain roles
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: 14, boards: 63, errors: 0, warnings: 0, waived: 16 });
+  assert.deepEqual(report.summary, { guides: 14, boards: 60, errors: 0, warnings: 0, waived: 9 });
   const catalog = buildFamilyCatalog(preview);
   const selected = new Map();
   const roleOrder = ["主C", "主坦", "副C"];
@@ -312,17 +312,14 @@ test("the 14 featured guides pass on the combined public boards and retain roles
   assert.ok(mergedBoard.pieces.filter(piece => piece.alternate).length <= 2, "editBoard must never exceed 2 alternates");
 });
 
-test("all seven Ahri boards keep their own operating copy", () => {
+test("all four Ahri boards keep their own operating copy", () => {
   const publication = prepareAuditPublication(preview);
   const section = publication.sections.find(section => section.id === "sample-block-0854");
   const expected = new Map([
-    ["1146", "sample-block-0854-step-2"],
-    ["f53a", "choreo-ahri-flex-shop"],
-    ["208f", "choreo-ahri-flex-entry"],
     ["f056", "ahri-alune"],
-    ["bc3b", "choreo-ahri-flex-unlock-time"],
-    ["cf61", "choreo-ahri-arc-unlock"],
-    ["03fe", "choreo-ahri-steel-unlock"],
+    ["0854", "ahri-alune-lv9"],
+    ["208f", "choreo-ahri-flex-entry"],
+    ["f53a", "choreo-ahri-flex-shop"],
   ]);
   for (const team of sectionTeams(section)) {
     const { current } = guideBody(section, team);
@@ -330,7 +327,7 @@ test("all seven Ahri boards keep their own operating copy", () => {
     assert.deepEqual(boardPassages.map(block => block.id), [expected.get(team.id.slice(-4))], team.name);
     assert.ok(boardPassages[0].text.trim(), team.name);
     if (team.id.startsWith("f4ce186b-")) {
-      assert.match(boardPassages[0].text, /卢锡安未两星.*双经纪。聚光灯给阿狸/);
+      assert.match(boardPassages[0].text, /七级.*开拉露恩.*八级找两星阿狸/);
     }
   }
   assert.equal(sectionTeams(section).length, expected.size);
