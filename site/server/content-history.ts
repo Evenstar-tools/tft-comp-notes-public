@@ -1,0 +1,60 @@
+import { randomUUID } from "node:crypto";
+import { serializeContentFields, type ContentHistory, type ContentRevision, type ContentRevisionKind } from "@/domain/content-history";
+import type { Actor } from "./auth/audit";
+import { database } from "./runtime-db";
+
+export type ContentHistoryKey = { scope: string; target: string; draftKey: string };
+type RevisionRow = { id: string; revision: number; kind: ContentRevisionKind; author_name: string; created_at: number; body: string };
+
+export const webGuideHistoryKey = (slug: string): ContentHistoryKey => ({ scope: "web_guide", target: slug, draftKey: slug });
+
+const targetFilter = "scope=? AND target=? AND draft_key=?";
+const newestFirst = "ORDER BY created_at DESC, rowid DESC";
+const limit = 50;
+
+function entry<T extends object>(row: RevisionRow): ContentRevision<T> {
+  return { id: row.id, revision: row.revision, kind: row.kind, authorName: row.author_name, at: row.created_at,
+    fields: JSON.parse(row.body) as T };
+}
+
+export async function readContentHistory<T extends object>({ scope, target, draftKey }: ContentHistoryKey): Promise<ContentHistory<T>> {
+  const db = database();
+  const [history, edited, published] = await Promise.all([
+    db.prepare(`SELECT * FROM owner_content_revisions WHERE ${targetFilter} ${newestFirst} LIMIT ?`)
+      .bind(scope, target, draftKey, limit).all<RevisionRow>(),
+    db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind<>'publish' ${newestFirst} LIMIT 1`)
+      .bind(scope, target, draftKey).first<RevisionRow>(),
+    db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind='publish' ${newestFirst} LIMIT 1`)
+      .bind(scope, target, draftKey).first<RevisionRow>(),
+  ]);
+  return { entries: history.results.map(entry<T>), current: {
+    lastEditedBy: edited?.author_name ?? null, lastEditedAt: edited?.created_at ?? null,
+    lastPublishedBy: published?.author_name ?? null, lastPublishedAt: published?.created_at ?? null,
+  } };
+}
+
+export async function readContentRevision<T extends object>({ scope, target, draftKey }: ContentHistoryKey, id: string) {
+  const row = await database().prepare(`SELECT * FROM owner_content_revisions WHERE ${targetFilter} AND id=?`)
+    .bind(scope, target, draftKey, id).first<RevisionRow>();
+  return row ? entry<T>(row) : null;
+}
+
+export function contentRevisionWrites(
+  { scope, target, draftKey }: ContentHistoryKey, revision: number, kind: ContentRevisionKind,
+  fields: object, actor: Actor, at = Date.now(),
+) {
+  const db = database();
+  const body = serializeContentFields(fields);
+  // Run immediately after the guarded content write. A competing write can
+  // have the proposed revision too, so checking the revision alone is insufficient.
+  return [
+    db.prepare(`INSERT INTO owner_content_revisions (id,scope,target,draft_key,revision,kind,body,author_id,author_name,created_at)
+      SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()=1 AND (
+        ?<>'draft' OR ? IS NOT (SELECT body FROM owner_content_revisions WHERE ${targetFilter} ${newestFirst} LIMIT 1)
+      )`).bind(randomUUID(), scope, target, draftKey, revision, kind, body, actor.userId, actor.displayName, at,
+      kind, body, scope, target, draftKey),
+    db.prepare(`DELETE FROM owner_content_revisions WHERE changes()=1 AND id IN (
+      SELECT id FROM owner_content_revisions WHERE ${targetFilter} AND kind<>'publish' ${newestFirst} LIMIT -1 OFFSET ?
+    )`).bind(scope, target, draftKey, limit),
+  ];
+}

@@ -15,6 +15,9 @@ import type {
 } from "@/domain/document";
 import type { Season, Team } from "@/domain/types";
 import { database, setting, ApiError } from "./access";
+import type { Actor } from "./auth/audit";
+import { contentRevisionWrites, webGuideHistoryKey } from "./content-history";
+import type { WebGuideDraft } from "@/domain/web-guide";
 import { includeWebDetails, refreshWebDetails } from "./guide-details";
 import { applyPublishedOwnerContent, type PublishedOwnerRow } from "./owner-content";
 import { readPublishedGuideRows, type PublicationReadVersion, type StoredPublicationRow } from "./publication-read";
@@ -441,6 +444,8 @@ export async function publishSections(
   draftId: string,
   sectionIds: string[],
   removeIds: string[],
+  actor: Actor,
+  note?: string,
 ) {
   // A whole-section publish stores a full copy of the site. While the live
   // site follows the repository, that copy would hide every later repository
@@ -498,19 +503,35 @@ export async function publishSections(
   if (boardEdits.length) publication.boardEdits = boardEdits;
   const boardOverrides = previous?.boardOverrides?.filter(edit => combined.some(section => section.id === edit.sectionId));
   if (boardOverrides?.length) publication.boardOverrides = boardOverrides;
-  await installPublication(publication, draftId);
+  await installPublication(publication, actor, { draftId, note });
   return publication;
 }
 
-export async function installPublication(publication: PublicationRecord, draftId?: string) {
+export async function installPublication(publication: PublicationRecord, actor: Actor, options: {
+  draftId?: string; note?: string; webGuide?: { draft: WebGuideDraft; revision: number };
+} = {}) {
   const db = database();
+  const { draftId = null, note, webGuide } = options;
   const previousId = publication.previousId ?? null;
   const currentId = await publishedSnapshotId();
   const expectedPreviousId = currentId === null && previousId === (await bundlePreviewSnapshot()).id ? null : previousId;
+  const slug = webGuide?.draft.slug ?? null;
   const [inserted] = await db.batch([
-    db.prepare("INSERT INTO snapshots (id,body,created_at) SELECT ?,?,? WHERE (SELECT value FROM settings WHERE key='published_id') IS ? AND (? IS NULL OR json_extract((SELECT value FROM settings WHERE key='document_draft'),'$.id')=?)")
-      .bind(publication.id, JSON.stringify(publication), publication.publishedAt, expectedPreviousId, draftId ?? null, draftId ?? null),
-    db.prepare("INSERT INTO settings (key,value) SELECT 'published_id',id FROM snapshots WHERE id=? ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(publication.id),
+    db.prepare(`INSERT INTO snapshots (id,body,created_at) SELECT ?,?,?
+      WHERE (SELECT value FROM settings WHERE key='published_id') IS ?
+        AND (? IS NULL OR json_extract((SELECT value FROM settings WHERE key='document_draft'),'$.id')=?)
+        AND (? IS NULL OR EXISTS (SELECT 1 FROM web_guides WHERE slug=? AND revision=?))`)
+      .bind(publication.id, JSON.stringify(publication), publication.publishedAt, expectedPreviousId, draftId, draftId,
+        slug, slug, webGuide?.revision ?? null),
+    db.prepare(`INSERT INTO snapshot_meta (id,created_by,created_by_name,note,parent_id)
+      SELECT ?,?,?,?,? WHERE changes()=1`).bind(publication.id, actor.userId, actor.displayName, note?.trim() || null, expectedPreviousId),
+    db.prepare(`INSERT INTO settings (key,value) SELECT 'published_id',? WHERE changes()=1
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`).bind(publication.id),
+    ...(webGuide ? [
+      db.prepare("UPDATE web_guides SET published_revision=? WHERE slug=? AND revision=? AND changes()=1")
+        .bind(webGuide.revision, slug, webGuide.revision),
+      ...contentRevisionWrites(webGuideHistoryKey(webGuide.draft.slug), webGuide.revision, "publish", webGuide.draft, actor),
+    ] : []),
   ]);
   if (!inserted.meta.changes) throw new ApiError(409, "发布内容已更新，请刷新预览后再发布");
   dbPublicGuideCache = null;
