@@ -192,7 +192,7 @@ test("Choreographer Ahri uses the all-level core for recommendations", () => {
 
 test("Hyperpop shares one route across both nine-level boards and retains the old links", () => {
   const { section, systems, boards } = guide(hyperpopSeraphine);
-  const slugs = ["lv5", "lv6", "lv6-4-lead", "lv7-4-lead", "lv8-garen", "lv8-jazz", "lv9-choreo", "lv9-4-lead"];
+  const slugs = ["lv5", "lv6", "lv7-4-lead", "lv8-garen", "lv9-choreo", "lv9-4-lead"];
   const ids = Object.fromEntries(slugs.map(slug => [slug, resolveBoardTeamId(section.id, slug)]));
   assert.equal(systems.length, 1);
   const [system] = systems;

@@ -2337,41 +2337,6 @@
     {
       "conditions": {
         "kind": "full",
-        "teamId": "00000000-0000-4000-8000-000000000098",
-        "population": 8
-      },
-      "roster": [
-        "bard",
-        "galio",
-        "kobuko",
-        "lucian",
-        "lulu",
-        "swain",
-        "tristana",
-        "ziggs"
-      ],
-      "population": 8,
-      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 13,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Ziggs19-1&unit=DA_Kobuko19-1&unit=DA_Swain19-1&unit=DA_Galio19-1&unit=DA_Lulu19-1&unit=DA_Lucian19-1&unit=DA_Bard19-1&unit=DA_Tristana19-1&queue=1100&patch=19.1&b_patch=&days=3",
-      "placementCounts": [
-        0,
-        0,
-        0,
-        2,
-        0,
-        5,
-        2,
-        4
-      ],
-      "observedOn": "2026-12-03",
-      "mean": 6.46,
-      "topFourRate": 0.15384615384615385,
-      "winRate": 0.0
-    },
-    {
-      "conditions": {
-        "kind": "full",
         "teamId": "00000000-0000-4000-8000-000000001109",
         "population": 8
       },

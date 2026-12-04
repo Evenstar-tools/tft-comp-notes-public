@@ -24,8 +24,8 @@ test("Hyperpop chases one-cost units at five and three two-cost units at six", (
   assert.deepEqual(stars(project(five)), [3,3,2,1,1]);
   assert.deepEqual(stars(project(six)), [3,3,3,1,3,3]);
   assert.deepEqual(stars(six), [2,2,2,1,1,2]);
-  const jazz = "00000000-0000-4000-8000-000000000098";
-  assert.deepEqual(stars(correctRerollStars(six, season.units, hyperpop, jazz, true)), [3,3,2,1,1,2]);
+  const fourLead = "00000000-0000-4000-8000-000000000089";
+  assert.deepEqual(stars(correctRerollStars(six, season.units, hyperpop, fourLead, true)), [3,3,2,1,1,2]);
 });
 
 test("the six-guardian augment branch inherits its own carry, leaving the other one-cost unit at two", () => {
