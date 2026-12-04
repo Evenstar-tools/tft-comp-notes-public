@@ -764,8 +764,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         if (!useOwnerOverrides) return;
         if (record?.override !== "pin" && record?.override !== "include") return;
         if (webSelections.has(key)) return record;
+        const keepOpeningBoard = record.launchEntry && (launchTransition || record.retainWithoutStats);
         // A native landing board can be a formation even if the share route calls it a phase.
-        if (!(launchTransition && record.launchEntry) && guideBoardKind(section, board, entry.teams[0]) === "过渡" &&
+        if (!keepOpeningBoard && guideBoardKind(section, board, entry.teams[0]) === "过渡" &&
             !entry.rows.some(row => row.stat.landingTeamId === board.id)) return;
         return record;
       }

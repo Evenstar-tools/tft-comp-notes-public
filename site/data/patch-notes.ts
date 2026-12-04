@@ -3,6 +3,40 @@ import type { PatchReference } from "../domain/patch-reference";
 // Numbers cover the star level or breakpoint named in each row.
 export const patchReferences: PatchReference[] = [
   {
+    id: "ranked-19-1b",
+    edition: "s19-live",
+    title: "S19 正式服 19.1b 热补",
+    date: "2026-12-03",
+    dateLabel: "国际服实装 · 北京时间",
+    build: "6072346",
+    source: { name: "Riot 19.1 热补公告", url: "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates" },
+    highlights: [
+      "合奏在 3–5 阶段的奖励价值降低，3–4 阶段掉落三费弈子的概率下降。",
+      "三星萨勒芬妮技能伤害和阿狸狐火伤害下调。娑娜法力上限提高，客串 K/DA 回蓝降低。",
+      "凯尔的圣剑额外伤害提高。永恩挥击更集中于主目标，挥击与最终斩击伤害提高。",
+    ],
+    groups: {
+      "羁绊": [
+        { name: "合奏", aliases: ["Collab"], values: [["3–5 阶段奖励价值", "原档", "下调"], ["3–4 阶段三费奖励概率", "原概率", "下调"]] },
+      ],
+      "弈子": [
+        { name: "萨勒芬妮", unit: "seraphine", values: [["三星技能伤害（法强）", "1240", "1160"]] },
+        { name: "阿狸", unit: "ahri", values: [["每团狐火伤害（法强）", "28/42", "27/40"]] },
+        { name: "凯尔", unit: "kayle", values: [["每把圣剑额外伤害（法强）", "42/63", "45/68"]] },
+        { name: "永恩", unit: "yone", values: [["主目标挥击占比", "50%", "60%"], ["每次挥击伤害", "40/60", "42/63"], ["最终斩击伤害", "185/280", "200/300"]] },
+        { name: "娑娜", unit: "sona", values: [["客串 K/DA 时每 3 秒回蓝", "30", "22"], ["法力上限", "220", "240"]] },
+      ],
+      "修复": [
+        { name: "锤石", unit: "thresh", values: [["被动沉醉", "可能无法正确生效", "修复"]] },
+        { name: "薇恩", unit: "vayne", values: [["强化普攻特效", "命中后偶尔残留", "修复"]] },
+        { name: "召唤物", values: [["小鬼移动", "移动到新格途中被眩晕会出现视觉抖动", "修复"]] },
+        { name: "地狱偶像", values: [["先开启摇滚恶魔再选寄灭绝于偶像", "可能需要重新切换偶像才获得增益", "修复"]] },
+        { name: "洛克与贝蕾亚", aliases: ["Locke", "Briar"], values: [["技能目标", "可能锁定无法被普攻选中的敌人", "修复"], ["洛克无需突进时的技能伤害", "可能错误", "修复"]] },
+        { name: "棋盘", values: [["画面特效", "部分棋盘特效异常外溢", "修复"]] },
+      ],
+    },
+  },
+  {
     id: "ranked-19-1",
     edition: "s19-live",
     title: "S19 正式服 19.1",

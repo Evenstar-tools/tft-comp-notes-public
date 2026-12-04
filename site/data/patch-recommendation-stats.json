@@ -1,10 +1,77 @@
 {
-  "sampleStatus": "pending",
-  "seasonId": "s19-live-19.1.0.6064718",
+  "seasonId": "s19-live-19.1.0.6072346",
   "set": "TFTSet19",
   "queue": "RANKED",
-  "patch": "19.1",
-  "build": "6064718",
+  "patch": "19.1b",
+  "build": "6072346",
   "hours": 2,
-  "rows": []
+  "updatedAt": "2026-12-04T04:03:54.393Z",
+  "rows": [
+    {
+      "sectionId": "sample-block-0051",
+      "teamId": "00000000-0000-4000-8000-000000000059",
+      "name": "四古典烬",
+      "carryId": "jhin",
+      "games": 16222,
+      "mean": 3.771791394402663,
+      "topFourRate": 0.6261866600912341,
+      "winRate": 0.2002219208482308,
+      "placementCounts": [
+        3248,
+        2622,
+        2280,
+        2008,
+        1969,
+        1700,
+        1383,
+        1012
+      ],
+      "queryUrl": "https://api-hc.metatft.com/tft-explorer-api/total?queue=1100&patch=19.1&b_patch=b&days=0.08333333333333333&formatnoarray=true&compact=true&trait=DA_Virtuosos19_2&unit_unique=DA_Jhin19-1&unit_unique=DA_Thresh19-1&permit_filter_adjustment=false",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Virtuosos19_2&unit=DA_Jhin19-1&unit=DA_Thresh19-1&queue=1100&patch=19.1&b_patch=b&days=0.08333333333333333"
+    },
+    {
+      "sectionId": "sample-block-0307",
+      "teamId": "00000000-0000-4000-8000-000000000007",
+      "name": "七离子金克丝",
+      "carryId": "jinx",
+      "games": 9280,
+      "mean": 4.24698275862069,
+      "topFourRate": 0.5456896551724137,
+      "winRate": 0.10075431034482758,
+      "placementCounts": [
+        935,
+        1164,
+        1439,
+        1526,
+        1487,
+        1286,
+        967,
+        476
+      ],
+      "queryUrl": "https://api-hc.metatft.com/tft-explorer-api/total?queue=1100&patch=19.1&b_patch=b&days=0.08333333333333333&formatnoarray=true&compact=true&trait=DA_IonicSpark19_3&unit_unique=DA_Jinx19-1&unit_unique=DA_Gwen19-1&permit_filter_adjustment=false",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_IonicSpark19_3&unit=DA_Jinx19-1&unit=DA_Gwen19-1&queue=1100&patch=19.1&b_patch=b&days=0.08333333333333333"
+    },
+    {
+      "sectionId": "sample-block-0338",
+      "teamId": "00000000-0000-4000-8000-000000000078",
+      "name": "五摇滚薇恩",
+      "carryId": "vayne",
+      "games": 1019,
+      "mean": 4.716388616290481,
+      "topFourRate": 0.4524043179587831,
+      "winRate": 0.05986261040235525,
+      "placementCounts": [
+        61,
+        107,
+        146,
+        147,
+        178,
+        143,
+        139,
+        98
+      ],
+      "queryUrl": "https://api-hc.metatft.com/tft-explorer-api/total?queue=1100&patch=19.1&b_patch=b&days=0.08333333333333333&formatnoarray=true&compact=true&trait=DA_DemonVision19_3&unit_unique=DA_Vayne19-1&unit_unique=DA_Yorick19-1&permit_filter_adjustment=false",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_DemonVision19_3&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=0.08333333333333333"
+    }
+  ]
 }

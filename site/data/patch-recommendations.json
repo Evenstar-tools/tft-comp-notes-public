@@ -1,7 +1,7 @@
 {
   "seasonId": "s19-live",
-  "build": "6064718",
-  "reviewedAt": "2026-12-02T11:13:50Z",
+  "build": "6072346",
+  "reviewedAt": "2026-12-04T04:01:52Z",
   "entries": [
     {
       "sectionId": "sample-block-1020",
@@ -169,6 +169,7 @@
       "status": "recommended",
       "override": "include",
       "launchEntry": true,
+      "retainWithoutStats": true,
       "note": "战士装顺，八级搜两星凯尔和约里克稳血。升九补一张心之钢凑满 9 个非唯一羁绊，解锁史密奇后换下。"
     },
     {
@@ -214,6 +215,9 @@
       "status": "conditional",
       "override": "include",
       "launchEntry": true,
+      "sources": [
+        "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Leona19"
+      ],
       "note": "无尽、轻语物理装顺，霞来得早且高血高经济。八级两星霞稳血，稳住上九补悟空、迦娜和李青。"
     },
     {

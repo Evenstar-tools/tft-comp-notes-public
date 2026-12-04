@@ -1,10 +1,10 @@
 {
   "set": "TFTSet19",
   "queue": "RANKED",
-  "model": 429,
+  "model": 430,
   "rows": [
     {
-      "clusterId": "429006",
+      "clusterId": "430014",
       "sourceName": "Rock Vayne",
       "name": "五摇滚薇恩",
       "sectionId": "sample-block-0338",
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "clusterId": "429029",
+      "clusterId": "430036",
       "sourceName": "Rock Vayne Pyke",
       "name": "七摇滚龙女莎弥拉",
       "sectionId": "sample-block-0338",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "clusterId": "429028",
+      "clusterId": "430009",
       "sourceName": "Beach Pop Zac Graves",
       "name": "七海洋扎克男枪",
       "sectionId": "sample-block-0251",
@@ -84,7 +84,7 @@
       ]
     },
     {
-      "clusterId": "429012",
+      "clusterId": "430028",
       "sourceName": "Ionic Spark Jinx",
       "name": "七离子金克丝",
       "sectionId": "sample-block-0307",
@@ -96,7 +96,7 @@
       "carryIds": [
         "jinx"
       ],
-      "url": "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19",
+      "url": "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19-DA_Frontman19",
       "landingTeamId": "00000000-0000-4000-8000-000000000007",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000000007"
@@ -114,7 +114,7 @@
       ]
     },
     {
-      "clusterId": "429018",
+      "clusterId": "430007",
       "sourceName": "Arcanist Shyvana",
       "name": "爵士金克丝",
       "sectionId": "sample-block-1110",
@@ -122,7 +122,7 @@
       "carryIds": [
         "jinx"
       ],
-      "url": "https://www.metatft.com/comps#DA_Arcanist19-DA_Shyvana19",
+      "url": "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19-DA_Mel19",
       "landingTeamId": "00000000-0000-4000-8000-000000001252",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000001252"
@@ -140,7 +140,7 @@
       ]
     },
     {
-      "clusterId": "429024",
+      "clusterId": "430025",
       "sourceName": "Pentakill Kayle",
       "name": "五杀天使",
       "sectionId": "sample-block-0219",
@@ -169,7 +169,7 @@
       ]
     },
     {
-      "clusterId": "429014",
+      "clusterId": "430027",
       "sourceName": "K/DA Neeko",
       "name": "K/DA妮蔻",
       "sectionId": "sample-block-0464",
@@ -193,7 +193,7 @@
       ]
     },
     {
-      "clusterId": "429007",
+      "clusterId": "430010",
       "sourceName": "Bodyguard Renata Glasc",
       "name": "六保镖贾克斯烈娜塔",
       "sectionId": "sample-block-0122",
@@ -220,7 +220,7 @@
       ]
     },
     {
-      "clusterId": "429001",
+      "clusterId": "430011",
       "sourceName": "Prodigy Malzahar",
       "name": "五天才玛尔扎哈·男爵",
       "sectionId": "sample-block-0229",
@@ -232,7 +232,7 @@
       "carryIds": [
         "malzahar"
       ],
-      "url": "https://www.metatft.com/comps#DA_Prodigy19-DA_Malzahar19-DA_Amumu19",
+      "url": "https://www.metatft.com/comps#DA_Prodigy19-DA_Malzahar19",
       "representativeUnits": [
         "DA_Alune19",
         "DA_BaronNashor19",
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "clusterId": "429021",
+      "clusterId": "430022",
       "sourceName": "Gu Feng Xayah Wukong",
       "name": "四国风霞",
       "sectionId": "sample-block-0214",
@@ -259,7 +259,7 @@
       "carryIds": [
         "xayah"
       ],
-      "url": "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19",
+      "url": "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Leona19",
       "representativeUnits": [
         "DA_Alune19",
         "DA_DrMundo19",
@@ -273,7 +273,7 @@
       ]
     },
     {
-      "clusterId": "429000",
+      "clusterId": "430030",
       "sourceName": "Encore Ezreal",
       "name": "四安可伊泽瑞尔",
       "sectionId": "sample-block-0254",
@@ -300,7 +300,7 @@
       ]
     },
     {
-      "clusterId": "429017",
+      "clusterId": "430029",
       "sourceName": "Beach Pop Graves Zac",
       "name": "五海洋三离子男枪",
       "sectionId": "sample-block-0251",
@@ -314,7 +314,7 @@
       "carryIds": [
         "graves"
       ],
-      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Aurora19",
+      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Graves19",
       "representativeUnits": [
         "DA_Annie19",
         "DA_Aurora19",
@@ -328,7 +328,7 @@
       ]
     },
     {
-      "clusterId": "429032",
+      "clusterId": "430032",
       "sourceName": "Illbeats Draven",
       "name": "四酷炫德莱文",
       "sectionId": "sample-block-0407",
@@ -343,16 +343,16 @@
       "representativeUnits": [
         "DA_Braum19",
         "DA_Draven19",
-        "DA_Gnar19",
+        "DA_Illaoi19",
         "DA_Kaisa19",
-        "DA_TwistedFate19",
-        "DA_Viego19",
-        "DA_Yone19",
-        "DA_Yorick19"
+        "DA_Olaf19",
+        "DA_Swain19",
+        "DA_Vayne19",
+        "DA_Yuumi19"
       ]
     },
     {
-      "clusterId": "429013",
+      "clusterId": "430033",
       "sourceName": "Renegade Graves Zac",
       "name": "五非主流派克男枪",
       "sectionId": "sample-block-0251",
@@ -366,7 +366,7 @@
         "pyke",
         "graves"
       ],
-      "url": "https://www.metatft.com/comps#DA_Renegade19-DA_Graves19-DA_Zac19",
+      "url": "https://www.metatft.com/comps#DA_Renegade19-DA_Graves19",
       "representativeUnits": [
         "DA_Aurora19",
         "DA_Evelynn19",
@@ -380,7 +380,7 @@
       ]
     },
     {
-      "clusterId": "429003",
+      "clusterId": "430000",
       "sourceName": "Classical Jhin",
       "name": "四古典烬",
       "sectionId": "sample-block-0051",
@@ -389,7 +389,7 @@
         "jhin",
         "miss-fortune"
       ],
-      "url": "https://www.metatft.com/comps#DA_Virtuosos19-DA_Thresh19",
+      "url": "https://www.metatft.com/comps#DA_Virtuosos19-DA_Jhin19",
       "sharedTeamIds": [
         "00000000-0000-4000-8000-000000000034"
       ],
@@ -406,7 +406,7 @@
       ]
     },
     {
-      "clusterId": "429025",
+      "clusterId": "430042",
       "sourceName": "K/DA Ahri",
       "name": "K/DA阿狸",
       "sectionId": "sample-block-0006",
@@ -414,7 +414,7 @@
       "carryIds": [
         "ahri"
       ],
-      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Leona19",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri",
       "representativeUnits": [
         "DA_19_Ahri",
         "DA_AkaliKDA19",
@@ -427,7 +427,7 @@
       ]
     },
     {
-      "clusterId": "429005",
+      "clusterId": "430018",
       "sourceName": "Lifeguard Renekton",
       "name": "救生员鳄鱼",
       "sectionId": "sample-block-0171",
@@ -435,7 +435,7 @@
       "carryIds": [
         "renekton"
       ],
-      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Zac19",
+      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Frontman19",
       "representativeUnits": [
         "DA_Ashe19",
         "DA_Graves19",
@@ -448,7 +448,7 @@
       ]
     },
     {
-      "clusterId": "429034",
+      "clusterId": "430013",
       "sourceName": "Axe Crescendo Olaf",
       "name": "远程奥拉夫",
       "sectionId": "sample-block-0281",
@@ -469,7 +469,7 @@
       ]
     },
     {
-      "clusterId": "429002",
+      "clusterId": "430004",
       "sourceName": "Slayer Viego Amumu",
       "name": "六舞者佛耶戈",
       "sectionId": "sample-block-0243",
@@ -478,7 +478,7 @@
         "viego",
         "briar"
       ],
-      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Viego19-DA_Amumu19",
+      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Viego19",
       "representativeUnits": [
         "DA_Amumu19",
         "DA_Briar19",
@@ -491,29 +491,7 @@
       ]
     },
     {
-      "clusterId": "429016",
-      "sourceName": "Juggernaut Graves",
-      "name": "四主宰 AD 男枪",
-      "sectionId": "sample-block-0251",
-      "teamId": "00000000-0000-4000-8000-000000001261",
-      "carryIds": [
-        "graves"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Graves19",
-      "representativeUnits": [
-        "DA_Graves19",
-        "DA_Kayle19",
-        "DA_Locke19",
-        "DA_Olaf19",
-        "DA_Pyke19",
-        "DA_Taric19",
-        "DA_Yorick19",
-        "DA_Zac19",
-        "DA_Zeri19"
-      ]
-    },
-    {
-      "clusterId": "429010",
+      "clusterId": "430016",
       "sourceName": "Bite Marks Elise",
       "name": "咬痕伊莉丝",
       "sectionId": "sample-block-0273",
@@ -534,7 +512,7 @@
       ]
     },
     {
-      "clusterId": "429023",
+      "clusterId": "430019",
       "sourceName": "Dancin' n' Prancin' Lillia",
       "name": "K/DA毒舞莉莉娅",
       "sectionId": "sample-block-0020",
@@ -555,7 +533,7 @@
       ]
     },
     {
-      "clusterId": "429033",
+      "clusterId": "430035",
       "sourceName": "He's Electric Kennen",
       "name": "电能凯南",
       "sectionId": "sample-block-0064",
@@ -579,7 +557,7 @@
       ]
     },
     {
-      "clusterId": "429038",
+      "clusterId": "430023",
       "sourceName": "Punch Line Sett",
       "name": "飞拳瑟提",
       "sectionId": "sample-block-0258",
@@ -600,7 +578,7 @@
       ]
     },
     {
-      "clusterId": "429049",
+      "clusterId": "430017",
       "sourceName": "Tibbers! I Can't See the Stage Annie",
       "name": "骑熊安妮",
       "sectionId": "sample-block-0466",
@@ -621,7 +599,7 @@
       ]
     },
     {
-      "clusterId": "429020",
+      "clusterId": "430043",
       "sourceName": "Mosher Yasuo Yone",
       "name": "速八六舞者亚索永恩",
       "sectionId": "mosher-yasuo-yone",
@@ -635,7 +613,7 @@
         "yasuo",
         "yone"
       ],
-      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Yasuo19",
+      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Yone19",
       "representativeUnits": [
         "DA_Briar19",
         "DA_KSante19",
@@ -649,7 +627,7 @@
       ]
     },
     {
-      "clusterId": "429053",
+      "clusterId": "430047",
       "sourceName": "True Damage Yasuo",
       "name": "五真实伤害阿卡丽亚索",
       "sectionId": "true-damage-akali",
@@ -676,33 +654,7 @@
       ]
     },
     {
-      "clusterId": "429051",
-      "sourceName": "K/DA Evelynn",
-      "name": "K/DA伊芙琳&卡莎",
-      "sectionId": "sample-block-0764",
-      "teamId": "00000000-0000-4000-8000-000000000043",
-      "aliases": [
-        "K/DA伊芙琳",
-        "寡妇卡莎"
-      ],
-      "carryIds": [
-        "evelynn",
-        "kai-sa"
-      ],
-      "url": "https://www.metatft.com/comps#DA_KDA19-DA_Evelynn19",
-      "representativeUnits": [
-        "DA_AkaliKDA19",
-        "DA_Evelynn19",
-        "DA_Gragas19",
-        "DA_Kaisa19",
-        "DA_Leona19",
-        "DA_Lillia19",
-        "DA_Neeko19",
-        "DA_Samira19"
-      ]
-    },
-    {
-      "clusterId": "429054",
+      "clusterId": "430062",
       "sourceName": "Arcanist Karthus",
       "name": "六法四主宰卡尔萨斯",
       "sectionId": "sample-block-0988",
@@ -725,6 +677,28 @@
         "DA_Vladimir19",
         "DA_Yorick19",
         "DA_Zoe19"
+      ]
+    },
+    {
+      "clusterId": "430015",
+      "sourceName": "Ocean Song Ashe Annie",
+      "name": "冰露",
+      "sectionId": "ocean-ashe-lulu",
+      "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+      "carryIds": [
+        "ashe",
+        "lulu"
+      ],
+      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Ashe19-DA_Annie19",
+      "representativeUnits": [
+        "DA_Annie19",
+        "DA_Ashe19",
+        "DA_Lulu19",
+        "DA_Syndra19",
+        "DA_Taric19",
+        "DA_Yorick19",
+        "DA_Zac19",
+        "DA_Ziggs19"
       ]
     }
   ]

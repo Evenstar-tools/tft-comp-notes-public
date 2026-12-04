@@ -443,11 +443,18 @@ test("the homepage counts approved system cores with the current native cohort a
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),
     }));
   };
-  const kept = family.rows.filter(row => ["429018", "429003", "429024"].includes(String(row.clusterId)))
-    .map(row => row.clusterId === "429024"
+  const boards = [
+    ["sample-block-1110", "00000000-0000-4000-8000-000000001251"],
+    ["sample-block-0051", "00000000-0000-4000-8000-000000000059"],
+    ["sample-block-0219", "00000000-0000-4000-8000-000000000019"],
+  ];
+  const kept = boards.map(([sectionId, teamId], index) => {
+    const row = family.rows.find(entry => entry.sectionId === sectionId && entry.teamId === teamId);
+    assert.ok(row, `Missing native route for ${sectionId}/${teamId}`);
+    return index === 2
       ? { ...row, places: [0, 0, 0, 100, 100, 0, 0, 0], games: 200, mean: 4.5, topFourRate: 0.5, winRate: 0 }
-      : row);
-  assert.equal(kept.length, 3);
+      : { ...row, places: [0, 0, 0, 200, 0, 0, 0, 0], games: 200, mean: 4, topFourRate: 1, winRate: 0 };
+  });
   writeCohort(kept);
   const check = (overrides, fields = {}) => {
     const overrideKeys = new Set(overrides.map(({ teamId }) => teamId));
@@ -501,23 +508,26 @@ test("the gate rejects dropped bound clusters and invalid family-map board refer
   const mapFile = join(cwd, "data", "guide-family-map.json");
   const family = readJson(familyFile);
   const familyMap = readJson(mapFile);
+  const viego = family.rows.find(row => row.sectionId === "sample-block-0243" &&
+    row.teamId === "3356f4a8-25be-44b1-a0bf-702e866cfa63");
+  assert.ok(viego);
+  const remaining = family.rows.filter(row => row.clusterId !== viego.clusterId);
 
-  // Dropping 429002 (Mosher Viego) from guide-family-stats.json while bound in guide-family-map.json must fail data:verify
+  // Removing a result while its live route still has a binding must fail data:verify.
   writeFileSync(familyFile, JSON.stringify({
     ...family,
-    rows: family.rows.filter(row => String(row.clusterId) !== "429002"),
+    rows: remaining,
   }));
   const dropped = run(cwd, "--verify");
   assert.equal(dropped.status, 1);
-  assert.ok(JSON.parse(dropped.stdout).errors.some(error => /缺少已绑定体系 429002/.test(error)));
+  assert.ok(JSON.parse(dropped.stdout).errors.some(error => error.includes(`缺少已绑定体系 ${viego.clusterId}`)));
 
   // Moving a bound cluster (<100 games) into smallSamples keeps it accounted for and passes
-  const viego = family.rows.find(row => String(row.clusterId) === "429002");
   const smallViego = { ...viego, places: [10, 10, 10, 10, 5, 5, 0, 0], games: 50, mean: 3.1 };
   writeFileSync(familyFile, JSON.stringify({
     ...family,
-    rows: family.rows.filter(row => String(row.clusterId) !== "429002"),
-    smallSamples: [smallViego],
+    rows: remaining,
+    smallSamples: [...(family.smallSamples ?? []), smallViego],
   }));
   assert.equal(run(cwd, "--verify").status, 0);
 
