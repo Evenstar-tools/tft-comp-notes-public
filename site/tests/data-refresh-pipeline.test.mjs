@@ -736,6 +736,33 @@ test("a rebuilt fixed-board query retains its named-unit equipment filters", () 
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+test("a web guide board query is marked and checked on its own fixed roster", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib, importlib.util, sys",
+    "from types import SimpleNamespace",
+    "sys.path.insert(0, 'scripts')",
+    "mod = importlib.import_module('refresh-guide-distributions')",
+    "spec = importlib.util.spec_from_file_location('verify_data', 'scripts/verify-data-integrity.py')",
+    "verify = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(verify)",
+    "cohort = SimpleNamespace(build='12345', set_name='TFTSet19', window={'queue':'1100','patch':'19.1','b_patch':'b','days':'3'})",
+    "ids = {'renekton':'DA_Renekton19', 'ashe':'DA_Ashe19'}",
+    "board = {'sectionId':'web-guide', 'teamId':'board', 'population':2, 'roster':['ashe','renekton'], 'webGuide': True,",
+    "         'units':['DA_Ashe19-1','DA_Renekton19-1'], 'signature':'[2,[\"ashe\",\"renekton\"]]'}",
+    "plan = {'seasonId':'s19-live', 'build':cohort.build, 'boards':[board]}",
+    "row, = mod.prepare_board_queries({'records':[]}, plan, 's19-live', cohort, ids)",
+    "assert row['webGuide'] is True",
+    "errors = []",
+    "verify.check_web_guide_query(row, row['conditions'], '12345', 'row', errors)",
+    "assert errors == [], errors",
+    "verify.check_web_guide_query({**row, 'roster':['ashe']}, row['conditions'], '12345', 'row', errors)",
+    "assert errors, 'a roster that no longer matches its signature is rejected'",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
 test("targeted system core refresh subtracts overlaps by place without refreshing fixed boards", () => {
   const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
   const script = [

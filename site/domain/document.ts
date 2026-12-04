@@ -52,6 +52,10 @@ export interface Section {
   primaryTeamId?: string;
   stageTeamIds?: string[];
   summaryBlockId?: string;
+  /** Guide-level search nicknames written on the site; they open the default board. */
+  searchAliases?: string[];
+  /** Web guides: boards the daily refresh samples by their fixed roster. */
+  statsTeamIds?: string[];
   generatedRegions?: Record<string, { textId: string; imageId: string }>;
   reroll?: {
     entryTeamId?: string;

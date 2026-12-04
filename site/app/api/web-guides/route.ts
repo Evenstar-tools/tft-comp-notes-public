@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { webGuideInput } from "@/domain/web-guide";
-import { ApiError, apiError, assertCan, requireDatabase, requirePermission } from "@/server/access";
+import { ApiError, apiError, requireDatabase, requirePermission } from "@/server/access";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
 import { deleteWebGuide, listWebGuides, publishWebGuide, readWebGuide, saveWebGuide, unpublishWebGuide } from "@/server/web-guides";
 
@@ -28,7 +28,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const user = await requirePermission(request, "draft:write");
+    // Writing a guide on the site is for the owner and members with the publish role.
+    const user = await requirePermission(request, "publish");
     requireDatabase();
     const parsed = action.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) {
@@ -41,7 +42,6 @@ export async function POST(request: Request) {
       await deleteWebGuide(user, body.slug);
       return Response.json({ deleted: true }, { headers });
     }
-    assertCan(user, "publish");
     if (body.action === "publish") {
       const section = await publishWebGuide(user, body.slug, body.revision, body.confirmWarnings);
       return Response.json({ published: section.id }, { headers });
@@ -60,6 +60,7 @@ const fieldNames: Record<string, string> = {
   summary: "请填写一句话开局判断（最多 300 字）",
   tips: "通用运营每条最多 300 字、最多 8 条",
   credit: "署名请写成「B站：作者名」或「阵容原创：作者名」",
+  aliases: "外号最多 10 个，每个不超过 20 字",
   boards: "请加入 1–6 张棋盘",
   primaryTeamId: "请选择默认打开的棋盘",
 };

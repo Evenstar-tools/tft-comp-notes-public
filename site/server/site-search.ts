@@ -173,7 +173,7 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
     const primary = teams[0];
     if (!primary || !sameEdition(data.id, currentPatch.seasonId) || section.category === heroAugmentCategory ||
         (request.sectionId && request.sectionId !== section.id)) return [];
-    const named = !requestedName || [section.title, ...families.flatMap(({ stat }) => [stat.name, ...(stat.aliases ?? [])])].some(nameMatches);
+    const named = !requestedName || [section.title, ...(section.searchAliases ?? []), ...families.flatMap(({ stat }) => [stat.name, ...(stat.aliases ?? [])])].some(nameMatches);
     if (named || teams.some(team => nameMatches(guideBoardName(team)))) guideFound = true;
     let options = teams.filter(team => named || nameMatches(guideBoardName(team)));
     options = options.filter(team => {
@@ -452,7 +452,7 @@ export async function performSiteSearch(input: string, exclude?: string, publica
   // A registered board name may include a level that would otherwise be parsed as a filter.
   if (extra.intent === "browse" && !extra.excluded && !extra.lowCosts) {
     const hits = context.guides.flatMap(guide => {
-      const board = guideBoardBySearchAlias(guide.section.id, guide.teams, term);
+      const board = guideBoardBySearchAlias(guide.section.id, guide.teams, term, guide.section.searchAliases);
       return board ? [guideHit(guide, board)] : [];
     }).slice(0, limit);
     if (hits.length) return { query, intent: "browse", groups: [{ kind: "guides", title: "阵容攻略", hits }] };

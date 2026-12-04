@@ -70,6 +70,7 @@ def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
             "conditions": {"kind": "full", "teamId": team_id, "population": population},
             "sampleScope": sample_scope,
             "url": scoped_url(EXPLORER + "?" + urlencode(filters), cohort.window),
+            **({"webGuide": True} if board.get("webGuide") is True else {}),
         })
     return prepared
 

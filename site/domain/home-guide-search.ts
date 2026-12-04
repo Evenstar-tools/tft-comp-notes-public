@@ -106,7 +106,7 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
       return hits.slice(0, 1);
     }).sort((a, b) => b.rank - a.rank);
   }
-  const aliasedBoard = guideBoardBySearchAlias(section.id, teams, query);
+  const aliasedBoard = guideBoardBySearchAlias(section.id, teams, query, section.searchAliases);
   if (aliasedBoard) return [entry(aliasedBoard, 6)];
 
   const filter = homeGuideFilter(query, catalog);

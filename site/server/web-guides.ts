@@ -1,6 +1,7 @@
 import { season } from "@/data";
 import { sectionTeams } from "@/domain/document-flow";
-import { resolveGuideSectionId } from "@/domain/guide-slugs";
+import { guideBoardSearchAliases, resolveGuideSectionId } from "@/domain/guide-slugs";
+import { guideSearchKey } from "@/domain/guide-search";
 import { mergedGuideIds } from "@/domain/legacy-guide-redirects";
 import type { RepositoryBoardRevision } from "@/domain/publication-record";
 import { composeWebGuide, webGuideIssues, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
@@ -51,10 +52,10 @@ async function resolveBoards(user: SignedInUser, input: WebGuideInput, previous:
     "SELECT body, revision FROM teams WHERE owner_id=? AND id IN (SELECT value FROM json_each(?))",
   ).bind(user.userId, JSON.stringify(ids)).all<{ body: string; revision: number }>();
   const library = new Map(results.map(entry => readSavedTeam(entry)).map(team => [team.id, team]));
-  return input.boards.map(({ teamId, carry, tank, second }) => {
+  return input.boards.map(({ teamId, carry, tank, second, stats }) => {
     const team: Team | undefined = library.get(teamId) ?? previous?.boards.find(board => board.team.id === teamId)?.team;
     if (!team) throw new ApiError(400, "有一张棋盘不在你的阵容库里，请先在编辑器里存到云端");
-    return { team: { ...team }, carry, tank, ...(second?.length && { second }) };
+    return { team: { ...team }, carry, tank, ...(second?.length && { second }), ...(stats === false && { stats }) };
   });
 }
 
@@ -88,6 +89,12 @@ async function checkDraft(draft: WebGuideDraft): Promise<WebGuideIssue[]> {
   for (const board of draft.boards) {
     const owner = others.find(section => sectionTeams(section).some(team => team.id === board.team.id));
     if (owner) issues.push({ severity: "error", board: board.team.name, message: `这张棋盘已用在「${owner.title}」，请在编辑器里复制成新棋盘再加入` });
+  }
+  for (const alias of draft.aliases ?? []) {
+    const term = guideSearchKey(alias);
+    const owner = others.find(section => [section.title, ...(section.searchAliases ?? []),
+      ...sectionTeams(section).flatMap(team => guideBoardSearchAliases(section.id, team.id))].some(name => guideSearchKey(name) === term));
+    if (owner) issues.push({ severity: "warning", message: `外号「${alias}」已指向「${owner.title}」，搜索时会先出那篇` });
   }
   return issues;
 }

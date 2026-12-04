@@ -89,6 +89,27 @@ test("web guides sit on top of the repository bundle until the repository has th
   assert.equal(after.sections.find(entry => entry.id === section.id).title, "仓库版冰露");
 });
 
+test("nicknames find a web guide and its boards join the daily stats by fixed roster", async () => {
+  const { guideBoardBySearchAlias } = await import("../domain/guide-search.ts");
+  const { publishedBoardRefreshPlan } = await import("../domain/owner-board-query.ts");
+  const stage = board("八级", { pieces: [...board().pieces] });
+  const guide = { ...draft([{ team: board(), carry: ["ashe"], tank: ["annie"] }, { team: stage, carry: ["ashe"], tank: ["annie"], stats: false }]),
+    aliases: ["网冰", "网冰"] };
+  const section = composeWebGuide(guide, season);
+  assert.deepEqual(section.searchAliases, ["网冰"]);
+  assert.equal(guideBoardBySearchAlias(section.id, section.teams, "网 冰", section.searchAliases)?.id, guide.primaryTeamId);
+  assert.equal(guideBoardBySearchAlias(section.id, section.teams, "冰露", section.searchAliases), undefined);
+  assert.deepEqual(section.statsTeamIds, [guide.primaryTeamId]);
+
+  const live = publicationWithBoardRevision({ ...preview, id: "bundle", publishedAt: "2026-12-01T00:00:00Z" },
+    { kind: "repository-board-revision", id: "rev", previousId: "bundle", publishedAt: "2026-12-04T00:00:00Z", boardOverrides: [], webGuides: [section] });
+  const unitIds = Object.fromEntries(season.units.map(unit => [unit.id, "TFT19_" + unit.id]));
+  const plan = publishedBoardRefreshPlan(live, { build: "b", records: [] }, "b", unitIds);
+  assert.deepEqual(plan.boards.map(entry => [entry.sectionId, entry.teamId, entry.webGuide]), [[section.id, guide.primaryTeamId, true]]);
+  const sampled = { querySignature: plan.boards[0].signature, build: "b", conditions: { kind: "full", teamId: guide.primaryTeamId } };
+  assert.deepEqual(publishedBoardRefreshPlan(live, { build: "b", records: [sampled] }, "b", unitIds).boards, []);
+});
+
 test("publishing a web guide keeps the site on the repository and Feishu whole-section publishing is refused", async () => {
   const saved = { url: process.env.DATABASE_URL, token: process.env.DATABASE_AUTH_TOKEN, code: process.env.OWNER_ACCESS_CODE };
   process.env.DATABASE_URL = "file::memory:";

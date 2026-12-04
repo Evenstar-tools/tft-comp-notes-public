@@ -1370,7 +1370,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       tier: decisions.get(`${entry.section.id}:${team.id}`)?.tier,
       names: [entry.section.title, title, boardTitle,
         ...entry.data.units.filter(unit => roster.has(unit.id)).flatMap(unitSearchNames),
-        ...guideBoardSearchAliases(entry.section.id, team.id), ...entry.rows.filter(row => row.boards.some(board => board.id === team.id))
+        ...guideBoardSearchAliases(entry.section.id, team.id), ...(team === entry.teams[0] ? entry.section.searchAliases ?? [] : []), ...entry.rows.filter(row => row.boards.some(board => board.id === team.id))
         .flatMap(row => [row.stat.name, ...(row.stat.aliases ?? [])])].map(guideSearchKey),
     }] : [];
   })) : [];

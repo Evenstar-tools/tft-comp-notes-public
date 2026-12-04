@@ -209,7 +209,7 @@ export function PublicationManager() {
         <button type="button" aria-pressed={tab === "web"} onClick={() => setTab("web")}>
           网页草稿{state && <span>{state.webDrafts.length}</span>}
         </button>
-        <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>新建攻略</button>
+        {canPublish && <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>新建攻略</button>}
         <button type="button" aria-pressed={tab === "feishu"} onClick={() => setTab("feishu")}>
           飞书待发布章节{state?.draft && !feishuLocked && <span>{changed.length + missing.length}</span>}
         </button>
@@ -217,7 +217,7 @@ export function PublicationManager() {
         {canManage && <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")}>成员</button>}
         <button type="button" aria-pressed={tab === "account"} onClick={() => setTab("account")}>我的账号</button>
       </div>
-      {tab === "guides" && <WebGuidePanel />}
+      {tab === "guides" && canPublish && <WebGuidePanel />}
       {tab === "members" && canManage && <MembersPanel />}
       {tab === "account" && <AccountPanel />}
       {!canPublish && ["feishu", "history"].includes(tab) && <p className="notice">当前身份可以查看，发布、同步和恢复需要「发布」身份。</p>}
