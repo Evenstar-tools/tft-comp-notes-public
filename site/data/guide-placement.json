@@ -3093,42 +3093,6 @@
     {
       "conditions": {
         "kind": "full",
-        "teamId": "00000000-0000-4000-8000-000000001146",
-        "population": 9
-      },
-      "roster": [
-        "ahri",
-        "alune",
-        "dr-mundo",
-        "garen",
-        "leona",
-        "malzahar",
-        "nasus",
-        "nidalee",
-        "renata-glasc"
-      ],
-      "population": 9,
-      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Nasus19-1&unit=DA_Malzahar19-1&unit=DA_RenataGlasc19-1&unit=DA_Nidalee19-1&unit=DA_Alune19-1&unit=DA_19_Ahri-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-04",
-      "mean": 3,
-      "topFourRate": 1,
-      "winRate": 0
-    },
-    {
-      "conditions": {
-        "kind": "full",
         "teamId": "00000000-0000-4000-8000-000000001177",
         "population": 7
       },
@@ -6003,104 +5967,6 @@
     },
     {
       "conditions": {
-        "kind": "full",
-        "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
-        "population": 9
-      },
-      "roster": [
-        "ahri",
-        "galio",
-        "garen",
-        "k-sante",
-        "leona",
-        "lucian",
-        "mel",
-        "smeech",
-        "swain"
-      ],
-      "population": 9,
-      "sampleScope": "九级结算 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 0,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Swain19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Lucian19-1&unit=DA_Smeech19-1&queue=1100&patch=19.1&b_patch=&days=3",
-      "sourcePeriod": {
-        "patch": "Ranked 19.1",
-        "window": "旧棋盘 · 近三天"
-      }
-    },
-    {
-      "conditions": {
-        "kind": "full",
-        "teamId": "9e3202c6-84e7-4fbc-b092-24f2818bbc3b",
-        "population": 9
-      },
-      "roster": [
-        "ahri",
-        "galio",
-        "garen",
-        "k-sante",
-        "leona",
-        "lucian",
-        "mel",
-        "neeko",
-        "swain"
-      ],
-      "population": 9,
-      "sampleScope": "九级结算 · 妮蔻解锁盘 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 77,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Swain19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Lucian19-1&unit=DA_Neeko19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        3,
-        4,
-        8,
-        18,
-        13,
-        16,
-        8,
-        7
-      ],
-      "observedOn": "2026-12-04",
-      "mean": 4.94,
-      "topFourRate": 0.42857142857142855,
-      "winRate": 0.03896103896103896
-    },
-    {
-      "conditions": {
-        "kind": "full",
-        "teamId": "00000000-0000-4000-8000-000000001146",
-        "population": 9
-      },
-      "roster": [
-        "ahri",
-        "alune",
-        "dr-mundo",
-        "garen",
-        "leona",
-        "malzahar",
-        "nasus",
-        "nidalee",
-        "renata-glasc"
-      ],
-      "population": 9,
-      "sampleScope": "九级结算 · 四编舞三经纪 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_DrMundo19-1&unit=DA_Nasus19-1&unit=DA_Malzahar19-1&unit=DA_RenataGlasc19-1&unit=DA_Nidalee19-1&unit=DA_Alune19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-04",
-      "mean": 3,
-      "topFourRate": 1,
-      "winRate": 0
-    },
-    {
-      "conditions": {
         "kind": "core",
         "teamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
         "coreRoster": [
@@ -6140,75 +6006,6 @@
       "winRate": 0.16747974450207914,
       "sectionId": "sample-block-0854",
       "systemSample": true
-    },
-    {
-      "conditions": {
-        "kind": "full",
-        "teamId": "2ebc0e10-00bd-415f-9ba9-5f7f888ccf61",
-        "population": 9
-      },
-      "roster": [
-        "ahri",
-        "dr-mundo",
-        "garen",
-        "k-sante",
-        "leona",
-        "mel",
-        "renata-glasc",
-        "smeech",
-        "vladimir"
-      ],
-      "population": 9,
-      "sampleScope": "九级结算 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_DrMundo19-1&unit=DA_Leona19-1&unit=DA_KSante19-1&unit=DA_Garen19-1&unit=DA_Vladimir19-1&unit=DA_Smeech19-1&unit=DA_RenataGlasc19-1&unit=DA_Mel19-1&unit=DA_19_Ahri-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-04",
-      "mean": 1,
-      "topFourRate": 1,
-      "winRate": 1
-    },
-    {
-      "conditions": {
-        "kind": "full",
-        "teamId": "1808c76f-5fa3-4ccd-b1e3-8fdf6f5f03fe",
-        "population": 9
-      },
-      "roster": [
-        "ahri",
-        "aphelios",
-        "dr-mundo",
-        "galio",
-        "garen",
-        "k-sante",
-        "leona",
-        "smeech",
-        "yone"
-      ],
-      "population": 9,
-      "sampleScope": "九级结算 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 0,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Galio19-1&unit=DA_DrMundo19-1&unit=DA_KSante19-1&unit=DA_Yone19-1&unit=DA_Leona19-1&unit=DA_Garen19-1&unit=DA_Smeech19-1&unit=DA_Aphelios19-1&unit=DA_19_Ahri-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-04"
     },
     {
       "sectionId": "sample-block-1020",
@@ -7818,83 +7615,6 @@
       "winRate": 0.3764705882352941
     },
     {
-      "sectionId": "sample-block-0854",
-      "conditions": {
-        "kind": "core",
-        "teamId": "00000000-0000-4000-8000-000000001146",
-        "coreRoster": [
-          "ahri",
-          "garen",
-          "leona"
-        ],
-        "traits": {
-          "choreographer": 4,
-          "manager": 3
-        }
-      },
-      "roster": [
-        "ahri",
-        "garen",
-        "leona"
-      ],
-      "population": 9,
-      "sampleScope": "全人口 · 阿狸、盖伦、蕾欧娜同场 · 4 编舞师、3 经纪人",
-      "games": 6306,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Choreographer19_3&trait=DA_Manager19_2&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        2633,
-        1796,
-        933,
-        437,
-        244,
-        130,
-        86,
-        47
-      ],
-      "observedOn": "2026-12-04",
-      "mean": 2.18,
-      "topFourRate": 0.9196003805899143,
-      "winRate": 0.41753885188709167,
-      "detailOnly": true
-    },
-    {
-      "sectionId": "sample-block-0854",
-      "conditions": {
-        "kind": "full",
-        "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-        "population": 10
-      },
-      "roster": [
-        "ahri",
-        "alune",
-        "aphelios",
-        "dr-mundo",
-        "garen",
-        "k-sante",
-        "leona",
-        "mel",
-        "sett",
-        "swain"
-      ],
-      "population": 10,
-      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
-      "games": 0,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Sett19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "querySignature": "[10,[\"ahri\",\"alune\",\"aphelios\",\"dr-mundo\",\"garen\",\"k-sante\",\"leona\",\"mel\",\"sett\",\"swain\"]]",
-      "build": "6072346",
-      "placementCounts": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-04"
-    },
-    {
       "sectionId": "medley-sona",
       "conditions": {
         "kind": "core",
@@ -8553,6 +8273,83 @@
       "mean": 7.21,
       "topFourRate": 0,
       "winRate": 0
+    },
+    {
+      "sectionId": "sample-block-0854",
+      "population": 8,
+      "roster": [
+        "ahri",
+        "alune",
+        "garen",
+        "k-sante",
+        "leona",
+        "malzahar",
+        "viego",
+        "yone"
+      ],
+      "querySignature": "[8,[\"ahri\",\"alune\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"viego\",\"yone\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        2177,
+        2747,
+        4730,
+        5760,
+        5790,
+        5457,
+        4745,
+        3086
+      ],
+      "games": 34492,
+      "observedOn": "2026-12-04",
+      "mean": 4.77,
+      "topFourRate": 0.44688623448915693,
+      "winRate": 0.06311608488924968
+    },
+    {
+      "sectionId": "sample-block-0854",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "alune",
+        "dr-mundo",
+        "garen",
+        "k-sante",
+        "leona",
+        "malzahar",
+        "viego",
+        "yone"
+      ],
+      "querySignature": "[9,[\"ahri\",\"alune\",\"dr-mundo\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"viego\",\"yone\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        2484,
+        3016,
+        2639,
+        1622,
+        925,
+        480,
+        242,
+        78
+      ],
+      "games": 11486,
+      "observedOn": "2026-12-04",
+      "mean": 2.85,
+      "topFourRate": 0.8498171687271461,
+      "winRate": 0.21626327703290962
     }
   ],
   "renataNasusReference": {

@@ -700,6 +700,70 @@
         "DA_Zac19",
         "DA_Ziggs19"
       ]
+    },
+    {
+      "clusterId": "430001",
+      "sourceName": "Choreographer Ahri",
+      "name": "编舞师阿狸",
+      "sectionId": "sample-block-0854",
+      "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+      "landingTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+      "sharedTeamIds": [
+        "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854"
+      ],
+      "aliases": [
+        "阿狸拉露恩",
+        "编舞阿狸",
+        "K/DA阿狸"
+      ],
+      "carryIds": [
+        "ahri",
+        "alune"
+      ],
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Alune19",
+      "representativeUnits": [
+        "DA_19_Ahri",
+        "DA_Alune19",
+        "DA_Garen19",
+        "DA_KSante19",
+        "DA_Leona19",
+        "DA_Malzahar19",
+        "DA_Viego19",
+        "DA_Yone19"
+      ]
+    },
+    {
+      "clusterId": "430005",
+      "sourceName": "Trickshot Vayne",
+      "name": "四主宰花式薇恩",
+      "sectionId": "juggernaut-trickshot-vayne",
+      "teamId": "f0f82999-ddbc-47e7-b111-9199774b1400",
+      "landingTeamId": "e0b040c0-33fd-4518-ad07-ee92367599af",
+      "sharedTeamIds": [
+        "e0b040c0-33fd-4518-ad07-ee92367599af",
+        "f477a01a-7cb2-42e6-ad33-0f4e6363f761"
+      ],
+      "aliases": [
+        "主宰薇恩",
+        "花式薇恩",
+        "主宰花式薇恩"
+      ],
+      "carryIds": [
+        "vayne",
+        "twisted-fate"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Vayne19-DA_TwistedFate19",
+      "representativeUnits": [
+        "DA_Braum19",
+        "DA_Draven19",
+        "DA_Gnar19",
+        "DA_Olaf19",
+        "DA_Pyke19",
+        "DA_TwistedFate19",
+        "DA_Vayne19",
+        "DA_Yorick19",
+        "DA_Zac19"
+      ]
     }
   ]
 }
