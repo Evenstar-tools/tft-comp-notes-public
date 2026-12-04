@@ -2,4 +2,7 @@ User-agent: GPTBot
 Disallow: /
 
 User-agent: *
-Disallow:
+# Parameter combinations of the equipment and emblem pages are client-side
+# views of the same content; crawl the base pages only.
+Disallow: /items?
+Disallow: /emblems?
