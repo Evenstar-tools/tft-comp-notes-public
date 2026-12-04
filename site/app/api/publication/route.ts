@@ -28,6 +28,7 @@ const actionSchema = z.discriminatedUnion("action", [
     draftId: z.string().uuid(),
     sectionIds: z.array(z.string().max(100)).max(500),
     removeIds: z.array(z.string().max(100)).max(500).default([]),
+    note: z.string().max(80).optional(),
   }),
   z.object({ action: z.literal("rollback"), id: z.string().uuid(), expectedCurrentId: z.string().min(1).max(160).optional() }),
 ]);
@@ -45,7 +46,9 @@ export async function GET(request: Request) {
     }
     const history = await database()
       .prepare(
-        "SELECT id,created_at FROM snapshots ORDER BY created_at DESC LIMIT 20",
+        `SELECT snapshots.id, snapshots.created_at, snapshot_meta.created_by_name, snapshot_meta.note, snapshot_meta.parent_id
+         FROM snapshots LEFT JOIN snapshot_meta ON snapshot_meta.id=snapshots.id
+         ORDER BY snapshots.created_at DESC, snapshots.rowid DESC LIMIT 20`,
       )
       .all();
     const jobs = await database()
@@ -90,7 +93,7 @@ export async function POST(request: Request) {
         !Array.isArray(body.removeIds ?? [])
       )
         throw new ApiError(400, "章节选择格式错误");
-      const live = await publishSections(body.draftId, body.sectionIds, body.removeIds ?? []);
+      const live = await publishSections(body.draftId, body.sectionIds, body.removeIds, user, body.note);
       await recordAudit(user, "publication.publish", "publication",
         `发布了 ${body.sectionIds.length} 篇攻略${body.removeIds?.length ? `，下线 ${body.removeIds.length} 篇` : ""}`);
       return Response.json({ live });

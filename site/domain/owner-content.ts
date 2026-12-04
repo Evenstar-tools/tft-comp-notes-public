@@ -15,6 +15,11 @@ const announcementTarget = z.strictObject({ announcement: z.string().min(1).max(
 export const ownerContentTarget = z.union([guideTarget, homeTarget, announcementTarget]);
 export type OwnerContentTarget = z.infer<typeof ownerContentTarget>;
 
+export function ownerContentTargetFromQuery(params: URLSearchParams) {
+  return ownerContentTarget.safeParse(params.has("announcement") ? { announcement: params.get("announcement") }
+    : params.get("home") === "1" ? { home: true } : { sectionId: params.get("section"), teamId: params.get("team") });
+}
+
 const guideBlocks = z.array(z.enum(guideContentBlocks)).length(guideContentBlocks.length)
   .refine(blocks => new Set(blocks).size === guideContentBlocks.length);
 const homeBlocks = z.array(z.enum(homeContentBlocks)).length(homeContentBlocks.length)

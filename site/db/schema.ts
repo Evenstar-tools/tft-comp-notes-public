@@ -16,6 +16,13 @@ export const snapshots = sqliteTable("snapshots", {
   body: text("body").notNull(),
   createdAt: text("created_at").notNull(),
 });
+export const snapshotMeta = sqliteTable("snapshot_meta", {
+  id: text("id").primaryKey(),
+  createdBy: text("created_by").notNull(),
+  createdByName: text("created_by_name").notNull(),
+  note: text("note"),
+  parentId: text("parent_id"),
+});
 export const syncJobs = sqliteTable("sync_jobs", {
   id: text("id").primaryKey(),
   kind: text("kind").notNull(),
@@ -31,6 +38,18 @@ export const ownerContent = sqliteTable("owner_content", {
   published: text("published").notNull(),
   drafts: text("drafts").notNull(),
 }, table => [primaryKey({ columns: [table.scope, table.target] })]);
+export const ownerContentRevisions = sqliteTable("owner_content_revisions", {
+  id: text("id").primaryKey(),
+  scope: text("scope").notNull(),
+  target: text("target").notNull(),
+  draftKey: text("draft_key").notNull(),
+  revision: integer("revision").notNull(),
+  kind: text("kind", { enum: ["draft", "publish", "restore"] }).notNull(),
+  body: text("body").notNull(),
+  authorId: text("author_id").notNull(),
+  authorName: text("author_name").notNull(),
+  createdAt: integer("created_at").notNull(),
+}, table => [index("owner_content_revisions_target").on(table.scope, table.target, table.draftKey, table.createdAt)]);
 export const ownerRecommendationHistory = sqliteTable("owner_recommendation_history", {
   scope: text("scope").notNull(),
   build: integer("build").notNull(),

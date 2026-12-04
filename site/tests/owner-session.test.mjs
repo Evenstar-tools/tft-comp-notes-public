@@ -86,8 +86,9 @@ test("runtime-db auto-initializes schema on a brand-new database", async () => {
       .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
       .all();
     assert.deepEqual(tables.results.map(row => row.name), [
-      "audit_log", "invitations", "login_attempts", "memberships", "owner_content", "owner_recommendation_history",
-      "password_credentials", "sessions", "settings", "snapshots", "sync_jobs", "teams", "user_identities", "users", "web_guides",
+      "audit_log", "invitations", "login_attempts", "memberships", "owner_content", "owner_content_revisions",
+      "owner_recommendation_history", "password_credentials", "sessions", "settings", "snapshot_meta", "snapshots",
+      "sync_jobs", "teams", "user_identities", "users", "web_guides",
     ]);
 
     const inserted = await database()

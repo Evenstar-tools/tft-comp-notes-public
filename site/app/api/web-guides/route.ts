@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { webGuideInput } from "@/domain/web-guide";
-import { ApiError, apiError, requireDatabase, requirePermission } from "@/server/access";
+import { ApiError, apiError, assertCan, requireDatabase, requirePermission } from "@/server/access";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
-import { deleteWebGuide, freeWebGuideSlug, listWebGuides, publishWebGuide, readWebGuide, saveWebGuide, unpublishWebGuide } from "@/server/web-guides";
+import { deleteWebGuide, freeWebGuideSlug, listWebGuides, publishWebGuide, readWebGuide, readWebGuideHistory, restoreWebGuide, saveWebGuide, unpublishWebGuide } from "@/server/web-guides";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
@@ -10,6 +10,7 @@ const slug = z.string().min(1).max(60);
 const action = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("save"), revision: z.number().int().positive().nullable(), guide: webGuideInput }),
   z.strictObject({ action: z.literal("publish"), slug, revision: z.number().int().positive(), confirmWarnings: z.boolean() }),
+  z.strictObject({ action: z.literal("restore"), slug, id: z.string().uuid(), revision: z.number().int().positive() }),
   z.strictObject({ action: z.literal("unpublish"), slug }),
   z.strictObject({ action: z.literal("delete"), slug }),
 ]);
@@ -24,6 +25,12 @@ export async function GET(request: Request) {
       const base = suggest.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
       return Response.json({ slug: await freeWebGuideSlug(base.length >= 3 ? base : "guide") }, { headers });
     }
+    const history = params.get("history");
+    if (history !== null) {
+      const parsed = slug.safeParse(history);
+      if (!parsed.success) throw new ApiError(400, "网址短名无效");
+      return Response.json(await readWebGuideHistory(parsed.data), { headers });
+    }
     const requested = params.get("slug");
     if (requested !== null) return Response.json(await readWebGuide(requested), { headers });
     return Response.json({ guides: await listWebGuides() }, { headers });
@@ -34,8 +41,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    // Writing a guide on the site is for the owner and members with the publish role.
-    const user = await requirePermission(request, "publish");
+    const user = await requirePermission(request, "draft:write");
     requireDatabase();
     const parsed = action.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) {
@@ -43,6 +49,8 @@ export async function POST(request: Request) {
       throw new ApiError(400, fieldMessage(field));
     }
     const body = parsed.data;
+    if (body.action === "restore") return Response.json(await restoreWebGuide(user, body.slug, body.id, body.revision), { headers });
+    assertCan(user, "publish");
     if (body.action === "save") return Response.json(await saveWebGuide(user, body.guide, body.revision), { headers });
     if (body.action === "delete") {
       await deleteWebGuide(user, body.slug);

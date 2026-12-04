@@ -5,11 +5,15 @@ export type Actor = { userId: string; displayName: string };
 
 // Who did what and when. Recording is best effort: a failed write is logged
 // but never undoes the change it describes.
-export async function recordAudit(actor: Actor, action: string, target: string, summary: string, now = Date.now()) {
+export async function recordAudit(actor: Actor, action: string, target: string, summary: string, now = Date.now(), minInterval = 0) {
   try {
     await database().prepare(
-      "INSERT INTO audit_log (id,at,actor_id,actor_name,action,target,summary) VALUES (?,?,?,?,?,?,?)",
-    ).bind(randomUUID(), now, actor.userId, actor.displayName.slice(0, 40), action, target.slice(0, 200), summary.slice(0, 300)).run();
+      `INSERT INTO audit_log (id,at,actor_id,actor_name,action,target,summary)
+       SELECT ?,?,?,?,?,?,? WHERE ?=0 OR NOT EXISTS (
+         SELECT 1 FROM audit_log WHERE actor_id=? AND action=? AND target=? AND at>?
+       )`,
+    ).bind(randomUUID(), now, actor.userId, actor.displayName.slice(0, 40), action, target.slice(0, 200), summary.slice(0, 300),
+      minInterval, actor.userId, action, target.slice(0, 200), now - minInterval).run();
   } catch {
     console.error(JSON.stringify({ level: "error", msg: "Audit write failed", action }));
   }

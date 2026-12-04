@@ -43,6 +43,10 @@ test("drizzle migrations and runtime DDL produce the same tables", async () => {
       await migrated.batch(statements, "write");
     }
     assert.deepEqual(await describeTables(migrated), await describeTables(runtime));
+    for (const client of [runtime, migrated]) {
+      const { rows } = await client.execute("PRAGMA index_info(owner_content_revisions_target)");
+      assert.deepEqual(rows.map(column => column.name), ["scope", "target", "draft_key", "created_at"]);
+    }
   } finally {
     runtime.close();
     migrated.close();

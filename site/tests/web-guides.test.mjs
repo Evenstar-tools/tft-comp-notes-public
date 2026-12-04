@@ -208,7 +208,7 @@ test("web guide board stats use the current bound fixed-board sample and its dis
   ]), "六级：均名 4.25 · 1.2K 场 · 八级：等待首次统计（每日更新后出现） · 九级：未接入战绩");
 });
 
-test("publishing a web guide keeps the site on the repository and Feishu whole-section publishing is refused", async () => {
+test("publishing a web guide keeps the site on the repository and Feishu whole-section publishing is refused", async t => {
   const saved = { url: process.env.DATABASE_URL, token: process.env.DATABASE_AUTH_TOKEN, code: process.env.OWNER_ACCESS_CODE };
   process.env.DATABASE_URL = "file::memory:";
   process.env.DATABASE_AUTH_TOKEN = "web-guides-1";
@@ -218,7 +218,8 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
   try {
     const { newOwnerSession, ownerCookieName } = await import("../server/owner-session.ts");
     const { GET, POST } = await import("../app/api/web-guides/route.ts");
-    const { publishedSnapshotSource, publishSections } = await import("../server/publication.ts");
+    const { installPublication, publishedSnapshotSource, publishSections } = await import("../server/publication.ts");
+    const actor = { userId: "edgeone-owner", displayName: "站主" };
     const { publishBoardPositions } = await import("../server/publish-board.ts");
     globalThis.webGuideTestCookies = { [ownerCookieName]: newOwnerSession() };
     const post = body => POST(new Request("http://127.0.0.1/api/web-guides", {
@@ -267,12 +268,12 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
     const free = [...Array(28).keys()].find(position => !taken.has(position));
     const moved = repoBoard.pieces.map((piece, index) => index === 0 ? { ...piece, position: free } : piece);
     await publishBoardPositions(live.publication.id, "ocean-ashe-lulu",
-      { id: repoBoard.id, pieces: moved, instrumentPositions: repoBoard.instrumentPositions }, boardContentVersion(repoBoard));
+      { id: repoBoard.id, pieces: moved, instrumentPositions: repoBoard.instrumentPositions }, actor, boardContentVersion(repoBoard));
     const afterEdit = await publishedSnapshotSource();
     assert.notEqual(afterEdit.publication.id, live.publication.id);
     assert.ok(afterEdit.publication.sections.some(section => section.id === "web-ashe-lulu"));
 
-    await assert.rejects(publishSections("draft", ["x"], []), { status: 409 });
+    await assert.rejects(publishSections("draft", ["x"], [], actor), { status: 409 });
 
     assert.equal((await post({ action: "delete", slug: guide.slug })).status, 409, "a live guide is taken offline first");
     assert.equal((await post({ action: "unpublish", slug: guide.slug })).status, 200);
@@ -303,6 +304,116 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
     const updatedList = await (await GET(new Request("http://127.0.0.1/api/web-guides"))).json();
     assert.deepEqual(updatedList.guides[0].boards.map(board => board.stats), ["pending", "off"]);
     assert.equal((await post({ action: "publish", slug: guide.slug, revision: initial.revision, confirmWarnings: true })).status, 409);
+
+    await t.test("web guide history is isolated by short name and restore only changes the draft", async () => {
+      const history = () => GET(new Request("http://127.0.0.1/api/web-guides?history=" + guide.slug));
+      const firstHistory = await (await history()).json();
+      assert.deepEqual(firstHistory.entries.map(row => row.kind), ["draft", "draft"]);
+      assert.equal(firstHistory.entries[0].authorName, actor.displayName);
+      assert.equal((await post({ action: "save", revision: updated.revision, guide: withVariant })).status, 200);
+      assert.equal((await (await history()).json()).entries.length, 2);
+      const current = await (await GET(new Request("http://127.0.0.1/api/web-guides?slug=" + guide.slug))).json();
+      const published = await post({ action: "publish", slug: guide.slug, revision: current.revision, confirmWarnings: true });
+      assert.equal(published.status, 200);
+      const beforeRestore = await publishedSnapshotSource();
+      const versions = await (await history()).json();
+      assert.deepEqual(versions.entries.map(row => row.kind), ["publish", "draft", "draft"]);
+      assert.equal(versions.current.lastPublishedBy, actor.displayName);
+      const old = versions.entries.at(-1);
+      const restore = { action: "restore", slug: guide.slug, id: old.id, revision: current.revision };
+      assert.equal((await post({ ...restore, revision: current.revision - 1 })).status, 409);
+
+      const { createSession, sessionCookieName } = await import("../server/auth/session.ts");
+      const ownerCookie = globalThis.webGuideTestCookies;
+      try {
+        await client.batch([
+          "INSERT INTO users (id,display_name,created_at) VALUES ('history-member','小编',1)",
+          "INSERT INTO memberships (user_id,role,granted_by,granted_at) VALUES ('history-member','viewer','edgeone-owner',1)",
+        ], "write");
+        globalThis.webGuideTestCookies = { [sessionCookieName]: await createSession("history-member", null) };
+        assert.equal((await history()).status, 200);
+        assert.equal((await post(restore)).status, 403);
+        await client.execute("UPDATE memberships SET role='editor' WHERE user_id='history-member'");
+        const restored = await post(restore);
+        assert.equal(restored.status, 200);
+        assert.deepEqual((await restored.json()).draft, old.fields);
+        assert.equal((await post(restore)).status, 409);
+        assert.equal((await post({ ...restore, action: "publish", id: undefined, confirmWarnings: true })).status, 403);
+        const latest = await (await history()).json();
+        assert.equal(latest.entries[0].kind, "restore");
+        assert.equal(latest.current.lastEditedBy, "小编");
+        assert.equal(latest.current.lastPublishedBy, "站主");
+        assert.equal((await publishedSnapshotSource()).publication.id, beforeRestore.publication.id);
+        const staleSnapshotId = fresh();
+        await assert.rejects(installPublication({
+          kind: "repository-board-revision", id: staleSnapshotId, previousId: beforeRestore.publication.id,
+          publishedAt: new Date().toISOString(), boardOverrides: [], webGuides: beforeRestore.storedWebGuides,
+        }, actor, { webGuide: { draft: versions.entries[0].fields, revision: current.revision } }), { status: 409 });
+        const stale = await client.execute({
+          sql: "SELECT id FROM snapshots WHERE id=? UNION ALL SELECT id FROM snapshot_meta WHERE id=?",
+          args: [staleSnapshotId, staleSnapshotId],
+        });
+        assert.deepEqual(stale.rows, []);
+        assert.equal((await publishedSnapshotSource()).publication.id, beforeRestore.publication.id);
+        const audit = await client.execute("SELECT actor_id FROM audit_log WHERE action='content.restore'");
+        assert.deepEqual(audit.rows.map(row => row.actor_id), ["history-member"]);
+      } finally {
+        globalThis.webGuideTestCookies = ownerCookie;
+      }
+    });
+
+    await t.test("whole-site publishing records note and parent; rollback only changes the live pointer", async () => {
+      const { GET: publicationHistory, POST: publicationAction } = await import("../app/api/publication/route.ts");
+      const previousId = fresh();
+      const draftId = fresh();
+      const previous = { ...preview, id: previousId };
+      const selected = previous.sections.find(section => section.id === "ocean-ashe-lulu");
+      const draft = { ...previous, id: draftId, revision: 123, sections: [{ ...selected, title: "新标题" }] };
+      await client.batch([
+        { sql: "INSERT INTO snapshots (id, body, created_at) VALUES (?,?,?)", args: [previousId, JSON.stringify(previous), previous.publishedAt] },
+        { sql: "UPDATE settings SET value=? WHERE key='published_id'", args: [previousId] },
+        { sql: "INSERT INTO settings (key,value) VALUES ('document_draft',?)", args: [JSON.stringify(draft)] },
+      ], "write");
+      const url = "http://127.0.0.1/api/publication";
+      const submit = body => publicationAction(new Request(url, {
+        method: "POST", headers: { "Content-Type": "application/json", origin: "http://127.0.0.1" }, body: JSON.stringify(body),
+      }));
+      const env = { FEISHU_DOCUMENT_ID: "test-document", FEISHU_APP_ID: "test-app", FEISHU_APP_SECRET: "test-secret" };
+      const oldEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+      Object.assign(process.env, env);
+      const fetch = globalThis.fetch;
+      globalThis.fetch = async url => {
+        if (url === "https://accounts.feishu.cn/oauth/v3/token") return Response.json({ code: 0, access_token: "test-token", expires_in: 3600 });
+        assert.equal(url, "https://open.feishu.cn/open-apis/docx/v1/documents/test-document");
+        return Response.json({ code: 0, data: { document: { revision_id: draft.revision, title: "阵容笔记" } } });
+      };
+      try {
+        const body = { action: "publish", draftId, sectionIds: [selected.id] };
+        assert.equal((await submit({ ...body, note: "字".repeat(81) })).status, 400);
+        const result = await submit({ ...body, note: " 本轮更新 " });
+        assert.equal(result.status, 200);
+        const { live } = await result.json();
+        const meta = (await client.execute({ sql: "SELECT * FROM snapshot_meta WHERE id=?", args: [live.id] })).rows[0];
+        assert.deepEqual({ ...meta }, { id: live.id, created_by: actor.userId, created_by_name: actor.displayName, note: "本轮更新", parent_id: previousId });
+        const list = await (await publicationHistory(new Request(url))).json();
+        assert.deepEqual(list.history.find(row => row.id === live.id), { id: live.id, created_at: live.publishedAt,
+          created_by_name: actor.displayName, note: "本轮更新", parent_id: previousId });
+        assert.equal(list.history.find(row => row.id === previousId).created_by_name, null);
+        const counts = async () => (await client.execute("SELECT (SELECT count(*) FROM snapshots) AS snapshots, (SELECT count(*) FROM snapshot_meta) AS metadata")).rows;
+        const before = await counts();
+        assert.equal((await submit({ action: "rollback", id: previousId, expectedCurrentId: live.id })).status, 200);
+        assert.deepEqual(await counts(), before);
+        assert.equal((await publishedSnapshotSource()).publication.id, previousId);
+        const audit = await client.execute("SELECT actor_id FROM audit_log WHERE action='publication.rollback'");
+        assert.deepEqual(audit.rows.map(row => row.actor_id), [actor.userId]);
+      } finally {
+        globalThis.fetch = fetch;
+        for (const [key, value] of Object.entries(oldEnv)) {
+          if (value === undefined) delete process.env[key];
+          else process.env[key] = value;
+        }
+      }
+    });
   } finally {
     client.close();
     globalThis.webGuideTestCookies = undefined;
