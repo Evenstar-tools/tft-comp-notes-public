@@ -1,7 +1,7 @@
 import currentPatch from "@/data/current-patch.json";
 import { sectionTeams } from "@/domain/document-flow";
 import { publishedBoardContent } from "@/domain/published-board-layout";
-import { apiError, requireDatabase, requireOwner } from "@/server/access";
+import { apiError, requireDatabase, requirePermission } from "@/server/access";
 import { exportPublishedOwnerEdits } from "@/server/owner-content";
 import { ownerContentBasePublication } from "@/server/publication";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
-    await requireOwner(request);
+    await requirePermission(request, "export");
     requireDatabase();
     const publication = await ownerContentBasePublication();
     const sections = new Map(publication.sections.map(section => [section.id, section]));

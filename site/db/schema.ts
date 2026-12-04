@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
@@ -65,3 +65,40 @@ export const sessions = sqliteTable("sessions", {
   revokedAt: integer("revoked_at"),
   userAgent: text("user_agent"),
 });
+// Members and roles (P2). game is '*' for every game until JCC is added.
+export const memberships = sqliteTable("memberships", {
+  userId: text("user_id").notNull(),
+  game: text("game").notNull().default("*"),
+  role: text("role").notNull(),
+  grantedBy: text("granted_by").notNull(),
+  grantedAt: integer("granted_at").notNull(),
+}, table => [primaryKey({ columns: [table.userId, table.game] })]);
+export const passwordCredentials = sqliteTable("password_credentials", {
+  userId: text("user_id").primaryKey(),
+  loginName: text("login_name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+}, table => [uniqueIndex("password_credentials_login_name").on(table.loginName)]);
+// One-time links: joining as a new member, or resetting a member's password
+// (user_id set). Only the SHA-256 of the link token is stored.
+export const invitations = sqliteTable("invitations", {
+  id: text("id").primaryKey(),
+  role: text("role").notNull(),
+  userId: text("user_id"),
+  note: text("note"),
+  createdBy: text("created_by").notNull(),
+  createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+  usedBy: text("used_by"),
+  usedAt: integer("used_at"),
+  revokedAt: integer("revoked_at"),
+});
+export const auditLog = sqliteTable("audit_log", {
+  id: text("id").primaryKey(),
+  at: integer("at").notNull(),
+  actorId: text("actor_id").notNull(),
+  actorName: text("actor_name").notNull(),
+  action: text("action").notNull(),
+  target: text("target").notNull(),
+  summary: text("summary").notNull(),
+}, table => [index("audit_log_at").on(table.at)]);

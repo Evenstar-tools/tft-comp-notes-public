@@ -1,9 +1,11 @@
 import {
   apiError,
   ApiError,
+  assertCan,
   database,
-  requireOwner,
+  requirePermission,
 } from "@/server/access";
+import { recordAudit } from "@/server/auth/audit";
 import {
   draftDocument,
   editGuidePreview,
@@ -30,7 +32,7 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 export async function GET(request: Request) {
   try {
-    await requireOwner();
+    await requirePermission(request, "draft:read");
     const headers = { "Cache-Control": "no-store" };
     const snapshotId = new URL(request.url).searchParams.get("restore");
     if (snapshotId !== null) {
@@ -66,12 +68,16 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
-    await requireOwner(request);
+    const user = await requirePermission(request, "draft:write");
     const parsed = actionSchema.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "请求格式错误");
     const body = parsed.data;
-    if (body.action === "sync")
-      return Response.json({ draft: await synchronizeDocument() });
+    if (body.action !== "preview") assertCan(user, "publish");
+    if (body.action === "sync") {
+      const draft = await synchronizeDocument();
+      await recordAudit(user, "feishu.sync", "draft", "从飞书同步了草稿");
+      return Response.json({ draft });
+    }
     if (body.action === "preview") {
       await editGuidePreview(body.draftId, body.sectionId, body.primaryTeamId, body.summaryBlockId, body.stageTeamIds);
       return Response.json({ saved: true });
@@ -82,16 +88,14 @@ export async function POST(request: Request) {
         !Array.isArray(body.removeIds ?? [])
       )
         throw new ApiError(400, "章节选择格式错误");
-      return Response.json({
-        live: await publishSections(
-          body.draftId,
-          body.sectionIds,
-          body.removeIds ?? [],
-        ),
-      });
+      const live = await publishSections(body.draftId, body.sectionIds, body.removeIds ?? []);
+      await recordAudit(user, "publication.publish", "publication",
+        `发布了 ${body.sectionIds.length} 篇攻略${body.removeIds?.length ? `，下线 ${body.removeIds.length} 篇` : ""}`);
+      return Response.json({ live });
     }
     if (body.action === "rollback") {
       await restorePublication(body.id, body.expectedCurrentId);
+      await recordAudit(user, "publication.rollback", `snapshot:${body.id}`, "回滚到了一个历史发布版本");
       return Response.json({ live: await livePublication() });
     }
     throw new ApiError(400, "未知操作");

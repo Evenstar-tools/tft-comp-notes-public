@@ -1,6 +1,6 @@
 import { Editor } from "@/components/Editor";
 import { OwnerGate } from "@/components/OwnerGate";
-import { currentOwner, databaseConfigured } from "@/server/access";
+import { currentMember, databaseConfigured } from "@/server/access";
 import { listTeams } from "@/server/teams";
 import { editorLoadout } from "../editor-loadout";
 
@@ -15,7 +15,7 @@ export default async function OwnerEditorPage() {
     </OwnerGate>;
   }
   try {
-    const owner = await currentOwner();
+    const owner = await currentMember();
     if (owner) return <Editor ownerMode initialTeams={await listTeams(owner.userId)} {...editorLoadout} />;
   } catch {
     // The authenticated editor can retry loading the team list after hydration.

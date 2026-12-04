@@ -21,7 +21,7 @@ const {
 } = await import("../server/auth/session.ts");
 const { ensureOwnerUser, legacyOwnerId } = await import("../server/auth/users.ts");
 const { database, getDatabaseClient } = await import("../server/runtime-db.ts");
-const { currentOwner, requireOwner } = await import("../server/access.ts");
+const { currentUser, requireOwner } = await import("../server/access.ts");
 const { newOwnerSession, ownerCookieName } = await import("../server/owner-session.ts");
 
 const now = 1_800_000_000_000;
@@ -131,17 +131,17 @@ test("requireOwner accepts the owner's server session and earlier signed cookies
   await withDatabase(async () => {
     const owner = await ensureOwnerUser();
     globalThis.authTestCookies = { [sessionCookieName]: await createSession(owner, null) };
-    assert.deepEqual(await requireOwner(), { userId: owner, displayName: "站主" });
+    assert.deepEqual(await requireOwner(), { userId: owner, displayName: "站主", role: "owner" });
 
     // A session of another account is not the owner.
     await database().prepare("INSERT INTO users (id,display_name,status,created_at) VALUES ('member','成员','active',?)").bind(now).run();
     globalThis.authTestCookies = { [sessionCookieName]: await createSession("member", null) };
     await assert.rejects(requireOwner(), { status: 401 });
-    assert.equal(await currentOwner(), null);
+    assert.equal(await currentUser(), null);
 
     // Owners signed in before the switch keep their signed v1 cookie until it expires.
     globalThis.authTestCookies = { [ownerCookieName]: newOwnerSession() };
-    assert.deepEqual(await requireOwner(), { userId: owner, displayName: "站主" });
+    assert.deepEqual(await requireOwner(), { userId: owner, displayName: "站主", role: "owner" });
 
     globalThis.authTestCookies = {};
     await assert.rejects(requireOwner(), { status: 401 });

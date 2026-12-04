@@ -68,6 +68,7 @@ import { TeamStrip } from "./TeamStrip";
 import { TraitTracker } from "./TraitTracker";
 import { SelectionSheet, UnitBrowser, UnitDetails, type BrowserFilters } from "./UnitBrowser";
 import { request } from "./api";
+import { useCan } from "./OwnerSession";
 import { downloadBlob, exportTeamImage } from "./export-team";
 import { GuidePoster } from "./GuidePoster";
 import { clearGuideBoardTransfer, readGuideBoardSource, readGuideBoardTransfer, storeGuideBoardSource, type GuideBoardSource } from "./guide-board-transfer";
@@ -189,7 +190,9 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
   const [draftTeam, setDraftTeam] = useState<Team>(emptyTeam);
   const backupInput = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<BoardStage>("late");
-  const publishOriginal = !!guideTarget && stage === "late";
+  // Publishing a guide board needs the publish role; other members save their copy.
+  const canPublish = useCan("publish");
+  const publishOriginal = !!guideTarget && stage === "late" && canPublish;
   const team = useMemo(() => readTeamStage(draftTeam, stage), [draftTeam, stage]);
   const [showPoster, setShowPoster] = useState(false);
   const [saved, setSaved] = useState<Team[] | null>(initialTeams ?? null);
@@ -1363,7 +1366,7 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
               </div>
             )}
           </Popover>
-          {ownerMode && <Popover
+          {ownerMode && canPublish && <Popover
             label="飞书"
             icon={<FileText size={15} aria-hidden />}
             align="end"

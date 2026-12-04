@@ -15,6 +15,9 @@ import type { RestorePreview, WebEditEntry } from "@/domain/publication-review";
 import "./publication-manager.css";
 import { DocumentView } from "./DocumentView";
 import { request, jsonPost } from "./api";
+import { AccountPanel } from "./AccountPanel";
+import { MembersPanel } from "./MembersPanel";
+import { useCan } from "./OwnerSession";
 interface State {
   draft: DocumentDraft | null;
   live: Publication | null;
@@ -59,8 +62,13 @@ function PreviewChoices({ section, busy, save }: { section: Section; busy: boole
   </details>;
 }
 export function PublicationManager() {
-  const requested = useSearchParams().get("section");
-  const [tab, setTab] = useState<"web" | "feishu" | "history">(requested ? "feishu" : "web");
+  const params = useSearchParams();
+  const requested = params.get("section");
+  const requestedTab = params.get("tab");
+  const [tab, setTab] = useState<"web" | "feishu" | "history" | "members" | "account">(requested ? "feishu"
+    : requestedTab === "members" || requestedTab === "account" ? requestedTab : "web");
+  const canPublish = useCan("publish");
+  const canManage = useCan("members:manage");
   const [published, setPublished] = useState<string[]>([]);
   const [state, setState] = useState<State | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -201,8 +209,13 @@ export function PublicationManager() {
           飞书待发布章节{state?.draft && <span>{changed.length + missing.length}</span>}
         </button>
         <button type="button" aria-pressed={tab === "history"} onClick={() => setTab("history")}>发布历史</button>
+        {canManage && <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")}>成员</button>}
+        <button type="button" aria-pressed={tab === "account"} onClick={() => setTab("account")}>我的账号</button>
       </div>
-      {tab === "feishu" && <div className="publish-toolbar">
+      {tab === "members" && canManage && <MembersPanel />}
+      {tab === "account" && <AccountPanel />}
+      {!canPublish && ["feishu", "history"].includes(tab) && <p className="notice">当前身份可以查看，发布、同步和恢复需要「发布」身份。</p>}
+      {tab === "feishu" && canPublish && <div className="publish-toolbar">
         <button
           className="primary"
           disabled={busy}
@@ -287,7 +300,7 @@ export function PublicationManager() {
               {missing.filter(entry => removed.includes(entry.id)).map(entry => <li key={entry.id}>下线 {chapterTitle(entry)}</li>)}</ul>
           </section>}
           {recommendationBlocked && <p className="error" role="alert">{recommendation?.issues[0]}</p>}
-          <button
+          {canPublish && <button
             className="primary wide"
             disabled={busy || recommendationBlocked || (!selected.length && !removed.length)}
             onClick={async () => {
@@ -309,7 +322,7 @@ export function PublicationManager() {
           >
             {selected.length && removed.length ? `发布 ${selected.length} 项、下线 ${removed.length} 项` :
               selected.length ? `发布到公开站（${selected.length}）` : removed.length ? `确认下线（${removed.length}）` : "发布到公开站"}
-          </button>
+          </button>}
         </section>
         <section id="draft-preview" className="preview-panel">
           {section ? (
@@ -388,7 +401,7 @@ export function PublicationManager() {
           </li>)}</ul> : <p>所选快照没有适用的网页覆盖。</p>}
           <p className="helper">网页草稿独立保存，飞书原文保持原样。</p>
         </div>}
-        {restorePreview && <button disabled={busy} onClick={confirmRestore}>{busy ? "正在核对与恢复…" : "确认恢复此快照"}</button>}
+        {restorePreview && canPublish && <button disabled={busy} onClick={confirmRestore}>{busy ? "正在核对与恢复…" : "确认恢复此快照"}</button>}
         <details>
           <summary>最近飞书写回记录</summary>
           {state?.jobs.map((job) => (
