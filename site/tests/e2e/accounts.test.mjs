@@ -33,7 +33,11 @@ test("账号：站主与成员登录、退出、一次性邀请及发布权限",
         await goto(guest, path);
         await guest.getByRole("heading", { name: guideTitle, exact: true }).waitFor();
       } else {
-        assert.equal(await tabs.getByRole("button", { name: "网页攻略", exact: true }).count(), 0, label);
+        // Every member may read the web guide list; only 「发布」 gets the create and publish controls.
+        await tabs.getByRole("button", { name: "网页攻略", exact: true }).click();
+        const guides = member.getByRole("region", { name: "网页攻略", exact: true });
+        await guides.waitFor();
+        assert.equal(await guides.getByRole("button", { name: /新建|发布/ }).count(), 0, label);
         await tabs.getByRole("button", { name: "飞书待发布章节" }).click();
         await member.getByText("当前身份可以查看，发布、同步和恢复需要「发布」身份。").waitFor();
         assert.equal(await member.getByRole("button", { name: "同步飞书草稿" }).count(), 0);
