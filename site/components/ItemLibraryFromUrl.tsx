@@ -4,6 +4,7 @@ import { gearFilters, type GearPageParams } from "@/domain/gear-library";
 import { pendingAttribute } from "@/domain/item-library-url";
 import { itemGuideOrigin } from "@/domain/links";
 import { ItemLibrary } from "./ItemLibrary";
+import { ItemRequestsReady } from "./item-library-requests";
 
 type LibraryProps = ComponentProps<typeof ItemLibrary>;
 
@@ -38,6 +39,8 @@ export function ItemLibraryFromUrl() {
     if (hydrated) document.documentElement.removeAttribute(pendingAttribute);
   }, [hydrated]);
   return <div className="gear-url-scope">
-    <ItemLibrary key={urlProps ? "url" : "static"} {...(urlProps ?? staticProps)} />
+    <ItemRequestsReady value={hydrated}>
+      <ItemLibrary key={urlProps ? "url" : "static"} {...(urlProps ?? staticProps)} />
+    </ItemRequestsReady>
   </div>;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
 import currentPatch from "@/data/current-patch.json";
@@ -19,6 +19,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
 import { ConditionalGear } from "./ConditionalGear";
 import { ItemIcon } from "./ItemIcon";
+import { ItemRequestsReady } from "./item-library-requests";
 import { usePageReturnView } from "./usePageReturnView";
 import { WearerExclusion } from "./WearerExclusion";
 import { GearCategoryEmpty, GearCategoryNav } from "./GearCategoryNav";
@@ -493,7 +494,9 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
     const frame = requestAnimationFrame(() => buildsPanel.current?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [buildsOpen]);
+  const requestsReady = useContext(ItemRequestsReady);
   useEffect(() => {
+    if (!requestsReady) return;
     const controller = new AbortController();
     fetch("/api/item-guide-uses?" + new URLSearchParams({ item: item.id }), { signal: controller.signal })
       .then(async response => {
@@ -505,7 +508,7 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
         if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id });
       });
     return () => controller.abort();
-  }, [item.id]);
+  }, [item.id, requestsReady]);
   const radiant = item.category === "radiant";
   const special = item.category === "artifact" || item.category === "support";
   const cookRecipe = isCookRecipe(item);
