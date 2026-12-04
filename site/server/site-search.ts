@@ -173,7 +173,7 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
     const primary = teams[0];
     if (!primary || !sameEdition(data.id, currentPatch.seasonId) || section.category === heroAugmentCategory ||
         (request.sectionId && request.sectionId !== section.id)) return [];
-    const named = !requestedName || [section.title, ...families.flatMap(({ stat }) => [stat.name, ...(stat.aliases ?? [])])].some(nameMatches);
+    const named = !requestedName || [section.title, ...(section.searchAliases ?? []), ...families.flatMap(({ stat }) => [stat.name, ...(stat.aliases ?? [])])].some(nameMatches);
     if (named || teams.some(team => nameMatches(guideBoardName(team)))) guideFound = true;
     let options = teams.filter(team => named || nameMatches(guideBoardName(team)));
     options = options.filter(team => {
@@ -218,18 +218,18 @@ function guideHit(guide: SearchGuide, team: Team, detail?: string, unit?: Unit):
   const name = routeTitle ?? (guideBoardKind(section, team, teams[0]) === "过渡" ? section.title : boardTitle(section, team));
   const note = detail ?? team.webTitle;
   return {
-    id:team.id, name, href:guideLink(section.id,team.id), image:unit?.image,
+    id:team.id, name, href:guideLink(section,team.id), image:unit?.image,
     detail:note && !name.endsWith(note) ? note : undefined, category:boardLabels.get(team.id),
   };
 }
 
-function namedGuides(context: Context, term: string, exactTitleOnly: boolean) {
+function namedGuides(context: Context, term: string, exactTitleOnly: boolean, excludedSections?: Set<string>) {
   const titleTerm = key(displayGuideName(term));
   const rankTitle = (name: string) => Math.max(searchNameRank(term, [name]), searchNameRank(titleTerm, [displayGuideName(name)]));
   return context.guides.flatMap(guide => {
     const { section, teams, familiesByBoard } = guide;
     const titleRank = rankTitle(section.title);
-    if (!teams.length || (exactTitleOnly && titleRank !== 3)) return [];
+    if (!teams.length || excludedSections?.has(section.id) || (exactTitleOnly && titleRank !== 3)) return [];
     const augment = heroAugmentForGuide(section);
     return teams.flatMap(team => {
       const name = guideBoardName(team);
@@ -240,7 +240,7 @@ function namedGuides(context: Context, term: string, exactTitleOnly: boolean) {
       if (!rank) return [];
       const entry = titleScore && titleScore >= boardScore ? teams.find(board => board.id === section.reroll?.entryTeamId) : undefined;
       const hit = guideHit(guide, team, entry ? guideBoardName(entry) : team.id === teams[0].id ? undefined : name);
-      return [{ rank, sectionId: section.id, hit: entry ? { ...hit, href: guideLink(section.id, entry.id) } : hit }];
+      return [{ rank, sectionId: section.id, hit: entry ? { ...hit, href: guideLink(section, entry.id) } : hit }];
     });
   }).sort((a,b) => b.rank - a.rank)
     .filter((entry,i,all) => all.findIndex(other => other.sectionId === entry.sectionId) === i)
@@ -311,7 +311,7 @@ function gearRoutes(item: Item, context: Context, sampled: ReadonlySet<string>, 
       const wearers = board.pieces.filter(piece => sampled.has(piece.unitId) && piece.items.includes(item.id)).map(piece => piece.unitId);
       if (!wearers.length) return [];
       for (const id of wearers) {
-        if (!backups.has(id) && mainCarry(guide, board, data, id)) backups.set(id, guideLink(section.id, board.id));
+        if (!backups.has(id) && mainCarry(guide, board, data, id)) backups.set(id, guideLink(section, board.id));
       }
       return [[board.id, { board, wearers, population }] as const];
     }));
@@ -451,11 +451,15 @@ export async function performSiteSearch(input: string, exclude?: string, publica
 
   // A registered board name may include a level that would otherwise be parsed as a filter.
   if (extra.intent === "browse" && !extra.excluded && !extra.lowCosts) {
-    const hits = context.guides.flatMap(guide => {
-      const board = guideBoardBySearchAlias(guide.section.id, guide.teams, term);
-      return board ? [guideHit(guide, board)] : [];
-    }).slice(0, limit);
-    if (hits.length) return { query, intent: "browse", groups: [{ kind: "guides", title: "阵容攻略", hits }] };
+    const aliasHits = context.guides.flatMap(guide => {
+      const board = guideBoardBySearchAlias(guide.section.id, guide.teams, term, guide.section.searchAliases);
+      return board ? [{ sectionId: guide.section.id, hit: guideHit(guide, board) }] : [];
+    });
+    if (aliasHits.length) {
+      const excluded = new Set(aliasHits.map(row => row.sectionId));
+      const hits = [...aliasHits.map(row => row.hit), ...namedGuides(context, term, false, excluded)].slice(0, limit);
+      return { query, intent: "browse", groups: [{ kind: "guides", title: "阵容攻略", hits }] };
+    }
   }
 
   const standaloneFilter = homeGuideFilter(displayGuideName(extra.text), season);

@@ -1,10 +1,10 @@
 import { categoryLabel, isBoardScratchTitle } from "@/domain/document-flow";
-import { apiError, requireOwner } from "@/server/access";
+import { apiError, requirePermission } from "@/server/access";
 import { updatesCategory } from "@/domain/version-updates";
 import { blockText, documentId, readDocument } from "@/server/feishu";
 export async function GET() {
   try {
-    await requireOwner();
+    await requirePermission(undefined, "draft:read");
     const doc = await readDocument();
     let category = "资料说明";
     const sections: { id: string; title: string; level: number; category: string }[] = [];

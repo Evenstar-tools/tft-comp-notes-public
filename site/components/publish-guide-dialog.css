@@ -1,0 +1,34 @@
+.matrix-dialog.publish-guide-dialog { width: min(560px, calc(100% - 32px)); }
+.publish-guide-dialog .matrix-dialog-body { padding: 4px 18px 18px; }
+.publish-guide-form :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; }
+.publish-guide-form label.check input { width: auto; }
+.publish-guide-form { display: grid; gap: 12px; }
+.publish-guide-form label { display: grid; gap: 4px; font-weight: 600; }
+.publish-guide-form label.check { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.publish-guide-form small, .publish-guide-roles legend small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.publish-guide-form :is(input:not([type=checkbox]), select, textarea) {
+  min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--raised); color: var(--text); font: inherit; font-weight: 400;
+}
+.publish-guide-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.publish-guide-roles { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.publish-guide-roles legend { padding: 0 0 4px; font-weight: 600; }
+.publish-guide-roles button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--raised); color: var(--text); font: inherit; cursor: pointer;
+}
+.publish-guide-roles button b { color: var(--muted); font-weight: 400; font-size: 12px; }
+.publish-guide-roles button[data-role] { border-color: var(--accent, #c08a2b); background: color-mix(in srgb, var(--accent, #c08a2b) 14%, transparent); }
+.publish-guide-roles button[data-role] b { color: var(--accent-strong, #8a5a12); font-weight: 600; }
+.publish-guide-more summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.publish-guide-more input { width: 100%; margin-top: 6px; }
+.publish-guide-issues ul { display: grid; gap: 4px; margin: 0 0 6px; padding-left: 18px; }
+.publish-guide-issues .bad { color: var(--danger, #c92a2a); }
+.publish-guide-issues .warn { color: #a96c00; }
+.publish-guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.publish-guide-actions .helper { margin: 0; font-size: 12px; }
+.publish-guide-done { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.publish-guide-done p { flex-basis: 100%; margin: 0; }
+@media (max-width: 760px) {
+  .matrix-dialog.publish-guide-dialog { width: 100%; }
+}

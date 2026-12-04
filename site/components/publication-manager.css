@@ -54,7 +54,7 @@
 .restore-preview summary { cursor: pointer; }
 .restore-preview details li { white-space: pre-line; }
 @media (max-width: 560px) {
-  .publication-tabs { gap: 12px; margin-bottom: 16px; }
-  .publication-tabs button { padding-inline: 0; }
+  .publication-tabs { gap: 12px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+  .publication-tabs button { flex: none; padding-inline: 0; }
   .web-draft-row { gap: 10px; }
 }

@@ -7656,36 +7656,42 @@
           "ashe",
           "jax",
           "renekton"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "items": 3
+          }
         ]
       },
       "roster": [
         "ashe",
-        "bard",
         "galio",
         "jax",
+        "k-sante",
         "renekton",
         "taric"
       ],
       "population": 6,
-      "sampleScope": "艾希、贾克斯、雷克顿同场 · 鳄鱼排除指定输出装 · 不限结算人口",
-      "sampleNote": "鳄鱼排除指定输出装",
+      "sampleScope": "艾希携带三件装备，贾克斯、雷克顿同场 · 鳄鱼排除指定输出装 · 不限结算人口",
+      "sampleNote": "艾希三件装备，鳄鱼排除指定输出装",
       "systemSample": true,
-      "games": 3745,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdge-1&sf%5B0%5D%5B%21or%5D%5B1%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGage-1&sf%5B0%5D%5B%21or%5D%5B2%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJustice-1&sf%5B0%5D%5B%21or%5D%5B3%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Bloodthirster-1&sf%5B0%5D%5B%21or%5D%5B4%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_TitansResolve-1&sf%5B0%5D%5B%21or%5D%5B5%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Deathblade-1&sf%5B0%5D%5B%21or%5D%5B6%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_StrikersFlail-1&sf%5B0%5D%5B%21or%5D%5B7%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GiantSlayer-1&sf%5B0%5D%5B%21or%5D%5B8%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GuinsoosRageblade-1&sf%5B0%5D%5B%21or%5D%5B9%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5B%21or%5D%5B10%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HextechGunblade-1&sf%5B0%5D%5B%21or%5D%5B11%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Quicksilver-1&sf%5B0%5D%5B%21or%5D%5B12%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury-1&sf%5B0%5D%5B%21or%5D%5B13%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_RedBuff-1&sf%5B0%5D%5B%21or%5D%5B14%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGageRadiant-1&sf%5B0%5D%5B%21or%5D%5B15%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdgeRadiant-1&sf%5B0%5D%5B%21or%5D%5B16%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJusticeRadiant-1&sf%5B0%5D%5B%21or%5D%5B17%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury_Radiant-1&sf%5B0%5D%5B%21or%5D%5B18%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_GoldCollector-1&sf%5B0%5D%5B%21or%5D%5B19%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_HellfireHatchet-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "games": 3250,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1_.%2A_3&unit=DA_Jax19-1&unit=DA_Renekton19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdge-1&sf%5B0%5D%5B%21or%5D%5B1%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGage-1&sf%5B0%5D%5B%21or%5D%5B2%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJustice-1&sf%5B0%5D%5B%21or%5D%5B3%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Bloodthirster-1&sf%5B0%5D%5B%21or%5D%5B4%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_TitansResolve-1&sf%5B0%5D%5B%21or%5D%5B5%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Deathblade-1&sf%5B0%5D%5B%21or%5D%5B6%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_StrikersFlail-1&sf%5B0%5D%5B%21or%5D%5B7%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GiantSlayer-1&sf%5B0%5D%5B%21or%5D%5B8%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GuinsoosRageblade-1&sf%5B0%5D%5B%21or%5D%5B9%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5B%21or%5D%5B10%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HextechGunblade-1&sf%5B0%5D%5B%21or%5D%5B11%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Quicksilver-1&sf%5B0%5D%5B%21or%5D%5B12%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury-1&sf%5B0%5D%5B%21or%5D%5B13%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_RedBuff-1&sf%5B0%5D%5B%21or%5D%5B14%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGageRadiant-1&sf%5B0%5D%5B%21or%5D%5B15%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdgeRadiant-1&sf%5B0%5D%5B%21or%5D%5B16%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJusticeRadiant-1&sf%5B0%5D%5B%21or%5D%5B17%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury_Radiant-1&sf%5B0%5D%5B%21or%5D%5B18%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_GoldCollector-1&sf%5B0%5D%5B%21or%5D%5B19%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_HellfireHatchet-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        261,
-        455,
-        512,
-        524,
-        513,
-        556,
+        238,
+        433,
+        491,
+        494,
+        465,
         470,
-        454
+        367,
+        292
       ],
       "observedOn": "2026-12-04",
-      "mean": 4.706542056074766,
-      "topFourRate": 0.4678237650200267,
-      "winRate": 0.06969292389853138
+      "mean": 4.493230769230769,
+      "topFourRate": 0.5095384615384615,
+      "winRate": 0.07323076923076922
     },
     {
       "sectionId": "sample-block-0122",

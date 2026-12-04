@@ -746,6 +746,53 @@ test("a rebuilt fixed-board query retains its named-unit equipment filters", () 
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+test("a web guide board query is marked and checked on its own fixed roster", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib, importlib.util, sys",
+    "from types import SimpleNamespace",
+    "sys.path.insert(0, 'scripts')",
+    "mod = importlib.import_module('refresh-guide-distributions')",
+    "spec = importlib.util.spec_from_file_location('verify_data', 'scripts/verify-data-integrity.py')",
+    "verify = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(verify)",
+    "cohort = SimpleNamespace(build='12345', set_name='TFTSet19', window={'queue':'1100','patch':'19.1','b_patch':'b','days':'3'})",
+    "ids = {'renekton':'DA_Renekton19', 'ashe':'DA_Ashe19'}",
+    "board = {'sectionId':'web-guide', 'teamId':'board', 'population':2, 'roster':['ashe','renekton'], 'webGuide': True,",
+    "         'units':['DA_Ashe19-1','DA_Renekton19-1'], 'signature':'[2,[\"ashe\",\"renekton\"]]'}",
+    "plan = {'seasonId':'s19-live', 'build':cohort.build, 'boards':[board]}",
+    "row, = mod.prepare_board_queries({'records':[]}, plan, 's19-live', cohort, ids)",
+    "assert row['webGuide'] is True",
+    "errors = []",
+    "import re",
+    "source_ids = {source: unit for unit, source in ids.items()} | {'DA_Lulu19':'lulu', 'DA_Annie19':'annie'}",
+    "args = (row['conditions'], '12345', re.fullmatch(r'(\\d+\\.\\d+)([a-z]?)', '19.1b'), False, source_ids, 'row')",
+    "verify.check_web_guide_query(row, *args, errors)",
+    "assert errors == [], errors",
+    "verify.check_web_guide_query({**row, 'roster':['ashe']}, *args, errors)",
+    "assert errors, 'a roster that no longer matches its signature is rejected'",
+    "wrong_units = row['url'].replace('DA_Ashe19-1', 'DA_Lulu19-1').replace('DA_Renekton19-1', 'DA_Annie19-1')",
+    "wrong_windows = [('TFTSet19', 'TFTSet18'), ('queue=1100', 'queue=PBE'), ('patch=19.1', 'patch=19.2'),",
+    "                 ('b_patch=b', 'b_patch='), ('https://', 'http://'), ('/explorer', '/another-page')]",
+    "for url in [wrong_units, *(row['url'].replace(old, new) for old, new in wrong_windows)]:",
+    "    errors = []",
+    "    assert url != row['url']",
+    "    verify.check_web_guide_query({**row, 'url':url}, *args, errors)",
+    "    assert errors, f'wrong explorer query was accepted: {url}'",
+    "verify.collect_public_boards = lambda *_: ({('web-guide','board'): {}}, {}, {})",
+    "unmerged = {**row, 'conditions': {**row['conditions'], 'teamId': 'unmerged-board'}}",
+    "inventory = verify.release_inventory({'sections': []}, [], {'rows': []}, {'records': [row, unmerged]})",
+    "assert 'sample:fixed/board' in inventory and 'sample:fixed/unmerged-board' not in inventory, inventory",
+    "batch = {'patch':'Ranked 19.1b', 'window':'3 天', 'records':[{**row}, {**unmerged}, {**row, 'webGuide': None}]}",
+    "assert mod.retire_unplanned_web_guide_records(batch, plan) == ['unmerged-board']",
+    "kept, parked, repository = batch['records']",
+    "assert 'sourcePeriod' not in kept and 'sourcePeriod' not in repository, batch",
+    "assert parked['sourcePeriod']['window'].startswith('已停止统计'), parked",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
 test("targeted system core refresh subtracts overlaps by place without refreshing fixed boards", () => {
   const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
   const script = [

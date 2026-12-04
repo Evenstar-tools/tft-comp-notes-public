@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ApiError, apiError, requireDatabase, requireOwner } from "@/server/access";
+import { ApiError, apiError, requireDatabase, requirePermission } from "@/server/access";
+import { recordAudit } from "@/server/auth/audit";
 import { editablePublishedBoard, publishBoardFormation, publishBoardPositions } from "@/server/publish-board";
 import { teamBoardSchema, teamConditionsSchema } from "@/server/validate-team";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
@@ -36,7 +37,7 @@ const formation = submission.extend({
 
 export async function GET(request: Request) {
   try {
-    await requireOwner(request);
+    await requirePermission(request, "draft:read");
     const parsed = target.safeParse(Object.fromEntries(new URL(request.url).searchParams));
     if (!parsed.success) throw new ApiError(400, "缺少发布版本、章节或棋盘");
     const { publication, section, team: id } = parsed.data;
@@ -49,12 +50,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await requireOwner(request);
+    const user = await requirePermission(request, "publish");
     requireDatabase();
     const parsed = submission.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard } = parsed.data;
-    return Response.json(await publishBoardPositions(publicationId, sectionId, team, expectedBoard), { headers });
+    const result = await publishBoardPositions(publicationId, sectionId, team, expectedBoard);
+    await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘站位");
+    return Response.json(result, { headers });
   } catch (error) {
     return apiError(error, request);
   }
@@ -62,12 +65,14 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    await requireOwner(request);
+    const user = await requirePermission(request, "publish");
     requireDatabase();
     const parsed = formation.safeParse(await readJsonBody(request, bodyLimits.owner));
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard } = parsed.data;
-    return Response.json(await publishBoardFormation(publicationId, sectionId, team, expectedBoard), { headers });
+    const result = await publishBoardFormation(publicationId, sectionId, team, expectedBoard);
+    await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘阵容");
+    return Response.json(result, { headers });
   } catch (error) {
     return apiError(error, request);
   }

@@ -1,4 +1,4 @@
-import { apiError, database, requireDatabase, requireOwner, ApiError } from "@/server/access";
+import { apiError, database, requireDatabase, requirePermission, ApiError } from "@/server/access";
 import { validateTeam } from "@/server/validate-team";
 import { listTeams } from "@/server/teams";
 import { sectionTeams } from "@/domain/document-flow";
@@ -15,7 +15,7 @@ import { bodyLimits, readJsonBody } from "@/server/request-body";
 
 export async function GET(request: Request) {
   try {
-    const user = await requireOwner();
+    const user = await requirePermission(request, "draft:read");
     requireDatabase();
     const query = new URL(request.url).searchParams;
     if (query.has("catalog")) {
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
 }
 export async function PUT(request: Request) {
   try {
-    const user = await requireOwner(request);
+    const user = await requirePermission(request, "draft:write");
     requireDatabase();
     const team = validateTeam(await readJsonBody(request, bodyLimits.owner));
     const saved = {

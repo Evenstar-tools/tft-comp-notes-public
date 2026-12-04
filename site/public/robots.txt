@@ -6,3 +6,4 @@ User-agent: *
 # views of the same content; crawl the base pages only.
 Disallow: /items?
 Disallow: /emblems?
+Disallow: /invite

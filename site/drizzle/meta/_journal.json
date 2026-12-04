@@ -15,6 +15,27 @@
       "when": 1796309851644,
       "tag": "0001_owner_content_and_login_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796355046588,
+      "tag": "0002_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796357057763,
+      "tag": "0003_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796359483123,
+      "tag": "0004_web_guides",
+      "breakpoints": true
     }
   ]
 }

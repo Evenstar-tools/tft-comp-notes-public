@@ -1,7 +1,7 @@
 import type { Publication, Section } from "./document";
 import { sectionTeams, sharedConditionBoard } from "./document-flow.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
-import type { PlacementBatch } from "./guide-placement";
+import { allowsWebGuideStats, type PlacementBatch } from "./guide-placement.ts";
 import { usedPopulation } from "./team.ts";
 import type { Piece, Season, Team, TeamCondition } from "./types";
 import { sameEdition } from "./version-updates.ts";
@@ -64,16 +64,22 @@ export function publishedBoardRefreshPlan(
 ) {
   const review: { sectionId: string; teamId: string; signature: string }[] = [];
   const sampled: typeof review = [];
+  // Guides written on the site have no repository query; every board the
+  // author left in the daily stats is sampled by its fixed roster.
+  const webGuides = new Set((publication.webGuides ?? []).map(guide => guide.id));
   const boards = publication.sections.flatMap(section => {
     const sectionId = section.id;
     const data = section.gameData ?? publication.season;
+    const webGuide = webGuides.has(sectionId);
+
     const overridden = new Set((publication.boardOverrides ?? [])
       .filter(edit => edit.sectionId === sectionId && sameEdition(edit.edition, data.id)).map(edit => edit.teamId));
-    if (!overridden.size) return [];
+    if (!overridden.size && !webGuide) return [];
     const shared = sharedRequirements(section);
     return sectionTeams(section).flatMap(team => {
       const teamId = team.id;
-      if (!team.publishedRosterNeedsReview && !(team.publishedRosterChanged && overridden.has(teamId))) return [];
+      if (webGuide ? !allowsWebGuideStats(section, teamId)
+        : !team.publishedRosterNeedsReview && !(team.publishedRosterChanged && overridden.has(teamId))) return [];
       const roster = team.pieces.map(piece => piece.unitId).sort();
       const signature = boardQuerySignature(team.pieces);
       const population = usedPopulation(team.pieces);
@@ -88,7 +94,8 @@ export function publishedBoardRefreshPlan(
         sampled.push({ sectionId, teamId, signature });
         return [];
       }
-      return [{ sectionId, teamId, population, roster, units: roster.map(id => unitIds[id] + "-1"), signature }];
+      return [{ sectionId, teamId, population, roster, units: roster.map(id => unitIds[id] + "-1"), signature,
+        ...(webGuide && { webGuide: true as const }) }];
     });
   });
   return { boards, review, ...(sampled.length ? { sampled } : {}) };

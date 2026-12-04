@@ -9,12 +9,16 @@ import { movePiece } from "@/domain/team";
 import type { BoardInstrumentId, Team } from "@/domain/types";
 import { Board } from "./Board";
 import { jsonPost, request } from "./api";
+import { useCan } from "./OwnerSession";
 import "./guide-board-position-editor.css";
 
 type Target = { publicationId: string; sectionId: string; teamId: string; title: string; href: string };
 
+// Moving pieces publishes the board at once, so only members who may publish see it.
 export function GuideBoardPositionEditor(target: Target) {
   const [open, setOpen] = useState(false);
+  const canPublish = useCan("publish");
+  if (!canPublish) return null;
   return <>
     <button type="button" className="guide-zoom-trigger guide-position-trigger" aria-haspopup="dialog"
       title="修改当前公开棋盘站位" onClick={() => setOpen(true)}>

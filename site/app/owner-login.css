@@ -24,3 +24,12 @@
 }
 .owner-login a { color: var(--accent); }
 .owner-login [role="alert"] { color: var(--danger); }
+.owner-login .owner-login-feishu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 16px;
+  border-radius: 6px;
+}
+.owner-login .helper { margin-block: 8px; }

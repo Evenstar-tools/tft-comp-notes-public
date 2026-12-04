@@ -21,7 +21,7 @@ import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
 import { isLiveLaunchTransition, isOfficialEdition, isVersionUpdate, officialPatchNotes, sameEdition, versionUpdateLink } from "@/domain/version-updates";
 import { publishedSnapshot } from "@/server/publication";
-import { currentOwner, databaseConfigured } from "@/server/access";
+import { currentMember, databaseConfigured } from "@/server/access";
 import { applyAnnouncementEdits, publishedAnnouncementEdits } from "@/server/owner-content";
 import { announcementBaseline, announcementId, announcementKey, impactNoteId, updateCatalog, updateTitle } from "@/server/update-catalog";
 import placement from "@/data/guide-placement.json";
@@ -59,7 +59,7 @@ function patchImages(patch: PatchReference) {
 
 export default async function VersionUpdates({ searchParams }: { searchParams: Promise<{ entry?: string; q?: string; category?: string; lobby?: string }> }) {
   const [publication, { entry, q, category, lobby }, owner, edits] = await Promise.all([
-    publishedSnapshot(), searchParams, currentOwner(), publishedAnnouncementEdits(),
+    publishedSnapshot(), searchParams, currentMember(), publishedAnnouncementEdits(),
   ]);
   const { versions, activeVersions, intro, introReference, currentBuild, omittedBuildIds } = updateCatalog(publication);
   const requested = entry === "introduction" && introReference ? introReference.id : entry;

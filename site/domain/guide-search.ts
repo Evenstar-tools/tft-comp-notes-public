@@ -5,9 +5,12 @@ import { unitSearchNames } from "./unit-search.mjs";
 export const guideSearchKey = (line: string) => line.normalize("NFKC").toLowerCase().replace(/[\s·'’()./&_-]/g, "");
 const key = guideSearchKey;
 
-export function guideBoardBySearchAlias<T extends Pick<Team, "id">>(sectionId: string, boards: readonly T[], query: string) {
+// Nicknames written on a web guide open its default board.
+export function guideBoardBySearchAlias<T extends Pick<Team, "id">>(sectionId: string, boards: readonly T[], query: string, guideAliases: readonly string[] = []) {
   const term = key(query);
-  return term ? boards.find(board => guideBoardSearchAliases(sectionId, board.id).some(alias => key(alias) === term)) : undefined;
+  if (!term) return;
+  return boards.find(board => guideBoardSearchAliases(sectionId, board.id).some(alias => key(alias) === term)) ??
+    (guideAliases.some(alias => key(alias) === term) ? boards[0] : undefined);
 }
 
 export function splitGuideConditions(text: string) {

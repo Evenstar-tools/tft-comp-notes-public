@@ -51,7 +51,12 @@ export interface Section {
   teams?: Team[];
   primaryTeamId?: string;
   stageTeamIds?: string[];
+  boardSlugs?: Record<string, string>;
   summaryBlockId?: string;
+  /** Guide-level search nicknames written on the site; they open the default board. */
+  searchAliases?: string[];
+  /** Web guides: boards the daily refresh samples by their fixed roster. */
+  statsTeamIds?: string[];
   generatedRegions?: Record<string, { textId: string; imageId: string }>;
   reroll?: {
     entryTeamId?: string;
@@ -95,6 +100,7 @@ export interface Publication extends DocumentDraft {
   boardLayouts?: PublishedBoardLayout[];
   boardEdits?: PublishedBoardEdit[];
   boardOverrides?: PublishedBoardOverride[];
+  webGuides?: Section[];
   ownerHome?: HomeFields;
   retainedHomeSelections?: Array<{ sectionId: string; teamId: string }>;
 }

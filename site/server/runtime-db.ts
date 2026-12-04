@@ -9,6 +9,16 @@ const SCHEMA_STATEMENTS = [
   "CREATE TABLE IF NOT EXISTS owner_content (scope text NOT NULL, target text NOT NULL, revision integer NOT NULL, published_revision integer NOT NULL, published text NOT NULL, drafts text NOT NULL, PRIMARY KEY (scope,target))",
   "CREATE TABLE IF NOT EXISTS owner_recommendation_history (scope text NOT NULL, build integer NOT NULL, body text NOT NULL, PRIMARY KEY (scope,build))",
   "CREATE TABLE IF NOT EXISTS `login_attempts` (`key` text PRIMARY KEY NOT NULL, `count` integer NOT NULL, `window_start` integer NOT NULL, `locked_until` integer DEFAULT 0 NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS `users` (`id` text PRIMARY KEY NOT NULL, `display_name` text NOT NULL, `status` text DEFAULT 'active' NOT NULL, `created_at` integer NOT NULL, `last_login_at` integer)",
+  "CREATE TABLE IF NOT EXISTS `user_identities` (`provider` text NOT NULL, `subject` text NOT NULL, `user_id` text NOT NULL, `created_at` integer NOT NULL, PRIMARY KEY(`provider`, `subject`))",
+  "CREATE TABLE IF NOT EXISTS `sessions` (`id` text PRIMARY KEY NOT NULL, `user_id` text NOT NULL, `created_at` integer NOT NULL, `expires_at` integer NOT NULL, `last_seen_at` integer NOT NULL, `revoked_at` integer, `user_agent` text)",
+  "CREATE TABLE IF NOT EXISTS `memberships` (`user_id` text NOT NULL, `game` text DEFAULT '*' NOT NULL, `role` text NOT NULL, `granted_by` text NOT NULL, `granted_at` integer NOT NULL, PRIMARY KEY(`user_id`, `game`))",
+  "CREATE TABLE IF NOT EXISTS `password_credentials` (`user_id` text PRIMARY KEY NOT NULL, `login_name` text NOT NULL, `password_hash` text NOT NULL, `updated_at` integer NOT NULL)",
+  "CREATE UNIQUE INDEX IF NOT EXISTS `password_credentials_login_name` ON `password_credentials` (`login_name`)",
+  "CREATE TABLE IF NOT EXISTS `invitations` (`id` text PRIMARY KEY NOT NULL, `role` text NOT NULL, `user_id` text, `note` text, `created_by` text NOT NULL, `created_at` integer NOT NULL, `expires_at` integer NOT NULL, `used_by` text, `used_at` integer, `revoked_at` integer)",
+  "CREATE TABLE IF NOT EXISTS `audit_log` (`id` text PRIMARY KEY NOT NULL, `at` integer NOT NULL, `actor_id` text NOT NULL, `actor_name` text NOT NULL, `action` text NOT NULL, `target` text NOT NULL, `summary` text NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS `audit_log_at` ON `audit_log` (`at`)",
+  "CREATE TABLE IF NOT EXISTS `web_guides` (`slug` text PRIMARY KEY NOT NULL, `body` text NOT NULL, `revision` integer NOT NULL, `updated_by` text NOT NULL, `updated_at` integer NOT NULL, `published_revision` integer)",
 ];
 
 export const runtimeSchemaStatements: readonly string[] = SCHEMA_STATEMENTS;

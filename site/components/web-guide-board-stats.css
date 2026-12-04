@@ -1,0 +1,18 @@
+.web-guide-board-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.web-guide-board-stats li {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px;
+  border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; line-height: 1.5; white-space: nowrap;
+}
+.web-guide-board-stats b {
+  padding: 0 7px; border-radius: 999px; background: var(--line); font-weight: 600; font-size: 12px;
+}
+.web-guide-board-stats .num { font-variant-numeric: tabular-nums; }
+.web-guide-board-stats li[data-state="off"] { color: var(--muted); border-style: dashed; }
+.web-guide-board-stats li[data-state="pending"] { color: #a96c00; border-color: color-mix(in srgb, #e8a10c 45%, transparent); }
+.web-guide-board-stats li[data-state="in"] { color: var(--text); }
+.publish-guide-text, .web-guide-text {
+  margin: 0; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--line) 45%, transparent);
+  color: var(--muted); font-size: 13px;
+}
+.publish-guide-text a, .web-guide-text a { margin-left: 6px; font-weight: 600; }
+.web-guide-form .web-guide-text { grid-column: 1 / -1; }

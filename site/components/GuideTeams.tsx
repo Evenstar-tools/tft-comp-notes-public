@@ -17,7 +17,7 @@ import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwner
 import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlayerBoard } from "./player-team-storage";
 import { sectionTeams } from "@/domain/document-flow";
 import { allBlocks, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
-import { canonicalGuidePath, resolveBoardTeamId } from "@/domain/guide-slugs";
+import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
@@ -164,7 +164,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     function navigate() {
       const params = new URL(window.location.href).searchParams;
       const wantsPoster = params.get("poster") === "1";
-      setTeam(resolveBoardTeamId(section.id, params.get("team") ?? undefined) ?? defaultTeamId);
+      setTeam(resolveBoardTeamIdFor(section, params.get("team") ?? undefined) ?? defaultTeamId);
       setSelectedStage(boardStages.find(stage => stage === params.get("stage")));
       setSelectedFlex(params.get("flex") ?? undefined);
       setStage(false); setRouteNote(""); setPiece(""); setPrevious(""); setZoomed(false); setSampleView(undefined); setVariantOpen(false);
@@ -174,7 +174,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     }
     window.addEventListener("popstate", navigate);
     return () => window.removeEventListener("popstate", navigate);
-  }, [publicationId, defaultTeamId, section.id]);
+  }, [publicationId, defaultTeamId, section]);
   const closePiece = useCallback(() => {
     const origin = pieceOrigin.current;
     setPiece("");
@@ -217,7 +217,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const officialBoard = mainBoardActive ? showFlex ? flexPreview!.liveTeam : team
     : { ...readTeamStage(team, activeStage), id: team.id + "-" + activeStage };
   function boardViewLink(stage?: BoardStage, flex?: string) {
-    return canonicalGuidePath(section.id, team.id, { from: returnTo, stage: stage === mainStage ? undefined : stage, flex });
+    return canonicalGuidePath(section, team.id, { from: returnTo, stage: stage === mainStage ? undefined : stage, flex });
   }
   const guideHref = publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined;
   const canEditTarget = cloudOwner && publicationId && guideHref && currentEdition && mainBoardActive && !showFlex;
@@ -425,7 +425,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     if (next.id === team.id) return;
     setSelectedStage(undefined); setSelectedFlex(undefined);
     setPrevious(team.id); setTeam(next.id); setPiece(""); setStage(false); setZoomed(false); setSampleView(view);
-    if (publicationId) window.history.pushState(window.history.state, "", guideLink(section.id, next.id, returnTo));
+    if (publicationId) window.history.pushState(window.history.state, "", guideLink(section, next.id, returnTo));
   }
   function selectPiece(id: string, trigger?: HTMLButtonElement) {
     if (!id) { closePiece(); return; }
@@ -640,9 +640,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const conditionContext = {
     boardRows: equipmentConditions?.boardRows.map(row => conditionFromReader(row, equipmentConditions.wearer)) ?? [],
     guideRows: equipmentConditions?.sharedRows.map(row => conditionFromReader(row)) ?? [],
-    source: { teamId: conditionSource.id, title: guideBoardName(conditionSource), href: guideLink(section.id, conditionSource.id, returnTo) + "#" + guideConditionsAnchor },
+    source: { teamId: conditionSource.id, title: guideBoardName(conditionSource), href: guideLink(section, conditionSource.id, returnTo) + "#" + guideConditionsAnchor },
     reference: referenceConditions && { title: referenceConditions.label,
-      href: guideLink(section.id, referenceConditions.board.id, returnTo) + "#" + guideConditionsAnchor,
+      href: guideLink(section, referenceConditions.board.id, returnTo) + "#" + guideConditionsAnchor,
       rows: referenceConditions.rows.map(row => conditionFromReader(row, referenceConditions.wearer)) },
   };
   const conditionEditor = canEditTarget && sourceGuide && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}

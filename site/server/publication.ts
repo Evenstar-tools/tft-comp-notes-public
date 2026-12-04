@@ -75,7 +75,7 @@ function legacyRepositoryOverrides(base: Publication, legacy: Publication): Publ
   });
 }
 
-type PublishedSource = { publication: Publication; repository: boolean };
+type PublishedSource = { publication: Publication; repository: boolean; storedWebGuides?: Section[] };
 
 async function storedPublication(id?: string): Promise<PublishedSource | null> {
   const row = await database().prepare(
@@ -87,7 +87,7 @@ async function storedPublication(id?: string): Promise<PublishedSource | null> {
 async function decodeStoredPublication(row: StoredPublicationRow): Promise<PublishedSource> {
   const record = JSON.parse(row.body) as PublicationRecord;
   if (isRepositoryBoardRevision(record)) {
-    return { publication: publicationWithBoardRevision(await bundlePreviewSnapshot(), record), repository: true };
+    return { publication: publicationWithBoardRevision(await bundlePreviewSnapshot(), record), repository: true, storedWebGuides: record.webGuides };
   }
   // Older board writes stored a complete copy, without the draft or archive used for document publications.
   if (!row.has_document && !Array.isArray(record.boardOverrides) && record.previousId &&
@@ -442,6 +442,11 @@ export async function publishSections(
   sectionIds: string[],
   removeIds: string[],
 ) {
+  // A whole-section publish stores a full copy of the site. While the live
+  // site follows the repository, that copy would hide every later repository
+  // update and offer to delete guides that only exist in the repository.
+  if ((await publishedSnapshotSource()).repository)
+    throw new ApiError(409, "公开站现在以仓库内容为准，飞书章节不能整篇发布或下线。新攻略请在编辑器摆好棋盘后点「发布成攻略」。");
   const draft = await draftDocument();
   if (!draft || draft.id !== draftId)
     throw new ApiError(409, "预览已更新，请重新检查后发布");
