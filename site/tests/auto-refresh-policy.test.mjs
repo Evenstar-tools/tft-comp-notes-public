@@ -9,7 +9,7 @@ import { changedDataFiles, preflightReason, verifyAlignment, verifyCollectedModu
 import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
-import { launchClockStarts, pendingLaunchWindow, readLaunchClock, regularRefreshSlot, regularSlotClaimed,
+import { launchClockStarts, pendingLaunchWindow, planRegularSlot, readLaunchClock, regularRefreshSlot, regularSlotClaimed,
   selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
 import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
@@ -151,11 +151,13 @@ test("scheduled and manual refreshes publish only after uploading a verified can
   assert.match(workflow, /run-conditional-refresh\.mjs --profile "\$PROFILE" --output "\$REVIEW_OUTPUT"/);
   assert.match(workflow, /steps\.refresh\.outputs\.candidate == 'true'\s+uses: actions\/upload-artifact@v4/);
   assert.match(workflow, /steps\.plan\.outputs\.launch_marker != '' && steps\.review\.outcome == 'success'/);
-  const publication = workflow.indexOf("      - name: Publish verified data through protected main");
-  assert.ok(publication > workflow.indexOf("      - name: Upload data candidate"));
-  assert.doesNotMatch(workflow.slice(0, publication), /DATA_REFRESH_TOKEN|git push|gh pr |publish-auto-refresh/);
-  assert.match(workflow.slice(publication), /if: steps\.review\.outcome == 'success'/);
-  assert.match(workflow.slice(publication), /scripts\/publish-auto-refresh\.mjs --profile "\$PROFILE" --candidate "\$REVIEW_OUTPUT"/);
+  const credentials = workflow.indexOf("      - name: 核对自动发布凭据");
+  assert.ok(credentials > workflow.indexOf("      - name: Upload data candidate"));
+  assert.doesNotMatch(workflow.slice(0, credentials), /DATA_REFRESH_TOKEN|DATA_REFRESH_APP_PRIVATE_KEY|git push|gh pr |publish-auto-refresh/);
+  assert.match(workflow.slice(credentials), /核对自动发布凭据\s+if: steps\.review\.outcome == 'success'/);
+  assert.match(workflow, /if: steps\.review\.outcome == 'success' && vars\.DATA_REFRESH_APP_ID != ''\s+uses: actions\/create-github-app-token@v2/);
+  assert.match(workflow, /Publish verified data through protected main\s+if: steps\.review\.outcome == 'success'/);
+  assert.match(workflow, /scripts\/publish-auto-refresh\.mjs --profile "\$PROFILE" --candidate "\$REVIEW_OUTPUT"/);
 });
 
 test("the independent clock and natural event identify the same UTC slot, even across local daylight changes", () => {
@@ -184,6 +186,71 @@ test("only a claimed UTC slot suppresses the duplicate clock; a preview or a dif
   assert.equal(await check("Regular refresh slot 2026-12-02T01:17Z", "success"), true);
   assert.equal(await check("Regular refresh slot 2026-12-02T01:17Z", "skipped"), false);
   assert.equal(await check("Regular refresh slot 2026-12-01T01:17Z", "success"), false);
+});
+
+function regularRun(steps) {
+  return {
+    repository: "example/site", token: "test",
+    fetcher: async url => Response.json(url.includes("/workflows/")
+      ? { workflow_runs: [{ id: 42 }] }
+      : { jobs: [{ conclusion: steps.some(step => step.conclusion === "failure") ? "failure" : "success", steps }] }),
+  };
+}
+
+const claimedFastSlot = { name: "Regular refresh slot 2026-12-02T01:17Z", conclusion: "success",
+  completed_at: "2026-12-02T01:18:00Z" };
+
+test("自动派发按配置选择当日开放档位，与明确派发共用领取记录", async () => {
+  const request = { event: "workflow_dispatch", dispatchSlot: "auto", dispatchProfile: "fast",
+    now: Date.parse("2026-12-02T01:19:00Z") };
+  const explicit = regularRefreshSlot({ ...request, dispatchSlot: "2026-12-02T01:17Z" });
+  assert.deepEqual(await planRegularSlot(request, regularRun([])), { slot: explicit });
+  assert.match((await planRegularSlot(request, regularRun([claimedFastSlot]))).notice, /已派采，同一档仅执行一次/);
+  assert.equal(regularRefreshSlot({ ...request, now: Date.parse("2026-12-02T19:18:00Z") }).key, "2026-12-02T19:17Z");
+  assert.equal(regularRefreshSlot({ ...request, dispatchProfile: "daily",
+    now: Date.parse("2026-12-02T02:54:00Z") }).key, "2026-12-02T02:53Z");
+});
+
+test("自动派发在档位外正常跳过，窗口满 45 分钟关闭", async () => {
+  for (const [dispatchProfile, at] of [
+    ["fast", "2026-12-02T01:16:59Z"], ["fast", "2026-12-02T02:02:00Z"],
+    ["fast", "2026-12-02T02:54:00Z"], ["daily", "2026-12-02T01:18:00Z"],
+  ]) {
+    const result = await planRegularSlot({ event: "workflow_dispatch", dispatchSlot: "auto",
+      dispatchProfile, now: Date.parse(at) });
+    assert.equal(result.slot, undefined);
+    assert.match(result.notice, /跳过本次派发/);
+  }
+});
+
+const lateSchedule = { event: "schedule", schedule: "17 1 * * *", now: Date.parse("2026-12-02T06:30:00Z") };
+const collectedStep = { name: "Collect verified data for local review", conclusion: "success" };
+
+test("GitHub 定时迟到时，同档有有效回执就跳过", async () => {
+  for (const steps of [
+    [{ name: "记录常规档有效回执", conclusion: "success" }],
+    [collectedStep, { name: "Upload data candidate", conclusion: "success" },
+      { name: "Publish verified data through protected main", conclusion: "failure" }],
+    [collectedStep, { name: "Upload data candidate", conclusion: "skipped" },
+      { name: "Require verified collection", conclusion: "skipped" }],
+  ]) {
+    const result = await planRegularSlot(lateSchedule, regularRun([claimedFastSlot, ...steps]));
+    assert.deepEqual(result, { notice: "2026-12-02T01:17Z 该档已由其他触发完成" });
+  }
+});
+
+test("GitHub 定时迟到时，只有领取记录或其他档回执仍报丢档", async () => {
+  for (const steps of [
+    [],
+    [claimedFastSlot, collectedStep, { name: "Upload data candidate", conclusion: "skipped" },
+      { name: "Require verified collection", conclusion: "failure" }],
+    [claimedFastSlot, collectedStep, { name: "Upload data candidate", conclusion: "success" },
+      { name: "Verified launch data example/+4h", conclusion: "success" }],
+    [{ ...claimedFastSlot, name: "Regular refresh slot 2026-12-02T07:17Z" },
+      { name: "记录常规档有效回执", conclusion: "success" }],
+  ]) {
+    await assert.rejects(planRegularSlot(lateSchedule, regularRun(steps)), /丢档：.*2026-12-02T01:17Z/);
+  }
 });
 
 test("a review artifact applies to its recorded base and contains only verified paths", t => {

@@ -3,6 +3,7 @@
 [CmdletBinding()]
 param(
     [switch]$Install,
+    [switch]$Uninstall,
     [switch]$Listen,
     [switch]$Plan,
     [switch]$Check,
@@ -12,7 +13,7 @@ param(
     [string]$LaunchStarts
 )
 $ErrorActionPreference = 'Stop'
-$repository = 'Evenstar-tools/tft-comp-notes-public'
+$repository = if ($env:TFT_NOTES_REPOSITORY) { $env:TFT_NOTES_REPOSITORY } else { 'Evenstar-tools/tft-comp-notes-public' }
 $taskName = 'TFT Notes - dispatch refresh'
 $times = [ordered]@{'01:17'='fast'; '02:53'='daily'; '07:17'='fast'; '13:17'='fast'; '19:17'='fast'}
 $clockDir = Join-Path $env:LOCALAPPDATA 'TftNotes\RefreshClock'
@@ -20,6 +21,19 @@ $installed = Join-Path $clockDir 'refresh-clock.ps1'
 $selector = Join-Path $PSScriptRoot 'select-data-refresh-plan.mjs'
 $loginConfig = Join-Path $clockDir 'login-clock.json'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+
+if ($Uninstall) {
+    if (Test-Path -LiteralPath $loginConfig) { Remove-Item -LiteralPath $loginConfig }
+    if (Test-Path -LiteralPath $runKey) {
+        Remove-ItemProperty -LiteralPath $runKey -Name 'TftNotesRefreshClock' -ErrorAction SilentlyContinue
+    }
+    $task = Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction SilentlyContinue
+    if ($task) {
+        if ($task.State -eq 'Running') { Stop-ScheduledTask -InputObject $task }
+        Unregister-ScheduledTask -InputObject $task -Confirm:$false
+    }
+    return
+}
 
 if ($Listen) {
     # The mutex lives in this logon session. A second install updates the

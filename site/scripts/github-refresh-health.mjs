@@ -30,7 +30,7 @@ function runTitle(run) {
   if (run.event === "schedule" && title?.[2] === "schedule") return { schedule: title[1] };
   if (run.event === "workflow_dispatch" && title) {
     const value = title[2];
-    return { profile: title[1], preview: value === "preview",
+    return { profile: title[1], preview: value === "preview", auto: value === "auto",
       slot: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.000)?)?Z$/.test(value) ? time(value) : 0 };
   }
   return {};
@@ -58,7 +58,7 @@ async function inspectRun(run, read) {
   // Completed job logs are the public record of SCHEDULE/PROFILE for runs predating named slots.
   const logs = run.status === "completed" && job?.id && job.conclusion !== "skipped"
     ? await read(`/jobs/${job.id}/logs`, "text") : "";
-  if (logs.includes("已派采，同一档仅执行一次")) return;
+  if (logs.includes("已派采，同一档仅执行一次") || logs.includes("该档已由其他触发完成")) return;
   if (logs.includes("采集未完成的开服档") || steps.some(entry => /^Verified launch data /.test(entry.name))) return;
   const schedule = logEnv(logs, "SCHEDULE") || title.schedule;
   const planProfile = logEnv(logs, "PROFILE") || logEnv(logs, "DISPATCH_PROFILE");
@@ -66,15 +66,19 @@ async function inspectRun(run, read) {
   if (!profile && !schedule && run.conclusion !== "success") throw new Error("旧格式运行没有可核实的档位");
   if (!Object.hasOwn(profiles, profile) || (planProfile && profile !== planProfile)) return;
 
-  const marker = title.slot && step(`Regular refresh slot ${new Date(title.slot).toISOString().slice(0, 16)}Z`);
-  const clock = Boolean(title.slot && (run.status !== "completed" || marker?.conclusion === "success"));
-  const evidence = { profile, schedule, event: run.event, slot: title.slot, clock, createdAt: time(run.created_at),
+  const marker = title.auto ? steps.find(entry => /^Regular refresh slot \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(entry.name)) :
+    title.slot && step(`Regular refresh slot ${new Date(title.slot).toISOString().slice(0, 16)}Z`);
+  const slot = title.auto ? time(marker?.name.slice("Regular refresh slot ".length)) : title.slot;
+  if (title.auto && !slot && run.conclusion === "success") return;
+  const clock = Boolean(slot && (run.status !== "completed" || marker?.conclusion === "success"));
+  const evidence = { profile, schedule, event: run.event, slot, clock, auto: title.auto, createdAt: time(run.created_at),
     startedAt: time(job?.started_at) || time(run.run_started_at) || time(run.created_at),
     finishedAt: time(upload?.completed_at) || time(collect?.completed_at) || time(run.updated_at), url: run.html_url };
   if (run.status !== "completed") return { ...evidence, state: "running" };
   if (run.conclusion !== "success" && upload?.conclusion !== "success") {
-    const binding = /Error: (已绑定体系未对齐（[^\r\n]{1,150}）)/.exec(logs)?.[1];
-    return { ...evidence, state: "failed", reason: binding ?? run.conclusion };
+    const reason = /Error: (已绑定体系未对齐（[^\r\n]{1,150}）)/.exec(logs)?.[1] ??
+      /丢档：已错过 [^\r\n]{1,100}/.exec(logs)?.[0];
+    return { ...evidence, state: "failed", reason: reason ?? run.conclusion };
   }
   if (collect?.conclusion !== "success") return { ...evidence, state: "no-result" };
   if (upload?.conclusion === "success") {
@@ -125,12 +129,13 @@ export function formatGithubRefreshSlot(slot) {
     trace?.publication === "failed" ? "采集已出包，发布待处理" : descriptions[slot.state];
   const last = slot.latestCollection;
   const manual = slot.manual;
+  const trigger = trace?.auto ? "云定时派发" : trace?.clock ? "维护机派发" : "GitHub 定时";
   return `${profiles[slot.profile]} ${stamp(slot.due)} · ${outcome}` +
-    (trace ? `（${trace.clock ? "维护机派发" : "GitHub 定时"} · 启动 ${stamp(trace.startedAt)} · ${trace.reason ? `${trace.reason} · ` : ""}${trace.url}）` : "") +
+    (trace ? `（${trigger} · 启动 ${stamp(trace.startedAt)} · ${trace.reason ? `${trace.reason} · ` : ""}${trace.url}）` : "") +
     (slot.state === "late" ? `；产出于 ${stamp(trace.finishedAt)}` : "") +
     (slot.state === "launch" ? `（${slot.launchReason}）` : "") +
     (manual && manual.url !== last?.url ? `；另有${manual.slot ? "同档" : "同配置"}派发 ${descriptions[manual.state]}（${manual.url}）` : "") +
-    (last && last.url !== trace?.url ? `；最近${last.event === "workflow_dispatch" ? "手动" : ""}有效采集 ${stamp(last.finishedAt)}（${last.url}）` : "");
+    (last && last.url !== trace?.url ? `；最近${last.event === "workflow_dispatch" && !last.clock ? "手动" : ""}有效采集 ${stamp(last.finishedAt)}（${last.url}）` : "");
 }
 
 export async function githubRefreshHealth(read, { now = Date.now(), current, family } = {}) {
