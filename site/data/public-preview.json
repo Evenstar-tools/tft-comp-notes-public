@@ -32652,6 +32652,452 @@
           }
         ]
       }
+    },
+    {
+      "id": "jazz-demon-vayne",
+      "title": "爵士摇滚薇恩",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "jazz-demon-vayne-summary",
+          "type": "text",
+          "text": "高经济速九备选：前期连胜且攻速、大剑装充足才走，八级过渡后拉九开史密奇拼满爵士羁绊。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "高经济速九备选：前期连胜且攻速、大剑装充足才走，八级过渡后拉九开史密奇拼满爵士羁绊。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-lv8-heading",
+          "type": "heading",
+          "text": "八级 · 巴德洛克过渡",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 巴德洛克过渡"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-demon-vayne-lv8-step1",
+          "type": "bullet",
+          "text": "七级起战后存 85 金开派克，八级让前两排只站一人打一轮解锁弗拉基米尔；前期肉装先给斯维因，物理装先给两星薇恩或莎弥拉过渡。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级起战后存 85 金开派克，八级让前两排只站一人打一轮解锁弗拉基米尔；前期肉装先给斯维因，物理装先给两星薇恩或莎弥拉过渡。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-lv8-step2",
+          "type": "bullet",
+          "text": "八级用巴德和洛克先开四摇滚恶魔与八个非唯一羁绊稳血。停八结算偏弱，搜到两星薇恩和基本前排就存钱拉九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级用巴德和洛克先开四摇滚恶魔与八个非唯一羁绊稳血。停八结算偏弱，搜到两星薇恩和基本前排就存钱拉九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-lv9-heading",
+          "type": "heading",
+          "text": "九级 · 爵士史密奇薇恩",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 爵士史密奇薇恩"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-demon-vayne-lv9-step1",
+          "type": "bullet",
+          "text": "上九先凑九个非唯一羁绊解锁史密奇；史密奇到手后换下巴德与洛克，上芮尔、史密奇和永恩吃满爵士乐加成。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "上九先凑九个非唯一羁绊解锁史密奇；史密奇到手后换下巴德与洛克，上芮尔、史密奇和永恩吃满爵士乐加成。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-lv9-step2",
+          "type": "bullet",
+          "text": "肉装转给两星芮尔单顶前排，薇恩带羊刀、无尽、海妖打持续输出，余战士装给派克，余法装给弗拉基米尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "肉装转给两星芮尔单顶前排，薇恩带羊刀、无尽、海妖打持续输出，余战士装给派克，余法装给弗拉基米尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-loadouts",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-demon-vayne-loadout-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 爵士史密奇薇恩\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：芮尔。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：派克。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：弗拉基米尔。蓝霸符、珠光护手、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 爵士史密奇薇恩\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：芮尔。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：派克。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：弗拉基米尔。蓝霸符、珠光护手、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-loadout-lv8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 巴德洛克过渡\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：斯维因。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：派克。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：弗拉基米尔。蓝霸符、珠光护手、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 巴德洛克过渡\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：斯维因。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：派克。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：弗拉基米尔。蓝霸符、珠光护手、虚空之杖。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+          "name": "九级 · 爵士史密奇薇恩",
+          "category": "待分类",
+          "notes": "上九解锁史密奇后下巴德、洛克，换上芮尔、史密奇与永恩开满八羁绊加节拍大师。",
+          "revision": 1,
+          "updatedAt": "2026-12-04T08:30:00.000000+00:00",
+          "sectionId": "jazz-demon-vayne",
+          "boardRole": "stage",
+          "instrumentPositions": {
+            "infernalIdol": 0
+          },
+          "pieces": [
+            {
+              "instanceId": "jdv9-galio",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv9-rell",
+              "unitId": "rell",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "jdv9-swain",
+              "unitId": "swain",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv9-yone",
+              "unitId": "yone",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv9-pyke",
+              "unitId": "pyke",
+              "position": 13,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "jdv9-vlad",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "jdv9-smeech",
+              "unitId": "smeech",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "jdv9-samira",
+              "unitId": "samira",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv9-vayne",
+              "unitId": "vayne",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_RunaansHurricane"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039",
+          "name": "八级 · 巴德洛克过渡",
+          "category": "待分类",
+          "notes": "八级先用巴德、洛克开四摇滚恶魔配八羁绊过渡，不建议久留八级，稳血后尽快拉九开史密奇。",
+          "revision": 1,
+          "updatedAt": "2026-12-04T08:30:00.000000+00:00",
+          "sectionId": "jazz-demon-vayne",
+          "boardRole": "stage",
+          "instrumentPositions": {
+            "infernalIdol": 0
+          },
+          "pieces": [
+            {
+              "instanceId": "jdv8-galio",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv8-swain",
+              "unitId": "swain",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "jdv8-locke",
+              "unitId": "locke",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv8-pyke",
+              "unitId": "pyke",
+              "position": 13,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "jdv8-vlad",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 1,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "jdv8-bard",
+              "unitId": "bard",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv8-samira",
+              "unitId": "samira",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "jdv8-vayne",
+              "unitId": "vayne",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_RunaansHurricane"
+              ]
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+        "name": "九级 · 爵士史密奇薇恩",
+        "category": "待分类",
+        "notes": "上九解锁史密奇后下巴德、洛克，换上芮尔、史密奇与永恩开满八羁绊加节拍大师。",
+        "revision": 1,
+        "updatedAt": "2026-12-04T08:30:00.000000+00:00",
+        "sectionId": "jazz-demon-vayne",
+        "boardRole": "stage",
+        "instrumentPositions": {
+          "infernalIdol": 0
+        },
+        "pieces": [
+          {
+            "instanceId": "jdv9-galio",
+            "unitId": "galio",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "jdv9-rell",
+            "unitId": "rell",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_FrozenHeart",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "jdv9-swain",
+            "unitId": "swain",
+            "position": 5,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "jdv9-yone",
+            "unitId": "yone",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "jdv9-pyke",
+            "unitId": "pyke",
+            "position": 13,
+            "stars": 2,
+            "items": [
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_SteraksGage"
+            ]
+          },
+          {
+            "instanceId": "jdv9-vlad",
+            "unitId": "vladimir",
+            "position": 17,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "jdv9-smeech",
+            "unitId": "smeech",
+            "position": 21,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "jdv9-samira",
+            "unitId": "samira",
+            "position": 25,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "jdv9-vayne",
+            "unitId": "vayne",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_RunaansHurricane"
+            ]
+          }
+        ]
+      },
+      "summaryBlockId": "jazz-demon-vayne-summary",
+      "primaryTeamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+      "stageTeamIds": [
+        "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039"
+      ],
+      "reroll": {
+        "entryTeamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+        "stages": [
+          {
+            "teamId": "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039",
+            "name": "8级 · 巴德洛克过渡",
+            "notes": "八级先开四摇滚恶魔和八个非唯一羁绊稳血，存钱拉九开史密奇。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+            "parentTeamId": "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039",
+            "name": "9级 · 爵士史密奇薇恩",
+            "notes": "上九解锁史密奇后下巴德、洛克，补芮尔、史密奇与永恩成型。",
+            "boardRole": "stage"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
     }
   ],
   "season": {

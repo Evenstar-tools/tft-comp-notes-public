@@ -8350,6 +8350,83 @@
       "mean": 2.85,
       "topFourRate": 0.8498171687271461,
       "winRate": 0.21626327703290962
+    },
+    {
+      "sectionId": "jazz-demon-vayne",
+      "population": 9,
+      "roster": [
+        "galio",
+        "pyke",
+        "rell",
+        "samira",
+        "smeech",
+        "swain",
+        "vayne",
+        "vladimir",
+        "yone"
+      ],
+      "querySignature": "[9,[\"galio\",\"pyke\",\"rell\",\"samira\",\"smeech\",\"swain\",\"vayne\",\"vladimir\",\"yone\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Galio19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Samira19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Vayne19-1&unit=DA_Vladimir19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        1422,
+        1347,
+        1297,
+        1168,
+        893,
+        654,
+        396,
+        133
+      ],
+      "games": 7310,
+      "observedOn": "2026-12-04",
+      "mean": 3.41,
+      "topFourRate": 0.7160054719562243,
+      "winRate": 0.1945280437756498
+    },
+    {
+      "sectionId": "jazz-demon-vayne",
+      "population": 8,
+      "roster": [
+        "bard",
+        "galio",
+        "locke",
+        "pyke",
+        "samira",
+        "swain",
+        "vayne",
+        "vladimir"
+      ],
+      "querySignature": "[8,[\"bard\",\"galio\",\"locke\",\"pyke\",\"samira\",\"swain\",\"vayne\",\"vladimir\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Pyke19-1&unit=DA_Samira19-1&unit=DA_Swain19-1&unit=DA_Vayne19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        0,
+        0,
+        3,
+        11,
+        26,
+        29,
+        38,
+        28
+      ],
+      "games": 135,
+      "observedOn": "2026-12-04",
+      "mean": 6.27,
+      "topFourRate": 0.1037037037037037,
+      "winRate": 0.0
     }
   ],
   "renataNasusReference": {

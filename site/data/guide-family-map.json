@@ -764,6 +764,35 @@
         "DA_Yorick19",
         "DA_Zac19"
       ]
+    },
+    {
+      "clusterId": "430039",
+      "sourceName": "Demon Vision Vayne",
+      "name": "爵士摇滚薇恩",
+      "sectionId": "jazz-demon-vayne",
+      "teamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+      "aliases": [
+        "爵士乐薇恩",
+        "爵士薇恩",
+        "爵士VN",
+        "爵士乐VN"
+      ],
+      "carryIds": [
+        "vayne",
+        "pyke"
+      ],
+      "url": "https://www.metatft.com/comps#DA_DemonVision19-DA_Vayne19-DA_Trickshot19",
+      "representativeUnits": [
+        "DA_Galio19",
+        "DA_Pyke19",
+        "DA_Rell19",
+        "DA_Samira19",
+        "DA_Smeech19",
+        "DA_Swain19",
+        "DA_Vayne19",
+        "DA_Vladimir19",
+        "DA_Yone19"
+      ]
     }
   ]
 }
