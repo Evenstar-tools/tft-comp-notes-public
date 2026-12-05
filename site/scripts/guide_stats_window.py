@@ -6,12 +6,12 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 WINDOW_KEYS = {"queue", "patch", "b_patch", "days", "rank"}
 RANKS = set("IRON BRONZE SILVER GOLD PLATINUM EMERALD DIAMOND MASTER GRANDMASTER CHALLENGER".split())
-ITEM_GROUP_KEY = re.compile(r"sf\[0\]\[(!?or)\]\[(\d+)\]\[unit_item_unique\]")
+ITEM_GROUP_KEY = re.compile(r"sf\[0\]\[(!?or|and)\]\[(\d+)\]\[unit_item_unique\]")
 ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+)-1")
 
 
 def equipped_item_group(pairs, allowed_units):
-    """Preserve one Explorer group of alternatives on a named holder."""
+    """Preserve one Explorer equipment filter group on a named holder."""
     group = [(key, value) for key, value in pairs if key.startswith("sf[")]
     if not group:
         return []
