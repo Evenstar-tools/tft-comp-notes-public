@@ -13,7 +13,7 @@ import { season } from "@/data";
 import { validHomeReturn } from "@/lib/home-position";
 import { validHeroReturn } from "@/domain/library-navigation";
 import { validAugmentReturn } from "@/domain/augment-library";
-import { validVersionReturn } from "@/domain/guide-reading";
+import { guideMainLevel, guideMainTeam, validVersionReturn } from "@/domain/guide-reading";
 import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import { patchRecommendationLabels } from "@/domain/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
@@ -79,9 +79,10 @@ export default async function Guide({
       const sibling = siblings.find(variant => variant.sectionId === candidate.id && system.boardIds.includes(variant.teamId));
       return sibling ? [{ ...system, change: sibling.change }] : [];
     }));
-  const authoredTeam = section.reroll?.entryTeamId ?? preferred?.id ?? section.primaryTeamId ?? sectionTeams(section)[0]?.id;
+  const teams = sectionTeams(section);
+  const authoredTeam = guideMainTeam(section, teams, preferred)?.id;
   const allowSibling = team === undefined && !initialStage && !initialFlex && !linkParams.poster && !linkParams.stats;
-  const selection = selectGuideSystem([...localSystems, ...siblingSystems], { sectionId: section.id, teamId: authoredTeam }, allowSibling);
+  const selection = selectGuideSystem([...localSystems, ...siblingSystems], { sectionId: section.id, teamId: authoredTeam, level: guideMainLevel(section, teams) }, allowSibling);
   if (selection.sectionId !== section.id) {
     const sibling = live.sections.find(candidate => candidate.id === selection.sectionId);
     redirect(canonicalGuidePath(sibling ?? selection.sectionId, selection.teamId, linkParams));

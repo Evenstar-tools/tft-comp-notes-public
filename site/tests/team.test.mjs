@@ -1,12 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { emptyTeam, guideBoardKind, relatedUnitIds, traitCounts, movePiece, teamFromCombo, teamText, usedPopulation, mixedForms, conflictingForm, splitAlternate, stackPiece, switchAlternate, switchForm } from "../domain/team.ts";
+import { emptyTeam, relatedUnitIds, traitCounts, movePiece, teamFromCombo, teamText, usedPopulation, mixedForms, conflictingForm, splitAlternate, stackPiece, switchAlternate, switchForm } from "../domain/team.ts";
+import { boardLevel, boardLevelWarning, guideBoardKind, guideMainTeam } from "../domain/guide-reading.ts";
 import { createId } from "../domain/id.ts";
 import { readTeamStage, writeTeamStage } from "../domain/team-stages.ts";
 const season = JSON.parse(
   fs.readFileSync(new URL("../data/season.json", import.meta.url), "utf8"),
 );
+
+test("authored speed and stage levels survive extra pieces, with actual population as the fallback", () => {
+  const pieces = Array.from({ length: 10 }, (_, position) => ({ unitId: "ahri", position }));
+  const main = { id: "a", name: "阿狸", pieces };
+  const upgrade = { id: "b", name: "九人口 · 补卡", pieces };
+  const fallback = { id: "c", name: "未标等级", pieces: pieces.slice(0, 3), flexSlots: [{ position: 5 }] };
+  const section = { id: "test", blocks: [{ type: "text", text: "打法：速八运营" }],
+    primaryTeamId: main.id, teams: [main, upgrade, fallback], stageTeamIds: [upgrade.id, fallback.id] };
+  assert.equal(boardLevel(section, main), 8);
+  assert.equal(boardLevel({ ...section, blocks: [{ type: "text", text: "打法：95" }] }, main), 9);
+  assert.equal(boardLevel(section, upgrade), 9);
+  assert.equal(boardLevel(section, fallback), 4);
+  assert.equal(guideBoardKind(section, upgrade, main), "上限");
+  assert.equal(guideBoardKind(section, fallback, main), "过渡");
+  assert.match(boardLevelWarning(section, main), /8级主盘.*10 个棋子.*灵活位/);
+  assert.equal(boardLevelWarning(section, { ...main, pieces: pieces.slice(0, 8) }), undefined);
+  assert.equal(boardLevelWarning(section, fallback), undefined);
+
+  const opener = { ...fallback, name: "同路入口" };
+  const staged = { ...section, primaryTeamId: upgrade.id, teams: [upgrade, opener],
+    reroll: { stages: [{ teamId: opener.id, name: "8级 · 入口", parentTeamId: upgrade.id, boardRole: "stage" }] } };
+  assert.equal(boardLevel(staged, opener), 8);
+  assert.equal(guideMainTeam(staged, staged.teams), opener);
+});
 
 test("editing three stages keeps board contents separate and the latest populated board at the root", () => {
   const original = { id: "legacy", name: "原阵容", revision: 4, pieces: [{unitId:"jinx", position:20, stars:2, items:["bow"]}], instrumentPositions: { maracas: 15 } };

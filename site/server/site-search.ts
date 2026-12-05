@@ -14,7 +14,7 @@ import { boardTitle } from "@/domain/guide-families";
 import { currentRecommendationEvidence, guideDirectoryTier, guideFamilyRows, guideTierLabels, recommendationGroup, recommendationTier,
   type GuideFamilyBatch } from "@/domain/guide-family-stats";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "@/domain/reroll-stages";
-import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideUnitMatch, isEditorialSection, primaryFirst, readingNotes, sourceSummary } from "@/domain/guide-reading";
+import { boardLevel, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideUnitMatch, isEditorialSection, primaryFirst, readingNotes, sourceSummary } from "@/domain/guide-reading";
 import { guideBoardBySearchAlias, guideSearchKey, guideTraitNames, guideWearerQuery, homeGuideFilter, openingSearch } from "@/domain/guide-search";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
 import { heroAugmentSearchQuery } from "@/domain/hero-augment-search";
@@ -28,7 +28,7 @@ import {
   type BoardHit, type CarryHit, type SearchGearDetail, type SiteSearchContext, type SiteSearchGroup, type SiteSearchHit, type SiteSearchResponse,
 } from "@/domain/site-search";
 import type { Item, Team, Unit } from "@/domain/types";
-import { guideBoardKind, traitCounts, usedPopulation } from "@/domain/team";
+import { traitCounts, usedPopulation } from "@/domain/team";
 import { displayGuideName } from "@/domain/trait-names.mjs";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { isLiveLaunchTransition, isVersionUpdate, sameEdition } from "@/domain/version-updates";
@@ -182,7 +182,7 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
     if (named || teams.some(team => nameMatches(guideBoardName(team)))) guideFound = true;
     let options = teams.filter(team => named || nameMatches(guideBoardName(team)));
     options = options.filter(team => {
-      const level = usedPopulation(team.pieces);
+      const level = boardLevel(section, team);
       if (request.level !== undefined && level !== request.level) return false;
       if (request.level === undefined && request.rollLevel === undefined && guideBoardKind(section, team, primary) === "过渡") return false;
       const facets = guideFacets(section, team, data);
@@ -202,7 +202,7 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
   if (requestedName && !guideFound) return;
   if (requestedName && candidates[0]) queryContext.boardLookup!.sectionId = candidates[0].guide.section.id;
   const hits = candidates.slice(0, limit).map(({ guide, team, data, family }) => {
-    const detail = `${usedPopulation(team.pieces)} 级 · ${guideBoardName(team)}`;
+    const detail = `${boardLevel(guide.section, team)} 级 · ${guideBoardName(team)}`;
     return { ...guideHit(guide, team, detail), evidence: boardSearchEvidence(guide.section, team, data.id, family) };
   });
   return hits.length ? { ...result, groups: [{ kind: "guides", title: request.group ? `${searchStrategies[request.group]} 阵容` : "阵容攻略", hits }] }
@@ -269,7 +269,7 @@ function equippedBoards(item: Item, context: Context) {
   const isCurrent = (section: Section) => context.live && sameEdition((section.gameData ?? context.live.season).id,season.id);
   return context.guides.filter(({section}) => isCurrent(section)).flatMap(guide => {
     const { section, teams } = guide;
-    const candidates = teams.filter(board => (context.level === undefined || context.level === usedPopulation(board.pieces)) &&
+    const candidates = teams.filter(board => (context.level === undefined || context.level === boardLevel(section, board)) &&
       !hasSevenCostUnit(board.pieces, unitMap) && !isRejected(guide, board) && !board.pieces.some(piece => piece.unitId === context.exclusion));
     return equippedGuideRoutes(section, teams, candidates, item.id, unitMap, context.exclusion, context.extra.lowCosts)
       .map(({board, wearers, population}) => {
@@ -310,7 +310,7 @@ function gearRoutes(item: Item, context: Context, sampled: ReadonlySet<string>, 
     if (!currentBatch || !sameEdition(data.id, currentPatch.seasonId) || section.category === heroAugmentCategory || !teams[0]) return [];
     const boards = new Map(teams.flatMap(board => {
       const population = usedPopulation(board.pieces);
-      if (context.level !== undefined && population !== context.level || hasSevenCostUnit(board.pieces, unitMap) ||
+      if (context.level !== undefined && boardLevel(section, board) !== context.level || hasSevenCostUnit(board.pieces, unitMap) ||
           guideBoardKind(section, board, teams[0]) === "过渡" || isRejected(guide, board) ||
           board.pieces.some(piece => piece.unitId === context.exclusion)) return [];
       const wearers = board.pieces.filter(piece => sampled.has(piece.unitId) && piece.items.includes(item.id)).map(piece => piece.unitId);
@@ -341,7 +341,7 @@ function gearRoutes(item: Item, context: Context, sampled: ReadonlySet<string>, 
         .sort((a, b) => a.fixed.mean - b.fixed.mean || b.fixed.games - a.fixed.games)[0] ?? original;
       const carries = best.carryIds.flatMap(id => unitMap.get(id) ?? []);
       const tip = openingTip(guide, best.board, data);
-      return [{ ...guideHit(guide, best.board, `${best.population}级 · ${carries.map(unit => unit.name).join("、")}主C`, carries[0]),
+      return [{ ...guideHit(guide, best.board, `${boardLevel(section, best.board)}级 · ${carries.map(unit => unit.name).join("、")}主C`, carries[0]),
         name: displayGuideName(stat.name), familyId: String(stat.clusterId), carryIds: best.carryIds,
         mean: stat.mean, games: stat.games, category: "推荐", advice: tip }];
     });

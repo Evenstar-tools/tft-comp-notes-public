@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Move, Send, X } from "lucide-react";
 import { season } from "@/data";
 import { boardInstruments, moveBoardInstrument } from "@/domain/board-instruments";
-import { boardContentVersion, boardLayout, sameBoardLayout } from "@/domain/published-board-layout";
+import { boardContentVersion, boardLayout, sameBoardLayout, type BoardPublishResult } from "@/domain/published-board-layout";
 import { movePiece } from "@/domain/team";
 import type { BoardInstrumentId, Team } from "@/domain/types";
 import { Board } from "./Board";
@@ -35,6 +35,7 @@ function PositionDialog({ publicationId, sectionId, teamId, title, href, onClose
   const [draft, setDraft] = useState<Team>();
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(false);
   const dirty = !!(saved && draft && !sameBoardLayout(boardLayout(saved), boardLayout(draft)));
@@ -58,6 +59,7 @@ function PositionDialog({ publicationId, sectionId, teamId, title, href, onClose
 
   function move(instanceId: string, position: number) {
     if (busy || published) return;
+    setWarning("");
     setDraft(team => {
       if (!team || Object.values(team.instrumentPositions ?? {}).includes(position)) return team;
       const pieces = movePiece(team.pieces, instanceId, position);
@@ -68,6 +70,7 @@ function PositionDialog({ publicationId, sectionId, teamId, title, href, onClose
 
   function moveInstrument(id: BoardInstrumentId, position: number) {
     if (busy || published) return;
+    setWarning("");
     setDraft(team => team && moveBoardInstrument(team, season, id, position));
   }
 
@@ -81,9 +84,14 @@ function PositionDialog({ publicationId, sectionId, teamId, title, href, onClose
     setBusy(true);
     setError("");
     try {
-      const result = await request<{ team: Team }>(endpoint, jsonPost({
-        publicationId, sectionId, team: draft, expectedBoard: boardContentVersion(saved),
+      const result = await request<BoardPublishResult>(endpoint, jsonPost({
+        publicationId, sectionId, team: draft, expectedBoard: boardContentVersion(saved), confirmWarnings: !!warning,
       }));
+      if ("warning" in result) {
+        setWarning(result.warning);
+        return;
+      }
+      setWarning("");
       setSaved(result.team);
       setDraft(result.team);
       setSelected(null);
@@ -118,12 +126,13 @@ function PositionDialog({ publicationId, sectionId, teamId, title, href, onClose
         onSelectInstrument={() => setSelected(null)} />
     </div> : !error && <p role="status">正在读取公开棋盘…</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
+    {warning && <p className="guide-position-hint" role="status">{warning}</p>}
     {published ? <p className="guide-position-hint" role="status">站位已发布，读者刷新即可看到。</p>
       : draft && <p className="guide-position-hint">拖动棋子，或点棋子再点目标格。发布只更新当前攻略的这张棋盘。</p>}
     <footer>
       <button type="button" className="btn secondary" disabled={busy} onClick={close}>{published ? "查看公开棋盘" : dirty ? "放弃修改" : "取消"}</button>
       {!published && <button type="button" className="btn primary" disabled={!dirty || busy} onClick={() => void publish()}>
-        <Send size={15} aria-hidden />{busy ? "发布中…" : "发布当前棋盘"}
+        <Send size={15} aria-hidden />{busy ? "发布中…" : warning ? "确认发布" : "发布当前棋盘"}
       </button>}
     </footer>
   </dialog>;

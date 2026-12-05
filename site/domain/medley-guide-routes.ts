@@ -2,10 +2,10 @@ import type { Section } from "./document";
 import { readableSection, sectionTeams } from "./document-flow.ts";
 import { guideFlexPreview, guideOpeningGear, reviewedGuidePhases } from "./guide-execution.ts";
 import { boardTitle } from "./guide-families.ts";
-import { guideBoardName, guideLink, guidePlaystyle, guideRoute, isEditorialSection, primaryFirst, readingNotes } from "./guide-reading.ts";
+import { boardLevel, guideBoardKind, guideBoardName, guideLink, guidePlaystyle, guideRoute, isEditorialSection, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
 import { inferCarryIdsFromPieces, MEDLEY_OUTPUT_ITEMS, type MedleyRoute } from "./medley-fit.ts";
-import { guideBoardKind, usedPopulation } from "./team.ts";
+import { usedPopulation } from "./team.ts";
 import { readTeamStage, stageLabels } from "./team-stages.ts";
 import type { Season, Team } from "./types";
 import { isVersionUpdate, sameEdition } from "./version-updates.ts";
@@ -58,7 +58,7 @@ export function medleyGuideRoutes(sections: Section[], publicationSeason: Season
       const phases = reviewed ?? guideRoute(section, teams, final)?.phases;
       const phaseIndex = phases?.findIndex(phase => phase.team?.id === final.id) ?? -1;
       const kind = guideBoardKind(section, final, primary);
-      if (kind === "过渡" && !(population === 8 && phaseIndex > 0 && guidePlaystyle(section, final) === "84")) return [];
+      if (kind === "过渡" && !(boardLevel(section, final) === 8 && phaseIndex > 0 && guidePlaystyle(section, final) === "84")) return [];
       const finalHref = guideLink(section.id, final.id);
       const openingBoards = new Map<string, { team: Team; label: string }>();
       // A parallel variant's stages belong to that variant. A stage from another branch never supplies its opening.

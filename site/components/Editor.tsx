@@ -107,6 +107,16 @@ export function Editor({ ownerMode = false, initialTeams, commonItems, gearSourc
       />}
       {showPoster && <GuidePoster team={draftTeam} data={season} close={() => setShowPoster(false)}
         setDefault={posterFormat => commit(prev => ({...prev, posterFormat}))} />}
+      {publishOriginal && persistence.guidePublishWarning && <MatrixDialog title="确认发布棋盘"
+        closeLabel="关闭发布提示" className="publish-guide-dialog" onClose={persistence.cancelGuidePublish}>
+        <div className="publish-guide-form">
+          <p>{persistence.guidePublishWarning.message}</p>
+          <div className="publish-guide-actions">
+            <button type="button" className="btn secondary" disabled={!!busy} onClick={persistence.cancelGuidePublish}>返回修改</button>
+            <button type="button" className="btn primary" disabled={!!busy} onClick={persistence.confirmGuidePublish}>确认发布</button>
+          </div>
+        </div>
+      </MatrixDialog>}
       <h1 className="sr-only">阵容构建器</h1>
       <EditorNotices ownerMode={ownerMode} params={params} state={state} workspace={workspace}
         source={source} persistence={persistence} board={board} publishOriginal={publishOriginal}

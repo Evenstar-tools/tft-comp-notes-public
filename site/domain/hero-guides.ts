@@ -2,9 +2,8 @@ import type { Section } from "./document";
 import type { Piece, Season, Team } from "./types";
 import { boardNeighbors } from "./board-layout.ts";
 import { readableSection, sectionTeams } from "./document-flow.ts";
-import { guideBoardName, isEditorialSection, primaryFirst, readingNotes } from "./guide-reading.ts";
+import { guideBoardKind, guideBoardName, isEditorialSection, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { isVersionUpdate } from "./version-updates.ts";
-import { guideBoardKind } from "./team.ts";
 import { heroAugmentForGuide, heroAugmentForUnit } from "./hero-augments.ts";
 
 export const heroGuideGroups = ["主C、主坦", "副C、副坦与功能装", "过渡", "其他上阵"] as const;

@@ -119,6 +119,17 @@ test("web guides sit on top of the repository bundle until the repository has th
   assert.equal(after.sections.find(entry => entry.id === section.id).title, "仓库版冰露");
 });
 
+test("extra units on a declared web-guide board only add a confirmable warning", () => {
+  const guide = draft();
+  const team = guide.boards[0].team;
+  const unit = season.units.find(unit => unit.cost < 5 && !team.pieces.some(piece => piece.unitId === unit.id));
+  const position = Array.from({ length: 28 }, (_, index) => index).find(index => !team.pieces.some(piece => piece.position === index));
+  team.pieces.push({ unitId: unit.id, instanceId: fresh(), position, stars: 1, items: [] });
+  const issues = webGuideIssues(guide, season, () => undefined);
+  assert.deepEqual(issues.map(({ severity, board }) => [severity, board]), [["warning", team.name]]);
+  assert.match(issues[0].message, /6级主盘.*7 个棋子.*灵活位/);
+});
+
 test("the editor publish reads main C and main tank off the gear and suggests a short name", async () => {
   const { detectWebGuideRoles, suggestWebGuideSlug } = await import("../domain/web-guide.ts");
   const team = board();

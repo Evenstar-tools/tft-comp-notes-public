@@ -3,7 +3,7 @@ import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
 import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, recommendationTier, type GuideFamilyBatch, type GuideFamilyStat } from "./guide-family-stats.ts";
 import { fixedBoardPlacementDetail, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
-import { guideBoardName, primaryFirst } from "./guide-reading.ts";
+import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, primaryFirst } from "./guide-reading.ts";
 import { heroAugmentForGuide, heroAugmentCategory } from "./hero-augments.ts";
 import { authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "./reroll-stages.ts";
 import { boardPopulation } from "./team.ts";
@@ -18,18 +18,17 @@ type ApprovedSystemCore = {
   sample: SystemCoreSample & { mean: number; winRate: number; topFourRate: number };
 };
 export type GuideSystem = {
-  sectionId: string; teamId: string; boardIds: string[]; title: string; stat?: GuideFamilyStat;
+  sectionId: string; teamId: string; boardIds: string[]; title: string; level?: number; stat?: GuideFamilyStat;
   approvedCore?: ApprovedSystemCore; change?: string;
 };
 type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
 type Thresholds = Pick<PlacementBatch, "minGames" | "greenThrough" | "redFrom">;
 type Phase = { team?: Team; label: string; text: string; detail?: string };
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
-const population = (board: Team) => boardPopulation(board);
 const plainMetaTftUnit = /^DA_[A-Za-z0-9]+-\d+$/;
 
 function addedSeats(a: Team, b: Team) {
-  const delta = population(b) - population(a);
+  const delta = boardPopulation(b) - boardPopulation(a);
   if (delta < 1 || delta > 2) return Infinity;
   const roster = b.pieces.map(piece => piece.unitId);
   for (const piece of a.pieces) {
@@ -75,12 +74,13 @@ export function approvedGuideSystemCore(sample: SystemCoreSample | undefined, te
 }
 
 export function selectGuideSystem(
-  systems: GuideSystem[], authored: { sectionId: string; teamId?: string }, allowSibling = true,
+  systems: GuideSystem[], authored: { sectionId: string; teamId?: string; level?: number }, allowSibling = true,
 ) {
   const ranked = rankGuideSystems(systems);
   const entry = ranked.find(system => system.sectionId === authored.sectionId && authored.teamId &&
     system.boardIds.includes(authored.teamId));
-  const eligible = allowSibling ? ranked : ranked.filter(system => system.sectionId === authored.sectionId);
+  const eligible = ranked.filter(system => (allowSibling || system.sectionId === authored.sectionId) &&
+    (authored.level === undefined || system.level === authored.level));
   let ordered = ranked;
   let recommended: GuideSystem | undefined;
   if (entry?.approvedCore && !entry.stat) {
@@ -121,6 +121,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
   const teams = primaryFirst(sectionTeams(section).filter(board => !isArchivedRerollBoard(section, board.id)), section.primaryTeamId);
   const primary = teams[0];
   if (!primary) return [];
+  const main = guideMainLevel(section, teams) !== undefined ? guideMainTeam(section, teams) : undefined;
   const byId = new Map(teams.map(board => [board.id, board]));
   const hero = !!heroAugmentForGuide(section) || section.category === heroAugmentCategory;
   const directoryRoutes = authoredDirectoryRoutes(section);
@@ -209,7 +210,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
   }
   assign(primary);
   attachStages();
-  for (const board of [...teams].sort((a, b) => population(a) - population(b))) {
+  for (const board of [...teams].sort((a, b) => boardLevel(section, a) - boardLevel(section, b))) {
     if (parents.has(board.id)) continue;
     assign(board);
     attachStages();
@@ -217,7 +218,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
   for (const board of teams) assign(board);
 
   return rankGuideSystems(groups.map(({ anchor, boards, row }) => {
-    const preferred = [rerollEntryTeamId(section, anchor.id), rerollEntryTeamId(section, primary.id),
+    const preferred = [main?.id, rerollEntryTeamId(section, anchor.id), rerollEntryTeamId(section, primary.id),
       row?.landingTeamId, primary.id, anchor.id];
     const entry = preferred.map(id => boards.find(board => board.id === id)).find(Boolean) ?? anchor;
     const name = guideBoardName(anchor);
@@ -225,7 +226,8 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     const title = directoryRoutes.find(route => route.teamId === anchor.id || route.teamId === entry.id)?.directoryTitle ??
       (row?.name || branch || (anchor.id === primary.id ? section.title : name));
     const stat = validBatch ? row : undefined;
-    return { sectionId: section.id, teamId: entry.id, boardIds: boards.map(board => board.id), title, ...(stat && { stat }) };
+    return { sectionId: section.id, teamId: entry.id, level: boardLevel(section, entry), boardIds: boards.map(board => board.id),
+      title, ...(stat && { stat }) };
   }));
 }
 
@@ -246,7 +248,7 @@ export function guideSystemDisplayBoards(section: Section, boards: Team[], curre
     if (board.id === current.id) return true;
     if (board.id === replaced || equivalents.has(board.id)) return false;
     const parent = variantParents.get(board.id);
-    return !parent || parent.id === currentRoute || population(board) <= population(parent);
+    return !parent || parent.id === currentRoute || boardLevel(section, board) <= boardLevel(section, parent);
   });
 }
 
@@ -256,11 +258,12 @@ export function guideSameLevelSwaps(section: Section, boards: Team[]) {
     if (stage.boardRole !== "stage" || !stage.parentTeamId) return [];
     const board = byId.get(stage.teamId);
     const parent = byId.get(stage.parentTeamId);
-    return board && parent && board !== parent && population(board) === population(parent) ? [{ board, parent }] : [];
+    return board && parent && board !== parent && boardLevel(section, board) === boardLevel(section, parent) ? [{ board, parent }] : [];
   });
 }
 
-export function guideSystemPhases(boards: Team[], entry: Team, current: Team, authored: Phase[]) {
+export function guideSystemPhases(boards: Team[], entry: Team, current: Team, authored: Phase[], section?: Section) {
+  const population = (board: Team) => boardLevel(section, board);
   const ids = new Set(boards.map(board => board.id));
   const linked = authored.filter(step => step.team);
   const useAdvice = !linked.length || linked.some(step => ids.has(step.team!.id));
@@ -344,8 +347,11 @@ export function guidePromotionRows(
   boards: Team[],
   rate: (board: Team) => PlacementRating | (PlacementRating | undefined)[] | undefined,
   batch: PromotionThresholds,
-  { sameLevelBoardIds, swapsOnly = false }: { sameLevelBoardIds?: ReadonlySet<string>; swapsOnly?: boolean } = {},
+  { section, sameLevelBoardIds, swapsOnly = false }: {
+    section?: Section; sameLevelBoardIds?: ReadonlySet<string>; swapsOnly?: boolean;
+  } = {},
 ) {
+  const population = (board: Team) => boardLevel(section, board);
   const levels = [...new Set(boards.map(population))].sort((a, b) => b - a).slice(0, 2);
   const compared = boards.filter(board => sameLevelBoardIds?.has(board.id) ||
     (!swapsOnly && levels.includes(population(board))));

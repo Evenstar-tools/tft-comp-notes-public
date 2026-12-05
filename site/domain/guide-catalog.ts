@@ -1,9 +1,8 @@
 import type { Section } from "./document";
 import type { Season } from "./types";
 import { readableSection, sectionTeams } from "./document-flow";
-import { guideBoardKind } from "./team";
 import { boardQuerySignature, supportsOrdinaryBoardQuery } from "./owner-board-query";
-import { guideBoardName, guideFacets, guideRollLevel, primaryFirst, readingNotes } from "./guide-reading";
+import { guideBoardKind, guideBoardName, guideFacets, guideRollLevel, primaryFirst, readingNotes } from "./guide-reading";
 import { heroAugmentCategory, heroAugmentForGuide } from "./hero-augments";
 
 export function guideCatalog(sections: Section[], season: Season) {

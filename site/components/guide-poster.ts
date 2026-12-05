@@ -328,7 +328,7 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
     const alreadyShown = new Set<string>();
     for (const board of boards) {
       positions?.set(board.id, (y + (boards.length > 1 ? 6 : 4)) / height);
-      if (boards.length > 1) y = stageHeading(c, posterStageTitle(board), y + 6);
+      if (boards.length > 1) y = stageHeading(c, posterStageTitle(board, section), y + 6);
       y = drawGear(c, board, drawBoard(c, board, y + 4), alreadyShown);
     }
     if (operations.length) {
@@ -336,7 +336,7 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
       y = block(c, "运营", pad, y + 16, inner, 20, ink, 26, 750);
       for (const step of operations) {
         if (step.board) positions?.set(step.board.id, (y + 5) / height);
-        y = stageHeading(c, posterOperationTitle(step), y + 5);
+        y = stageHeading(c, posterOperationTitle(step, section), y + 5);
         for (const line of step.lines) {
           const levelPrefix = step.level + "级";
           const text = step.level && line.startsWith(levelPrefix) ? line.slice(levelPrefix.length).trimStart() : line;

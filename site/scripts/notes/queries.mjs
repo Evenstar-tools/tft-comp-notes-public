@@ -87,8 +87,8 @@ function boardSummary(site, section, team, primary) {
   return {
     teamId: team.id,
     name: mod.reading.guideBoardName(team),
-    kind: mod.team.guideBoardKind(section, team, primary),
-    population: mod.team.usedPopulation(team.pieces),
+    kind: mod.reading.guideBoardKind(section, team, primary),
+    population: mod.reading.boardLevel(section, team),
     tier: boardTierLabel(site, section, team),
     units: team.pieces.map(piece => name.unit(piece.unitId)),
     style: mod.reading.guideFacets(section, team, data).style || undefined,
@@ -163,7 +163,7 @@ export function findGuides(site, query = "") {
       category: section.category === "纹章阵容" ? "纹章 转职" : "",
       augment: mod.heroAugments.heroAugmentForGuide(section),
       itemAliases: mod.rosterImport.itemAliases, scope: intent.scope, families: entry?.families ?? [],
-      isTransition: board => mod.team.guideBoardKind(section, board, teams[0]) === "过渡",
+      isTransition: board => mod.reading.guideBoardKind(section, board, teams[0]) === "过渡",
       hasCarrySample: (board, unitId, stars) => mod.carryStats.guideCarryRows(data.id, section.id, board.id)
         .some(row => row.carryId === unitId && row.stars === stars && row.slots === 3 && row.games >= mod.carryStats.carryMinGames),
     });
@@ -176,7 +176,7 @@ export function findGuides(site, query = "") {
       rank: matches[0].rank,
       tiers,
       boards: teams.length,
-      populations: [...new Set(teams.map(board => mod.team.usedPopulation(board.pieces)))].sort((a, b) => a - b),
+      populations: [...new Set(teams.map(board => mod.reading.boardLevel(section, board)))].sort((a, b) => a - b),
       matchedBoards: (text ? matches : matches.slice(0, 1)).map(match => ({
         teamId: match.board.id,
         name: mod.reading.guideBoardName(match.board),
@@ -400,7 +400,7 @@ export async function homeRecommendations(site) {
         sectionId: section?.id,
         teamId: card.team.id,
         board: mod.reading.guideBoardName(card.team),
-        population: mod.team.usedPopulation(card.team.pieces),
+        population: mod.reading.boardLevel(section, card.team),
         mean: round(rating.mean, 3),
         meanText: typeof rating.mean === "number" ? mod.familyStats.formatRecommendationMean(rating.mean) : undefined,
         games: rating.games,

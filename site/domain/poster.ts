@@ -1,8 +1,8 @@
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow";
-import { allBlocks, authoredParagraphs, guideBoardName, guideBody, guideRoster, legacyHyperpopFinalAdvice, oceanGravesGuideId, oceanGravesUnlockBoardId, primaryFirst, readingNotes } from "./guide-reading";
+import { allBlocks, authoredParagraphs, boardLevel, guideBoardName, guideBody, guideRoster, legacyHyperpopFinalAdvice, oceanGravesGuideId, oceanGravesUnlockBoardId, primaryFirst, readingNotes } from "./guide-reading";
 import { unlockText } from "./unlocks";
-import { boardPopulation, traitCounts, usedPopulation } from "./team";
+import { traitCounts, usedPopulation } from "./team";
 import { rerollRoute } from "./reroll-stages";
 import { boardStages, readTeamStage, stageLabels } from "./team-stages";
 import type { Season, Team } from "./types";
@@ -16,10 +16,10 @@ export function defaultPosterFormat(team: Team, section?: Section): PosterFormat
   return team.posterFormat ?? (team.stages || (route?.final.id === team.id && route.stages.some(stage => stage.team.id !== team.id)) ? "full" : "quick");
 }
 
-export function orderPosterStages(teams: Team[], ids: string[]) {
+export function orderPosterStages(teams: Team[], ids: string[], section?: Section) {
   const byId = new Map(teams.map(team => [team.id, team]));
   return [...new Set(ids)].flatMap(id => byId.get(id) ?? [])
-    .sort((a, b) => usedPopulation(a.pieces) - usedPopulation(b.pieces));
+    .sort((a, b) => boardLevel(section, a) - boardLevel(section, b));
 }
 
 function mainBoard(section: Section) {
@@ -45,11 +45,11 @@ export function posterStageOptions(section: Section | undefined, current: Team):
   }
   const main = mainBoard(section);
   if (!main) return [];
-  const stages = orderPosterStages(sectionTeams(section), section.stageTeamIds ?? [])
+  const stages = orderPosterStages(sectionTeams(section), section.stageTeamIds ?? [], section)
     .filter(team => team.id !== main.id && (!ocean || team.id !== oceanGravesUnlockBoardId));
   if (current.id === main.id) return stages;
   if (!stages.some(team => team.id === current.id)) return [];
-  const timeline = [...stages, main].sort((a, b) => usedPopulation(a.pieces) - usedPopulation(b.pieces));
+  const timeline = [...stages, main].sort((a, b) => boardLevel(section, a) - boardLevel(section, b));
   return timeline.slice(timeline.findIndex(team => team.id === current.id) + 1);
 }
 
@@ -57,9 +57,9 @@ export function posterStages(section: Section | undefined, team: Team, ids?: str
   const options = posterStageOptions(section, team);
   if (team.stages && ids === undefined) return options;
   if (ids === undefined && section?.reroll) {
-    const population = new Set([usedPopulation(team.pieces)]);
+    const population = new Set([boardLevel(section, team)]);
     const defaults = options.filter(board => {
-      const size = usedPopulation(board.pieces);
+      const size = boardLevel(section, board);
       if (population.has(size)) return false;
       population.add(size);
       return true;
@@ -81,25 +81,25 @@ function shortText(text: string) {
     .replace(/第?([一二三四五六七八九十])\s*级/g, (_, level: string) => ("一二三四五六七八九十".indexOf(level) + 1) + "级");
 }
 
-function teamCaption(team: Team) {
+function teamCaption(team: Team, section?: Section) {
   const label = shortText(guideBoardName(team));
   const capPrefix = /^(?:[一二三四五六七八九十]|\d{1,2})\s*(?:级|人口)上限(?=$|[\s·])/;
   const cap = capPrefix.test(label);
   const name = label.replace(cap ? capPrefix : levelPattern, "").replace(/^[\s·|｜：:]+/, "").replace(/^成型\s*[·|｜]\s*/, "");
-  const level = boardPopulation(team) + (cap ? "级上限" : "级");
+  const level = boardLevel(section, team) + (cap ? "级上限" : "级");
   return { level, name };
 }
 
-export function posterStageTitle(team: Team) {
+export function posterStageTitle(team: Team, section?: Section) {
   if (team.mainStage || team.stages) return stageLabels[team.mainStage ?? "late"] + " · " + usedPopulation(team.pieces) + "人口";
-  const { level, name } = teamCaption(team);
+  const { level, name } = teamCaption(team, section);
   return level + (name ? " " + name : "");
 }
 
 export function posterTitle(section: Section | undefined, team: Team) {
   const rawTitle = /^备选\s*·\s*/.test(team.name) ? guideBoardName(team) : section?.title ?? team.name;
   if (team.mainStage || team.stages) return { title: rawTitle, subtitle: posterStageTitle(team) };
-  const { level, name } = teamCaption(team);
+  const { level, name } = teamCaption(team, section);
   const title = !section && name && name !== "成型" && levelOf(rawTitle) === usedPopulation(team.pieces) ? name : rawTitle;
   return { title, subtitle: level + (name && !shortText(title).includes(name) ? " · " + name : "") };
 }
@@ -112,7 +112,7 @@ export function posterFilename(section: Section | undefined, team: Team, format:
   const readableTitle = safe(title);
   const name = readableTitle + "-" + suffix;
   if (name.length <= 86) return name + ".png";
-  const compactSuffix = boardPopulation(team) + "级-" + formatName;
+  const compactSuffix = boardLevel(section, team) + "级-" + formatName;
   return readableTitle.slice(0, 85 - compactSuffix.length).replace(/[.\s-]+$/, "") + "-" + compactSuffix + ".png";
 }
 
@@ -156,8 +156,8 @@ const authorsAction = /慢 D|D\s|追|升|补|先|再|上|打工|接装|换|开|�
 const upgradeAction = /就升|再升|升\d级|解锁提示|接.+装|稳血|代持|就换/;
 type Operation = { level: number; lines: string[]; board?: Team; label?: string };
 
-export function posterOperationTitle(step: Operation) {
-  return step.board ? posterStageTitle(step.board) : step.label ?? (step.level ? step.level + "级" : "开局");
+export function posterOperationTitle(step: Operation, section?: Section) {
+  return step.board ? posterStageTitle(step.board, section) : step.label ?? (step.level ? step.level + "级" : "开局");
 }
 
 function guideActions(section: Section, hasBaron: boolean, includeInlineHeadings: boolean) {
@@ -238,17 +238,17 @@ export function posterOperations(section: Section | undefined, current: Team, da
   const oceanOpening = section?.id === oceanGravesGuideId && section.reroll?.entryTeamId === current.id
     ? section.reroll.advice[current.id] : undefined;
   if (oceanOpening) {
-    return [{ level: usedPopulation(current.pieces), label: "解锁与搜牌", lines: actions(oceanOpening) }];
+    return [{ level: boardLevel(section, current), label: "解锁与搜牌", lines: actions(oceanOpening) }];
   }
   if (section?.reroll && rerollRoute(section, current)?.stages.length) {
-    return [...stages, current].sort((first, second) => usedPopulation(first.pieces) - usedPopulation(second.pieces)).map(board => ({
-      level: usedPopulation(board.pieces), board, label: posterStageTitle(board),
+    return [...stages, current].sort((first, second) => boardLevel(section, first) - boardLevel(section, second)).map(board => ({
+      level: boardLevel(section, board), board, label: posterStageTitle(board, section),
       lines: actions(readingNotes(section, board, data).opening).slice(0, 3),
     }));
   }
   const main = section && mainBoard(section);
   const sequence = current.id === main?.id ? [...stages, current] : [current, ...stages];
-  const ordered = sequence.sort((a, b) => boardPopulation(a) - boardPopulation(b));
+  const ordered = sequence.sort((a, b) => boardLevel(section, a) - boardLevel(section, b));
   const onMainLine = main && (current.id === main.id || section?.stageTeamIds?.includes(current.id));
   const mainLine = section && onMainLine ? [main, ...posterStageOptions(section, main)] : [];
   const routeBlocks = section && new Set(mainLine.flatMap(board => guideBody(section, board).current.map(block => block.id)));
@@ -258,7 +258,7 @@ export function posterOperations(section: Section | undefined, current: Team, da
       ordered.some(board => board.pieces.some(piece => piece.unitId === "baron-nashor")), !!finalAdvice)
     : new Map<number, string[]>();
   if (finalAdvice) {
-    const level = usedPopulation(current.pieces);
+    const level = boardLevel(section, current);
     const lines = authored.get(level) ?? [];
     if (!lines.some(line => /补奈德丽.*三编舞/.test(line)))
       authored.set(level, [...lines.filter(line => line !== "9级补奈德丽"), ...actions(finalAdvice)]);
@@ -266,7 +266,7 @@ export function posterOperations(section: Section | undefined, current: Team, da
   const editorial = [...authored.values()].flat();
   const newlyUnlocked = unlockLines(ordered, data, editorial);
   const columns: Operation[] = [];
-  const currentLevel = usedPopulation(current.pieces);
+  const currentLevel = boardLevel(section, current);
   if (!section || !onMainLine) {
     const opening = (section && readingNotes(section, current, data).opening) || current.notes;
     const blocks = section ? authoredParagraphs({ ...section, blocks: guideBody(section, current).current }) : [];
@@ -276,10 +276,10 @@ export function posterOperations(section: Section | undefined, current: Team, da
     return [{ level: 0, label: section ? "变阵" : "打法", lines: distinct(notes, 2).concat(resolved.get(current.id) ?? []) }];
   }
   const firstLevel = current.id === main?.id ? 0 : currentLevel;
-  const relevantLevels = [...new Set([...authored.keys(), ...stages.map(board => usedPopulation(board.pieces)), currentLevel])]
+  const relevantLevels = [...new Set([...authored.keys(), ...stages.map(board => boardLevel(section, board)), currentLevel])]
     .filter(level => level >= firstLevel).sort((a, b) => a - b);
   for (const level of relevantLevels) {
-    const stageBoards = stages.filter(board => usedPopulation(board.pieces) === level);
+    const stageBoards = stages.filter(board => boardLevel(section, board) === level);
     const written = (authored.get(level) ?? []).filter(line => level !== currentLevel || stageBoards.length || fitsBoard(line, current, data));
     for (const [index, stage] of stageBoards.entries()) {
       const ownNotes = actions(stage.notes);
@@ -307,7 +307,7 @@ export function posterLayout(section: Section | undefined, team: Team, data: Sea
   const boards = phased ? [...stages, team] : [team];
   const notes = format === "full" ? posterOperations(section, team, data, phased ? [] : stages) : [];
   const operations = notes.map(step => step.board && (phased || step.board.id === team.id)
-    ? { ...step, label: posterOperationTitle(step), board: undefined } : step)
+    ? { ...step, label: posterOperationTitle(step, section), board: undefined } : step)
     .filter(step => step.board || step.lines.length);
   return {
     stages,

@@ -1,7 +1,6 @@
 import { confirmedTraitLevel } from "./trait-activation.mjs";
 import { createId } from "./id.ts";
 import { isSmeechCandidate, isSmeechFrontline } from "./smeech-links.ts";
-import type { Section } from "./document";
 import type { BoardSetup, Item, Piece, PieceLoadout, Team, Trait, Unit } from "./types";
 
 export const akaliForms = ["akali-kda", "akali-true-damage"] as const;
@@ -10,12 +9,6 @@ export function usedPopulation(pieces: Pick<Piece, "unitId">[]) {
 }
 export function boardPopulation(board: Pick<BoardSetup, "pieces" | "flexSlots">) {
   return usedPopulation(board.pieces) + (board.flexSlots?.length ?? 0);
-}
-export function guideBoardKind(section: Pick<Section, "stageTeamIds">, team: Team, primary: Team) {
-  if (team.id === primary.id) return "主阵";
-  const stage = section.stageTeamIds?.includes(team.id) ?? (team.boardRole === "stage");
-  if (!stage) return "变阵";
-  return boardPopulation(team) > boardPopulation(primary) ? "上限" : "过渡";
 }
 
 export function conflictingForm(pieces: Piece[], requested: string) {

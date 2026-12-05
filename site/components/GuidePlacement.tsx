@@ -141,7 +141,6 @@ export function recommendationBoardSample(team: Team, section: Section, scope: "
   };
 }
 
-export { guideBoardKind } from "@/domain/team";
 
 export function rankedOceanBoards(teams: Team[], section: Section) {
   if (section.id !== oceanGravesGuideId) return;
