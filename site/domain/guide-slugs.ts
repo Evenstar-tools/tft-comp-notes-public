@@ -328,12 +328,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "f0f82999-ddbc-47e7-b111-9199774b1400": "lv9-pyke",
     "f477a01a-7cb2-42e6-ad33-0f4e6363f761": "lv9-vi",
   } },
-  "bodyguard-tibbers": { slug: "bodyguard-tibbers", searchAliases: { "lv7": ["献祭安妮", "献祭熊", "六护卫熊", "6护卫提伯斯"] }, boards: {
+  "bodyguard-tibbers": { slug: "bodyguard-tibbers", searchAliases: { "lv7": ["献祭安妮", "献祭熊", "小熊C", "六护卫提伯斯", "六护卫熊", "6护卫提伯斯"] }, boards: {
     "588ee5c5-dc9e-4d08-b6b8-b608295302c4": "lv7",
     "a5a320a8-de26-4228-8805-560058a23f20": "lv8",
     "0c3f638e-2edb-4e30-892e-7e733fd84dcb": "lv9",
   } },
-  "heartsteel-ksante": { slug: "heartsteel-ksante", searchAliases: { "lv7": ["一枝独秀", "一支独秀", "独秀奎桑提", "心钢奎桑提"] }, boards: {
+  "heartsteel-ksante": { slug: "heartsteel-ksante", searchAliases: { "lv7": ["一枝独秀", "一支独秀", "一支独秀奎桑提", "独秀奎桑提", "心之钢奎桑提", "心钢奎桑提"] }, boards: {
     "9ecdd831-d278-4c8b-b9c9-b6688e4cb1ed": "lv7",
     "975fa594-33ac-45a7-bcec-f8e777dfde60": "lv8",
     "b529f308-7a55-408e-80c8-7f16f09700a9": "lv9",
