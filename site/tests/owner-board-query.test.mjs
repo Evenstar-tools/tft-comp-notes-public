@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { publicationWithBoardRevision } from "../domain/publication-record.ts";
 import { familyRosterMatches } from "../domain/guide-family-stats.ts";
-import { boardQuerySignature, publishedBoardRefreshPlan } from "../domain/owner-board-query.ts";
+import { boardQuerySignature, publishedBoardRefreshPlan, supportsOrdinaryBoardQuery } from "../domain/owner-board-query.ts";
 import { applyBoardOverrides, publishedBoardContent } from "../domain/published-board-layout.ts";
 
 const edition = "s19-pbe-19.1";
@@ -106,11 +106,23 @@ test("必需条件、英雄强化、重复棋子和灵活格交数据维护复�
     assert.equal(familyRosterMatches(stats, withPopulation.sections[0].team), false);
   }
 
-  const stale = published(roster, { source: { ...original, pieces: [piece("b", 0), piece("c", 9)] } });
-  const stalePlan = publishedBoardRefreshPlan(stale, { build, records: [] }, build, unitIds);
-  assert.deepEqual(stalePlan.boards, []);
-  assert.equal(stalePlan.review[0].teamId, "board");
   assert.equal(boardQuerySignature([piece("baron-nashor", 0)]), '[2,["baron-nashor"]]');
+});
+
+test("冲突覆盖回退后沿用仓库战绩和日更计划，仓库已有换人标记时也不重查", () => {
+  const old = { ...original, pieces: [piece("b", 0), piece("c", 9)] };
+  const staleRoster = [piece("a", 0), piece("c", 9)];
+  const placement = { build, records: [] };
+  for (const originalBoard of [original, { ...original, publishedRosterChanged: true }]) {
+    const stale = published(staleRoster, { source: old, originalBoard });
+    const [section] = stale.sections;
+    assert.deepEqual(section.team, { ...originalBoard, boardOverrideConflict: true });
+    assert.ok(supportsOrdinaryBoardQuery(section, section.team, stale.season));
+    assert.ok(familyRosterMatches({ boardSignatures: { board: boardQuerySignature(originalBoard.pieces) } }, section.team));
+    const repo = { ...stale, boardOverrides: [], sections: [{ ...section, team: originalBoard }] };
+    assert.deepEqual(publishedBoardRefreshPlan(stale, placement, build, unitIds),
+      publishedBoardRefreshPlan(repo, placement, build, unitIds));
+  }
 });
 
 test("整套必需条件影响原路线与变阵，条件变更不会沿用普通固定盘", () => {

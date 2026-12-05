@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { feishuBoardIssue } from "@/domain/document-flow";
 import { guideLink } from "@/domain/guide-reading";
-import { boardContentVersion, publishedBoardContent } from "@/domain/published-board-layout";
+import { boardContentVersion, publishedBoardContent, type BoardPublishResult } from "@/domain/published-board-layout";
 import { unitMap } from "@/data";
 import { emptyTeam, mixedForms } from "@/domain/team";
 import { independentDraft } from "@/domain/roster-import";
@@ -65,6 +65,7 @@ export function useEditorPersistence({
   const [sectionsError, setSectionsError] = useState("");
   const [sectionsLoading, setSectionsLoading] = useState(false);
   const busyRef = useRef(false);
+  const [guidePublishWarning, setGuidePublishWarning] = useState<{ message: string; boardVersion: string }>();
 
   const notify = useCallback((next: Toast) => setToast(next), []);
   useEffect(() => {
@@ -279,7 +280,7 @@ export function useEditorPersistence({
       if (!ownerMode) trackToolAction({ action: "editor_save_local", surface: "editor" });
       notify({ kind: "ok", text: ownerMode ? guideTarget ? "云端副本已保存。" : "已保存到云端" : "已保存到此浏览器" });
     });
-  const publishGuideNow = () => run("save", async () => {
+  const publishGuide = (confirmedBoard?: string) => run("save", async () => {
     if (!guideTarget || !guideBoardSource) return;
     const current = draftRef.current;
     if (stageRef.current !== "late") throw new Error("切回带入的后期盘再发布原棋盘。");
@@ -288,6 +289,8 @@ export function useEditorPersistence({
       throw new Error("云端副本保存未确认，尚未开始发布。" + (reason instanceof Error ? reason.message : ""));
     });
     const board = publishedBoardContent(readTeamStage(saved, "late"));
+    const version = boardContentVersion(board);
+    setGuidePublishWarning(undefined);
     let publicationId = guideTarget.publicationId;
     try {
       if (guideBoardSource.publishError) {
@@ -297,16 +300,20 @@ export function useEditorPersistence({
         if (currentVersion !== guideTarget.expectedBoard && currentVersion !== boardContentVersion(board))
           throw new Error("原棋盘已有改动，请查看最新原盘并核对云端副本。");
         publicationId = latest.publicationId;
-        if (currentVersion === boardContentVersion(board)) {
+        if (currentVersion === version && !latest.team.boardOverrideConflict) {
           published(publicationId, latest.team);
           return;
         }
       }
-      const result = await request<{ publicationId: string; team: Team }>("/api/publication/board", {
+      const result = await request<BoardPublishResult>("/api/publication/board", {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ publicationId, sectionId: guideTarget.sectionId, expectedBoard: guideTarget.expectedBoard,
-          team: { id: guideTarget.teamId, ...board } }),
+          confirmWarnings: confirmedBoard === version, team: { id: guideTarget.teamId, ...board } }),
       });
+      if ("warning" in result) {
+        setGuidePublishWarning({ message: result.warning, boardVersion: version });
+        return;
+      }
       published(result.publicationId, result.team);
     } catch (reason) {
       const source = { ...guideBoardSource, publishError: reason instanceof Error ? reason.message : "发布请求未完成" };
@@ -323,6 +330,9 @@ export function useEditorPersistence({
       notify({ kind: "ok", text: "云端副本已保存，当前棋盘已发布。" });
     }
   });
+  const publishGuideNow = () => publishGuide();
+  const confirmGuidePublish = () => guidePublishWarning && publishGuide(guidePublishWarning.boardVersion);
+  const cancelGuidePublish = () => setGuidePublishWarning(undefined);
   function activate(next: Team, message: string) {
     setPendingOpen(null);
     if (next.id === incomingTeamId) handledTeam.current = next.id;
@@ -367,7 +377,8 @@ export function useEditorPersistence({
     incomingTeamId, incomingUnitId, handledTeam, pendingOpen, setPendingOpen, receipt, setReceipt,
     saved, setSaved, localTeams, setLocalTeams, busy, busyRef, toast, setToast, restore, setRestore, legacyDraft, draftChecked,
     sections, sectionsError, sectionsLoading, known, dirty, playerGuideCopy, initializingPlayer, incomingTeam, pendingTeam,
-    writeIssue, writableSections, finishImport, run, save, saveNow, publishGuideNow, activate, open, loadSections, notify,
+    writeIssue, writableSections, finishImport, run, save, saveNow, publishGuideNow, guidePublishWarning, confirmGuidePublish,
+    cancelGuidePublish, activate, open, loadSections, notify,
   };
 }
 

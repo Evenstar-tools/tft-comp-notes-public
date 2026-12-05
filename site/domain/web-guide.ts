@@ -2,7 +2,7 @@ import { z } from "zod";
 import { formatGameCount } from "../lib/game-count.ts";
 import type { ContentBlock, Section } from "./document.ts";
 import { auditGuideBoard, auditGuideCopy, type GuideAuditIssue } from "./guide-audit.ts";
-import { boardLoadoutHeading, readingNotes } from "./guide-reading.ts";
+import { boardLevelWarning, boardLoadoutHeading, readingNotes } from "./guide-reading.ts";
 import { supportsOrdinaryBoardQuery } from "./owner-board-query.ts";
 import { usedPopulation } from "./team.ts";
 import type { Season, Team } from "./types.ts";
@@ -156,6 +156,8 @@ export function webGuideIssues(draft: WebGuideDraft, data: Season, takenIds: (id
       else if (piece.items.length < 3) issues.push({ severity: "error", message: `${data.units.find(unit => unit.id === id)?.name ?? id} 还没配满 3 件成装`, board: name });
     }
     const team = section.teams!.find(entry => entry.id === board.team.id)!;
+    const warning = boardLevelWarning(section, team);
+    if (warning) issues.push({ severity: "warning", message: warning, board: name });
     if (board.stats !== false && !supportsOrdinaryBoardQuery(section, team, data))
       issues.push({ severity: "warning", board: name,
         message: "这张棋盘带纹章、必选条件或重复棋子，没法按固定棋子自动统计战绩，上线后显示「待复核」；不需要战绩可取消勾选「每日战绩」" });

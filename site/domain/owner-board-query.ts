@@ -30,7 +30,7 @@ export function supportsOrdinaryBoardQuery(section: Section, team: Team, data: P
   const roster = team.pieces.map(piece => piece.unitId);
   return !team.flexSlots?.length && new Set(roster).size === roster.length &&
     section.category !== heroAugmentCategory && section.category !== "纹章阵容" &&
-    !team.boardOverrideConflict && !team.publishedRosterNeedsReview && !shared.length &&
+    !team.publishedRosterNeedsReview && !shared.length &&
     !requiredConditionKeys(team.conditions).length && !restrictedEquipment(team, data).length;
 }
 
@@ -44,7 +44,7 @@ export function markPublishedBoardQueryScope(before: Section, after: Section, da
     if (!prior || (!changedShared && !changedTeamIds.has(team.id))) return team;
     const rosterChanged = boardQuerySignature(prior.pieces) !== boardQuerySignature(team.pieces);
     const changedRequirements = JSON.stringify(requiredConditionKeys(prior.conditions)) !== JSON.stringify(requiredConditionKeys(team.conditions));
-    const requiresReview = team.boardOverrideConflict || changedShared || changedRequirements ||
+    const requiresReview = changedShared || changedRequirements ||
       (!supportsOrdinaryBoardQuery(after, team, data, currentShared) &&
         (rosterChanged || supportsOrdinaryBoardQuery(before, prior, data, priorShared)));
     return {
@@ -72,11 +72,14 @@ export function publishedBoardRefreshPlan(
     const data = section.gameData ?? publication.season;
     const webGuide = webGuides.has(sectionId);
 
+    const teams = sectionTeams(section);
+    const effectiveIds = new Set(teams.filter(team => !team.boardOverrideConflict).map(team => team.id));
     const overridden = new Set((publication.boardOverrides ?? [])
-      .filter(edit => edit.sectionId === sectionId && sameEdition(edit.edition, data.id)).map(edit => edit.teamId));
+      .filter(edit => edit.sectionId === sectionId && effectiveIds.has(edit.teamId) && sameEdition(edit.edition, data.id))
+      .map(edit => edit.teamId));
     if (!overridden.size && !webGuide) return [];
     const shared = sharedRequirements(section);
-    return sectionTeams(section).flatMap(team => {
+    return teams.flatMap(team => {
       const teamId = team.id;
       if (webGuide ? !allowsWebGuideStats(section, teamId)
         : !team.publishedRosterNeedsReview && !(team.publishedRosterChanged && overridden.has(teamId))) return [];
@@ -84,8 +87,9 @@ export function publishedBoardRefreshPlan(
       const signature = boardQuerySignature(team.pieces);
       const population = usedPopulation(team.pieces);
       if (!supportsOrdinaryBoardQuery(section, team, data, shared) || roster.some(id => !unitIds[id])) {
+        // Preserve the signature shape used for reviews of active boards.
         review.push({ sectionId, teamId, signature: JSON.stringify([signature, shared, requiredConditionKeys(team.conditions),
-          restrictedEquipment(team, data), Boolean(team.boardOverrideConflict)]) });
+          restrictedEquipment(team, data), false]) });
         return [];
       }
       const complete = placement.sampleStatus !== "pending" && placement.build === build && placement.records.some(record =>

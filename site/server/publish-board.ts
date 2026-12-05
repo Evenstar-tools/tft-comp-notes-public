@@ -1,8 +1,8 @@
 import { season } from "@/data";
 import { sectionTeams } from "@/domain/document-flow";
 import { sharedConditionBoard } from "@/domain/guide-equipment-conditions";
-import { isEditorialSection } from "@/domain/guide-reading";
-import { applyBoardLayout, boardContentVersion, boardLayout, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts, sameBoardLayout, type PublishedBoardContent } from "@/domain/published-board-layout";
+import { boardLevelWarning, isEditorialSection } from "@/domain/guide-reading";
+import { applyBoardLayout, boardContentVersion, boardLayout, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts, sameBoardLayout, type BoardPublishResult, type PublishedBoardContent } from "@/domain/published-board-layout";
 import type { RepositoryBoardRevision } from "@/domain/publication-record";
 import { sameEdition } from "@/domain/version-updates";
 import type { BoardSetup, PieceLoadout } from "@/domain/types";
@@ -27,12 +27,13 @@ export async function editablePublishedBoard(publicationId: string | undefined, 
   const renderedSection = includeRerollBoards(migrated, season).sections.find(entry => entry.id === sectionId);
   const team = renderedSection && sectionTeams(renderedSection).find(entry => entry.id === teamId);
   const generated = !source && !!renderedSection?.reroll?.added.includes(teamId);
-  if (!team?.pieces.length || (!generated && !source?.pieces.length))
+  if (!renderedSection || !team?.pieces.length || (!generated && !source?.pieces.length))
     throw new ApiError(404, "此章节没有对应的可发布棋盘");
   const publication = snapshot.sections.includes(section) ? snapshot : migrated;
   const requireVersion = repository || generated;
   const useBoardOverride = requireVersion || !!publication.boardOverrides?.some(edit => edit.sectionId === sectionId && edit.teamId === teamId);
-  return { publication, source: source ?? team, team, repository, storedWebGuides, requireVersion, useBoardOverride, edition, sharedBoardId: renderedSection && sharedConditionBoard(renderedSection, sectionTeams(renderedSection))?.id };
+  return { publication, source: source ?? team, team, section: renderedSection, repository, storedWebGuides, requireVersion, useBoardOverride, edition,
+    sharedBoardId: sharedConditionBoard(renderedSection, sectionTeams(renderedSection))?.id };
 }
 
 type EditableBoard = Awaited<ReturnType<typeof editablePublishedBoard>>;
@@ -78,7 +79,8 @@ function checkPositions({ pieces, instrumentPositions }: BoardSetup) {
   if (new Set(positions).size !== positions.length) throw new ApiError(400, "棋子或乐器占用了同一格");
 }
 
-export async function publishBoardPositions(publicationId: string, sectionId: string, submitted: BoardSetup & { id: string }, actor: Actor, expectedBoard?: string) {
+export async function publishBoardPositions(publicationId: string, sectionId: string, submitted: BoardSetup & { id: string }, actor: Actor,
+  expectedBoard?: string, confirmWarnings = false): Promise<BoardPublishResult> {
   const current = await editablePublishedBoard(publicationId, sectionId, submitted.id);
   const { publication, source, team, useBoardOverride } = current;
   requireCurrentBoard(current, expectedBoard);
@@ -93,6 +95,8 @@ export async function publishBoardPositions(publicationId: string, sectionId: st
         return !sameLoadout(piece.alternate, previous.alternate);
       })) throw new ApiError(400, "单棋盘发布只支持修改站位，棋子、星级与配装必须一致");
   if (sameBoardLayout(layout, boardLayout(team)) && !team.boardOverrideConflict) return { publicationId, team };
+  const warning = boardLevelWarning(current.section, team);
+  if (warning && !confirmWarnings) return { warning };
   if (useBoardOverride) return publishBoardOverride(current, sectionId, publishedBoardContent(applyBoardLayout(team, layout)), actor);
   const layouts = publishedBoardLayouts(publication.sections, publication.boardLayouts)
     .filter(edit => edit.sectionId !== sectionId || edit.teamId !== team.id);
@@ -107,7 +111,8 @@ export async function publishBoardPositions(publicationId: string, sectionId: st
   return { publicationId: next.id, team: applyBoardLayout(team, layout) };
 }
 
-export async function publishBoardFormation(publicationId: string, sectionId: string, submitted: PublishedBoardContent & { id: string }, actor: Actor, expectedBoard?: string) {
+export async function publishBoardFormation(publicationId: string, sectionId: string, submitted: PublishedBoardContent & { id: string }, actor: Actor,
+  expectedBoard?: string, confirmWarnings = false): Promise<BoardPublishResult> {
   const current = await editablePublishedBoard(publicationId, sectionId, submitted.id);
   const { publication, source, team, useBoardOverride } = current;
   requireCurrentBoard(current, expectedBoard);
@@ -120,6 +125,8 @@ export async function publishBoardFormation(publicationId: string, sectionId: st
     throw new ApiError(400, "整套攻略条件请从来源主盘发布。");
   const content = publishedBoardContent({ ...submitted, guideConditions: submitted.guideConditions ?? team.guideConditions });
   if (boardContentVersion(content) === boardContentVersion(team) && !team.boardOverrideConflict) return { publicationId, team };
+  const warning = boardLevelWarning(current.section, { ...team, ...content });
+  if (warning && !confirmWarnings) return { warning };
   if (useBoardOverride) return publishBoardOverride(current, sectionId, content, actor);
   const uneditedSections = publication.boardEdits?.length
     ? includeRerollBoards({ ...publication, boardEdits: undefined, boardLayouts: undefined, boardOverrides: undefined }, season).sections

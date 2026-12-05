@@ -35,6 +35,24 @@ const patch = { seasonId: "s19-pbe", label: "PBE 19.1c", build: "6037882", effec
 const pbeEdition = patch.seasonId + "-19.1.0." + patch.build;
 const placement = { minGames: 100, greenThrough: 3.4, redFrom: 4.25 };
 const metatft = "https://www.metatft.com/explorer?tab=comps";
+
+test("the Ahri main board stays below its nine-level upgrade after a ten-unit override", () => {
+  const section = publication.sections.find(section => section.id === "sample-block-0854");
+  const [main, upgrade] = sectionTeams(section);
+  const overridden = { ...main, pieces: [...main.pieces, upgrade.pieces[1], upgrade.pieces[0]] };
+  const rows = guidePromotionRows([overridden, upgrade], () => undefined, placement, { section });
+  assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upgrade.id, "9级补卡"], [main.id, "停在8级"]]);
+});
+
+test("the public nine-level rock Vayne board takes precedence over its old eight-level name", () => {
+  const section = publication.sections.find(section => section.id === "sample-block-0338");
+  const teams = sectionTeams(section);
+  const upper = teams.find(team => team.id === section.primaryTeamId);
+  const eight = teams.find(team => team.id === id("1283"));
+  const rows = guidePromotionRows([upper, eight], () => undefined, placement, { section });
+  assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upper.id, "9级补卡"], [eight.id, "停在8级"]]);
+});
+
 const {
   oceanGraves, classicalJhin, jazzJinx, edmZeri, hyperpopSeraphine, pentakillKayle, showoffDraven, choreographerDravenViego,
 } = GUIDE_SECTION_IDS;
