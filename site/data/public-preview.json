@@ -33625,6 +33625,1324 @@
         "added": [],
         "corrected": []
       }
+    },
+    {
+      "id": "bodyguard-tibbers",
+      "title": "六护卫提伯斯",
+      "category": "慢搜阵容",
+      "kind": "comp",
+      "blocks": [
+        {
+          "id": "ae430358-7221-46c5-9497-aa7c9d0e9ba8",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮能早到两星、熊的物理装好合再进。七级慢搜提伯斯和奎桑提，安妮前排先倒让熊提早狂暴。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "安妮能早到两星、熊的物理装好合再进。七级慢搜提伯斯和奎桑提，安妮前排先倒让熊提早狂暴。"
+        },
+        {
+          "id": "2b52384b-0627-42bf-b625-71b26a9df85e",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：3费慢搜",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "打法：3费慢搜"
+        },
+        {
+          "id": "25fa7185-a79f-463b-8ded-b06212ff5efa",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "通用运营"
+        },
+        {
+          "id": "08629d21-35cf-4268-abe3-1b174508735e",
+          "type": "bullet",
+          "elements": [
+            {
+              "text_run": {
+                "content": "让两星安妮带一件装解锁提伯斯，前期用芸阿娜打工保血。七级安妮和六护卫刚好占满，有芸阿娜先用四护卫顶一轮，蕾欧娜到齐再下芸阿娜。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "让两星安妮带一件装解锁提伯斯，前期用芸阿娜打工保血。七级安妮和六护卫刚好占满，有芸阿娜先用四护卫顶一轮，蕾欧娜到齐再下芸阿娜。"
+        },
+        {
+          "id": "f52175bf-5e87-422a-bcd3-1ef1a3c21554",
+          "type": "bullet",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先找两星熊和两星奎桑提再存钱追三。安妮站最前、熊站第二排侧翼。拿了骑熊专属强化就走骑熊安妮，开场骑熊会改变献祭顺序。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "先找两星熊和两星奎桑提再存钱追三。安妮站最前、熊站第二排侧翼。拿了骑熊专属强化就走骑熊安妮，开场骑熊会改变献祭顺序。"
+        },
+        {
+          "id": "e61b4b63-4ce4-413f-848d-3f90d2e9abfd",
+          "type": "bullet",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级让带满装的离子火花弈子解锁金克丝，升八后把芸阿娜留的物理装转给金克丝。上九有法装给弗拉基米尔，缺启动可上巴德，有多余攻速装再补泽丽。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "七级让带满装的离子火花弈子解锁金克丝，升八后把芸阿娜留的物理装转给金克丝。上九有法装给弗拉基米尔，缺启动可上巴德，有多余攻速装再补泽丽。"
+        },
+        {
+          "id": "09ea5857-0d8a-4498-ab75-c085b8675308",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 六护卫追三",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "七级 · 六护卫追三"
+        },
+        {
+          "id": "23e721ef-e76d-4efc-ab61-b15fd7e03878",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "熊和奎桑提一起追。安妮顶第一排，熊从侧翼起手；奎桑提三星差得多、金克丝能接三件时，先上八止血。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "熊和奎桑提一起追。安妮顶第一排，熊从侧翼起手；奎桑提三星差得多、金克丝能接三件时，先上八止血。"
+        },
+        {
+          "id": "1e16217e-41d5-4c23-a405-04a8827c5cb3",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 金克丝",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "八级 · 金克丝"
+        },
+        {
+          "id": "51ffd303-c12c-45e4-bcd3-c4e79d89fc7c",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "金克丝接芸阿娜的物理装。金克丝没二星时，打工位有质量就先留。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "金克丝接芸阿娜的物理装。金克丝没二星时，打工位有质量就先留。"
+        },
+        {
+          "id": "4fb6b596-701c-4010-a2eb-b60a30a08e18",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 弗拉基米尔",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "九级 · 弗拉基米尔"
+        },
+        {
+          "id": "d3386445-d4bd-497d-997c-251dbcddc408",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "升八后可临时只留一名弈子在前两排解锁弗拉基米尔，解锁后恢复安妮独顶。弗拉基米尔吃剩余法装。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "升八后可临时只留一名弈子在前两排解锁弗拉基米尔，解锁后恢复安妮独顶。弗拉基米尔吃剩余法装。"
+        },
+        {
+          "id": "06d5a592-16eb-4ecc-8089-81c769cdb324",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "各棋盘配装"
+        },
+        {
+          "id": "6cdfd98b-cdfd-4d9d-8f2c-472f61a4338e",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 六护卫追三\n主C：提伯斯。泰坦的坚决、鬼索的狂暴之刃、死亡之刃。\n主坦：奎桑提。日炎斗篷、振奋盔甲、狂徒铠甲。\n功能装：安妮。朔极之矛。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "棋盘配装 · 七级 · 六护卫追三\n主C：提伯斯。泰坦的坚决、鬼索的狂暴之刃、死亡之刃。\n主坦：奎桑提。日炎斗篷、振奋盔甲、狂徒铠甲。\n功能装：安妮。朔极之矛。"
+        },
+        {
+          "id": "aac95e94-88f4-44cb-ae08-1a1c0b7f4491",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 金克丝\n主C：提伯斯。泰坦的坚决、鬼索的狂暴之刃、死亡之刃。\n主坦：奎桑提。日炎斗篷、振奋盔甲、狂徒铠甲。\n功能装：安妮。朔极之矛。\n副C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "棋盘配装 · 八级 · 金克丝\n主C：提伯斯。泰坦的坚决、鬼索的狂暴之刃、死亡之刃。\n主坦：奎桑提。日炎斗篷、振奋盔甲、狂徒铠甲。\n功能装：安妮。朔极之矛。\n副C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。"
+        },
+        {
+          "id": "64bde59d-21dd-4b37-86f7-e9888c2260b7",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 弗拉基米尔\n主C：提伯斯。泰坦的坚决、鬼索的狂暴之刃、死亡之刃。\n主坦：奎桑提。日炎斗篷、振奋盔甲、狂徒铠甲。\n功能装：安妮。朔极之矛。\n副C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n副C：弗拉基米尔。蓝霸符、珠光护手、纳什之牙。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "棋盘配装 · 九级 · 弗拉基米尔\n主C：提伯斯。泰坦的坚决、鬼索的狂暴之刃、死亡之刃。\n主坦：奎桑提。日炎斗篷、振奋盔甲、狂徒铠甲。\n功能装：安妮。朔极之矛。\n副C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n副C：弗拉基米尔。蓝霸符、珠光护手、纳什之牙。"
+        }
+      ],
+      "teams": [
+        {
+          "id": "588ee5c5-dc9e-4d08-b6b8-b608295302c4",
+          "name": "七级 · 六护卫追三",
+          "category": "慢搜阵容",
+          "notes": "熊和奎桑提一起追。安妮顶第一排，熊从侧翼起手；奎桑提三星差得多、金克丝能接三件时，先上八止血。",
+          "revision": 1,
+          "updatedAt": "2026-12-05T16:28:02+00:00",
+          "pieces": [
+            {
+              "instanceId": "59bd64c8-2d73-4d33-8b00-553218f9a78e",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin"
+              ]
+            },
+            {
+              "instanceId": "51d43df0-d830-4336-8cce-6b7e67ae032d",
+              "unitId": "tibbers",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_TitansResolve",
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "d119e428-7da8-4502-a6a1-365f2da0bedf",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "0df6a9d3-feb6-40eb-9397-99a850109ad6",
+              "unitId": "jax",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "be8cb8d5-6ea1-44bb-871b-1a71d179bb52",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "32b20285-41e1-469f-b5e7-1d6446ae0d21",
+              "unitId": "nasus",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "cdcb649c-4714-4114-af1a-0230aac47b3c",
+              "unitId": "leona",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "sectionId": "bodyguard-tibbers"
+        },
+        {
+          "id": "a5a320a8-de26-4228-8805-560058a23f20",
+          "name": "八级 · 金克丝",
+          "category": "慢搜阵容",
+          "notes": "金克丝接芸阿娜的物理装。金克丝没二星时，打工位有质量就先留。",
+          "revision": 1,
+          "updatedAt": "2026-12-05T16:28:02+00:00",
+          "pieces": [
+            {
+              "instanceId": "d7f33b46-63fb-497d-be4f-4fd8b87a0ab2",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin"
+              ]
+            },
+            {
+              "instanceId": "6f08a4b9-c1a8-400f-a052-8909cd64e36e",
+              "unitId": "tibbers",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_TitansResolve",
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "f9a1e320-ac98-428d-a184-c7e5467572a9",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "4eb44b02-da2c-41e3-a113-5b93331317e0",
+              "unitId": "jax",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b3b46561-9c03-480d-abee-e59927a545e7",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "30d0e9e5-5bc7-46fd-bd2f-e6354880ae91",
+              "unitId": "nasus",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00323c06-2b68-4e92-9555-4c5b2064843f",
+              "unitId": "leona",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "85d70534-7b1f-4613-9d14-9017612c2429",
+              "unitId": "jinx",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage",
+          "sectionId": "bodyguard-tibbers"
+        },
+        {
+          "id": "0c3f638e-2edb-4e30-892e-7e733fd84dcb",
+          "name": "九级 · 弗拉基米尔",
+          "category": "慢搜阵容",
+          "notes": "升八后可临时只留一名弈子在前两排解锁弗拉基米尔，解锁后恢复安妮独顶。弗拉基米尔吃剩余法装。",
+          "revision": 1,
+          "updatedAt": "2026-12-05T16:28:02+00:00",
+          "pieces": [
+            {
+              "instanceId": "f00fc451-2f7b-475b-b21e-738f432d1180",
+              "unitId": "annie",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin"
+              ]
+            },
+            {
+              "instanceId": "038e28a2-006f-4241-b97c-0e533ac5e5a6",
+              "unitId": "tibbers",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_TitansResolve",
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "d5764356-9fbc-4822-a283-4c7411a40195",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 3,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "010f62bd-2fd9-4d38-81ee-ad118cbc8a72",
+              "unitId": "jax",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a266551f-96f8-461c-b71c-79e015cbe44d",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "be32f390-1ad2-4568-9c80-1bae5a1b44a0",
+              "unitId": "nasus",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8d0a06b7-f161-4515-8b57-fec936e65116",
+              "unitId": "leona",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "93a7707f-fd95-449d-a78f-56f875fc1aba",
+              "unitId": "jinx",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "b6d72dc7-c8bd-497f-bcde-d2481d5693ac",
+              "unitId": "vladimir",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_Leviathan"
+              ]
+            }
+          ],
+          "boardRole": "stage",
+          "sectionId": "bodyguard-tibbers"
+        }
+      ],
+      "team": {
+        "id": "588ee5c5-dc9e-4d08-b6b8-b608295302c4",
+        "name": "七级 · 六护卫追三",
+        "category": "慢搜阵容",
+        "notes": "熊和奎桑提一起追。安妮顶第一排，熊从侧翼起手；奎桑提三星差得多、金克丝能接三件时，先上八止血。",
+        "revision": 1,
+        "updatedAt": "2026-12-05T16:28:02+00:00",
+        "pieces": [
+          {
+            "instanceId": "59bd64c8-2d73-4d33-8b00-553218f9a78e",
+            "unitId": "annie",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin"
+            ]
+          },
+          {
+            "instanceId": "51d43df0-d830-4336-8cce-6b7e67ae032d",
+            "unitId": "tibbers",
+            "position": 8,
+            "stars": 3,
+            "items": [
+              "TFT_Item_TitansResolve",
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_Deathblade"
+            ]
+          },
+          {
+            "instanceId": "d119e428-7da8-4502-a6a1-365f2da0bedf",
+            "unitId": "k-sante",
+            "position": 11,
+            "stars": 3,
+            "items": [
+              "TFT_Item_RedBuff",
+              "TFT_Item_Redemption",
+              "TFT_Item_WarmogsArmor"
+            ]
+          },
+          {
+            "instanceId": "0df6a9d3-feb6-40eb-9397-99a850109ad6",
+            "unitId": "jax",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "be8cb8d5-6ea1-44bb-871b-1a71d179bb52",
+            "unitId": "lillia",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "32b20285-41e1-469f-b5e7-1d6446ae0d21",
+            "unitId": "nasus",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "cdcb649c-4714-4114-af1a-0230aac47b3c",
+            "unitId": "leona",
+            "position": 13,
+            "stars": 2,
+            "items": []
+          }
+        ],
+        "sectionId": "bodyguard-tibbers"
+      },
+      "primaryTeamId": "588ee5c5-dc9e-4d08-b6b8-b608295302c4",
+      "stageTeamIds": [
+        "a5a320a8-de26-4228-8805-560058a23f20",
+        "0c3f638e-2edb-4e30-892e-7e733fd84dcb"
+      ],
+      "summaryBlockId": "ae430358-7221-46c5-9497-aa7c9d0e9ba8"
+    },
+    {
+      "id": "heartsteel-ksante",
+      "title": "心之钢奎桑提",
+      "category": "慢搜阵容",
+      "kind": "comp",
+      "blocks": [
+        {
+          "id": "071f8469-853e-4b81-9ce9-385a1c07f6d7",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "拿「一枝独秀」且能给奎桑提做战士装时进。三心之钢把本命选给奎桑提，七级两星稳血后追三。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "拿「一枝独秀」且能给奎桑提做战士装时进。三心之钢把本命选给奎桑提，七级两星稳血后追三。"
+        },
+        {
+          "id": "6b0980d4-a2ac-417b-94f8-bdcbfe314bde",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：3费慢搜",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "打法：3费慢搜"
+        },
+        {
+          "id": "8bb6b237-21a9-417c-9a88-612f2334aad3",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "通用运营"
+        },
+        {
+          "id": "43e02a77-1708-4d8a-aaaf-75fa03442c71",
+          "type": "bullet",
+          "elements": [
+            {
+              "text_run": {
+                "content": "强化给的瑟提、凯隐、伊泽瑞尔先凑三心。七级上四名不同的心之钢或天才解锁拉露恩，找到蕾欧娜就开双经纪人。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "强化给的瑟提、凯隐、伊泽瑞尔先凑三心。七级上四名不同的心之钢或天才解锁拉露恩，找到蕾欧娜就开双经纪人。"
+        },
+        {
+          "id": "aa5afcf6-9be3-40c7-8cea-1d94c37c6456",
+          "type": "bullet",
+          "elements": [
+            {
+              "text_run": {
+                "content": "奎桑提差得多而前排扛不住，先升八补凯南开六护卫。二星拉露恩或永恩上场解锁厄斐琉斯，没搜到月男就用永恩继续凑三心。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "奎桑提差得多而前排扛不住，先升八补凯南开六护卫。二星拉露恩或永恩上场解锁厄斐琉斯，没搜到月男就用永恩继续凑三心。"
+        },
+        {
+          "id": "de80172c-1f3f-45a5-acd3-9f837d8ac047",
+          "type": "bullet",
+          "elements": [
+            {
+              "text_run": {
+                "content": "奎桑提三星、前排能扛再考虑上九换五心。九级能开五心时继续保奎桑提本命，多出来的本命按余装给拉露恩或永恩。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "奎桑提三星、前排能扛再考虑上九换五心。九级能开五心时继续保奎桑提本命，多出来的本命按余装给拉露恩或永恩。"
+        },
+        {
+          "id": "65dd4a05-dd9c-41d8-9711-40870d76121b",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 三心追三",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "七级 · 三心追三"
+        },
+        {
+          "id": "3a459a02-965b-4a21-9b42-7ac4a37c879f",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "3 心之钢后把本命选给奎桑提。永恩没到时，瑟提、凯隐、伊泽瑞尔谁有就先上谁。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "3 心之钢后把本命选给奎桑提。永恩没到时，瑟提、凯隐、伊泽瑞尔谁有就先上谁。"
+        },
+        {
+          "id": "f4db1c76-1144-49a9-bfee-8f6327244b66",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 六护卫",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "八级 · 六护卫"
+        },
+        {
+          "id": "3e66e103-8adb-4fb1-a113-1964c2bc1c5d",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "战士装留给奎桑提，蕾欧娜接肉装。厄斐琉斯没来先留永恩；搜到后再换，继续保三心之钢。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "战士装留给奎桑提，蕾欧娜接肉装。厄斐琉斯没来先留永恩；搜到后再换，继续保三心之钢。"
+        },
+        {
+          "id": "b4d74fe4-f9d7-41a6-b7a7-ec0b4787e885",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 五心之钢",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "九级 · 五心之钢"
+        },
+        {
+          "id": "cf2576b6-3492-4d48-8a8d-01d05b0c8e6f",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "下凯南，上凯隐和永恩开五心之钢。第二本命有法装选拉露恩，有多余战士装选永恩。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "下凯南，上凯隐和永恩开五心之钢。第二本命有法装选拉露恩，有多余战士装选永恩。"
+        },
+        {
+          "id": "09eedf72-e68d-4242-8ad2-6bbde2082474",
+          "type": "heading",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 3,
+          "text": "各棋盘配装"
+        },
+        {
+          "id": "cb3df23e-3fa5-49d7-9bcb-9c1227d23f63",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 三心追三\n主C：奎桑提。鬼索的狂暴之刃、泰坦的坚决、饮血剑。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：拉露恩。朔极之矛、珠光护手、灭世者的死亡之帽。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "棋盘配装 · 七级 · 三心追三\n主C：奎桑提。鬼索的狂暴之刃、泰坦的坚决、饮血剑。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：拉露恩。朔极之矛、珠光护手、灭世者的死亡之帽。"
+        },
+        {
+          "id": "b54e5f87-9f13-420c-82ea-c63cb29c867d",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 六护卫\n主C：奎桑提。鬼索的狂暴之刃、泰坦的坚决、饮血剑。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：拉露恩。朔极之矛、珠光护手、灭世者的死亡之帽。\n副C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "棋盘配装 · 八级 · 六护卫\n主C：奎桑提。鬼索的狂暴之刃、泰坦的坚决、饮血剑。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：拉露恩。朔极之矛、珠光护手、灭世者的死亡之帽。\n副C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。"
+        },
+        {
+          "id": "0443ae05-79d9-4392-9c06-91765fa89496",
+          "type": "text",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五心之钢\n主C：奎桑提。鬼索的狂暴之刃、泰坦的坚决、饮血剑。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：拉露恩。朔极之矛、珠光护手、灭世者的死亡之帽。\n副C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。",
+                "text_element_style": {
+                  "bold": false,
+                  "inline_code": false,
+                  "italic": false,
+                  "strikethrough": false,
+                  "underline": false
+                }
+              }
+            }
+          ],
+          "level": 0,
+          "text": "棋盘配装 · 九级 · 五心之钢\n主C：奎桑提。鬼索的狂暴之刃、泰坦的坚决、饮血剑。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：拉露恩。朔极之矛、珠光护手、灭世者的死亡之帽。\n副C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。"
+        }
+      ],
+      "teams": [
+        {
+          "id": "9ecdd831-d278-4c8b-b9c9-b6688e4cb1ed",
+          "name": "七级 · 三心追三",
+          "category": "慢搜阵容",
+          "notes": "3 心之钢后把本命选给奎桑提。永恩没到时，瑟提、凯隐、伊泽瑞尔谁有就先上谁。",
+          "revision": 1,
+          "updatedAt": "2026-12-05T16:28:02+00:00",
+          "pieces": [
+            {
+              "instanceId": "d714687c-bd2a-4bda-9ad0-997cf8e6768b",
+              "unitId": "k-sante",
+              "position": 12,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "124340ee-8481-4ede-98d9-de9fead7a34f",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "abc7a977-d4f8-4e42-805c-02f1e88e5de8",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "cf472918-0b7b-4337-b862-527a37fec28c",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1c86ffda-3936-4815-abc9-acba1cebfe7d",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3b7b1314-78d2-46ad-80c2-f5a5499cc876",
+              "unitId": "nasus",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "31442ff6-4a61-4ce9-8871-4e35ac948be1",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "guideConditions": [
+            {
+              "augmentId": "DA_Augment19_Heartsteel_BigSolo",
+              "kind": "required"
+            }
+          ],
+          "sectionId": "heartsteel-ksante"
+        },
+        {
+          "id": "975fa594-33ac-45a7-bcec-f8e777dfde60",
+          "name": "八级 · 六护卫",
+          "category": "慢搜阵容",
+          "notes": "战士装留给奎桑提，蕾欧娜接肉装。厄斐琉斯没来先留永恩；搜到后再换，继续保三心之钢。",
+          "revision": 1,
+          "updatedAt": "2026-12-05T16:28:02+00:00",
+          "pieces": [
+            {
+              "instanceId": "2cee52e7-632c-4e10-b4e4-9f611d6398de",
+              "unitId": "k-sante",
+              "position": 12,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "e00b3e61-20ee-4ffb-8637-32e52d143184",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "57c44f81-a60e-4868-be16-cb43af4ad9e9",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "f17b4ab9-3877-4708-9276-1f15dbda5ba2",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "58282be6-8144-46e3-9678-5860ec0d5145",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1dcf20c8-6d43-452a-a078-659b480210f7",
+              "unitId": "nasus",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d0acec38-83ad-47fc-ab8c-694ec91afad1",
+              "unitId": "kennen",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e193e35f-b392-425e-ac50-e1ab210bf5c9",
+              "unitId": "aphelios",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage",
+          "sectionId": "heartsteel-ksante"
+        },
+        {
+          "id": "b529f308-7a55-408e-80c8-7f16f09700a9",
+          "name": "九级 · 五心之钢",
+          "category": "慢搜阵容",
+          "notes": "下凯南，上凯隐和永恩开五心之钢。第二本命有法装选拉露恩，有多余战士装选永恩。",
+          "revision": 1,
+          "updatedAt": "2026-12-05T16:28:02+00:00",
+          "pieces": [
+            {
+              "instanceId": "9a7b73a5-0bce-4a81-b17b-07c0a003c99d",
+              "unitId": "k-sante",
+              "position": 12,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "41f88743-02b2-41ed-9106-c1c49121f9f0",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "ee5139ae-b7a7-4178-a96e-c713a4eeb8fe",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "099fb09a-6e6c-4419-870b-d8ff66082728",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0c5cceb4-bd8a-4970-bd83-288cfe7a72b8",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "45428ead-e7cb-412d-b147-ef529affe904",
+              "unitId": "nasus",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2f3e5344-2ac0-4d3d-9d2c-5c54f3e399a1",
+              "unitId": "kayn",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00915cad-8976-4446-a4fe-cd972d382278",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9070c939-8d78-44f9-858b-e25e11d75232",
+              "unitId": "aphelios",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage",
+          "sectionId": "heartsteel-ksante"
+        }
+      ],
+      "team": {
+        "id": "9ecdd831-d278-4c8b-b9c9-b6688e4cb1ed",
+        "name": "七级 · 三心追三",
+        "category": "慢搜阵容",
+        "notes": "3 心之钢后把本命选给奎桑提。永恩没到时，瑟提、凯隐、伊泽瑞尔谁有就先上谁。",
+        "revision": 1,
+        "updatedAt": "2026-12-05T16:28:02+00:00",
+        "pieces": [
+          {
+            "instanceId": "d714687c-bd2a-4bda-9ad0-997cf8e6768b",
+            "unitId": "k-sante",
+            "position": 12,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_TitansResolve",
+              "TFT_Item_Bloodthirster"
+            ]
+          },
+          {
+            "instanceId": "124340ee-8481-4ede-98d9-de9fead7a34f",
+            "unitId": "leona",
+            "position": 4,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "abc7a977-d4f8-4e42-805c-02f1e88e5de8",
+            "unitId": "alune",
+            "position": 21,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
+            ]
+          },
+          {
+            "instanceId": "cf472918-0b7b-4337-b862-527a37fec28c",
+            "unitId": "jax",
+            "position": 8,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "1c86ffda-3936-4815-abc9-acba1cebfe7d",
+            "unitId": "lillia",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "3b7b1314-78d2-46ad-80c2-f5a5499cc876",
+            "unitId": "nasus",
+            "position": 10,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "31442ff6-4a61-4ce9-8871-4e35ac948be1",
+            "unitId": "yone",
+            "position": 13,
+            "stars": 2,
+            "items": []
+          }
+        ],
+        "guideConditions": [
+          {
+            "augmentId": "DA_Augment19_Heartsteel_BigSolo",
+            "kind": "required"
+          }
+        ],
+        "sectionId": "heartsteel-ksante"
+      },
+      "primaryTeamId": "9ecdd831-d278-4c8b-b9c9-b6688e4cb1ed",
+      "stageTeamIds": [
+        "975fa594-33ac-45a7-bcec-f8e777dfde60",
+        "b529f308-7a55-408e-80c8-7f16f09700a9"
+      ],
+      "summaryBlockId": "071f8469-853e-4b81-9ce9-385a1c07f6d7"
     }
   ],
   "season": {
