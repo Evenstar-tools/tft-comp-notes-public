@@ -29180,6 +29180,23 @@
           ]
         },
         {
+          "id": "renegade-qiyana-evelynn-position-source",
+          "type": "text",
+          "text": "站位来源：L3S_Coco 实战，Demacian Raptor 分享",
+          "elements": [
+            {
+              "text_run": {
+                "content": "站位来源：L3S_Coco 实战，Demacian Raptor 分享",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://x.com/demacianraptor/status/2128835060119838949"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "renegade-qiyana-evelynn-unlocks",
           "type": "heading",
           "text": "通用运营",
@@ -29212,6 +29229,18 @@
             {
               "text_run": {
                 "content": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-split-positions",
+          "type": "text",
+          "text": "奇亚娜和伊芙琳从同侧切后排，奎桑提单站另一侧牵制。看对面主C的位置整盘镜像。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "奇亚娜和伊芙琳从同侧切后排，奎桑提单站另一侧牵制。看对面主C的位置整盘镜像。"
               }
             }
           ]
@@ -29299,11 +29328,11 @@
         {
           "id": "renegade-qiyana-evelynn-items-lv6",
           "type": "text",
-          "text": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "text": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+                "content": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -29311,11 +29340,11 @@
         {
           "id": "renegade-qiyana-evelynn-items-lv8",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 四非主流\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "text": "棋盘配装 · 八级 · 四非主流\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 四非主流\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+                "content": "棋盘配装 · 八级 · 四非主流\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -29323,11 +29352,11 @@
         {
           "id": "renegade-qiyana-evelynn-items-lv9",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "text": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、正义之手、死亡之刃。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+                "content": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -29346,7 +29375,7 @@
             {
               "instanceId": "6dadc584-f53d-4318-b1df-135e20fd2be9",
               "unitId": "gragas",
-              "position": 4,
+              "position": 1,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -29357,25 +29386,25 @@
             {
               "instanceId": "30a4c056-1fbe-4749-b6ab-cf4b7ead118d",
               "unitId": "k-sante",
-              "position": 0,
+              "position": 6,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "f279a64a-874f-4b02-b4f8-90ad83467c5e",
               "unitId": "qiyana",
-              "position": 12,
+              "position": 0,
               "stars": 2,
               "items": [
                 "TFT_Item_GuardianAngel",
-                "TFT_Item_UnstableConcoction",
-                "TFT_Item_Deathblade"
+                "TFT_Item_Deathblade",
+                "TFT_Item_UnstableConcoction"
               ]
             },
             {
               "instanceId": "4cdb639e-c55c-49d2-aca8-14472e0ce462",
               "unitId": "evelynn",
-              "position": 7,
+              "position": 14,
               "stars": 2,
               "items": [
                 "TFT_Item_UnstableConcoction",
@@ -29386,14 +29415,14 @@
             {
               "instanceId": "89d7879a-7df3-461a-8fff-b424e1334386",
               "unitId": "ekko",
-              "position": 9,
+              "position": 20,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "50348098-72fa-456c-9b00-a2bdd4a9d56d",
               "unitId": "kennen",
-              "position": 16,
+              "position": 13,
               "stars": 2,
               "items": []
             }
@@ -29411,7 +29440,7 @@
             {
               "instanceId": "b8fd84e3-fa1f-4c27-84d5-44cde832e012",
               "unitId": "gragas",
-              "position": 4,
+              "position": 1,
               "stars": 3,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -29422,25 +29451,25 @@
             {
               "instanceId": "803f9a9f-97e5-43cd-b616-6aba56173c5d",
               "unitId": "k-sante",
-              "position": 0,
+              "position": 6,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "95261b27-ff42-4a94-a9b0-96c93d036702",
               "unitId": "qiyana",
-              "position": 12,
+              "position": 0,
               "stars": 3,
               "items": [
                 "TFT_Item_GuardianAngel",
-                "TFT_Item_UnstableConcoction",
-                "TFT_Item_Deathblade"
+                "TFT_Item_Deathblade",
+                "TFT_Item_UnstableConcoction"
               ]
             },
             {
               "instanceId": "77f71429-3a9f-411f-a206-6fa0ac37f4ed",
               "unitId": "evelynn",
-              "position": 7,
+              "position": 14,
               "stars": 2,
               "items": [
                 "TFT_Item_UnstableConcoction",
@@ -29451,21 +29480,21 @@
             {
               "instanceId": "5b8969a9-acc1-49ab-942a-7845cdfee9f7",
               "unitId": "ekko",
-              "position": 9,
+              "position": 20,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "ca9e6858-4147-4153-a27e-5d3d8f39cac5",
               "unitId": "kennen",
-              "position": 16,
+              "position": 13,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "9daaa059-6a04-4bdd-b82e-6f9421016024",
               "unitId": "graves",
-              "position": 13,
+              "position": 12,
               "stars": 2,
               "items": []
             },
@@ -29491,7 +29520,7 @@
             {
               "instanceId": "c30a3ace-fb6f-44d5-a745-975d9098ddf4",
               "unitId": "gragas",
-              "position": 4,
+              "position": 1,
               "stars": 3,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -29502,25 +29531,25 @@
             {
               "instanceId": "4db156d8-e9b0-483f-876a-7056cef0e5e6",
               "unitId": "k-sante",
-              "position": 0,
+              "position": 6,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "7bebc08e-41da-426b-b8db-a1c2241b49ff",
               "unitId": "qiyana",
-              "position": 12,
+              "position": 0,
               "stars": 3,
               "items": [
                 "TFT_Item_GuardianAngel",
-                "TFT_Item_UnstableConcoction",
-                "TFT_Item_Deathblade"
+                "TFT_Item_Deathblade",
+                "TFT_Item_UnstableConcoction"
               ]
             },
             {
               "instanceId": "1c193a6e-a670-40b7-b744-5c23806c3628",
               "unitId": "evelynn",
-              "position": 7,
+              "position": 14,
               "stars": 2,
               "items": [
                 "TFT_Item_UnstableConcoction",
@@ -29531,21 +29560,21 @@
             {
               "instanceId": "9739cb8c-0f27-4be2-a4da-ffa2980a65b9",
               "unitId": "ekko",
-              "position": 9,
+              "position": 20,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "35dc7d6e-7c45-4c58-a7f4-58d2248fad62",
               "unitId": "kennen",
-              "position": 16,
+              "position": 13,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "b1b76d99-f121-4ca9-88de-84e4720f7928",
               "unitId": "graves",
-              "position": 13,
+              "position": 12,
               "stars": 2,
               "items": []
             },
@@ -29579,7 +29608,7 @@
           {
             "instanceId": "6dadc584-f53d-4318-b1df-135e20fd2be9",
             "unitId": "gragas",
-            "position": 4,
+            "position": 1,
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
@@ -29590,25 +29619,25 @@
           {
             "instanceId": "30a4c056-1fbe-4749-b6ab-cf4b7ead118d",
             "unitId": "k-sante",
-            "position": 0,
+            "position": 6,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "f279a64a-874f-4b02-b4f8-90ad83467c5e",
             "unitId": "qiyana",
-            "position": 12,
+            "position": 0,
             "stars": 2,
             "items": [
               "TFT_Item_GuardianAngel",
-              "TFT_Item_UnstableConcoction",
-              "TFT_Item_Deathblade"
+              "TFT_Item_Deathblade",
+              "TFT_Item_UnstableConcoction"
             ]
           },
           {
             "instanceId": "4cdb639e-c55c-49d2-aca8-14472e0ce462",
             "unitId": "evelynn",
-            "position": 7,
+            "position": 14,
             "stars": 2,
             "items": [
               "TFT_Item_UnstableConcoction",
@@ -29619,14 +29648,14 @@
           {
             "instanceId": "89d7879a-7df3-461a-8fff-b424e1334386",
             "unitId": "ekko",
-            "position": 9,
+            "position": 20,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "50348098-72fa-456c-9b00-a2bdd4a9d56d",
             "unitId": "kennen",
-            "position": 16,
+            "position": 13,
             "stars": 2,
             "items": []
           }

@@ -266,5 +266,49 @@
         "unitId": "pyke"
       }
     ]
+  },
+  {
+    "sectionId": "renegade-qiyana-evelynn",
+    "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+    "positions": {
+      "gragas": 1,
+      "k-sante": 6,
+      "qiyana": 0,
+      "evelynn": 14,
+      "ekko": 20,
+      "kennen": 13
+    },
+    "checks": []
+  },
+  {
+    "sectionId": "renegade-qiyana-evelynn",
+    "teamId": "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
+    "positions": {
+      "gragas": 1,
+      "k-sante": 6,
+      "qiyana": 0,
+      "evelynn": 14,
+      "ekko": 20,
+      "kennen": 13,
+      "graves": 12,
+      "aurora": 21
+    },
+    "checks": []
+  },
+  {
+    "sectionId": "renegade-qiyana-evelynn",
+    "teamId": "c94b8687-91d0-4454-b124-c3b0e191d04c",
+    "positions": {
+      "gragas": 1,
+      "k-sante": 6,
+      "qiyana": 0,
+      "evelynn": 14,
+      "ekko": 20,
+      "kennen": 13,
+      "graves": 12,
+      "aurora": 21,
+      "pyke": 8
+    },
+    "checks": []
   }
 ]
