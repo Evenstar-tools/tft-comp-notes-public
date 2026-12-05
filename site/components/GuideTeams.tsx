@@ -8,7 +8,7 @@ import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
-import { guideBoardKind, guideCorePlacement, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
+import { guideCorePlacement, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
 import { GuideBoardZoom } from "./GuideBoardZoom";
@@ -16,7 +16,7 @@ import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlayerBoard } from "./player-team-storage";
 import { sectionTeams } from "@/domain/document-flow";
-import { allBlocks, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
+import { allBlocks, boardLevel, guideBoardKind, guideBoardName, guideEditorTitle, guideMainLevel, guideMainTeam, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
@@ -253,7 +253,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const boardData = showPlayerBoard ? season : data;
   const posterBoard = showFlex || hasPlayerBoard ? shownBoard : team;
   const stageTeams = teams.filter(entry => guideBoardKind(section, entry, primary) === "过渡")
-    .sort((a, b) => boardPopulation(a) - boardPopulation(b));
+    .sort((a, b) => boardLevel(section, a) - boardLevel(section, b));
   const route = guideRoute(section, teams, team);
   const kind = guideBoardKind(section, team, primary);
   const mainRoute = !route && section.reroll && kind === "变阵" ? guideRoute(section, teams, primary) : undefined;
@@ -263,7 +263,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const sameLevelSwaps = guideSameLevelSwaps(section, displayedSystemBoards);
   const swapIds = new Set(sameLevelSwaps.map(({ board }) => board.id));
   const phaseBoards = displayedSystemBoards.filter(board => board.id === team.id || !swapIds.has(board.id));
-  const phaseSteps = systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? []) : authoredPhases;
+  const phaseSteps = systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? [], section) : authoredPhases;
   const linkedPhases = phaseSteps ?? fallbackPhases ?? [];
   const firstPhases = linkedPhases.length > 3 && linkedPhases.at(-1)?.team
     ? [...linkedPhases.slice(0, 2), linkedPhases.at(-1)!] : linkedPhases.slice(0, 3);
@@ -280,7 +280,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   })) : [...new Map([
     ...[...(section.reroll ? route?.phases.flatMap(step => step.team ?? []) ?? [] : []), ...alternatives]
       .filter(option => option.id !== team.id).map(option => ({
-      sectionId: section.id, teamId: option.id, title: posterStageTitle(option), change: "", pooled: false,
+      sectionId: section.id, teamId: option.id, title: posterStageTitle(option, section), change: "", pooled: false,
     })),
     ...(siblings ?? []),
   ].map(variant => [variant.teamId, variant])).values()];
@@ -460,17 +460,18 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     setSelectedFlex(flex); setPiece(""); setZoomed(false);
     if (publicationId) window.history.replaceState(window.history.state, "", boardViewLink(activeStage, flex));
   }
-  const shownPopulation = boardPopulation(shownBoard);
+  const shownLevel = mainBoardActive ? boardLevel(section, team) : boardPopulation(officialBoard);
   const formation = guideStrategyLabel(section, team, data, primary)?.match(/^(\d+)级成型$/)?.[1];
   const parentId = section.reroll?.stages.find(stage => stage.teamId === team.id && stage.boardRole === "stage")?.parentTeamId;
   const stageParent = displayedSystemBoards.find(board => board.id === parentId);
   const capKind = stageParent ? guideBoardKind(section, team, stageParent) : kind;
   const hasHigherPhase = boardPhaseIndex >= 0 && phaseSteps?.slice(boardPhaseIndex + 1)
-    .some(step => step.team && boardPopulation(step.team) > shownPopulation);
+    .some(step => step.team && boardLevel(section, step.team) > shownLevel);
   const cap = mainBoardActive && !swapIds.has(team.id) && !hasHigherPhase && (reviewedPhases ? reviewedPhases.at(-1)?.team.id === team.id
     : capKind === "上限" || currentPhase?.label.endsWith("级上限") ||
-      (kind === "主阵" && formation && shownPopulation > Number(formation)));
-  const boardTitle = cap ? shownPopulation + "级上限棋盘" : shownPopulation + " 人口棋盘";
+      (kind === "主阵" && formation && shownLevel > Number(formation)));
+  const levelDiffersFromPopulation = mainBoardActive && shownLevel !== boardPopulation(team);
+  const boardTitle = shownLevel + (cap ? "级上限棋盘" : levelDiffersFromPopulation ? "级棋盘" : " 人口棋盘");
   const selectedBoardLabel = mainBoardActive ? guideBoardName(team) : stageLabels[activeStage];
   const zoomTitle = showFlex && flexPreview ? `${selectedBoardLabel} · ${flexPreview.incoming.name}替${flexPreview.outgoing.name}` : selectedBoardLabel;
   const intro = passages[0]?.source === introText.trim() ? passages[0] : undefined;
@@ -553,7 +554,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   }
   function renderVariantStrip() {
     if (!systems || systems.length < 2) return null;
-    const mainSystem = systems.find(system => system.sectionId === section.id && !!primary && system.boardIds.includes(primary.id));
+    const main = guideMainLevel(section, teams) === undefined ? primary : guideMainTeam(section, teams);
+    const mainSystem = systems.find(system => system.sectionId === section.id && main && system.boardIds.includes(main.id));
     const options = systems.map(system => {
       const board = system.sectionId === section.id ? teams.find(option => option.id === system.teamId) : undefined;
       const current = system === currentSystem;
@@ -616,7 +618,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       teamPlacement(board, section, "promotion"),
       teamPlacement(board, section, "fixed", { includeEmpty: heroGuide }),
     ];
-  }, placementBatch, { sameLevelBoardIds, swapsOnly: preferCoreComparison }) : [];
+  }, placementBatch, { section, sameLevelBoardIds, swapsOnly: preferCoreComparison }) : [];
   const promotionRows = launchStats ? allPromotionRows.filter(row => row.mean !== undefined) : allPromotionRows;
   const showPromotionComparison = allPromotionRows.length >= 2 && promotionRows.some(row => row.games);
   function renderPromotionComparison() {
@@ -748,7 +750,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   </>;
   const stageComparison = mainBoardActive && !showFlex && comparisonFrom && !!(added.length || removed.length || changedTraits.length) &&
     <div className="guide-board-changes" role="group" aria-label={comparisonFrom + "到" + comparisonTo + "的换人和羁绊"}>
-      <span className="guide-board-change-from" title={comparisonFrom}>较{prev && boardPopulation(prev) !== boardPopulation(team)
+      <span className="guide-board-change-from" title={comparisonFrom}>较{prev && boardLevel(section, prev) !== boardLevel(section, team)
         ? comparisonFrom.split(" · ")[0] : comparisonFrom}</span>
       {([["上场", added], ["下场", removed]] as const).map(([label, pieces]) => pieces.length > 0 &&
         <div className="guide-board-change-units" key={label}>

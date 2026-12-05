@@ -1,7 +1,7 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { equipmentLabel } from "@/domain/guide-equipment";
 import { guideRoster, type GuideRole } from "@/domain/guide-reading";
-import { boardPopulation, traitCounts, traitGroup } from "@/domain/team";
+import { traitCounts, traitGroup } from "@/domain/team";
 import type { Season, Team } from "@/domain/types";
 import { Board } from "./Board";
 import { Stars, TraitBadge } from "./Glyphs";
@@ -19,8 +19,8 @@ function shortName(member: RosterMember) {
   return member.unit.id === "renata-glasc" ? "烈娜塔" : member.unit.name.split(" · ")[0];
 }
 
-export function GuideCardBoard({ team, data, roles, chaseTargets, eager, title, controls, expanded, strategy, onToggle }: {
-  team: Team; data: Season; roles: GuideRole[]; chaseTargets: readonly string[]; eager: boolean;
+export function GuideCardBoard({ team, level, data, roles, chaseTargets, eager, title, controls, expanded, strategy, onToggle }: {
+  team: Team; level: number; data: Season; roles: GuideRole[]; chaseTargets: readonly string[]; eager: boolean;
   title: string; controls: string; expanded: boolean; strategy?: string; onToggle: () => void;
 }) {
   const members = guideRoster(team, data, roles);
@@ -35,7 +35,6 @@ export function GuideCardBoard({ team, data, roles, chaseTargets, eager, title, 
     return [`${unit.name} ${core} ${piece.stars} 星`, equipment].filter(Boolean).join(" ");
   }).join("、");
   const action = expanded ? "收起快看" : "快看棋盘";
-  const level = boardPopulation(team);
   const flexSlots = team.flexSlots ?? [];
 
   return <button className="guide-card-board-toggle" type="button" aria-label={action + " · " + title}

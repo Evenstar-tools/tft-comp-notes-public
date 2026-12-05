@@ -13,14 +13,13 @@ import { placementEvidenceKind } from "@/domain/guide-placement";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
 import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-families";
-import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
+import { boardLevel, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
 import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
 import { activeHomeRecommendationOverrides, patchRecommendationLabels, recommendationCardCopy, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
 import { itemAliases } from "@/domain/roster-import";
-import { boardPopulation, usedPopulation } from "@/domain/team";
 import type { Section } from "@/domain/document";
 import type { Season, Team } from "@/domain/types";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
@@ -33,7 +32,7 @@ import { HomeGuideBanner } from "./GuideNavigation";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 import { siteSearchIntent, type SiteSearchResponse } from "@/domain/site-search";
 import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
-import { guideBoardKind, guideCorePlacement, guideDirectoryCorePlacements, type GuideCorePlacement } from "./GuidePlacement";
+import { guideCorePlacement, guideDirectoryCorePlacements, type GuideCorePlacement } from "./GuidePlacement";
 import { formationCoreResult } from "./GuideFormationStats";
 import { PatchRecommendationList, type RecommendationCard } from "./PatchRecommendationList";
 import { useOwnerSession } from "./OwnerSession";
@@ -661,7 +660,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           const hit = route.matches.find(result => result.board.id === teamId) ??
             route.matches.find(result => belongs(result.board));
           if (!hit) continue;
-          const choices = route.teams.filter(board => belongs(board) && usedPopulation(board.pieces) === usedPopulation(hit.board.pieces));
+          const choices = route.teams.filter(board => belongs(board) && boardLevel(route.section, board) === boardLevel(route.section, hit.board));
           const core = archiveCorePlacements.get(teamId);
           const rating = matches.find(match => match.team.id === teamId)?.stat ??
             (core?.mean !== undefined ? { ...core, mean: core.mean } : undefined);
@@ -682,7 +681,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         const team = isFocus ? focus : match.team;
         const tier = boardTier(route.section, team, hasCurrentStats ? match.stat : undefined);
         const routes = match.stat.landingTeamId && match.boards.some(board =>
-          usedPopulation(board.pieces) !== usedPopulation(team.pieces)) ? match.boards : undefined;
+          boardLevel(route.section, board) !== boardLevel(route.section, team)) ? match.boards : undefined;
         cards.push({ ...entry, ...route, team, routes, tier, rating: match.stat,
           context: isFocus ? route.context : hit?.context, unitLabel: isFocus ? route.unitLabel : hit?.unitLabel,
           routeName: displayGuideName(match.stat.name), clusterId: match.stat.clusterId,
@@ -749,7 +748,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const inferredGroup = recommendationGroup(entry.playstyle ?? strategy ?? facet.style, facet.costs, guideRollLevel(section, team));
     const assignedGroup = decision?.group === "featured" ? undefined : decision?.group;
     const defaultGroup = isHero ? "heroAugment" : inferredGroup ?? assignedGroup ??
-      (manual ? usedPopulation(team.pieces) >= 9 ? "fast9" : "fast8" : undefined);
+      (manual ? boardLevel(section, team) >= 9 ? "fast9" : "fast8" : undefined);
     if (!defaultGroup || (!isHero && defaultGroup === "heroAugment")) return;
     const group = decision?.group && recommendationGroupAllowsGuide(decision.group, isHero) ? decision.group : defaultGroup;
     return { group, defaultGroup, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
@@ -806,7 +805,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           if (!context) return [];
           const rating = { ...stat, teamId: team.id, carryId: stat.carryIds[0] };
           const upgradeTeam = context.group === "fast8" && stat.landingTeamId === team.id && eligible.includes(anchor) &&
-            usedPopulation(anchor.pieces) > usedPopulation(team.pieces) ? anchor : undefined;
+            boardLevel(section, anchor) > boardLevel(section, team) ? anchor : undefined;
           return [{ entry, team, rating, familyId: String(stat.clusterId), ...context,
             relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
             override: override?.override, pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id), upgradeTeam }];
@@ -939,7 +938,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const lineup: RecommendationCard["avatars"] = roster.map(({ unit, role }) => ({
       unit, role: role === "主输出" || role === "主C" ? "主C" : role === "主坦" ? "主坦" : undefined,
     }));
-    const population = usedPopulation(team.pieces);
+    const population = boardLevel(section, team);
     const oceanGraves = section.id === GUIDE_SECTION_IDS.oceanGraves;
     const preferred = recommendationSecondaryCarries.get(section.id);
     const usePreferred = Boolean(preferred && (!oceanGraves || team.id === preferred.boardId ||
@@ -948,7 +947,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const laterBoard = usePreferred && preferred && !currentSecondary ? entry.teams.find(board =>
       board.id === preferred.boardId && board.pieces.some(piece => piece.unitId === preferred.unitId)) : undefined;
     const secondaryUnit = currentSecondary ?? (laterBoard ? data.units.find(unit => unit.id === preferred?.unitId) : undefined);
-    const laterPopulation = laterBoard && usedPopulation(laterBoard.pieces);
+    const laterPopulation = laterBoard && boardLevel(section, laterBoard);
     const secondary: RecommendationCard["avatars"][number] | undefined = secondaryUnit && {
       unit: secondaryUnit,
       role: "副C",
@@ -969,7 +968,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const stages = new Map<string, { team: Team; label: string }>();
     for (const phase of route) {
       const board = phase.team;
-      if (!board || board.id === team.id || usedPopulation(board.pieces) >= population || stages.has(board.id)) continue;
+      if (!board || board.id === team.id || boardLevel(section, board) >= population || stages.has(board.id)) continue;
       if (!canShowBoard(section, board)) continue;
       if ((needle || cost) && !entry.matches?.some(match => match.board.id === board.id)) continue;
       stages.set(board.id, { team: board, label: phase.label });
@@ -1115,7 +1114,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const primary = teams[0];
       const kind = team && guideBoardKind(section, team, primary);
       const sameLevelBranch = team && team.id !== primary.id && authoredDirectoryRoute(section, team.id)?.teamId === primary.id &&
-        usedPopulation(team.pieces) === usedPopulation(primary.pieces);
+        boardLevel(section, team) === boardLevel(section, primary);
       const alternative = team && team.id !== primary.id;
       const review = reviewFor(section.id, team?.id);
       const belowCoreDisplay = !!core && core.games <= 500;
@@ -1150,7 +1149,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const namedRoute = routes?.length && matches.some(match => match.board.id === team?.id && match.namedFamily);
       const hasRoutes = routes && routes.length > 1;
       const landingBoard = routes?.find(board => board.id === section.reroll?.entryTeamId);
-      const population = team && boardPopulation(team);
+      const population = team && boardLevel(section, team);
       const titleShowsPopulation = needle && alternative &&
         [...title.normalize("NFKC").matchAll(/[\d一二两三四五六七八九十]+\s*(?:人口|级)/g)].some(([label]) => {
           const filter = homeGuideFilter(label, data);
@@ -1257,7 +1256,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           </a>)}
         </div>}
         {team && <>
-          <GuideCardBoard team={team} data={data} roles={roles} chaseTargets={chaseTargets}
+          <GuideCardBoard team={team} level={boardLevel(section, team)} data={data} roles={roles} chaseTargets={chaseTargets}
             eager={eager && index === 0} title={title} controls={previewId} expanded={expanded} strategy={strategy} onToggle={() => {
               const card = document.getElementById("guide-card-" + cardId);
               if (card) quickAnchor.current = { card, top: card.getBoundingClientRect().top };
@@ -1276,12 +1275,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         {routes && routes.length > 1 && <nav className="guide-lineup-routes" aria-label={section.title + "的棋盘"}>
           {routes.map(board => {
             const routeReview = board.id !== team?.id && reviewFor(section.id, board.id);
-            const level = usedPopulation(board.pieces);
+            const level = boardLevel(section, board);
             let role = guideBoardKind(section, board, primary);
             if (role === "过渡" && authoredDirectoryRoute(section, board.id)?.teamId === primary.id &&
-                level === usedPopulation(primary.pieces)) role = "变阵";
+                level === boardLevel(section, primary)) role = "变阵";
             if (landingBoard?.id === board.id) role = "主阵";
-            else if (landingBoard && board.id === primary.id && level > usedPopulation(landingBoard.pieces)) role = "上限";
+            else if (landingBoard && board.id === primary.id && level > boardLevel(section, landingBoard)) role = "上限";
             return <a key={board.id} data-home-board={board.id}
               href={guideLink(section, board.id, homeGuideReturn(home, cardId, board.id))}>
               <span>{level} 级{role}</span>

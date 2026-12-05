@@ -1,8 +1,8 @@
 import type { Section } from "./document";
-import { authoredParagraphs, guideBody, guideUnitMatch, readingNotes, type GuideSearchScope } from "./guide-reading";
+import { authoredParagraphs, boardLevel, guideBody, guideUnitMatch, readingNotes, type GuideSearchScope } from "./guide-reading";
 import type { GuideFamilyStat } from "./guide-family-stats";
 import { guideBoardBySearchAlias, guideSearchKey, guideStyleKey, guideTraitNames, guideWearerQuery, homeGuideFilter, matchOpeningSearch, openingSearch } from "./guide-search";
-import { traitCounts, usedPopulation } from "./team";
+import { traitCounts } from "./team";
 import type { Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
 import { displayGuideName } from "./trait-names.mjs";
@@ -22,7 +22,7 @@ export function equippedGuideRoutes(section: Section, ordered: Team[], matching:
     const mainStage = section.stageTeamIds?.includes(board.id) || board.boardRole === "stage";
     const routeId = stage?.parentTeamId ?? (stage || mainStage ? ordered[0].id : board.id);
     const primary = board.id === routeId;
-    const population = usedPopulation(board.pieces);
+    const population = boardLevel(section, board);
     const previous = routes.get(routeId);
     if (previous && (previous.primary || !primary && previous.population >= population)) continue;
     routes.set(routeId, { board, wearers, primary, population });
@@ -114,7 +114,7 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
 
   const filter = homeGuideFilter(query, catalog);
   if (filter?.kind === "population") {
-    return teams.filter(board => usedPopulation(board.pieces) === filter.value).map(board => entry(board, 3));
+    return teams.filter(board => boardLevel(section, board) === filter.value).map(board => entry(board, 3));
   }
   if (filter?.kind === "style") {
     const actual = guideStyleKey(style ?? "");

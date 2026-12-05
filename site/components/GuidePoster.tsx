@@ -64,7 +64,7 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
   const canShare = attachment && typeof navigator !== "undefined" && typeof navigator.share === "function" && navigator.canShare?.(attachment);
   const shareLink = boardLink && posterShareLink(boardLink, format, posterStages(section, team, stageIds).map(stage => stage.id));
   const previewBoards = [...boards, ...operations.flatMap(step => step.board ?? [])].map(board => {
-    const name = posterStageTitle(board);
+    const name = posterStageTitle(board, section);
     return { id: board.id, name, level: name.match(/^\d+级/)?.[0] };
   });
 
@@ -133,7 +133,7 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
             if (next) pickVariant?.(next, format);
           }}>
             {!variants?.some(variant => variant.teamId === team.id) &&
-              <option value={team.id}>{title === team.name ? title : posterStageTitle(team)}</option>}
+              <option value={team.id}>{title === team.name ? title : posterStageTitle(team, section)}</option>}
             {variants?.map(variant => <option key={variant.teamId} value={variant.teamId}>{variant.title}</option>)}
           </select>
         </label> : <p className="poster-board-caption">{subtitle || title}</p>}
@@ -149,7 +149,7 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
           {stageRows.map(board => {
             const main = board.id === team.id;
             const checked = main || chosen.some(stage => stage.id === board.id);
-            const name = posterStageTitle(board);
+            const name = posterStageTitle(board, section);
             return <div key={board.id} className="poster-stage-line">
               {main ? <span className="poster-main-stage"><small>主图</small>{name}</span> : <label>
                 <input type="checkbox" value={board.id} checked={checked}
@@ -180,7 +180,7 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
           </div>}
           {!!operations.length && <details className="poster-export-order">
             <summary>运营顺序</summary>
-            <p className="poster-step-order">{operations.map(posterOperationTitle).join(" → ")}</p>
+            <p className="poster-step-order">{operations.map(step => posterOperationTitle(step, section)).join(" → ")}</p>
           </details>}
         </div>}
         {format === "quick" && <button type="button" className="poster-quick-fit" aria-pressed={fitQuick}
@@ -196,8 +196,8 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
       <div ref={preview} className={`poster-preview poster-preview-${format}${format === "quick" && fitQuick ? " poster-preview-fit" : ""}`} role="region" aria-label="一图流预览" tabIndex={0}>
         {boardNavigation && <div className="poster-reader-nav">{boardNavigation}</div>}
         {ready?.url ? <img className="guide-poster-image" src={ready.url}
-          alt={[title, posterFormats[format], ...(boards.length > 1 ? boards.map(posterStageTitle)
-            : [subtitle, ...chosen.map(posterStageTitle)])].join("，")}
+          alt={[title, posterFormats[format], ...(boards.length > 1 ? boards.map(board => posterStageTitle(board, section))
+            : [subtitle, ...chosen.map(board => posterStageTitle(board, section))])].join("，")}
           data-poster-team={team.id} data-poster-stages={chosen.map(stage => stage.id).join(",")} /> :
           <div className="poster-preview-message">{ready?.error
             ? <p role="alert">{ready.error} <button type="button" onClick={() => retry(n => n + 1)}>重试</button></p>

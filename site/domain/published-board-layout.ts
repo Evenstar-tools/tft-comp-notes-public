@@ -17,6 +17,7 @@ export type PublishedBoardLayout = {
 };
 
 export type PublishedBoardContent = BoardSetup & Pick<Team, "conditions" | "guideConditions">;
+export type BoardPublishResult = { publicationId: string; team: Team } | { warning: string };
 
 export type PublishedBoardEdit = {
   sectionId: string;
@@ -182,20 +183,19 @@ export function applyBoardOverrides(publication: Publication): Publication {
         .map(edit => [edit.teamId, edit]));
       if (!boards.size) return section;
       const data = section.gameData ?? publication.season;
+      const applied = new Set<string>();
       const replace = (team: Team) => {
         const edit = boards.get(team.id);
         if (!edit) return team;
         const current = publishedBoardContent(team);
         const merged = boardContentVersion(current) === boardContentVersion(edit.source) ? edit.content
           : mergePublishedBoardContent(edit.source, edit.content, current);
-        const compatible = merged && validPublishedLoadout(merged, data) ? merged : null;
-        // If the changes overlap, keep the last board the owner actually published.
-        const content = compatible ?? (validPublishedLoadout(edit.content, data) ? edit.content : current);
-        return { ...team, ...content, instrumentPositions: content.instrumentPositions, conditions: content.conditions,
-          ...(!compatible && { boardOverrideConflict: true as const }) };
+        if (!merged || !validPublishedLoadout(merged, data)) return { ...team, boardOverrideConflict: true as const };
+        applied.add(team.id);
+        return { ...team, ...merged, instrumentPositions: merged.instrumentPositions, conditions: merged.conditions };
       };
       const updated = { ...section, team: section.team && replace(section.team), teams: section.teams?.map(replace) };
-      return markPublishedBoardQueryScope(section, updated, data, new Set(boards.keys()));
+      return applied.size ? markPublishedBoardQueryScope(section, updated, data, applied) : updated;
     }),
   };
 }
