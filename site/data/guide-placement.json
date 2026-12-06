@@ -9570,6 +9570,154 @@
       "mean": 1.68,
       "topFourRate": 0.972972972972973,
       "winRate": 0.5723938223938224
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "core",
+        "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+        "coreRoster": [
+          "jax",
+          "nasus",
+          "seraphine"
+        ]
+      },
+      "roster": [
+        "jax",
+        "nasus",
+        "seraphine"
+      ],
+      "population": 6,
+      "sampleScope": "全人口 · 贾克斯、内瑟斯、萨勒芬妮同场 · 排除烈娜塔",
+      "games": 37763,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        8246,
+        5160,
+        4233,
+        4079,
+        3715,
+        3889,
+        4183,
+        4258
+      ],
+      "observedOn": "2026-12-06",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=3"
+        }
+      ],
+      "mean": 4.05,
+      "topFourRate": 0.5751132060482483,
+      "winRate": 0.2183618886211371
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+        "population": 6
+      },
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "lillia",
+        "nasus",
+        "seraphine"
+      ],
+      "population": 6,
+      "sampleScope": "6级结算 · 固定6人名单 · 无重复棋子",
+      "games": 555,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        0,
+        1,
+        1,
+        15,
+        35,
+        88,
+        160,
+        255
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 7.08,
+      "topFourRate": 0.03063063063063063,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+        "population": 8
+      },
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 固定8人名单 · 无重复棋子",
+      "games": 1388,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        456,
+        348,
+        263,
+        165,
+        86,
+        43,
+        19,
+        8
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 2.51,
+      "topFourRate": 0.8876080691642652,
+      "winRate": 0.3285302593659942
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+        "population": 9
+      },
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi",
+        "zeri"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 固定9人名单 · 无重复棋子",
+      "games": 821,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Zeri19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        517,
+        216,
+        64,
+        16,
+        7,
+        0,
+        1,
+        0
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 1.52,
+      "topFourRate": 0.9902557856272838,
+      "winRate": 0.6297198538367844
     }
   ],
   "renataNasusReference": {
