@@ -4963,6 +4963,21 @@
         "name": "三真伤爵士",
         "boardRole": "variant",
         "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。"
+      },
+      {
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "三心钢三真伤",
+        "boardRole": "variant",
+        "notes": "赛娜和奎桑提来得早再进。最迟 4-1 上七找两星赛娜和两星前排，收奖励后切回 A 面，再留利息追赛娜三星。"
+      },
+      {
+        "teamId": "2fb69b33-383b-428d-ab44-c370b784a0ea",
+        "parentTeamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "name": "9级巴德",
+        "boardRole": "stage",
+        "notes": "赛娜三星且八级锁血再上九，补巴德开三爵士。",
+        "ownEvidenceOnly": true
       }
     ]
   },

@@ -31158,6 +31158,83 @@
           ]
         },
         {
+          "id": "true-damage-senna-heartsteel-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 三心钢三真伤"
+        },
+        {
+          "id": "true-damage-senna-heartsteel-entry",
+          "type": "text",
+          "text": "赛娜和奎桑提来得早、能先做赛娜启动装，开三真伤抢连胜。已经连败且没装没质量，再用 B 面过渡。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "赛娜和奎桑提来得早、能先做赛娜启动装，开三真伤抢连胜。已经连败且没装没质量，再用 B 面过渡。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-heartsteel-roll",
+          "type": "text",
+          "text": "连败掉血快就 3-5 上七搜，最迟 4-1 找到两星赛娜和两星前排，收奖励后切回 A 面。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "连败掉血快就 3-5 上七搜，最迟 4-1 找到两星赛娜和两星前排，收奖励后切回 A 面。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-heartsteel-upgrade",
+          "type": "text",
+          "text": "七级留利息追赛娜三星，奎桑提差得少才一起追。320 点珠光贵气解锁真伤阿卡丽，八级没来先让亚索开三真伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级留利息追赛娜三星，奎桑提差得少才一起追。320 点珠光贵气解锁真伤阿卡丽，八级没来先让亚索开三真伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-heartsteel-credit",
+          "type": "text",
+          "text": "八级棋盘与运营参考：TFT Academy",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级棋盘与运营参考：TFT Academy",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tftacademy.com/tierlist/comps/set-19-senna-steel"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-heartsteel-cap-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 心钢赛娜补巴德"
+        },
+        {
+          "id": "true-damage-senna-heartsteel-cap",
+          "type": "text",
+          "text": "赛娜三星且八级锁血再上九，补巴德开三爵士。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "赛娜三星且八级锁血再上九，补巴德开三爵士。"
+              }
+            }
+          ]
+        },
+        {
           "id": "true-damage-senna-loadouts",
           "type": "heading",
           "level": 3,
@@ -31226,6 +31303,30 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-items-lv8-heartsteel",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 三心钢三真伤\n主C：赛娜。朔极之矛、无尽之刃、死亡之刃。\n主坦：奎桑提。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卢锡安。最后的轻语、朔极之矛、无尽之刃。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 三心钢三真伤\n主C：赛娜。朔极之矛、无尽之刃、死亡之刃。\n主坦：奎桑提。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卢锡安。最后的轻语、朔极之矛、无尽之刃。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-items-lv9-heartsteel",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 心钢赛娜补巴德\n主C：赛娜。朔极之矛、无尽之刃、死亡之刃。\n主坦：奎桑提。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卢锡安。最后的轻语、朔极之矛、无尽之刃。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 心钢赛娜补巴德\n主C：赛娜。朔极之矛、无尽之刃、死亡之刃。\n主坦：奎桑提。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卢锡安。最后的轻语、朔极之矛、无尽之刃。"
               }
             }
           ]
@@ -31634,6 +31735,179 @@
               ]
             }
           ]
+        },
+        {
+          "id": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+          "name": "八级 · 三心钢三真伤",
+          "category": "待分类",
+          "notes": "赛娜和奎桑提来得早、能先做赛娜启动装，开三真伤抢连胜。已经连败且没装没质量，再用 B 面过渡。连败掉血快就 3-5 上七搜，最迟 4-1 找到两星赛娜和两星前排，收奖励后切回 A 面。七级留利息追赛娜三星，奎桑提差得少才一起追。320 点珠光贵气解锁真伤阿卡丽，八级没来先让亚索开三真伤。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:48:26.998Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "066d55a0-1705-48a4-8d37-a1538c9ecc8c",
+              "unitId": "k-sante",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "a573fed1-4fa4-4f9a-adaa-37cdc4485926",
+              "unitId": "galio",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b4378160-55d3-4160-8427-450e376964f0",
+              "unitId": "sett",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a7c26a57-556c-419f-8497-c67c79297b07",
+              "unitId": "kennen",
+              "position": 17,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e142c92c-2688-405d-b7ac-0a5eb2e119ce",
+              "unitId": "akali-true-damage",
+              "position": 20,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "e0562be1-fa00-4711-8600-94454d477ab2",
+              "unitId": "ezreal",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0b2ba2b7-0e2a-4854-ae17-9a2e2e375831",
+              "unitId": "lucian",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "741f78d2-c025-45a9-86ca-ee685c30e24e",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_Deathblade"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2fb69b33-383b-428d-ab44-c370b784a0ea",
+          "name": "九级 · 心钢赛娜补巴德",
+          "category": "待分类",
+          "notes": "赛娜三星且八级锁血再上九，补巴德开三爵士。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:48:26.998Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "16189d84-af14-4f3c-a934-d2002f7b2a91",
+              "unitId": "k-sante",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "b0e77271-6525-4085-b7c5-177cf7cc49c6",
+              "unitId": "galio",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7d20b25a-922f-4b8a-8b89-95a58e7cd528",
+              "unitId": "sett",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9bedaa0d-5ae3-4c1a-a9de-a8b19ef4efb8",
+              "unitId": "kennen",
+              "position": 17,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8698e639-fbf1-448d-9c52-5154ce0e6916",
+              "unitId": "akali-true-damage",
+              "position": 20,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "4f6e57f0-49d6-4af1-856f-6ffa097c9bff",
+              "unitId": "bard",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1483f144-991b-404b-9dc3-13c45ce80acc",
+              "unitId": "ezreal",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6503774a-453e-4cd0-86c0-4645f45475b8",
+              "unitId": "lucian",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "9bdad139-fed0-49db-931b-5e1559606368",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_Deathblade"
+              ]
+            }
+          ]
         }
       ],
       "team": {
@@ -31714,7 +31988,8 @@
       "stageTeamIds": [
         "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
         "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
-        "1ea232ff-d861-4584-a1af-6f2eeacbdd75"
+        "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
+        "2fb69b33-383b-428d-ab44-c370b784a0ea"
       ],
       "summaryBlockId": "true-damage-senna-start"
     },

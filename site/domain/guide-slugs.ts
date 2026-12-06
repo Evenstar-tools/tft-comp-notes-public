@@ -334,12 +334,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
   } },
-  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"] }, boards: {
+  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"], "lv8-heartsteel": ["心之钢赛娜", "三心之钢赛娜", "心钢赛娜", "三真伤心钢赛娜"] }, boards: {
     "cfd4c9e6-f92d-4fd6-819b-486ec2461c03": "lv7",
     "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb": "lv8",
     "51c9fe08-447f-41e6-9f1b-975cf5b6053e": "lv7-leona",
     "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11": "lv7-jazz",
     "1ea232ff-d861-4584-a1af-6f2eeacbdd75": "lv9-mundo",
+    "bbba1636-14ed-42cf-85fd-7d5b02ceca7f": "lv8-heartsteel",
+    "2fb69b33-383b-428d-ab44-c370b784a0ea": "lv9-heartsteel-bard",
   } },
   "jazz-bard": { slug: "jazz-bard", boards: {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",

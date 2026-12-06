@@ -6874,6 +6874,161 @@
       "winRate": 0.0
     },
     {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "core",
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "coreRoster": [
+          "galio",
+          "k-sante",
+          "senna"
+        ],
+        "traits": {
+          "true-damage": 3,
+          "heartsteel": 3
+        }
+      },
+      "roster": [
+        "galio",
+        "k-sante",
+        "senna"
+      ],
+      "sampleScope": "3心之钢、3真实伤害 · 赛娜、奎桑提、加里奥同场 · 不限结算人口、星级与装备",
+      "games": 3403,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_1&trait=DA_Heartsteel19_2&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Senna19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        331,
+        517,
+        589,
+        541,
+        504,
+        429,
+        297,
+        195
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 4.12,
+      "topFourRate": 0.5812518366147517,
+      "winRate": 0.09726711724948575
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "population": 8
+      },
+      "roster": [
+        "akali-true-damage",
+        "ezreal",
+        "galio",
+        "k-sante",
+        "kennen",
+        "lucian",
+        "senna",
+        "sett"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "games": 902,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Sett19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        76,
+        162,
+        205,
+        169,
+        120,
+        98,
+        47,
+        25
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.78,
+      "topFourRate": 0.6784922394678492,
+      "winRate": 0.08425720620842572
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "population": 8,
+        "units": [
+          {
+            "unitId": "senna",
+            "stars": 3,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "akali-true-damage",
+        "ezreal",
+        "galio",
+        "k-sante",
+        "kennen",
+        "lucian",
+        "senna",
+        "sett"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 三星赛娜三件装备 · 其他棋子星级、装备与纹章不限 · 无重复棋子",
+      "detailOnly": true,
+      "games": 786,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1_3_3&unit=DA_Sett19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        74,
+        154,
+        188,
+        146,
+        104,
+        79,
+        25,
+        16
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.6,
+      "topFourRate": 0.7150127226463104,
+      "winRate": 0.09414758269720101
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2fb69b33-383b-428d-ab44-c370b784a0ea",
+        "population": 9
+      },
+      "roster": [
+        "akali-true-damage",
+        "bard",
+        "ezreal",
+        "galio",
+        "k-sante",
+        "kennen",
+        "lucian",
+        "senna",
+        "sett"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "games": 66,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Bard19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Sett19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        16,
+        24,
+        12,
+        7,
+        4,
+        3,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 2.52,
+      "topFourRate": 0.8939393939393939,
+      "winRate": 0.24242424242424243
+    },
+    {
       "sectionId": "choreographer-draven-viego",
       "conditions": {
         "kind": "core",
