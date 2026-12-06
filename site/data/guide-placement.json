@@ -4308,11 +4308,11 @@
         "kind": "core",
         "coreRoster": [
           "akali-true-damage",
+          "ekko",
+          "kennen",
+          "senna",
           "yasuo"
-        ],
-        "traits": {
-          "true-damage": 3
-        }
+        ]
       },
       "roster": [
         "akali-true-damage",
@@ -4326,23 +4326,23 @@
         "yone"
       ],
       "population": 9,
-      "sampleScope": "3真实伤害（单一分支） · 阿卡丽·真实伤害与亚索同场",
-      "games": 149125,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_TrueDamage19_2&unit=DA_Akali_TrueDamage19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "五真实伤害五核同场 · 阿卡丽·真实伤害、亚索、艾克、凯南、赛娜 · 不限结算人口",
+      "games": 82916,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Akali_TrueDamage19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        24795,
-        20357,
-        23839,
-        24146,
-        19959,
-        15135,
-        11641,
-        9253
+        11192,
+        10388,
+        13295,
+        13884,
+        11679,
+        8980,
+        6948,
+        6550
       ],
       "observedOn": "2026-12-06",
-      "mean": 3.89,
-      "topFourRate": 0.6245565800502934,
-      "winRate": 0.1662699077954736
+      "mean": 4.11,
+      "topFourRate": 0.5880529692701046,
+      "winRate": 0.13497997973853057
     },
     {
       "sectionId": "true-damage-akali",
@@ -4365,22 +4365,22 @@
       ],
       "population": 9,
       "sampleScope": "9级固定9人 · 五真实伤害阿卡丽亚索 · 纹章与人口装不限 · 无重复棋子",
-      "games": 1360,
+      "games": 1444,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_DrMundo19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_MissFortune19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        112,
-        105,
-        242,
-        258,
-        243,
-        177,
-        136,
-        87
+        123,
+        114,
+        246,
+        272,
+        257,
+        193,
+        149,
+        90
       ],
       "observedOn": "2026-12-06",
       "mean": 4.42,
-      "topFourRate": 0.5272058823529412,
-      "winRate": 0.08235294117647059
+      "topFourRate": 0.5228531855955678,
+      "winRate": 0.08518005540166206
     },
     {
       "sectionId": "arcanist-mel-vladimir",
@@ -5783,22 +5783,22 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 242,
+      "games": 263,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_MissFortune19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        7,
-        6,
         9,
-        31,
-        45,
-        45,
-        45,
-        54
+        6,
+        10,
+        32,
+        44,
+        46,
+        53,
+        63
       ],
       "observedOn": "2026-12-06",
-      "mean": 5.83,
-      "topFourRate": 0.2190082644628099,
-      "winRate": 0.028925619834710745
+      "mean": 5.89,
+      "topFourRate": 0.21673003802281368,
+      "winRate": 0.034220532319391636
     },
     {
       "sectionId": "arcanist-mel-vladimir",
@@ -7465,22 +7465,23 @@
         "vladimir"
       ],
       "sampleScope": "崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 不限结算人口",
-      "games": 3468,
+      "games": 4015,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        1463,
-        840,
-        452,
-        283,
-        179,
-        147,
-        69,
-        35
+        1646,
+        966,
+        522,
+        338,
+        236,
+        167,
+        97,
+        43
       ],
       "observedOn": "2026-12-06",
-      "mean": 2.36,
-      "topFourRate": 0.8760092272202998,
-      "winRate": 0.4218569780853518
+      "mean": 2.42,
+      "topFourRate": 0.8647571606475716,
+      "winRate": 0.4099626400996264,
+      "sampleNote": "大成型核心同场（含九十级结算，勿直接当开局预期均名）"
     },
     {
       "sectionId": "sample-block-1180",
@@ -7502,24 +7503,24 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子",
-      "games": 427,
+      "games": 621,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Galio19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Samira19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[9,[\"camille\",\"galio\",\"pyke\",\"rell\",\"samira\",\"smeech\",\"swain\",\"twisted-fate\",\"vladimir\"]]",
       "build": "6072346",
       "placementCounts": [
-        61,
+        90,
+        81,
+        97,
+        104,
+        88,
+        76,
         58,
-        75,
-        67,
-        52,
-        57,
-        36,
-        21
+        27
       ],
       "observedOn": "2026-12-06",
-      "mean": 3.96,
-      "topFourRate": 0.6112412177985949,
-      "winRate": 0.14285714285714285
+      "mean": 3.99,
+      "topFourRate": 0.5990338164251208,
+      "winRate": 0.14492753623188406
     },
     {
       "sectionId": "sample-block-1180",
@@ -7542,24 +7543,24 @@
       ],
       "population": 10,
       "sampleScope": "10级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子",
-      "games": 44,
+      "games": 62,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Galio19-1&unit=DA_Pyke19-1&unit=DA_Rakan19-1&unit=DA_Rell19-1&unit=DA_Samira19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[10,[\"camille\",\"galio\",\"pyke\",\"rakan\",\"rell\",\"samira\",\"smeech\",\"swain\",\"twisted-fate\",\"vladimir\"]]",
       "build": "6072346",
       "placementCounts": [
-        32,
-        11,
+        43,
+        15,
+        3,
+        0,
         1,
-        0,
-        0,
         0,
         0,
         0
       ],
       "observedOn": "2026-12-06",
-      "mean": 1.3,
-      "topFourRate": 1.0,
-      "winRate": 0.7272727272727273
+      "mean": 1.4,
+      "topFourRate": 0.9838709677419355,
+      "winRate": 0.6935483870967742
     },
     {
       "sectionId": "sample-block-0171",
@@ -9330,6 +9331,205 @@
         0
       ],
       "observedOn": "2026-12-06"
+    },
+    {
+      "sectionId": "true-damage-akali",
+      "conditions": {
+        "kind": "core",
+        "teamId": "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7",
+        "population": 8,
+        "coreRoster": [
+          "akali-true-damage",
+          "ekko",
+          "kennen",
+          "senna",
+          "yasuo"
+        ]
+      },
+      "roster": [
+        "akali-true-damage",
+        "ekko",
+        "kennen",
+        "leona",
+        "miss-fortune",
+        "senna",
+        "yasuo",
+        "yone"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 五真实伤害五核同场 · 其余棋子、星级、装备与纹章不限",
+      "sampleNote": "核心分层：8级结算五真伤五核同场（不限外挂与纹章）",
+      "detailOnly": true,
+      "promotionCore": true,
+      "games": 29138,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&unit=DA_Akali_TrueDamage19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        1272,
+        2206,
+        4227,
+        5362,
+        4894,
+        3986,
+        3449,
+        3742
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 4.88,
+      "topFourRate": 0.4484521930125609,
+      "winRate": 0.04365433454595374
+    },
+    {
+      "sectionId": "true-damage-akali",
+      "conditions": {
+        "kind": "core",
+        "teamId": "bace6643-9e7b-4b21-9ceb-36e58a535ee4",
+        "population": 9,
+        "coreRoster": [
+          "akali-true-damage",
+          "dr-mundo",
+          "ekko",
+          "kennen",
+          "senna",
+          "yasuo"
+        ]
+      },
+      "roster": [
+        "akali-true-damage",
+        "dr-mundo",
+        "ekko",
+        "kennen",
+        "leona",
+        "miss-fortune",
+        "senna",
+        "yasuo",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 五真实伤害五核与蒙多医生同场 · 其余棋子、星级、装备与纹章不限",
+      "sampleNote": "核心分层：9级结算五真伤五核 + 蒙多医生（不限外挂与纹章）",
+      "detailOnly": true,
+      "promotionCore": true,
+      "games": 10736,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&unit=DA_Akali_TrueDamage19-1&unit=DA_DrMundo19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        1419,
+        1411,
+        1835,
+        1877,
+        1590,
+        1202,
+        827,
+        575
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.99,
+      "topFourRate": 0.6093517138599106,
+      "winRate": 0.13217213114754098
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "conditions": {
+        "kind": "core",
+        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "population": 9,
+        "coreRoster": [
+          "pyke",
+          "smeech",
+          "twisted-fate",
+          "vladimir"
+        ],
+        "units": [
+          {
+            "unitId": "twisted-fate",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "camille",
+        "galio",
+        "pyke",
+        "rell",
+        "samira",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 无重复棋子",
+      "sampleNote": "核心分层：9级结算崔斯特三件 + 弗拉基米尔、史密奇、派克（不含十级天胡局）",
+      "detailOnly": true,
+      "promotionCore": true,
+      "games": 1943,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        460,
+        399,
+        328,
+        269,
+        206,
+        147,
+        92,
+        42
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.2,
+      "topFourRate": 0.7493566649511065,
+      "winRate": 0.23674729799279465
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "conditions": {
+        "kind": "core",
+        "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
+        "population": 10,
+        "coreRoster": [
+          "pyke",
+          "smeech",
+          "twisted-fate",
+          "vladimir"
+        ],
+        "units": [
+          {
+            "unitId": "twisted-fate",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "camille",
+        "galio",
+        "pyke",
+        "rakan",
+        "rell",
+        "samira",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vladimir"
+      ],
+      "population": 10,
+      "sampleScope": "10级结算 · 崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 无重复棋子",
+      "sampleNote": "核心分层：10级结算崔斯特三件 + 弗拉基米尔、史密奇、派克（拉十上限局）",
+      "detailOnly": true,
+      "promotionCore": true,
+      "games": 2072,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        1186,
+        567,
+        194,
+        69,
+        30,
+        20,
+        5,
+        1
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 1.68,
+      "topFourRate": 0.972972972972973,
+      "winRate": 0.5723938223938224
     }
   ],
   "renataNasusReference": {
