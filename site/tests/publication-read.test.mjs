@@ -2,15 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readPublishedGuideRows } from "../server/publication-read.ts";
 import { getDatabaseClient } from "../server/runtime-db.ts";
+import { webGuideRecording, withWebGuideRecording } from "../server/web-guide-recording.ts";
 
-test("reads an internally consistent published view and only sends its body when the version changes", async () => {
+test("reads an internally consistent published view and only sends its body when the version changes", async t => {
   const previousUrl = process.env.DATABASE_URL;
   process.env.DATABASE_URL = "file::memory:";
   let client;
   try {
     const empty = await readPublishedGuideRows();
     assert.deepEqual(empty, {
-      board_id: null, owner_revision: 0, body: null, has_document: 0, owner_rows: "[]", legacy_bindings: "{}",
+      board_id: null, owner_revision: 0, body: null, has_document: 0, owner_rows: "[]", legacy_bindings: "{}", web_publications: "[]",
     });
     client = await getDatabaseClient();
     await client.batch([
@@ -32,7 +33,7 @@ test("reads an internally consistent published view and only sends its body when
 
     await client.execute("UPDATE owner_content SET revision=3, drafts='{}' WHERE target='home'");
     assert.deepEqual(await readPublishedGuideRows(live), {
-      board_id: "board-1", owner_revision: 4, body: null, has_document: null, owner_rows: null, legacy_bindings: null,
+      board_id: "board-1", owner_revision: 4, body: null, has_document: null, owner_rows: null, legacy_bindings: null, web_publications: null,
     });
     await client.execute("UPDATE owner_content SET published='{}', published_revision=2 WHERE target='home'");
     const edited = await readPublishedGuideRows(live);
@@ -47,9 +48,50 @@ test("reads an internally consistent published view and only sends its body when
     assert.equal(revised.board_id, "board-2");
     assert.equal(revised.body, null);
     assert.ok(revised.owner_rows);
+
+    await t.test("the public snapshot includes only recorded publications for known live web guides", async () => {
+      const snapshot = { id: "live", webGuides: [{ id: "web-guide", team: { id: "main-board" } }] };
+      await client.batch([
+        "UPDATE settings SET value='live' WHERE key='published_id'",
+        { sql: "INSERT INTO snapshots VALUES (?,?,?)", args: [snapshot.id, JSON.stringify(snapshot), "2026-12-05T12:00:00Z"] },
+        ...[
+          ["a", "web-guide", "publish", "main-board", Date.parse("2026-12-05T09:00:00Z")],
+          ["b", "web-guide", "draft", "draft-board", Date.parse("2026-12-05T12:00:00Z")],
+          ["c", "offline-guide", "publish", "offline-board", Date.parse("2026-12-05T11:00:00Z")],
+        ].map(([id, slug, kind, teamId, at]) => ({
+          sql: "INSERT INTO owner_content_revisions VALUES (?,'web_guide',?,?,1,?,?, 'author', '站主', ?)",
+          args: [id, slug, slug, kind, JSON.stringify({ boards: [{ team: { id: teamId, notes: "非公开历史详情" } }] }), at],
+        })),
+      ], "write");
+      const live = await readPublishedGuideRows();
+      const events = JSON.parse(live.web_publications);
+      assert.deepEqual(events, [{
+        slug: "web-guide", at: Date.parse("2026-12-05T09:00:00Z"), teamIds: ["main-board"],
+      }]);
+      const current = withWebGuideRecording(snapshot.webGuides[0], webGuideRecording(events).get("web-guide"));
+      assert.equal(current.recordedAt, "2026-12-05T09:00:00.000Z");
+      assert.equal(current.team.recordedAt, current.recordedAt);
+      assert.equal((await readPublishedGuideRows(live)).web_publications, null);
+    });
   } finally {
     client?.close();
     if (previousUrl === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = previousUrl;
   }
+});
+
+
+test("republishing the same boards keeps their clocks while an added board gets its own", () => {
+  const firstAt = "2026-12-04T09:00:00.000Z";
+  const variantAt = "2026-12-05T09:00:00.000Z";
+  const editedAt = "2026-12-06T09:00:00.000Z";
+  const first = { id: "guide", team: { id: "one", updatedAt: firstAt }, teams: [{ id: "one", updatedAt: firstAt }] };
+  const published = withWebGuideRecording(first, undefined, undefined, { at: firstAt, first: true });
+  const variant = { id: "two", updatedAt: firstAt };
+  const revised = withWebGuideRecording({ ...first, teams: [...first.teams, variant] }, undefined, published, { at: variantAt, first: false });
+  assert.equal(revised.recordedAt, firstAt);
+  assert.deepEqual(revised.teams.map(team => team.recordedAt), [firstAt, variantAt]);
+  const edited = { ...first, teams: revised.teams.map(({ id }) => ({ id, updatedAt: editedAt })) };
+  const republished = withWebGuideRecording(edited, undefined, revised, { at: editedAt, first: false });
+  assert.deepEqual(republished.teams.map(team => team.recordedAt), [firstAt, variantAt]);
 });

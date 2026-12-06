@@ -282,7 +282,7 @@ export function resolvePublicPage(pathname: string, search = ""): PublicPageDesc
     if (view === "hero-augments") {
       return { category: "home", key: "home:hero_augments", canonicalPath: "/?view=hero-augments" };
     }
-    if (sort === "category" || sort === "mean") {
+    if (sort === "category" || sort === "mean" || sort === "latest") {
       return { category: "home", key: "home:all_guides", canonicalPath: "/?view=all-guides" };
     }
     return { category: "home", key: "home:recommended", canonicalPath: "/" };
@@ -384,7 +384,7 @@ function classifyHomePath(pathWithSearch: string): GuideEntrySource {
     if (parsed.searchParams.get("q")?.trim()) return "site_search";
     const view = parsed.searchParams.get("view");
     const sort = parsed.searchParams.get("sort");
-    if (view === "hero-augments" || view === "comp-trends" || view === "tier-wall" || sort === "category" || sort === "mean") {
+    if (view === "hero-augments" || view === "comp-trends" || view === "tier-wall" || sort === "category" || sort === "mean" || sort === "latest") {
       return "guide_list";
     }
     return "home_rec";

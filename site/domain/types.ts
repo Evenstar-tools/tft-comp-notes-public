@@ -86,6 +86,8 @@ export interface Team extends BoardSetup {
   notes: string;
   revision: number;
   updatedAt: string;
+  /** First public recording of this board, independent of later edits. */
+  recordedAt?: string;
   sectionId?: string;
   sourceGuide?: SourceGuide;
   posterFormat?: "full" | "quick";

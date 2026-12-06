@@ -52,6 +52,7 @@ import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/an
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
 import type { CompOverview } from "@/domain/comp-overview";
+import { latestGuideActivity } from "@/domain/guide-recency";
 
 const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => module.CompTrendPanel), {
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
@@ -62,12 +63,14 @@ const CompBubbleChart = dynamic(() => import("./CompBubbleChart").then(module =>
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
 type View = "regular" | "hero-augments" | HomeOverviewView;
-type ArchiveSort = Exclude<GuideSort, "recommended">;
+type ArchiveSort = "category" | "mean";
 type Selections = { category: string; style: string; cost: number };
 type Choices = Partial<Record<View, Selections>>;
 type FamilySort = { metric: GuideFamilyMetric; direction: GuideFamilyDirection };
 const emptyFilters = { category: "", style: "", cost: 0 };
 const archiveViews = [["category", "攻略卡片"], ["mean", "数据对照"]] as const;
+const latestDefaultLimit = 10;
+const latestExpandedLimit = 20;
 const recommendationSecondaryCarries = new Map<string, { unitId: string; boardId: string }>([
   [GUIDE_SECTION_IDS.oceanGraves, { unitId: "taliyah", boardId: "00000000-0000-4000-8000-000000000076" }],
   [GUIDE_SECTION_IDS.kdaNeeko, { unitId: "akali-kda", boardId: "00000000-0000-4000-8000-000000000039" }],
@@ -173,6 +176,15 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   });
   const [sort, setSort] = useState<GuideSort>(defaultSort(initialView, initial));
   const [archiveSort, setArchiveSort] = useState<ArchiveSort>(initial.sort === "mean" ? "mean" : "category");
+  const [latestLimit, setLatestLimit] = useState(initial.limit ? latestExpandedLimit : latestDefaultLimit);
+  const nextLatestCard = useRef<HTMLAnchorElement>(null);
+  const focusNextLatestCard = useRef(false);
+  useLayoutEffect(() => {
+    if (focusNextLatestCard.current && latestLimit === latestExpandedLimit) {
+      focusNextLatestCard.current = false;
+      nextLatestCard.current?.focus();
+    }
+  }, [latestLimit]);
   const [performance, setPerformance] = useState<FamilySort>(() => familySortFrom(initial));
   const [scope, setScope] = useState<GuideSearchScope>(initial.scope ?? "all");
   const [exclude, setExclude] = useState(initial.exclude);
@@ -190,11 +202,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const showingTrends = view === "comp-trends";
   const showingOverview = isHomeOverview(view);
   const recommendationTab = view === "regular" && sort === "recommended";
+  const latest = view === "regular" && sort === "latest";
   const activeTab = homeTab({ view, sort });
   const needle = showingOverview ? "" : query.trim();
   const recommended = recommendationTab && !needle;
   const selections = choices[view] ?? emptyFilters;
-  const active = recommendationTab && tierOrder.includes(selections.category) ? { ...selections, category: "" } : selections;
+  const active = latest || (recommendationTab && tierOrder.includes(selections.category)) ? { ...selections, category: "" } : selections;
   const { category, style, cost } = active;
   const styleKey = guideStyleKey(style);
   const hasFilter = Boolean(category || style || cost);
@@ -203,24 +216,25 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const intent = hasUnitQuery || inputIntent.scope !== scope ? inputIntent : { ...inputIntent, scope: "all" as const };
   const conditions = splitGuideConditions(needle);
   const firstCondition = conditions[0] ?? "";
-  const lookupTerm = scope === "all" && !guideWearerQuery(firstCondition) ? firstCondition : "";
+  const lookupTerm = !latest && scope === "all" && !guideWearerQuery(firstCondition) ? firstCondition : "";
   const lookup = useSiteSearch(lookupTerm, exclude, initialSearch, initial.exclude, true);
-  const gearHits = lookup.phase === "ready" ? lookup.result.groups.find(group => group.kind === "gear")?.hits.filter(isHomeGear) ?? [] : [];
+  const gearHits = !latest && lookup.phase === "ready" ? lookup.result.groups.find(group => group.kind === "gear")?.hits.filter(isHomeGear) ?? [] : [];
   const selectedGear = gearHits.length === 1 ? gearHits[0] : undefined;
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
-  function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort) {
+  function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort, limit = latestLimit) {
     if (isHomeOverview(target)) {
       const href = guideNavigationHref("/", { view: target }, fromItem);
       return ownerEditor.enabled ? href + "&ownerEdit=1" : href;
     }
-    const archiveCategory = target === "regular" && targetSort === "recommended" && tierOrder.includes(category) ? "" : category;
+    const archiveCategory = targetSort === "latest" || (target === "regular" && targetSort === "recommended" && tierOrder.includes(category)) ? "" : category;
     const ranking = target === "regular" && targetSort === "mean";
     const metric = ranking && performance.metric !== "mean" ? performance.metric : undefined;
     const direction = ranking && performance.direction !== (performance.metric === "mean" ? "asc" : "desc") ? performance.direction : undefined;
     return guideNavigationHref("/", {
       view: target === "hero-augments" ? target : undefined, q: query, category: archiveCategory,
       style, cost: cost ? String(cost) : undefined, sort: targetSort, scope, exclude, metric, direction,
+      limit: targetSort === "latest" && limit === latestExpandedLimit ? "20" : undefined,
     }, fromItem);
   }
   const home = homeLink(view, active, sort);
@@ -261,7 +275,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       setQuery(params.q ?? "");
       setSort(defaultSort(tab, params));
       if (params.sort === "mean") setPerformance(familySortFrom(params));
-      if (params.sort && params.sort !== "recommended") setArchiveSort(params.sort);
+      if (params.sort === "mean" || params.sort === "category") setArchiveSort(params.sort);
+      setLatestLimit(params.limit ? latestExpandedLimit : latestDefaultLimit);
       setScope(params.scope ?? "all");
       setExclude(params.exclude);
       setChoices(previous => ({ ...previous, [tab]: {
@@ -350,7 +365,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return { regular: prepare(sections), "hero-augments": prepare(heroSections) };
   }, [sections, heroSections, season, patch?.build]);
 
-  const visible = showingOverview ? [] : library[view];
+  const visible = useMemo(() => showingOverview ? [] : latest
+    ? [...library.regular, ...library["hero-augments"]]
+    : library[view], [library, latest, showingOverview, view]);
   const hasCurrentStats = currentRecommendationEvidence(familyStats, season.id, patch, recommendations?.reviewedRollingPatch);
   const familyDataEnd = Date.parse(familyStats.updatedAt ?? "");
   const patchStart = patch ? Date.parse(patch.effectiveAt) : NaN;
@@ -382,7 +399,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     }
     return ratings;
   }, [library.regular, patch, recommendations?.reviewedRollingPatch, showArchiveCore]);
-  const showTiers = view === "regular" && !recommendationTab;
+  const showTiers = view === "regular" && !recommendationTab && !latest;
   const tierFilter = showTiers ? category : "";
   const homeEntries = [...library.regular, ...library["hero-augments"]];
   const availableFacets = view === "regular" ? homeEntries : visible;
@@ -425,13 +442,14 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     event.preventDefault();
     if (target === view && targetSort === sort) return;
     const selections = nextSelections(target);
-    window.history.pushState({ ...window.history.state, homeGuideVisit: null }, "", homeLink(target, selections, targetSort));
+    window.history.pushState({ ...window.history.state, homeGuideVisit: null }, "", homeLink(target, selections, targetSort, latestDefaultLimit));
     window.dispatchEvent(new Event(guideNavigationChange));
     setChoices({ ...choices, [target]: selections });
     setFiltersOpen(false);
     setView(target);
     setSort(targetSort);
-    if (target === "regular" && targetSort !== "recommended") setArchiveSort(targetSort);
+    if (target === "regular" && (targetSort === "category" || targetSort === "mean")) setArchiveSort(targetSort);
+    setLatestLimit(latestDefaultLimit);
   };
   const choose = (next: Partial<Selections>) => setChoices(previous => ({
     ...previous, [view]: { ...(previous[view] ?? emptyFilters), ...next },
@@ -528,7 +546,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   type Candidate = (typeof candidates)[number];
   type Result = Candidate & { siblings: Candidate[]; family?: GuideFamily };
   const canUseUnmatchedLead = !recommended && !needle && !cost && !style;
-  const grouped = candidates.flatMap<Result>(candidate => {
+  const grouped = latest ? [] : candidates.flatMap<Result>(candidate => {
     const family = candidate.family;
     if (!family) return [{ ...candidate, siblings: [] }];
     if (seen.has(family.lead.section.id)) return [];
@@ -642,8 +660,24 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     };
   }) : [];
   type Card = Result & { rating?: Pick<GuideFamilyStat, "mean" | "games"> & Partial<Pick<GuideFamilyStat, "topFourRate" | "winRate">>;
-    core?: GuideCorePlacement; routeName?: string; clusterId?: GuideFamilyStat["clusterId"]; routes?: Team[]; cardId: string; tier: ReturnType<typeof recommendationTier> };
-  const results = (ranked && !needle) || recommended ? [] : grouped.flatMap<Card>(entry => {
+    core?: GuideCorePlacement; routeName?: string; clusterId?: GuideFamilyStat["clusterId"]; routes?: Team[]; cardId: string;
+    newBranch?: string; tier: ReturnType<typeof recommendationTier> };
+  const latestCards = latest ? candidates.flatMap<Card & { recordedAt: number }>(entry => {
+    const activity = latestGuideActivity(entry.section, entry.teams);
+    if (!activity) return [];
+    const branch = activity.branch && (!needle && !style && !cost ||
+      entry.matches.some(match => match.board.id === activity.branch?.id)) ? activity.branch : undefined;
+    const team = branch ?? entry.team;
+    const core = archiveCorePlacements.get(team.id);
+    const rows = hasCurrentStats ? matchingRows(entry).filter(row => row.team.id === team.id) : [];
+    const rating = rows.length === 1 ? rows[0].stat : core?.mean === undefined ? undefined : { ...core, mean: core.mean };
+    const hit = entry.matches.find(match => match.board.id === team.id);
+    return [{ ...entry, team, siblings: [], rating, core: rows.length === 1 ? undefined : core,
+      clusterId: rows.length === 1 ? rows[0].stat.clusterId : undefined,
+      cardId: entry.section.id, routeName: entry.section.title, newBranch: branch && guideBoardName(branch),
+      context: hit?.context, unitLabel: hit?.unitLabel, tier: boardTier(entry.section, team, rating), recordedAt: activity.at }];
+  }).sort((a, b) => b.recordedAt - a.recordedAt || a.cardId.localeCompare(b.cardId)) : [];
+  const results = latest ? latestCards.slice(0, latestLimit) : (ranked && !needle) || recommended ? [] : grouped.flatMap<Card>(entry => {
     const primaryCard = { ...entry, cardId: entry.section.id, tier: "review" as const };
     if (isHeroList) {
       const rows = hasCurrentStats ? entry.rows.filter(({ stat, boards }) =>
@@ -705,7 +739,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return cards.filter(card => (!tierFilter || tierLabels[card.tier] === tierFilter) &&
       (!ranked || !card.team || !comparedBoards.has(card.team.id)));
   });
-  if (!isHeroList) results.sort((a, b) => {
+  if (!latest && !isHeroList) results.sort((a, b) => {
     const relevance = needle && tierFilter !== backupCategory ? b.rank - a.rank : 0;
     const tier = tierOrder.indexOf(tierLabels[a.tier]) - tierOrder.indexOf(tierLabels[b.tier]);
     if (relevance || tier) return relevance || tier;
@@ -713,7 +747,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return source || (a.rating?.mean ?? 9) - (b.rating?.mean ?? 9) ||
       (b.rating?.games ?? 0) - (a.rating?.games ?? 0);
   });
-  else if (needle) results.sort((a, b) => b.rank - a.rank);
+  else if (isHeroList && needle) results.sort((a, b) => b.rank - a.rank);
   const byCategory = !needle && sort === "category" && !isHeroList;
   const heroConditionGroup = isHeroList && results.length > 0 && results.every(({ augment, curated }) =>
     augment && curated?.rows.some(row => row.id === augment.id));
@@ -1014,15 +1048,15 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return guideLink(sectionId, boardId, homeGuideReturn(home, cardId, boardId)) + "#" + guideConditionsAnchor;
   }
   const displayedCount = recommended ? recommendationCards.length : statsRows.length + coreStatsRows.length + results.length;
-  const crossTab = needle && !displayedCount && !equipmentQuery
+  const crossTab = !latest && needle && !displayedCount && !equipmentQuery
     ? candidatesFor(library[isHeroList ? "regular" : "hero-augments"], conditions, false)
       .sort((a,b) => b.rank - a.rank).slice(0, 8)
     : [];
-  const lookupGroups = lookup.phase === "ready" && conditions.length === 1 && !selectedGear ? lookup.result.groups.filter(group =>
+  const lookupGroups = !latest && lookup.phase === "ready" && conditions.length === 1 && !selectedGear ? lookup.result.groups.filter(group =>
     group.kind === "gear" || (!equipmentQuery && group.kind !== "guides") || (!recommended &&
     !hasFilter && !displayedCount && !crossTab.length && !equipmentQuery)) : [];
   const showLookup = Boolean(lookupGroups.length || selectedGear);
-  const searching = conditions.length === 1 && !displayedCount && !crossTab.length && lookup.phase === "loading";
+  const searching = !latest && conditions.length === 1 && !displayedCount && !crossTab.length && lookup.phase === "loading";
 
   useEffect(() => {
     if (!quickView) {
@@ -1069,7 +1103,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   }, [showingTrends, needle, homeComposing, searching, inlineLookupPending, inlineLookupErrored, inlineHasResults, view, scope, exclude]);
   const relaxed = !displayedCount && !crossTab.length && conditions.length>1 ? conditions.flatMap((term,i)=>{
     const rest=conditions.filter((_,j)=>j!==i);
-    return candidatesFor(availableFacets,rest).length ? [{term,rest}] : [];
+    return candidatesFor(availableFacets,rest).some(entry => !latest || latestGuideActivity(entry.section, entry.teams)) ? [{term,rest}] : [];
   }) : [];
   const archiveLink = <a className="text-link" href={homeLink("regular", nextSelections("regular"), archiveSort)}
     onClick={event => changeView(event, "regular", archiveSort)}>查看全部攻略</a>;
@@ -1109,7 +1143,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
 
   const renderCards = (group: Card[], groupName: string, eager: boolean) => {
     const CardTitle = groupName ? "h3" : "h2";
-    return <div className="guide-list reader-list">{group.map(({ section, data, team, teams, matches, augment, siblings, family, rating: matchedRating, core, routeName, clusterId, rows, routes, cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes }, index) => {
+    return <div className="guide-list reader-list">{group.map(({ section, data, team, teams, matches, augment, siblings, family, rating: matchedRating, core, routeName, clusterId, rows, routes, cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes, newBranch }, index) => {
       const playstyle = guidePlaystyle(section, team);
       const primary = teams[0];
       const kind = team && guideBoardKind(section, team, primary);
@@ -1127,7 +1161,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         : familyStats.patch + " · 近 " + familyStats.days + " 天体系样本";
       const formation = rating && !core && team ? formationCoreResult(team, data.id, patch?.build) : undefined;
       const sampleLabel = coreScope && !showMean ? coreScope + "样本" : formation && "跨人口样本";
-      const useGuideEntry = team && (!needle || matches.some(match => match.board.id === team.id && match.namedFamily));
+      const useGuideEntry = team && !newBranch && (!needle || matches.some(match => match.board.id === team.id && match.namedFamily));
       const link = guideLink(section, (useGuideEntry ? rerollEntryTeamId(section, team.id) : undefined) ?? team?.id,
         homeGuideReturn(home, cardId, team?.id));
       const notes = team && readingNotes(section, team, data);
@@ -1174,7 +1208,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const strategy = team && guideStrategyLabel(section, team, data, primary);
       const heroCondition = augment && curated?.rows.find(row => row.id === augment.id);
       const conditionId = heroCondition ? `${titleId}-condition` : undefined;
-      const detailsIds = [rating?.games ? ratingId : "", review ? reviewId : "", conditionId].filter(Boolean).join(" ") || undefined;
+      const branchId = newBranch ? `${titleId}-new-branch` : undefined;
+      const detailsIds = [rating?.games ? ratingId : "", review ? reviewId : "", conditionId, branchId].filter(Boolean).join(" ") || undefined;
       const repeatedFormation = !needle && !alternative && repeatsFormationLabel(playstyle, strategy);
       const rollStyle = !augment && strategy && /^[1-5](?:\/[1-5])?费慢搜$/.test(strategy) ? strategy : undefined;
       const styleTag = playstyle ?? rollStyle;
@@ -1212,13 +1247,14 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       return <article key={cardId} className={"guide-result" + (expanded ? " is-quick-open" : "")} id={"guide-card-" + cardId}
         data-owner-editing={!!ownerEntry || undefined}
         data-owner-selected={editingCard || undefined}>
-        <a className="guide-result-main" href={link} data-home-board={team?.id} aria-labelledby={titleId} aria-describedby={detailsIds}>
+        <a className="guide-result-main" href={link} data-home-board={team?.id} aria-labelledby={titleId} aria-describedby={detailsIds}
+          ref={latest && index === latestDefaultLimit ? nextLatestCard : undefined}>
           <div className="guide-title-row">
             <div className="guide-card-heading">
               <CardTitle className="guide-result-title" id={titleId}>{title}</CardTitle>
               {styleTag && <span className="guide-playstyle-tag" title="打法">{styleTag}</span>}
               {review && <span className="guide-review-badge" id={reviewId} title={review.note}>待复核</span>}
-              {!review && needle && !isHeroList && tier !== "recommended" && <span className="guide-playstyle-tag">{tierLabels[tier]}</span>}
+              {!review && needle && !latest && !isHeroList && tier !== "recommended" && <span className="guide-playstyle-tag">{tierLabels[tier]}</span>}
             </div>
             {rating && <span id={ratingId} className={"guide-placement " + (!showMean ? "limited" : rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle")}
               title={[ratingSource, showMean && rating.topFourRate !== undefined && ("前四 " + (100 * rating.topFourRate).toFixed(1) + "%"),
@@ -1227,7 +1263,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
               <small>{formatGameCount(rating.games)} 场{sampleLabel && " · " + sampleLabel}</small>
             </span>}
           </div>
-          {description && <small className="guide-result-meta" id={conditionId}>
+          {newBranch && <small id={branchId} className="guide-result-meta guide-new-branch"><span className="guide-variant-kind">新变阵</span> {newBranch}</small>}
+          {description && (!newBranch || heroCondition) && <small className="guide-result-meta" id={conditionId}>
             {heroCondition && augment ? <span className="guide-hero-condition">
               <GuideConditionIcon condition={heroCondition} size={22} />
               <strong className="guide-hero-condition-name">{heroCondition.name}</strong>
@@ -1394,7 +1431,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         <nav className="guide-library-tabs home-patch-tabs" aria-label="阵容分栏">
           {homeTabs.map(tab => {
             const target = isHomeOverview(tab.id) ? tab.id : tab.id === "archive" && isHeroList ? view : "regular";
-            const targetSort = tab.id === "archive" ? isHeroList ? sort : archiveSort : "recommended";
+            const targetSort = tab.id === "archive" ? isHeroList || latest ? sort : archiveSort : "recommended";
             return <a key={tab.id} href={homeLink(target, nextSelections(target), targetSort)}
               aria-current={activeTab === tab.id ? "page" : undefined}
               onClick={!isHomeOverview(target) ? event => changeView(event, target, targetSort) : undefined}>{tab.label}</a>;
@@ -1468,10 +1505,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       </div>}
     </div>
     {activeTab === "archive" && <nav className="home-archive-switch home-archive-scope" aria-label="攻略分类">
-      <a href={homeLink("regular", nextSelections("regular"), archiveSort)} aria-current={!isHeroList ? "true" : undefined}
+      <a href={homeLink("regular", nextSelections("regular"), archiveSort)} aria-current={!isHeroList && !latest ? "true" : undefined}
         onClick={event => changeView(event, "regular", archiveSort)}>常规阵容</a>
-      <a href={homeLink("hero-augments", nextSelections("hero-augments"), sort)} aria-current={isHeroList ? "true" : undefined}
-        onClick={event => changeView(event, "hero-augments")}>英雄强化</a>
+      <a href={homeLink("hero-augments", nextSelections("hero-augments"), latest ? archiveSort : sort)} aria-current={isHeroList ? "true" : undefined}
+        onClick={event => changeView(event, "hero-augments", latest ? archiveSort : sort)}>英雄强化</a>
+      <a href={homeLink("regular", nextSelections("regular"), "latest", latest ? latestLimit : latestDefaultLimit)} aria-current={latest ? "true" : undefined}
+        onClick={event => changeView(event, "regular", "latest")}>最新</a>
     </nav>}
     {view === "tier-wall" && <CompTierWall model={overview} from={home} />}
     {showingTrends && <>
@@ -1613,6 +1652,15 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         {textLinks}
       </section> : <Fragment key={name}>{cards}{textLinks}</Fragment>;
     })}</div>}
+    {latest && latestLimit === latestDefaultLimit && latestCards.length > latestDefaultLimit && <div className="home-latest-more">
+      <a href={homeLink(view, active, sort, latestExpandedLimit)} onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.history.pushState({ ...window.history.state, homeGuideVisit: null }, "", event.currentTarget.href);
+        focusNextLatestCard.current = true;
+        setLatestLimit(latestExpandedLimit);
+      }}>查看 {Math.min(latestExpandedLimit, latestCards.length)} 套</a>
+    </div>}
     {!recommended && !displayedCount && !searching && !crossTab.length && (ranked || !showLookup) && emptyState}
     </>}
   </div>;
