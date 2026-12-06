@@ -1,7 +1,7 @@
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
-import { AD_GRAVES_BOARD_IDS, DRAVEN_VIEGO_BOARD_ID, GUIDE_SECTION_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
-import { boardPublicSlugFor, canonicalGuidePath, guidePublicSlug, resolveBoardTeamIdFor, resolveGuideSectionId } from "./guide-slugs.ts";
+import { AD_GRAVES_BOARD_IDS, DRAVEN_VIEGO_BOARD_ID, GUIDE_SECTION_IDS, guideBoardMoves, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
+import { boardPublicSlugFor, canonicalGuidePath, guidePublicSlug, resolveBoardTeamId, resolveBoardTeamIdFor, resolveGuideSectionId } from "./guide-slugs.ts";
 
 const [adGraves, adGravesTwistedFate] = AD_GRAVES_BOARD_IDS;
 
@@ -48,12 +48,22 @@ const legacyGuideRedirects: Record<string, { sectionId: string; teamId: string; 
 
 export const mergedGuideIds = Object.keys(legacyGuideRedirects);
 
+function movedBoardDestination(sectionId: string, teamId: string | undefined, sections: Section[]) {
+  const move = guideBoardMoves.find(move => move.from === sectionId && move.teamIds.some(id => id === teamId));
+  if (move && teamId && sections.some(section => section.id === move.to && sectionTeams(section).some(team => team.id === teamId))) {
+    return { sectionId: move.to, teamId };
+  }
+}
+
 export function legacyGuideDestination(id: string, teamId: string | undefined, sections: Section[]) {
   const key = /^\d{4}$/.test(id) ? "sample-block-" + id : id;
   if (!Object.hasOwn(legacyGuideRedirects, key)) return;
   const legacy = legacyGuideRedirects[key];
-  const target = sections.find(section => section.id === legacy.sectionId);
   const board = (teamId && legacy.teams?.[teamId]) || legacy.teamId;
+  const requested = (teamId && legacy.teams?.[teamId]) || resolveBoardTeamId(legacy.sectionId, teamId);
+  const moved = movedBoardDestination(legacy.sectionId, requested, sections) ?? movedBoardDestination(legacy.sectionId, board, sections);
+  if (moved) return moved;
+  const target = sections.find(section => section.id === legacy.sectionId);
   if (target && sectionTeams(target).some(team => team.id === board)) {
     return { sectionId: legacy.sectionId, teamId: board };
   }
@@ -64,6 +74,8 @@ export function resolveGuideRequest(id: string, rawTeam: string | undefined, sec
   if (legacy) return { redirectTo: canonicalGuidePath(legacy.sectionId, legacy.teamId, params) };
 
   const sectionId = resolveGuideSectionId(id);
+  const moved = movedBoardDestination(sectionId, resolveBoardTeamId(sectionId, rawTeam), sections);
+  if (moved) return { redirectTo: canonicalGuidePath(moved.sectionId, moved.teamId, params) };
   if (sectionId === GUIDE_SECTION_IDS.showoffDraven && (rawTeam === "lv7-viego" || rawTeam === DRAVEN_VIEGO_BOARD_ID)) {
     const target = sections.find(entry => entry.id === GUIDE_SECTION_IDS.choreographerDravenViego);
     if (target && sectionTeams(target).some(board => board.id === DRAVEN_VIEGO_BOARD_ID)) {

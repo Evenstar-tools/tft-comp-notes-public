@@ -4,7 +4,7 @@ import { allBlocks, authoredParagraphs, guideSectionWithCurrentNames, isEditoria
 import { guideExecutionUnitIds } from "@/domain/guide-execution";
 import { isS19LaunchUpgrade, isVersionUpdate, sameEdition } from "@/domain/version-updates";
 import { getPublishedPatchRecommendations, sectionsAfterPartialPublish } from "@/domain/patch-recommendations";
-import { boardContentVersion, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts, type PublishedBoardOverride } from "@/domain/published-board-layout";
+import { boardContentVersion, publishedBoardContent, publishedBoardEdits, publishedBoardLayouts, rekeyMovedBoardEdits, type PublishedBoardOverride } from "@/domain/published-board-layout";
 import { isRepositoryBoardRevision, publicationWithBoardRevision, type PublicationRecord } from "@/domain/publication-record";
 import currentPatch from "@/data/current-patch.json";
 import type {
@@ -57,8 +57,10 @@ function legacyRepositoryOverrides(base: Publication, legacy: Publication): Publ
   if (!sameEdition(base.season.id, legacy.season.id) && !isS19LaunchUpgrade(legacy.season.id, base.season.id)) return [];
   const key = ({ sectionId, teamId }: { sectionId: string; teamId: string }) => JSON.stringify([sectionId, teamId]);
   const bundled = new Set([...(base.boardEdits ?? []), ...(base.boardLayouts ?? [])].map(key));
-  const edits = publishedBoardEdits(base.sections, legacy.boardEdits).filter(change => !bundled.has(key(change)));
-  const layouts = publishedBoardLayouts(base.sections, legacy.boardLayouts).filter(change => !bundled.has(key(change)));
+  const edits = publishedBoardEdits(base.sections, rekeyMovedBoardEdits(base.sections, legacy.boardEdits))
+    .filter(change => !bundled.has(key(change)));
+  const layouts = publishedBoardLayouts(base.sections, rekeyMovedBoardEdits(base.sections, legacy.boardLayouts))
+    .filter(change => !bundled.has(key(change)));
   if (!edits.length && !layouts.length) return [];
   const original = includeRerollBoards(migrateS19GuideSnapshot(base), season);
   const changed = includeRerollBoards(migrateS19GuideSnapshot({
@@ -115,7 +117,12 @@ function normalizeSnapshot(saved: PublishedSource): PublishedSource {
   const stored = saved.publication;
   const migratedOverrides = stored.boardOverrides?.map(edit => isS19LaunchUpgrade(edit.edition, season.id)
     ? { ...edit, edition: season.id } : edit);
-  const publication = { ...stored, boardOverrides: migratedOverrides };
+  const publication = {
+    ...stored,
+    boardEdits: rekeyMovedBoardEdits(stored.sections, stored.boardEdits),
+    boardLayouts: rekeyMovedBoardEdits(stored.sections, stored.boardLayouts),
+    boardOverrides: rekeyMovedBoardEdits(stored.sections, migratedOverrides),
+  };
   if (!isS19LaunchUpgrade(publication.season.id, season.id)) return { ...saved, publication };
   const sections = publication.sections.map(section => {
     const previous = section.gameData ?? publication.season;

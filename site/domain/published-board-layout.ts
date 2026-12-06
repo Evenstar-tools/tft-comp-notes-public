@@ -1,5 +1,6 @@
 import type { Publication, Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
+import { guideBoardMoves } from "./guide-identities.ts";
 import type { BoardSetup, Piece, PieceLoadout, Season, Team } from "./types";
 import { sameEdition } from "./version-updates.ts";
 import { markPublishedBoardQueryScope } from "./owner-board-query.ts";
@@ -27,6 +28,17 @@ export type PublishedBoardEdit = {
 };
 
 export type PublishedBoardOverride = PublishedBoardEdit & { edition: string };
+
+export function rekeyMovedBoardEdits<T extends { sectionId: string; teamId: string; edition?: string }>(
+  sections: Pick<Section, "id">[], edits: T[] | undefined,
+) {
+  return edits?.flatMap(edit => {
+    const move = guideBoardMoves.find(move => move.from === edit.sectionId && move.teamIds.some(id => id === edit.teamId));
+    if (!move || !sections.some(section => section.id === move.to)) return [edit];
+    const current = edits.some(other => other.sectionId === move.to && other.teamId === edit.teamId && other.edition === edit.edition);
+    return current ? [] : [{ ...edit, sectionId: move.to }];
+  });
+}
 
 function loadout({ instanceId, unitId, stars, items }: PieceLoadout): PieceLoadout {
   return { instanceId, unitId, stars, items };
