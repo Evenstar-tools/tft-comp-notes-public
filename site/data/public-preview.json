@@ -12905,11 +12905,11 @@
         {
           "id": "juggernaut-graves-kayle-transition",
           "type": "text",
-          "text": "凯尔要凑四名不同的五杀或迅击鼓手解锁。凯尔、洛克来齐再换下薇恩、纳尔，砂槌贴男枪和扎克。",
+          "text": "凯尔要凑四名不同的五杀或迅击鼓手解锁。凯尔、洛克来齐再换下薇恩、纳尔，砂槌贴男枪和扎克。本站配装里，男枪装备够用后再把法装和攻速装给凯尔。",
           "elements": [
             {
               "text_run": {
-                "content": "凯尔要凑四名不同的五杀或迅击鼓手解锁。凯尔、洛克来齐再换下薇恩、纳尔，砂槌贴男枪和扎克。"
+                "content": "凯尔要凑四名不同的五杀或迅击鼓手解锁。凯尔、洛克来齐再换下薇恩、纳尔，砂槌贴男枪和扎克。本站配装里，男枪装备够用后再把法装和攻速装给凯尔。"
               }
             }
           ]
@@ -12946,6 +12946,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-kayle-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 三海之歌三杀三摇滚恶魔男枪\n主C：格雷福斯。正义之手、强袭者的链枷、最后的轻语。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：凯尔。鬼索的狂暴之刃、红霸符、虚空之杖。\n副C：派克。窃贼手套。\n功能装：约里克。日炎斗篷，补重伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 三海之歌三杀三摇滚恶魔男枪\n主C：格雷福斯。正义之手、强袭者的链枷、最后的轻语。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：凯尔。鬼索的狂暴之刃、红霸符、虚空之杖。\n副C：派克。窃贼手套。\n功能装：约里克。日炎斗篷，补重伤。"
               }
             }
           ]
@@ -13216,6 +13228,94 @@
             "infernalIdol": 22
           },
           "boardRole": "variant"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000119",
+          "name": "八级 · 三海之歌三杀三摇滚恶魔男枪",
+          "notes": "七级先凑 5 名不同的海之歌或主宰解锁扎克。凯尔要凑 4 名不同的五杀或迅击鼓手，派克要在战斗结束时存够 85 金。八级凯尔、洛克齐了再换下薇恩、纳尔，砂槌贴男枪和扎克。派克没解锁先留四主宰盘稳血。",
+          "boardRole": "stage",
+          "instrumentPositions": {
+            "maracas": 1,
+            "infernalIdol": 5
+          },
+          "pieces": [
+            {
+              "unitId": "zac",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ],
+              "instanceId": "00000000-0000-4000-8000-000000000100"
+            },
+            {
+              "unitId": "yorick",
+              "position": 10,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ],
+              "instanceId": "00000000-0000-4000-8000-000000000101"
+            },
+            {
+              "unitId": "taric",
+              "position": 9,
+              "stars": 2,
+              "items": [],
+              "instanceId": "00000000-0000-4000-8000-000000000102"
+            },
+            {
+              "unitId": "olaf",
+              "position": 27,
+              "stars": 2,
+              "items": [],
+              "instanceId": "00000000-0000-4000-8000-000000000103"
+            },
+            {
+              "unitId": "graves",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_PowerGauntlet",
+                "TFT_Item_LastWhisper"
+              ],
+              "instanceId": "00000000-0000-4000-8000-000000000104"
+            },
+            {
+              "unitId": "pyke",
+              "position": 8,
+              "stars": 1,
+              "items": [
+                "TFT_Item_ThiefsGloves"
+              ],
+              "instanceId": "00000000-0000-4000-8000-000000000105"
+            },
+            {
+              "unitId": "locke",
+              "position": 15,
+              "stars": 2,
+              "items": [],
+              "instanceId": "00000000-0000-4000-8000-000000000106"
+            },
+            {
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RapidFireCannon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "instanceId": "00000000-0000-4000-8000-000000000107"
+            }
+          ],
+          "sectionId": "juggernaut-graves",
+          "category": "待分类",
+          "revision": 0,
+          "updatedAt": "2026-12-03T07:04:58.162Z"
         }
       ],
       "primaryTeamId": "00000000-0000-4000-8000-000000001261",

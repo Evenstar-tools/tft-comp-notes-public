@@ -322,10 +322,9 @@ test("ocean Graves keeps its original phases after the Juggernaut boards are mov
 
   const section = snapshot.sections.find(section => section.id === "juggernaut-graves");
   const { stages } = authored.find(entry => entry.sectionId === section.id);
-  const authoredSwap = stages.find(stage => stage.teamId.endsWith("0119"));
-  const swap = { ...authoredSwap, id: authoredSwap.teamId };
-  const teams = [...section.teams, swap];
-  const guide = { ...section, teams, reroll: { stages, added: [swap.id], corrected: [], advice: {} } };
+  const teams = section.teams;
+  const swap = teams.find(team => team.id.endsWith("0119"));
+  const guide = { ...section, reroll: { stages, added: [], corrected: [], advice: {} } };
   const route = guideRoute(guide, teams, swap);
   assert.deepEqual(route.phases.map(phase => phase.team.id),
     [swap.id, section.primaryTeamId, "00000000-0000-4000-8000-000000001262"]);
