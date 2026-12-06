@@ -2377,6 +2377,34 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "b5fd60df-d90a-4be9-bf4c-def0f0e44361",
+        "name": "八级 · 扎克塔里克六主宰",
+        "notes": "七级用五名不同的海之歌或主宰解锁扎克。八级用扎克和塔里克换古拉加斯、艾克，保留六主宰三五杀。",
+        "boardRole": "stage",
+        "parentTeamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
+        "ownEvidenceOnly": true,
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "karthus"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "annie"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "seraphine"
+            ]
+          }
+        ]
       }
     ]
   },

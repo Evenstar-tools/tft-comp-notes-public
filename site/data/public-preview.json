@@ -25510,6 +25510,60 @@
           "text": "棋盘配装 · 八级 · 六主宰三五杀死歌\n主C：卡尔萨斯。蓝霸符、珠光护手、海克斯科技枪刃。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、强袭者的链枷。\n副坦：古拉加斯。冕卫、巨龙之爪。"
         },
         {
+          "id": "karthus-zac-taric-heading",
+          "type": "heading",
+          "text": "八级 · 扎克塔里克六主宰",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 扎克塔里克六主宰"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "karthus-zac-taric-play",
+          "type": "bullet",
+          "text": "七级用五名不同的海之歌或主宰解锁扎克。塔里克来得多、扎克已解锁时，八级换下古拉加斯和艾克，布隆、奥拉夫、约里克留场。安妮前排错开站，死歌和萨勒芬妮同侧打第一波。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级用五名不同的海之歌或主宰解锁扎克。塔里克来得多、扎克已解锁时，八级换下古拉加斯和艾克，布隆、奥拉夫、约里克留场。安妮前排错开站，死歌和萨勒芬妮同侧打第一波。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "karthus-zac-taric-source",
+          "type": "text",
+          "text": "扎克塔里克棋盘来源：TFT Academy",
+          "elements": [
+            {
+              "text_run": {
+                "content": "扎克塔里克棋盘来源：TFT Academy",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tftacademy.com/tierlist/comps/set-19-jugg-karthus"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "karthus-zac-taric-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 扎克塔里克六主宰\n主C：卡尔萨斯。朔极之矛、强袭者的链枷、珠光护手。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、圣盾使的誓约。\n副C：萨勒芬妮。虚空之杖、朔极之矛、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 扎克塔里克六主宰\n主C：卡尔萨斯。朔极之矛、强袭者的链枷、珠光护手。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、圣盾使的誓约。\n副C：萨勒芬妮。虚空之杖、朔极之矛、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
           "id": "karthus-ap-lv9-ap-mordekaiser-heading",
           "type": "text",
           "text": "九级 · 补铁男输出",
@@ -25937,6 +25991,86 @@
               ]
             }
           ]
+        },
+        {
+          "id": "b5fd60df-d90a-4be9-bf4c-def0f0e44361",
+          "name": "八级 · 扎克塔里克六主宰",
+          "category": "待分类",
+          "notes": "七级用五名不同的海之歌或主宰解锁扎克。八级用扎克和塔里克换古拉加斯、艾克，保留六主宰三五杀。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:46:28+00:00",
+          "sectionId": "sample-block-0988",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "1703642d-9d07-4167-9e86-6470c19d4d8e",
+              "unitId": "olaf",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fd4721b7-4429-40e7-ac4c-9466b1b6e8c0",
+              "unitId": "taric",
+              "position": 11,
+              "stars": 3,
+              "items": []
+            },
+            {
+              "instanceId": "86a334bf-0969-4dd7-9b07-12f2f99e3a32",
+              "unitId": "annie",
+              "position": 5,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_FrozenHeart"
+              ]
+            },
+            {
+              "instanceId": "690620c3-2e2c-48e4-892e-e97443316af3",
+              "unitId": "karthus",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_PowerGauntlet",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "a4174c67-98a2-4e33-a5b1-c187c222bcec",
+              "unitId": "seraphine",
+              "position": 26,
+              "stars": 3,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "3c475f92-f3ad-418f-9f07-438118ef44fb",
+              "unitId": "braum",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4b1e6f3c-a71b-47ea-a375-7606097a2249",
+              "unitId": "yorick",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "af098ff9-cfca-4880-93d8-ad5b92548354",
+              "unitId": "zac",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {
@@ -26035,7 +26169,8 @@
       "stageTeamIds": [
         "fe42c7e4-1f6b-46cf-9532-80aadbe065e3",
         "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4",
-        "6660c6fc-9086-4274-b2cb-4b908f1dab4d"
+        "6660c6fc-9086-4274-b2cb-4b908f1dab4d",
+        "b5fd60df-d90a-4be9-bf4c-def0f0e44361"
       ],
       "summaryBlockId": "sample-block-0897"
     },

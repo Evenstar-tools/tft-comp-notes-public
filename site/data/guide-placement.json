@@ -9525,6 +9525,44 @@
       "observedOn": "2026-12-06"
     },
     {
+      "sectionId": "sample-block-0988",
+      "population": 8,
+      "roster": [
+        "annie",
+        "braum",
+        "karthus",
+        "olaf",
+        "seraphine",
+        "taric",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[8,[\"annie\",\"braum\",\"karthus\",\"olaf\",\"seraphine\",\"taric\",\"yorick\",\"zac\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "b5fd60df-d90a-4be9-bf4c-def0f0e44361",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Karthus19-1&unit=DA_Olaf19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        269,
+        376,
+        356,
+        258,
+        156,
+        122,
+        54,
+        20
+      ],
+      "games": 1611,
+      "observedOn": "2026-12-06",
+      "mean": 3.21,
+      "topFourRate": 0.7815021725636251,
+      "winRate": 0.1669770328988206
+    },
+    {
       "sectionId": "true-damage-akali",
       "conditions": {
         "kind": "core",
