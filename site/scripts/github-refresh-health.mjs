@@ -20,7 +20,7 @@ function scheduledSlots(now, current, family) {
   }
   return [...latest.values()].map(slot => {
     if (!current?.launchTransition || !family || slot.due < time(current.effectiveAt)) return slot;
-    const plan = selectDataRefreshPlan({ event: "schedule", schedule: slot.cron, current, family, now: slot.due });
+    const plan = selectDataRefreshPlan({ dispatchProfile: slot.profile, regularSlot: true, current, family, now: slot.due });
     return plan.profile || plan.fallback?.profile ? slot : { ...slot, launchReason: plan.reason ?? "正式服开服档优先" };
   });
 }
@@ -42,7 +42,7 @@ function logEnv(logs, name) {
 
 async function inspectRun(run, read) {
   const title = runTitle(run);
-  if (title.preview || (title.schedule && !regularSchedules.has(title.schedule))) return;
+  if (title.preview || title.profile === "launch" || (title.schedule && !regularSchedules.has(title.schedule))) return;
   const path = `/runs/${run.id}`;
   const { jobs } = await read(`${path}/attempts/${run.run_attempt}/jobs?per_page=100`);
   if (!Array.isArray(jobs)) throw new Error("运行步骤结构异常");
@@ -55,21 +55,26 @@ async function inspectRun(run, read) {
   const collect = step("Collect verified data for local review");
   const upload = step("Upload data candidate");
   const publish = step("Publish verified data through protected main");
-  // Completed job logs are the public record of SCHEDULE/PROFILE for runs predating named slots.
-  const logs = run.status === "completed" && job?.id && job.conclusion !== "skipped"
+  const marker = title.auto ? steps.find(entry => /^Regular refresh slot \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(entry.name)) :
+    title.slot && step(`Regular refresh slot ${new Date(title.slot).toISOString().slice(0, 16)}Z`);
+  const slot = title.auto ? time(marker?.name.slice("Regular refresh slot ".length)) : title.slot;
+  if (title.auto && !slot && run.conclusion === "success") return;
+  if (steps.some(entry => /^Verified launch data /.test(entry.name))) return;
+  if (run.event === "schedule" && collect?.conclusion !== "success") return;
+
+  const receipt = marker?.conclusion === "success" && collect?.conclusion === "success" &&
+    step("记录常规档有效回执")?.conclusion === "success";
+  // Historical or failed runs may only have details in their job logs.
+  const logs = !receipt && run.status === "completed" && job?.id && job.conclusion !== "skipped"
     ? await read(`/jobs/${job.id}/logs`, "text") : "";
   if (logs.includes("已派采，同一档仅执行一次") || logs.includes("该档已由其他触发完成")) return;
-  if (logs.includes("采集未完成的开服档") || steps.some(entry => /^Verified launch data /.test(entry.name))) return;
+  if (logs.includes("采集未完成的开服档")) return;
   const schedule = logEnv(logs, "SCHEDULE") || title.schedule;
   const planProfile = logEnv(logs, "PROFILE") || logEnv(logs, "DISPATCH_PROFILE");
   const profile = run.event === "schedule" ? regularSchedules.get(schedule) : planProfile || title.profile;
   if (!profile && !schedule && run.conclusion !== "success") throw new Error("旧格式运行没有可核实的档位");
   if (!Object.hasOwn(profiles, profile) || (planProfile && profile !== planProfile)) return;
 
-  const marker = title.auto ? steps.find(entry => /^Regular refresh slot \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(entry.name)) :
-    title.slot && step(`Regular refresh slot ${new Date(title.slot).toISOString().slice(0, 16)}Z`);
-  const slot = title.auto ? time(marker?.name.slice("Regular refresh slot ".length)) : title.slot;
-  if (title.auto && !slot && run.conclusion === "success") return;
   const clock = Boolean(slot && (run.status !== "completed" || marker?.conclusion === "success"));
   const evidence = { profile, schedule, event: run.event, slot, clock, auto: title.auto, createdAt: time(run.created_at),
     startedAt: time(job?.started_at) || time(run.run_started_at) || time(run.created_at),
@@ -90,7 +95,7 @@ async function inspectRun(run, read) {
       state: "candidate", artifact: candidate.name,
       publication: publish?.conclusion === "success" ? "verified" : publish ? "failed" : undefined } : { ...evidence, state: "missing-artifact" };
   }
-  if (logs.includes("结果：所选模块已采集和核验，本轮快照未变化")) return { ...evidence, state: "unchanged" };
+  if (receipt || logs.includes("结果：所选模块已采集和核验，本轮快照未变化")) return { ...evidence, state: "unchanged" };
   if (/结果：[^\r\n]*(?:上游条件待核，本轮未采集|本轮保留生产批次)/.test(logs)) {
     const upstream = /上游补丁或构建待复核（([\d.]+[a-z]? \/ \d+，站内 [\d.]+[a-z]? \/ \d+)）/.exec(logs)?.[1];
     return { ...evidence, state: "blocked", reason: upstream };
@@ -100,7 +105,7 @@ async function inspectRun(run, read) {
 
 function summarizeSlot(slot, evidence, now) {
   const runs = evidence.filter(item => item.profile === slot.profile);
-  const timed = runs.filter(item => (item.schedule === slot.cron || (item.clock && item.slot === slot.due)) && item.createdAt >= slot.due)
+  const timed = runs.filter(item => item.event === "workflow_dispatch" && item.clock && item.slot === slot.due && item.createdAt >= slot.due)
     .sort((a, b) => b.createdAt - a.createdAt);
   const current = timed[0];
   const onTime = timed.find(item => verified.has(item.state) && item.startedAt < slot.due + 5 * minute &&
@@ -129,7 +134,7 @@ export function formatGithubRefreshSlot(slot) {
     trace?.publication === "failed" ? "采集已出包，发布待处理" : descriptions[slot.state];
   const last = slot.latestCollection;
   const manual = slot.manual;
-  const trigger = trace?.auto ? "云定时派发" : trace?.clock ? "维护机派发" : "GitHub 定时";
+  const trigger = trace?.auto ? "云定时派发" : "维护机派发";
   return `${profiles[slot.profile]} ${stamp(slot.due)} · ${outcome}` +
     (trace ? `（${trigger} · 启动 ${stamp(trace.startedAt)} · ${trace.reason ? `${trace.reason} · ` : ""}${trace.url}）` : "") +
     (slot.state === "late" ? `；产出于 ${stamp(trace.finishedAt)}` : "") +
