@@ -4,6 +4,13 @@ type GuideSlugs = { slug: string; boards: Record<string, string>; searchAliases?
 
 // Public URL names are permanent. Existing section and board IDs remain the data keys.
 const guideSlugs: Record<string, GuideSlugs> = {
+  "bodyguard-jax-seraphine": { slug: "bodyguard-jax-seraphine", searchAliases: {
+    "lv6": ["贾克斯芬妮", "护卫武器芬妮", "护卫贾克斯芬妮", "贾克斯萨勒芬妮", "Jax Seraphine Reroll"],
+  }, boards: {
+    "ffb93b66-c3cc-4630-8cf4-fef7a19055ee": "lv6",
+    "e666d64b-7672-4bb1-8cc4-5861f0ea29f2": "lv8",
+    "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d": "lv9",
+  } },
   "ocean-ashe-lulu": { slug: "ocean-ashe-lulu", searchAliases: {
     "lv6": ["冰露", "寒冰露露", "寒冰璐璐", "璐璐艾希", "露露艾希", "艾希露露", "双启动璐璐"],
     "lv8": ["四主宰艾希", "三海艾希璐璐", "四主宰璐璐艾希"],
@@ -11,7 +18,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0": "lv6",
     "a4a944d7-71ee-485f-b426-5a98b62c5772": "lv8",
   } },
-  "sample-block-1110": { slug: "jazz-jinx", boards: {
+  "sample-block-1110": { slug: "jazz-jinx", searchAliases: { "lv9-smeech": ["Jazz Jinx Yuumi"] }, boards: {
     "00000000-0000-4000-8000-000000001251": "lv9-smeech",
     "00000000-0000-4000-8000-000000001252": "lv8",
     "00000000-0000-4000-8000-000000001253": "lv9-rell",
@@ -106,10 +113,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000105": "95-lv9",
     "00000000-0000-4000-8000-000000001275": "lv9-jazz",
   } },
-  "sample-block-0251": { slug: "ocean-graves", searchAliases: {
-    "4-jugg-graves": ["四主宰男枪"],
-    "lv8-pentakill-rock": ["闭环男枪"],
-  }, boards: {
+  "sample-block-0251": { slug: "ocean-graves", searchAliases: { "lv9-pyke": ["非主流主宰男枪", "Renegade Juggernaut Graves", "ReneGraves"] }, boards: {
     "00000000-0000-4000-8000-000000000030": "lv9-ocean-pyke",
     "00000000-0000-4000-8000-000000000062": "lv7-zac",
     "00000000-0000-4000-8000-000000000075": "lv8-ashe",
@@ -119,6 +123,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000119": "lv8-pentakill-rock",
     "00000000-0000-4000-8000-000000001261": "4-jugg-graves",
     "00000000-0000-4000-8000-000000001262": "lv9-twisted-fate",
+  } },
+  "juggernaut-graves": { slug: "juggernaut-graves", searchAliases: {
+    "4-jugg-graves": ["四主宰男枪", "四主宰 AD 男枪", "薇恩男枪", "Vayne Graves"],
+    "lv8-pentakill-rock": ["闭环男枪", "凯尔男枪", "四主宰凯尔男枪"],
+  }, boards: {
+    "00000000-0000-4000-8000-000000001261": "4-jugg-graves",
+    "00000000-0000-4000-8000-000000001262": "lv9-twisted-fate",
+    "00000000-0000-4000-8000-000000000119": "lv8-pentakill-rock",
   } },
   "sample-block-0275": { slug: "jazz-smeech", searchAliases: { "lv9-kayle-locke": ["爵士凯尔", "爵士天使", "九级洛克凯尔"] }, boards: {
     "00000000-0000-4000-8000-000000000014": "lv8",
@@ -230,10 +242,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "sample-block-0988": { slug: "spellweaver-karthus", searchAliases: {
     "lv6-ap-reroll": ["安妮死歌酒桶芬妮", "死歌四追", "安妮死歌四追"],
     "lv8-ap-juggernaut": ["六主宰死歌", "纯法死歌", "三五杀死歌"],
+    "lv8-zac-taric": ["主宰卡尔萨斯", "主宰死歌", "死歌扎克塔里克", "死歌扎克宝石"],
     "lv9-ap-mordekaiser": ["死歌铁男", "三五杀铁男"],
   }, boards: {
     "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4": "lv6-ap-reroll",
     "fcf091d9-bc82-4502-b350-ef716a60637c": "lv8-ap-juggernaut",
+    "b5fd60df-d90a-4be9-bf4c-def0f0e44361": "lv8-zac-taric",
     "6660c6fc-9086-4274-b2cb-4b908f1dab4d": "lv9-ap-mordekaiser",
     "fe42c7e4-1f6b-46cf-9532-80aadbe065e3": "lv6",
     "00000000-0000-4000-8000-000000001121": "lv9-mel",
@@ -242,20 +256,31 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "449f6054-46e9-4bbd-ad34-5ea5b2c24a0d": "lv8",
     "00000000-0000-4000-8000-000000001167": "95-lv9",
   } },
-  "sample-block-1020": { slug: "hitmaker-draven", boards: {
+  "sample-block-1020": { slug: "hitmaker-draven", searchAliases: {
+    "lv7-juggernaut": ["四主宰德莱文", "四主宰德莱文卡莎", "四主宰卡莎德莱文"],
+  }, boards: {
     "00000000-0000-4000-8000-000000001158": "lv8-kaisa",
     "2c797a5f-2ed1-442c-86b9-f2fe48f39526": "lv8-vayne",
+    "309fc538-9e63-43f5-a1b6-1472c320f278": "lv7-juggernaut",
+    "2a56c741-65df-4714-8ad9-459dd6ecc00d": "lv8-juggernaut-vayne",
   } },
   "sample-block-0854": { slug: "choreo-ahri", searchAliases: {
-    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "K/DA阿狸"],
-    "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
-    "lv8-flex": ["编舞狐狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
+    "lv8-flex": ["编舞狐狸", "爵士阿狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
     "lv9-smeech": ["编舞史密奇", "阿狸史密奇"],
   }, boards: {
     "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
     "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854": "lv9-alune",
     "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
+  } },
+  "choreo-ahri-alune": { slug: "choreo-ahri-alune", searchAliases: {
+    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "K/DA阿狸", "天才阿狸"],
+    "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
+    "lv9-nidalee": ["阿狸奈德丽", "阿狸豹女", "天才豹女", "编舞狐狸天才豹女"],
+  }, boards: {
+    "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
+    "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854": "lv9-alune",
+    "bf115920-cb06-4b4b-beaf-81a9895b16aa": "lv9-nidalee",
   } },
   "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"], "lv9-smeech-vlad": ["史密奇卡牌", "吸血鬼卡牌", "爵士史密奇卡牌", "崔斯特弗拉基米尔"] }, boards: {
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",
@@ -297,9 +322,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
   } },
   "renegade-qiyana-evelynn": { slug: "renegade-qiyana-evelynn", searchAliases: {
     "lv6": ["奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
-    "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇"],
+    "lv7-graves": ["奇亚娜七级", "七级奇亚娜寡妇"],
+    "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇", "Renegade Reroll", "Renegade Qiyana Evelynn"],
   }, boards: {
     "3ef809aa-be66-4eb0-872f-b44a9255cce0": "lv6",
+    "2d07dc6c-5546-494e-94c4-dc5e8eb9f978": "lv7-graves",
     "595c947b-8eb0-4e81-bdcb-9ca1142638f1": "lv8",
     "c94b8687-91d0-4454-b124-c3b0e191d04c": "lv9",
   } },
@@ -307,12 +334,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
   } },
-  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"] }, boards: {
+  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"], "lv8-heartsteel": ["心之钢赛娜", "三心之钢赛娜", "心钢赛娜", "三真伤心钢赛娜"] }, boards: {
     "cfd4c9e6-f92d-4fd6-819b-486ec2461c03": "lv7",
     "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb": "lv8",
     "51c9fe08-447f-41e6-9f1b-975cf5b6053e": "lv7-leona",
     "b1f9bd87-faeb-4d9d-85dd-05736d5f5b11": "lv7-jazz",
     "1ea232ff-d861-4584-a1af-6f2eeacbdd75": "lv9-mundo",
+    "bbba1636-14ed-42cf-85fd-7d5b02ceca7f": "lv8-heartsteel",
+    "2fb69b33-383b-428d-ab44-c370b784a0ea": "lv9-heartsteel-bard",
   } },
   "jazz-bard": { slug: "jazz-bard", boards: {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",
@@ -322,7 +351,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a281cc9a-3387-42fb-b9e6-0146139e1069": "lv6",
     "7ca75194-155a-4f65-9d18-c27d7c8738dd": "lv8",
   } },
-  "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七"] }, boards: {
+  "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七", "Sona Max Cap"] }, boards: {
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",
     "9583ca20-c0b0-4922-8990-b2f8bebd28be": "lv10",
   } },

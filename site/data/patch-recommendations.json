@@ -112,12 +112,12 @@
       "note": "弓、大剑做羊刀无尽配前排肉装，八级搜金克丝龙女。稳血即上九，原盘零换牌直接解锁史密奇。"
     },
     {
-      "sectionId": "sample-block-0854",
+      "sectionId": "choreo-ahri-alune",
       "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
       "group": "fast8",
       "tier": "S",
       "timing": "法装和坦装来得早可进，七级先开拉露恩，八级搜两星阿狸与前排稳血。",
-      "upgrade": "稳血升九补蒙多开三经纪人；未开拉露恩时可走梅尔八级线，九级转史密奇。",
+      "upgrade": "稳血升九补蒙多开三经纪人，后期有奈德丽可换佛耶戈。",
       "status": "conditional",
       "override": "include",
       "launchEntry": true,

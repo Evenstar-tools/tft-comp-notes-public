@@ -1311,7 +1311,7 @@
     "tankItems": []
   },
   {
-    "sectionId": "sample-block-0251",
+    "sectionId": "juggernaut-graves",
     "teamId": "00000000-0000-4000-8000-000000001261",
     "board": "八级 · 四主宰 AD 男枪",
     "carryId": "graves",
@@ -1340,7 +1340,7 @@
     ]
   },
   {
-    "sectionId": "sample-block-0251",
+    "sectionId": "juggernaut-graves",
     "teamId": "00000000-0000-4000-8000-000000001261",
     "board": "八级 · 四主宰 AD 男枪",
     "carryId": "vayne",
@@ -1446,6 +1446,31 @@
       "TFT_Item_GargoyleStoneplate",
       "TFT_Item_WarmogsArmor",
       "TFT_Item_Redemption"
+    ]
+  },
+  {
+    "sectionId": "true-damage-senna",
+    "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+    "board": "八级 · 三心钢三真伤",
+    "carryId": "senna",
+    "tankId": "k-sante",
+    "anchorIds": [
+      "galio",
+      "k-sante"
+    ],
+    "traits": {
+      "true-damage": 3,
+      "heartsteel": 3
+    },
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_Deathblade"
+    ],
+    "tankItems": [
+      "TFT_Item_Crownguard",
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_WarmogsArmor"
     ]
   }
 ]

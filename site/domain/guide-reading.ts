@@ -3,7 +3,7 @@ import type { Piece, Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
 import { rerollRoute } from "./reroll-stages.ts";
 import { boardPopulation } from "./team.ts";
-import { AD_GRAVES_BOARD_IDS, GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
+import { GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
 import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
 import { displayGuideName } from "./trait-names.mjs";
@@ -288,13 +288,6 @@ export function guideRoute(section: Section, teams: Team[], current: Team): { ph
     ].filter(step => step.team || step.text) };
   }
   if (oceanGraves) {
-    if (AD_GRAVES_BOARD_IDS.some(id => id === (staged?.final.id ?? current.id))) {
-      const [landing, upgrade] = AD_GRAVES_BOARD_IDS.map(id => teams.find(team => team.id === id));
-      return {
-        phases: landing ? [phase(guideBoardName(landing), landing, "")] : [],
-        choices: upgrade ? [phase(guideBoardName(upgrade), upgrade, "")] : [],
-      };
-    }
     if (current.id === PYKE_GRAVES_BOARD_ID) return { phases: [] };
     const find = (id: string) => teams.find(team => team.id === id);
     const step = (label: string, id: string, prefix: string) => phase(label, find(id) ?? board(prefix), section.reroll?.advice[id]);
@@ -354,6 +347,7 @@ export function guideBody(section: Section, team: Team) {
     const owner = jazz ? hyperpop.jazz : named ? named.id : stageMatches.length === 1 ? stageMatches[0].id : undefined;
     const includeUnassigned = common || (owner ? owner === team.id : team.id === primary || !primary);
     const body = content.filter(block => block !== heading && !isBoardLoadout(block)).filter(block => {
+      if (block.boardIds && !block.boardIds.includes(team.id)) return false;
       const marker = block.text?.split(/[。！：:\n]/, 1)[0].trim();
       const explicit = marker ? namedBoard(textKey(marker)) : undefined;
       if (explicit) return explicit.id === team.id;

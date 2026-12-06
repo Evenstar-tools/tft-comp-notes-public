@@ -11,8 +11,10 @@ import { isVersionUpdate, sameEdition } from "../domain/version-updates.ts";
 export { auditGuideBoard, auditGuideCopy, prepareAuditPublication };
 
 export const featuredGuideIds = [
-  "0243", "0420", "0229", "1020", "1110", "0051", "0338", "0307", "0251", "0854", "0006", "0275", "0171", "0281",
-].map(id => "sample-block-" + id);
+  "sample-block-0243", "sample-block-0420", "sample-block-0229", "sample-block-1020", "sample-block-1110",
+  "sample-block-0051", "sample-block-0338", "sample-block-0307", "sample-block-0251", "juggernaut-graves", "sample-block-0854",
+  "choreo-ahri-alune", "sample-block-0006", "sample-block-0275", "sample-block-0171", "sample-block-0281",
+];
 
 export function allGuideIds(publication) {
   return publication.sections

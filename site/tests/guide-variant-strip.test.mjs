@@ -37,7 +37,7 @@ const placement = { minGames: 100, greenThrough: 3.4, redFrom: 4.25 };
 const metatft = "https://www.metatft.com/explorer?tab=comps";
 
 test("the Ahri main board stays below its nine-level upgrade after a ten-unit override", () => {
-  const section = publication.sections.find(section => section.id === "sample-block-0854");
+  const section = publication.sections.find(section => section.id === "choreo-ahri-alune");
   const [main, upgrade] = sectionTeams(section);
   const overridden = { ...main, pieces: [...main.pieces, upgrade.pieces[1], upgrade.pieces[0]] };
   const rows = guidePromotionRows([overridden, upgrade], () => undefined, placement, { section });
@@ -66,7 +66,7 @@ const family = {
   updatedAt: "2026-11-27T14:48:18Z",
   rows: [
     row(oceanGraves, "0076", "七海洋扎克男枪", 4.15, { landingTeamId: id("0075") }),
-    row(oceanGraves, "1261", "四主宰 AD 男枪", 4.34),
+    row(GUIDE_SECTION_IDS.juggernautGraves, "1261", "四主宰 AD 男枪", 4.34),
     row(oceanGraves, "0102", "五海洋三离子男枪", 4.38),
     row(oceanGraves, "0093", "五非主流派克男枪", 4.42),
     row(classicalJhin, "0059", "四古典烬", 3.78, { sharedTeamIds: [id("0034")] }),
@@ -101,22 +101,21 @@ function guide(sectionId, batch = family, reviewedRollingPatch) {
   return { section, systems, boards, comparison };
 }
 
-test("Graves keeps the eight-level swap and Twisted Fate in the AD route", () => {
-  const { systems, boards, comparison } = guide(GUIDE_SECTION_IDS.oceanGraves);
-  assert.deepEqual(systems.map(system => guideSystemSample(system.stat).mean), ["4.15", "4.34", "4.38", "4.42", "—"]);
-  assert.deepEqual(systems.slice(0, 4).map(system => guideSystemSample(system.stat).tone), ["middle", "middle", "middle", "middle"]);
-  assert.deepEqual(systems.slice(0, 4).map(system => system.teamId), ["0075", "1261", "0102", "0093"].map(id));
-  assert(systems.some(system => system.teamId === id("0030")));
-  assert(!systems.some(system => system.teamId === id("0119")));
-  assert(!systems.some(system => system.teamId === id("1262")));
-  assert.deepEqual(comparison(systems[0]).map(row => row.board.id), ["0076", "0075"].map(id));
-  assert.deepEqual(comparison(systems[1]).map(row => [row.board.id, row.label]), [
-    [id("1262"), "9级补卡"], [id("1261"), "停在8级"], [id("0119"), "停在8级"],
-  ]);
-  const ad = boards(systems[1]);
-  const ocean = boards(systems[0]);
-  const phases = guideSystemPhases(ad, ad.find(board => board.id === id("1261")), ad.find(board => board.id === id("1262")),
-    ocean.map(team => ({ team, label: team.name, text: "" })));
+test("the separated Graves guide keeps Kayle independent and Twisted Fate with Vayne", () => {
+  const ocean = guide(oceanGraves);
+  assert.deepEqual(ocean.systems.map(system => system.teamId), ["0075", "0102", "0093", "0030"].map(id));
+  assert.deepEqual(ocean.comparison(ocean.systems[0]).map(row => row.board.id), ["0076", "0075"].map(id));
+
+  const { section, systems, boards, comparison } = guide(GUIDE_SECTION_IDS.juggernautGraves);
+  const [vayne, kayle] = systems;
+  assert.equal(systems.length, 2);
+  assert.deepEqual(vayne.boardIds, ["1261", "1262"].map(id));
+  assert.deepEqual(kayle.boardIds, [id("0119")]);
+  assert.equal(kayle.title, "凯尔副C");
+  assert.deepEqual(comparison(vayne).map(row => row.board.id), ["1262", "1261"].map(id));
+  const ad = boards(vayne);
+  assert.deepEqual(guideSameLevelSwaps(section, ad), []);
+  const phases = guideSystemPhases(ad, ad.find(board => board.id === id("1261")), ad.find(board => board.id === id("1262")), []);
   assert.deepEqual(phases.map(step => step.team.id), ["1261", "1262"].map(id));
 });
 
@@ -170,9 +169,21 @@ test("Draven routes keep their boards and share a distinct all-level sample acro
   const batch = read("guide-placement");
   for (const sectionId of [choreographerDravenViego, "sample-block-1020"]) {
     const { section, systems, boards } = guide(sectionId);
-    const authoredBoards = boards(systems[0]);
-    assert.equal(systems.length, 1);
-    assert.deepEqual(new Set(systems[0].boardIds), new Set([section.primaryTeamId, ...section.stageTeamIds]));
+    const mainRoute = systems.find(system => system.teamId === section.primaryTeamId);
+    const authoredBoards = boards(mainRoute);
+    if (sectionId === choreographerDravenViego) {
+      assert.equal(systems.length, 1);
+      assert.deepEqual(new Set(mainRoute.boardIds), new Set([section.primaryTeamId, ...section.stageTeamIds]));
+    } else {
+      const juggernaut = resolveBoardTeamId(sectionId, "lv7-juggernaut");
+      const juggernautVayne = resolveBoardTeamId(sectionId, "lv8-juggernaut-vayne");
+      assert.deepEqual(systems.map(system => system.teamId), [resolveBoardTeamId(sectionId, "lv8-kaisa"), juggernaut]);
+      assert.deepEqual(new Set(mainRoute.boardIds), new Set([section.primaryTeamId, resolveBoardTeamId(sectionId, "lv8-vayne")]));
+      assert.deepEqual(new Set(systems[1].boardIds), new Set([juggernaut, juggernautVayne]));
+      const core = batch.records.find(row => row.sectionId === sectionId && row.conditions?.teamId === juggernaut && row.conditions.kind === "core" && !row.sourcePeriod);
+      assert.deepEqual(core.conditions.traits, { juggernaut: 4 });
+      assert.equal(core.conditions.population, undefined);
+    }
     const records = batch.records.filter(row => row.sectionId === sectionId && row.systemSample);
     assert.equal(records.length, 1);
     const rateCore = board => findPlacement({ ...batch, records }, board.pieces.map(piece => piece.unitId),
@@ -206,6 +217,24 @@ test("Choreographer Ahri uses the all-level core for recommendations", () => {
   assert.equal(filters.get("tab"), "units");
   assert.equal(filters.has("level"), false);
   assert.deepEqual(filters.getAll("trait"), []);
+});
+
+test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mundo", () => {
+  const sectionId = "choreo-ahri-alune";
+  const section = publication.sections.find(section => section.id === sectionId);
+  const teams = sectionTeams(section);
+  const [eight, mundo, nidalee] = ["lv8-alune", "lv9-alune", "lv9-nidalee"].map(slug => resolveBoardTeamId(sectionId, slug));
+  assert.equal(section.primaryTeamId, eight);
+  assert.deepEqual(teams.map(team => team.id), [eight, mundo, nidalee]);
+  assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[nidalee, mundo]]);
+
+  const original = publication.sections.find(section => section.id === "sample-block-0854");
+  assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
+  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech")]);
+  const row = read("guide-family-stats").rows.find(row => row.clusterId === "430001");
+  assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
+  const fixed = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.conditions?.kind === "full");
+  assert.deepEqual(fixed.map(row => row.conditions.teamId), [eight, mundo, nidalee]);
 });
 
 test("Hyperpop keeps one streamlined three-stage route across levels six, eight and nine", () => {
@@ -332,7 +361,8 @@ test("K/DA Seraphine shows each stage once while an existing legacy link still s
 test("only current reviewed stats with proper percentages can rank a system", () => {
   const { systems: stale } = guide(oceanGraves, { ...family, build: "stale" });
   assert(stale.every(system => !system.stat));
-  assert(stale.find(system => system.teamId === id("1261")).boardIds.includes(id("1262")));
+  const { systems: juggernaut } = guide(GUIDE_SECTION_IDS.juggernautGraves, { ...family, build: "stale" });
+  assert(juggernaut.find(system => system.teamId === id("1261")).boardIds.includes(id("1262")));
 
   const rolling = { ...family, spansBuilds: true };
   assert(guide(oceanGraves, rolling).systems.every(system => !system.stat));
@@ -340,7 +370,7 @@ test("only current reviewed stats with proper percentages can rank a system", ()
 
   for (const rate of [NaN, -0.2, 1.01, 0.7]) {
     const malformed = { ...family, rows: [{ ...family.rows[0], winRate: rate }, ...family.rows.slice(1)] };
-    assert.equal(guide(oceanGraves, malformed).systems[0].stat.name, "四主宰 AD 男枪");
+    assert.equal(guide(oceanGraves, malformed).systems[0].stat.name, "五海洋三离子男枪");
   }
 });
 
@@ -377,7 +407,7 @@ test("a count-only cluster cannot claim another board or supply its preferred la
   assert.deepEqual(cluster.boardIds, [id("0030")]);
   assert.equal(cluster.stat, undefined);
   assert(!systems.some(system => system.teamId === id("0119")));
-  assert(systems.find(system => system.teamId === id("1261")).boardIds.includes(id("0119")));
+  assert(!systems.some(system => system.teamId === id("1261")));
   assert.equal(systems[0].teamId, id("0075"));
 });
 

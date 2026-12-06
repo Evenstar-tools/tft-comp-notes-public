@@ -2015,7 +2015,8 @@
       "observedOn": "2026-12-06",
       "mean": 5.28,
       "topFourRate": 0.33292777347638536,
-      "winRate": 0.036721601592744166
+      "winRate": 0.036721601592744166,
+      "sectionId": "juggernaut-graves"
     },
     {
       "sectionId": "sample-block-0219",
@@ -3625,7 +3626,7 @@
       "winRate": 0.16021326224591803
     },
     {
-      "sectionId": "sample-block-0251",
+      "sectionId": "juggernaut-graves",
       "conditions": {
         "kind": "full",
         "teamId": "00000000-0000-4000-8000-000000001261",
@@ -3667,7 +3668,7 @@
       "winRate": 0.027019650655021835
     },
     {
-      "sectionId": "sample-block-0251",
+      "sectionId": "juggernaut-graves",
       "conditions": {
         "kind": "full",
         "teamId": "00000000-0000-4000-8000-000000001262",
@@ -3710,7 +3711,7 @@
       "winRate": 0.16882418965341314
     },
     {
-      "sectionId": "sample-block-0251",
+      "sectionId": "juggernaut-graves",
       "conditions": {
         "kind": "core",
         "teamId": "00000000-0000-4000-8000-000000001261",
@@ -6873,6 +6874,161 @@
       "winRate": 0.0
     },
     {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "core",
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "coreRoster": [
+          "galio",
+          "k-sante",
+          "senna"
+        ],
+        "traits": {
+          "true-damage": 3,
+          "heartsteel": 3
+        }
+      },
+      "roster": [
+        "galio",
+        "k-sante",
+        "senna"
+      ],
+      "sampleScope": "3心之钢、3真实伤害 · 赛娜、奎桑提、加里奥同场 · 不限结算人口、星级与装备",
+      "games": 3403,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_1&trait=DA_Heartsteel19_2&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Senna19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        331,
+        517,
+        589,
+        541,
+        504,
+        429,
+        297,
+        195
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 4.12,
+      "topFourRate": 0.5812518366147517,
+      "winRate": 0.09726711724948575
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "population": 8
+      },
+      "roster": [
+        "akali-true-damage",
+        "ezreal",
+        "galio",
+        "k-sante",
+        "kennen",
+        "lucian",
+        "senna",
+        "sett"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "games": 902,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Sett19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        76,
+        162,
+        205,
+        169,
+        120,
+        98,
+        47,
+        25
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.78,
+      "topFourRate": 0.6784922394678492,
+      "winRate": 0.08425720620842572
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
+        "population": 8,
+        "units": [
+          {
+            "unitId": "senna",
+            "stars": 3,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "akali-true-damage",
+        "ezreal",
+        "galio",
+        "k-sante",
+        "kennen",
+        "lucian",
+        "senna",
+        "sett"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 三星赛娜三件装备 · 其他棋子星级、装备与纹章不限 · 无重复棋子",
+      "detailOnly": true,
+      "games": 786,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1_3_3&unit=DA_Sett19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        74,
+        154,
+        188,
+        146,
+        104,
+        79,
+        25,
+        16
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.6,
+      "topFourRate": 0.7150127226463104,
+      "winRate": 0.09414758269720101
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2fb69b33-383b-428d-ab44-c370b784a0ea",
+        "population": 9
+      },
+      "roster": [
+        "akali-true-damage",
+        "bard",
+        "ezreal",
+        "galio",
+        "k-sante",
+        "kennen",
+        "lucian",
+        "senna",
+        "sett"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "games": 66,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Bard19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Sett19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        16,
+        24,
+        12,
+        7,
+        4,
+        3,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 2.52,
+      "topFourRate": 0.8939393939393939,
+      "winRate": 0.24242424242424243
+    },
+    {
       "sectionId": "choreographer-draven-viego",
       "conditions": {
         "kind": "core",
@@ -6955,6 +7111,123 @@
       "mean": 4.090142974636748,
       "topFourRate": 0.5815586810776682,
       "winRate": 0.1452741939503701
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "conditions": {
+        "kind": "full",
+        "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
+        "population": 7
+      },
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "yorick"
+      ],
+      "population": 7,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 7384,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&duplicate_unit_count=0&level=7&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[7,[\"braum\",\"draven\",\"gnar\",\"gragas\",\"kai-sa\",\"olaf\",\"yorick\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        98,
+        255,
+        633,
+        1052,
+        1383,
+        1454,
+        1427,
+        1082
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 5.55,
+      "topFourRate": 0.2760021668472373,
+      "winRate": 0.013271939328277357
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "conditions": {
+        "kind": "core",
+        "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
+        "coreRoster": [
+          "braum",
+          "draven",
+          "kai-sa"
+        ],
+        "traits": {
+          "juggernaut": 4
+        }
+      },
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "yorick"
+      ],
+      "population": 7,
+      "games": 51309,
+      "sampleScope": "全人口 · 4 主宰与德莱文、卡莎、布隆同场 · 星级、装备不限 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&trait=DA_Juggernaut19_2&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Kaisa19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        6802,
+        7783,
+        7034,
+        6903,
+        6711,
+        6197,
+        5566,
+        4313
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 4.2,
+      "topFourRate": 0.5558868814438013,
+      "winRate": 0.13256933481455496
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2a56c741-65df-4714-8ad9-459dd6ecc00d",
+        "population": 8
+      },
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "vayne",
+        "yorick"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 2767,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&duplicate_unit_count=0&level=8&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[8,[\"braum\",\"draven\",\"gnar\",\"gragas\",\"kai-sa\",\"olaf\",\"vayne\",\"yorick\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        522,
+        644,
+        538,
+        374,
+        280,
+        188,
+        139,
+        82
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.28,
+      "topFourRate": 0.7509938561619082,
+      "winRate": 0.1886519696422118
     },
     {
       "sectionId": "jazz-vladimir-zeri",
@@ -8306,7 +8579,7 @@
       "winRate": 0.0
     },
     {
-      "sectionId": "sample-block-0854",
+      "sectionId": "choreo-ahri-alune",
       "population": 8,
       "roster": [
         "ahri",
@@ -8328,23 +8601,23 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        9064,
-        11577,
-        20703,
-        25920,
-        26742,
-        25007,
-        22089,
-        14963
+        10390,
+        13222,
+        24198,
+        30262,
+        31609,
+        29963,
+        26419,
+        18053
       ],
-      "games": 156065,
+      "games": 184116,
       "observedOn": "2026-12-06",
-      "mean": 4.84,
-      "topFourRate": 0.43099990388620124,
-      "winRate": 0.05807836478390414
+      "mean": 4.88,
+      "topFourRate": 0.4240370201394773,
+      "winRate": 0.056431814725499144
     },
     {
-      "sectionId": "sample-block-0854",
+      "sectionId": "choreo-ahri-alune",
       "population": 9,
       "roster": [
         "ahri",
@@ -8367,20 +8640,59 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        10540,
-        12994,
-        11883,
-        7439,
-        4245,
-        2225,
-        1120,
-        382
+        12111,
+        15045,
+        14047,
+        8827,
+        5014,
+        2630,
+        1369,
+        448
       ],
-      "games": 50828,
+      "games": 59491,
       "observedOn": "2026-12-06",
-      "mean": 2.9,
-      "topFourRate": 0.843157314865822,
-      "winRate": 0.20736601872983396
+      "mean": 2.92,
+      "topFourRate": 0.8409675413087694,
+      "winRate": 0.20357701164882083
+    },
+    {
+      "sectionId": "choreo-ahri-alune",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "alune",
+        "dr-mundo",
+        "garen",
+        "k-sante",
+        "leona",
+        "malzahar",
+        "nidalee",
+        "yone"
+      ],
+      "querySignature": "[9,[\"ahri\",\"alune\",\"dr-mundo\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"nidalee\",\"yone\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "bf115920-cb06-4b4b-beaf-81a9895b16aa",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Nidalee19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        18230,
+        17236,
+        13694,
+        8690,
+        4774,
+        2698,
+        1406,
+        484
+      ],
+      "games": 67212,
+      "observedOn": "2026-12-06",
+      "mean": 2.71,
+      "topFourRate": 0.8607093971314647,
+      "winRate": 0.2712313277390942
     },
     {
       "sectionId": "jazz-demon-vayne",
@@ -8494,6 +8806,41 @@
       "mean": 7.23,
       "topFourRate": 0.02132329883976168,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
+        "population": 7
+      },
+      "roster": [
+        "ekko",
+        "evelynn",
+        "gragas",
+        "graves",
+        "k-sante",
+        "kennen",
+        "qiyana"
+      ],
+      "population": 7,
+      "sampleScope": "7级结算 · 固定七人名单 · 无重复棋子",
+      "games": 18920,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        528,
+        1118,
+        2119,
+        3096,
+        3492,
+        3479,
+        3097,
+        1991
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 5.15,
+      "topFourRate": 0.3626321353065539,
+      "winRate": 0.027906976744186046
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
@@ -9333,6 +9680,44 @@
       "observedOn": "2026-12-06"
     },
     {
+      "sectionId": "sample-block-0988",
+      "population": 8,
+      "roster": [
+        "annie",
+        "braum",
+        "karthus",
+        "olaf",
+        "seraphine",
+        "taric",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[8,[\"annie\",\"braum\",\"karthus\",\"olaf\",\"seraphine\",\"taric\",\"yorick\",\"zac\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "b5fd60df-d90a-4be9-bf4c-def0f0e44361",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Karthus19-1&unit=DA_Olaf19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        269,
+        376,
+        356,
+        258,
+        156,
+        122,
+        54,
+        20
+      ],
+      "games": 1611,
+      "observedOn": "2026-12-06",
+      "mean": 3.21,
+      "topFourRate": 0.7815021725636251,
+      "winRate": 0.1669770328988206
+    },
+    {
       "sectionId": "true-damage-akali",
       "conditions": {
         "kind": "core",
@@ -9530,6 +9915,154 @@
       "mean": 1.68,
       "topFourRate": 0.972972972972973,
       "winRate": 0.5723938223938224
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "core",
+        "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+        "coreRoster": [
+          "jax",
+          "nasus",
+          "seraphine"
+        ]
+      },
+      "roster": [
+        "jax",
+        "nasus",
+        "seraphine"
+      ],
+      "population": 6,
+      "sampleScope": "全人口 · 贾克斯、内瑟斯、萨勒芬妮同场 · 排除烈娜塔",
+      "games": 37763,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        8246,
+        5160,
+        4233,
+        4079,
+        3715,
+        3889,
+        4183,
+        4258
+      ],
+      "observedOn": "2026-12-06",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=3"
+        }
+      ],
+      "mean": 4.05,
+      "topFourRate": 0.5751132060482483,
+      "winRate": 0.2183618886211371
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+        "population": 6
+      },
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "lillia",
+        "nasus",
+        "seraphine"
+      ],
+      "population": 6,
+      "sampleScope": "6级结算 · 固定6人名单 · 无重复棋子",
+      "games": 555,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        0,
+        1,
+        1,
+        15,
+        35,
+        88,
+        160,
+        255
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 7.08,
+      "topFourRate": 0.03063063063063063,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+        "population": 8
+      },
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 固定8人名单 · 无重复棋子",
+      "games": 1388,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        456,
+        348,
+        263,
+        165,
+        86,
+        43,
+        19,
+        8
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 2.51,
+      "topFourRate": 0.8876080691642652,
+      "winRate": 0.3285302593659942
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+        "population": 9
+      },
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi",
+        "zeri"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 固定9人名单 · 无重复棋子",
+      "games": 821,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Zeri19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        517,
+        216,
+        64,
+        16,
+        7,
+        0,
+        1,
+        0
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 1.52,
+      "topFourRate": 0.9902557856272838,
+      "winRate": 0.6297198538367844
     }
   ],
   "renataNasusReference": {

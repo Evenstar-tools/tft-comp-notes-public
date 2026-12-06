@@ -313,24 +313,23 @@ test("published guide variants stay separate from the chronological transition a
   assert.equal(guideRollLevel(section, ten), undefined);
 });
 
-test("ocean Graves keeps its phases while the eight-level swap follows the AD route", () => {
-  const guide = json("../data/s19-reroll-boards.json").find(entry => entry.sectionId === "sample-block-0251");
-  const stage = guide.stages.find(entry => entry.teamId.endsWith("0119"));
-  const seven = { id: "seven", name: "七级 · 开扎克", pieces: [], notes: "" };
-  const eight = { id: guide.entryTeamId, name: "八级 · 艾希", pieces: [], notes: "" };
-  const nine = { id: "nine", name: "九级 · 岩雀", pieces: [], notes: "" };
-  const adEight = { id: "00000000-0000-4000-8000-000000001261", name: "八级 · 四主宰 AD 男枪", pieces: [], notes: "" };
-  const adNine = { id: "00000000-0000-4000-8000-000000001262", name: "九级 · AD 补崔斯特", pieces: [], notes: "" };
-  const swap = { ...stage, id: stage.teamId };
-  const teams = [nine, eight, seven, adEight, adNine, swap];
-  const section = { id: guide.sectionId, primaryTeamId: nine.id, teams, blocks: [],
-    reroll: { stages: guide.stages, added: [swap.id], corrected: [], advice: {} } };
-  for (const selected of [nine, eight]) {
-    assert.deepEqual(guideRoute(section, teams, selected).phases.map(step => step.team.id), [seven.id, eight.id, nine.id]);
-  }
-  const route = guideRoute(section, teams, swap);
-  assert.deepEqual(route.phases.map(step => step.team.id), [adEight.id]);
-  assert.deepEqual(route.choices.map(step => step.team.id), [adNine.id]);
+test("ocean Graves keeps its original phases after the Juggernaut boards are moved", () => {
+  const snapshot = json("../data/public-preview.json");
+  const authored = json("../data/s19-reroll-boards.json");
+  const ocean = snapshot.sections.find(section => section.id === "sample-block-0251");
+  const oceanPhases = ["00000000-0000-4000-8000-000000000062", "00000000-0000-4000-8000-000000000075", ocean.primaryTeamId];
+  assert.deepEqual(guideRoute(ocean, ocean.teams, ocean.team).phases.map(step => step.team.id), oceanPhases);
+
+  const section = snapshot.sections.find(section => section.id === "juggernaut-graves");
+  const { stages } = authored.find(entry => entry.sectionId === section.id);
+  const teams = section.teams;
+  const swap = teams.find(team => team.id.endsWith("0119"));
+  const guide = { ...section, reroll: { stages, added: [], corrected: [], advice: {} } };
+  const route = guideRoute(guide, teams, swap);
+  assert.deepEqual(route.phases.map(phase => phase.team.id),
+    [section.primaryTeamId, "00000000-0000-4000-8000-000000001262"]);
+  assert.deepEqual(route.choices.map(phase => phase.team.id), [swap.id]);
+  assert.ok(ocean.teams.every(board => !teams.some(moved => moved.id === board.id)));
 });
 
 test("a ranked family opens its reviewed board and never transfers a missing variant or older season mean to the main board", () => {
@@ -860,6 +859,23 @@ test("a phase can use its public board title and share only explicitly common ad
   assert.deepEqual(guideBody(section, stage).current.map(block => block.id),
     ["common", "common-tip", "stage-label", "stage-tip"]);
   assert.equal(readingNotes(section, stage).opening, "拉露恩到手就上。");
+});
+
+test("Draven's Juggernaut boards omit the original route's exclusive advice", () => {
+  const section = json("../data/public-preview.json").sections.find(entry => entry.id === "sample-block-1020");
+  const oldBoards = new Set([section.primaryTeamId, "2c797a5f-2ed1-442c-86b9-f2fe48f39526"]);
+  const exclusiveAdvice = ["sample-block-1020-step-1", "sample-block-1020-step-2", "sample-block-1020-step-3"];
+  const newBoards = ["309fc538-9e63-43f5-a1b6-1472c320f278", "2a56c741-65df-4714-8ad9-459dd6ecc00d"];
+  for (const id of [...oldBoards, ...newBoards]) {
+    const board = section.teams.find(team => team.id === id);
+    assert.ok(board, id);
+    const { current, shared } = guideBody(section, board);
+    const oldRoute = oldBoards.has(id);
+    assert.equal(current.some(block => /开 7 K\/DA/.test(block.text ?? "")), oldRoute);
+    for (const id of exclusiveAdvice) assert.equal(shared.has(id), oldRoute);
+    assert.ok(shared.has("sample-block-1020-adjustment"), board.name);
+    if (!oldRoute) assert.ok(current.some(block => block.id.startsWith("sample-block-1020-juggernaut-")), board.name);
+  }
 });
 
 test("owned stars carry into combo imports and an equivalent two-star K/DA card can satisfy the requirement", () => {

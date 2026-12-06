@@ -16,6 +16,8 @@ export const GUIDE_SECTION_IDS = {
   prodigyMalzahar: "sample-block-0229",
   /** 七海洋扎克男枪 */
   oceanGraves: "sample-block-0251",
+  /** 四主宰男枪 */
+  juggernautGraves: "juggernaut-graves",
   /** 四安可伊泽瑞尔 */
   encoreEzreal: "sample-block-0254",
   /** 海洋艾希 */
@@ -45,6 +47,19 @@ export const GUIDE_SECTION_IDS = {
 export const AD_GRAVES_BOARD_IDS = [
   "00000000-0000-4000-8000-000000001261",
   "00000000-0000-4000-8000-000000001262",
+] as const;
+
+export const guideBoardMoves = [
+  {
+    from: GUIDE_SECTION_IDS.oceanGraves,
+    to: "juggernaut-graves",
+    teamIds: [...AD_GRAVES_BOARD_IDS, "00000000-0000-4000-8000-000000000119"],
+  },
+  {
+    from: "sample-block-0854",
+    to: "choreo-ahri-alune",
+    teamIds: ["f4ce186b-90a8-44ac-996a-ea5a7e5af056", "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854"],
+  },
 ] as const;
 
 export const DRAVEN_VIEGO_BOARD_ID = "00000000-0000-4000-8000-000000001177";

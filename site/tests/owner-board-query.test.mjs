@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { publicationWithBoardRevision } from "../domain/publication-record.ts";
 import { familyRosterMatches } from "../domain/guide-family-stats.ts";
 import { boardQuerySignature, publishedBoardRefreshPlan, supportsOrdinaryBoardQuery } from "../domain/owner-board-query.ts";
-import { applyBoardOverrides, publishedBoardContent } from "../domain/published-board-layout.ts";
+import { applyBoardOverrides, publishedBoardContent, rekeyMovedBoardEdits } from "../domain/published-board-layout.ts";
 
 const edition = "s19-pbe-19.1";
 const build = "6045507";
@@ -23,6 +23,21 @@ function published(pieces, { conditions, guideConditions, category = "普通攻�
     }],
   });
 }
+
+test("moved board edits preserve owner positioning and prefer a save under the new guide", () => {
+  const team = { ...original, id: "f4ce186b-90a8-44ac-996a-ea5a7e5af056" };
+  const before = { id: "sample-block-0854", team };
+  const after = { id: "choreo-ahri-alune", team };
+  const oldEdit = { sectionId: before.id, teamId: team.id, edition,
+    source: publishedBoardContent(team), content: publishedBoardContent({ pieces: [piece("a", 2), piece("b", 9)] }) };
+  assert.deepEqual(rekeyMovedBoardEdits([before], [oldEdit]), [oldEdit]);
+  const migrated = rekeyMovedBoardEdits([after], [oldEdit]);
+  assert.deepEqual(migrated, [{ ...oldEdit, sectionId: after.id }]);
+  const rendered = applyBoardOverrides({ season: { id: edition, items: [] }, sections: [after], boardOverrides: migrated });
+  assert.equal(rendered.sections[0].team.pieces.find(piece => piece.unitId === "a").position, 2);
+  const currentEdit = { ...migrated[0], content: publishedBoardContent({ pieces: [piece("a", 3), piece("b", 9)] }) };
+  assert.deepEqual(rekeyMovedBoardEdits([after], [oldEdit, currentEdit]), [currentEdit]);
+});
 
 test("站主挪格或重新添加同名棋子不重查，换任意实际上场棋子才重查", () => {
   const same = published([piece("b", 0), piece("a", 22, "readded")]);
