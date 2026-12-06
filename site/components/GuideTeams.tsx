@@ -16,7 +16,7 @@ import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlayerBoard } from "./player-team-storage";
 import { sectionTeams } from "@/domain/document-flow";
-import { allBlocks, boardLevel, guideBoardKind, guideBoardName, guideEditorTitle, guideMainLevel, guideMainTeam, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
+import { allBlocks, boardLevel, guideBoardKind, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
@@ -38,7 +38,7 @@ import currentPatch from "@/data/current-patch.json";
 import type { Section } from "@/domain/document";
 import { guideContentBlocks, type GuideFields } from "@/domain/owner-content";
 import { boardRosterChange, familyVariants, groupGuides, type PosterVariant } from "@/domain/guide-families";
-import { currentLaunchGuideFamily, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, systemMeanTone, type GuideSystem } from "@/domain/guide-variant-strip";
+import { currentLaunchGuideFamily, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplay, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, systemMeanTone, type GuideSystem } from "@/domain/guide-variant-strip";
 import type { BoardStage, Season, Team } from "@/domain/types";
 import { season, unitMap } from "@/data";
 import { sameEdition } from "@/domain/version-updates";
@@ -212,6 +212,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   if (!team) return null;
   const launchStats = guideStatsLaunch(data.id);
   const currentSystem = systems?.find(system => system.sectionId === section.id && system.boardIds.includes(team.id));
+  const variantDisplay = systems && guideSystemDisplay(systems, section.id, defaultTeamId);
   const archived = isArchivedRerollBoard(section, team.id);
   const preferCoreComparison = authoredDirectoryRoute(section, team.id)?.preferCoreComparison;
   const systemBoards = archived ? [team] : currentSystem ? teams.filter(board => currentSystem.boardIds.includes(board.id)) : teams;
@@ -237,7 +238,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const ownerFields = ownerEditor.previewFields;
   const publicBoardName = ownerFields?.boardTitle ?? team.ownerBoardTitle;
   const ownerEditTitle = ownerEditor.editing && <OwnerInlineEdit label="编辑阵容名称" onClick={() => ownerEditor.open("identity")} />;
-  const isVariantSystem = !!systems && systems.length >= 2 && !!currentSystem && currentSystem !== systems[0];
+  const isVariantSystem = !!variantDisplay && variantDisplay.ordered.length >= 2 && !!currentSystem &&
+    currentSystem !== variantDisplay.ordered[0];
   const editorBoardName = guideBoardName(team);
   const editorTitle = guideEditorTitle(section.title, editorBoardName,
     isVariantSystem && !/变[种阵]/.test(editorBoardName) ? "变种" : "",
@@ -553,10 +555,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     </span>;
   }
   function renderVariantStrip() {
-    if (!systems || systems.length < 2) return null;
-    const main = guideMainLevel(section, teams) === undefined ? primary : guideMainTeam(section, teams);
-    const mainSystem = systems.find(system => system.sectionId === section.id && main && system.boardIds.includes(main.id));
-    const options = systems.map(system => {
+    if (!variantDisplay || variantDisplay.ordered.length < 2) return null;
+    const { main: mainSystem, ordered: rankedSystems } = variantDisplay;
+    const options = rankedSystems.map(system => {
       const board = system.sectionId === section.id ? teams.find(option => option.id === system.teamId) : undefined;
       const current = system === currentSystem;
       const swap = !current && board ? boardRosterChange(systemEntry ?? team, board, data) : undefined;
@@ -567,26 +568,24 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined;
       return { system, board, current, change, fullChange: distant ? undefined : swap?.describe() || system.change, core };
     });
-    // Native cluster means and narrower core samples are not comparable: list them as two groups.
     const mixed = options.some(option => option.system.stat) && options.some(option => !option.system.stat);
-    const ordered = mixed ? [...options.filter(option => option.system.stat), ...options.filter(option => !option.system.stat)] : options;
     const currentKey = currentSystem && currentSystem.sectionId + ":" + currentSystem.teamId;
-    return <nav className="guide-variant-strip" aria-label="同套变种" data-count={systems.length} data-mobile-open={variantOpen}>
+    return <nav className="guide-variant-strip" aria-label="同套变种" data-count={options.length} data-mobile-open={variantOpen}>
       <div className="guide-variant-strip-head">
-        <h3>同套变种（{systems.length}）</h3>
+        <h3>同套变种（{options.length}）</h3>
       </div>
       <button ref={variantTrigger} className="guide-mobile-variant-toggle" type="button" aria-expanded={variantOpen}
         aria-controls={variantOptionsId} onClick={() => setVariantOpen(open => !open)}>
         <span><small>当前变种</small><strong>{currentSystem?.title ?? selectedBoardLabel}</strong></span>
         <span>换变种 <ChevronDown size={16} aria-hidden /></span>
       </button>
-      <GuideVariantList id={variantOptionsId} overflow={systems.length > 4} currentKey={currentKey}>{ordered.map(({ system, board, current, change, fullChange, core }, index) => {
+      <GuideVariantList id={variantOptionsId} overflow={options.length > 4} currentKey={currentKey}>{options.map(({ system, board, current, change, fullChange, core }, index) => {
         const sample = guideSystemSample(system.stat ?? core);
         const source = system.stat ? `${system.stat.sourceName} · ${familyStats.patch} · 近 ${familyStats.days} 天`
           : core && [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ");
         const scope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名")
           : system.stat && mixed ? "体系均名" : undefined;
-        const groupStart = mixed && index > 0 && !system.stat && !!ordered[index - 1].system.stat;
+        const groupStart = mixed && index > 0 && Boolean(system.stat) !== Boolean(options[index - 1].system.stat);
         const contents = <>
           <span className="guide-variant-option-copy">
             <strong>{system.title}</strong>

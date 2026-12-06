@@ -891,36 +891,6 @@
       "mean": 5.261505543668547,
       "winRate": 0.047286520132269985,
       "topFourRate": 0.37101731180704145
-    },
-    {
-      "clusterId": "430062",
-      "sourceName": "Arcanist Karthus",
-      "name": "六法四主宰卡尔萨斯",
-      "sectionId": "sample-block-0988",
-      "teamId": "00000000-0000-4000-8000-000000001121",
-      "aliases": [
-        "六法死歌",
-        "法师卡尔萨斯"
-      ],
-      "carryIds": [
-        "karthus",
-        "mel"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Arcanist19-DA_Karthus19",
-      "places": [
-        1446,
-        3000,
-        4917,
-        6523,
-        7441,
-        8150,
-        8525,
-        11706
-      ],
-      "games": 51708,
-      "mean": 5.564264717258451,
-      "winRate": 0.02796472499419819,
-      "topFourRate": 0.307225187591862
     }
   ],
   "smallSamples": []

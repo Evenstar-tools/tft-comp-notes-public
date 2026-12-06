@@ -626,32 +626,6 @@
       ]
     },
     {
-      "clusterId": "430062",
-      "sourceName": "Arcanist Karthus",
-      "name": "六法四主宰卡尔萨斯",
-      "sectionId": "sample-block-0988",
-      "teamId": "00000000-0000-4000-8000-000000001121",
-      "aliases": [
-        "六法死歌",
-        "法师卡尔萨斯"
-      ],
-      "carryIds": [
-        "karthus",
-        "mel"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Arcanist19-DA_Karthus19",
-      "representativeUnits": [
-        "DA_Annie19",
-        "DA_Karthus19",
-        "DA_Mel19",
-        "DA_Olaf19",
-        "DA_Swain19",
-        "DA_Vladimir19",
-        "DA_Yorick19",
-        "DA_Zoe19"
-      ]
-    },
-    {
       "clusterId": "430015",
       "sourceName": "Ocean Song Ashe Annie",
       "name": "冰露",
