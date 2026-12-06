@@ -13,6 +13,7 @@ import { usedPopulation } from "@/domain/team";
 import { ApiError, database, type SignedInUser } from "./access";
 import { recordAudit } from "./auth/audit";
 import { contentRevisionWrites, readContentHistory, readContentRevision, webGuideHistoryKey } from "./content-history";
+import { webGuidePublicationEventJson, webGuideRecording, withWebGuideRecording, type WebGuidePublicationEvent } from "./web-guide-recording";
 import { installPublication, publishedSnapshotSource } from "./publication";
 import { readSavedTeam } from "./teams";
 
@@ -176,13 +177,13 @@ async function checkDraft(draft: WebGuideDraft): Promise<WebGuideIssue[]> {
 }
 
 async function installWebGuides(user: SignedInUser,
-  change: (guides: NonNullable<RepositoryBoardRevision["webGuides"]>) => RepositoryBoardRevision["webGuides"],
+  change: (guides: NonNullable<RepositoryBoardRevision["webGuides"]>, publishedAt: string) => RepositoryBoardRevision["webGuides"],
   webGuide?: { draft: WebGuideDraft; revision: number },
 ) {
   const { publication, repository, storedWebGuides } = await publishedSnapshotSource();
-  const webGuides = change((repository ? storedWebGuides : publication.webGuides) ?? []) ?? [];
   const id = crypto.randomUUID();
   const publishedAt = new Date().toISOString();
+  const webGuides = change((repository ? storedWebGuides : publication.webGuides) ?? [], publishedAt) ?? [];
   if (repository) {
     await installPublication({
       kind: "repository-board-revision", id, previousId: publication.id, publishedAt,
@@ -206,8 +207,20 @@ export async function publishWebGuide(user: SignedInUser, slug: string, expected
   const errors = issues.filter(issue => issue.severity === "error");
   if (errors.length) throw new ApiError(400, `还有 ${errors.length} 处需要先改好：${errors[0].board ? errors[0].board + "：" : ""}${errors[0].message}`);
   if (issues.length && !confirmWarnings) throw new ApiError(409, "还有提示没有确认，请逐条核对后勾选确认再发布");
-  const section = composeWebGuide(draft, season);
-  await installWebGuides(user, guides => [...guides.filter(guide => guide.id !== slug), section], { draft, revision: entry.revision });
+  const rawSection = composeWebGuide(draft, season);
+  const first = entry.published_revision === null;
+  const { results } = first ? { results: [] } : await database().prepare(`
+    SELECT ${webGuidePublicationEventJson} AS event
+    FROM owner_content_revisions AS entry
+    WHERE entry.scope='web_guide' AND entry.kind='publish' AND entry.target=? AND entry.draft_key=?
+  `).bind(slug, slug).all<{ event: string }>();
+  const history = webGuideRecording(results.map(({ event }) => JSON.parse(event) as WebGuidePublicationEvent)).get(slug);
+  let section = rawSection;
+  await installWebGuides(user, (guides, at) => {
+    const previous = guides.find(guide => guide.id === slug);
+    section = withWebGuideRecording(rawSection, history, previous, { at, first });
+    return [...guides.filter(guide => guide.id !== slug), section];
+  }, { draft, revision: entry.revision });
   await recordAudit(user, "guide.publish", `guide:${slug}`, `发布了网页攻略「${draft.title}」`);
   return section;
 }

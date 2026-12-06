@@ -17,6 +17,7 @@ import type { Season, Team } from "@/domain/types";
 import { database, setting, ApiError } from "./access";
 import type { Actor } from "./auth/audit";
 import { contentRevisionWrites, webGuideHistoryKey } from "./content-history";
+import { webGuideRecording, withWebGuideRecording, type WebGuidePublicationEvent } from "./web-guide-recording";
 import type { WebGuideDraft } from "@/domain/web-guide";
 import { includeWebDetails, refreshWebDetails } from "./guide-details";
 import { applyPublishedOwnerContent, type PublishedOwnerRow } from "./owner-content";
@@ -178,16 +179,25 @@ export async function publicGuidePublication(): Promise<Publication | null> {
     return previewPublicGuideCache;
   }
   const previous = dbPublicGuideCache;
-  const { board_id, owner_revision, body, has_document, owner_rows, legacy_bindings } = await readPublishedGuideRows(previous?.version);
+  const { board_id, owner_revision, body, has_document, owner_rows, legacy_bindings, web_publications } = await readPublishedGuideRows(previous?.version);
   if (previous && owner_rows === null) return previous.value;
   const current = dbPublicGuideCache;
   if (current?.version.board_id === board_id && current.version.owner_revision === owner_revision) return current.value;
-  const source = body === null ? bundlePreviewSnapshot()
-    : decodeStoredPublication({ body, has_document: has_document ?? 0 }).then(saved => normalizeSnapshot(saved).publication);
-  const value = source.then(async publication => {
+  const source: Promise<PublishedSource> = body === null
+    ? bundlePreviewSnapshot().then(publication => ({ publication, repository: true }))
+    : decodeStoredPublication({ body, has_document: has_document ?? 0 }).then(normalizeSnapshot);
+  const value = source.then(async ({ publication, storedWebGuides }) => {
     const bindings = new Map<string, string>(Object.entries(JSON.parse(legacy_bindings ?? "{}")));
     const edits = JSON.parse(owner_rows ?? "[]") as PublishedOwnerRow[];
-    return applyPublishedOwnerContent(await prepareOwnerContentBase(publication, bindings), edits);
+    const prepared = await prepareOwnerContentBase(publication, bindings);
+    const web = new Map((storedWebGuides ?? publication.webGuides)?.map(guide => [guide.id, guide]));
+    if (web.size) {
+      const history = webGuideRecording(JSON.parse(web_publications ?? "[]") as WebGuidePublicationEvent[]);
+      prepared.sections = prepared.sections.map(section => web.has(section.id)
+        ? withWebGuideRecording(section, history.get(section.id), web.get(section.id))
+        : section);
+    }
+    return applyPublishedOwnerContent(prepared, edits);
   }).catch(error => {
     if (dbPublicGuideCache?.value === value) dbPublicGuideCache = null;
     throw error;

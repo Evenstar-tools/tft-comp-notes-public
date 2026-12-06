@@ -10,6 +10,28 @@ test("手机端首页、梯队与气泡、攻略和发布管理无横向溢出",
     await guest.getByRole("main").getByRole("link", { name: "本版推荐", exact: true }).waitFor();
     await assertNoHorizontalOverflow(guest);
 
+    await guest.getByRole("link", { name: "全部攻略", exact: true }).click();
+    const archive = guest.getByRole("navigation", { name: "攻略分类" });
+    await archive.getByRole("link", { name: "最新", exact: true }).click();
+    const latest = guest.locator(".guide-sections .guide-result-main");
+    assert.equal(await latest.count(), 10);
+    await assertNoHorizontalOverflow(guest);
+    await guest.getByRole("link", { name: "查看 20 套", exact: true }).click();
+    assert.equal(await latest.count(), 20);
+    assert.equal(await latest.nth(10).evaluate(link => document.activeElement === link), true);
+    const branches = latest.filter({ has: guest.locator(".guide-new-branch") });
+    const boardId = await branches.first().getAttribute("data-home-board");
+    await branches.first().click();
+    await guest.locator(`[data-guide-team-id="${boardId}"]`).waitFor();
+    await guest.getByRole("link", { name: "返回阵容列表", exact: true }).click();
+    await latest.first().waitFor();
+    assert.equal(new URL(guest.url()).searchParams.get("limit"), "20");
+    assert.equal(await latest.count(), 20);
+    await guest.getByRole("searchbox", { name: "搜索阵容" }).fill("zzzz-nomatch");
+    await guest.getByText("没有匹配的阵容", { exact: true }).waitFor();
+    assert.equal(await latest.count(), 0);
+    await assertNoHorizontalOverflow(guest);
+
     for (const [width, columns] of [[390, 4], [320, 3]]) {
       await guest.setViewportSize({ ...mobile, width });
       await goto(guest, "/?view=tier-wall");

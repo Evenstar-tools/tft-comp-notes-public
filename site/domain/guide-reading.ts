@@ -162,8 +162,8 @@ export function sourceSummary(section: Section) {
 }
 
 export type GuideSearchScope = "all" | "carry" | "unit";
-export type GuideSort = "recommended" | "mean" | "category";
-export type GuideFilters = { view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
+export type GuideSort = "recommended" | "mean" | "category" | "latest";
+export type GuideFilters = { view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
 
 export function parseGuideFilters(values: Record<string, string | string[] | undefined>): GuideFilters {
   const read = (key: keyof GuideFilters) => {
@@ -182,15 +182,17 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const query = read("q");
   const exclude = read("exclude");
   const metric = read("metric"), direction = read("direction");
+  const latest = sort === "latest" && !isHomeOverview(view);
   return {
-    view: isHomeOverview(view) ? view : hero ? "hero-augments" : undefined,
-    sort: sort === "mean" || sort === "category" ? sort : oldCategory && !archiveTier && !hero ? "category" : undefined,
+    view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,
+    sort: latest ? "latest" : sort === "mean" || sort === "category" ? sort : oldCategory && !archiveTier && !hero ? "category" : undefined,
+    ...(latest && read("limit") === "20" ? { limit: "20" } : {}),
     ...(scope === "carry" || scope === "unit" ? { scope } : {}),
     ...(exclude === "rakan" || exclude === "none" ? { exclude } : {}),
     ...(sort === "mean" && (metric === "pickRate" || metric === "mean" || metric === "topFourRate" || metric === "winRate") ? { metric } : {}),
     ...(sort === "mean" && (direction === "asc" || direction === "desc") ? { direction } : {}),
     q: topic && query !== topic ? [query, topic].filter(Boolean).join(" + ") : query,
-    category: hero ? undefined : archiveTier,
+    category: hero || latest ? undefined : archiveTier,
     style: playstyleCode(style) ?? style ?? legacyStyle,
     cost: cost && /^[1-9]$/.test(cost) ? cost : undefined,
   };

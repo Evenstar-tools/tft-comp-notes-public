@@ -13,6 +13,8 @@ import { heroAugmentForUnit, heroAugmentProfileLink } from "../domain/hero-augme
 import { validHeroReturn } from "../domain/library-navigation.ts";
 import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { homeTab, homeTabs } from "../domain/home-view.ts";
+import { latestGuideActivity } from "../domain/guide-recency.ts";
+import { guideNavigationHref } from "../domain/guide-navigation.ts";
 
 const json = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const data = json("../data/season.json");
@@ -33,6 +35,27 @@ test("homepage views and legacy hero augment deep links select the right tab", (
     assert.equal(filters.cost, "2");
   }
   assert.equal(homeTab(parseGuideFilters({ sort: "mean" })), "archive");
+});
+
+test("latest guides keep the limit in archive URLs and only count newly recorded branches", () => {
+  const filters = parseGuideFilters({ sort: "latest", limit: "20", view: "hero-augments", category: "次选" });
+  assert.equal(homeTab(filters), "archive");
+  assert.equal(guideNavigationHref("/", filters), "/?sort=latest&limit=20");
+  assert.equal(parseGuideFilters({ sort: "latest", limit: "200" }).limit, undefined);
+  assert.equal(parseGuideFilters({ sort: "category", limit: "20" }).limit, undefined);
+
+  const recordedAt = "2026-12-01T00:00:00.000Z";
+  const branchAt = "2026-12-03T00:00:00.000Z";
+  const editedAt = "2026-12-04T00:00:00.000Z";
+  const section = { recordedAt, stageTeamIds: ["transition", "cap"] };
+  const primary = { id: "main", name: "八级成型", recordedAt, updatedAt: editedAt, pieces: [] };
+  const transition = { id: "transition", name: "七级过渡", recordedAt: editedAt, pieces: [] };
+  const cap = { id: "cap", name: "九级补牌", recordedAt: branchAt, pieces: [] };
+  assert.deepEqual(latestGuideActivity(section, [primary, transition]), { at: Date.parse(recordedAt), branch: undefined });
+  assert.deepEqual(latestGuideActivity(section, [primary, transition, cap]), { at: Date.parse(branchAt), branch: cap });
+  const sameLevel = { ...cap, name: "八级成型变阵" };
+  assert.deepEqual(latestGuideActivity({ ...section, statsTeamIds: [] }, [primary, transition, sameLevel]),
+    { at: Date.parse(branchAt), branch: sameLevel });
 });
 
 test("mutually linked stages keep the selected board's heading", () => {
