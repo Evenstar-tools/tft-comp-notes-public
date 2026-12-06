@@ -4,11 +4,11 @@ import { guideFlexPreview, guideOpeningGear, reviewedGuidePhases } from "./guide
 import { boardTitle } from "./guide-families.ts";
 import { boardLevel, guideBoardKind, guideBoardName, guideLink, guidePlaystyle, guideRoute, isEditorialSection, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
-import { inferCarryIdsFromPieces, MEDLEY_OUTPUT_ITEMS, type MedleyRoute } from "./medley-fit.ts";
+import { inferCarryIdsFromPieces, MEDLEY_OUTPUT_ITEMS, type MedleyCatalogVerification, type MedleyRoute } from "./medley-fit.ts";
 import { usedPopulation } from "./team.ts";
 import { readTeamStage, stageLabels } from "./team-stages.ts";
 import type { Season, Team } from "./types";
-import { isVersionUpdate, sameEdition } from "./version-updates.ts";
+import { editionScope, isVersionUpdate, sameEdition } from "./version-updates.ts";
 
 const openingCarryRole = /^(主C|副C|主输出|前期输出|后期输出|物理输出|法系输出)$/;
 const finalCarryRole = /^(主C|主输出|后期输出)$/;
@@ -20,6 +20,25 @@ const reviewedTransitions = new Map([
   // The eight-level Guardian Renata board leads to the nine-level Viego and Vi board.
   ["00000000-0000-4000-8000-000000000046", { openingId: "00000000-0000-4000-8000-000000000044", carryId: "renata-glasc" }],
 ]);
+
+export function medleyCatalogVerification(catalog: {
+  set: number;
+  environment: string;
+  checkedOn: string;
+  sources: { maomi: string; tftips: string };
+  rankedVerification?: MedleyCatalogVerification & { patch: string };
+}, seasonId: string): MedleyCatalogVerification | undefined {
+  const edition = editionScope(seasonId);
+  // Group membership is a set rule. The checked patch records when ranked was verified.
+  if (edition === `s${catalog.set}-live`) return catalog.rankedVerification;
+  if (edition === `s${catalog.set}-${catalog.environment.toLowerCase()}`) return {
+    checkedOn: catalog.checkedOn,
+    sources: [
+      { label: "猫咪 TFT", href: catalog.sources.maomi },
+      { label: "TFTips 对照", href: catalog.sources.tftips },
+    ],
+  };
+}
 
 export function medleyEligibleGuideCount(sections: Section[], publicationSeason: Season, currentSeason: Season): number {
   return sections.filter(section => {

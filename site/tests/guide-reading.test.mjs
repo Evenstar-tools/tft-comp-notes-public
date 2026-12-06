@@ -128,9 +128,23 @@ test("hero augment skills and recommended gear track all seven catalogued S19 PB
       assert.equal(build.items.length, 3);
       assert.ok(build.items.every(id => itemIds.has(id)));
     }
-    assert.equal(heroAugmentForUnit(choice.unitId, "s19-live-19.1"), undefined);
     assert.equal(validHeroReturn(heroAugmentProfileLink(choice)), heroAugmentProfileLink(choice));
   }
+});
+
+test("ranked hero augment comparisons use formal skills for the verified patch and never reuse PBE numbers", () => {
+  const ranked = json("../data/hero-augments-ranked.json");
+  const live = data.units.flatMap(unit => heroAugmentForUnit(unit.id, ranked.edition) ?? []);
+  assert.equal(live.length, 7);
+  assert.deepEqual(live.map(choice => choice.id).sort(), ranked.rows.map(choice => choice.id).sort());
+  const annie = live.find(choice => choice.unitId === "annie");
+  assert.match(annie.ability, /4%.*190\/285\/475/);
+  assert.equal(annie.maxMana, 30);
+  assert.match(heroAugmentForUnit("annie", pbeAugmentEdition).ability, /3%.*170\/255\/410/);
+  const next = heroAugmentForUnit("annie", "s19-live-19.2.0.9999999");
+  assert.equal(next.ability, annie.effect);
+  assert.equal(next.maxMana, undefined);
+  assert.equal(heroAugmentForUnit("annie", "s18-live-18.7"), undefined);
 });
 
 test("an augment guide is only an enhanced example for its matching champion", () => {
@@ -145,7 +159,9 @@ test("an augment guide is only an enhanced example for its matching champion", (
   const result = heroGuideIndex([guide], { ...data, id: pbeAugmentEdition });
   assert.equal(result.kennen[0].augmentId, "DA_Kennen19_HeroAugment");
   assert.equal(result.lillia[0].augmentId, undefined);
-  assert.equal(heroGuideIndex([guide], { ...data, id: "s19-live-19.1" }).kennen[0].augmentId, undefined);
+  const ranked = heroGuideIndex([guide], { ...data, id: "s19-live-19.1" });
+  assert.equal(ranked.kennen[0].augmentId, "DA_Kennen19_HeroAugment");
+  assert.equal(ranked.lillia[0].augmentId, undefined);
 });
 
 test("guide copy removes repeated gear and sentences while keeping swaps and alternate builds", () => {

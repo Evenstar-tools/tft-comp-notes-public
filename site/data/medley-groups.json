@@ -6,6 +6,14 @@
     "maomi": "https://maomitft.com/index.html?s19=1#s18?tab=collab",
     "tftips": "https://tftips.app/zh/set19/tables/collab-patterns"
   },
+  "rankedVerification": {
+    "patch": "19.1b",
+    "checkedOn": "2026-12-06",
+    "sources": [
+      { "label": "OP.GG", "href": "https://op.gg/tft/collab" },
+      { "label": "Little Buddy", "href": "https://www.littlebuddybot.com/en/collab-groups/" }
+    ]
+  },
   "fixedUnit": "sona",
   "probability": 0.025,
   "groups": [
