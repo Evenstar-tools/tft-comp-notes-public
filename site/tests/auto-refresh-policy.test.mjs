@@ -137,15 +137,15 @@ test("the live catalog retries one timeout before checking the current build", a
   assert.equal(attempts, 1);
 });
 
-test("scheduled and manual refreshes publish only after uploading a verified candidate", () => {
+test("dispatch is the only refresh trigger and publication requires a verified candidate", () => {
   const workflow = readFileSync(new URL("../../.github/workflows/data-refresh.yml", import.meta.url), "utf8");
-  const fastTimes = [1, 7, 13, 19].map(hour => `17 ${hour} * * *`);
-  assert.deepEqual([...workflow.matchAll(/cron: '([^']+)'/g)].map(match => match[1]).sort(),
-    [...fastTimes, "53 2 * * *", "37 * * * *"].sort());
-  for (const schedule of fastTimes) assert.deepEqual(selectDataRefreshPlan({ event: "schedule", schedule, current }), { profile: "fast" });
-  assert.deepEqual(selectDataRefreshPlan({ event: "schedule", schedule: "53 2 * * *", current }), { profile: "daily" });
-  assert.deepEqual(selectDataRefreshPlan({ event: "schedule", schedule: "37 * * * *", current }), {});
   assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s+schedule:|github\.event\.schedule/m);
+  assert.match(workflow, /inputs\.profile == 'launch' && inputs\.slot != 'auto'/);
+  assert.match(workflow, /inputs\.profile != 'launch' \|\| inputs\.slot == 'auto' \|\| needs\.check-launch\.outputs\.profile != ''/);
+  for (const dispatchProfile of ["fast", "daily", "all"]) {
+    assert.deepEqual(selectDataRefreshPlan({ dispatchProfile, current }), { profile: dispatchProfile });
+  }
   assert.match(workflow, /node scripts\/select-data-refresh-plan\.mjs/);
   assert.match(workflow, /run-conditional-refresh\.mjs --profile "\$PROFILE" --dry-run/);
   assert.match(workflow, /run-conditional-refresh\.mjs --profile "\$PROFILE" --output "\$REVIEW_OUTPUT"/);
@@ -160,23 +160,21 @@ test("scheduled and manual refreshes publish only after uploading a verified can
   assert.match(workflow, /scripts\/publish-auto-refresh\.mjs --profile "\$PROFILE" --candidate "\$REVIEW_OUTPUT"/);
 });
 
-test("the independent clock and natural event identify the same UTC slot, even across local daylight changes", () => {
+test("auto and exact dispatches identify the same UTC slot", () => {
   const slot = "2026-12-02T01:17Z";
   const now = Date.parse("2026-12-02T01:18:00Z");
-  const natural = regularRefreshSlot({ schedule: "17 1 * * *", now });
-  assert.equal(natural.expired, false);
-  assert.equal(natural.key, slot);
-  assert.deepEqual(regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "fast", now }), natural);
-  assert.equal(regularRefreshSlot({ schedule: "17 1 * * *", now: now + 16 * 3600000 }).expired, true);
+  const auto = regularRefreshSlot({ dispatchSlot: "auto", dispatchProfile: "fast", now });
+  assert.equal(auto.expired, false);
+  assert.equal(auto.key, slot);
+  assert.deepEqual(regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "fast", now }), auto);
   assert.equal(regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "fast", now: now + 86400000 }).expired, true);
   assert.throws(() => regularRefreshSlot({ dispatchSlot: slot, dispatchProfile: "daily", now }));
   assert.throws(() => regularRefreshSlot({ dispatchSlot: "2026-12-02T05:17Z", dispatchProfile: "fast", now }));
-  assert.equal(regularRefreshSlot({ schedule: "37 * * * *", now }), undefined);
   assert.equal(regularRefreshSlot({ dispatchProfile: "fast", now }), undefined);
 });
 
 test("only a claimed UTC slot suppresses the duplicate clock; a preview or a different slot does not", async () => {
-  const slot = regularRefreshSlot({ schedule: "17 1 * * *", now: Date.parse("2026-12-02T01:17:04Z") });
+  const slot = regularRefreshSlot({ dispatchSlot: "auto", dispatchProfile: "fast", now: Date.parse("2026-12-02T01:17:04Z") });
   const check = (name, conclusion) => regularSlotClaimed(slot, {
     repository: "example/site", token: "test",
     fetcher: async url => Response.json(url.includes("/workflows/")
@@ -201,7 +199,7 @@ const claimedFastSlot = { name: "Regular refresh slot 2026-12-02T01:17Z", conclu
   completed_at: "2026-12-02T01:18:00Z" };
 
 test("自动派发按配置选择当日开放档位，与明确派发共用领取记录", async () => {
-  const request = { event: "workflow_dispatch", dispatchSlot: "auto", dispatchProfile: "fast",
+  const request = { dispatchSlot: "auto", dispatchProfile: "fast",
     now: Date.parse("2026-12-02T01:19:00Z") };
   const explicit = regularRefreshSlot({ ...request, dispatchSlot: "2026-12-02T01:17Z" });
   assert.deepEqual(await planRegularSlot(request, regularRun([])), { slot: explicit });
@@ -216,41 +214,17 @@ test("自动派发在档位外正常跳过，窗口满 45 分钟关闭", async (
     ["fast", "2026-12-02T01:16:59Z"], ["fast", "2026-12-02T02:02:00Z"],
     ["fast", "2026-12-02T02:54:00Z"], ["daily", "2026-12-02T01:18:00Z"],
   ]) {
-    const result = await planRegularSlot({ event: "workflow_dispatch", dispatchSlot: "auto",
+    const result = await planRegularSlot({ dispatchSlot: "auto",
       dispatchProfile, now: Date.parse(at) });
     assert.equal(result.slot, undefined);
     assert.match(result.notice, /跳过本次派发/);
   }
 });
 
-const lateSchedule = { event: "schedule", schedule: "17 1 * * *", now: Date.parse("2026-12-02T06:30:00Z") };
-const collectedStep = { name: "Collect verified data for local review", conclusion: "success" };
-
-test("GitHub 定时迟到时，同档有有效回执就跳过", async () => {
-  for (const steps of [
-    [{ name: "记录常规档有效回执", conclusion: "success" }],
-    [collectedStep, { name: "Upload data candidate", conclusion: "success" },
-      { name: "Publish verified data through protected main", conclusion: "failure" }],
-    [collectedStep, { name: "Upload data candidate", conclusion: "skipped" },
-      { name: "Require verified collection", conclusion: "skipped" }],
-  ]) {
-    const result = await planRegularSlot(lateSchedule, regularRun([claimedFastSlot, ...steps]));
-    assert.deepEqual(result, { notice: "2026-12-02T01:17Z 该档已由其他触发完成" });
-  }
-});
-
-test("GitHub 定时迟到时，只有领取记录或其他档回执仍报丢档", async () => {
-  for (const steps of [
-    [],
-    [claimedFastSlot, collectedStep, { name: "Upload data candidate", conclusion: "skipped" },
-      { name: "Require verified collection", conclusion: "failure" }],
-    [claimedFastSlot, collectedStep, { name: "Upload data candidate", conclusion: "success" },
-      { name: "Verified launch data example/+4h", conclusion: "success" }],
-    [{ ...claimedFastSlot, name: "Regular refresh slot 2026-12-02T07:17Z" },
-      { name: "记录常规档有效回执", conclusion: "success" }],
-  ]) {
-    await assert.rejects(planRegularSlot(lateSchedule, regularRun(steps)), /丢档：.*2026-12-02T01:17Z/);
-  }
+test("过期的明确档位只检查原档领取记录", async () => {
+  const request = { dispatchSlot: "2026-12-02T01:17Z", dispatchProfile: "fast", now: Date.parse("2026-12-02T06:30:00Z") };
+  assert.match((await planRegularSlot(request, regularRun([claimedFastSlot]))).notice, /已派采/);
+  await assert.rejects(planRegularSlot(request, regularRun([])), /已错过 2026-12-02T01:17Z/);
 });
 
 test("a review artifact applies to its recorded base and contains only verified paths", t => {
@@ -297,21 +271,23 @@ test("a review artifact applies to its recorded base and contains only verified 
   assert.equal(readFileSync(join(preview, "site", "data", "unrelated.json"), "utf8").trim(), "{}");
 });
 
-test("launch schedules retry each window until the matching verified collection completes", async () => {
+test("opening dispatch retries each due window until verified collection completes", async () => {
   const live = { ...current, seasonId: "s19-live", launchTransition: true,
     metaTftPatch: { patch: "19.1" }, effectiveAt: "2026-12-02T17:30:00Z" };
   const native = { ...family, queue: "RANKED" };
-  const planAt = (hours, batch = native, schedule = "37 * * * *") => selectDataRefreshPlan({ event: "schedule", schedule,
+  const planAt = (hours, batch = native, dispatchProfile = "launch") => selectDataRefreshPlan({ dispatchProfile,
+    regularSlot: dispatchProfile !== "launch",
     current: live, family: batch, now: Date.parse(live.effectiveAt) + hours * 3600000 });
+  assert.deepEqual(await planRegularSlot({ dispatchProfile: "launch", dispatchSlot: "auto" }), {});
   assert.deepEqual(planAt(3.99), {});
   assert.match(planAt(4, { ...native, sampleStatus: "pending" }).reason, /等待人工验收/);
   assert.equal(planAt(4).launchWindows[0].profile, "fast");
   assert.match(planAt(7.99).launchWindows[0].launchKey, /\/\+4h$/);
-  assert.equal(planAt(8, native, "53 2 * * *").launchWindows[0].profile, "fast");
+  assert.equal(planAt(8, native, "daily").launchWindows[0].profile, "fast");
   assert.match(planAt(8).launchWindows[0].launchKey, /\/\+8h$/);
   assert.equal(planAt(12).launchWindows[0].profile, "daily");
   assert.deepEqual(planAt(16).fallback, {});
-  assert.deepEqual(planAt(16, native, "17 13 * * *").fallback, { profile: "fast" });
+  assert.deepEqual(planAt(16, native, "fast").fallback, { profile: "fast" });
 
   const [daily, eight, four] = planAt(17).launchWindows;
   const check = async steps => await pendingLaunchWindow([daily, eight, four], {
@@ -346,9 +322,8 @@ test("Windows launch dispatch shares the native gate and sees the same verified 
     metaTftPatch: { patch: "19.2" }, effectiveAt: "2026-12-02T08:00:00Z" };
   const native = { ...family, queue: "1100" };
   const now = Date.parse("2026-12-02T20:00:00Z");
-  const plan = selectDataRefreshPlan({ event: "workflow_dispatch", dispatchProfile: "launch", current: live, family: native, now });
-  assert.deepEqual(plan, selectDataRefreshPlan({ event: "schedule", schedule: "37 * * * *", current: live, family: native, now }));
-  assert.deepEqual(selectDataRefreshPlan({ event: "workflow_dispatch", dispatchProfile: "daily", current, family, now }), { profile: "daily" });
+  const plan = selectDataRefreshPlan({ dispatchProfile: "launch", current: live, family: native, now });
+  assert.deepEqual(selectDataRefreshPlan({ dispatchProfile: "daily", current: live, family: native, now }), { profile: "daily" });
   const api = { repository: "example/site", token: "test", now };
   const checked = [];
   const planned = async (patch, batch, steps = []) => readLaunchClock({ ...api, fetcher: async url => {

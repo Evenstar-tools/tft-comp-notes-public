@@ -8,7 +8,14 @@ const now = Date.parse("2026-12-02T04:00:00Z");
 const old = "2026-12-01T01:20:00Z";
 const fast = "2026-12-02T01:20:00Z";
 const daily = "2026-12-02T02:56:00Z";
+const fastSlot = "2026-12-02T01:17Z";
+const dailySlot = "2026-12-02T02:53Z";
 const unchanged = "结果：所选模块已采集和核验，本轮快照未变化";
+
+function cloud(id, profile, overrides) {
+  return { id, profile, title: `Data refresh · ${profile} · auto`,
+    started: profile === "fast" ? fast : daily, clockSlot: profile === "fast" ? fastSlot : dailySlot, ...overrides };
+}
 
 function fixture(runs) {
   const response = records => Response.json(records);
@@ -42,7 +49,8 @@ function fixture(runs) {
     return response({ jobs: [
       { name: "check-launch", conclusion: launchOnly ? "success" : "skipped" },
       { id: Number(id), name: "refresh", conclusion: launchOnly ? "skipped" : "success",
-        steps: launchOnly ? [] : [plans, ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []), previewStep, collect, candidate, ...(data.publication ? [
+        steps: launchOnly ? [] : [plans, ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []),
+          previewStep, collect, candidate, ...(data.receipt ? [{ name: "记录常规档有效回执", conclusion: "success" }] : []), ...(data.publication ? [
           { name: "Publish verified data through protected main", conclusion: data.publication },
         ] : [])] },
     ] });
@@ -51,9 +59,9 @@ function fixture(runs) {
 
 test("opening preflight and daily previews cannot mask a missing fast slot or a blocked daily slot", async () => {
   const fetcher = fixture([
-    { id: 15, started: "2026-12-02T03:37:00Z", schedule: "37 * * * *", launchOnly: true },
+    { id: 15, started: "2026-12-02T03:37:00Z", title: "Data refresh · launch · auto", launchOnly: true },
     { id: 14, started: "2026-12-02T03:15:00Z", profile: "daily", preview: true },
-    { id: 13, started: daily, schedule: "53 2 * * *", profile: "daily", logs: "结果：上游条件待核，本轮未采集" },
+    cloud(13, "daily", { logs: "结果：上游条件待核，本轮未采集" }),
     { id: 11, started: old, schedule: "17 1 * * *", profile: "fast", upload: true },
   ]);
   const report = await checkGithubAlerts(repo, fetcher, { now });
@@ -64,26 +72,27 @@ test("opening preflight and daily previews cannot mask a missing fast slot or a 
 
 test("the current attempt must have its own usable candidate, and verified unchanged is also a result", async () => {
   const report = await checkGithubAlerts(repo, fixture([
-    { id: 7, started: fast, schedule: "17 1 * * *", profile: "fast", upload: true, attempt: 2,
-      artifacts: [{ name: "data-review-7-1", expired: false, size_in_bytes: 10 }] },
-    { id: 8, started: daily, schedule: "53 2 * * *", profile: "daily", logs: unchanged },
+    cloud(7, "fast", { upload: true, attempt: 2,
+      artifacts: [{ name: "data-review-7-1", expired: false, size_in_bytes: 10 }] }),
+    cloud(8, "daily", { logs: unchanged }),
   ]), { now });
   assert.deepEqual(report.refresh.map(slot => slot.state), ["missing-artifact", "unchanged"]);
   assert.equal(report.alerts.length, 1);
 
   const confirmed = await checkGithubAlerts(repo, fixture([
-    { id: 7, started: fast, schedule: "17 1 * * *", profile: "fast", upload: true },
-    { id: 8, started: daily, schedule: "53 2 * * *", profile: "daily", logs: unchanged },
+    cloud(7, "fast", { upload: true, receipt: true, logsUnavailable: true }),
+    cloud(8, "daily", { receipt: true, logsUnavailable: true }),
   ]), { now });
   assert.deepEqual(confirmed.refresh.map(slot => slot.state), ["candidate", "unchanged"]);
   assert.deepEqual(confirmed.alerts, []);
   assert.deepEqual(confirmed.warnings, []);
+  assert.match(formatDotSummary(confirmed), /正常/);
 });
 
 test("publish failure keeps a valid collection and reports a separate release problem", async () => {
   const report = await checkGithubAlerts(repo, fixture([
-    { id: 22, started: fast, schedule: "17 1 * * *", profile: "fast", upload: true, failure: true, publication: "failure" },
-    { id: 23, started: daily, schedule: "53 2 * * *", profile: "daily", upload: true, publication: "success" },
+    cloud(22, "fast", { upload: true, failure: true, publication: "failure" }),
+    cloud(23, "daily", { upload: true, publication: "success" }),
   ]), { now });
   assert.equal(report.refresh[0].state, "candidate");
   assert.equal(report.refresh[0].scheduledRun.publication, "failed");
@@ -92,12 +101,12 @@ test("publish failure keeps a valid collection and reports a separate release pr
   assert.match(report.alerts[0], /数据发布待处理.*runs\/22/);
 });
 
-test("a late completion and a named manual recovery do not make natural scheduling healthy", async () => {
+test("a late completion and an unclaimed dispatch remain distinct from a timely receipt", async () => {
   const report = await checkGithubAlerts(repo, fixture([
     { id: 4, started: "2026-12-02T03:01:00Z", profile: "daily", upload: true,
       title: "Data refresh · daily · 2026-12-02T02:53Z" },
-    { id: 3, started: daily, schedule: "53 2 * * *", profile: "daily", failure: true },
-    { id: 2, started: fast, schedule: "17 1 * * *", profile: "fast", upload: true, finished: "2026-12-02T01:48:00Z" },
+    cloud(3, "daily", { failure: true }),
+    cloud(2, "fast", { upload: true, finished: "2026-12-02T01:48:00Z" }),
   ]), { now });
   assert.deepEqual(report.refresh.map(slot => slot.state), ["late", "failed"]);
   assert.equal(report.refresh[1].manual.artifact, "data-review-4-1");
@@ -106,9 +115,8 @@ test("a late completion and a named manual recovery do not make natural scheduli
 
 test("a missing run, unavailable evidence and an in-flight run remain explicit", async () => {
   const report = await checkGithubAlerts(repo, fixture([
-    { id: 4, started: fast, schedule: "17 1 * * *", profile: "fast", logsUnavailable: true },
-    { id: 5, started: daily, schedule: "53 2 * * *", profile: "daily", running: true,
-      title: "Data refresh · 53 2 * * * · schedule" },
+    cloud(4, "fast", { logsUnavailable: true }),
+    cloud(5, "daily", { running: true }),
   ]), { now: Date.parse("2026-12-02T03:15:00Z") });
   assert.deepEqual(report.refresh.map(slot => slot.state), ["missing", "running"]);
   assert.equal(report.alerts.length, 1);
@@ -117,27 +125,28 @@ test("a missing run, unavailable evidence and an in-flight run remain explicit",
 });
 
 test("punctual dispatch by the maintenance clock counts only with its own collection evidence", async () => {
-  const slot = "2026-12-02T01:17Z";
-  const clock = { id: 21, started: fast, profile: "fast", title: "Data refresh · fast · " + slot, clockSlot: slot };
+  const clock = { id: 21, started: fast, profile: "fast", title: "Data refresh · fast · " + fastSlot, clockSlot: fastSlot };
   const collect = async (run) => (await checkGithubAlerts(repo, fixture([run]), { now })).refresh[0];
   assert.equal((await collect({ ...clock, upload: true })).state, "candidate");
   assert.equal((await collect({ ...clock, upload: true, started: "2026-12-02T01:29:00Z" })).state, "late");
   assert.equal((await collect(clock)).state, "no-result");
 });
 
-test("巡检按云定时领取步骤确认原档，忽略已由其他触发完成的迟到运行", async () => {
+test("巡检按云定时领取步骤确认原档，原生定时和窗口外空跑不占档", async () => {
   const report = await checkGithubAlerts(repo, fixture([
     { id: 24, started: "2026-12-02T03:58:00Z", schedule: "17 1 * * *", profile: "fast",
-      title: "Data refresh · 17 1 * * * · schedule", logs: "2026-12-02T01:17Z 该档已由其他触发完成" },
-    { id: 25, started: fast, profile: "fast", title: "Data refresh · fast · auto",
-      clockSlot: "2026-12-02T01:17Z", upload: true },
-    { id: 26, started: daily, profile: "daily", title: "Data refresh · daily · auto", logs: "跳过本次派发" },
+      title: "Data refresh · 17 1 * * * · schedule", upload: true },
+    cloud(25, "fast", { upload: true }),
+    cloud(26, "daily", { clockSlot: undefined, logsUnavailable: true }),
+    { id: 27, started: daily, schedule: "53 2 * * *", profile: "daily", logs: unchanged },
   ]), { now });
   assert.equal(report.refresh[0].state, "candidate");
   assert.match(report.refresh[0].scheduledRun.url, /runs\/25$/);
   assert.match(formatGithubRefreshSlot(report.refresh[0]), /云定时派发/);
   assert.equal(report.refresh[1].state, "missing");
   assert.equal(report.refresh[1].manual, null);
+  assert.equal(report.refresh[1].latestCollection.state, "unchanged");
+  assert.deepEqual(report.warnings, []);
 });
 
 test("the confirmed ranked launch transition can intentionally hold a regular slot", async () => {
