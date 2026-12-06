@@ -747,37 +747,6 @@
       "topFourRate": 0.4607377927445278
     },
     {
-      "clusterId": "430029",
-      "sourceName": "Beach Pop Graves Zac",
-      "name": "五海洋三离子男枪",
-      "sectionId": "sample-block-0251",
-      "teamId": "00000000-0000-4000-8000-000000000102",
-      "aliases": [
-        "离子男枪",
-        "海洋男枪阿萝拉",
-        "非主流格雷福斯",
-        "非主流男枪"
-      ],
-      "carryIds": [
-        "graves"
-      ],
-      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Graves19",
-      "places": [
-        1713,
-        2517,
-        3061,
-        3211,
-        3207,
-        3106,
-        2841,
-        2419
-      ],
-      "games": 22075,
-      "mean": 4.651596828992073,
-      "winRate": 0.077599093997735,
-      "topFourRate": 0.47574178935447337
-    },
-    {
       "clusterId": "430042",
       "sourceName": "K/DA Ahri",
       "name": "K/DA阿狸",
