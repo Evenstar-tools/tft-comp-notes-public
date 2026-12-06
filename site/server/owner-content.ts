@@ -6,6 +6,7 @@ import statHistory from "@/data/stats-history.json";
 import publishedHomeSelectionContinuity from "@/data/published-home-selection-continuity.json";
 import type { ContentBlock, Publication, Section } from "@/domain/document";
 import { recommendationGroupAllowsGuide, recommendationGroups } from "@/domain/guide-family-stats";
+import { guideBoardMoves } from "@/domain/guide-identities";
 import { heroAugmentCategory } from "@/domain/hero-augments";
 import { sectionTeams } from "@/domain/document-flow";
 import { authoredParagraphs, guideBoardName, isEditorialSection, readingNotes, sourceSummary } from "@/domain/guide-reading";
@@ -158,6 +159,41 @@ function guideEditsForBoard({ title, opening, boards }: GuideEdits, teamId: stri
 function guidePublishedFields(baseline: GuideFields, edits: GuideEdits, teamId: string): GuideFields {
   return { ...baseline, ...guideEditsForBoard(edits, teamId) };
 }
+const homeBoardKey = ({ sectionId, teamId }: HomeSelection) => JSON.stringify([sectionId, teamId]);
+
+function homeBoardMoves(publication: Publication) {
+  const boards = new Map(publication.sections.filter(editableGuide).map(section =>
+    [section.id, new Set(sectionTeams(section).map(team => team.id))]));
+  const aliases = new Map<string, string>();
+  for (const { from, to, teamIds } of guideBoardMoves) {
+    for (const teamId of teamIds) {
+      if (!boards.get(from)?.has(teamId) && boards.get(to)?.has(teamId))
+        aliases.set(homeBoardKey({ sectionId: from, teamId }), to);
+    }
+  }
+  return aliases;
+}
+
+function movedHomeRows<T extends HomeSelection>(rows: T[], aliases: ReadonlyMap<string, string>): T[] {
+  if (!aliases.size) return rows;
+  const direct = new Set(rows.map(homeBoardKey));
+  return rows.flatMap(row => {
+    const sectionId = aliases.get(homeBoardKey(row));
+    if (!sectionId) return [row];
+    // An edit already saved on the new guide takes precedence over its old key.
+    return direct.has(homeBoardKey({ sectionId, teamId: row.teamId })) ? [] : [{ ...row, sectionId }];
+  });
+}
+
+function movedHomeEdits(edits: HomeEdits, aliases: ReadonlyMap<string, string>): HomeEdits {
+  const { recommendations } = edits;
+  if (!recommendations || !aliases.size) return edits;
+  return { ...edits, recommendations: {
+    ...recommendations, rows: movedHomeRows(recommendations.rows, aliases),
+    ...(recommendations.retained && { retained: movedHomeRows(recommendations.retained, aliases) }),
+  } };
+}
+
 function activeHomeEdits({ recommendations, ...fields }: HomeEdits): Partial<HomeFields> {
   // The row's season and queue determine where edits apply. Its build records when they were saved.
   return { ...fields, ...(recommendations && { recommendations: recommendations.rows }) };
@@ -172,25 +208,26 @@ function publishedHomeFields(row?: Pick<ContentRow, "published"> | null, previou
   return { inherited, stored: JSON.parse(row?.published ?? "{}") as HomeEdits };
 }
 
-async function readHomeRows(scope: string) {
+async function readHomeRows(scope: string, aliases: ReadonlyMap<string, string>) {
   const previousScope = inheritedHomeScope();
   const [row, previous] = await Promise.all([
     readRow(scope, homeTarget),
     previousScope ? readRow(previousScope, homeTarget) : undefined,
   ]);
-  return { row, ...publishedHomeFields(row, previous) };
+  const { inherited, stored } = publishedHomeFields(row, previous);
+  return { row, inherited: movedHomeEdits(inherited, aliases), stored: movedHomeEdits(stored, aliases) };
 }
 
 function stillRetained(item: HomeSelection, rows: NonNullable<HomeFields["recommendations"]>) {
   return rows.some(row => row.sectionId === item.sectionId && row.teamId === item.teamId && !!row.tier && !row.override);
 }
 
-function retainedHomeSelections(edits: HomeEdits) {
+function retainedHomeSelections(edits: HomeEdits, aliases: ReadonlyMap<string, string>) {
   const legacy = publishedHomeSelectionContinuity;
   const { recommendations } = edits;
   if (!recommendations || currentPatch.seasonId !== legacy.seasonId || currentPatch.build === legacy.build) return;
   // Only known public selections are eligible for fallback. Ratings on other rows do not imply selection.
-  return legacy.selections.filter(item => stillRetained(item, recommendations.rows) &&
+  return movedHomeRows(legacy.selections, aliases).filter(item => stillRetained(item, recommendations.rows) &&
     (recommendations.build === legacy.build || recommendations.retained?.some(
       saved => item.sectionId === saved.sectionId && item.teamId === saved.teamId,
     )));
@@ -235,9 +272,9 @@ function storedRecommendationHistory(row: ContentRow | null) {
   return history;
 }
 
-async function homeContentState(row: ContentRow | null, published: HomeFields, baseVersion: string) {
+async function homeContentState(row: ContentRow | null, published: HomeFields, baseVersion: string, aliases: ReadonlyMap<string, string>) {
   const draft = storedDraft<HomeEdits>(row, homeTarget);
-  const state = contentState(row, published, draft && activeHomeEdits(draft), baseVersion, homeRevisionBase());
+  const state = contentState(row, published, draft && activeHomeEdits(movedHomeEdits(draft, aliases)), baseVersion, homeRevisionBase());
   const stored = storedRecommendationHistory(row);
   const archived = await database().prepare(
     "SELECT body FROM owner_recommendation_history WHERE scope=? AND build<? ORDER BY build DESC LIMIT 1",
@@ -252,7 +289,13 @@ async function homeContentState(row: ContentRow | null, published: HomeFields, b
   const candidates = [...stored.keys(), ...statHistory.filter(period => period.season === season && period.channel === channel)
     .map(period => period.build)];
   const previous = Math.max(...candidates.map(Number).filter(id => id > 0 && id < Number(currentPatch.build)));
-  if (Number.isFinite(previous)) state.previousRecommendations = stored.get(String(previous)) ?? { build: String(previous) };
+  if (Number.isFinite(previous)) {
+    const entry = stored.get(String(previous));
+    state.previousRecommendations = { build: String(previous),
+      ...(entry?.published && { published: movedHomeRows(entry.published, aliases) }),
+      ...(entry?.draft && { draft: movedHomeRows(entry.draft, aliases) }),
+    };
+  }
   return state;
 }
 
@@ -265,8 +308,9 @@ export async function readOwnerContent(publication: Publication, target: OwnerCo
   }
   if ("home" in target) {
     const context = targetHome(publication);
-    const { row, stored, inherited } = await readHomeRows(context.scope);
-    return homeContentState(row, { ...context.baseline, ...activeHomeEdits({ ...inherited, ...stored }) }, context.baseVersion);
+    const aliases = homeBoardMoves(publication);
+    const { row, stored, inherited } = await readHomeRows(context.scope, aliases);
+    return homeContentState(row, { ...context.baseline, ...activeHomeEdits({ ...inherited, ...stored }) }, context.baseVersion, aliases);
   }
   const context = targetGuide(publication, target);
   const row = await readGuideRow(context);
@@ -398,10 +442,12 @@ async function saveOwnerContentMutation(
   if ("home" in mutation.target) {
     const context = targetHome(publication);
     requireCurrentBase(context.baseVersion, mutation.baseVersion);
-    const { row, stored, inherited } = await readHomeRows(context.scope);
+    const aliases = homeBoardMoves(publication);
+    const { row, stored, inherited } = await readHomeRows(context.scope, aliases);
     const baseline = { ...context.baseline, ...activeHomeEdits(inherited) };
     const current = { ...baseline, ...activeHomeEdits(stored) };
     const next = { ...current, ...mutation.fields } as HomeFields;
+    if (next.recommendations) next.recommendations = movedHomeRows(next.recommendations, aliases);
     const changes = fieldEdits(current, next);
     if (!restoring) validateRecommendationTargets(publication, changes.recommendations, current.recommendations);
     const draft = homeEditsForStorage(changes);
@@ -410,11 +456,11 @@ async function saveOwnerContentMutation(
     // Preserve an explicit empty list and edits that now happen to match the repository defaults.
     overrides.recommendations = edited ?? stored.recommendations;
     if (mutation.publish && edited) {
-      const retained = retainedHomeSelections(stored)?.filter(item => stillRetained(item, edited.rows));
+      const retained = retainedHomeSelections(stored, aliases)?.filter(item => stillRetained(item, edited.rows));
       if (retained?.length) edited.retained = retained;
     }
     const saved = await saveRow(context, row, mutation, actor, overrides, draft, next, restoring);
-    return homeContentState(saved, mutation.publish ? next : current, context.baseVersion);
+    return homeContentState(saved, mutation.publish ? next : current, context.baseVersion, aliases);
   }
   if (!("sectionId" in mutation.target)) throw new ApiError(400, "编辑目标无效");
   const context = targetGuide(publication, mutation.target);
@@ -508,7 +554,8 @@ function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRo
     homeRows?.find(row => row.scope === homeScope()),
     homeRows?.find(row => row.scope === inheritedHomeScope()),
   );
-  const homeEdits = { ...inherited, ...stored };
+  const aliases = homeBoardMoves(publication);
+  const homeEdits = movedHomeEdits({ ...inherited, ...stored }, aliases);
   const home = activeHomeEdits(homeEdits);
   if (home.recommendations) {
     const eligible = new Set(editable.flatMap(section => sectionTeams(section).map(team => JSON.stringify([section.id, team.id]))));
@@ -520,7 +567,7 @@ function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRo
       fields: JSON.parse(row.published) as Partial<AnnouncementFields> }];
   });
   return { home: Object.keys(home).length ? home : undefined, guides, announcements,
-    retained: retainedHomeSelections(homeEdits) };
+    retained: retainedHomeSelections(homeEdits, aliases) };
 }
 
 export async function applyPublishedOwnerContent(publication: Publication, rows?: PublishedOwnerRow[]): Promise<Publication> {
@@ -603,7 +650,8 @@ export async function listWebEdits(publication: Publication, kind: "drafts" | "p
       const active = row.scope === homeScope() && sameEdition(publication.season.id, currentPatch.seasonId);
       if (!active && kind === "published") continue;
       const saved = JSON.parse(row.edits);
-      const edits = activeHomeEdits(kind === "drafts" ? saved[homeTarget] ?? {} : saved);
+      const home = kind === "drafts" ? saved[homeTarget] ?? {} : saved;
+      const edits = activeHomeEdits(active ? movedHomeEdits(home, homeBoardMoves(publication)) : home);
       const fields = editLabels(edits);
       if (fields.length) entries.unshift({ title: "首页 · 本版推荐", fields,
         ...(active ? { href: "/?ownerEdit=1" } : { unavailable: "原赛季首页已归档" }),

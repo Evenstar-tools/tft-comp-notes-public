@@ -417,6 +417,58 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       }
     });
 
+    await t.test("a moved board keeps its published recommendation and draft without reviving an old row", async () => {
+      const { guideBoardMoves } = await import("../domain/guide-identities.ts");
+      const { from, to, teamIds: [movedId] } = guideBoardMoves.find(move => move.to === "choreo-ahri-alune");
+      const client = await getDatabaseClient();
+      const scope = JSON.stringify(["s19-live"]);
+      const old = { sectionId: from, teamId: movedId, override: "include", tier: "S", position: 4,
+        timing: "已发布进场", upgrade: "已发布升等" };
+      const newKey = { ...old, sectionId: to };
+      const draft = { ...old, timing: "待发布进场" };
+      const split = { ...original, season: { ...original.season, id: "s19-live-19.1" },
+        sections: [...original.sections,
+          { ...original.sections[0], id: from, title: "原编舞攻略", teams: [board(stageId, "旧路线")] },
+          { ...original.sections[0], id: to, title: "阿狸拉露恩", primaryTeamId: movedId, teams: [board(movedId, "八级盘")] }],
+      };
+      try {
+        patch.seasonId = "s19-live";
+        globalThis.ownerContentTestPublication = split;
+        await client.execute({
+          sql: "INSERT INTO owner_content (scope,target,revision,published_revision,published,drafts) VALUES (?,'home',1,1,?,?)",
+          args: [scope, JSON.stringify({ recommendations: { build: patch.build, rows: [old] } }),
+            JSON.stringify({ home: { recommendations: { build: patch.build, rows: [draft] } } })],
+        });
+        const home = await (await GET(request("?home=1"))).json();
+        assert.deepEqual(home.published.recommendations, [newKey]);
+        assert.deepEqual(home.draft.recommendations, [{ ...draft, sectionId: to }]);
+        assert.deepEqual((await exportPublishedOwnerEdits(split)).home.recommendations, [newKey]);
+        const visitor = await applyPublishedOwnerContent(split);
+        assert.deepEqual(visitor.ownerHome.recommendations, [newKey]);
+        assert.ok((await listWebEdits(split, "published"))[0].details.some(detail => detail.includes("阿狸拉露恩 / 八级盘")));
+
+        const current = { ...newKey, tier: "A+", timing: "更新为新攻略进场" };
+        const publish = (state, rows) => PUT(request("", { target: { home: true }, revision: state.revision,
+          baseVersion: state.baseVersion, fields: { ...state.published, recommendations: rows }, publish: true }));
+        const saved = await publish(home, [old, current]);
+        assert.equal(saved.status, 200);
+        const state = await saved.json();
+        assert.deepEqual(state.published.recommendations, [current]);
+        assert.deepEqual((await exportPublishedOwnerEdits(split)).home.recommendations, [current]);
+        const raw = (await client.execute({ sql: "SELECT published FROM owner_content WHERE scope=? AND target='home'",
+          args: [scope] })).rows[0];
+        assert.deepEqual(JSON.parse(raw.published).recommendations.rows, [current]);
+        assert.equal((await publish(state, [])).status, 200);
+        assert.deepEqual((await (await GET(request("?home=1"))).json()).published.recommendations, []);
+        assert.deepEqual((await exportPublishedOwnerEdits(split)).home.recommendations, []);
+      } finally {
+        await client.execute({ sql: "DELETE FROM owner_content WHERE scope=? AND target='home'", args: [scope] });
+        await client.execute({ sql: "DELETE FROM owner_recommendation_history WHERE scope=?", args: [scope] });
+        patch.seasonId = initialEdition;
+        globalThis.ownerContentTestPublication = original;
+      }
+    });
+
     await t.test("announcement drafts and published fields belong to a single build", async () => {
       const { applyAnnouncementEdits, publishedAnnouncementEdits } = await import("../server/owner-content.ts");
       const id = "build:6035832";
