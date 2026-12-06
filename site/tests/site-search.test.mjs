@@ -65,6 +65,11 @@ test("catalog nicknames resolve a published board without intercepting generic s
     ["juggernaut-graves", "闭环男枪", "lv8-pentakill-rock"],
     ["juggernaut-graves", "Vayne Graves", "4-jugg-graves"],
     ["juggernaut-graves", "凯尔男枪", "lv8-pentakill-rock"],
+    ["sample-block-0251", "非主流主宰男枪", "lv9-pyke"],
+    ["sample-block-0251", "Renegade Juggernaut Graves", "lv9-pyke"],
+    ["sample-block-1110", "Jazz Jinx Yuumi", "lv9-smeech"],
+    ["renegade-qiyana-evelynn", "Renegade Reroll", "lv8"],
+    ["medley-sona", "Sona Max Cap", "lv10"],
     ["sample-block-0171", "救生员鳄鱼艾希", "lv8-ashe"],
     ["sample-block-0327", "鳄鱼艾希双追", "lv8-zac-vi"],
   ];
