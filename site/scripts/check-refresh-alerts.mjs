@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { heroAugmentSourceUnits } from "./family-review.mjs";
+import { describeIsolatedFamily, heroAugmentSourceUnits } from "./family-review.mjs";
 import { formatGithubRefreshSlot, githubRefreshHealth } from "./github-refresh-health.mjs";
 import { refreshCohort } from "./refresh-cohort.mjs";
 
@@ -33,6 +33,8 @@ function strongUncollected({ family, trends, batch, review }) {
     if (id !== undefined) bound.set(`${model}:${id}`, true);
   }
   for (const row of [...(family.rows ?? []), ...(family.smallSamples ?? [])]) markBound(family.model, row.clusterId);
+  for (const row of family.isolatedBindings ?? []) markBound(family.model, row.clusterId);
+  for (const row of review?.isolatedBindings ?? []) markBound(review.model, row.clusterId);
   if (batch) for (const series of trends.series ?? []) {
     for (const point of series.points ?? []) if (point.batchId === batch.id) markBound(batch.model, point.clusterId);
   }
@@ -86,6 +88,10 @@ export function summarizeRefresh({ current, trends, family, bindings, recommenda
   const model = [upstream?.model, usableReview?.model, batch?.model]
     .map(int).find(value => Number.isSafeInteger(value) && Number.isSafeInteger(knownModel) && value > knownModel);
   const alerts = [];
+  const isolated = new Map([...(family.isolatedBindings ?? []),
+    ...(usableReview?.model === family.model ? usableReview?.isolatedBindings ?? [] : [])]
+    .map(row => [row.clusterId, row]));
+  alerts.push(...Array.from(isolated.values(), describeIsolatedFamily));
   if (patch) alerts.push(`检测到较新的小版本 ${patch}（当前 ${currentPatch}）`);
   if (Number.isSafeInteger(build) && build > int(current.build)) {
     alerts.push(`检测到较新的构建 ${build}（当前 ${current.build}），需核对实装和样本`);
@@ -99,7 +105,8 @@ export function summarizeRefresh({ current, trends, family, bindings, recommenda
       const present = new Set([...(family.rows ?? []), ...(family.smallSamples ?? [])]
         .filter(row => row?.clusterId !== undefined && row?.clusterId !== null)
         .map(row => String(row.clusterId)));
-      const missing = bindings.rows.filter(row => !present.has(String(row.clusterId)));
+      const classified = new Set((family.isolatedBindings ?? []).map(row => row.clusterId));
+      const missing = bindings.rows.filter(row => !present.has(String(row.clusterId)) && !classified.has(row.clusterId));
       if (missing.length) {
         const preview = missing.slice(0, 5).map(row => `${row.clusterId} ${row.name || row.sectionId}`).join("、");
         alerts.push(`有 ${missing.length} 条已绑定体系缺失战绩（${preview}）`);
@@ -143,7 +150,8 @@ export function summarizeRefresh({ current, trends, family, bindings, recommenda
     }
   }
   if (usableReview?.review?.length) {
-    const broken = usableReview.review.filter(entry => /本批没有原分组|主盘已变|^代表棋盘有变$/.test(entry.reason ?? ""));
+    const broken = usableReview.review.filter(entry => !isolated.has(entry.id) &&
+      /本批没有原分组|主盘已变|^代表棋盘有变$/.test(entry.reason ?? ""));
     if (broken.length) {
       const preview = broken.slice(0, 5).map(entry => `${entry.id} ${entry.guide || ""}`.trim()).join("、");
       alerts.push(`本批有 ${broken.length} 条已绑定体系未通过代表盘校验（${preview}）`);

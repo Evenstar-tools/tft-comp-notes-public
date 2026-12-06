@@ -3,7 +3,7 @@ import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { automaticRefreshModules } from "./run-data-refresh.mjs";
-import { archiveBatchId, refreshCohort } from "./refresh-cohort.mjs";
+import { archiveBatchId, familyIsolationLimit, refreshCohort } from "./refresh-cohort.mjs";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -132,8 +132,20 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, c
   const boundIds = bindings && Array.isArray(bindings.rows)
     ? new Set(bindings.rows.map(row => String(row.clusterId)))
     : null;
+  const entries = candidate.isolatedBindings ?? [];
+  const isolated = new Set();
+  if (!Array.isArray(entries) || entries.length > familyIsolationLimit(boundIds?.size ?? 0)) {
+    throw new Error("候选体系隔离项超过上限或格式无效");
+  }
+  for (const entry of entries) {
+    const clusterId = entry?.clusterId;
+    if (!boundIds?.has(clusterId) || presentIds.has(clusterId) || isolated.has(clusterId)) {
+      throw new Error("候选隔离体系未登记、重复或仍有现行战绩：" + clusterId);
+    }
+    isolated.add(clusterId);
+  }
   if (boundIds) {
-    const missingBound = [...boundIds].filter(id => !presentIds.has(id));
+    const missingBound = [...boundIds].filter(id => !presentIds.has(id) && !isolated.has(id));
     if (missingBound.length) {
       throw new Error("候选体系战绩缺少已绑定分组：" + missingBound.join("、"));
     }
@@ -143,11 +155,12 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, c
       .filter(row => row?.clusterId !== undefined && row?.clusterId !== null)
       .map(row => String(row.clusterId))
       .filter(id => !boundIds || boundIds.has(id));
-    const dropped = baselineIds.filter(id => !presentIds.has(id));
+    const dropped = baselineIds.filter(id => !presentIds.has(id) && !isolated.has(id));
     if (dropped.length) {
       throw new Error("候选体系战绩较已发布基线丢失分组：" + dropped.join("、"));
     }
-    if ((baseline.rows?.length ?? 0) >= 4 && (candidate.rows?.length ?? 0) < 4) {
+    const baselineQualified = (baseline.rows ?? []).filter(row => !isolated.has(String(row.clusterId)));
+    if (baselineQualified.length >= 4 && (candidate.rows?.length ?? 0) < 4) {
       throw new Error("候选合格体系数量异常骤降");
     }
   }
@@ -161,6 +174,10 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, c
     }
     if (familyChanged && time(newest.capturedAt) !== time(candidate.updatedAt)) {
       throw new Error("候选趋势最新批次与体系战绩采样时间不一致");
+    }
+    if (familyChanged && (trend.series ?? []).some(series => (series.points ?? [])
+      .some(point => point.batchId === newest.id && isolated.has(String(point.clusterId))))) {
+      throw new Error("候选趋势批次仍包含隔离体系采样点");
     }
     const recordedSeries = new Set((trend.series ?? [])
       .filter(series => (series.points ?? []).some(point => point.batchId === newest.id))

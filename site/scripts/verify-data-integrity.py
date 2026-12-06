@@ -38,7 +38,7 @@ RANKED_QUEUES = {"RANKED", "RANKED_TFT", "1100"}
 PENDING_AUXILIARY = {
     "hero-stats": ("previous",),
     "trait-stats": ("scopes", "comparison"),
-    "guide-family-stats": ("smallSamples", "previous", "totalFinishes"),
+    "guide-family-stats": ("smallSamples", "isolatedBindings", "previous", "totalFinishes"),
     "guide-placement": ("formationComparisons",),
     "comp-trends": ("batches", "discoveries", "families"),
 }
@@ -528,7 +528,7 @@ def collect_public_boards(sections, preview, errors, reroll=None):
 
 
 def check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
-                                 current, effective, patch_ready, family_aligned, warnings, errors):
+                                 current, effective, patch_ready, family_aligned, isolated_landings, warnings, errors):
     name = "data/patch-recommendations.json"
     entries = recommendations.get("entries")
     if not isinstance(entries, list):
@@ -548,6 +548,7 @@ def check_recommendation_entries(recommendations, family, placement, boards, pri
             families.append(row)
     landing_boards = {(row["sectionId"], row.get("landingTeamId")) for row in families
                       if isinstance(row.get("landingTeamId"), str)}
+    landing_boards.update(isolated_landings)
     decisions, excluded, manual, featured = {}, set(), {}, set()
     seen = set()
     for index, entry in enumerate(entries):
@@ -963,11 +964,11 @@ def check_family_bindings(family_map, family, boards, family_aligned, errors):
     stats_name = "data/guide-family-stats.json"
     rows = family_map.get("rows")
     if not isinstance(rows, list):
-        return
+        return set()
     model = family_map.get("model")
     if type(model) is not int:
         errors.append(f"{map_name}：缺少有效整数 model")
-    seen_clusters = set()
+    bound_clusters = {}
     used_boards = {}
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
@@ -976,10 +977,10 @@ def check_family_bindings(family_map, family, boards, family_aligned, errors):
         cluster_id = row.get("clusterId")
         if not isinstance(cluster_id, str) or not cluster_id.strip():
             errors.append(f"{path}.clusterId：缺少有效分组 ID")
-        elif cluster_id in seen_clusters:
+        elif cluster_id in bound_clusters:
             errors.append(f"{path}.clusterId：重复绑定分组 {cluster_id}")
         else:
-            seen_clusters.add(cluster_id)
+            bound_clusters[cluster_id] = row
         section_id, team_id = row.get("sectionId"), row.get("teamId")
         if isinstance(section_id, str):
             if not isinstance(team_id, str) or (section_id, team_id) not in boards:
@@ -1025,15 +1026,17 @@ def check_family_bindings(family_map, family, boards, family_aligned, errors):
             else:
                 present[cid] = item
 
+    isolated = set()
     if family_aligned and type(model) is int:
         if type(family.get("model")) is not int or family.get("model") != model:
             errors.append(f"{stats_name}：体系模型 {family.get('model')} 与 {map_name}（{model}）不一致")
         else:
+            isolated = check_isolated_families(family, bound_clusters, present, errors)
             for row in rows:
                 if not isinstance(row, dict) or not isinstance(row.get("clusterId"), str):
                     continue
                 cid = row["clusterId"].strip()
-                if not cid:
+                if not cid or cid in isolated:
                     continue
                 if cid not in present:
                     label = row.get("name") or row.get("sectionId") or cid
@@ -1047,9 +1050,47 @@ def check_family_bindings(family_map, family, boards, family_aligned, errors):
                         or actual.get("carryIds") != row.get("carryIds")
                         or actual.get("url") != row.get("url")):
                     errors.append(f"{stats_name}：体系 {cid} 的攻略、棋盘、主 C 或来源与 {map_name} 不一致")
-            orphans = sorted(set(present) - seen_clusters)
+            orphans = sorted(set(present) - bound_clusters.keys())
             if orphans:
                 errors.append(f"{stats_name}：存在未在 {map_name} 登记的残留分组（{'、'.join(orphans[:5])}）")
+    isolated_rows = (bound_clusters[cid] for cid in isolated)
+    return {(row["sectionId"], row["landingTeamId"]) for row in isolated_rows
+            if isinstance(row.get("sectionId"), str) and isinstance(row.get("landingTeamId"), str)}
+
+
+def check_isolated_families(family, bindings, present, errors):
+    path = "data/guide-family-stats.json.isolatedBindings"
+    entries = family.get("isolatedBindings", [])
+    if not isinstance(entries, list):
+        errors.append(f"{path}：须为数组")
+        return set()
+    limit = min(3, max(1, len(bindings) // 5))
+    if len(entries) > limit:
+        errors.append(f"{path}：超过本批隔离上限 {limit}")
+    grace = family.get("previous")
+    grace_ids = set()
+    if isinstance(grace, dict):
+        for key in ("rows", "smallSamples"):
+            collection = grace.get(key)
+            if isinstance(collection, list):
+                grace_ids.update(str(row.get("clusterId")) for row in collection if isinstance(row, dict))
+    isolated = set()
+    for index, entry in enumerate(entries):
+        cluster_id = entry.get("clusterId") if isinstance(entry, dict) else None
+        label = f"{path}[{index}]"
+        if not isinstance(cluster_id, str) or cluster_id not in bindings or cluster_id in isolated:
+            errors.append(f"{label}：须对应唯一且仍登记的体系分组")
+            continue
+        isolated.add(cluster_id)
+        if cluster_id in present or cluster_id in grace_ids:
+            errors.append(f"{label}：隔离体系 {cluster_id} 仍有当前或过渡展示战绩")
+        if (not isinstance(entry.get("guide"), str) or not entry["guide"].strip()
+                or entry["guide"] != bindings[cluster_id].get("name")
+                or not isinstance(entry.get("reason"), str) or not entry["reason"].strip()
+                or any(not isinstance(entry.get(key), list) or any(not isinstance(v, str) or not v.strip() for v in entry[key])
+                       for key in ("roster", "sourceCarries"))):
+            errors.append(f"{label}：须记录绑定攻略、复核原因、上游名单与主 C 证据")
+    return isolated
 
 
 def check_references(recommendations, family, current, effective,
@@ -1063,8 +1104,6 @@ def check_references(recommendations, family, current, effective,
     ids = {section["id"] for section in sections}
     boards, primaries, sections_by_id = collect_public_boards(sections, preview, errors)
     placement = read_json("data/guide-placement.json", dict, errors)
-    check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
-                                 current, effective, patch_ready, family_aligned, warnings, errors)
     names = ("data/patch-recommendations.json", "data/guide-family-map.json")
     family_map = read_json(names[1], dict, errors)
     pending_map = family_map.get("sampleStatus") == "pending"
@@ -1091,8 +1130,9 @@ def check_references(recommendations, family, current, effective,
                 section_id = record["sectionId"]
                 if not isinstance(section_id, str) or section_id not in ids:
                     errors.append(f"{path}.sectionId：未在公开攻略中找到")
-    if not pending_map:
-        check_family_bindings(family_map, family, boards, family_aligned, errors)
+    isolated_landings = set() if pending_map else check_family_bindings(family_map, family, boards, family_aligned, errors)
+    check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
+                                 current, effective, patch_ready, family_aligned, isolated_landings, warnings, errors)
     check_sample_bindings(placement, boards, current, errors)
 
 
@@ -1216,7 +1256,7 @@ def check_release_inventory(base, patch, modules, errors):
         previous = [read_base(name) for name in files]
         current = [read_json(f"data/{name}.json", list if name == "s19-reroll-boards" else dict, errors) for name in files]
         before, after = release_inventory(*previous), release_inventory(*current)
-        pr_body = os.environ.get("RELEASE_PR_BODY", "")
+        pr_body = os.environ.get("RELEASE_PR_BODY", "").replace("\r\n", "\n").replace("\r", "\n")
         check_new_board_queries(before, *current, pr_body, errors)
         previous_patch = read_base("current-patch")
         launch = patch.get("launchTransition") and not previous_patch.get("launchTransition")

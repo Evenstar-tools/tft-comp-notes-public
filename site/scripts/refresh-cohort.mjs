@@ -4,6 +4,10 @@ const rankedQueues = new Set(["RANKED", "RANKED_TFT", "1100"]);
 const ranks = /^(?:IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)$/;
 const queueKey = value => String(value ?? "").toUpperCase();
 
+export function familyIsolationLimit(bindingCount) {
+  return Math.min(3, Math.max(1, Math.floor(bindingCount / 5)));
+}
+
 export function refreshCohort(current) {
   const season = /^s([1-9]\d*)-(pbe|live)$/.exec(current.seasonId ?? "");
   const { patch, bPatch = season?.[2] === "live" ? "" : undefined } = current.metaTftPatch ?? {};

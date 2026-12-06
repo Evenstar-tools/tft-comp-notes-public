@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const site = fileURLToPath(new URL("../", import.meta.url));
+const patch = {
+  seasonId: "s19-live", build: "6072346", effectiveAt: "2026-12-03T03:54:11Z",
+  metaTftPatch: { patch: "19.1", bPatch: "b" },
+};
+const updatedAt = "2026-12-03T09:00:00.000Z";
+const scope = { set: "TFTSet19", queue: "RANKED" };
+const apiId = name => `DA_${name}19`;
+const graves = ["Annie", "Aurora", "Ezreal", "Graves", "Renekton", "Shyvana", "Taliyah", "Zac", "Zoe"];
+const vayne = ["Camille", "Gnar", "Locke", "Olaf", "Pyke", "Swain", "Varus", "Vayne", "Yorick"];
+const binding = (clusterId, name, sectionId, roster, carry) => ({
+  clusterId, name, sectionId, teamId: sectionId + "-board", carryIds: [carry], representativeUnits: roster.map(apiId),
+});
+const bindings = [binding("430029", "五海洋三离子男枪", "graves", graves, "graves"),
+  binding("430014", "五摇滚薇恩", "vayne", vayne, "vayne")];
+const build = name => ({ unit: apiId(name), num_items: 3, count: 100,
+  buildName: ["DA_RabadonsDeathcap", "DA_JeweledGauntlet", "DA_ArchangelsStaff"] });
+const counts = [15, 15, 15, 15, 10, 10, 10, 10];
+
+function collect(t, { model = 430, missingGroup = false, mainBoardChanged = false, roleOnly = false,
+  ownerRosterChanged = false, incompatibleVariants = false, widespread = false } = {}) {
+  const cwd = mkdtempSync(join(site, ".family-refresh-test-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  for (const dir of ["data", "scripts", "domain"]) mkdirSync(join(cwd, dir));
+  for (const name of ["refresh-guide-families", "family-review", "family-evidence", "refresh-comp-trends", "refresh-cohort"]) {
+    cpSync(join(site, "scripts", name + ".mjs"), join(cwd, "scripts", name + ".mjs"));
+  }
+  for (const name of ["team.ts", "id.ts", "smeech-links.ts", "unlocks.ts", "trait-activation.mjs"]) {
+    cpSync(join(site, "domain", name), join(cwd, "domain", name));
+  }
+  const write = (name, value) => writeFileSync(join(cwd, name), JSON.stringify(value));
+  const read = name => JSON.parse(readFileSync(join(cwd, name), "utf8"));
+  const names = [...graves, ...vayne, "Ahri"];
+  const seasonId = "s19-live-19.1.0.6072346";
+  const mapped = [...bindings];
+  if (widespread) mapped.push(binding("430036", "另一路线", "third", vayne, "vayne"));
+  if (incompatibleVariants) mapped[0] = { ...mapped[0], landingTeamId: "landing-wrong",
+    sharedTeamIds: ["shared-good", "shared-wrong"] };
+  write("data/season.json", { id: seasonId, units: names.map(name => ({
+    nameEn: name, id: name.toLowerCase(), name: { Aurora: "阿萝拉", Taliyah: "塔莉垭" }[name] ?? name,
+  })) });
+  write("data/current-patch.json", patch);
+  write("data/guide-family-map.json", { ...scope, model: 430, rows: mapped });
+  const oldRows = mapped.map(row => ({ ...row, games: 100, mean: 4.1, topFourRate: 0.6, winRate: 0.15 }));
+  const previous = { ...scope, seasonId, model: 430, patch: "19.1", build: "6070000", days: 3,
+    source: "MetaTFT", sourceUrl: "https://www.metatft.com/comps", rankedScope: "international",
+    updatedAt: "2026-12-03T00:00:00.000Z", totalFinishes: mapped.length * 100, rows: oldRows };
+  write("data/guide-family-stats.json", previous);
+  const board = (sectionId, teamId, carryId) => ({ edition: seasonId, sectionId, teamId,
+    units: [carryId], roles: [{ label: "主C", units: [carryId] }] });
+  const boards = mapped.filter(row => !mainBoardChanged || row.sectionId !== "graves")
+    .map(row => board(row.sectionId, row.teamId, row.carryIds[0]));
+  if (ownerRosterChanged) Object.assign(boards[0], {
+    publishedRosterChanged: true, familyQueryEligible: true, querySignature: JSON.stringify([1, ["graves"]]),
+  });
+  if (incompatibleVariants) boards.push(board("graves", "landing-wrong", "aurora"),
+    board("graves", "shared-good", "graves"), board("graves", "shared-wrong", "aurora"));
+  write("catalog.json", { seasonId, boards });
+  const groups = { "430014": { units_string: vayne.map(apiId).join(", "), builds: [build("Vayne")] } };
+  const unchangedRoster = roleOnly || mainBoardChanged || ownerRosterChanged || incompatibleVariants;
+  if (!missingGroup) groups["430029"] = {
+    units_string: (unchangedRoster ? graves : graves.map(name => name === "Graves" ? "Ahri" : name)).map(apiId).join(", "),
+    builds: unchangedRoster && !roleOnly ? [build("Graves")] : [build("Aurora"), build("Taliyah")],
+  };
+  const source = { tft_set: scope.set, queue_id: "1100", cluster_id: model };
+  write("upstream.json", {
+    model: { ...source, results: { data: { cluster_id: model, cluster_details: groups } } },
+    stats: { ...source, updated: Date.parse(updatedAt), resolved_patch: { patch: "19.1", b_patch_version: "b" },
+      results: [{ cluster: "", places: [mapped.length * 100] }, ...mapped.map(row => ({ cluster: row.clusterId, count: 100, places: [...counts, 100] }))] },
+    lookup: { _metadata: { set: scope.set, release: "rls-19.1.0.6072346.0" }, units: names.map(name => ({ apiName: apiId(name), name })) },
+  });
+  const stub = `
+    import { readFileSync } from 'node:fs';
+    const { model, stats, lookup } = JSON.parse(readFileSync('upstream.json', 'utf8'));
+    globalThis.fetch = async () => ({ ok: true, json: async () => lookup });
+    export const chromium = { launch: async () => ({
+      newPage: async () => ({ waitForResponse: async () => ({ url: () => 'https://api-hc.metatft.com/tft-comps-api/comps_data',
+        json: async () => model }), goto: async () => {}, request: { get: async () => ({ok: () => true, json: async () => stats}) } }),
+      close: async () => {},
+    }) };
+  `;
+  const preload = `import { registerHooks } from 'node:module';
+    registerHooks({ resolve(specifier, context, next) {
+      return next(specifier === 'playwright' ? ${JSON.stringify("data:text/javascript," + encodeURIComponent(stub))} : specifier, context);
+    } });`;
+  const trendScript = `import { saveCompTrendBatch } from './scripts/refresh-comp-trends.mjs';
+    import { readFileSync } from 'node:fs';
+    const previous = JSON.parse(readFileSync('data/guide-family-stats.json', 'utf8'));
+    await saveCompTrendBatch('trends.json', previous);`;
+  const seed = spawnSync(process.execPath, ["--input-type=module", "--eval", trendScript], { cwd, encoding: "utf8" });
+  assert.equal(seed.status, 0, seed.stderr);
+  const result = spawnSync(process.execPath, ["--import", "data:text/javascript," + encodeURIComponent(preload),
+    "scripts/refresh-guide-families.mjs", "--catalog", "catalog.json", "--output", "stats.json",
+    "--review", "review.json", "--trends", "trends.json"], { cwd, encoding: "utf8", timeout: 15_000 });
+  return { result, read, hasStats: existsSync(join(cwd, "stats.json")) };
+}
+
+test("the collector isolates a drifting binding and keeps verified data and history", t => {
+  const { result, read } = collect(t);
+  assert.equal(result.status, 0, result.stderr);
+  const stats = read("stats.json");
+  assert.deepEqual(stats.rows.map(row => row.clusterId), ["430014"]);
+  assert.equal(stats.updatedAt, updatedAt);
+  assert.equal(stats.totalFinishes, 200);
+  assert.deepEqual(stats.previous.rows.map(row => row.clusterId), ["430014"]);
+  const [isolated] = stats.isolatedBindings;
+  assert.equal(isolated.clusterId, "430029");
+  assert.equal(isolated.guide, "五海洋三离子男枪");
+  assert.equal(isolated.reason, "代表棋盘有变");
+  assert.ok(isolated.roster.includes("DA_Ahri19"));
+  assert.deepEqual(isolated.sourceCarries, ["阿萝拉", "塔莉垭"]);
+  assert.deepEqual(read("review.json").isolatedBindings, [isolated]);
+  assert.ok(read("review.json").review.some(row => row.id === "430029" && row.status === "待复核"));
+  const trend = read("trends.json");
+  const series = trend.series.find(row => row.sectionId === "graves");
+  assert.equal(series.points.length, 1);
+  assert.equal(trend.batches.find(row => row.id === series.points[0].batchId).capturedAt, "2026-12-03T00:00:00.000Z");
+});
+
+test("the collector isolates a missing group or a missing anchor", async t => {
+  for (const [option, expected] of Object.entries({
+    missingGroup: "本批没有原分组", mainBoardChanged: "主盘已变或应独立检索",
+  })) {
+    await t.test(option, sub => {
+      const { result, read } = collect(sub, { [option]: true });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(read("stats.json").isolatedBindings[0].reason, expected);
+    });
+  }
+});
+
+test("the collector keeps the main row for review-only changes", async t => {
+  for (const option of ["ownerRosterChanged", "incompatibleVariants", "roleOnly"]) {
+    await t.test(option, sub => {
+      const { result, read } = collect(sub, { [option]: true });
+      assert.equal(result.status, 0, result.stderr);
+      const stats = read("stats.json");
+      const row = stats.rows.find(item => item.clusterId === "430029");
+      assert.equal(row?.teamId, "graves-board");
+      assert.equal(stats.isolatedBindings, undefined);
+      const review = read("review.json").review;
+      if (option === "ownerRosterChanged") {
+        assert.equal(row.boardSignatures?.[row.teamId], undefined);
+        assert.ok(review.some(item => item.id === row.clusterId && item.teamIds?.includes(row.teamId) &&
+          item.reason.includes("站主换人后")));
+      }
+      if (option === "incompatibleVariants") {
+        assert.equal(row.landingTeamId, undefined);
+        assert.deepEqual(row.sharedTeamIds, ["shared-good"]);
+        assert.deepEqual(review.find(item => item.reason === "变阵主 C、搜牌条件或目录已变")?.teamIds,
+          ["landing-wrong", "shared-wrong"]);
+      }
+    });
+  }
+});
+
+test("the collector rejects widespread drift even with a verified binding left", t => {
+  const { result, read, hasStats } = collect(t, { widespread: true });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /待复核体系 2 项超过本批隔离上限 1/);
+  assert.equal(hasStats, false);
+  assert.equal(read("review.json").isolatedBindings.length, 2);
+});
+
+test("the collector still fails the batch on a new model", t => {
+  const { result, read, hasStats } = collect(t, { model: 431 });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /没有可沿用的体系映射/);
+  assert.equal(hasStats, false);
+  assert.equal(read("review.json").model, 431);
+  assert.equal(read("trends.json").batches.length, 1);
+});
