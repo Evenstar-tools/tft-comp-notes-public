@@ -3876,113 +3876,7 @@
   },
   {
     "sectionId": "sample-block-0251",
-    "stages": [
-      {
-        "teamId": "00000000-0000-4000-8000-000000000119",
-        "parentTeamId": "00000000-0000-4000-8000-000000001261",
-        "name": "八级 · 三海三杀三摇滚男枪",
-        "boardRole": "stage",
-        "notes": "七级先凑 5 名不同的海之歌或主宰解锁扎克。凯尔要凑 4 名不同的五杀或迅击鼓手，派克要在战斗结束时存够 85 金。八级凯尔、洛克齐了再换下薇恩、纳尔，砂槌贴男枪和扎克。派克没解锁先留四主宰盘稳血。",
-        "ownEvidenceOnly": true,
-        "bilibili": {
-          "author": "奇怪的双人路",
-          "videoId": "BV1KqyYzAEHK",
-          "startSeconds": 642
-        },
-        "roles": [
-          {
-            "label": "主C",
-            "units": [
-              "graves"
-            ]
-          },
-          {
-            "label": "主坦",
-            "units": [
-              "zac"
-            ]
-          },
-          {
-            "label": "副C",
-            "units": [
-              "pyke"
-            ]
-          },
-          {
-            "label": "功能装",
-            "units": [
-              "yorick"
-            ]
-          }
-        ],
-        "instrumentPositions": {
-          "maracas": 1,
-          "infernalIdol": 5
-        },
-        "pieces": [
-          {
-            "unitId": "zac",
-            "position": 2,
-            "stars": 2,
-            "items": [
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
-            ]
-          },
-          {
-            "unitId": "yorick",
-            "position": 10,
-            "stars": 2,
-            "items": [
-              "TFT_Item_RedBuff"
-            ]
-          },
-          {
-            "unitId": "taric",
-            "position": 9,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "olaf",
-            "position": 27,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "graves",
-            "position": 7,
-            "stars": 2,
-            "items": [
-              "TFT_Item_UnstableConcoction",
-              "TFT_Item_PowerGauntlet",
-              "TFT_Item_LastWhisper"
-            ]
-          },
-          {
-            "unitId": "pyke",
-            "position": 8,
-            "stars": 1,
-            "items": [
-              "TFT_Item_ThiefsGloves"
-            ]
-          },
-          {
-            "unitId": "locke",
-            "position": 15,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "kayle",
-            "position": 21,
-            "stars": 2,
-            "items": []
-          }
-        ]
-      }
-    ],
+    "stages": [],
     "edits": [
       {
         "teamId": "00000000-0000-4000-8000-000000000062",
@@ -4239,29 +4133,6 @@
         }
       },
       {
-        "teamId": "00000000-0000-4000-8000-000000000119",
-        "originalName": "八级 · 三海三杀三摇滚男枪",
-        "name": "8级 · 三海三杀三摇滚",
-        "notes": "派克已解锁、五杀牌齐再转，砂槌贴男枪和扎克。",
-        "positions": {
-          "pyke": 8
-        },
-        "originalPositions": {
-          "zac": 2,
-          "yorick": 10,
-          "taric": 9,
-          "olaf": 27,
-          "graves": 7,
-          "pyke": 16,
-          "locke": 15,
-          "kayle": 21
-        },
-        "instrumentMoves": {
-          "maracas": 1,
-          "infernalIdol": 5
-        }
-      },
-      {
         "teamId": "00000000-0000-4000-8000-000000000093",
         "positions": {
           "qiyana": 11,
@@ -4314,6 +4185,148 @@
       {
         "before": "副C：艾希。鬼索的狂暴之刃。",
         "after": "艾希空装补七海。"
+      }
+    ]
+  },
+  {
+    "sectionId": "juggernaut-graves",
+    "stages": [
+      {
+        "teamId": "00000000-0000-4000-8000-000000001262",
+        "parentTeamId": "00000000-0000-4000-8000-000000001261",
+        "name": "九级 · AD 补崔斯特",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000119",
+        "parentTeamId": "00000000-0000-4000-8000-000000001261",
+        "name": "八级 · 三海三杀三摇滚男枪",
+        "boardRole": "stage",
+        "notes": "七级先凑 5 名不同的海之歌或主宰解锁扎克。凯尔要凑 4 名不同的五杀或迅击鼓手，派克要在战斗结束时存够 85 金。八级凯尔、洛克齐了再换下薇恩、纳尔，砂槌贴男枪和扎克。派克没解锁先留四主宰盘稳血。",
+        "ownEvidenceOnly": true,
+        "bilibili": {
+          "author": "奇怪的双人路",
+          "videoId": "BV1KqyYzAEHK",
+          "startSeconds": 642
+        },
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "graves"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "zac"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "kayle",
+              "pyke"
+            ]
+          },
+          {
+            "label": "功能装",
+            "units": [
+              "yorick"
+            ]
+          }
+        ],
+        "instrumentPositions": {
+          "maracas": 1,
+          "infernalIdol": 5
+        },
+        "pieces": [
+          {
+            "unitId": "zac",
+            "position": 2,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "unitId": "yorick",
+            "position": 10,
+            "stars": 2,
+            "items": [
+              "TFT_Item_RedBuff"
+            ]
+          },
+          {
+            "unitId": "taric",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "unitId": "olaf",
+            "position": 27,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "unitId": "graves",
+            "position": 7,
+            "stars": 2,
+            "items": [
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_PowerGauntlet",
+              "TFT_Item_LastWhisper"
+            ]
+          },
+          {
+            "unitId": "pyke",
+            "position": 8,
+            "stars": 1,
+            "items": [
+              "TFT_Item_ThiefsGloves"
+            ]
+          },
+          {
+            "unitId": "locke",
+            "position": 15,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "unitId": "kayle",
+            "position": 21,
+            "stars": 2,
+            "items": []
+          }
+        ]
+      }
+    ],
+    "edits": [
+      {
+        "teamId": "00000000-0000-4000-8000-000000000119",
+        "originalName": "八级 · 三海三杀三摇滚男枪",
+        "name": "8级 · 三海三杀三摇滚",
+        "notes": "派克已解锁、五杀牌齐再转，砂槌贴男枪和扎克。",
+        "positions": {
+          "pyke": 8
+        },
+        "originalPositions": {
+          "zac": 2,
+          "yorick": 10,
+          "taric": 9,
+          "olaf": 27,
+          "graves": 7,
+          "pyke": 16,
+          "locke": 15,
+          "kayle": 21
+        },
+        "instrumentMoves": {
+          "maracas": 1,
+          "infernalIdol": 5
+        }
       }
     ]
   },

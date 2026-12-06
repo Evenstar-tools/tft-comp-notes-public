@@ -16,6 +16,8 @@ export const GUIDE_SECTION_IDS = {
   prodigyMalzahar: "sample-block-0229",
   /** 七海洋扎克男枪 */
   oceanGraves: "sample-block-0251",
+  /** 四主宰男枪 */
+  juggernautGraves: "juggernaut-graves",
   /** 四安可伊泽瑞尔 */
   encoreEzreal: "sample-block-0254",
   /** 海洋艾希 */

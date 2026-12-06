@@ -1311,7 +1311,7 @@
     "tankItems": []
   },
   {
-    "sectionId": "sample-block-0251",
+    "sectionId": "juggernaut-graves",
     "teamId": "00000000-0000-4000-8000-000000001261",
     "board": "八级 · 四主宰 AD 男枪",
     "carryId": "graves",
@@ -1340,7 +1340,7 @@
     ]
   },
   {
-    "sectionId": "sample-block-0251",
+    "sectionId": "juggernaut-graves",
     "teamId": "00000000-0000-4000-8000-000000001261",
     "board": "八级 · 四主宰 AD 男枪",
     "carryId": "vayne",

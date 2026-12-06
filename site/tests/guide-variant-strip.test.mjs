@@ -66,7 +66,7 @@ const family = {
   updatedAt: "2026-11-27T14:48:18Z",
   rows: [
     row(oceanGraves, "0076", "七海洋扎克男枪", 4.15, { landingTeamId: id("0075") }),
-    row(oceanGraves, "1261", "四主宰 AD 男枪", 4.34),
+    row(GUIDE_SECTION_IDS.juggernautGraves, "1261", "四主宰 AD 男枪", 4.34),
     row(oceanGraves, "0102", "五海洋三离子男枪", 4.38),
     row(oceanGraves, "0093", "五非主流派克男枪", 4.42),
     row(classicalJhin, "0059", "四古典烬", 3.78, { sharedTeamIds: [id("0034")] }),
@@ -101,22 +101,19 @@ function guide(sectionId, batch = family, reviewedRollingPatch) {
   return { section, systems, boards, comparison };
 }
 
-test("Graves keeps the eight-level swap and Twisted Fate in the AD route", () => {
-  const { systems, boards, comparison } = guide(GUIDE_SECTION_IDS.oceanGraves);
-  assert.deepEqual(systems.map(system => guideSystemSample(system.stat).mean), ["4.15", "4.34", "4.38", "4.42", "—"]);
-  assert.deepEqual(systems.slice(0, 4).map(system => guideSystemSample(system.stat).tone), ["middle", "middle", "middle", "middle"]);
-  assert.deepEqual(systems.slice(0, 4).map(system => system.teamId), ["0075", "1261", "0102", "0093"].map(id));
-  assert(systems.some(system => system.teamId === id("0030")));
-  assert(!systems.some(system => system.teamId === id("0119")));
-  assert(!systems.some(system => system.teamId === id("1262")));
-  assert.deepEqual(comparison(systems[0]).map(row => row.board.id), ["0076", "0075"].map(id));
-  assert.deepEqual(comparison(systems[1]).map(row => [row.board.id, row.label]), [
-    [id("1262"), "9级补卡"], [id("1261"), "停在8级"], [id("0119"), "停在8级"],
-  ]);
-  const ad = boards(systems[1]);
-  const ocean = boards(systems[0]);
-  const phases = guideSystemPhases(ad, ad.find(board => board.id === id("1261")), ad.find(board => board.id === id("1262")),
-    ocean.map(team => ({ team, label: team.name, text: "" })));
+test("the separated Graves guide keeps the Kayle swap and the Twisted Fate upgrade", () => {
+  const ocean = guide(oceanGraves);
+  assert.deepEqual(ocean.systems.map(system => system.teamId), ["0075", "0102", "0093", "0030"].map(id));
+  assert.deepEqual(ocean.comparison(ocean.systems[0]).map(row => row.board.id), ["0076", "0075"].map(id));
+
+  const { section, systems, boards, comparison } = guide(GUIDE_SECTION_IDS.juggernautGraves);
+  assert.equal(systems.length, 1);
+  assert.equal(systems[0].teamId, id("1261"));
+  assert.deepEqual(comparison(systems[0]).map(row => row.board.id), ["1262", "1261", "0119"].map(id));
+  const ad = boards(systems[0]);
+  const swaps = guideSameLevelSwaps(section, ad);
+  assert.deepEqual(swaps.map(({ board, parent }) => [board.id, parent.id]), [[id("0119"), id("1261")]]);
+  const phases = guideSystemPhases(ad, ad.find(board => board.id === id("1261")), ad.find(board => board.id === id("1262")), []);
   assert.deepEqual(phases.map(step => step.team.id), ["1261", "1262"].map(id));
 });
 
@@ -332,7 +329,8 @@ test("K/DA Seraphine shows each stage once while an existing legacy link still s
 test("only current reviewed stats with proper percentages can rank a system", () => {
   const { systems: stale } = guide(oceanGraves, { ...family, build: "stale" });
   assert(stale.every(system => !system.stat));
-  assert(stale.find(system => system.teamId === id("1261")).boardIds.includes(id("1262")));
+  const { systems: juggernaut } = guide(GUIDE_SECTION_IDS.juggernautGraves, { ...family, build: "stale" });
+  assert(juggernaut.find(system => system.teamId === id("1261")).boardIds.includes(id("1262")));
 
   const rolling = { ...family, spansBuilds: true };
   assert(guide(oceanGraves, rolling).systems.every(system => !system.stat));
@@ -340,7 +338,7 @@ test("only current reviewed stats with proper percentages can rank a system", ()
 
   for (const rate of [NaN, -0.2, 1.01, 0.7]) {
     const malformed = { ...family, rows: [{ ...family.rows[0], winRate: rate }, ...family.rows.slice(1)] };
-    assert.equal(guide(oceanGraves, malformed).systems[0].stat.name, "四主宰 AD 男枪");
+    assert.equal(guide(oceanGraves, malformed).systems[0].stat.name, "五海洋三离子男枪");
   }
 });
 
@@ -377,7 +375,7 @@ test("a count-only cluster cannot claim another board or supply its preferred la
   assert.deepEqual(cluster.boardIds, [id("0030")]);
   assert.equal(cluster.stat, undefined);
   assert(!systems.some(system => system.teamId === id("0119")));
-  assert(systems.find(system => system.teamId === id("1261")).boardIds.includes(id("0119")));
+  assert(!systems.some(system => system.teamId === id("1261")));
   assert.equal(systems[0].teamId, id("0075"));
 });
 

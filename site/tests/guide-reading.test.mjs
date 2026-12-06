@@ -313,24 +313,23 @@ test("published guide variants stay separate from the chronological transition a
   assert.equal(guideRollLevel(section, ten), undefined);
 });
 
-test("ocean Graves keeps its phases while the eight-level swap follows the AD route", () => {
-  const guide = json("../data/s19-reroll-boards.json").find(entry => entry.sectionId === "sample-block-0251");
-  const stage = guide.stages.find(entry => entry.teamId.endsWith("0119"));
-  const seven = { id: "seven", name: "七级 · 开扎克", pieces: [], notes: "" };
-  const eight = { id: guide.entryTeamId, name: "八级 · 艾希", pieces: [], notes: "" };
-  const nine = { id: "nine", name: "九级 · 岩雀", pieces: [], notes: "" };
-  const adEight = { id: "00000000-0000-4000-8000-000000001261", name: "八级 · 四主宰 AD 男枪", pieces: [], notes: "" };
-  const adNine = { id: "00000000-0000-4000-8000-000000001262", name: "九级 · AD 补崔斯特", pieces: [], notes: "" };
-  const swap = { ...stage, id: stage.teamId };
-  const teams = [nine, eight, seven, adEight, adNine, swap];
-  const section = { id: guide.sectionId, primaryTeamId: nine.id, teams, blocks: [],
-    reroll: { stages: guide.stages, added: [swap.id], corrected: [], advice: {} } };
-  for (const selected of [nine, eight]) {
-    assert.deepEqual(guideRoute(section, teams, selected).phases.map(step => step.team.id), [seven.id, eight.id, nine.id]);
-  }
-  const route = guideRoute(section, teams, swap);
-  assert.deepEqual(route.phases.map(step => step.team.id), [adEight.id]);
-  assert.deepEqual(route.choices.map(step => step.team.id), [adNine.id]);
+test("ocean Graves keeps its original phases after the Juggernaut boards are moved", () => {
+  const snapshot = json("../data/public-preview.json");
+  const authored = json("../data/s19-reroll-boards.json");
+  const ocean = snapshot.sections.find(section => section.id === "sample-block-0251");
+  const oceanPhases = ["00000000-0000-4000-8000-000000000062", "00000000-0000-4000-8000-000000000075", ocean.primaryTeamId];
+  assert.deepEqual(guideRoute(ocean, ocean.teams, ocean.team).phases.map(step => step.team.id), oceanPhases);
+
+  const section = snapshot.sections.find(section => section.id === "juggernaut-graves");
+  const { stages } = authored.find(entry => entry.sectionId === section.id);
+  const authoredSwap = stages.find(stage => stage.teamId.endsWith("0119"));
+  const swap = { ...authoredSwap, id: authoredSwap.teamId };
+  const teams = [...section.teams, swap];
+  const guide = { ...section, teams, reroll: { stages, added: [swap.id], corrected: [], advice: {} } };
+  const route = guideRoute(guide, teams, swap);
+  assert.deepEqual(route.phases.map(phase => phase.team.id),
+    [swap.id, section.primaryTeamId, "00000000-0000-4000-8000-000000001262"]);
+  assert.ok(ocean.teams.every(board => !teams.some(moved => moved.id === board.id)));
 });
 
 test("a ranked family opens its reviewed board and never transfers a missing variant or older season mean to the main board", () => {

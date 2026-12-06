@@ -106,10 +106,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000105": "95-lv9",
     "00000000-0000-4000-8000-000000001275": "lv9-jazz",
   } },
-  "sample-block-0251": { slug: "ocean-graves", searchAliases: {
-    "4-jugg-graves": ["四主宰男枪"],
-    "lv8-pentakill-rock": ["闭环男枪"],
-  }, boards: {
+  "sample-block-0251": { slug: "ocean-graves", boards: {
     "00000000-0000-4000-8000-000000000030": "lv9-ocean-pyke",
     "00000000-0000-4000-8000-000000000062": "lv7-zac",
     "00000000-0000-4000-8000-000000000075": "lv8-ashe",
@@ -119,6 +116,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000119": "lv8-pentakill-rock",
     "00000000-0000-4000-8000-000000001261": "4-jugg-graves",
     "00000000-0000-4000-8000-000000001262": "lv9-twisted-fate",
+  } },
+  "juggernaut-graves": { slug: "juggernaut-graves", searchAliases: {
+    "4-jugg-graves": ["四主宰男枪", "四主宰 AD 男枪", "薇恩男枪", "Vayne Graves"],
+    "lv8-pentakill-rock": ["闭环男枪", "凯尔男枪", "四主宰凯尔男枪"],
+  }, boards: {
+    "00000000-0000-4000-8000-000000001261": "4-jugg-graves",
+    "00000000-0000-4000-8000-000000001262": "lv9-twisted-fate",
+    "00000000-0000-4000-8000-000000000119": "lv8-pentakill-rock",
   } },
   "sample-block-0275": { slug: "jazz-smeech", searchAliases: { "lv9-kayle-locke": ["爵士凯尔", "爵士天使", "九级洛克凯尔"] }, boards: {
     "00000000-0000-4000-8000-000000000014": "lv8",
