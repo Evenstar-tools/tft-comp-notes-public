@@ -6,7 +6,8 @@ import { packedHomeGuideIndex } from "@/server/home-guide-index";
 import type { Publication, Section } from "@/domain/document";
 import { season as currentSeason } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
-import { homeGuidePreview } from "@/domain/home-guide-preview";
+import { homeGuidePreview, type GuideRecordingDates } from "@/domain/home-guide-preview";
+import recordedGuideDates from "@/data/guide-recorded-at.json";
 import { guideLink, isEditorialSection, parseGuideFilters, type GuideFilters } from "@/domain/guide-reading";
 import { guideNavigationHref } from "@/domain/guide-navigation";
 import { guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
@@ -30,6 +31,7 @@ import "./home-recommendations.css";
 import "@/components/comp-overview.css";
 
 export const dynamic = "force-dynamic";
+const guideDates: Record<string, GuideRecordingDates> = recordedGuideDates;
 
 type HomeQuery = Record<string, string | string[] | undefined>;
 
@@ -121,8 +123,8 @@ async function HomeContent({ publication, query, filters, fromItem }: {
       {live && homeSeason && guides.length ? (
         <>
           <GuideList index={packedHomeGuideIndex(live, () => ({
-              sections: regularGuides.map(section => homeGuidePreview(section, homeSeason)),
-              heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason)),
+              sections: regularGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
+              heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               recommendations: showingOverview ? overviewRecommendations : currentPatchRecommendations(live),
               baseRecommendations: live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined,
               cardCopies: homepageCardCopies(live),

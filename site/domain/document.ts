@@ -42,6 +42,8 @@ export interface ContentBlock {
 export interface Section {
   id: string;
   title: string;
+  /** First public recording of this guide, independent of later edits. */
+  recordedAt?: string;
   ownerTitle?: string;
   ownerOpening?: string;
   category: string;

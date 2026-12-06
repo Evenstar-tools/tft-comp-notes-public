@@ -16,5 +16,5 @@ export function isHomeOverview(view?: string): view is HomeOverviewView {
 
 export function homeTab({ view, sort, category }: GuideFilters): HomeTab {
   if (isHomeOverview(view)) return view;
-  return view === "hero-augments" || sort === "category" || sort === "mean" || category ? "archive" : "recommended";
+  return view === "hero-augments" || sort === "category" || sort === "mean" || sort === "latest" || category ? "archive" : "recommended";
 }

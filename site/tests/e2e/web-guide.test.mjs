@@ -32,6 +32,10 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
       await guest.getByRole("heading", { name: guideTitle, exact: true }).waitFor();
       await guest.locator(`[data-guide-team-id="${main.id}"]`).waitFor();
     }
+    await goto(guest, "/?sort=latest");
+    const latestCard = guest.locator(".guide-result-main").first();
+    assert.equal(await latestCard.getAttribute("data-home-board"), main.id);
+    assert.equal(await latestCard.locator(".guide-new-branch").count(), 0);
 
     const form = await openManagedGuide(owner);
     await form.getByLabel("加入棋盘").selectOption(variant.id);
@@ -84,5 +88,8 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     assert.deepEqual(after.boards.find(board => board.team.id === variant.id), before.boards.find(board => board.team.id === variant.id));
     await goto(guest, path + "?team=lv8");
     await guest.locator(`[data-guide-team-id="${variant.id}"]`).waitFor();
+    await goto(guest, "/?sort=latest");
+    assert.equal(await latestCard.getAttribute("data-home-board"), variant.id);
+    await latestCard.getByText("新变阵", { exact: true }).waitFor();
   });
 });

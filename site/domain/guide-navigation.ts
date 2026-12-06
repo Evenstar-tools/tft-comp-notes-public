@@ -1,6 +1,6 @@
-import { parseGuideFilters, type GuideFilters } from "./guide-reading";
+import { parseGuideFilters, type GuideFilters } from "./guide-reading.ts";
 
-const filterKeys = ["q", "view", "category", "style", "cost", "sort", "scope", "exclude", "metric", "direction"] as const;
+const filterKeys = ["q", "view", "category", "style", "cost", "sort", "limit", "scope", "exclude", "metric", "direction"] as const;
 export type GuideSearchPage = "/" | "/find" | "/search";
 export const guideNavigationChange = "guide-navigation-change";
 
@@ -9,7 +9,7 @@ export function guideNavigationParams(filters: GuideFilters) {
   for (const key of filterKeys) {
     const value = filters[key]?.trim();
     if (value && (key !== "scope" || (value !== "all" && filters.q?.trim())) && (key !== "exclude" || filters.q?.trim()) &&
-      (key !== "sort" || value !== "recommended")) params.set(key, value);
+      (key !== "sort" || value !== "recommended") && (key !== "limit" || filters.sort === "latest")) params.set(key, value);
   }
   return params;
 }
