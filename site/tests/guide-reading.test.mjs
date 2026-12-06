@@ -327,7 +327,8 @@ test("ocean Graves keeps its original phases after the Juggernaut boards are mov
   const guide = { ...section, reroll: { stages, added: [], corrected: [], advice: {} } };
   const route = guideRoute(guide, teams, swap);
   assert.deepEqual(route.phases.map(phase => phase.team.id),
-    [swap.id, section.primaryTeamId, "00000000-0000-4000-8000-000000001262"]);
+    [section.primaryTeamId, "00000000-0000-4000-8000-000000001262"]);
+  assert.deepEqual(route.choices.map(phase => phase.team.id), [swap.id]);
   assert.ok(ocean.teams.every(board => !teams.some(moved => moved.id === board.id)));
 });
 

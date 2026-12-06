@@ -13047,7 +13047,8 @@
           "maracas": 15,
           "infernalIdol": 22
         },
-        "boardRole": "variant"
+        "boardRole": "variant",
+        "webTitle": "八级 · 薇恩副C"
       },
       "teams": [
         {
@@ -13134,7 +13135,8 @@
             "maracas": 15,
             "infernalIdol": 22
           },
-          "boardRole": "variant"
+          "boardRole": "variant",
+          "webTitle": "八级 · 薇恩副C"
         },
         {
           "id": "00000000-0000-4000-8000-000000001262",
@@ -13233,7 +13235,7 @@
           "id": "00000000-0000-4000-8000-000000000119",
           "name": "八级 · 三海之歌三杀三摇滚恶魔男枪",
           "notes": "七级先凑 5 名不同的海之歌或主宰解锁扎克。凯尔要凑 4 名不同的五杀或迅击鼓手，派克要在战斗结束时存够 85 金。八级凯尔、洛克齐了再换下薇恩、纳尔，砂槌贴男枪和扎克。派克没解锁先留四主宰盘稳血。",
-          "boardRole": "stage",
+          "boardRole": "variant",
           "instrumentPositions": {
             "maracas": 1,
             "infernalIdol": 5
@@ -13315,13 +13317,13 @@
           "sectionId": "juggernaut-graves",
           "category": "待分类",
           "revision": 0,
-          "updatedAt": "2026-12-03T07:04:58.162Z"
+          "updatedAt": "2026-12-03T07:04:58.162Z",
+          "webTitle": "八级 · 凯尔副C"
         }
       ],
       "primaryTeamId": "00000000-0000-4000-8000-000000001261",
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000001262",
-        "00000000-0000-4000-8000-000000000119"
+        "00000000-0000-4000-8000-000000001262"
       ],
       "summaryBlockId": "juggernaut-graves-entry"
     },

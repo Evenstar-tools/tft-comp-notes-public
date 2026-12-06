@@ -101,18 +101,20 @@ function guide(sectionId, batch = family, reviewedRollingPatch) {
   return { section, systems, boards, comparison };
 }
 
-test("the separated Graves guide keeps the Kayle swap and the Twisted Fate upgrade", () => {
+test("the separated Graves guide keeps Kayle independent and Twisted Fate with Vayne", () => {
   const ocean = guide(oceanGraves);
   assert.deepEqual(ocean.systems.map(system => system.teamId), ["0075", "0102", "0093", "0030"].map(id));
   assert.deepEqual(ocean.comparison(ocean.systems[0]).map(row => row.board.id), ["0076", "0075"].map(id));
 
   const { section, systems, boards, comparison } = guide(GUIDE_SECTION_IDS.juggernautGraves);
-  assert.equal(systems.length, 1);
-  assert.equal(systems[0].teamId, id("1261"));
-  assert.deepEqual(comparison(systems[0]).map(row => row.board.id), ["1262", "1261", "0119"].map(id));
-  const ad = boards(systems[0]);
-  const swaps = guideSameLevelSwaps(section, ad);
-  assert.deepEqual(swaps.map(({ board, parent }) => [board.id, parent.id]), [[id("0119"), id("1261")]]);
+  const [vayne, kayle] = systems;
+  assert.equal(systems.length, 2);
+  assert.deepEqual(vayne.boardIds, ["1261", "1262"].map(id));
+  assert.deepEqual(kayle.boardIds, [id("0119")]);
+  assert.equal(kayle.title, "凯尔副C");
+  assert.deepEqual(comparison(vayne).map(row => row.board.id), ["1262", "1261"].map(id));
+  const ad = boards(vayne);
+  assert.deepEqual(guideSameLevelSwaps(section, ad), []);
   const phases = guideSystemPhases(ad, ad.find(board => board.id === id("1261")), ad.find(board => board.id === id("1262")), []);
   assert.deepEqual(phases.map(step => step.team.id), ["1261", "1262"].map(id));
 });
