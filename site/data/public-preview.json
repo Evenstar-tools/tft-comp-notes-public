@@ -29388,8 +29388,7 @@
       "id": "true-damage-akali",
       "title": "五真实伤害阿卡丽亚索",
       "unlockExample": {
-        "title": "解锁史密奇",
-        "note": "9 级野怪回合临时凑 9 个非唯一羁绊，刷到史密奇再换回主阵。有真伤转就给史密奇。",
+        "title": "开史密奇",
         "lineups": [
           {
             "label": "梅尔＋斯维因",

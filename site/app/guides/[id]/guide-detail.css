@@ -462,9 +462,7 @@
 .guide-detail-page a.guide-tempo-tag:hover { text-decoration: underline; }
 .guide-detail-page .guide-tempo-card .guide-equipment-conditions { padding: 8px 0 0; border: 0; border-top: 1px solid var(--guide-soft-line); border-radius: 0; }
 .guide-unlock-example { display: grid; gap: 7px; min-width: 0; padding-top: 5px; }
-.guide-unlock-example h4, .guide-unlock-example p { margin: 0; font-size: .9375rem; line-height: 1.5; }
-.guide-unlock-example figure { margin: 0; }
-.guide-unlock-example figcaption { margin-bottom: 3px; font-size: .8125rem; color: var(--muted); }
+.guide-unlock-example h4 { margin: 0; font-size: .9375rem; line-height: 1.5; }
 .guide-unlock-example ul {
   display: grid;
   grid-auto-flow: column;

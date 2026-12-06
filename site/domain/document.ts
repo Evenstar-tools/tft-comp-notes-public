@@ -62,7 +62,6 @@ export interface Section {
   /** Temporary unlock rosters shown in the guide prose. */
   unlockExample?: {
     title: string;
-    note: string;
     lineups: { label: string; unitIds: string[] }[];
   };
   /** Web guides: boards the daily refresh samples by their fixed roster. */

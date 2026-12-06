@@ -789,19 +789,15 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       </p>)}
       {unlockExample && <section className="guide-unlock-example" aria-label={unlockExample.title}>
         <h4>{unlockExample.title}</h4>
-        <p>{unlockExample.note}</p>
-        {unlockExample.lineups.map(({ label, unitIds }) => <figure key={label}>
-          <figcaption>{label}</figcaption>
-          <ul role="list" aria-label={label}>
-            {unitIds.map(id => {
-              const unit = unitMap.get(id);
-              return unit && <li key={id}>
-                <img className={"guide-piece-portrait cost-" + unit.cost} src={unit.image}
-                  width={38} height={38} loading="lazy" decoding="async" alt={unit.name} title={unit.name} />
-              </li>;
-            })}
-          </ul>
-        </figure>)}
+        {unlockExample.lineups.map(({ label, unitIds }) => <ul key={label} role="list" aria-label={label}>
+          {unitIds.map(id => {
+            const unit = unitMap.get(id);
+            return unit && <li key={id}>
+              <img className={"guide-piece-portrait cost-" + unit.cost} src={unit.image}
+                width={38} height={38} loading="lazy" decoding="async" alt={unit.name} title={unit.name} />
+            </li>;
+          })}
+        </ul>)}
       </section>}
       {mainBoardActive && notes.starHint && <p className="star-hint">{notes.starHint}</p>}
       {mainBoardActive && advice && <p className="guide-patch-advice">
