@@ -312,7 +312,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "mosher-yasuo-yone": { slug: "mosher-yasuo-yone", boards: {
     "edad46b7-e909-4233-b0c5-79d6899db862": "lv8",
   } },
-  "true-damage-akali": { slug: "true-damage-akali", boards: {
+  "true-damage-akali": { slug: "true-damage-akali", searchAliases: { "lv9": ["真实伤害亚索", "真伤亚索阿卡丽"] }, boards: {
     "bace6643-9e7b-4b21-9ceb-36e58a535ee4": "lv9",
     "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7": "lv8",
   } },

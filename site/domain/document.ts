@@ -59,6 +59,12 @@ export interface Section {
   summaryBlockId?: string;
   /** Guide-level search nicknames written on the site; they open the default board. */
   searchAliases?: string[];
+  /** Temporary unlock rosters shown in the guide prose. */
+  unlockExample?: {
+    title: string;
+    note: string;
+    lineups: { label: string; unitIds: string[] }[];
+  };
   /** Web guides: boards the daily refresh samples by their fixed roster. */
   statsTeamIds?: string[];
   generatedRegions?: Record<string, { textId: string; imageId: string }>;
