@@ -8307,7 +8307,7 @@
       "winRate": 0.0
     },
     {
-      "sectionId": "sample-block-0854",
+      "sectionId": "choreo-ahri-alune",
       "population": 8,
       "roster": [
         "ahri",
@@ -8329,23 +8329,23 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        9064,
-        11577,
-        20703,
-        25920,
-        26742,
-        25007,
-        22089,
-        14963
+        10390,
+        13222,
+        24198,
+        30262,
+        31609,
+        29963,
+        26419,
+        18053
       ],
-      "games": 156065,
+      "games": 184116,
       "observedOn": "2026-12-06",
-      "mean": 4.84,
-      "topFourRate": 0.43099990388620124,
-      "winRate": 0.05807836478390414
+      "mean": 4.88,
+      "topFourRate": 0.4240370201394773,
+      "winRate": 0.056431814725499144
     },
     {
-      "sectionId": "sample-block-0854",
+      "sectionId": "choreo-ahri-alune",
       "population": 9,
       "roster": [
         "ahri",
@@ -8368,20 +8368,59 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        10540,
-        12994,
-        11883,
-        7439,
-        4245,
-        2225,
-        1120,
-        382
+        12111,
+        15045,
+        14047,
+        8827,
+        5014,
+        2630,
+        1369,
+        448
       ],
-      "games": 50828,
+      "games": 59491,
       "observedOn": "2026-12-06",
-      "mean": 2.9,
-      "topFourRate": 0.843157314865822,
-      "winRate": 0.20736601872983396
+      "mean": 2.92,
+      "topFourRate": 0.8409675413087694,
+      "winRate": 0.20357701164882083
+    },
+    {
+      "sectionId": "choreo-ahri-alune",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "alune",
+        "dr-mundo",
+        "garen",
+        "k-sante",
+        "leona",
+        "malzahar",
+        "nidalee",
+        "yone"
+      ],
+      "querySignature": "[9,[\"ahri\",\"alune\",\"dr-mundo\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"nidalee\",\"yone\"]]",
+      "build": "6072346",
+      "conditions": {
+        "kind": "full",
+        "teamId": "bf115920-cb06-4b4b-beaf-81a9895b16aa",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Nidalee19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        18230,
+        17236,
+        13694,
+        8690,
+        4774,
+        2698,
+        1406,
+        484
+      ],
+      "games": 67212,
+      "observedOn": "2026-12-06",
+      "mean": 2.71,
+      "topFourRate": 0.8607093971314647,
+      "winRate": 0.2712313277390942
     },
     {
       "sectionId": "jazz-demon-vayne",

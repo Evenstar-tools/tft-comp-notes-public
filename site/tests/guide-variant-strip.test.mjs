@@ -37,7 +37,7 @@ const placement = { minGames: 100, greenThrough: 3.4, redFrom: 4.25 };
 const metatft = "https://www.metatft.com/explorer?tab=comps";
 
 test("the Ahri main board stays below its nine-level upgrade after a ten-unit override", () => {
-  const section = publication.sections.find(section => section.id === "sample-block-0854");
+  const section = publication.sections.find(section => section.id === "choreo-ahri-alune");
   const [main, upgrade] = sectionTeams(section);
   const overridden = { ...main, pieces: [...main.pieces, upgrade.pieces[1], upgrade.pieces[0]] };
   const rows = guidePromotionRows([overridden, upgrade], () => undefined, placement, { section });
@@ -203,6 +203,24 @@ test("Choreographer Ahri uses the all-level core for recommendations", () => {
   assert.equal(filters.get("tab"), "units");
   assert.equal(filters.has("level"), false);
   assert.deepEqual(filters.getAll("trait"), []);
+});
+
+test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mundo", () => {
+  const sectionId = "choreo-ahri-alune";
+  const section = publication.sections.find(section => section.id === sectionId);
+  const teams = sectionTeams(section);
+  const [eight, mundo, nidalee] = ["lv8-alune", "lv9-alune", "lv9-nidalee"].map(slug => resolveBoardTeamId(sectionId, slug));
+  assert.equal(section.primaryTeamId, eight);
+  assert.deepEqual(teams.map(team => team.id), [eight, mundo, nidalee]);
+  assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[nidalee, mundo]]);
+
+  const original = publication.sections.find(section => section.id === "sample-block-0854");
+  assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
+  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech")]);
+  const row = read("guide-family-stats").rows.find(row => row.clusterId === "430001");
+  assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
+  const fixed = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.conditions?.kind === "full");
+  assert.deepEqual(fixed.map(row => row.conditions.teamId), [eight, mundo, nidalee]);
 });
 
 test("Hyperpop keeps one streamlined three-stage route across levels six, eight and nine", () => {

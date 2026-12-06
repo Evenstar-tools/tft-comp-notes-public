@@ -26659,11 +26659,11 @@
         {
           "id": "sample-block-1019",
           "type": "text",
-          "text": "法装和坦装来得早就能进，优先走八级「阿狸 + 拉露恩」双 C，稳血后再拉九补蒙多。",
+          "text": "法系开局，八级先找到梅尔、两星阿狸和两星前排，稳血后上九解锁史密奇。",
           "elements": [
             {
               "text_run": {
-                "content": "法装和坦装来得早就能进，优先走八级「阿狸 + 拉露恩」双 C，稳血后再拉九补蒙多。"
+                "content": "法系开局，八级先找到梅尔、两星阿狸和两星前排，稳血后上九解锁史密奇。"
               }
             }
           ]
@@ -26674,7 +26674,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "打法：速八运营",
+                "content": "打法：84",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -26686,69 +26686,7 @@
             }
           ],
           "level": 0,
-          "text": "打法：速八运营"
-        },
-        {
-          "id": "ahri-alune-heading",
-          "type": "heading",
-          "text": "八级 · 阿狸拉露恩",
-          "elements": [
-            {
-              "text_run": {
-                "content": "八级 · 阿狸拉露恩"
-              }
-            }
-          ],
-          "level": 3
-        },
-        {
-          "id": "ahri-alune",
-          "type": "bullet",
-          "text": "七级上四名不同的心之钢或天才提前开拉露恩。法装与坦装早成型就能直接定阵，八级找两星阿狸、拉露恩和一张两星四费前排稳血。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "七级上四名不同的心之钢或天才提前开拉露恩。法装与坦装早成型就能直接定阵，八级找两星阿狸、拉露恩和一张两星四费前排稳血。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "ahri-alune-items",
-          "type": "bullet",
-          "text": "聚光灯优先给阿狸。阿狸拿青龙刀、法爆、大帽；拉露恩拿青龙刀、鬼书、法爆补重伤和二次输出；蕾欧娜和盖伦谁先两星谁吃石像鬼三件套。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "聚光灯优先给阿狸。阿狸拿青龙刀、法爆、大帽；拉露恩拿青龙刀、鬼书、法爆补重伤和二次输出；蕾欧娜和盖伦谁先两星谁吃石像鬼三件套。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "ahri-alune-lv9-heading",
-          "type": "heading",
-          "text": "九级 · 补蒙多",
-          "elements": [
-            {
-              "text_run": {
-                "content": "九级 · 补蒙多"
-              }
-            }
-          ],
-          "level": 3
-        },
-        {
-          "id": "ahri-alune-lv9",
-          "type": "bullet",
-          "text": "八级双 C 和前排两星后存钱上九，补蒙多医生开三经纪人拉上限。大后期永恩无装时，佛耶戈位可换两星五费单挂。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "八级双 C 和前排两星后存钱上九，补蒙多医生开三经纪人拉上限。大后期永恩无装时，佛耶戈位可换两星五费单挂。"
-              }
-            }
-          ]
+          "text": "打法：84"
         },
         {
           "id": "choreo-ahri-flex-eight",
@@ -26766,11 +26704,11 @@
         {
           "id": "choreo-ahri-flex-entry",
           "type": "bullet",
-          "text": "七级未开出拉露恩、八级先摸到梅尔时走这条备选线。前期妮蔻带回蓝法装，莉莉娅带肉装。",
+          "text": "妮蔻带回蓝法装，莉莉娅带肉装。八级先摸到梅尔时可定阵。",
           "elements": [
             {
               "text_run": {
-                "content": "七级未开出拉露恩、八级先摸到梅尔时走这条备选线。前期妮蔻带回蓝法装，莉莉娅带肉装。"
+                "content": "妮蔻带回蓝法装，莉莉娅带肉装。八级先摸到梅尔时可定阵。"
               }
             }
           ]
@@ -26826,30 +26764,6 @@
           "level": 3
         },
         {
-          "id": "choreo-ahri-alune-loadout",
-          "type": "text",
-          "text": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "choreo-ahri-alune-lv9-loadout",
-          "type": "text",
-          "text": "棋盘配装 · 九级 · 补蒙多\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "棋盘配装 · 九级 · 补蒙多\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
-              }
-            }
-          ]
-        },
-        {
           "id": "choreo-ahri-flex-loadout-0",
           "type": "text",
           "text": "棋盘配装 · 八级 · 双编舞双法阿狸\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。",
@@ -26877,181 +26791,10 @@
       "kind": "guide",
       "teams": [
         {
-          "id": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-          "name": "八级 · 阿狸拉露恩",
-          "category": "待分类",
-          "notes": "七级先开拉露恩，八级找两星阿狸、拉露恩和前排稳血。",
-          "revision": 2,
-          "updatedAt": "2026-12-04T06:00:00.000000+00:00",
-          "sectionId": "sample-block-0854",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "alune8-garen",
-              "unitId": "garen",
-              "position": 1,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SteraksGage"
-              ]
-            },
-            {
-              "instanceId": "alune8-leona",
-              "unitId": "leona",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "alune8-ksante",
-              "unitId": "k-sante",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune8-viego",
-              "unitId": "viego",
-              "position": 7,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune8-yone",
-              "unitId": "yone",
-              "position": 13,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune8-malzahar",
-              "unitId": "malzahar",
-              "position": 21,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune8-alune",
-              "unitId": "alune",
-              "position": 24,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_JeweledGauntlet"
-              ]
-            },
-            {
-              "instanceId": "alune8-ahri",
-              "unitId": "ahri",
-              "position": 27,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
-          "name": "九级 · 补蒙多",
-          "category": "待分类",
-          "notes": "八级双 C 和前排两星后存钱上九，补蒙多医生开三经纪人。",
-          "revision": 1,
-          "updatedAt": "2026-12-04T06:00:00.000000+00:00",
-          "sectionId": "sample-block-0854",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "alune9-garen",
-              "unitId": "garen",
-              "position": 1,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SteraksGage"
-              ]
-            },
-            {
-              "instanceId": "alune9-mundo",
-              "unitId": "dr-mundo",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune9-leona",
-              "unitId": "leona",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "alune9-ksante",
-              "unitId": "k-sante",
-              "position": 10,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune9-viego",
-              "unitId": "viego",
-              "position": 7,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune9-yone",
-              "unitId": "yone",
-              "position": 13,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune9-malzahar",
-              "unitId": "malzahar",
-              "position": 21,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "alune9-alune",
-              "unitId": "alune",
-              "position": 24,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_JeweledGauntlet"
-              ]
-            },
-            {
-              "instanceId": "alune9-ahri",
-              "unitId": "ahri",
-              "position": 27,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
-              ]
-            }
-          ]
-        },
-        {
           "id": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
           "name": "八级 · 双编舞双法阿狸",
           "category": "待分类",
-          "notes": "未开拉露恩、八级先摸到梅尔时走这盘，阿狸和前排各两星一张再存钱上九。",
+          "notes": "八级先来梅尔时走这盘，阿狸和前排各两星一张再存钱上九。",
           "revision": 1,
           "updatedAt": "2026-11-28T14:16:16.232985+00:00",
           "sectionId": "sample-block-0854",
@@ -27228,13 +26971,568 @@
         }
       ],
       "team": {
+        "id": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+        "name": "八级 · 双编舞双法阿狸",
+        "category": "待分类",
+        "notes": "八级先来梅尔时走这盘，阿狸和前排各两星一张再存钱上九。",
+        "revision": 1,
+        "updatedAt": "2026-11-28T14:16:16.232985+00:00",
+        "sectionId": "sample-block-0854",
+        "boardRole": "stage",
+        "pieces": [
+          {
+            "instanceId": "e7ad9186-b594-4bfb-9c6d-d63c9a08de27",
+            "unitId": "k-sante",
+            "position": 4,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "fb686836-a96b-47be-9804-23bc5ece6bfc",
+            "unitId": "leona",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "830030a5-9960-4b98-a57d-e1000a28db43",
+            "unitId": "garen",
+            "position": 5,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SteraksGage"
+            ]
+          },
+          {
+            "instanceId": "11ae34d1-8a2f-4543-934b-2d6fc26be9ca",
+            "unitId": "swain",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "0dd4625a-f0d7-4997-a618-48fe59ca525c",
+            "unitId": "galio",
+            "position": 2,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "b4b2a7e7-faa6-4d45-85d0-0173be63d08f",
+            "unitId": "lucian",
+            "position": 21,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "add67135-d7c9-4904-8cd1-682c9b363b08",
+            "unitId": "mel",
+            "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "ab8ce022-4334-4c03-a6f4-0278dfbf915b",
+            "unitId": "ahri",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_Leviathan",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          }
+        ]
+      },
+      "summaryBlockId": "sample-block-1019",
+      "primaryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+      "stageTeamIds": [
+        "1c6360bc-59b9-4134-98d3-3795b30cf53a"
+      ],
+      "reroll": {
+        "entryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+        "stages": [
+          {
+            "teamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+            "name": "8级 · 双编舞双法",
+            "notes": "八级先来梅尔时走这盘，阿狸和前排各两星一张再存钱上九。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
+            "parentTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
+            "name": "九级 · 三编舞史密奇",
+            "notes": "梅尔分支上九，先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双舞者。",
+            "boardRole": "stage"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
+    },
+    {
+      "id": "choreo-ahri-alune",
+      "title": "编舞师阿狸拉露恩",
+      "category": "阵容储备",
+      "blocks": [
+        {
+          "id": "choreo-ahri-alune-summary",
+          "type": "text",
+          "text": "法装和坦装来得早就能进。七级解锁拉露恩，八级找齐阿狸、拉露恩和两星前排，稳血后升九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "法装和坦装来得早就能进。七级解锁拉露恩，八级找齐阿狸、拉露恩和两星前排，稳血后升九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-style",
+          "type": "text",
+          "text": "打法：84",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：84"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ahri-alune-heading",
+          "type": "heading",
+          "text": "八级 · 阿狸拉露恩",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 阿狸拉露恩"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ahri-alune",
+          "type": "bullet",
+          "text": "七级上四名不同的心之钢或天才提前开拉露恩。法装与坦装早成型就能直接定阵，八级找两星阿狸、拉露恩和一张两星四费前排稳血。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级上四名不同的心之钢或天才提前开拉露恩。法装与坦装早成型就能直接定阵，八级找两星阿狸、拉露恩和一张两星四费前排稳血。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ahri-alune-items",
+          "type": "bullet",
+          "text": "聚光灯优先给阿狸。拉露恩补重伤，蕾欧娜和盖伦谁先两星谁接肉装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "聚光灯优先给阿狸。拉露恩补重伤，蕾欧娜和盖伦谁先两星谁接肉装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ahri-alune-lv9-heading",
+          "type": "heading",
+          "text": "九级 · 补蒙多",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 补蒙多"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ahri-alune-lv9",
+          "type": "bullet",
+          "text": "八级双 C 和前排两星后存钱上九，补蒙多开三经纪人。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级双 C 和前排两星后存钱上九，补蒙多开三经纪人。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-nidalee-heading",
+          "type": "heading",
+          "text": "九级 · 奈德丽换佛耶戈",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 奈德丽换佛耶戈"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "choreo-ahri-alune-nidalee-advice",
+          "type": "bullet",
+          "text": "蒙多留场，摸到奈德丽换佛耶戈。三编舞、三经纪人和双天才保留，剩余法装可留给奈德丽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "蒙多留场，摸到奈德丽换佛耶戈。三编舞、三经纪人和双天才保留，剩余法装可留给奈德丽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-nidalee-source",
+          "type": "text",
+          "text": "奈德丽换位来源：TFT Academy",
+          "elements": [
+            {
+              "text_run": {
+                "content": "奈德丽换位来源：TFT Academy",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tftacademy.com/tierlist/comps/set-19-ahri-alune"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-loadouts",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "choreo-ahri-alune-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-lv9-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补蒙多\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补蒙多\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-nidalee-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 奈德丽换佛耶戈\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 奈德丽换佛耶戈\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "guide",
+      "teams": [
+        {
+          "id": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+          "name": "八级 · 阿狸拉露恩",
+          "category": "待分类",
+          "notes": "七级先开拉露恩，八级找两星阿狸、拉露恩和前排稳血。",
+          "revision": 2,
+          "updatedAt": "2026-12-04T06:00:00.000000+00:00",
+          "sectionId": "choreo-ahri-alune",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "alune8-garen",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "alune8-leona",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "alune8-ksante",
+              "unitId": "k-sante",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune8-viego",
+              "unitId": "viego",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune8-yone",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune8-malzahar",
+              "unitId": "malzahar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune8-alune",
+              "unitId": "alune",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "alune8-ahri",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
+          "name": "九级 · 补蒙多",
+          "category": "待分类",
+          "notes": "八级双 C 和前排两星后存钱上九，补蒙多医生开三经纪人。",
+          "revision": 1,
+          "updatedAt": "2026-12-04T06:00:00.000000+00:00",
+          "sectionId": "choreo-ahri-alune",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "alune9-garen",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "alune9-mundo",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune9-leona",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "alune9-ksante",
+              "unitId": "k-sante",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune9-viego",
+              "unitId": "viego",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune9-yone",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune9-malzahar",
+              "unitId": "malzahar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "alune9-alune",
+              "unitId": "alune",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "alune9-ahri",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bf115920-cb06-4b4b-beaf-81a9895b16aa",
+          "name": "九级 · 奈德丽换佛耶戈",
+          "category": "待分类",
+          "notes": "蒙多留场，摸到奈德丽换佛耶戈。保留三编舞、三经纪人和双天才。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:26:28+00:00",
+          "sectionId": "choreo-ahri-alune",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "5f285f47-7770-4372-8db7-38f0cb0d0f3d",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "8f79cb88-ebac-4ed8-a1d5-8eb0f9604016",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3a8d9595-9dff-44e9-9159-3d3915073884",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "e771ad5e-788f-44ae-8b7e-a7d8ee468337",
+              "unitId": "k-sante",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7caa4ff1-21c4-4189-9a0e-46edd84cae99",
+              "unitId": "nidalee",
+              "position": 7,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "ebfb2c21-2d76-4411-9084-77c89ffe0487",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a32bbb60-3124-480f-a85c-49605d3d6155",
+              "unitId": "malzahar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9436e92c-79b4-4d92-8205-f576a6e3e9d0",
+              "unitId": "alune",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "71cd1912-54c3-4edb-85c3-e7a3d256f255",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        }
+      ],
+      "team": {
         "id": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
         "name": "八级 · 阿狸拉露恩",
         "category": "待分类",
         "notes": "七级先开拉露恩，八级找两星阿狸、拉露恩和前排稳血。",
         "revision": 2,
         "updatedAt": "2026-12-04T06:00:00.000000+00:00",
-        "sectionId": "sample-block-0854",
+        "sectionId": "choreo-ahri-alune",
         "boardRole": "stage",
         "pieces": [
           {
@@ -27309,12 +27607,11 @@
           }
         ]
       },
-      "summaryBlockId": "sample-block-1019",
+      "summaryBlockId": "choreo-ahri-alune-summary",
       "primaryTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
       "stageTeamIds": [
         "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
-        "b8f3e967-922d-4a3a-83c4-c62d111b208f",
-        "1c6360bc-59b9-4134-98d3-3795b30cf53a"
+        "bf115920-cb06-4b4b-beaf-81a9895b16aa"
       ],
       "reroll": {
         "entryTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
@@ -27333,17 +27630,10 @@
             "boardRole": "stage"
           },
           {
-            "teamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
-            "parentTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-            "name": "8级 · 双编舞双法",
-            "notes": "未开拉露恩、八级先来梅尔时走这盘，阿狸和前排各两星一张再上九。",
-            "boardRole": "stage"
-          },
-          {
-            "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
-            "parentTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
-            "name": "九级 · 三编舞史密奇",
-            "notes": "梅尔分支上九，先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双舞者。",
+            "teamId": "bf115920-cb06-4b4b-beaf-81a9895b16aa",
+            "parentTeamId": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
+            "name": "九级 · 奈德丽换佛耶戈",
+            "notes": "蒙多留场，摸到奈德丽换佛耶戈。保留三编舞、三经纪人和双天才。",
             "boardRole": "stage"
           }
         ],

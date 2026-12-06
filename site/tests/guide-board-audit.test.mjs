@@ -197,11 +197,11 @@ test("reviewed screenshot positions are preserved and a moved piece cannot keep 
   assert.ok(issues.some(issue => issue.rule === "stoneplate-crowded" && issue.severity === "error"));
 });
 
-test("the 14 featured guides pass on the combined public boards and retain roles, routes and catalog parity", () => {
+test("featured guides pass on the combined public boards and retain roles, routes and catalog parity", () => {
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: 14, boards: 60, errors: 0, warnings: 0, waived: 15 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 61, errors: 0, warnings: 0, waived: 15 });
   const catalog = buildFamilyCatalog(preview);
   const selected = new Map();
   const roleOrder = ["主C", "主坦", "副C"];
@@ -312,25 +312,28 @@ test("the 14 featured guides pass on the combined public boards and retain roles
   assert.ok(mergedBoard.pieces.filter(piece => piece.alternate).length <= 2, "editBoard must never exceed 2 alternates");
 });
 
-test("all four Ahri boards keep their own operating copy", () => {
+test("each Ahri board keeps its own operating copy after the Alune split", () => {
   const publication = prepareAuditPublication(preview);
-  const section = publication.sections.find(section => section.id === "sample-block-0854");
   const expected = new Map([
     ["f056", "ahri-alune"],
     ["0854", "ahri-alune-lv9"],
+    ["16aa", "choreo-ahri-alune-nidalee-advice"],
     ["208f", "choreo-ahri-flex-entry"],
     ["f53a", "choreo-ahri-flex-shop"],
   ]);
-  for (const team of sectionTeams(section)) {
-    const { current } = guideBody(section, team);
-    const boardPassages = current.filter(block => [...expected.values()].includes(block.id));
-    assert.deepEqual(boardPassages.map(block => block.id), [expected.get(team.id.slice(-4))], team.name);
-    assert.ok(boardPassages[0].text.trim(), team.name);
-    if (team.id.startsWith("f4ce186b-")) {
-      assert.match(boardPassages[0].text, /七级.*开拉露恩.*八级找两星阿狸/);
+  const sections = publication.sections.filter(section => ["sample-block-0854", "choreo-ahri-alune"].includes(section.id));
+  for (const section of sections) {
+    for (const team of sectionTeams(section)) {
+      const { current } = guideBody(section, team);
+      const boardPassages = current.filter(block => [...expected.values()].includes(block.id));
+      assert.deepEqual(boardPassages.map(block => block.id), [expected.get(team.id.slice(-4))], team.name);
+      assert.ok(boardPassages[0].text.trim(), team.name);
+      if (team.id.startsWith("f4ce186b-")) {
+        assert.match(boardPassages[0].text, /七级.*开拉露恩.*八级找两星阿狸/);
+      }
     }
   }
-  assert.equal(sectionTeams(section).length, expected.size);
+  assert.equal(sections.flatMap(sectionTeams).length, expected.size);
 });
 
 test("every published guide passes strict board and copy compliance with zero errors and warnings", () => {

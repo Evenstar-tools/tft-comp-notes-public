@@ -16,13 +16,14 @@
     {
       "clusterId": "430001",
       "sourceName": "Choreographer Ahri",
-      "name": "编舞师阿狸",
-      "sectionId": "sample-block-0854",
+      "name": "编舞师阿狸拉露恩",
+      "sectionId": "choreo-ahri-alune",
       "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
       "landingTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
       "aliases": [
         "阿狸拉露恩",
-        "编舞阿狸",
+        "编舞阿狸拉露恩",
+        "天才阿狸",
         "K/DA阿狸"
       ],
       "carryIds": [

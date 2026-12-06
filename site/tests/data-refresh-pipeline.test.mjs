@@ -486,7 +486,7 @@ test("the homepage counts approved system cores with the current native cohort a
   assert.match(lowCount(check([])), /仅 2 套/);
 
   const first = raw.entries.find(entry => entry.sectionId === "sample-block-0338");
-  const second = raw.entries.find(entry => entry.sectionId === "sample-block-0854");
+  const second = raw.entries.find(entry => entry.sectionId === "choreo-ahri-alune");
   const manual = [{ ...first, override: "pin", pinOrder: 1 }, { ...second, override: "include", manualBadge: "站主推荐" }];
   assert.equal(lowCount(check(manual)), undefined);
   const jinxAdvice = raw.entries.find(entry => entry.sectionId === "sample-block-1110");
