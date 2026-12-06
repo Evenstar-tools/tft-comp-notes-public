@@ -274,7 +274,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
   } },
   "choreo-ahri-alune": { slug: "choreo-ahri-alune", searchAliases: {
-    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "K/DA阿狸", "天才阿狸"],
+    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
     "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
     "lv9-nidalee": ["阿狸奈德丽", "阿狸豹女", "天才豹女", "编舞狐狸天才豹女"],
   }, boards: {
