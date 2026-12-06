@@ -680,21 +680,19 @@ export function augmentInfo(site, query) {
   const rows = data.augmentCatalog.rows;
   const termsOf = row => [row.name, row.english, row.id].filter(Boolean).map(mod.guideSearch.guideSearchKey);
   const entry = rows.find(row => termsOf(row).includes(key)) ?? rows.find(row => termsOf(row).some(term => term.includes(key)));
-  const hero = data.heroAugments.find(row => [row.label, row.name, row.id].some(text => text && mod.guideSearch.guideSearchKey(text).includes(key)));
+  const matchingHero = data.heroAugments.find(row => [row.label, row.name, row.id].some(text => text && mod.guideSearch.guideSearchKey(text).includes(key)));
+  const hero = matchingHero && mod.heroAugments.heroAugmentForUnit(matchingHero.unitId, site.season.id);
   if (!entry && !hero) return;
   // 与海克斯页（app/augments/page.tsx + AugmentLibrary）同一取数：只认当前赛季、当前补丁的选取快照。
   const library = mod.augmentLibrary;
-  const pbePatch = /^s19-pbe-(\d+\.\d+)(?:\.|$)/.exec(site.season.id)?.[1] ?? "";
-  const launchPatch = mod.versionUpdates.isLiveLaunchTransition(data.currentPatch)
-    ? (data.currentPatch.metaTftPatch?.patch ?? "") + (data.currentPatch.metaTftPatch?.bPatch ?? "") : undefined;
-  const results = library.currentSelectionSnapshot(library.selectionSnapshots(data.augmentResults), 19,
-    launchPatch === undefined ? "pbe" : "live", launchPatch ?? pbePatch);
-  const result = entry && results?.rows.find(row => (launchPatch === undefined || (row.games ?? 0) >= 100) &&
+  const edition = library.currentAugmentEdition(data.currentPatch);
+  const results = library.currentSelectionSnapshot(library.selectionSnapshots(data.augmentResults), edition.season, edition.realm, edition.patch);
+  const result = entry && results?.rows.find(row => (!edition.launchTransition || (row.games ?? 0) >= 100) &&
     library.matchSelectionEntry(row, rows)?.id === entry.id);
   return {
     id: entry?.id ?? hero.id, name: entry?.name ?? hero.label, english: entry?.english ?? hero.name,
     rarity: entry?.rarity ?? hero.rarity, rounds: entry?.rounds ?? (hero ? [hero.round] : []),
-    effect: entry?.effect ?? hero.ability, kind: entry?.kind,
+    effect: hero?.effect ?? entry?.effect ?? hero?.ability, kind: entry?.kind,
     heroAugment: hero && { unit: names(site).unit(hero.unitId), role: hero.role,
       gear: hero.gear?.map(entry => ({ label: entry.label, items: entry.items.map(id => names(site).item(id)), note: entry.note })) },
     stats: result && { grade: result.grade, mean: round(result.mean, 3), topFourRate: round(result.top4, 4), games: result.games,

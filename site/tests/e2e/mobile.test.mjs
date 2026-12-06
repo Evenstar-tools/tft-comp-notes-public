@@ -54,6 +54,14 @@ test("手机端首页、梯队与气泡、攻略和发布管理无横向溢出",
       assert.deepEqual(outOfBounds, [], width + "px 气泡图有内容移出视口");
     }
     await guest.setViewportSize(mobile);
+    await goto(guest, "/heroes?unit=katarina");
+    const builds = guest.locator(".conditional-gear");
+    await builds.getByRole("heading", { name: "三件套", exact: true }).waitFor();
+    await builds.getByRole("cell", { name: "200", exact: true }).waitFor();
+    await builds.getByRole("combobox", { name: "星级" }).selectOption("3");
+    await builds.getByRole("cell", { name: "300", exact: true }).waitFor();
+    await assertNoHorizontalOverflow(guest);
+
     await goto(guest, guidePath);
     await guest.getByRole("heading", { level: 1 }).waitFor();
     await assertNoHorizontalOverflow(guest);

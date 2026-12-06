@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import currentPatch from "../../data/current-patch.json" with { type: "json" };
+import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
+import { withSite } from "./support/server.mjs";
+
+test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩默认排位", {
+  skip: currentPatch.seasonId !== "s19-live",
+}, async t => {
+  await withSite(t, "ranked-reference", async site => {
+    const guest = await site.newPage("ranked-reference-guest", { viewport: mobile });
+
+    await goto(guest, "/traits/medley?group=28");
+    const fit = guest.locator(".medley-fit-card").first();
+    await fit.getByLabel("完整终盘阵容").waitFor();
+    assert.match(await fit.locator(".medley-roster-items img").first().getAttribute("src"), /^\/assets\/items\//);
+    await assertNoHorizontalOverflow(guest);
+    await fit.getByRole("link", { name: /^查看阵容：/ }).click();
+    await guest.waitForURL("**/guides/**");
+    await guest.locator("[data-guide-team-id]").first().waitFor();
+
+    await goto(guest, "/augments?id=DA_Annie19_HeroAugment");
+    await guest.getByRole("link", { name: /正式服强化效果/ }).waitFor();
+    await guest.getByRole("link", { name: "对照常规技能" }).click();
+    await guest.waitForURL("**/heroes?**");
+    const skills = guest.getByRole("group", { name: "技能形态" });
+    const enhanced = skills.getByRole("button", { name: "强化后", exact: true, pressed: true });
+    await enhanced.waitFor();
+    const ability = guest.locator(".hero-skill .ability-text");
+    const enhancedAbility = await ability.textContent();
+    await skills.getByRole("button", { name: "常规", exact: true }).click();
+    await skills.getByRole("button", { name: "常规", exact: true, pressed: true }).waitFor();
+    assert.notEqual(await ability.textContent(), enhancedAbility);
+    await assertNoHorizontalOverflow(guest);
+
+    await goto(guest, "/augments?view=stats");
+    const scopes = guest.getByRole("navigation", { name: "赛季与服务器" });
+    await scopes.locator('[aria-current="page"]').filter({ hasText: "S19 正式服" }).waitFor();
+    await scopes.getByRole("link", { name: "S18 正式服", exact: true }).click();
+    await guest.getByRole("region", { name: "强化选取数据" }).getByRole("row").nth(1).waitFor();
+    await assertNoHorizontalOverflow(guest);
+  });
+});

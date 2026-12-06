@@ -6,7 +6,7 @@ import "./medley.css";
 
 export const metadata: Metadata = {
   title: "合奏组合",
-  description: "S19 PBE 合奏搭档速查，随公开攻略库自动计算适配阵容、完整终盘头像、过渡留牌与主 C 接装。",
+  description: "S19 合奏搭档速查，查看适配阵容、过渡留牌和主 C 接装。",
 };
 
 export const dynamic = "force-dynamic";

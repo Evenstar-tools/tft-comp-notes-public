@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Minus, Search,
 import { TraitBadge } from "@/components/Glyphs";
 import { itemMap, traitMap, unitMap } from "@/data";
 import catalog from "@/data/medley-groups.json";
+import { preferredItemImage } from "@/domain/item-art";
 import type { MedleyBoardPiece, MedleyGuideFit, MedleySyncMeta } from "@/domain/medley-fit";
 import { smeechUnlockPath } from "@/domain/smeech-links";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
@@ -85,8 +86,9 @@ function BoardPieceTile({ piece, fullWidth }: { piece: MedleyBoardPiece; fullWid
     <div className="medley-roster-items">
       {piece.items.slice(0, 3).map((itemId, itemIndex) => {
         const item = itemMap.get(itemId);
-        return item?.image
-          ? <img key={`${itemId}-${itemIndex}`} src={item.image} alt={item.name} title={item.name} width={18} height={18} loading="lazy" decoding="async" />
+        const image = preferredItemImage(item);
+        return item && image
+          ? <img key={`${itemId}-${itemIndex}`} src={image} alt={item.name} title={item.name} width={18} height={18} loading="lazy" decoding="async" />
           : null;
       })}
     </div>
@@ -139,12 +141,13 @@ function MedleyChecksStrip({ fit }: { fit: MedleyGuideFit }) {
         <span className="medley-mini-items">
           {handoff.itemIds.map((itemId, idx) => {
             const item = itemMap.get(itemId);
+            const image = preferredItemImage(item);
             const row = handoff.evidence?.find(sample => sample.itemId === itemId);
             const title = row && item
               ? `${item.name} · ${row.stars} 星 ${formatGameCount(row.equipped.games)} 场，均名 ${row.equipped.mean.toFixed(2)}。未带时 ${row.alternatives.mean.toFixed(2)}。`
               : item?.name;
-            return item?.image
-              ? <img key={`${itemId}-${idx}`} src={item.image} alt={item.name} title={title} width={20} height={20} loading="lazy" decoding="async" />
+            return item && image
+              ? <img key={`${itemId}-${idx}`} src={image} alt={item.name} title={title} width={20} height={20} loading="lazy" decoding="async" />
               : null;
           })}
         </span>
@@ -506,7 +509,7 @@ export function MedleyLibrary({
               </div>}
           </section>}
         </> : <div className="medley-empty-box">
-          <p>{syncMeta.editionMatched ? "这组暂无已核对的适配阵容，可按常规运营过渡。" : "当前站点攻略库非 S19 PBE 版本，暂未自动匹配合奏阵容。"}</p>
+          <p>{syncMeta.verification ? "这组暂无适配阵容。" : "当前赛季的合奏分组待核对。"}</p>
           <button type="button" onClick={resetToAll}>返回全部 40 组</button>
         </div>}
       </div>;
@@ -567,15 +570,16 @@ export function MedleyLibrary({
 
     <footer className="medley-source">
       <span>
-        {syncMeta.editionMatched
-          ? `已按当前公开攻略库自动计算（共 ${syncMeta.guideCount} 套 S19 阵容${syncTime ? ` · 同步于 ${syncTime}` : ""}），新增或更新攻略发布后自动重算`
-          : "合奏表对应 S19 PBE，与当前攻略版本不同时自动停用适配推荐"}
+        {syncMeta.verification
+          ? `参考 ${syncMeta.guideCount} 套公开攻略${syncTime ? ` · 同步于 ${syncTime}` : ""}`
+          : "当前赛季的合奏分组待核对"}
       </span>
-      <span className="medley-source-links">
-        <span>资料核对 {catalog.checkedOn}</span>
-        <a href={catalog.sources.maomi} target="_blank" rel="noreferrer">猫咪 TFT <ArrowUpRight size={13} aria-hidden="true" /></a>
-        <a href={catalog.sources.tftips} target="_blank" rel="noreferrer">TFTips 对照 <ArrowUpRight size={13} aria-hidden="true" /></a>
-      </span>
+      {syncMeta.verification && <span className="medley-source-links">
+        <span>资料核对 {syncMeta.verification.checkedOn}</span>
+        {syncMeta.verification.sources.map(source => <a key={source.href} href={source.href} target="_blank" rel="noreferrer">
+          {source.label} <ArrowUpRight size={13} aria-hidden="true" />
+        </a>)}
+      </span>}
     </footer>
 
     {drawerState && <dialog ref={drawerRef} className="medley-drawer" aria-label={drawerState.fit.title}

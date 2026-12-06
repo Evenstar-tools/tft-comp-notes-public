@@ -53,7 +53,11 @@ export function HeroSkill({ unit, augment, defaultAugmented = false, augmented, 
   const enhanced = augment && (augmented ?? localAugmented) ? augment : undefined;
   const setMode = onAugmentedChange ?? setLocalAugmented;
   const name = enhanced?.label ?? unit.abilityName;
-  const mana = enhanced ? enhanced.startingMana + "/" + enhanced.maxMana : unit.mana;
+  const mana = enhanced
+    ? enhanced.startingMana !== undefined && enhanced.maxMana !== undefined
+      ? enhanced.startingMana + "/" + enhanced.maxMana
+      : undefined
+    : unit.mana;
   const role = enhanced?.role ?? augment?.baseRole;
   const bonuses = [...traitMemberBonuses].flatMap(([traitId, entries]) => {
     const bonus = entries.find(entry => entry.unitId === unit.id);

@@ -2,10 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { itemMap, season } from "@/data";
-import buildSource from "@/data/conditional-gear-unit-ids.json";
+import { itemMap } from "@/data";
 import itemReference from "@/data/item-reference.json";
 import { maxLockedGearItems } from "@/domain/conditional-gear";
+import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { gearHref, gearMatches, itemName } from "@/domain/gear-library";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import { itemLink } from "@/domain/links";
@@ -33,7 +33,8 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
   const buildId = useId();
   const builds = useRef<HTMLDivElement>(null);
   const lockTrigger = useRef<HTMLButtonElement>(null);
-  const supportsBuilds = season.id.startsWith(`s19-pbe-${buildSource.patch}.`) && Object.hasOwn(buildSource.units, unit.id);
+  const supportsBuilds = Boolean(gearBuildCohort() && gearBuildUnit(unit.id));
+  const supportsItemLock = supportsBuilds && Boolean(gearBuildCohort(period));
   const sampledItems = items.map(row => ({ ...row, item: itemMap.get(row.itemId) }));
   const hasPlacementDelta = sampledItems.some(row => row.item && row.placementDelta !== undefined);
   const firstWithSample = sampledItems.find(row => lockableIds.has(row.itemId))?.item;
@@ -82,7 +83,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
         <tbody>{sampledItems.map(({ itemId, item, games, mean, rate, placementDelta }) => {
           if (!item) return null;
           const label = itemName(item);
-          const lockable = supportsBuilds && lockableIds.has(itemId);
+          const lockable = supportsItemLock && lockableIds.has(itemId);
           const checked = lockedIds.includes(itemId);
           return <tr key={itemId}>
             <th scope="row"><div className="hero-loadout-item">
@@ -105,7 +106,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
       </table> : <p className="hero-loadout-empty">暂无达到 {gearSource.minGames} 场的单件样本。</p>}
     </section>
     {supportsBuilds && <div className="hero-loadout-builds" id={buildId} ref={builds}>
-      <ConditionalGear lockedItems={lockedItems} wearer={unit.id} fixedWearer period={period} holdControl={
+      <ConditionalGear lockedItems={supportsItemLock ? lockedItems : []} wearer={unit.id} fixedWearer period={period} holdControl={supportsItemLock ?
         <Popover onOpenChange={open => { if (!open) setGearQuery(""); }}>
           <PopoverTrigger asChild>
             <button type="button" className="hero-loadout-lock" ref={lockTrigger}
@@ -135,7 +136,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
               {!visibleItems.length && <p className="hero-loadout-empty">没有匹配的装备</p>}
             </div>
           </PopoverContent>
-        </Popover>
+        </Popover> : null
       } />
     </div>}
   </div>;

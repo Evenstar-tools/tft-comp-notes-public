@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Info } from "lucide-react";
 import { itemMap, season } from "@/data";
 import currentPatch from "@/data/current-patch.json";
-import buildSource from "@/data/conditional-gear-unit-ids.json";
+import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { itemName } from "@/domain/gear-library";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import type { Item, Unit } from "@/domain/types";
@@ -55,7 +55,7 @@ export function EditorGearRecommendations({ unit, items, gearSource, onEquip, on
   const [stars, setStars] = useState(2);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; sample: BuildSample | null }>();
-  const supportsBuilds = season.id.startsWith(`s19-pbe-${buildSource.patch}.`) && Object.hasOwn(buildSource.units, unit.id);
+  const supportsBuilds = Boolean(gearBuildCohort() && gearBuildUnit(unit.id));
   const key = `tft-editor-builds/v1/${season.id}/${currentPatch.build}/${unit.id}/${stars}`;
 
   useEffect(() => {

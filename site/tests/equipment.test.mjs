@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { equipItem, indexRecipes, transferEquipment, wornCombinations } from "../domain/equipment.ts";
 import { thirdItems } from "../domain/guide-equipment.ts";
 import { conditionalGearCohorts, conditionalGearRows } from "../domain/conditional-gear.ts";
+import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
 import { itemGuideOrigin, itemLink } from "../domain/links.ts";
 
@@ -16,6 +17,16 @@ const spatula = "TFT_Item_Spatula";
 const slayer = "TFT_Item_MadredsBloodrazor";
 const blade = "TFT_Item_Deathblade";
 const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
+
+test("three-item builds use the active queue and never substitute the current patch for an archive", () => {
+  const current = JSON.parse(readFileSync(new URL("../data/current-patch.json", import.meta.url), "utf8"));
+  assert.deepEqual(gearBuildCohort(), { ...current.metaTftPatch, queue: current.seasonId.endsWith("-live") ? "1100" : "PBE" });
+  assert.deepEqual(gearBuildCohort("pbe-s19-2026-12-02-19.2"), { queue: "PBE", patch: "19.2", bPatch: "" });
+  assert.equal(gearBuildCohort("ranked-s19-19.1"), undefined);
+  assert.equal(gearBuildCohort(""), undefined);
+  assert.equal(gearBuildUnit("katarina"), "DA_Katarina19");
+  assert.equal(gearBuildUnit("constructor"), undefined);
+});
 
 test("equipment transfers between same-name pieces without losing the source on a failed drop", () => {
   const from = { instanceId: "first", unitId: "elise", position: 0, stars: 1, items: [sword, sword, blade] };

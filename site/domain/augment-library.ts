@@ -1,5 +1,6 @@
 import type { Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
+import { isLiveLaunchTransition, isOfficialEdition, sameEdition, type ActivePatchVersion } from "./version-updates.ts";
 
 export interface AugmentEntry {
   id: string;
@@ -48,6 +49,64 @@ export function currentSelectionSnapshot(snapshots: SelectionSnapshot[], season:
   return snapshots.find(snapshot => snapshot.season === season && snapshot.realm === realm && snapshot.patch === patch &&
     snapshot.rows.some(row => row.games !== 0 && [row.mean, row.top4, row.win].some(Number.isFinite)));
 }
+
+export interface CurrentAugmentEdition {
+  season: number;
+  realm: "live" | "pbe";
+  patch: string;
+  launchTransition: boolean;
+}
+
+export function currentAugmentEdition(current: Pick<ActivePatchVersion, "seasonId" | "metaTftPatch"> &
+  { launchTransition?: boolean }): CurrentAugmentEdition {
+  return {
+    season: Number(/^s(\d+)-/.exec(current.seasonId)?.[1] ?? 19),
+    realm: isOfficialEdition(current.seasonId) ? "live" : "pbe",
+    patch: current.metaTftPatch.patch + (current.metaTftPatch.bPatch ?? ""),
+    launchTransition: isLiveLaunchTransition(current),
+  };
+}
+
+export function rankedAugmentBatchMatches(batch: { edition?: string; patch: string; build?: string; queue?: string },
+  current: { seasonId: string; label: string; build: string }) {
+  return sameEdition(batch.edition ?? "", current.seasonId) && batch.build === current.build &&
+    batch.queue?.toUpperCase() === "RANKED" && batch.patch === "Ranked " + current.label;
+}
+
+type AugmentStatsQuery = { view?: string; season?: string; realm?: string; patch?: string; id?: string };
+
+export function isAugmentStatsView(query: AugmentStatsQuery, season: number) {
+  return query.view === "stats" || query.view === "full" ||
+    (!query.id && Boolean(query.realm || query.season && query.season !== String(season)));
+}
+
+export const unreportedAugmentPatch = "unreported";
+
+export function augmentStatsContext(snapshots: SelectionSnapshot[], edition: CurrentAugmentEdition, query: AugmentStatsQuery) {
+  const scopeKey = (season: number | string, realm: string) => `${season}-${realm}`;
+  const defaultScope = scopeKey(edition.season, edition.realm);
+  const requestedSeason = query.season || String(edition.season);
+  const requestedRealm = query.realm || (requestedSeason === String(edition.season) ? edition.realm : "live");
+  const requestedScope = scopeKey(requestedSeason, requestedRealm);
+  const scopes = new Set([defaultScope, ...snapshots.map(snapshot => scopeKey(snapshot.season, snapshot.realm))]);
+  // An explicit current-season realm must not silently open a different realm when its archive is empty.
+  if (requestedSeason === String(edition.season) && (requestedRealm === "pbe" || requestedRealm === "live")) {
+    scopes.add(requestedScope);
+  }
+  const scope = scopes.has(requestedScope) ? requestedScope : defaultScope;
+  const [season, realm] = scope.split("-");
+  const versions = snapshots.filter(snapshot => snapshot.season === Number(season) && snapshot.realm === realm);
+  const active = scope === defaultScope;
+  const patches = new Set([...(active ? [edition.patch] : []), ...versions.map(snapshot => snapshot.patch || unreportedAugmentPatch)]);
+  const preferred = active ? edition.patch : versions[0]?.patch || unreportedAugmentPatch;
+  const patch = scope === requestedScope && query.patch && patches.has(query.patch) ? query.patch : preferred;
+  const current = active && patch === edition.patch;
+  const snapshot = current
+    ? currentSelectionSnapshot(versions, Number(season), realm, patch)
+    : versions.find(entry => (entry.patch || unreportedAugmentPatch) === patch);
+  return { scopes, scope, season, realm, patches, patch, current, snapshot };
+}
+
 export interface AugmentGuide {
   title: string;
   sectionId: string;
