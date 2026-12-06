@@ -1,12 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { preflightReason, readPublishedFamily, verifyRefreshChanges } from "./check-auto-refresh.mjs";
 import { checkUpstream } from "./check-refresh-alerts.mjs";
+import { describeIsolatedFamily } from "./family-review.mjs";
 import { publishedBoardQueryConflict } from "./run-conditional-refresh.mjs";
 
 const repository = process.env.GITHUB_REPOSITORY || process.env.TFT_NOTES_REPOSITORY || "Evenstar-tools/tft-comp-notes-public";
@@ -40,6 +42,17 @@ function run(command, args) {
 const git = (...args) => run("git", args);
 const gh = (...args) => run("gh", [...args, "--repo", `github.com/${repository}`]);
 const pullRequest = url => JSON.parse(gh("pr", "view", url, "--json", prFields));
+
+export function refreshPrBody({ profile, current, family, receipt, runUrl }) {
+  const isolated = (family.isolatedBindings ?? []).map(row =>
+    "- " + describeIsolatedFamily(row).replace(/\s+/g, " ").replaceAll("@", "＠").replace(/[\\`*_{}\[\]<>]/g, "\\$&"));
+  return [
+    `本批自动采集 ${profile}。版本 ${current.label}，构建 ${current.build}，采样时间 ${family.updatedAt}。`,
+    `采集模块 ${receipt.modules.join("、")}。先核对逐盘查询和正式盘，再按当前主线通过完整 CI 后合并。`,
+    isolated.length && ["### 本轮隔离体系", "", ...isolated].join("\n"),
+    runUrl && `[采集运行及回执](${runUrl})`,
+  ].filter(Boolean).join("\n\n");
+}
 
 function verifyRemote() {
   const allowed = new Set([`${remoteHome}.git`, remoteHome, `git@github.com:${repository}.git`]);
@@ -172,12 +185,16 @@ async function main() {
   console.log(`已推送候选分支 ${remoteHome}/tree/${branch}`);
 
   const runUrl = /^\d+$/.test(process.env.GITHUB_RUN_ID ?? "") ? `${remoteHome}/actions/runs/${process.env.GITHUB_RUN_ID}` : null;
-  const body = [
-    `本批自动采集 ${profile}。版本 ${current.label}，构建 ${current.build}，采样时间 ${family.updatedAt}。`,
-    `采集模块 ${receipt.modules.join("、")}。先核对逐盘查询和正式盘，再按当前主线通过完整 CI 后合并。`,
-    runUrl && `[采集运行及回执](${runUrl})`,
-  ].filter(Boolean).join("\n\n");
-  const url = gh("pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", body).trim();
+  const directory = await mkdtemp(join(tmpdir(), "tft-refresh-pr-"));
+  let url;
+  try {
+    const bodyFile = join(directory, "body.md");
+    await writeFile(bodyFile, refreshPrBody({ profile, current, family, receipt, runUrl }), "utf8");
+    url = gh("pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", bodyFile).trim();
+  } finally {
+    await rm(join(directory, "body.md"), { force: true });
+    await rmdir(directory);
+  }
   if (!url.startsWith(`${remoteHome}/pull/`) || !/^\d+$/.test(url.slice(`${remoteHome}/pull/`.length))) {
     throw new Error("创建 PR 后未读到公开仓库的有效入口");
   }

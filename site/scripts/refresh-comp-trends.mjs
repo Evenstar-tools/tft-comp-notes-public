@@ -105,6 +105,7 @@ export function appendCompTrendBatch(history, input, { review, patch, unitNames,
   const batchById = new Map(output.batches.map(entry => [entry.id, entry]));
   const seriesById = new Map(output.series.map(entry => [entry.id, entry]));
   const touchedSeries = new Set();
+  const isolated = new Set((input.isolatedBindings ?? []).map(row => row.clusterId));
   const heroClusters = new Set(input.rows.filter(row => row.heroAugment).map(row => String(row.clusterId)));
   if (review?.model === input.model && review?.set === input.set) {
     for (const group of review.allGroups ?? []) {
@@ -142,9 +143,17 @@ export function appendCompTrendBatch(history, input, { review, patch, unitNames,
     series.points.sort((a, b) => batchById.get(a.batchId).capturedAt.localeCompare(batchById.get(b.batchId).capturedAt));
     seriesById.set(seriesId, series);
   }
+  if (isolated.size) {
+    // A retry can isolate a group already recorded for the same upstream batch.
+    for (const [key, series] of seriesById) {
+      series.points = series.points.filter(point => point.batchId !== id || !isolated.has(point.clusterId));
+      if (!series.points.length) seriesById.delete(key);
+    }
+  }
   output.series = [...seriesById.values()].sort((a, b) => a.id.localeCompare(b.id));
   if (review) {
-    const discovered = reviewDiscoveries(review, input, id, unitNames, archiveSnapshot);
+    const discovered = reviewDiscoveries(review, input, id, unitNames, archiveSnapshot)
+      .filter(entry => !isolated.has(entry.clusterId));
     if (discovered.length) {
       output.discoveries = [...output.discoveries.filter(entry => entry.batchId !== id), ...discovered];
       output.discoveries.sort((a, b) => batchById.get(b.batchId).capturedAt.localeCompare(batchById.get(a.batchId).capturedAt) ||
@@ -152,7 +161,9 @@ export function appendCompTrendBatch(history, input, { review, patch, unitNames,
     }
   }
   const modelBatches = new Set(output.batches.filter(batch => batch.model === input.model).map(batch => batch.id));
-  output.discoveries = output.discoveries.filter(entry => !modelBatches.has(entry.batchId) || !heroClusters.has(String(entry.clusterId)));
+  output.discoveries = output.discoveries.filter(entry =>
+    !(entry.batchId === id && isolated.has(String(entry.clusterId))) &&
+    (!modelBatches.has(entry.batchId) || !heroClusters.has(String(entry.clusterId))));
   return output;
 }
 
@@ -160,15 +171,17 @@ export function importCompTrendObservation(input, bindings, reference, archiveSn
   if (!Array.isArray(input.allGroups) || input.model !== bindings.model || input.set !== bindings.set ||
       (typeof input.queue === "string" && input.queue !== bindings.queue)) throw Error("历史批次与体系绑定范围不一致。");
   const groupById = new Map(input.allGroups.map(group => [String(group.id), group]));
+  const isolated = new Set((input.isolatedBindings ?? []).map(row => row.clusterId));
   const labels = new Map((archiveSnapshot?.rows ?? []).map(row => [String(row.clusterId), row.name]));
   return {
     seasonId: reference.seasonId, source: reference.source, sourceUrl: input.sourceUrl ?? reference.sourceUrl,
     set: input.set, queue: bindings.queue, patch: input.patch, days: input.days, model: input.model,
     updatedAt: input.updatedAt, statsUrl: input.statsUrl,
+    isolatedBindings: input.isolatedBindings,
     totalFinishes: iso(input.updatedAt) === iso(archiveSnapshot?.updatedAt) ? archiveSnapshot?.totalFinishes : undefined,
     rows: bindings.rows.flatMap(entry => {
       const group = groupById.get(String(entry.clusterId));
-      return group && !heroAugmentSourceUnits(group.sourceKey).length ? [{ ...entry, name: labels.get(String(entry.clusterId)) ?? entry.name,
+      return group && !isolated.has(entry.clusterId) && !heroAugmentSourceUnits(group.sourceKey).length ? [{ ...entry, name: labels.get(String(entry.clusterId)) ?? entry.name,
         games: group.games, mean: group.mean, topFourRate: group.topFourRate, winRate: group.winRate }] : [];
     }),
   };
