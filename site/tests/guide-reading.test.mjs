@@ -615,6 +615,16 @@ test("the equipped carry's own route determines the label, even on a higher-popu
   assert.equal(guideStrategyLabel(fast, board, data, board), "9级成型");
 });
 
+test("an authored mixed-cost slow roll keeps its label and the actual main carry's cost", () => {
+  const board = { id: "main", pieces: [{ unitId: "qiyana" }, { unitId: "evelynn" }] };
+  const guide = { id: "guide", primaryTeamId: board.id, teams: [board], blocks: [
+    { id: "strategy", type: "text", text: "打法：2/3费慢搜" },
+    { id: "carry", type: "text", text: "主C：奇亚娜" },
+  ] };
+  assert.equal(guideStrategyLabel(guide, board, data, board), "2/3费慢搜");
+  assert.deepEqual(guideFacets(guide, board, data).costs, [2]);
+});
+
 test("the playstyle remains the same when a ranking uses its own guide title", () => {
   const guide = { id: "zeri", blocks: [{ id: "style", type: "text", text: "打法：速九运营。" }] };
   const tag = guidePlaystyle(guide);

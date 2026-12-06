@@ -514,9 +514,10 @@ export function guideFacets(section: Section, team: Team | undefined, data: Seas
   ));
   const costs = [...new Set(carries.map(unit => unit.cost))].sort((a, b) => a - b);
   const style = authoredStyle || (pilot ? "低费慢搜" : "");
-  const styleLabel = isHyperpopMain(section, team) ? "1/2费慢搜"
+  const mixedCostLabel = style.match(/^[1-3]\/[1-3]费慢搜$/)?.[0];
+  const styleLabel = mixedCostLabel ?? (isHyperpopMain(section, team) ? "1/2费慢搜"
     : isSlowRoll(style) && costs.length && costs.every(cost => cost <= 3)
-      ? costs.join("/") + "费慢搜" : undefined;
+      ? costs.join("/") + "费慢搜" : undefined);
   return { style, styleLabel, costs };
 }
 
