@@ -10,9 +10,9 @@ import "./guide-card-board.css";
 
 type RosterMember = ReturnType<typeof guideRoster>[number];
 
-function coreRole(role?: string) {
+function cardRole({ role, piece }: RosterMember) {
   if (role === "主C" || role === "主输出") return "主C";
-  return role === "主坦" ? role : undefined;
+  if (role === "主坦" || (role === "副C" && piece.stars === 3 && piece.items.length === 3)) return role;
 }
 
 function shortName(member: RosterMember) {
@@ -24,15 +24,16 @@ export function GuideCardBoard({ team, level, data, roles, chaseTargets, eager, 
   title: string; controls: string; expanded: boolean; strategy?: string; onToggle: () => void;
 }) {
   const members = guideRoster(team, data, roles);
-  const roster = [...members.filter(member => coreRole(member.role)), ...members.filter(member => !coreRole(member.role))];
+  const roster = [...members.filter(cardRole), ...members.filter(member => !cardRole(member))];
   const traits = traitCounts(team.pieces, data.units, data.traits, data.items)
     .filter(trait => traitGroup(trait) === "已开常规").slice(0, 3);
   const itemMap = new Map(data.items.map(item => [item.id, item]));
-  const lineupLabel = roster.map(({ unit, piece, role }) => {
-    const core = coreRole(role);
-    if (!core) return unit.name;
+  const lineupLabel = roster.map(member => {
+    const { unit, piece } = member;
+    const role = cardRole(member);
+    if (!role) return unit.name;
     const equipment = piece.items.map(id => itemMap.get(id)?.name ?? id).join("、");
-    return [`${unit.name} ${core} ${piece.stars} 星`, equipment].filter(Boolean).join(" ");
+    return [`${unit.name} ${role} ${piece.stars} 星`, equipment].filter(Boolean).join(" ");
   }).join("、");
   const action = expanded ? "收起快看" : "快看棋盘";
   const flexSlots = team.flexSlots ?? [];
@@ -55,22 +56,22 @@ export function GuideCardBoard({ team, level, data, roles, chaseTargets, eager, 
       <span id={controls + "-roster"} className="sr-only">{lineupLabel}</span>
       <span className="guide-card-avatars">
         {roster.map(member => {
-          const { piece, unit, role } = member;
+          const { piece, unit } = member;
           const chaseThree = piece.stars === 3 && chaseTargets.includes(unit.id);
-          const core = coreRole(role);
-          return <span className={"guide-card-avatar cost-" + unit.cost} data-core={core} data-unit-id={unit.id} key={piece.instanceId}
-            title={unit.name + (chaseThree ? " · 追三星" : core ? ` · ${piece.stars} 星` : "")}>
+          const role = cardRole(member);
+          return <span className={"guide-card-avatar cost-" + unit.cost} data-core={role} data-unit-id={unit.id} key={piece.instanceId}
+            title={unit.name + (chaseThree ? " · 追三星" : role ? ` · ${piece.stars} 星` : "")}>
             <span className="guide-card-portrait">
               <img src={unit.image} alt="" width={56} height={42} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async" />
-              {(core || chaseThree) && <Stars className="guide-card-stars" count={piece.stars} size={12} />}
+              {(role || chaseThree) && <Stars className="guide-card-stars" count={piece.stars} size={12} />}
             </span>
-            {core && <>
+            {role && <>
               {piece.items.length > 0 && <span className="guide-card-items">{piece.items.map((id, index) => {
                 const item = itemMap.get(id);
                 return <span data-item-id={id} title={item?.name ?? id} key={index}><ItemIcon item={item} size={15} /></span>;
               })}</span>}
               <span className="guide-card-unit">{shortName(member)}</span>
-              <span className="guide-card-role">{core}</span>
+              <span className="guide-card-role">{role}</span>
             </>}
           </span>;
         })}
@@ -87,7 +88,7 @@ export function GuideQuickView({ id, team, data, roles, note, href }: {
   id: string; team: Team; data: Season; roles: GuideRole[]; note?: string; href: string;
 }) {
   const equipped = guideRoster(team, data, roles).filter(member => member.piece.items.length);
-  const core = equipped.filter(member => coreRole(member.role));
+  const core = equipped.filter(cardRole);
   const members = core.length ? core : equipped.slice(0, 3);
   const items = new Map(data.items.map(item => [item.id, item]));
 
@@ -103,12 +104,13 @@ export function GuideQuickView({ id, team, data, roles, note, href }: {
       </header>
       {members.length > 0 &&
         <ul>{members.map(member => {
-          const { unit, piece, role } = member;
+          const { unit, piece } = member;
+          const role = cardRole(member);
           return <li key={piece.instanceId} data-unit-id={unit.id}>
             <img className={"guide-piece-portrait cost-" + unit.cost} src={unit.image} alt="" width={38} height={38} loading="lazy" decoding="async" />
             <span className="guide-quick-view-owner">
               <strong>{shortName(member)}</strong>
-              <small>{coreRole(role) ? coreRole(role) + " · " : ""}{piece.stars} 星</small>
+              <small>{role ? role + " · " : ""}{piece.stars} 星</small>
             </span>
             <span className="guide-quick-view-items">
               {piece.items.map((itemId, index) => {
