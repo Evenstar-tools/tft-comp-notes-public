@@ -347,6 +347,7 @@ export function guideBody(section: Section, team: Team) {
     const owner = jazz ? hyperpop.jazz : named ? named.id : stageMatches.length === 1 ? stageMatches[0].id : undefined;
     const includeUnassigned = common || (owner ? owner === team.id : team.id === primary || !primary);
     const body = content.filter(block => block !== heading && !isBoardLoadout(block)).filter(block => {
+      if (block.boardIds && !block.boardIds.includes(team.id)) return false;
       const marker = block.text?.split(/[。！：:\n]/, 1)[0].trim();
       const explicit = marker ? namedBoard(textKey(marker)) : undefined;
       if (explicit) return explicit.id === team.id;

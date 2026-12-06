@@ -169,9 +169,21 @@ test("Draven routes keep their boards and share a distinct all-level sample acro
   const batch = read("guide-placement");
   for (const sectionId of [choreographerDravenViego, "sample-block-1020"]) {
     const { section, systems, boards } = guide(sectionId);
-    const authoredBoards = boards(systems[0]);
-    assert.equal(systems.length, 1);
-    assert.deepEqual(new Set(systems[0].boardIds), new Set([section.primaryTeamId, ...section.stageTeamIds]));
+    const mainRoute = systems.find(system => system.teamId === section.primaryTeamId);
+    const authoredBoards = boards(mainRoute);
+    if (sectionId === choreographerDravenViego) {
+      assert.equal(systems.length, 1);
+      assert.deepEqual(new Set(mainRoute.boardIds), new Set([section.primaryTeamId, ...section.stageTeamIds]));
+    } else {
+      const juggernaut = resolveBoardTeamId(sectionId, "lv7-juggernaut");
+      const juggernautVayne = resolveBoardTeamId(sectionId, "lv8-juggernaut-vayne");
+      assert.deepEqual(systems.map(system => system.teamId), [resolveBoardTeamId(sectionId, "lv8-kaisa"), juggernaut]);
+      assert.deepEqual(new Set(mainRoute.boardIds), new Set([section.primaryTeamId, resolveBoardTeamId(sectionId, "lv8-vayne")]));
+      assert.deepEqual(new Set(systems[1].boardIds), new Set([juggernaut, juggernautVayne]));
+      const core = batch.records.find(row => row.sectionId === sectionId && row.conditions?.teamId === juggernaut && row.conditions.kind === "core" && !row.sourcePeriod);
+      assert.deepEqual(core.conditions.traits, { juggernaut: 4 });
+      assert.equal(core.conditions.population, undefined);
+    }
     const records = batch.records.filter(row => row.sectionId === sectionId && row.systemSample);
     assert.equal(records.length, 1);
     const rateCore = board => findPlacement({ ...batch, records }, board.pieces.map(piece => piece.unitId),

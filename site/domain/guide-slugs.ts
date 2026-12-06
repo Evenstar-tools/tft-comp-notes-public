@@ -254,9 +254,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "449f6054-46e9-4bbd-ad34-5ea5b2c24a0d": "lv8",
     "00000000-0000-4000-8000-000000001167": "95-lv9",
   } },
-  "sample-block-1020": { slug: "hitmaker-draven", boards: {
+  "sample-block-1020": { slug: "hitmaker-draven", searchAliases: {
+    "lv7-juggernaut": ["四主宰德莱文", "四主宰德莱文卡莎", "四主宰卡莎德莱文"],
+  }, boards: {
     "00000000-0000-4000-8000-000000001158": "lv8-kaisa",
     "2c797a5f-2ed1-442c-86b9-f2fe48f39526": "lv8-vayne",
+    "309fc538-9e63-43f5-a1b6-1472c320f278": "lv7-juggernaut",
+    "2a56c741-65df-4714-8ad9-459dd6ecc00d": "lv8-juggernaut-vayne",
   } },
   "sample-block-0854": { slug: "choreo-ahri", searchAliases: {
     "lv8-flex": ["编舞狐狸", "爵士阿狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
@@ -316,9 +320,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
   } },
   "renegade-qiyana-evelynn": { slug: "renegade-qiyana-evelynn", searchAliases: {
     "lv6": ["奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
+    "lv7-graves": ["奇亚娜七级", "七级奇亚娜寡妇"],
     "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇"],
   }, boards: {
     "3ef809aa-be66-4eb0-872f-b44a9255cce0": "lv6",
+    "2d07dc6c-5546-494e-94c4-dc5e8eb9f978": "lv7-graves",
     "595c947b-8eb0-4e81-bdcb-9ca1142638f1": "lv8",
     "c94b8687-91d0-4454-b124-c3b0e191d04c": "lv9",
   } },

@@ -6958,6 +6958,123 @@
       "winRate": 0.1452741939503701
     },
     {
+      "sectionId": "sample-block-1020",
+      "conditions": {
+        "kind": "full",
+        "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
+        "population": 7
+      },
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "yorick"
+      ],
+      "population": 7,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 7384,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&duplicate_unit_count=0&level=7&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[7,[\"braum\",\"draven\",\"gnar\",\"gragas\",\"kai-sa\",\"olaf\",\"yorick\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        98,
+        255,
+        633,
+        1052,
+        1383,
+        1454,
+        1427,
+        1082
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 5.55,
+      "topFourRate": 0.2760021668472373,
+      "winRate": 0.013271939328277357
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "conditions": {
+        "kind": "core",
+        "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
+        "coreRoster": [
+          "braum",
+          "draven",
+          "kai-sa"
+        ],
+        "traits": {
+          "juggernaut": 4
+        }
+      },
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "yorick"
+      ],
+      "population": 7,
+      "games": 51309,
+      "sampleScope": "全人口 · 4 主宰与德莱文、卡莎、布隆同场 · 星级、装备不限 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&trait=DA_Juggernaut19_2&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Kaisa19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        6802,
+        7783,
+        7034,
+        6903,
+        6711,
+        6197,
+        5566,
+        4313
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 4.2,
+      "topFourRate": 0.5558868814438013,
+      "winRate": 0.13256933481455496
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2a56c741-65df-4714-8ad9-459dd6ecc00d",
+        "population": 8
+      },
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "vayne",
+        "yorick"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 2767,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&duplicate_unit_count=0&level=8&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[8,[\"braum\",\"draven\",\"gnar\",\"gragas\",\"kai-sa\",\"olaf\",\"vayne\",\"yorick\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        522,
+        644,
+        538,
+        374,
+        280,
+        188,
+        139,
+        82
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.28,
+      "topFourRate": 0.7509938561619082,
+      "winRate": 0.1886519696422118
+    },
+    {
       "sectionId": "jazz-vladimir-zeri",
       "conditions": {
         "kind": "core",
@@ -8534,6 +8651,41 @@
       "mean": 7.23,
       "topFourRate": 0.02132329883976168,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
+        "population": 7
+      },
+      "roster": [
+        "ekko",
+        "evelynn",
+        "gragas",
+        "graves",
+        "k-sante",
+        "kennen",
+        "qiyana"
+      ],
+      "population": 7,
+      "sampleScope": "7级结算 · 固定七人名单 · 无重复棋子",
+      "games": 18920,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        528,
+        1118,
+        2119,
+        3096,
+        3492,
+        3479,
+        3097,
+        1991
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 5.15,
+      "topFourRate": 0.3626321353065539,
+      "winRate": 0.027906976744186046
     },
     {
       "sectionId": "renegade-qiyana-evelynn",

@@ -26413,6 +26413,10 @@
         {
           "id": "sample-block-1020-step-1",
           "type": "bullet",
+          "boardIds": [
+            "00000000-0000-4000-8000-000000001158",
+            "2c797a5f-2ed1-442c-86b9-f2fe48f39526"
+          ],
           "text": "七级搜德莱文、卡莎和布隆两星，先开三花式、双大触稳血。",
           "elements": [
             {
@@ -26425,6 +26429,10 @@
         {
           "id": "sample-block-1020-step-2",
           "type": "bullet",
+          "boardIds": [
+            "00000000-0000-4000-8000-000000001158",
+            "2c797a5f-2ed1-442c-86b9-f2fe48f39526"
+          ],
           "text": "三张来得多再停七追三。莉莉娅、蕾欧娜和古拉加斯留场，星级跟上就开 7 K/DA。",
           "elements": [
             {
@@ -26437,6 +26445,10 @@
         {
           "id": "sample-block-1020-step-3",
           "type": "bullet",
+          "boardIds": [
+            "00000000-0000-4000-8000-000000001158",
+            "2c797a5f-2ed1-442c-86b9-f2fe48f39526"
+          ],
           "text": "血量紧先稳双 C 和前排两星，追完三张再升八。",
           "elements": [
             {
@@ -26483,6 +26495,54 @@
           ]
         },
         {
+          "id": "sample-block-1020-juggernaut-lv7-heading",
+          "type": "heading",
+          "text": "七级 · 四主宰德莱文卡莎",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 四主宰德莱文卡莎"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1020-juggernaut-lv7-tempo",
+          "type": "text",
+          "text": "七级先搜布隆、德莱文和卡莎两星。德莱文接近三星再留七追，卡莎和布隆能顺手追就留，差得多就升八。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级先搜布隆、德莱文和卡莎两星。德莱文接近三星再留七追，卡莎和布隆能顺手追就留，差得多就升八。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1020-juggernaut-lv8-heading",
+          "type": "heading",
+          "text": "八级 · 四主宰四花式",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四主宰四花式"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1020-juggernaut-lv8-tempo",
+          "type": "text",
+          "text": "卡莎用轻语补破甲，先补齐德莱文和布隆的三件装，再把剩余物理装给薇恩。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "卡莎用轻语补破甲，先补齐德莱文和布隆的三件装，再把剩余物理装给薇恩。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-1020-loadouts",
           "type": "heading",
           "level": 3,
@@ -26515,6 +26575,30 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 补薇恩\n主C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：布隆。冕卫、石像鬼石板甲、狂徒铠甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1020-juggernaut-lv7-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 四主宰德莱文卡莎\n主C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。\n主坦：布隆。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 四主宰德莱文卡莎\n主C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。\n主坦：布隆。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1020-juggernaut-lv8-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四主宰四花式\n主C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。\n主坦：布隆。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四主宰四花式\n主C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。\n主坦：布隆。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。"
               }
             }
           ]
@@ -26673,6 +26757,159 @@
             }
           ],
           "boardRole": "stage"
+        },
+        {
+          "id": "309fc538-9e63-43f5-a1b6-1472c320f278",
+          "name": "七级 · 四主宰德莱文卡莎",
+          "category": "待分类",
+          "notes": "德莱文来得多、青龙刀和无尽能做就进。赌德莱文时优先补前排质量。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:00:27.633Z",
+          "sectionId": "sample-block-1020",
+          "pieces": [
+            {
+              "instanceId": "add5efd1-1935-4309-91fb-7fc00c7c2bba",
+              "unitId": "gragas",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "d1ceccf1-968d-4bae-adca-56cb7a0e5f1e",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "0b1ec09b-aa7a-490c-b756-5c9fae16e881",
+              "unitId": "yorick",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "ecd9791b-b923-4c83-8dff-f4faedadecb7",
+              "unitId": "olaf",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "3fbf7605-45ee-4099-b0fd-e9bd27802460",
+              "unitId": "gnar",
+              "stars": 2,
+              "items": [],
+              "position": 23
+            },
+            {
+              "instanceId": "21c8f83c-db16-4d08-9bbc-80de3f917b0e",
+              "unitId": "kai-sa",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "453b2a85-a35a-4a5e-8bab-83054f10cab9",
+              "unitId": "draven",
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            }
+          ],
+          "boardRole": "variant"
+        },
+        {
+          "id": "2a56c741-65df-4714-8ad9-459dd6ecc00d",
+          "name": "八级 · 四主宰四花式",
+          "category": "待分类",
+          "notes": "优先用两星薇恩开第四花式。崔斯特先来，也能顶薇恩的位置。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:00:27.633Z",
+          "sectionId": "sample-block-1020",
+          "pieces": [
+            {
+              "instanceId": "5e15b72c-37bd-4201-88a4-f213c1f616ac",
+              "unitId": "gragas",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "0a58cc71-fe9e-408d-85e1-13e8acd00eae",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "ef4e7d09-d24a-49fa-b553-b6fe7ea908de",
+              "unitId": "yorick",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "91c8d23e-52b7-4515-be28-530942468245",
+              "unitId": "olaf",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "31fbde8a-3eeb-429a-92ff-15e9cb12cefc",
+              "unitId": "vayne",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            },
+            {
+              "instanceId": "ecb8e489-7c41-4f99-b3e6-608c0db28dad",
+              "unitId": "gnar",
+              "stars": 2,
+              "items": [],
+              "position": 23
+            },
+            {
+              "instanceId": "37f9c5d4-1e4a-43fe-980c-f604b923e474",
+              "unitId": "kai-sa",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "3fb4314d-defc-4bab-94c1-da8874a21dbd",
+              "unitId": "draven",
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            }
+          ],
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -26750,7 +26987,8 @@
       "summaryBlockId": "sample-block-0927",
       "primaryTeamId": "00000000-0000-4000-8000-000000001158",
       "stageTeamIds": [
-        "2c797a5f-2ed1-442c-86b9-f2fe48f39526"
+        "2c797a5f-2ed1-442c-86b9-f2fe48f39526",
+        "2a56c741-65df-4714-8ad9-459dd6ecc00d"
       ]
     },
     {
@@ -30157,6 +30395,30 @@
           ]
         },
         {
+          "id": "renegade-qiyana-evelynn-stage-lv7",
+          "type": "heading",
+          "text": "七级 · 补男枪",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 补男枪"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-plan-lv7",
+          "type": "text",
+          "text": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。"
+              }
+            }
+          ]
+        },
+        {
           "id": "renegade-qiyana-evelynn-stage-lv8",
           "type": "heading",
           "text": "八级 · 四非主流",
@@ -30244,6 +30506,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 六级 · 三追目标\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-items-lv7",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 补男枪\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 补男枪\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -30338,6 +30612,79 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
+          "name": "七级 · 补男枪",
+          "category": "待分类",
+          "notes": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T14:56:29Z",
+          "sectionId": "renegade-qiyana-evelynn",
+          "pieces": [
+            {
+              "instanceId": "71544dd7-99bf-431a-aa7d-ccda07f6328a",
+              "unitId": "gragas",
+              "position": 1,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "7ff20fd8-715d-455c-9316-8ad3e38d95e9",
+              "unitId": "k-sante",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7a7c8cec-9b95-4056-af23-42610e644993",
+              "unitId": "qiyana",
+              "position": 0,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Deathblade",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "e9e2a166-67a0-46e6-8321-dd3cdcd38804",
+              "unitId": "evelynn",
+              "position": 14,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "1087cb2a-3e1a-4fdc-a33b-093c80e9cafc",
+              "unitId": "ekko",
+              "position": 20,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3d8b29a4-5cb8-483c-a7b1-00127279915c",
+              "unitId": "kennen",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "bf24b38d-2ffd-4ca7-b657-2b4bcc441d9f",
+              "unitId": "graves",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
         },
         {
           "id": "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
@@ -30574,6 +30921,7 @@
       },
       "primaryTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
       "stageTeamIds": [
+        "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
         "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
         "c94b8687-91d0-4454-b124-c3b0e191d04c"
       ],

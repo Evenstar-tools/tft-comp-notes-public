@@ -861,6 +861,23 @@ test("a phase can use its public board title and share only explicitly common ad
   assert.equal(readingNotes(section, stage).opening, "拉露恩到手就上。");
 });
 
+test("Draven's Juggernaut boards omit the original route's exclusive advice", () => {
+  const section = json("../data/public-preview.json").sections.find(entry => entry.id === "sample-block-1020");
+  const oldBoards = new Set([section.primaryTeamId, "2c797a5f-2ed1-442c-86b9-f2fe48f39526"]);
+  const exclusiveAdvice = ["sample-block-1020-step-1", "sample-block-1020-step-2", "sample-block-1020-step-3"];
+  const newBoards = ["309fc538-9e63-43f5-a1b6-1472c320f278", "2a56c741-65df-4714-8ad9-459dd6ecc00d"];
+  for (const id of [...oldBoards, ...newBoards]) {
+    const board = section.teams.find(team => team.id === id);
+    assert.ok(board, id);
+    const { current, shared } = guideBody(section, board);
+    const oldRoute = oldBoards.has(id);
+    assert.equal(current.some(block => /开 7 K\/DA/.test(block.text ?? "")), oldRoute);
+    for (const id of exclusiveAdvice) assert.equal(shared.has(id), oldRoute);
+    assert.ok(shared.has("sample-block-1020-adjustment"), board.name);
+    if (!oldRoute) assert.ok(current.some(block => block.id.startsWith("sample-block-1020-juggernaut-")), board.name);
+  }
+});
+
 test("owned stars carry into combo imports and an equivalent two-star K/DA card can satisfy the requirement", () => {
   const roster = ["ziggs","neeko","lillia","lucian"].map(id => meta.units.findIndex(unit => unit.id === id));
   const result = comboStarMask(roster, 2, new Set([roster[0],roster[2]]), meta.units);

@@ -33,6 +33,8 @@ export interface ContentBlock {
     | "unsupported";
   elements?: RichElement[];
   text?: string;
+  /** Limits this paragraph to the listed chessboards. */
+  boardIds?: string[];
   level?: number;
   label?: true;
   imageToken?: string;
