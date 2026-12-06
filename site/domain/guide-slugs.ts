@@ -18,7 +18,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0": "lv6",
     "a4a944d7-71ee-485f-b426-5a98b62c5772": "lv8",
   } },
-  "sample-block-1110": { slug: "jazz-jinx", boards: {
+  "sample-block-1110": { slug: "jazz-jinx", searchAliases: { "lv9-smeech": ["Jazz Jinx Yuumi"] }, boards: {
     "00000000-0000-4000-8000-000000001251": "lv9-smeech",
     "00000000-0000-4000-8000-000000001252": "lv8",
     "00000000-0000-4000-8000-000000001253": "lv9-rell",
@@ -113,7 +113,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000105": "95-lv9",
     "00000000-0000-4000-8000-000000001275": "lv9-jazz",
   } },
-  "sample-block-0251": { slug: "ocean-graves", boards: {
+  "sample-block-0251": { slug: "ocean-graves", searchAliases: { "lv9-pyke": ["非主流主宰男枪", "Renegade Juggernaut Graves", "ReneGraves"] }, boards: {
     "00000000-0000-4000-8000-000000000030": "lv9-ocean-pyke",
     "00000000-0000-4000-8000-000000000062": "lv7-zac",
     "00000000-0000-4000-8000-000000000075": "lv8-ashe",
@@ -321,7 +321,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "renegade-qiyana-evelynn": { slug: "renegade-qiyana-evelynn", searchAliases: {
     "lv6": ["奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
     "lv7-graves": ["奇亚娜七级", "七级奇亚娜寡妇"],
-    "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇"],
+    "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇", "Renegade Reroll", "Renegade Qiyana Evelynn"],
   }, boards: {
     "3ef809aa-be66-4eb0-872f-b44a9255cce0": "lv6",
     "2d07dc6c-5546-494e-94c4-dc5e8eb9f978": "lv7-graves",
@@ -347,7 +347,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a281cc9a-3387-42fb-b9e6-0146139e1069": "lv6",
     "7ca75194-155a-4f65-9d18-c27d7c8738dd": "lv8",
   } },
-  "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七"] }, boards: {
+  "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七", "Sona Max Cap"] }, boards: {
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",
     "9583ca20-c0b0-4922-8990-b2f8bebd28be": "lv10",
   } },
