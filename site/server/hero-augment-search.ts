@@ -13,14 +13,16 @@ import { heroAugmentForGuide, heroAugmentForUnit, heroAugmentProfileLink, type H
 import type { HeroAugmentSearchQuery } from "@/domain/hero-augment-search";
 import { augmentLoadout, heroAugmentSortingMinGames, type PlacementBatch, type PlacementRecord } from "@/domain/guide-placement";
 import { itemLink } from "@/domain/links";
+import { rankedAugmentBatchMatches } from "@/domain/augment-library";
 import type { SearchHeroAugmentDetail, SiteSearchHit } from "@/domain/site-search";
 import { traitCounts, usedPopulation } from "@/domain/team";
 import { tierPerformance } from "@/domain/trait-performance";
-import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
+import { isLiveLaunchTransition, isOfficialEdition, sameEdition } from "@/domain/version-updates";
 
 const placementBatch = placements as PlacementBatch;
 const duringLaunch = isLiveLaunchTransition(currentPatch);
 const augmentSamplesMatch = sameEdition(placementBatch.edition ?? "", currentPatch.seasonId) && placementBatch.build === currentPatch.build;
+const rankedSamplesMatch = rankedAugmentBatchMatches(placements, currentPatch);
 const catalog = new Map(augments.rows.map(entry => [entry.id, entry]));
 const referencePages: Record<string, string> = {
   annie: "tibbers_i_cant_see_the_stage", kennen: "hes_electric", lillia: "dancin_n_prancin",
@@ -37,7 +39,8 @@ const gearIdentity = (items: string[]) => items.toSorted().join(",");
 
 export function heroAugmentSearchHit(augment: HeroAugment, live: Publication | null, request: HeroAugmentSearchQuery): SiteSearchHit | undefined {
   const edition = live?.season ?? season;
-  if (heroAugmentForUnit(augment.unitId, edition.id)?.id !== augment.id) return;
+  const form = heroAugmentForUnit(augment.unitId, edition.id);
+  if (form?.id !== augment.id) return;
   const hero = edition.units.find(unit => unit.id === augment.unitId);
   if (!hero) return;
   const entry = catalog.get(augment.id);
@@ -64,8 +67,10 @@ export function heroAugmentSearchHit(augment: HeroAugment, live: Publication | n
     })),
   };
   const roster = team?.pieces.map(piece => piece.unitId).sort() ?? [];
+  const ranked = isOfficialEdition(edition.id);
   const samples = team && !request.picksOnly ? placementBatch.records.filter(record => {
-    if (duringLaunch && (!augmentSamplesMatch || record.sourcePeriod || (record.build && record.build !== currentPatch.build) ||
+    if ((ranked || duringLaunch) && (!(ranked ? rankedSamplesMatch : augmentSamplesMatch) ||
+        record.sourcePeriod || (record.build && record.build !== currentPatch.build) ||
         record.games < heroAugmentSortingMinGames)) return false;
     if (record.referencesAugment !== augment.name || record.augmentBuild?.teamId !== team.id ||
         augmentLoadout(record)?.unitId !== hero.id || record.population !== board?.population) return false;
@@ -77,7 +82,7 @@ export function heroAugmentSearchHit(augment: HeroAugment, live: Publication | n
   const source = samples.find(record => record.augmentBuild?.kind === "guide") ?? samples[0];
   const picked = guide && team && carryData.build === currentPatch.build
     ? guideCarryRows(data.id, guide.id, team.id).find(row => row.kind === "augment" && row.carryId === hero.id &&
-      row.games >= (duringLaunch ? heroAugmentSortingMinGames : 1) &&
+      row.games >= (ranked || duringLaunch ? heroAugmentSortingMinGames : 1) &&
       row.withAugments >= row.games && row.anchorIds.every(id => roster.includes(id))) : undefined;
   const pickStats = picked && tierPerformance(picked.placementCounts);
   const verifiedPick = picked && pickStats?.games === picked.games ? {
@@ -111,7 +116,7 @@ export function heroAugmentSearchHit(augment: HeroAugment, live: Publication | n
   const reference = referencePages[augment.unitId];
   const period = source?.sourcePeriod ?? placementBatch;
   return { ...hit, heroAugment: {
-    hero: hero.name, role: augment.role, round: augment.round, rarity: augment.rarity, effect: entry?.effect,
+    hero: hero.name, role: form.role, round: form.round, rarity: form.rarity, effect: form.effect ?? entry?.effect,
     board, boardNote: !team && request.level !== undefined ? `攻略暂无 ${request.level} 级棋盘。` : undefined,
     openConditions: request.showConditions || request.picksOnly, loadouts, profileHref,
     conditions: verifiedPick ? [picked!.scope, "按近期对局公开的强化字段核对"] : [

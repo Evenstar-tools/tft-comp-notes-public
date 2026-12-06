@@ -13,7 +13,7 @@ const resolver = registerHooks({
     }
   },
 });
-const { medleyGuideRoutes } = await import("../domain/medley-guide-routes.ts");
+const { medleyCatalogVerification, medleyGuideRoutes } = await import("../domain/medley-guide-routes.ts");
 const { currentWearerSnapshot } = await import("../domain/gear-wearer.ts");
 resolver.deregister();
 
@@ -22,6 +22,32 @@ const pieces = count => Array.from({ length: count }, (_, position) => ({ unitId
 const team = (id, count) => ({ id, name: id, pieces: pieces(count) });
 const section = teams => ({ id: "guide", title: "实盘路线", category: "慢搜阵容", blocks: [], kind: "guide",
   primaryTeamId: teams[0].id, teams });
+
+test("S19 ranked and PBE reuse the verified medley groups with edition-specific guides and gear evidence", () => {
+  const readData = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url), "utf8"));
+  const catalog = readData("medley-groups.json");
+  const current = readData("season.json");
+  const { sections, season: publicationSeason } = readData("public-preview.json");
+  const patch = readData("current-patch.json");
+  const gearEvidence = readData("medley-gear-evidence.json");
+  assert.equal(catalog.groups.length, 40);
+  assert.deepEqual(medleyCatalogVerification(catalog, "s19-live-19.1.0.6072346"), catalog.rankedVerification);
+  assert.deepEqual(medleyCatalogVerification(catalog, "s19-live-19.2"), catalog.rankedVerification);
+  assert.equal(medleyCatalogVerification(catalog, "s19-pbe-19.2").checkedOn, catalog.checkedOn);
+  assert.equal(medleyCatalogVerification(catalog, "s20-live-20.1"), undefined);
+  assert.equal(medleyCatalogVerification({ ...catalog, rankedVerification: undefined }, "s19-live"), undefined);
+
+  if (patch.seasonId !== "s19-live") return;
+  const pbeOnly = { ...section([team("archive-board", 8)]), id: "pbe-only", gameData: { ...current, id: "s19-pbe" } };
+  const routes = medleyGuideRoutes([...sections, pbeOnly], publicationSeason, current);
+  assert.ok(routes.every(route => route.sectionId !== "pbe-only"));
+  const version = patch.metaTftPatch.patch + (patch.metaTftPatch.bPatch ?? "");
+  assert.equal(currentWearerSnapshot({ version: `S19 PBE ${version}`, updatedAt: patch.effectiveAt }, patch), false);
+  const evidence = currentWearerSnapshot(gearEvidence, patch) ? gearEvidence.rows : [];
+  const fits = buildMedleyFits(catalog.groups, routes, current.units, current.items, catalog.fixedUnit, 5, evidence);
+  assert.ok(fits[28].length > 0 && fits[28].length <= 5);
+  if (!evidence.length) assert.ok(fits[28].every(fit => !fit.handoff?.evidence?.length));
+});
 
 test("medley only compares stages with their authored terminal board", () => {
   const main = team("main", 8), second = { ...team("parallel", 8), boardRole: "variant" };

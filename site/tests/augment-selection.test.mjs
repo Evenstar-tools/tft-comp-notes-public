@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { augmentCardId, augmentTableRows, compareAugmentRows, currentSelectionSnapshot, matchSelectionEntry, selectionSnapshots, validAugmentReturn } from "../domain/augment-library.ts";
+import { augmentCardId, augmentStatsContext, augmentTableRows, compareAugmentRows, currentAugmentEdition, currentSelectionSnapshot,
+  matchSelectionEntry, rankedAugmentBatchMatches, selectionSnapshots, validAugmentReturn } from "../domain/augment-library.ts";
 
 test("a guide can return to the selected augment without accepting another path", () => {
   const id = "DA_Kennen19_HeroAugment";
@@ -23,6 +24,35 @@ test("live, PBE and legacy season-only figures never fill another patch", () => 
   assert.equal(currentSelectionSnapshot(snapshots, 18, "live", "18.7"), undefined);
   assert.equal(currentSelectionSnapshot([{ ...live, rows: [{ ...row, mean: undefined, grade: "S" }] }], 19, "live", "19.1"), undefined);
   assert.equal(currentSelectionSnapshot([{ ...live, rows: [{ ...row, games: 0 }] }], 19, "live", "19.1"), undefined);
+});
+
+test("ranked hotfix stays the default when only PBE and older live snapshots have figures", () => {
+  const current = { seasonId: "s19-live", label: "19.1b", build: "6072346",
+    metaTftPatch: { patch: "19.1", bPatch: "b" } };
+  const edition = currentAugmentEdition(current);
+  const batch = { edition: "s19-live-19.1", patch: "Ranked 19.1b", build: current.build, queue: "RANKED" };
+  assert.equal(rankedAugmentBatchMatches(batch, current), true);
+  assert.equal(rankedAugmentBatchMatches({ ...batch, build: undefined }, current), false);
+  assert.equal(rankedAugmentBatchMatches({ ...batch, queue: "PBE" }, current), false);
+  assert.equal(rankedAugmentBatchMatches({ ...batch, patch: "Ranked 19.1" }, current), false);
+  const row = { name: "暴击符文", rarity: "银色", apiName: "DA_CritQuintessence", mean: 4.3 };
+  const olderRanked = { season: 19, realm: "live", patch: "19.1", date: "2026-12-02", rows: [row] };
+  const pbe = { ...olderRanked, realm: "pbe", patch: "19.1b" };
+  const archive = { ...olderRanked, season: 18, patch: undefined };
+  const history = [olderRanked, pbe, archive];
+  const defaults = augmentStatsContext(history, edition, {});
+  assert.equal(defaults.scope, "19-live");
+  assert.equal(defaults.patch, "19.1b");
+  assert.equal(defaults.snapshot, undefined);
+  assert.deepEqual([...defaults.scopes], ["19-live", "19-pbe", "18-live"]);
+  assert.equal(augmentStatsContext(history, edition, { patch: "19.1" }).snapshot, olderRanked);
+  assert.equal(augmentStatsContext(history, edition, { season: "19", realm: "pbe" }).snapshot, pbe);
+  assert.equal(augmentStatsContext(history, edition, { season: "18" }).snapshot, archive);
+  const currentRanked = { ...olderRanked, patch: edition.patch };
+  const emptyPbe = augmentStatsContext([currentRanked, archive], edition, { season: "19", realm: "pbe" });
+  assert.equal(emptyPbe.scope, "19-pbe");
+  assert.equal(emptyPbe.snapshot, undefined);
+  assert.equal(augmentStatsContext([currentRanked, ...history], edition, {}).snapshot, currentRanked);
 });
 
 test("same-API variants, same-name separate augments and unknown IDs do not share results", () => {

@@ -4,8 +4,8 @@ import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search } from "lucide-react";
 import catalog from "@/data/augment-catalog.json";
 import {
-  augmentTableRows, compareAugmentRows, normalizeAugmentQuery, rarityClass, tierOrder,
-  type AugmentTableColumn, type AugmentTableRow, type SelectionSnapshot,
+  augmentStatsContext, augmentTableRows, compareAugmentRows, normalizeAugmentQuery, rarityClass, tierOrder, unreportedAugmentPatch,
+  type AugmentTableColumn, type AugmentTableRow, type CurrentAugmentEdition, type SelectionSnapshot,
 } from "@/domain/augment-library";
 import { formatGameCount } from "@/lib/game-count";
 
@@ -29,9 +29,7 @@ export function useAugmentFilters(initial: AugmentParams) {
   return { filters, change, limit };
 }
 
-const defaultRealm = "pbe";
-const archivePatch = "unreported";
-function scopeLabel(season: number, realm: string) {
+function scopeLabel(season: string, realm: string) {
   return "S" + season + (realm === "pbe" ? " 测试服" : " 正式服");
 }
 
@@ -154,46 +152,29 @@ function SelectionTable({ snapshot, current, filters, change, limit, picker }: {
   </section>;
 }
 
-export function AugmentStats({ snapshots, currentPatch, launchPatch, initial }: { snapshots: SelectionSnapshot[]; currentPatch: string; launchPatch?: string; initial: AugmentParams }) {
-  const defaultScope = launchPatch === undefined ? "19-pbe" : "19-live";
-  const requestedSeason = initial.season || "19";
-  const requestedRealm = initial.realm || (requestedSeason === "19" && launchPatch === undefined ? defaultRealm : "live");
-  const requestedScope = requestedSeason + "-" + requestedRealm;
-  const scopes = new Map<string,string>([[defaultScope, scopeLabel(19, launchPatch === undefined ? defaultRealm : "live")]]);
-  for (const snapshot of snapshots) {
-    const key = snapshot.season + "-" + snapshot.realm;
-    if (launchPatch === undefined || key === requestedScope) scopes.set(key, scopeLabel(snapshot.season,snapshot.realm));
-  }
-  const scope = scopes.has(requestedScope) ? requestedScope : defaultScope;
-  const [seasonString, realm] = scope.split("-");
-  const season = Number(seasonString);
-  const versions = snapshots.filter(snapshot => snapshot.season === season && snapshot.realm === realm).sort((a,b) => b.date.localeCompare(a.date));
-  const currentRealm = scope === defaultScope;
-  const activePatch = launchPatch ?? currentPatch;
-  const patches = new Set([...(currentRealm ? [activePatch] : []), ...versions.map(snapshot => snapshot.patch || archivePatch)]);
-  const preferred = currentRealm ? activePatch : versions[0]?.patch || archivePatch;
-  const patch = requestedScope === scope && initial.patch && patches.has(initial.patch) ? initial.patch : preferred;
-  const picked = versions.find(entry => (entry.patch || archivePatch) === patch);
-  const current = currentRealm && patch === activePatch;
-  const snapshot = picked && (launchPatch === undefined || !current ? picked :
-    { ...picked, rows: picked.rows.filter(row => (row.games ?? 0) >= 100) });
+export function AugmentStats({ snapshots, edition, initial }: { snapshots: SelectionSnapshot[]; edition: CurrentAugmentEdition; initial: AugmentParams }) {
+  const { scopes, scope, season, realm, patches, patch, current, snapshot: picked } = augmentStatsContext(snapshots, edition, initial);
+  const snapshot = picked && (current && edition.launchTransition
+    ? { ...picked, rows: picked.rows.filter(row => (row.games ?? 0) >= 100) }
+    : picked);
   const view = initial.view === "full" ? "full" : "stats";
-  const {filters, change, limit} = useAugmentFilters({...initial,view,season:seasonString,realm,patch:patch === archivePatch ? undefined : patch});
+  const {filters, change, limit} = useAugmentFilters({...initial,view,season,realm,patch:patch === unreportedAugmentPatch ? undefined : patch});
   const urlFor = (nextSeason:string, nextRealm:string, nextPatch?:string) =>
     augmentUrl({...filters,season:nextSeason,realm:nextRealm,patch:nextPatch,limit:undefined});
   const picker = <div className="aug-snapshot-picker">
       <nav className="aug-scope-options" aria-label="赛季与服务器">
-        {Array.from(scopes, ([key,label]) => {
-          if (key === scope) return <span key={key} aria-current="page">{label}</span>;
+        {Array.from(scopes, key => {
           const [nextSeason,nextRealm] = key.split("-");
+          const label = scopeLabel(nextSeason, nextRealm);
+          if (key === scope) return <span key={key} aria-current="page">{label}</span>;
           return <a key={key} href={urlFor(nextSeason,nextRealm)}>{label}</a>;
         })}
       </nav>
-      {patches.size > 1 && <label>补丁<select aria-label="战绩补丁" value={patch} onChange={event => location.assign(urlFor(seasonString,realm,event.target.value))}>
-        {Array.from(patches,option => <option key={option} value={option}>{option === archivePatch ? "补丁未标注" : option}</option>)}</select></label>}
+      {patches.size > 1 && <label>补丁<select aria-label="战绩补丁" value={patch} onChange={event => location.assign(urlFor(season,realm,event.target.value))}>
+        {Array.from(patches,option => <option key={option} value={option}>{option === unreportedAugmentPatch ? "补丁未标注" : option}</option>)}</select></label>}
     </div>;
-  return snapshot && (launchPatch === undefined || !current || snapshot.rows.length) ? <SelectionTable key={scope + patch} snapshot={snapshot} current={current} filters={filters} change={change} limit={limit} picker={picker}/> :
+  return snapshot?.rows.length ? <SelectionTable key={scope + patch} snapshot={snapshot} current={current} filters={filters} change={change} limit={limit} picker={picker}/> :
     <div className="aug-stats-context aug-stats-pending">{picker}
-      <p className="aug-unavailable" role="status">{patch !== archivePatch && patch ? `${patch} 暂无选取战绩` : "暂无选取战绩"}</p>
+      <p className="aug-unavailable" role="status">{patch !== unreportedAugmentPatch && patch ? `${patch} 暂无选取战绩` : "暂无选取战绩"}</p>
     </div>;
 }

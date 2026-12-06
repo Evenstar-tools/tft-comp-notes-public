@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { Tooltip } from "radix-ui";
-import { season, traitMap, unitLabel, unitMap } from "@/data";
+import { season, traitMap, unitLabel } from "@/data";
 import type { Trait, Unit } from "@/domain/types";
 import { TraitBadge } from "./Glyphs";
 import { HeroArtwork } from "./HeroArtwork";
@@ -488,7 +488,7 @@ export function UnitDetails({
           </div>
         </section>
       )}
-      <HeroSkill key={unit.id + String(defaultAugmented)} unit={augment ? unitMap.get(unit.id) ?? unit : unit}
+      <HeroSkill key={unit.id + String(defaultAugmented)} unit={unit}
         augment={augment}
         defaultAugmented={defaultAugmented} augmented={augmented} onAugmentedChange={onAugmentedChange}
         showGear={showAugmentGear} sectionId={skillSectionId} wornItems={wornItems} />

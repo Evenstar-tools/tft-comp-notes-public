@@ -4,8 +4,7 @@ import catalog from "@/data/medley-groups.json";
 import gearEvidence from "@/data/medley-gear-evidence.json";
 import { currentWearerSnapshot } from "@/domain/gear-wearer";
 import { buildMedleyFits, type MedleyGuideFit, type MedleySyncMeta } from "@/domain/medley-fit";
-import { medleyEligibleGuideCount, medleyGuideRoutes } from "@/domain/medley-guide-routes";
-import { editionScope } from "@/domain/version-updates";
+import { medleyCatalogVerification, medleyEligibleGuideCount, medleyGuideRoutes } from "@/domain/medley-guide-routes";
 import { publicGuidePublication } from "./publication";
 
 export type MedleyComputation = {
@@ -17,9 +16,8 @@ export type MedleyComputation = {
 let cachedComputation: MedleyComputation | null = null;
 
 export async function getMedleyFitsForCurrentPublication(): Promise<MedleyComputation> {
-  const catalogEdition = `s${catalog.set}-${catalog.environment.toLowerCase()}`;
-  const editionMatched = editionScope(season.id) === catalogEdition;
-  const publication = editionMatched ? await publicGuidePublication() : null;
+  const verification = medleyCatalogVerification(catalog, season.id);
+  const publication = verification ? await publicGuidePublication() : null;
   const key = `${season.id}:${publication?.id ?? "none"}:${publication?.publishedAt ?? ""}`;
 
   if (cachedComputation?.key === key) return cachedComputation;
@@ -35,7 +33,7 @@ export async function getMedleyFitsForCurrentPublication(): Promise<MedleyComput
       guideCount,
       routeCount: routes.length,
       publishedAt: publication?.publishedAt,
-      editionMatched,
+      verification,
     },
   };
   return cachedComputation;

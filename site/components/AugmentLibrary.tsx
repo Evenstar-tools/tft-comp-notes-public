@@ -2,17 +2,17 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { ChevronDown, Hexagon, Search } from "lucide-react";
-import { unitMap } from "@/data";
+import { season, unitMap } from "@/data";
 import catalog from "@/data/augment-catalog.json";
 import { augmentArtPath } from "@/data/augment-art";
 import resultHistory from "@/data/augment-results.json";
 import type { AugmentBoard } from "@/domain/guide-placement";
 import {
   augmentCardId, augmentSearchText, currentSelectionSnapshot, isBronzeAugment, matchSelectionEntry, normalizeAugmentQuery, rarityClass, selectionSnapshots, tierOrder, validAugmentReturn,
-  type AugmentEntry, type AugmentGuide, type SelectionRow,
+  type AugmentEntry, type AugmentGuide, type CurrentAugmentEdition, type SelectionRow,
 } from "@/domain/augment-library";
 import { guideLink } from "@/domain/guide-reading";
-import { heroAugmentsById, heroAugmentProfileLink } from "@/domain/hero-augments";
+import { heroAugmentForUnit, heroAugmentsById, heroAugmentProfileLink, rankedHeroAugmentSources } from "@/domain/hero-augments";
 
 import { formatGameCount } from "@/lib/game-count";
 import { AugmentBoardBuilds } from "./AugmentBoardBuilds";
@@ -21,6 +21,7 @@ import { AugmentStats, augmentUrl, pageSize, useAugmentFilters, type AugmentPara
 
 const snapshots = selectionSnapshots(resultHistory);
 const augmentUnits = new Map(Array.from(heroAugmentsById, ([id, augment]) => [id, unitMap.get(augment.unitId)]));
+const currentHeroAugments = new Map(Array.from(heroAugmentsById, ([id, augment]) => [id, heroAugmentForUnit(augment.unitId, season.id)]));
 const catalogSorts = [
   ["default", "默认排序"],
   ["board", "按配装均名"],
@@ -62,7 +63,7 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
   entry: AugmentEntry; cardId: string; sample?: AugmentBoard; results: SelectionRow[];
   expanded: boolean; onClick: () => void;
 }) {
-  const hero = heroAugmentsById.get(entry.apiName);
+  const hero = currentHeroAugments.get(entry.apiName);
   const heroName = hero && augmentUnits.get(entry.apiName)?.name;
   const name = hero?.label ?? entry.name;
   const boardMean = sample?.mean;
@@ -106,8 +107,8 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
     </span>
     <span className="aug-card-effect" id={effectId}>
       {hero && <strong className="aug-card-role">{heroName && heroName + " · "}{hero.baseRole} → {hero.role}</strong>}
-      <EffectText text={entry.effect}/>
-      {hero && <span className="aug-card-skill"><EffectText text={hero.ability}/></span>}
+      <EffectText text={hero?.effect ?? entry.effect}/>
+      {hero && hero.ability !== hero.effect && <span className="aug-card-skill"><EffectText text={hero.ability}/></span>}
     </span>
   </button>;
 }
@@ -115,8 +116,9 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
 function Detail({ entry, guide, samples, results, returnTo }: {
   entry: AugmentEntry; guide?: AugmentGuide; samples: AugmentBoard[]; results: SelectionRow[]; returnTo: string;
 }) {
-  const heroAugment = heroAugmentsById.get(entry.apiName);
+  const heroAugment = currentHeroAugments.get(entry.apiName);
   const heroUnit = augmentUnits.get(entry.apiName);
+  const effect = heroAugment?.effect ?? entry.effect;
   const battleSamples = heroAugment ? samples.filter(sample => sample.games > 0) : samples;
   const [panel, setPanel] = useState<"picks" | "boards">(results.length ? "picks" : "boards");
   const hasBoards = battleSamples.length > 0;
@@ -128,8 +130,8 @@ function Detail({ entry, guide, samples, results, returnTo }: {
   ));
   return <div className={"aug-detail" + (heroAugment || hasBoards || hasResults ? " aug-detail-with-stats" : "")}>
     <div className="aug-effect">
-      {heroAugment && entry.effect && entry.effect !== heroAugment.ability &&
-        <p className="aug-hero-effect-mobile"><EffectText text={entry.effect} /></p>}
+      {heroAugment && effect && effect !== heroAugment.ability &&
+        <p className="aug-hero-effect-mobile"><EffectText text={effect} /></p>}
       {heroAugment && heroUnit ? <HeroSkill unit={heroUnit} augment={heroAugment} defaultAugmented showGear={false}/> : heroAugment ? <>
         <strong>{heroAugment.baseRole} → {heroAugment.role}</strong>
         <p>{heroAugment.ability}</p>
@@ -137,6 +139,9 @@ function Detail({ entry, guide, samples, results, returnTo }: {
       {(heroAugment || guideEntry) && <nav className="aug-links" aria-label="相关资料">
         {heroAugment && <a href={heroAugmentProfileLink(heroAugment)}>对照常规技能</a>}
         {guideEntry && <a href={guideLink(guideEntry.sectionId, guideEntry.primaryTeamId, returnTo)}>{guideEntry.title}</a>}
+        {heroAugment?.effect && <a href={rankedHeroAugmentSources.effects} target="_blank" rel="noreferrer">正式服强化效果 ↗</a>}
+        {heroAugment?.effect && heroAugment.ability !== heroAugment.effect &&
+          <a href={rankedHeroAugmentSources.skills} target="_blank" rel="noreferrer">技能数值来源 ↗</a>}
       </nav>}
     </div>
     {(heroAugment || hasBoards || hasResults) && <div className="aug-evidence">
@@ -163,44 +168,41 @@ function Detail({ entry, guide, samples, results, returnTo }: {
 
 type Props = {
   guides: Record<string, AugmentGuide>; samples: Record<string, AugmentBoard[]>;
-  initialId: string; initialSeason?: string; initialRealm?: string; initialQuery: string;
-  initialView?: string; initialPatch?: string; currentPatch: string; launchPatch?: string; initialFilters?: AugmentParams;
+  initial: AugmentParams; edition: CurrentAugmentEdition; statsView: boolean;
 };
 
-export function AugmentLibrary({guides, samples, initialId, initialSeason, initialRealm, initialQuery, initialView, initialPatch, currentPatch, launchPatch, initialFilters}: Props) {
-  const stats = initialView === "stats" || initialView === "full" || !!initialSeason && (initialSeason !== "19" || initialRealm === "live");
-  const scope = {season:initialSeason, realm:initialRealm, patch:initialPatch};
-  const initial = { ...initialFilters, view:initialView, id:initialId, q:initialQuery, season:initialSeason, realm:initialRealm, patch:initialPatch };
+export function AugmentLibrary({guides, samples, initial, edition, statsView}: Props) {
+  const { season: selectedSeason, realm, patch, q, tier } = initial;
   return <section className="aug-page">
     <header className="aug-heading"><h1>海克斯</h1>
-      <nav aria-label="海克斯查询"><a href={stats ? augmentUrl({q:initialQuery, tier:initialFilters?.tier}) : "/augments"} aria-current={!stats ? "page" : undefined}>强化图鉴</a>
-        {stats ? <span aria-current="page">选取战绩</span> :
-          <a href={augmentUrl({view:"stats",...scope,q:initialQuery,tier:initialFilters?.tier})}>选取战绩</a>}</nav>
-      {!stats && launchPatch === undefined && <details className="aug-catalog-source">
+      <nav aria-label="海克斯查询"><a href={statsView ? augmentUrl({q, tier}) : "/augments"} aria-current={!statsView ? "page" : undefined}>强化图鉴</a>
+        {statsView ? <span aria-current="page">选取战绩</span> :
+          <a href={augmentUrl({view:"stats",season:selectedSeason,realm,patch,q,tier})}>选取战绩</a>}</nav>
+      {!statsView && <details className="aug-catalog-source">
         <summary>资料来源</summary>
-        <a href={catalog.source} target="_blank" rel="noreferrer" aria-label={`PBE ${currentPatch} 海克斯来源`}>PBE {currentPatch} ↗</a>
+        <a href={catalog.source} target="_blank" rel="noreferrer">S19 测试服图鉴 ↗</a>
       </details>}
     </header>
-    {stats ? <AugmentStats snapshots={snapshots} currentPatch={currentPatch} launchPatch={launchPatch} initial={initial}/> :
-      <Catalog guides={guides} samples={samples} currentPatch={currentPatch} launchPatch={launchPatch} initial={initial}/>}
+    {statsView ? <AugmentStats snapshots={snapshots} edition={edition} initial={initial}/> :
+      <Catalog guides={guides} samples={samples} edition={edition} initial={initial}/>}
   </section>;
 }
 
-function Catalog({guides,samples,currentPatch,launchPatch,initial}:Pick<Props,"guides"|"samples"|"currentPatch"|"launchPatch"> & {initial:AugmentParams}) {
+function Catalog({guides,samples,edition,initial}:Omit<Props,"statsView">) {
   const {filters,change,limit} = useAugmentFilters(initial);
   const {q:query="", tier:rarity="", round="", kind="", sort:chosenSort="default", id:open=""} = filters;
-  const hasBoardStats = launchPatch === undefined || Object.keys(samples).length > 0;
+  const hasBoardStats = Object.keys(samples).length > 0;
   const sort = !hasBoardStats && chosenSort === "board" ? "default" : chosenSort;
-  const selection = currentSelectionSnapshot(snapshots,19,launchPatch === undefined ? "pbe" : "live",launchPatch ?? currentPatch);
+  const selection = currentSelectionSnapshot(snapshots, edition.season, edition.realm, edition.patch);
   const selectionById = useMemo(() => {
     const lookup = new Map<string,SelectionRow[]>();
     for (const row of selection?.rows ?? []) {
-      if (launchPatch !== undefined && (row.games ?? 0) < 100) continue;
+      if (edition.launchTransition && (row.games ?? 0) < 100) continue;
       const entry = matchSelectionEntry(row,catalog.rows);
       if (entry) lookup.set(entry.id, [...(lookup.get(entry.id) ?? []), row]);
     }
     return lookup;
-  }, [selection, launchPatch]);
+  }, [selection, edition.launchTransition]);
   const initialId = initial.limit ? "" : initial.id;
   const representative = useMemo(() => Object.fromEntries(Object.entries(samples)
     .map(([name, boards]) => [name, sampleForSort(boards)])), [samples]);
@@ -209,8 +211,8 @@ function Catalog({guides,samples,currentPatch,launchPatch,initial}:Pick<Props,"g
     return catalog.rows.filter(e => {
       if ((rarity && e.rarity !== rarity) || (round && !e.rounds.includes(round)) || (kind && e.kind !== kind)) return false;
       if (!normalized || augmentSearchText(e, guides[e.apiName], augmentUnits.get(e.apiName)).includes(normalized)) return true;
-      const hero = heroAugmentsById.get(e.apiName);
-      return !!hero && normalizeAugmentQuery(hero.label + " " + hero.ability).includes(normalized);
+      const hero = currentHeroAugments.get(e.apiName);
+      return !!hero && normalizeAugmentQuery([hero.label, hero.effect, hero.ability].filter(Boolean).join(" ")).includes(normalized);
     }).sort((a,b)=>{
       if (sort==="rarity") return tierOrder.indexOf(a.rarity)-tierOrder.indexOf(b.rarity) || a.name.localeCompare(b.name,"zh-CN");
       if (sort==="name") return a.name.localeCompare(b.name,"zh-CN");
@@ -262,7 +264,7 @@ function Catalog({guides,samples,currentPatch,launchPatch,initial}:Pick<Props,"g
         const expanded = open === entry.id;
         const boards = samples[entry.english] ?? [];
         const results = selectionById.get(entry.id) ?? [];
-        const effectOnly = !heroAugmentsById.has(entry.apiName) && !boards.length && !results.length;
+        const effectOnly = !currentHeroAugments.get(entry.apiName) && !boards.length && !results.length;
         const cardId = augmentCardId(entry.id);
         return <Fragment key={entry.id}>
           <AugmentCard entry={entry} cardId={cardId} sample={representative[entry.english]} results={results}

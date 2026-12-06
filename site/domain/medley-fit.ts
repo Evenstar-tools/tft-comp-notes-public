@@ -57,11 +57,16 @@ export type MedleyGuideFit = FitBoard & {
   openingBoard: MedleyBoardPiece[];
 };
 
+export type MedleyCatalogVerification = {
+  checkedOn: string;
+  sources: { label: string; href: string }[];
+};
+
 export type MedleySyncMeta = {
   guideCount: number;
   routeCount: number;
   publishedAt?: string;
-  editionMatched: boolean;
+  verification?: MedleyCatalogVerification;
 };
 
 type MedleyGroup = { number: number; unitIds: readonly string[] };
