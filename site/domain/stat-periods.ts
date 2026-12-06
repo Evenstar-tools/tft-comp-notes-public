@@ -1,4 +1,4 @@
-import history from "../data/stats-history.json";
+import history from "../data/stats-history.json" with { type: "json" };
 
 export type StatPeriod = {
   id: string;

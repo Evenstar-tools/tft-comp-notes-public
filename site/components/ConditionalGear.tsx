@@ -4,7 +4,7 @@ import { Info, LockKeyhole } from "lucide-react";
 import { itemMap, season, traitMap, unitMap } from "@/data";
 import { conditionalGearCohorts, conditionalGearItemNames, conditionalGearRows, conditionalGearSource } from "@/domain/conditional-gear";
 import { itemName } from "@/domain/gear-library";
-import { getStatPeriod } from "@/domain/stat-periods";
+import { gearBuildCohort } from "@/domain/gear-build-source";
 import type { Item } from "@/domain/types";
 import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
@@ -39,8 +39,7 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
   period?: string;
 }) {
   const title = useId();
-  const historicalPeriod = period ? getStatPeriod(period) : undefined;
-  const hasSampleSource = !period || (historicalPeriod?.channel === "pbe" && !!historicalPeriod.metaTft);
+  const hasSampleSource = Boolean(gearBuildCohort(period));
   const lockedIds = lockedItems.map(item => item.id);
   const cohorts = period ? [] : conditionalGearCohorts(season.id, lockedIds);
   const candidates = [...new Set([wearer, ...cohorts.map(entry => entry.unitId), ...wearerIds])]

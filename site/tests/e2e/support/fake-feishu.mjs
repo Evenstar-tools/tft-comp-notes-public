@@ -1,4 +1,4 @@
-// Loaded before Next. Serve the Feishu requests in-process and reject other external fetches.
+// Loaded before Next. Serve local Feishu and gear fixtures and block other external requests.
 import { createServer } from "node:http";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -38,6 +38,24 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === "string" ? input : input.url ?? String(input));
   if (url.origin === process.env.SITE_ORIGIN) return realFetch(input, { ...init, redirect: "error" });
+  const buildsPath = "/tft-explorer-api/unit_builds/";
+  if (url.origin === "https://api-hc.metatft.com" && url.pathname.startsWith(buildsPath)) {
+    const { metaTftPatch: patch } = JSON.parse(readFileSync(new URL("../../../data/current-patch.json", import.meta.url), "utf8"));
+    const { units } = JSON.parse(readFileSync(new URL("../../../data/conditional-gear-unit-ids.json", import.meta.url), "utf8"));
+    const unit = url.pathname.slice(buildsPath.length);
+    const filters = url.searchParams;
+    const stars = [1, 2, 3].find(star => filters.get("unit_tier_numitems_unique") === `${unit}-1_${star}_3`);
+    if (!Object.values(units).includes(unit) || filters.get("queue") !== "1100" || filters.get("patch") !== patch.patch ||
+        (filters.get("b_patch") ?? "") !== (patch.bPatch ?? "") || !stars ||
+        filters.get("item_holder_unit") !== `${unit}-1` || filters.get("days") !== "3") {
+      return Response.json({ error: "wrong build cohort" }, { status: 400 });
+    }
+    if (unit !== "DA_Katarina19") return Response.json({ data: [] });
+    return Response.json({ data: [{
+      unit_builds: "DA_Katarina19&DA_EdgeOfNight|DA_HandOfJustice|DA_JeweledGauntlet",
+      placement_count: [stars * 100, 0, 0, 0, 0, 0, 0, 0],
+    }] });
+  }
   if (url.host === "accounts.feishu.cn" && url.pathname === "/oauth/v3/token") {
     return Response.json({ code: 0, access_token: "fake", expires_in: 7200 });
   }
