@@ -12,7 +12,7 @@ export { auditGuideBoard, auditGuideCopy, prepareAuditPublication };
 
 export const featuredGuideIds = [
   "sample-block-0243", "sample-block-0420", "sample-block-0229", "sample-block-1020", "sample-block-1110",
-  "sample-block-0051", "sample-block-0338", "sample-block-0307", "sample-block-0251", "sample-block-0854",
+  "sample-block-0051", "sample-block-0338", "sample-block-0307", "sample-block-0251", "juggernaut-graves", "sample-block-0854",
   "choreo-ahri-alune", "sample-block-0006", "sample-block-0275", "sample-block-0171", "sample-block-0281",
 ];
 
