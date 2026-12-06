@@ -59,14 +59,12 @@ export function legacyGuideDestination(id: string, teamId: string | undefined, s
   const key = /^\d{4}$/.test(id) ? "sample-block-" + id : id;
   if (!Object.hasOwn(legacyGuideRedirects, key)) return;
   const legacy = legacyGuideRedirects[key];
-  const board = (teamId && legacy.teams?.[teamId]) || legacy.teamId;
   const requested = (teamId && legacy.teams?.[teamId]) || resolveBoardTeamId(legacy.sectionId, teamId);
-  const moved = movedBoardDestination(legacy.sectionId, requested, sections) ?? movedBoardDestination(legacy.sectionId, board, sections);
-  if (moved) return moved;
   const target = sections.find(section => section.id === legacy.sectionId);
-  if (target && sectionTeams(target).some(team => team.id === board)) {
-    return { sectionId: legacy.sectionId, teamId: board };
-  }
+  const teams = target ? sectionTeams(target) : [];
+  const destination = (board: string | undefined) => movedBoardDestination(legacy.sectionId, board, sections) ??
+    (board && teams.some(team => team.id === board) ? { sectionId: legacy.sectionId, teamId: board } : undefined);
+  return destination(requested) ?? destination(legacy.teamId);
 }
 
 export function resolveGuideRequest(id: string, rawTeam: string | undefined, sections: Section[], params?: Record<string, string | undefined>) {

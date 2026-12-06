@@ -78,6 +78,7 @@ test("legacy paths, UUID board queries and merged routes resolve directly to the
     [jinx, "lv8", jinx, jinxLv8, "/guides/jazz-jinx", "lv8"],
     ["jazz-jinx", jinxLv8, jinx, jinxLv8, "/guides/jazz-jinx", "lv8"],
     ["sample-block-0452", gravesPyke, graves, gravesPyke, "/guides/ocean-graves", "lv9-pyke"],
+    ["0452", "lv9-pyke", graves, gravesPyke, "/guides/ocean-graves", "lv9-pyke"],
     ["0452", undefined, "juggernaut-graves", "00000000-0000-4000-8000-000000001261", "/guides/juggernaut-graves", "4-jugg-graves"],
     ["sample-block-1120", "lv9-twisted-fate", "juggernaut-graves", "00000000-0000-4000-8000-000000001262", "/guides/juggernaut-graves", "lv9-twisted-fate"],
     ["ocean-graves", "4-jugg-graves", "juggernaut-graves", "00000000-0000-4000-8000-000000001261", "/guides/juggernaut-graves", "4-jugg-graves"],
