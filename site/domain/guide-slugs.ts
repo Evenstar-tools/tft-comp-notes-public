@@ -227,7 +227,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001122": "lv8",
     "00000000-0000-4000-8000-000000001126": "lv6-4-spellweaver",
   } },
-  "sample-block-0988": { slug: "spellweaver-karthus", boards: {
+  "sample-block-0988": { slug: "spellweaver-karthus", searchAliases: {
+    "lv6-ap-reroll": ["安妮死歌酒桶芬妮", "死歌四追", "安妮死歌四追"],
+    "lv8-ap-juggernaut": ["六主宰死歌", "纯法死歌", "三五杀死歌"],
+    "lv9-ap-mordekaiser": ["死歌铁男", "三五杀铁男"],
+  }, boards: {
+    "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4": "lv6-ap-reroll",
+    "fcf091d9-bc82-4502-b350-ef716a60637c": "lv8-ap-juggernaut",
+    "6660c6fc-9086-4274-b2cb-4b908f1dab4d": "lv9-ap-mordekaiser",
     "fe42c7e4-1f6b-46cf-9532-80aadbe065e3": "lv6",
     "00000000-0000-4000-8000-000000001121": "lv9-mel",
   } },

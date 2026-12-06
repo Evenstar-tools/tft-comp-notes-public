@@ -44,7 +44,9 @@ jobs:
             python3 scripts/verify-data-integrity.py
           fi
       - name: Audit public guide boards
-        run: npm run guides:audit -- --all --strict
+        run: |
+          npm run guides:audit -- --all --strict
+          node scripts/refresh-guide-recorded-at.mjs --check
       - name: Verify production build
         run: npx next build --webpack
 

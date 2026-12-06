@@ -1,4 +1,5 @@
 import { readPublishedRows } from "./runtime-db.ts";
+import { webGuidePublicationEventJson } from "./web-guide-recording.ts";
 
 export type PublicationReadVersion = { board_id: string | null; owner_revision: number };
 export type StoredPublicationRow = { body: string; has_document: number };
@@ -7,6 +8,7 @@ type PublishedGuideRows = PublicationReadVersion & {
   has_document: number | null;
   owner_rows: string | null;
   legacy_bindings: string | null;
+  web_publications: string | null;
 };
 
 // Read the version and its public rows atomically. A warm worker checks the
@@ -31,7 +33,17 @@ export function readPublishedGuideRows(previous?: PublicationReadVersion): Promi
            ) END AS owner_rows,
            CASE WHEN changed THEN (
              SELECT json_group_object(key, value) FROM settings WHERE key GLOB 'binding:*'
-           ) END AS legacy_bindings
+           ) END AS legacy_bindings,
+           CASE WHEN changed THEN (
+             SELECT json_group_array(${webGuidePublicationEventJson})
+             FROM owner_content_revisions AS entry
+             WHERE entry.scope='web_guide' AND entry.kind='publish' AND entry.target=entry.draft_key
+               AND entry.target IN (
+                 SELECT json_extract(guide.value, '$.id')
+                 FROM snapshots AS stored, json_each(stored.body, '$.webGuides') AS guide
+                 WHERE stored.id=board_id
+               )
+           ) END AS web_publications
     FROM publication
   `, [previous?.board_id ?? null, previous?.owner_revision ?? null]);
 }

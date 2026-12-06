@@ -300,34 +300,6 @@
       ]
     },
     {
-      "clusterId": "430029",
-      "sourceName": "Beach Pop Graves Zac",
-      "name": "五海洋三离子男枪",
-      "sectionId": "sample-block-0251",
-      "teamId": "00000000-0000-4000-8000-000000000102",
-      "aliases": [
-        "离子男枪",
-        "海洋男枪阿萝拉",
-        "非主流格雷福斯",
-        "非主流男枪"
-      ],
-      "carryIds": [
-        "graves"
-      ],
-      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Graves19",
-      "representativeUnits": [
-        "DA_Annie19",
-        "DA_Aurora19",
-        "DA_Ezreal19",
-        "DA_Graves19",
-        "DA_Renekton19",
-        "DA_Shyvana19",
-        "DA_Taliyah19",
-        "DA_Zac19",
-        "DA_Zoe19"
-      ]
-    },
-    {
       "clusterId": "430032",
       "sourceName": "Illbeats Draven",
       "name": "四酷炫德莱文",

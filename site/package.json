@@ -22,8 +22,9 @@
     "data:refresh": "node scripts/run-data-refresh.mjs",
     "data:verify": "node scripts/run-data-refresh.mjs --verify",
     "guides:audit": "node scripts/audit-guide-boards.mjs",
+    "guides:recency": "node scripts/refresh-guide-recorded-at.mjs --worktree",
     "notes": "node scripts/notes.mjs",
-    "check": "npm run typecheck && npm test && npm run verify:public && npm run data:verify"
+    "check": "npm run typecheck && npm test && npm run verify:public && npm run data:verify && node scripts/refresh-guide-recorded-at.mjs --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
