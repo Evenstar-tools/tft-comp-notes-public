@@ -179,7 +179,7 @@ test("new regular routes require their own refreshable sample or an explicit rev
   writeFileSync(previewFile, JSON.stringify(preview));
   assert.ok(verify("").errors.some(error => error.includes(variant) &&
     error.includes("固定名单或指定结算人口的核心")));
-  const deferred = verify(`- defer \`${variant}\` — 上游缺少该变阵样本`);
+  const deferred = verify(`查询复核\r\n\r\n- defer \`${variant}\` — 上游缺少该变阵样本\r\n\r\n采样说明`);
   assert.equal(deferred.ok, true, deferred.errors.join("\n"));
 });
 
@@ -393,6 +393,17 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   const landingPin = { ...entry(landing, "fast8"), teamId: landing.stageTeamIds[0], override: "pin" };
   writeFileSync(file, JSON.stringify({ ...batch, entries: [...batch.entries, landingPin] }));
   assert.equal(run(cwd, "--verify").status, 0);
+  const familyFile = join(cwd, "data", "guide-family-stats.json");
+  const family = readJson(familyFile);
+  const familyLanding = family.rows.find(row => row.landingTeamId === landingPin.teamId);
+  assert.ok(familyLanding);
+  writeFileSync(familyFile, JSON.stringify({ ...family, rows: family.rows.filter(row => row !== familyLanding),
+    isolatedBindings: [{ clusterId: familyLanding.clusterId, guide: familyLanding.name,
+      reason: "本批没有原分组", roster: [], sourceCarries: [] }],
+  }));
+  const isolated = run(cwd, "--verify");
+  assert.equal(isolated.status, 0, JSON.parse(isolated.stdout).errors.join("\n"));
+  writeFileSync(familyFile, JSON.stringify(family));
 
   for (const row of batch.entries) row.override = "include";
   regular[0].timing = ["来牌顺"];
@@ -503,7 +514,25 @@ test("the homepage counts approved system cores with the current native cohort a
 });
 
 test("the gate rejects dropped bound clusters and invalid family-map board references", t => {
-  const cwd = fixture(t);
+  const cwd = fixture(t, { gitRepository: true });
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 20000 });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git("init", "--quiet", "..");
+  git("add", "--", "data");
+  git("-c", "user.name=Release fixture", "-c", "user.email=fixture@example.test",
+    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.git/hooks", "commit", "--quiet", "-m", "Capture baseline");
+  const baseline = git("rev-parse", "HEAD");
+  const [python, ...prefix] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const verifyRelease = (prBody = "") => {
+    const result = spawnSync(python, [...prefix, "scripts/verify-data-integrity.py", "--base", baseline], {
+      cwd, encoding: "utf8", timeout: 20000, env: { ...process.env, RELEASE_PR_BODY: prBody },
+    });
+    assert.ok(result.stdout, result.stderr);
+    return JSON.parse(result.stdout);
+  };
   const familyFile = join(cwd, "data", "guide-family-stats.json");
   const mapFile = join(cwd, "data", "guide-family-map.json");
   const family = readJson(familyFile);
@@ -530,6 +559,18 @@ test("the gate rejects dropped bound clusters and invalid family-map board refer
     smallSamples: [...(family.smallSamples ?? []), smallViego],
   }));
   assert.equal(run(cwd, "--verify").status, 0);
+
+  const isolated = { clusterId: viego.clusterId, guide: viego.name, reason: "代表棋盘有变",
+    roster: ["DA_Aurora19"], sourceCarries: ["阿萝拉"] };
+  writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining, isolatedBindings: [isolated] }));
+  const isolatedRelease = verifyRelease();
+  // Run the permanent-removal checks independently of the isolation outcome.
+  writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining }));
+  writeFileSync(mapFile, JSON.stringify({ ...familyMap, rows: familyMap.rows.filter(row => row.clusterId !== viego.clusterId) }));
+  assert.ok(verifyRelease().errors.some(error => error.includes(`发布目录遗漏 family:${viego.clusterId}`)));
+  const retired = verifyRelease(`退役说明\r\n\r\n- retire \`family:${viego.clusterId}\` — 人工解绑\r\n\r\n复核完成`);
+  assert.equal(retired.ok, true, retired.errors.join("\n"));
+  assert.equal(isolatedRelease.ok, true, isolatedRelease.errors.join("\n"));
 
   // Broken board ID in guide-family-map.json must fail data:verify
   writeFileSync(familyFile, JSON.stringify(family));

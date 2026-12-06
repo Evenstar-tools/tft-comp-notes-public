@@ -11,6 +11,11 @@ export function heroAugmentSourceUnits(sourceKey) {
   });
 }
 
+export function describeIsolatedFamily({ clusterId, guide, reason, roster, sourceCarries }) {
+  return `体系 ${clusterId} ${guide} 待复核（${reason}）。上游新名单 ${roster.join("、") || "无可核名单"}。` +
+    `上游主 C ${sourceCarries.join("、") || "无可核主 C"}`;
+}
+
 export function matchBoundCluster(binding, group, unitIds) {
   const expected = [...new Set((binding?.representativeUnits ?? []).map(v => v.trim()).filter(Boolean))].sort();
   const roster = [...new Set((group?.units_string ?? "").split(",").map(v => v.trim()).filter(Boolean))].sort();
@@ -21,22 +26,22 @@ export function matchBoundCluster(binding, group, unitIds) {
   const rosterSet = new Set(roster);
   const removed = expected.filter(id => !rosterSet.has(id));
   const added = roster.filter(id => !expectedSet.has(id));
+  const carries = binding?.carryIds ?? [];
+  const sourceCarries = unitIds ? sourceProfile(group, unitIds).builds.filter(b => b.role === "输出" && b.unitId) : [];
+  const changedCarry = sourceCarries.length > 0 && !sourceCarries.some(build => carries.includes(build.unitId));
   if (!removed.length && !added.length) {
     return { ok: true, status: "exact", roster, added, removed };
   }
   const unmapped = [...roster, ...expected].some(apiId => !unitIds?.get(apiId));
   const expectedUnitIds = new Set(expected.map(apiId => unitIds?.get(apiId)).filter(Boolean));
   const rosterUnitIds = new Set(roster.map(apiId => unitIds?.get(apiId)).filter(Boolean));
-  const carries = binding?.carryIds ?? [];
   const expectedCarries = carries.filter(id => expectedUnitIds.has(id));
   const carriesIntact = carries.length > 0 && carries.some(id => rosterUnitIds.has(id)) &&
     expectedCarries.length > 0 && expectedCarries.every(id => rosterUnitIds.has(id));
   const shared = expected.length - removed.length;
   const minShared = Math.max(5, Math.min(expected.length, roster.length) - 2);
   if (!unmapped && carriesIntact && removed.length <= 2 && added.length <= 2 && shared >= minShared) {
-    const profile = unitIds ? sourceProfile(group, unitIds) : { builds: [] };
-    const damageDealers = new Set(profile.builds.filter(b => b.role === "输出").map(b => b.unitId).filter(Boolean));
-    if (damageDealers.size > 0 && !carries.some(id => damageDealers.has(id))) {
+    if (changedCarry) {
       return { ok: false, status: "changed", reason: "代表棋盘与主C配装有变", roster, added, removed };
     }
     return { ok: true, status: "drift", reason: "代表棋盘微调（已兼容保留）", roster, added, removed };

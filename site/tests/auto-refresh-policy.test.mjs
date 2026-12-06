@@ -582,6 +582,18 @@ test("auto-refresh continuity blocks dropped bindings, baseline losses, and inco
   assert.throws(() => verifyFamilyContinuity(baseline, droppedViego, { bindings }), /缺少已绑定分组.*429002/);
   assert.throws(() => verifyFamilyContinuity(baseline, droppedViego, {}), /较已发布基线丢失分组.*429002/);
 
+  const isolatedViego = { ...droppedViego, isolatedBindings: [{ clusterId: "429002" }] };
+  assert.doesNotThrow(() => verifyFamilyContinuity(baseline, isolatedViego, {
+    bindings, trend: { ...trend, series: trend.series.slice(1) }, familyChanged: true,
+  }));
+  assert.throws(() => verifyFamilyContinuity(baseline, isolatedViego, {
+    bindings, trend, familyChanged: true,
+  }), /仍包含隔离体系采样点/);
+  assert.throws(() => verifyFamilyContinuity(baseline, { ...isolatedViego, rows: candidate.rows }, { bindings }), /仍有现行战绩/);
+  assert.throws(() => verifyFamilyContinuity(baseline, { ...isolatedViego,
+    isolatedBindings: [...isolatedViego.isolatedBindings, { clusterId: "429018" }],
+  }, { bindings }), /超过上限/);
+
   // Moving to smallSamples (<100 games) is allowed without tripping missing-binding breaker
   const smallZeri = {
     ...candidate,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCompTrendModel, selectTrendWindow } from "../domain/comp-trends.ts";
-import { appendCompTrendBatch } from "../scripts/refresh-comp-trends.mjs";
+import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 
 // Fixed samples keep the scope and continuity checks stable as production archives roll forward.
 const oldBatches = [
@@ -60,6 +60,19 @@ test("hero augment clusters stay out of regular trend tracks and discoveries", (
   assert.ok(refreshed.series.some(track => track.points.some(point => point.clusterId === "429003")));
   assert.ok(refreshed.series.every(track => track.sectionId !== "hero-guide"));
   assert.deepEqual(refreshed.discoveries, archive.discoveries);
+});
+
+test("an isolated re-observation retracts only its same-batch trend point and cannot backfill it", () => {
+  const row = { ...classical, ...classical.points.at(-1), clusterId: "428004" };
+  const input = { ...archive, patch: hotfix.patch, model: hotfix.model, days: 3, updatedAt: "2026-11-24T06:00:00Z" };
+  const withPoint = appendCompTrendBatch(archive, { ...input, rows: [row] });
+  const isolatedBindings = [{ clusterId: row.clusterId }];
+  const latest = appendCompTrendBatch(withPoint, { ...input, rows: [], isolatedBindings });
+  assert.deepEqual(latest.series[0].points, classical.points);
+
+  const observation = { ...input, isolatedBindings, allGroups: [{ ...row, id: row.clusterId }] };
+  const bindings = { model: input.model, set: input.set, queue: input.queue, rows: [row] };
+  assert.deepEqual(importCompTrendObservation(observation, bindings, input).rows, []);
 });
 
 test("the Classical Jhin track keeps both samples across the 427 to 428 change and excludes their delta", () => {

@@ -5,12 +5,11 @@ import { chromium } from "playwright";
 import { changeSignals, compatibleFamilyBoard, exactFamilyBoardSignature, heroAugmentSourceUnits, makeReviewQueue, matchBoundCluster, sourceProfile } from "./family-review.mjs";
 import { crossCheck } from "./family-evidence.mjs";
 import { saveCompTrendBatch } from "./refresh-comp-trends.mjs";
-import { refreshCohort, loadLookup } from "./refresh-cohort.mjs";
+import { familyIsolationLimit, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
 const arg = (key) => args.includes(key) ? args[args.indexOf(key) + 1] : undefined;
-const allowMissingBindings = args.includes("--allow-missing-bindings");
 const noTrends = args.includes("--no-trends");
 const siteSnapshot = resolve(root, "data/guide-family-stats.json");
 const out = resolve(arg("--output") || siteSnapshot);
@@ -99,6 +98,7 @@ async function fetchJson(url) {
 }
 const lookup = await loadLookup(cohort, fetchJson);
 const localUnits = new Map(season.units.map(u=>[u.nameEn.toLowerCase().trim(),u.id]));
+const unitNames = new Map(season.units.map(unit => [unit.id, unit.name]));
 const forms = {DA_Nunu19:"nunu-willump",DA_AkaliKDA19:"akali-kda",DA_Akali_TrueDamage19:"akali-true-damage"};
 const unitIds = new Map(lookup.units.filter(u=>u.apiName && (u.name || forms[u.apiName])).map(u=>[u.apiName,forms[u.apiName] ?? localUnits.get(u.name.toLowerCase().trim())]));
 const evidence = arg("--evidence") ? await readJson(arg("--evidence")) : [];
@@ -108,7 +108,15 @@ const matchedBoardIds = new Set();
 const rows = [];
 const review = [];
 const smallSamples = [];
-const droppedBindings = [];
+const isolatedBindings = [];
+function isolate(binding, group, match, reason) {
+  const sourceCarries = [...new Set(sourceProfile(group, unitIds).builds.filter(build => build.role === "输出")
+    .map(build => unitNames.get(build.unitId) ?? build.apiId))];
+  const { roster, added, removed } = match;
+  const item = { clusterId: binding.clusterId, guide: binding.name, reason, roster, sourceCarries };
+  isolatedBindings.push(item);
+  review.push({ ...item, id: item.clusterId, added, removed, status: "待复核" });
+}
 for (const row of stats.results.filter(r=>r.cluster!=="")) {
   const id=String(row.cluster);
   if(distributions.has(id)) throw Error("重复组号：" + id);
@@ -117,26 +125,29 @@ for (const row of stats.results.filter(r=>r.cluster!=="")) {
 const total = stats.results.find(r=>r.cluster==="")?.places[0];
 if (!total || [...distributions.values()].reduce((n,r)=>n+r.games,0)!==total) throw Error("分组样本量与榜单不符。");
 const updatedAt = new Date(stats.updated).toISOString();
-if(prior && Date.parse(updatedAt)<Date.parse(prior.updatedAt)) throw Error("来源批次早于当前快照。");
+if ([prior, published].some(batch => Date.parse(updatedAt) < Date.parse(batch?.updatedAt))) {
+  throw Error("来源批次早于当前快照。");
+}
 const modelChanged = bindings.model !== model.cluster_id;
 const comparable = prior && prior.set===bindings.set && prior.queue===bindings.queue &&
   prior.patch===patch && prior.days===3 && prior.model===model.cluster_id;
+const priorIds = prior && new Set([...prior.rows, ...(prior.smallSamples ?? []), ...(prior.isolatedBindings ?? [])]
+  .map(row => row.clusterId));
 for (const b of bindings.rows) {
-  if (prior && !prior.rows.some(r=>r.clusterId===b.clusterId) && !(prior.smallSamples ?? []).some(r=>r.clusterId===b.clusterId)) review.push({id:b.clusterId,guide:b.name,reason:"新收录体系"});
+  if (priorIds && !priorIds.has(b.clusterId)) review.push({id:b.clusterId,guide:b.name,reason:"新收录体系"});
   if (reviewed.has(b.clusterId)) throw Error("映射表重复纳入分组：" + b.clusterId);
   reviewed.add(b.clusterId);
   const group = groups[b.clusterId];
   const metric = distributions.get(b.clusterId);
-  const roster = group?.units_string.split(",").map(v=>v.trim()).filter(Boolean).sort() || [];
-  if (modelChanged || !group) {
-    review.push({id:b.clusterId,guide:b.name,reason:modelChanged?"模型更新，请重新配对":"本批没有原分组",roster});
-    droppedBindings.push(`${b.clusterId}(${b.name})`);
+  if (modelChanged) {
+    const roster = group?.units_string?.split(",").map(value => value.trim()).filter(Boolean).sort() ?? [];
+    review.push({id:b.clusterId,guide:b.name,reason:"模型更新，请重新配对",roster});
     continue;
   }
   const match = matchBoundCluster(b, group, unitIds);
+  const sameRoster = match.status === "exact";
   if (!match.ok) {
-    review.push({id:b.clusterId,guide:b.name,reason:match.reason,roster:match.roster,added:match.added,removed:match.removed});
-    droppedBindings.push(`${b.clusterId}(${b.name})`);
+    isolate(b, group, match, match.reason);
     continue;
   }
   const { landingRoster, ...info } = b;
@@ -146,8 +157,7 @@ for (const b of bindings.rows) {
   const augmentUnits = heroAugmentSourceUnits(group.name_string);
   const heroAugment = anchor?.special === "英雄强化" && augmentUnits.some(apiId => info.carryIds.includes(unitIds.get(apiId)));
   if (!anchor || anchor.sectionId !== info.sectionId || (!heroAugment && (anchor.special || augmentUnits.length))) {
-    review.push({id:b.clusterId,guide:b.name,reason:"主盘已变或应独立检索"});
-    droppedBindings.push(`${b.clusterId}(${b.name})`);
+    isolate(b, group, match, "主盘已变或应独立检索");
     continue;
   }
   if (match.status === "drift") {
@@ -173,11 +183,14 @@ for (const b of bindings.rows) {
     continue;
   }
   const ids = [...new Set([info.landingTeamId, ...(info.sharedTeamIds ?? [])].filter(Boolean))];
-  const sourceRoster = landingRoster && match.status === "exact" ? match.roster.map(id => unitIds.get(id)) : undefined;
+  const sourceRoster = landingRoster && sameRoster ? match.roster.map(id => unitIds.get(id)) : undefined;
   const compatible = ids.filter(id => compatibleFamilyBoard({ ...info, landingRoster }, publicBoardById.get(id), anchor, sourceRoster));
   if (info.sharedTeamIds) info.sharedTeamIds = info.sharedTeamIds.filter(id => compatible.includes(id));
   if (info.landingTeamId && !compatible.includes(info.landingTeamId)) delete info.landingTeamId;
-  if (compatible.length !== ids.length) review.push({id:b.clusterId,guide:b.name,reason:"变阵主 C、搜牌条件或目录已变",teamIds:ids.filter(id => !compatible.includes(id))});
+  if (compatible.length !== ids.length) {
+    review.push({ id: b.clusterId, guide: b.name, reason: "变阵主 C、搜牌条件或目录已变",
+      teamIds: ids.filter(id => !compatible.includes(id)) });
+  }
   for (const id of compatible) verifyBoard(publicBoardById.get(id));
   const teamIds = [...new Set([info.teamId, ...compatible])];
   if (teamIds.some(id => matchedBoardIds.has(id))) throw Error("同一棋盘绑定多个体系：" + teamIds.join(", "));
@@ -203,7 +216,8 @@ const allGroups = [...distributions].filter(([id])=>id!=="-1").map(([id,m])=>({
   tempo:groups[id]?.levelling, equipmentRoles:[...new Set(sourceProfile(groups[id],unitIds).builds.map(b=>b.apiId+"/"+b.role))].sort(),
   playersPerLobby:8*m.games/total, winRate:m.winRate, topFourRate:m.topFourRate,
 }));
-const observation = {set:bindings.set,queue:bindings.queue,patch,days:3,updatedAt,model:model.cluster_id,allGroups};
+const isolation = isolatedBindings.length ? { isolatedBindings } : {};
+const observation = {set:bindings.set,queue:bindings.queue,patch,days:3,updatedAt,model:model.cluster_id,allGroups,...isolation};
 if (history.latest && Date.parse(updatedAt) < Date.parse(history.latest.updatedAt)) throw Error("批次早于巡检记录。");
 const sameBatch = history.latest?.updatedAt === updatedAt && history.latest?.patch === patch && history.latest?.model === model.cluster_id;
 const previous = previousReviewPath ? await readJson(previousReviewPath) : sameBatch ? history.previous : history.latest;
@@ -218,14 +232,22 @@ const inGrace = Date.parse(updatedAt) >= patchStart && Date.parse(updatedAt) < p
 if (modelChanged || (!rows.length && !(inGrace && smallSamples.length))) {
   throw Error("没有可沿用的体系映射。请查复核清单并校对新模型后重跑。");
 }
-if (droppedBindings.length && !allowMissingBindings) {
-  throw Error(`已绑定体系未对齐（${droppedBindings.length} 项：${droppedBindings.join("、")}）。复核清单已写入，保留上一批战绩快照。`);
+const limit = familyIsolationLimit(bindings.rows.length);
+if (isolatedBindings.length > limit) {
+  throw Error(`待复核体系 ${isolatedBindings.length} 项超过本批隔离上限 ${limit}。复核清单已写入，保留上一批战绩快照。`);
 }
 await writeJson(historyPath,{latest:observation,previous:previous ?? null});
 rows.sort((a,b)=>a.mean-b.mean || b.games-a.games || a.clusterId.localeCompare(b.clusterId));
 const previousBatch = inGrace && [published, published.previous].find(batch =>
   batch?.seasonId === season.id && batch.queue === bindings.queue && Date.parse(batch.updatedAt) < patchStart);
 const { previous: _older, ...previousSnapshot } = previousBatch || {};
+const hiddenIds = new Set(isolatedBindings.map(row => row.clusterId));
+if (previousBatch && hiddenIds.size) {
+  // The grace-period snapshot is still used for live recommendations.
+  for (const key of ["rows", "smallSamples"]) {
+    if (previousSnapshot[key]) previousSnapshot[key] = previousSnapshot[key].filter(row => !hiddenIds.has(row.clusterId));
+  }
+}
 // MetaTFT can retain a hotfix group after Riot rolls out another build.
 const spansBuilds = Date.parse(updatedAt) - 3 * 86400000 < patchStart &&
   [prior, published, published.previous].some(batch =>
@@ -234,10 +256,10 @@ const spansBuilds = Date.parse(updatedAt) - 3 * 86400000 < patchStart &&
 const accepted={seasonId:season.id,set:bindings.set,queue:bindings.queue,patch,build:currentPatch.build,days:3,updatedAt,model:model.cluster_id,
   spansBuilds:spansBuilds || undefined,
   ...(!cohort.pbe && { rankedScope: "international" }),
-  source:"MetaTFT",sourceUrl,statsUrl,totalFinishes:total,rows,smallSamples,previous:previousBatch ? previousSnapshot : undefined};
+  source:"MetaTFT",sourceUrl,statsUrl,totalFinishes:total,rows,smallSamples,...isolation,previous:previousBatch ? previousSnapshot : undefined};
 await writeJson(out,accepted);
 if (trendOutput) {
-  const unitNames = new Map(season.units.map(unit => [unit.id, unit.name]));
   await saveCompTrendBatch(resolve(trendOutput), accepted, { review: reviewSnapshot, patch: currentPatch, unitNames });
 }
 console.log(`${patch}，${updatedAt}，${rows.length} 个体系已对应攻略，${total} 次选手结算。复核清单 ${review.length} 项。`);
+if (isolatedBindings.length) console.warn(`本批已隔离待复核体系：${isolatedBindings.map(row => `${row.clusterId} ${row.guide}`).join("、")}`);
