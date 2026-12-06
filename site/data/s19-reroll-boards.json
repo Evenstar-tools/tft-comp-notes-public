@@ -2277,6 +2277,82 @@
         "name": "六级 · 四法追三",
         "notes": "安妮还没三星时，斯维因先两星可先接肉。死歌三星后再升人口。",
         "boardRole": "stage"
+      },
+      {
+        "teamId": "fd475e5c-a5dc-47c6-a21c-5bb75c1c719a",
+        "name": "八级 · 六主宰三五杀死歌",
+        "notes": "3-2 上六找死歌和安妮两星。来牌多再慢搜，先把死歌追到三星，安妮张数够就一起追。七级上五名不同的海之歌或主宰解锁扎克，八级补扎克和男枪。",
+        "boardRole": "variant",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "karthus"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "annie"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "a5d06ded-1583-4825-8dde-822b81ddcb78",
+        "name": "八级 · 三五杀铁男换男枪",
+        "notes": "三星死歌、两星奥拉夫和约里克共七星，临时上两星纳尔开铁男。铁男到手后撤纳尔，男枪没装备时可先换铁男。铁男蹲第二排，先让安妮扛。",
+        "boardRole": "stage",
+        "parentTeamId": "fd475e5c-a5dc-47c6-a21c-5bb75c1c719a",
+        "ownEvidenceOnly": true,
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "karthus"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "annie"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "mordekaiser"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "c6e86441-9a26-4378-86c7-0a1a80efcb6a",
+        "name": "九级 · 三五杀铁男上限",
+        "notes": "八级能稳再升九，男枪与铁男都上。优先留死歌和安妮的三件装，剩下的羊刀、饮血、夜刃给铁男。",
+        "boardRole": "stage",
+        "parentTeamId": "fd475e5c-a5dc-47c6-a21c-5bb75c1c719a",
+        "ownEvidenceOnly": true,
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "karthus"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "annie"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "mordekaiser"
+            ]
+          }
+        ]
       }
     ]
   },

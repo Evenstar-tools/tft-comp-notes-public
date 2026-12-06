@@ -25163,6 +25163,84 @@
           "id": "web-spellweaver-karthus-six-roles",
           "type": "text",
           "text": "棋盘配装 · 六级 · 四法追三\n主C：卡尔萨斯。海克斯科技枪刃、珠光护手、蓝霸符。\n主坦：安妮。狂徒铠甲、石像鬼石板甲、振奋盔甲。"
+        },
+        {
+          "id": "karthus-three-pentakill-lv8-six-juggernaut-heading",
+          "type": "text",
+          "text": "八级 · 六主宰三五杀死歌",
+          "label": true,
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 六主宰三五杀死歌",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "karthus-three-pentakill-lv8-six-juggernaut-copy",
+          "type": "text",
+          "text": "3-2 上六找死歌和安妮两星。来牌多再慢搜，先把死歌追到三星，安妮张数够就一起追。七级上五名不同的海之歌或主宰解锁扎克，八级补扎克和男枪。"
+        },
+        {
+          "id": "karthus-three-pentakill-lv8-six-juggernaut-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 六主宰三五杀死歌\n主C：卡尔萨斯。蓝霸符、珠光护手、海克斯科技枪刃。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+        },
+        {
+          "id": "karthus-three-pentakill-lv8-three-pentakill-morde-heading",
+          "type": "text",
+          "text": "八级 · 三五杀铁男换男枪",
+          "label": true,
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 三五杀铁男换男枪",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "karthus-three-pentakill-lv8-three-pentakill-morde-copy",
+          "type": "text",
+          "text": "三星死歌、两星奥拉夫和约里克共七星，临时上两星纳尔开铁男。铁男到手后撤纳尔，男枪没装备时可先换铁男。铁男蹲第二排，先让安妮扛。"
+        },
+        {
+          "id": "karthus-three-pentakill-lv8-three-pentakill-morde-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 三五杀铁男换男枪\n主C：卡尔萨斯。蓝霸符、珠光护手、海克斯科技枪刃。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。"
+        },
+        {
+          "id": "karthus-three-pentakill-lv9-three-pentakill-morde-heading",
+          "type": "text",
+          "text": "九级 · 三五杀铁男上限",
+          "label": true,
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 三五杀铁男上限",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "karthus-three-pentakill-lv9-three-pentakill-morde-copy",
+          "type": "text",
+          "text": "八级能稳再升九，男枪与铁男都上。优先留死歌和安妮的三件装，剩下的羊刀、饮血、夜刃给铁男。"
+        },
+        {
+          "id": "karthus-three-pentakill-lv9-three-pentakill-morde-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 三五杀铁男上限\n主C：卡尔萨斯。蓝霸符、珠光护手、海克斯科技枪刃。\n主坦：安妮。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。"
         }
       ],
       "kind": "guide",
@@ -25320,6 +25398,249 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "fd475e5c-a5dc-47c6-a21c-5bb75c1c719a",
+          "name": "八级 · 六主宰三五杀死歌",
+          "category": "待分类",
+          "notes": "3-2 上六找死歌和安妮两星。来牌多再慢搜，先把死歌追到三星，安妮张数够就一起追。七级上五名不同的海之歌或主宰解锁扎克，八级补扎克和男枪。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T03:44:08.455Z",
+          "sectionId": "sample-block-0988",
+          "pieces": [
+            {
+              "instanceId": "781fe6e2-2cfb-40d9-ad2f-ac6cdea736a7",
+              "unitId": "annie",
+              "position": 2,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "68ca0be7-f978-4cfa-be5e-c8df5ab0faaf",
+              "unitId": "zac",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "354637a9-1f66-4274-b3a6-5f4159b80ae8",
+              "unitId": "braum",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a8d16e78-4734-47db-a062-7bef6137f0fb",
+              "unitId": "olaf",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d15bd000-bbbf-4d08-a8a7-19e5155b2632",
+              "unitId": "taric",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e14702e9-0d60-450c-9974-4a198f8d684c",
+              "unitId": "yorick",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fdfda6fc-9d40-4329-84ad-9172a73a226f",
+              "unitId": "karthus",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "85e7f06c-97d1-4999-ad42-8a9a63373b0d",
+              "unitId": "graves",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "variant"
+        },
+        {
+          "id": "a5d06ded-1583-4825-8dde-822b81ddcb78",
+          "name": "八级 · 三五杀铁男换男枪",
+          "category": "待分类",
+          "notes": "三星死歌、两星奥拉夫和约里克共七星，临时上两星纳尔开铁男。铁男到手后撤纳尔，男枪没装备时可先换铁男。铁男蹲第二排，先让安妮扛。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T03:44:08.455Z",
+          "sectionId": "sample-block-0988",
+          "pieces": [
+            {
+              "instanceId": "be2bef92-2121-44e4-8171-7b2841e5c42d",
+              "unitId": "annie",
+              "position": 2,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "50077d4e-0be1-4721-a6f1-e82f8b941ff5",
+              "unitId": "zac",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8dbaf932-9d10-410a-abf9-8f4f4a039263",
+              "unitId": "braum",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "93e734da-355b-4329-a012-a98d002b6d70",
+              "unitId": "olaf",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8aa529e6-8ed4-4a4a-abc2-cc98fbbcbaad",
+              "unitId": "taric",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "96dc8a94-3100-4e71-9695-8dcd7cf0f0a5",
+              "unitId": "yorick",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "22e9b1c1-dfb0-4029-a3a8-dbf24a2ae7aa",
+              "unitId": "karthus",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "5cf196a1-5179-40fc-9749-e8cf55d14dd1",
+              "unitId": "mordekaiser",
+              "position": 7,
+              "stars": 1,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "c6e86441-9a26-4378-86c7-0a1a80efcb6a",
+          "name": "九级 · 三五杀铁男上限",
+          "category": "待分类",
+          "notes": "八级能稳再升九，男枪与铁男都上。优先留死歌和安妮的三件装，剩下的羊刀、饮血、夜刃给铁男。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T03:44:08.455Z",
+          "sectionId": "sample-block-0988",
+          "pieces": [
+            {
+              "instanceId": "496247cc-0956-45fa-b299-a1ba2a7d1729",
+              "unitId": "annie",
+              "position": 2,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "4d7a70f9-0cfb-4ef0-b821-a4560c8d9074",
+              "unitId": "zac",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "66a77714-9329-49c8-b422-4d4c9f2b2aa2",
+              "unitId": "braum",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fd2b2eed-e745-4135-b6e1-a4cd7447d008",
+              "unitId": "olaf",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f74cf538-a316-4b53-9c19-6d940f16c923",
+              "unitId": "taric",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "49616539-1662-4ada-9867-8b0cf2b52c2f",
+              "unitId": "yorick",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8f14c84b-27f5-4de5-8491-7498b3db9496",
+              "unitId": "karthus",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "765c6773-3434-4c19-91ea-7b845f1e2d16",
+              "unitId": "mordekaiser",
+              "position": 7,
+              "stars": 1,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "f6762a95-e20a-42da-9925-4162204a40a2",
+              "unitId": "graves",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -25416,7 +25737,9 @@
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000001121",
       "stageTeamIds": [
-        "fe42c7e4-1f6b-46cf-9532-80aadbe065e3"
+        "fe42c7e4-1f6b-46cf-9532-80aadbe065e3",
+        "a5d06ded-1583-4825-8dde-822b81ddcb78",
+        "c6e86441-9a26-4378-86c7-0a1a80efcb6a"
       ],
       "summaryBlockId": "sample-block-0897"
     },

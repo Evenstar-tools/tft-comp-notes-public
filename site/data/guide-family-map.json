@@ -654,6 +654,32 @@
       ]
     },
     {
+      "clusterId": "430006",
+      "sourceName": "Juggernaut Karthus",
+      "name": "六主宰三五杀死歌",
+      "sectionId": "sample-block-0988",
+      "teamId": "fd475e5c-a5dc-47c6-a21c-5bb75c1c719a",
+      "aliases": [
+        "六主宰死歌",
+        "三五杀死歌",
+        "安妮死歌双追"
+      ],
+      "carryIds": [
+        "karthus"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Karthus19",
+      "representativeUnits": [
+        "DA_Annie19",
+        "DA_Braum19",
+        "DA_Graves19",
+        "DA_Karthus19",
+        "DA_Olaf19",
+        "DA_Taric19",
+        "DA_Yorick19",
+        "DA_Zac19"
+      ]
+    },
+    {
       "clusterId": "430062",
       "sourceName": "Arcanist Karthus",
       "name": "六法四主宰卡尔萨斯",

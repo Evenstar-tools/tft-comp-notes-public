@@ -932,6 +932,36 @@
       "topFourRate": 0.37323456208303263
     },
     {
+      "clusterId": "430006",
+      "sourceName": "Juggernaut Karthus",
+      "name": "六主宰三五杀死歌",
+      "sectionId": "sample-block-0988",
+      "teamId": "fd475e5c-a5dc-47c6-a21c-5bb75c1c719a",
+      "aliases": [
+        "六主宰死歌",
+        "三五杀死歌",
+        "安妮死歌双追"
+      ],
+      "carryIds": [
+        "karthus"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Karthus19",
+      "places": [
+        1457,
+        2215,
+        2514,
+        2676,
+        2668,
+        2670,
+        2719,
+        2950
+      ],
+      "games": 19869,
+      "mean": 4.837988826815643,
+      "winRate": 0.07333031355377724,
+      "topFourRate": 0.44602144043484826
+    },
+    {
       "clusterId": "430062",
       "sourceName": "Arcanist Karthus",
       "name": "六法四主宰卡尔萨斯",
