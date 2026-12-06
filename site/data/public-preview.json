@@ -29654,11 +29654,11 @@
         {
           "id": "renegade-qiyana-evelynn-items-lv6",
           "type": "text",
-          "text": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "text": "棋盘配装 · 六级 · 三追目标\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 六级 · 双两星起搜\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+                "content": "棋盘配装 · 六级 · 三追目标\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -29691,7 +29691,7 @@
       "teams": [
         {
           "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
-          "name": "六级 · 双两星起搜",
+          "name": "六级 · 三追目标",
           "category": "待分类",
           "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
           "revision": 1,
@@ -29702,7 +29702,7 @@
               "instanceId": "6dadc584-f53d-4318-b1df-135e20fd2be9",
               "unitId": "gragas",
               "position": 1,
-              "stars": 2,
+              "stars": 3,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
                 "TFT_Item_Redemption",
@@ -29720,7 +29720,7 @@
               "instanceId": "f279a64a-874f-4b02-b4f8-90ad83467c5e",
               "unitId": "qiyana",
               "position": 0,
-              "stars": 2,
+              "stars": 3,
               "items": [
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_Deathblade",
@@ -29731,7 +29731,7 @@
               "instanceId": "4cdb639e-c55c-49d2-aca8-14472e0ce462",
               "unitId": "evelynn",
               "position": 14,
-              "stars": 2,
+              "stars": 3,
               "items": [
                 "TFT_Item_UnstableConcoction",
                 "TFT_Item_JeweledGauntlet",
@@ -29924,7 +29924,7 @@
       ],
       "team": {
         "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
-        "name": "六级 · 双两星起搜",
+        "name": "六级 · 三追目标",
         "category": "待分类",
         "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
         "revision": 1,
@@ -29935,7 +29935,7 @@
             "instanceId": "6dadc584-f53d-4318-b1df-135e20fd2be9",
             "unitId": "gragas",
             "position": 1,
-            "stars": 2,
+            "stars": 3,
             "items": [
               "TFT_Item_GargoyleStoneplate",
               "TFT_Item_Redemption",
@@ -29953,7 +29953,7 @@
             "instanceId": "f279a64a-874f-4b02-b4f8-90ad83467c5e",
             "unitId": "qiyana",
             "position": 0,
-            "stars": 2,
+            "stars": 3,
             "items": [
               "TFT_Item_GuardianAngel",
               "TFT_Item_Deathblade",
@@ -29964,7 +29964,7 @@
             "instanceId": "4cdb639e-c55c-49d2-aca8-14472e0ce462",
             "unitId": "evelynn",
             "position": 14,
-            "stars": 2,
+            "stars": 3,
             "items": [
               "TFT_Item_UnstableConcoction",
               "TFT_Item_JeweledGauntlet",
