@@ -9107,6 +9107,217 @@
       "mean": 8.0,
       "topFourRate": 0.0,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "sample-block-0988",
+      "conditions": {
+        "teamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
+        "kind": "core",
+        "coreRoster": [
+          "annie",
+          "gragas",
+          "karthus",
+          "seraphine"
+        ],
+        "units": [
+          {
+            "unitId": "karthus",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "annie",
+        "gragas",
+        "karthus",
+        "seraphine"
+      ],
+      "population": 8,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Karthus19-1_.%2A_3&unit=DA_Annie19-1&unit=DA_Gragas19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "安妮、死歌、古拉加斯、萨勒芬妮同场 · 死歌三件 · 不限人口和星级",
+      "games": 2452,
+      "placementCounts": [
+        370,
+        443,
+        378,
+        346,
+        277,
+        236,
+        223,
+        179
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.9,
+      "topFourRate": 0.6268352365415987,
+      "winRate": 0.15089722675367048
+    },
+    {
+      "sectionId": "sample-block-0988",
+      "conditions": {
+        "teamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
+        "kind": "core",
+        "coreRoster": [
+          "annie",
+          "gragas",
+          "karthus",
+          "seraphine"
+        ],
+        "units": [
+          {
+            "unitId": "annie",
+            "stars": 3
+          },
+          {
+            "unitId": "gragas",
+            "stars": 3
+          },
+          {
+            "unitId": "karthus",
+            "stars": 3
+          },
+          {
+            "unitId": "seraphine",
+            "stars": 3
+          }
+        ]
+      },
+      "roster": [
+        "annie",
+        "gragas",
+        "karthus",
+        "seraphine"
+      ],
+      "population": 8,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Karthus19-1_3&unit=DA_Annie19-1_3&unit=DA_Gragas19-1_3&unit=DA_Seraphine19_Indie-1_3&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "安妮、死歌、古拉加斯、萨勒芬妮均三星 · 不限结算人口及装备",
+      "games": 1348,
+      "placementCounts": [
+        288,
+        318,
+        251,
+        189,
+        138,
+        96,
+        50,
+        18
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.11,
+      "topFourRate": 0.7759643916913946,
+      "winRate": 0.21364985163204747,
+      "detailOnly": true
+    },
+    {
+      "sectionId": "sample-block-0988",
+      "conditions": {
+        "teamId": "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4",
+        "kind": "fixed",
+        "population": 6
+      },
+      "roster": [
+        "annie",
+        "ekko",
+        "gragas",
+        "karthus",
+        "olaf",
+        "seraphine"
+      ],
+      "population": 6,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Karthus19-1&unit=DA_Annie19-1&unit=DA_Gragas19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Olaf19-1&unit=DA_Ekko19-1&level=6&duplicate_unit_count=0&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "6级固定名单 · 星级、装备不限",
+      "games": 20,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        4,
+        5,
+        8
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 6.9,
+      "topFourRate": 0.0,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "sample-block-0988",
+      "conditions": {
+        "teamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
+        "kind": "fixed",
+        "population": 8,
+        "traits": {
+          "pentakill": 3,
+          "juggernaut": 6
+        }
+      },
+      "roster": [
+        "annie",
+        "braum",
+        "ekko",
+        "gragas",
+        "karthus",
+        "olaf",
+        "seraphine",
+        "yorick"
+      ],
+      "population": 8,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Karthus19-1&unit=DA_Annie19-1&unit=DA_Gragas19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Olaf19-1&unit=DA_Ekko19-1&unit=DA_Yorick19-1&unit=DA_Braum19-1&level=8&duplicate_unit_count=0&trait=DA_Juggernaut19_3&trait=DA_Pentakill19_1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "8级固定名单 · 星级、装备不限",
+      "games": 10,
+      "placementCounts": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        1,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-06",
+      "mean": 3.6,
+      "topFourRate": 0.7,
+      "winRate": 0.1
+    },
+    {
+      "sectionId": "sample-block-0988",
+      "conditions": {
+        "teamId": "6660c6fc-9086-4274-b2cb-4b908f1dab4d",
+        "kind": "fixed",
+        "population": 9,
+        "traits": {
+          "pentakill": 3,
+          "juggernaut": 6
+        }
+      },
+      "roster": [
+        "annie",
+        "braum",
+        "ekko",
+        "gragas",
+        "karthus",
+        "mordekaiser",
+        "olaf",
+        "seraphine",
+        "yorick"
+      ],
+      "population": 9,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Karthus19-1&unit=DA_Annie19-1&unit=DA_Gragas19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Olaf19-1&unit=DA_Ekko19-1&unit=DA_Yorick19-1&unit=DA_Braum19-1&unit=DA_Mordekaiser19-1&level=9&duplicate_unit_count=0&trait=DA_Juggernaut19_3&trait=DA_Pentakill19_1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "9级固定名单 · 星级、装备不限",
+      "games": 0,
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-06"
     }
   ],
   "renataNasusReference": {
