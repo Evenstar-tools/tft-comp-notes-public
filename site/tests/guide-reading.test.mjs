@@ -657,6 +657,7 @@ test("the playstyle remains the same when a ranking uses its own guide title", (
   assert.equal(guidePlaystyle({ ...guide, title: "示例阵容95", blocks: [] }), undefined);
   assert.equal(parseGuideFilters({ style: "速九运营" }).style, tag);
   assert.deepEqual(homeGuideFilter("95", data), homeGuideFilter("速九", data));
+  assert.deepEqual(homeGuideFilter("赌狗", data), homeGuideFilter("慢搜", data));
 });
 
 test("opening search distinguishes a two-star transition board from an equipped end board or author advice", () => {
