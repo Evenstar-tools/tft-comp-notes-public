@@ -5,7 +5,7 @@ import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
 import { allowsWebGuideStats, findPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
-import { primaryFirst } from "@/domain/guide-reading";
+import { boardLevel, primaryFirst } from "@/domain/guide-reading";
 import { AD_GRAVES_BOARD_IDS } from "@/domain/guide-identities";
 import { oceanGravesGuideId, oceanGravesUnlockBoardId } from "@/domain/guide-reading";
 import { boardPopulation, traitCounts } from "@/domain/team";
@@ -52,6 +52,7 @@ export function currentGuidePlacementBatch(edition: string) {
 
 export function teamPlacement(team: Team, section: Section, scope?: PlacementScope, { includeEmpty = false, systemOnly = false } = {}) {
   if (systemOnly && !systemSampleTeams.has(team.id)) return;
+  if (section.webStageStats?.[team.id] && boardLevel(section, team) !== boardPopulation(team)) return;
   const augment = heroAugmentForGuide(section);
   if ((section.category === heroAugmentCategory && !augment) || (team.publishedRosterNeedsReview && scope !== "augment")) return;
   const augmentId = scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
@@ -72,7 +73,8 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
     edition: data.id,
     augmentId,
     teamId: team.id,
-    requireBoundFull: scope !== "promotion" && scope !== "core" && section.reroll?.added.includes(team.id),
+    requireBoundFull: scope !== "promotion" && scope !== "core" &&
+      (section.webStageStats?.[team.id] !== undefined || section.reroll?.added.includes(team.id)),
     preferBoundCore: scope === "core" || scope === "promotion",
     includeEmpty,
     traitLevels,

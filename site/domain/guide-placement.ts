@@ -226,8 +226,8 @@ export function isLowWinRate(rating?: PlacementRating) {
   return !rating?.sourcePeriod && rating?.tone === "weak" && rating.winRate !== undefined && rating.winRate < 0.05;
 }
 
-export function allowsWebGuideStats(section: Pick<Section, "statsTeamIds">, teamId: string) {
-  return section.statsTeamIds?.includes(teamId) ?? true;
+export function allowsWebGuideStats(section: Pick<Section, "statsTeamIds" | "webStageStats">, teamId: string) {
+  return section.webStageStats?.[teamId] ?? section.statsTeamIds?.includes(teamId) ?? true;
 }
 
 export function currentFixedBoardStats(batch: PlacementBatch, build: string, edition: string, team: Team) {

@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { homeRecommendationGroupLimit, recommendationGroups } from "./guide-family-stats.ts";
 import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
+import { checkGuideUnlock, guideUnlockExample, guideUnlockTarget, type GuideUnlockExample } from "./guide-unlock-example.ts";
+import { ownerStageIssues, ownerStageSchema, sameOwnerStage, type OwnerStage } from "./owner-guide-stages.ts";
+import type { Section } from "./document";
+import type { Season } from "./types";
 
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
 export const homeContentBlocks = ["intro", "recommendations"] as const;
@@ -41,6 +45,8 @@ const guideFields = z.strictObject({
   opening: z.string().trim().max(1800),
   notes: z.string().trim().max(6000),
   blocks: guideBlocks.optional(),
+  unlockExample: guideUnlockExample.nullable().optional(),
+  stageBoards: z.array(ownerStageSchema).max(32).refine(boards => new Set(boards.map(board => board.teamId)).size === boards.length).optional(),
 });
 const homeFields = z.strictObject({
   introTitle: z.string().trim().max(120),
@@ -73,6 +79,8 @@ export type PreviousRecommendations = { build: string; published?: HomeRecommend
 export type OwnerContentState = {
   revision: number; baseVersion: string; published: GuideFields | HomeFields | AnnouncementFields; draft?: GuideFields | HomeFields | AnnouncementFields;
   previousRecommendations?: PreviousRecommendations;
+  guideOverlayConflicts?: { unlockExample?: { content: GuideUnlockExample | null }; stageBoards?: OwnerStage[] };
+  guideStageRepositoryIds?: string[];
 };
 
 export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: HomeRecommendation): HomeRecommendation[] {
@@ -89,11 +97,33 @@ export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: Ho
 
 const mutation = { revision: z.number().int().nonnegative(), baseVersion: z.string().min(1).max(512_000).optional(), publish: z.boolean() };
 export const ownerContentMutation = z.union([
-  z.strictObject({ ...mutation, target: guideTarget, fields: guideFields }),
+  z.strictObject({ ...mutation, target: guideTarget, fields: guideFields, acknowledgedWarnings: z.array(z.string().max(320)).max(160).optional() }),
   z.strictObject({ ...mutation, target: homeTarget, fields: homeFields }),
   z.strictObject({ ...mutation, target: announcementTarget, fields: announcementFields }),
 ]);
 export type OwnerContentMutation = z.infer<typeof ownerContentMutation>;
+
+export function guideOverlayIssues(section: Section, current: GuideFields, next: GuideFields, data: Season) {
+  const issues: { severity: "error" | "warning"; message: string }[] = [];
+  if (next.unlockExample && JSON.stringify(next.unlockExample) !== JSON.stringify(current.unlockExample)) {
+    const target = guideUnlockTarget(next.unlockExample.title, data.units);
+    const known = new Set(data.units.map(unit => unit.id));
+    if (!next.unlockExample.lineups.length) issues.push({ severity: "error", message: "请至少添加一组解锁名单，或移除解锁示例" });
+    next.unlockExample.lineups.forEach((lineup, index) => {
+      const prefix = `第 ${index + 1} 组「${lineup.label}」`;
+      if (!lineup.unitIds.length || lineup.unitIds.some(id => !known.has(id)))
+        issues.push({ severity: "error", message: prefix + "含空名单或无效棋子" });
+      const check = checkGuideUnlock(target, lineup, data.units);
+      if (check && !check.satisfied) issues.push({ severity: "warning", message: prefix + " · " + check.message });
+    });
+  }
+  for (const board of next.stageBoards ?? []) {
+    const prior = current.stageBoards?.find(entry => entry.teamId === board.teamId);
+    if (prior && sameOwnerStage(board, prior)) continue;
+    issues.push(...ownerStageIssues(section, board, data));
+  }
+  return issues;
+}
 
 export function applyOwnerHomeRecommendations(
   base: PatchRecommendationBatch | undefined,

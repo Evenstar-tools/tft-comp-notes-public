@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { contentHistoryTime } from "@/domain/content-history";
 import season from "@/data/season.json";
+import { season as currentSeason } from "@/data/index";
 import currentPatch from "@/data/current-patch.json";
 import statHistory from "@/data/stats-history.json";
 import publishedHomeSelectionContinuity from "@/data/published-home-selection-continuity.json";
@@ -10,15 +11,18 @@ import { guideBoardMoves } from "@/domain/guide-identities";
 import { heroAugmentCategory } from "@/domain/hero-augments";
 import { sectionTeams } from "@/domain/document-flow";
 import { authoredParagraphs, guideBoardName, isEditorialSection, readingNotes, sourceSummary } from "@/domain/guide-reading";
-import { boardPublicSlug, canonicalGuidePath, guidePublicSlug } from "@/domain/guide-slugs";
+import { boardPublicSlug, boardPublicSlugFor, canonicalGuidePath, guidePublicSlug } from "@/domain/guide-slugs";
+import { exportGuideOverlays, readGuideOverlays, type GuideOverlays } from "@/domain/owner-guide-overlays";
+import { embeddedOwnerStageCount, exceedsOwnerStageLimit, isOwnerStageParent, ownerStageBoards, sameOwnerStage, stageSlug } from "@/domain/owner-guide-stages";
+import { can } from "@/domain/roles";
 import type { WebEditEntry } from "@/domain/publication-review";
 import {
-  announcementFieldNames, guideContentBlocks, homeContentBlocks,
+  announcementFieldNames, guideContentBlocks, guideOverlayIssues, homeContentBlocks,
   type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentMutation, type OwnerContentState, type OwnerContentTarget, type PreviousRecommendations,
 } from "@/domain/owner-content";
 import type { Team } from "@/domain/types";
 import { editionScope, isLiveLaunchTransition, isOfficialEdition, isS19LaunchUpgrade, isVersionUpdate, pbeUpdateEdition, sameEdition, versionUpdateLink } from "@/domain/version-updates";
-import { ApiError, database, databaseConfigured } from "./access";
+import { ApiError, database, databaseConfigured, type SignedInUser } from "./access";
 import { recordAudit, type Actor } from "./auth/audit";
 import { contentRevisionWrites, readContentHistory, readContentRevision, type ContentHistoryKey } from "./content-history";
 import { currentPatchRecommendations } from "./patch-recommendations";
@@ -26,6 +30,7 @@ import { announcementBaseline, announcementId, announcementKey, updateCatalog } 
 
 type GuideEdits = Partial<Pick<GuideFields, "title" | "opening">> & {
   boards?: Record<string, Partial<Pick<GuideFields, "boardTitle" | "notes" | "blocks">>>;
+  overlays?: GuideOverlays;
 };
 type HomeSelection = NonNullable<Publication["retainedHomeSelections"]>[number];
 type HomeEdits = Partial<Omit<HomeFields, "recommendations">> & {
@@ -62,15 +67,17 @@ function activeHomeFields(publication: Publication): HomeFields {
   return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {} };
 }
 
-function guideFields(publication: Publication, section: Section, board: Team): GuideFields {
+function guideFields(data: Publication["season"], section: Section, board: Team): GuideFields {
   const primary = sectionTeams(section).find(team => team.id === section.primaryTeamId) ??
     section.team ?? sectionTeams(section)[0] ?? board;
   return {
     title: section.title,
     boardTitle: guideBoardName(board) || board.name,
-    opening: sourceSummary(section) ?? readingNotes(section, primary, section.gameData ?? publication.season).opening,
+    opening: sourceSummary(section) ?? readingNotes(section, primary, data).opening,
     notes: board.notes ?? "",
     blocks: [...guideContentBlocks],
+    unlockExample: section.unlockExample ?? null,
+    ...(isOwnerStageParent(section, board) && { stageBoards: ownerStageBoards(section, board) }),
   };
 }
 
@@ -88,9 +95,10 @@ function targetGuide(publication: Publication, target: Extract<OwnerContentTarge
   if (!section || !board) throw new ApiError(404, "未找到可编辑的攻略棋盘");
   const edition = (section.gameData ?? publication.season).id;
   if (!sameEdition(edition, publication.season.id)) throw new ApiError(409, "该攻略属于其他赛季");
-  const baseline = guideFields(publication, section, board);
-  return { edition, scope: editionScope(edition) ?? edition, target: section.id, draftKey: board.id, baseline,
-    baseVersion: JSON.stringify([edition, section.id, board.id, baseline]) };
+  const baseline = guideFields(section.gameData ?? publication.season, section, board);
+  return { edition, scope: editionScope(edition) ?? edition, target: section.id, draftKey: board.id, baseline, section, board,
+    data: sameEdition(edition, currentSeason.id) ? currentSeason : publication.season,
+    baseVersion: JSON.stringify([edition, section.id, board.id, baseline, embeddedOwnerStageCount(board)]) };
 }
 
 function announcementEntries(publication: Publication) {
@@ -158,6 +166,21 @@ function guideEditsForBoard({ title, opening, boards }: GuideEdits, teamId: stri
 }
 function guidePublishedFields(baseline: GuideFields, edits: GuideEdits, teamId: string): GuideFields {
   return { ...baseline, ...guideEditsForBoard(edits, teamId) };
+}
+
+function guideContentState(context: ReturnType<typeof targetGuide>, row: ContentRow | null): OwnerContentState {
+  const edits: GuideEdits = JSON.parse(row?.published ?? "{}");
+  const resolved = readGuideOverlays(context.section, edits.overlays, context.data);
+  const current = guidePublishedFields({
+    ...context.baseline, unlockExample: resolved.section.unlockExample ?? null,
+    ...(context.baseline.stageBoards && { stageBoards: ownerStageBoards(resolved.section, context.board) }),
+  }, edits, context.draftKey);
+  const state = contentState(row, current, storedDraft<GuideFields>(row, context.draftKey), context.baseVersion);
+  if (context.baseline.stageBoards) state.guideStageRepositoryIds = context.baseline.stageBoards.map(board => board.teamId);
+  const unlockExample = resolved.unlock?.conflict ? { content: resolved.unlock.content } : undefined;
+  const stageBoards = resolved.stages.filter(edit => edit.conflict && edit.parentTeamId === context.board.id).map(edit => edit.board);
+  if (unlockExample || stageBoards.length) state.guideOverlayConflicts = { unlockExample, stageBoards };
+  return state;
 }
 const homeBoardKey = ({ sectionId, teamId }: HomeSelection) => JSON.stringify([sectionId, teamId]);
 
@@ -314,14 +337,13 @@ export async function readOwnerContent(publication: Publication, target: OwnerCo
   }
   const context = targetGuide(publication, target);
   const row = await readGuideRow(context);
-  return contentState(row, guidePublishedFields(context.baseline, JSON.parse(row?.published ?? "{}"), context.draftKey),
-    storedDraft<GuideFields>(row, context.draftKey), context.baseVersion);
+  return guideContentState(context, row);
 }
 
 async function saveRow(
   context: ContentHistoryKey & { revisionBase?: number; inheritedScope?: string },
   row: ContentRow | null, mutation: OwnerContentMutation, actor: Actor,
-  published: object, draft: object, fields: object, restoring: boolean,
+  published: object, draft: object, fields: object, restoring: boolean, baseline?: GuideFields,
 ): Promise<ContentRow> {
   const revision = row?.revision ?? 0;
   if (revision + (context.revisionBase ?? 0) !== mutation.revision)
@@ -359,7 +381,7 @@ async function saveRow(
   }
   const kind = mutation.publish ? "publish" : restoring ? "restore" : "draft";
   const results = await database().batch([
-    ...archive, write, ...contentRevisionWrites(context, proposed.revision + (context.revisionBase ?? 0), kind, fields, actor),
+    ...archive, write, ...contentRevisionWrites(context, proposed.revision + (context.revisionBase ?? 0), kind, fields, actor, undefined, baseline),
   ]);
   if (!results[archive.length].meta.changes) throw new ApiError(409, "编辑内容已有新版本，请重新打开后再保存");
   return proposed;
@@ -409,7 +431,7 @@ export async function readOwnerContentHistory(publication: Publication, target: 
 }
 
 export async function restoreOwnerContent(
-  publication: Publication, target: OwnerContentTarget, id: string, revision: number, actor: Actor,
+  publication: Publication, target: OwnerContentTarget, id: string, revision: number, actor: SignedInUser,
 ) {
   const context = await ownerHistoryContext(publication, target);
   const entry = await readContentRevision<OwnerContentMutation["fields"]>(context, id);
@@ -422,12 +444,12 @@ export async function restoreOwnerContent(
   return saved;
 }
 
-export function saveOwnerContent(publication: Publication, mutation: OwnerContentMutation, actor: Actor) {
+export function saveOwnerContent(publication: Publication, mutation: OwnerContentMutation, actor: SignedInUser) {
   return saveOwnerContentMutation(publication, mutation, actor, false);
 }
 
 async function saveOwnerContentMutation(
-  publication: Publication, mutation: OwnerContentMutation, actor: Actor, restoring: boolean,
+  publication: Publication, mutation: OwnerContentMutation, actor: SignedInUser, restoring: boolean,
 ): Promise<OwnerContentState> {
   if ("announcement" in mutation.target && "announcementTitle" in mutation.fields) {
     const context = targetAnnouncement(publication, mutation.target.announcement);
@@ -468,15 +490,81 @@ async function saveOwnerContentMutation(
   const row = await readGuideRow(context);
   const storage = guideStorage(context, row);
   const savedEdits: GuideEdits = JSON.parse(row?.published ?? "{}");
-  const current = guidePublishedFields(context.baseline, savedEdits, context.draftKey);
-  const next = { ...current, ...mutation.fields } as GuideFields;
-  const { title, opening, ...board } = fieldEdits(context.baseline, next);
+  const current = guideContentState(context, row).published as GuideFields;
+  const submitted = mutation.fields as GuideFields;
+  const next: GuideFields = { ...current, ...submitted };
+  if (restoring) {
+    // History written before the overlay fields existed represents the repository defaults.
+    next.unlockExample = submitted.unlockExample === undefined ? context.baseline.unlockExample : submitted.unlockExample;
+    next.stageBoards = submitted.stageBoards ?? context.baseline.stageBoards;
+    if (submitted.stageBoards) {
+      const original = context.baseline.stageBoards ?? [];
+      next.stageBoards = [...submitted.stageBoards, ...original.filter(board =>
+        !submitted.stageBoards!.some(saved => saved.teamId === board.teamId))];
+    }
+  }
+  const changes = fieldEdits(current, next);
+  const editsOverlay = changes.unlockExample !== undefined || changes.stageBoards !== undefined;
+  if (editsOverlay && !can(actor.role, "publish")) throw new ApiError(403, "过渡盘和解锁组别需要发布权限");
+  const overlays = { ...savedEdits.overlays };
+  if (changes.unlockExample !== undefined) {
+    if (isDeepStrictEqual(next.unlockExample, context.baseline.unlockExample)) delete overlays.unlock;
+    else overlays.unlock = { source: context.baseline.unlockExample ?? null, content: next.unlockExample ?? null };
+  }
+  if (changes.stageBoards) {
+    const submitted = changes.stageBoards;
+    const original = context.baseline.stageBoards;
+    if (!original || original.some(board => !submitted.some(entry => entry.teamId === board.teamId)))
+      throw new ApiError(400, "仓库阶段盘只能编辑");
+    if (exceedsOwnerStageLimit(context.board, original, submitted)) throw new ApiError(400, "一条主线最多三张过渡盘");
+    const stages = { ...overlays.stages };
+    const retiredSlugs = { ...overlays.retiredSlugs };
+    const reserved = new Set([...Object.values(stages).map(edit => edit.slug), ...Object.values(retiredSlugs)]);
+    const known = new Set(publication.sections.flatMap(section => sectionTeams(section).map(team => team.id)));
+    for (const board of submitted) {
+      const source = original.find(entry => entry.teamId === board.teamId);
+      const prior = stages[board.teamId];
+      if (prior && prior.parentTeamId !== context.board.id || !source && (known.has(board.teamId) || !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(board.teamId)))
+        throw new ApiError(400, "过渡盘 ID 无效或已被使用");
+      if (source && sameOwnerStage(source, board)) {
+        if (isDeepStrictEqual(source, current.stageBoards?.find(entry => entry.teamId === board.teamId))) continue;
+        delete stages[board.teamId];
+        continue;
+      }
+      if (isDeepStrictEqual(board, current.stageBoards?.find(entry => entry.teamId === board.teamId))) continue;
+      const previousSlug = prior?.slug ?? retiredSlugs[board.teamId];
+      const slug = source ? boardPublicSlugFor(context.section, board.teamId)
+        : previousSlug && !sectionTeams(context.section).some(team => boardPublicSlugFor(context.section, team.id) === previousSlug)
+          ? previousSlug : stageSlug(context.section, board.population, reserved);
+      reserved.add(slug);
+      delete retiredSlugs[board.teamId];
+      stages[board.teamId] = { parentTeamId: context.board.id, slug, source: source ?? null, board };
+    }
+    for (const board of current.stageBoards ?? []) {
+      if (submitted.some(entry => entry.teamId === board.teamId)) continue;
+      if (stages[board.teamId]) retiredSlugs[board.teamId] = stages[board.teamId].slug;
+      delete stages[board.teamId];
+    }
+    if (Object.keys(stages).length) overlays.stages = stages;
+    else delete overlays.stages;
+    if (Object.keys(retiredSlugs).length) overlays.retiredSlugs = retiredSlugs;
+    else delete overlays.retiredSlugs;
+  }
+  if (mutation.publish && editsOverlay) {
+    const issues = guideOverlayIssues(context.section, current, next, context.data);
+    const confirmed = "acknowledgedWarnings" in mutation ? mutation.acknowledgedWarnings ?? [] : [];
+    const blocking = issues.filter(issue => issue.severity === "error" || !confirmed.includes(issue.message));
+    if (blocking.length) throw new ApiError(400, blocking.map(issue => issue.message).join("；"));
+  }
+  const { title, opening, boardTitle, notes, blocks } = fieldEdits(context.baseline, next);
+  const board = { ...(boardTitle !== undefined && { boardTitle }), ...(notes !== undefined && { notes }), ...(blocks && { blocks }) };
   const boards = { ...savedEdits.boards };
   if (Object.keys(board).length) boards[context.draftKey] = board;
   else delete boards[context.draftKey];
-  const overrides = { title, opening, ...(Object.keys(boards).length && { boards }) };
-  const saved = await saveRow(storage, row, mutation, actor, overrides, fieldEdits(current, next), next, restoring);
-  return contentState(saved, mutation.publish ? next : current, storedDraft<GuideFields>(saved, context.draftKey), context.baseVersion);
+  const overrides = { title, opening, ...(Object.keys(boards).length && { boards }), ...(Object.keys(overlays).length && { overlays }) };
+  const saved = await saveRow(storage, row, mutation, actor, overrides, changes, next, restoring,
+    editsOverlay && !restoring ? current : undefined);
+  return guideContentState(context, saved);
 }
 
 function requireCurrentBase(baseVersion: string, submitted?: string) {
@@ -532,18 +620,26 @@ async function readPublishedOwnerRows() {
 }
 
 export async function exportPublishedOwnerEdits(publication: Publication) {
-  const { home, guides, announcements } = publishedOwnerEdits(publication, await readPublishedOwnerRows());
-  return { home, guides, announcements };
+  const { home, guides, announcements, overlays } = publishedOwnerEdits(publication, await readPublishedOwnerRows());
+  return { home, guides, announcements, ...(overlays.length && { guideOverlays: overlays.map(({ section, edits }) =>
+    exportGuideOverlays(section, edits, overlaySeason(publication, section))) }) };
+}
+
+function overlaySeason(publication: Publication, section: Section) {
+  const data = section.gameData ?? publication.season;
+  return sameEdition(data.id, currentSeason.id) ? currentSeason : data;
 }
 
 function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRow[]) {
   // Empty newer rows shadow inherited rows after an owner clears the published overrides.
   const rows = byTarget(results);
   const editable = publication.sections.filter(editableGuide);
+  const overlays: { section: Section; edits: GuideOverlays }[] = [];
   const guides = editable.flatMap(section => {
     const row = selectedGuideRow((section.gameData ?? publication.season).id, rows.get(section.id) ?? []);
     if (!row) return [];
-    const { boards, ...shared }: GuideEdits = JSON.parse(row.published);
+    const { boards, overlays: authored, ...shared }: GuideEdits = JSON.parse(row.published);
+    if (authored?.unlock || authored?.stages) overlays.push({ section, edits: authored });
     const ids = new Set(sectionTeams(section).map(team => team.id));
     const activeBoards = Object.entries(boards ?? {}).filter(([id]) => ids.has(id));
     const fields = { ...shared, ...(activeBoards.length && { boards: Object.fromEntries(activeBoards) }) };
@@ -566,17 +662,19 @@ function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRo
     return [{ edition: row.scope, announcement: row.target.slice(announcementPrefix.length),
       fields: JSON.parse(row.published) as Partial<AnnouncementFields> }];
   });
-  return { home: Object.keys(home).length ? home : undefined, guides, announcements,
+  return { home: Object.keys(home).length ? home : undefined, guides, announcements, overlays,
     retained: retainedHomeSelections(homeEdits, aliases) };
 }
 
 export async function applyPublishedOwnerContent(publication: Publication, rows?: PublishedOwnerRow[]): Promise<Publication> {
-  const { home, guides, retained } = publishedOwnerEdits(publication, rows ?? await readPublishedOwnerRows());
-  if (!home && !guides.length) return publication;
+  const { home, guides, retained, overlays } = publishedOwnerEdits(publication, rows ?? await readPublishedOwnerRows());
+  if (!home && !guides.length && !overlays.length) return publication;
   const overrides = new Map(guides.map(({ sectionId, fields }) => [sectionId, fields]));
+  const authored = new Map(overlays.map(({ section, edits }) => [section.id, edits]));
   const sections = publication.sections.map(section => {
     const fields = overrides.get(section.id);
-    return fields ? applyGuideEdits(section, fields) : section;
+    const resolved = readGuideOverlays(section, authored.get(section.id), overlaySeason(publication, section)).section;
+    return fields ? applyGuideEdits(resolved, fields) : resolved;
   });
   const ownerHome = home && { introTitle: "", intro: "", blocks: [...homeContentBlocks], ...home };
   return { ...publication, sections, ...(ownerHome && { ownerHome }),
@@ -586,6 +684,7 @@ export async function applyPublishedOwnerContent(publication: Publication, rows?
 const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
   blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
+  unlockExample: "解锁组别", stageBoards: "过渡盘",
 };
 function editLabels(fields: object) {
   return Object.keys(fields).filter(key => Object.hasOwn(fieldLabels, key)).map(key => fieldLabels[key as keyof typeof fieldLabels]);
@@ -664,6 +763,21 @@ export async function listWebEdits(publication: Publication, kind: "drafts" | "p
     if (kind === "published" && !matchesSection) continue;
     const published: GuideEdits = JSON.parse(row.published);
     const title = published.title ?? section?.title ?? guidePublicSlug(row.target);
+    if (matchesSection && published.overlays) {
+      const resolved = readGuideOverlays(section, published.overlays, overlaySeason(publication, section));
+      const primary = section.primaryTeamId ?? sectionTeams(section)[0]?.id;
+      const issue = (teamId: string | undefined, label: string, details: string, conflict: boolean) => {
+        if ((kind === "drafts") !== conflict) return;
+        const board = sectionTeams(section).find(team => team.id === teamId);
+        entries.push({ title, fields: [label], details: [details], ...(conflict && (board
+          ? { href: canonicalGuidePath(section, board.id, { ownerEdit: "1" }) }
+          : { unavailable: "当前版本没有可续改的主盘" })) });
+      };
+      if (resolved.unlock) issue(primary, resolved.unlock.conflict ? "线上解锁组别与仓库更新有冲突" : "解锁组别",
+        resolved.unlock.content?.title ?? "已移除解锁示例", resolved.unlock.conflict);
+      for (const edit of resolved.stages) issue(edit.parentTeamId, edit.conflict ? "线上过渡盘与仓库更新有冲突" : "过渡盘",
+        edit.board.name, edit.conflict);
+    }
     if (kind === "published") {
       const fields = editLabels(published);
       if (fields.length) entries.push({ title, fields, details: publishedDetails(published, sections) });
