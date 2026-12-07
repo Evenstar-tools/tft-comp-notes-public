@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { homeRecommendationGroupLimit, recommendationGroups } from "./guide-family-stats.ts";
 import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
+import { KDA_SERAPHINE_LV7_BOARD_ID } from "./guide-identities.ts";
 
+export const tierConditionMaxLength = 18;
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
 export const homeContentBlocks = ["intro", "recommendations"] as const;
 export type GuideContentBlock = typeof guideContentBlocks[number];
@@ -42,17 +44,30 @@ const guideFields = z.strictObject({
   notes: z.string().trim().max(6000),
   blocks: guideBlocks.optional(),
 });
+const tierConditionText = z.string().trim().max(tierConditionMaxLength);
+const tierCondition = z.strictObject({ label: tierConditionText, itemId: z.string().min(1).max(100).optional() });
+type TierCondition = z.infer<typeof tierCondition>;
 const homeFields = z.strictObject({
   introTitle: z.string().trim().max(120),
   intro: z.string().trim().max(1800),
   blocks: homeBlocks.optional(),
   cardNotes: z.record(teamId, z.string().trim().max(240)).refine(notes => Object.keys(notes).length <= 500).optional(),
+  tierConditions: z.record(teamId, z.union([tierConditionText, tierCondition]))
+    .refine(conditions => Object.keys(conditions).length <= 500).optional(),
   recommendations: z.array(recommendation).max(500).refine(rows =>
     new Set(rows.map(row => JSON.stringify([row.sectionId, row.teamId]))).size === rows.length
   ).optional(),
 });
 export type GuideFields = z.infer<typeof guideFields>;
 export type HomeFields = z.infer<typeof homeFields>;
+
+export function tierConditionForBoard(boardId: string, conditions?: HomeFields["tierConditions"]): TierCondition {
+  const saved = conditions?.[boardId];
+  const fallback = boardId === KDA_SERAPHINE_LV7_BOARD_ID ? { label: "K/DA 转", itemId: "emblem-k-da" } : { label: "" };
+  if (typeof saved === "string") return saved === fallback.label ? fallback : { label: saved };
+  return saved ?? fallback;
+}
+
 const announcementFields = z.strictObject({
   announcementTitle: z.string().trim().min(1).max(120),
   highlights: z.array(z.strictObject({

@@ -59,7 +59,7 @@ function activeHomeFields(publication: Publication): HomeFields {
       ...(group === "featured" && { group }), ...(tier && { tier }),
       ...(position !== undefined && { position }),
     })) ?? [];
-  return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {} };
+  return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {}, tierConditions: {} };
 }
 
 function guideFields(publication: Publication, section: Section, board: Team): GuideFields {
@@ -586,6 +586,7 @@ export async function applyPublishedOwnerContent(publication: Publication, rows?
 const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
   blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
+  tierConditions: "梯队条件",
 };
 function editLabels(fields: object) {
   return Object.keys(fields).filter(key => Object.hasOwn(fieldLabels, key)).map(key => fieldLabels[key as keyof typeof fieldLabels]);
@@ -603,6 +604,14 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
     for (const section of sections.values()) for (const board of sectionTeams(section)) {
       const note = fields.cardNotes[board.id];
       if (note !== undefined) details.push(section.title + " / " + guideBoardName(board) + " · " + (note || "已隐藏"));
+    }
+  }
+  if ("tierConditions" in fields && fields.tierConditions) {
+    for (const section of sections.values()) for (const board of sectionTeams(section)) {
+      const condition = fields.tierConditions[board.id];
+      if (condition === undefined) continue;
+      const label = typeof condition === "string" ? condition : condition.label;
+      details.push(section.title + " / " + guideBoardName(board) + " · 条件 " + (label || "已隐藏"));
     }
   }
   if ("recommendations" in fields && fields.recommendations) {

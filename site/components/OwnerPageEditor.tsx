@@ -4,9 +4,12 @@ import { ChevronDown, ChevronUp, LayoutList, Pencil, Plus, X } from "lucide-reac
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
-import { announcementFieldNames, guideContentBlocks, homeContentBlocks, setHomeRecommendationTier, type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import { announcementFieldNames, guideContentBlocks, homeContentBlocks, setHomeRecommendationTier, tierConditionForBoard, tierConditionMaxLength,
+  type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import type { Item } from "@/domain/types";
 import { AnnouncementHighlightFields } from "./AnnouncementHighlightFields";
 import { ContentHistoryPanel } from "./ContentHistory";
+import { ItemIcon } from "./ItemIcon";
 import { recommendationTiers } from "@/domain/patch-recommendations";
 import { RecommendationGuidePicker } from "./RecommendationGuidePicker";
 import { RecommendationHistory } from "./RecommendationHistory";
@@ -19,7 +22,7 @@ import { isLiveLaunchTransition } from "@/domain/version-updates";
 
 type Fields = PageFields;
 type RecordState<T extends Fields> = PageSnapshot<T> & { working: T; conflicts?: FieldConflict<T>[]; stale?: boolean };
-type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" |
+type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" | "tierCondition" |
   "announcementTitle" | "highlights" | "environment" | "lineup" | "review" | "compare" | "discard" | "history";
 type Recommendation = NonNullable<HomeFields["recommendations"]>[number];
 
@@ -27,7 +30,8 @@ const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", 
 const homeBlocks = { intro: "首页介绍", recommendations: "本版推荐" } as const;
 const headings = {
   identity: "攻略名称", board: "棋盘名称", copy: "攻略文案", layout: "区块顺序",
-  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？", history: "编辑历史",
+  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", tierCondition: "梯队条件",
+  review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？", history: "编辑历史",
   announcementTitle: announcementFieldNames.announcementTitle, highlights: announcementFieldNames.highlights,
   environment: announcementFieldNames.environment, lineup: announcementFieldNames.lineupIntro,
 };
@@ -404,11 +408,12 @@ function explainValue(name: string, value: unknown, choices: RecommendationChoic
   if (name === "lineupNotes" && value && typeof value === "object") return Object.values(value)
     .filter(Boolean).join("\n") || "已清空";
   if (name === "blocks" && Array.isArray(value)) return value.map(id => blockNames[id]).join(" → ");
-  if (name === "cardNotes" && value && typeof value === "object") return Object.entries(value)
+  if ((name === "cardNotes" || name === "tierConditions") && value && typeof value === "object") return Object.entries(value)
     .map(([id, note]) => {
       const choice = choices.find(entry => entry.teamId === id);
-      return (choice?.boardTitle || choice?.title || "棋盘") + " · " + (note || "已隐藏");
-    }).join("\n") || "恢复原文";
+      const label = typeof note === "string" ? note : note.label;
+      return (choice?.boardTitle || choice?.title || "棋盘") + " · " + (label || "已隐藏");
+    }).join("\n") || (name === "tierConditions" ? "使用默认标记" : "恢复原文");
   if (name === "recommendations" && Array.isArray(value)) return value.map((row: Recommendation) => {
     const choice = choices.find(c => c.teamId === row.teamId);
     return [choice?.boardTitle || choice?.title || "已归档棋盘", rowDescription(row), row.tier && "评级 " + row.tier]
@@ -435,21 +440,28 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
   </div>;
 }
 
-function PublishChanges({ published, working, scope, choices, project }: {
-  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements;
+function PublishChanges({ published, working, scope, choices, project, tierItems }: {
+  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements; tierItems?: Item[];
 }) {
   const guide = "boardTitle" in working;
   const names = changedFields(published, working) as string[];
   const changes: [string, string][] = [];
   for (const name of names) {
-    if (name === "cardNotes") {
-      const before = (published as HomeFields).cardNotes ?? {};
-      const after = (working as HomeFields).cardNotes ?? {};
+    if (name === "cardNotes" || name === "tierConditions") {
+      const before = (published as HomeFields)[name] ?? {};
+      const after = (working as HomeFields)[name] ?? {};
       for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (before[id] === after[id]) continue;
+        if (JSON.stringify(before[id]) === JSON.stringify(after[id])) continue;
         const board = choices.find(choice => choice.teamId === id);
-        changes.push([board?.boardTitle || board?.title || "攻略卡片短评",
-          after[id] === undefined ? "恢复原文" : after[id] || "已隐藏"]);
+        if (name === "tierConditions") {
+          const { label, itemId } = tierConditionForBoard(id, after);
+          const item = itemId ? tierItems?.find(item => item.id === itemId) : undefined;
+          changes.push([board?.boardTitle || board?.title || "梯队条件",
+            "条件 · " + (label.trim() || "已隐藏") + (item ? " · 图标 " + item.name : "")]);
+        } else {
+          const detail = after[id] === undefined ? "恢复原文" : String(after[id]) || "已隐藏";
+          changes.push([board?.boardTitle || board?.title || "攻略卡片短评", detail]);
+        }
       }
     } else if (name === "recommendations") {
       const before = (published as HomeFields).recommendations ?? [];
@@ -495,7 +507,8 @@ function PublishChanges({ published, working, scope, choices, project }: {
 }
 
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void } |
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements;
+    onPlaced: (teamId: string) => void; tierConditionName?: string; tierItems: Item[] } |
   { editor: Editor<AnnouncementFields>; kind: "announcement"; scope: string; impactLabels: Record<string, string> })) {
   const highlightForm = "owner-announcement-highlights";
   const canPublish = useCan("publish");
@@ -510,7 +523,7 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       resolve={editor.resolveConflict} close={editor.close} />;
   } else if (panel.kind === "review" && editor.published) {
     body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
-      project={props.kind === "home" ? props.project : undefined} />;
+      project={props.kind === "home" ? props.project : undefined} tierItems={props.kind === "home" ? props.tierItems : undefined} />;
   } else if (props.kind === "announcement") {
     const fields = editor.working as AnnouncementFields;
     const change = editor.change as (fields: Partial<AnnouncementFields>) => void;
@@ -542,6 +555,32 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
   } else {
     const fields = editor.working as HomeFields;
     const change = editor.change as (fields: Partial<HomeFields>) => void;
+    if (panel.kind === "tierCondition" && panel.entry) {
+      const teamId = panel.entry;
+      const condition = tierConditionForBoard(teamId, fields.tierConditions);
+      const item = props.tierItems.find(item => item.id === condition.itemId);
+      const setCondition = (label: string, itemId?: string) => {
+        const tierConditions = { ...fields.tierConditions };
+        const base = tierConditionForBoard(teamId);
+        const next = { label, itemId: label.trim() ? itemId : undefined };
+        if (next.label === base.label && next.itemId === base.itemId) delete tierConditions[teamId];
+        else tierConditions[teamId] = next;
+        change({ tierConditions });
+      };
+      body = <>
+        <label>条件标记<input maxLength={tierConditionMaxLength} value={condition.label}
+          placeholder="如 K/DA 转，留空隐藏" onChange={event => setCondition(event.target.value, condition.itemId)} /></label>
+        <label><span>装备图标{item && <ItemIcon key={item.id} item={item} size={22} />}</span>
+          <select value={item?.id ?? ""} onChange={event => {
+            const next = props.tierItems.find(item => item.id === event.target.value);
+            setCondition(condition.label || next?.name.slice(0, tierConditionMaxLength) || "", next?.id);
+          }}>
+            <option value="">仅显示文字</option>
+            {props.tierItems.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+      </>;
+    }
     if (panel.kind === "intro") body = <>
       <label>标题<input maxLength={120} value={fields.introTitle} onChange={event => change({ introTitle: event.target.value })} /></label>
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
@@ -562,7 +601,9 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     ? panel.entry ? "调整摆放位置" : headings[panel.kind]
     : headings[panel.kind];
   const announcementPanel = props.kind === "announcement" && ["announcementTitle", "highlights", "environment", "lineup"].includes(panel.kind);
-  return <OwnerDrawer key={panel.key + panel.kind} label={heading} subtitle={announcementPanel ? props.scope : undefined} close={editor.close} footer={
+  const subtitle = announcementPanel ? props.scope
+    : panel.kind === "tierCondition" && props.kind === "home" ? props.tierConditionName : undefined;
+  return <OwnerDrawer key={panel.key + panel.kind} label={heading} subtitle={subtitle} close={editor.close} footer={
     panel.kind === "discard" ? <>
       <button type="button" onClick={editor.close}>返回</button><button type="button" onClick={editor.discardLocal}>确认放弃</button>
     </> : panel.kind === "review" ? <>
