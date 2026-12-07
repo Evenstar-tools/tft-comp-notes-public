@@ -635,6 +635,59 @@
           "seraphine",
           "ziggs"
         ],
+        "units": [
+          {
+            "unitId": "ziggs",
+            "stars": 3
+          },
+          {
+            "unitId": "kobuko",
+            "stars": 3
+          }
+        ]
+      },
+      "roster": [
+        "garen",
+        "kobuko",
+        "lulu",
+        "nidalee",
+        "seraphine",
+        "swain",
+        "teemo",
+        "tristana",
+        "ziggs"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 吉格斯、可酷伯双三星 · 萨勒芬妮同场",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleNote": "只要求吉格斯、可酷伯三星和萨勒芬妮上场，装备和羁绊档位不限。",
+      "placementCounts": [
+        173664,
+        110057,
+        99153,
+        89287,
+        82965,
+        81989,
+        80882,
+        72119
+      ],
+      "games": 790116,
+      "observedOn": "2026-12-07",
+      "mean": 3.9212849758769597,
+      "topFourRate": 0.5975844053278253,
+      "winRate": 0.21979557432073266,
+      "systemSample": true
+    },
+    {
+      "sectionId": "sample-block-0420",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000042",
+        "coreRoster": [
+          "kobuko",
+          "seraphine",
+          "ziggs"
+        ],
         "traits": {
           "hyperpop": 5
         },
@@ -680,7 +733,11 @@
       "topFourRate": 0.61686300016863,
       "winRate": 0.23013016630130168,
       "sampleNote": "只统计芬妮在场的 4–5 高能双三星，且吉格斯带满三件，排除单追与炸弹人过渡局。",
-      "systemSample": true
+      "systemSample": true,
+      "sourcePeriod": {
+        "patch": "Ranked 19.1b",
+        "window": "旧口径 · 近三天"
+      }
     },
     {
       "sectionId": "sample-block-0420",
@@ -6091,24 +6148,24 @@
       ],
       "population": 7,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 8180,
+      "games": 8165,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Samira19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[7,[\"braum\",\"draven\",\"gragas\",\"kai-sa\",\"leona\",\"lillia\",\"samira\"]]",
       "build": "6072346",
       "placementCounts": [
-        67,
-        149,
-        461,
-        881,
-        1250,
-        1647,
-        1959,
+        58,
+        140,
+        450,
+        876,
+        1261,
+        1648,
+        1966,
         1766
       ],
       "observedOn": "2026-12-07",
-      "mean": 6.02,
-      "topFourRate": 0.19046454767726162,
-      "winRate": 0.008190709046454768
+      "mean": 6.03,
+      "topFourRate": 0.18665033680342927,
+      "winRate": 0.007103490508266993
     },
     {
       "sectionId": "choreographer-draven-viego",
@@ -7152,7 +7209,11 @@
       "observedOn": "2026-12-07",
       "mean": 4.1158652031419445,
       "topFourRate": 0.5764650725271565,
-      "winRate": 0.14360137325272762
+      "winRate": 0.14360137325272762,
+      "sourcePeriod": {
+        "patch": "Ranked 19.1b",
+        "window": "旧口径 · 近三天"
+      }
     },
     {
       "sectionId": "sample-block-1020",
@@ -7172,67 +7233,24 @@
       ],
       "population": 7,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 8365,
+      "games": 8959,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&duplicate_unit_count=0&level=7&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[7,[\"braum\",\"draven\",\"gnar\",\"gragas\",\"kai-sa\",\"olaf\",\"yorick\"]]",
       "build": "6072346",
       "placementCounts": [
-        119,
-        295,
-        737,
-        1180,
-        1507,
-        1657,
-        1617,
-        1253
+        123,
+        306,
+        790,
+        1243,
+        1634,
+        1788,
+        1744,
+        1331
       ],
       "observedOn": "2026-12-07",
-      "mean": 5.55,
-      "topFourRate": 0.27866108786610877,
-      "winRate": 0.014225941422594143
-    },
-    {
-      "sectionId": "sample-block-1020",
-      "conditions": {
-        "kind": "core",
-        "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
-        "coreRoster": [
-          "braum",
-          "draven",
-          "kai-sa"
-        ],
-        "traits": {
-          "juggernaut": 4
-        }
-      },
-      "roster": [
-        "braum",
-        "draven",
-        "gnar",
-        "gragas",
-        "kai-sa",
-        "olaf",
-        "yorick"
-      ],
-      "population": 7,
-      "games": 54882,
-      "sampleScope": "全人口 · 4 主宰与德莱文、卡莎、布隆同场 · 星级、装备不限 · 无重复棋子",
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&trait=DA_Juggernaut19_2&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Kaisa19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        7329,
-        8308,
-        7572,
-        7336,
-        7090,
-        6638,
-        5948,
-        4661
-      ],
-      "observedOn": "2026-12-07",
-      "mean": 4.19,
-      "topFourRate": 0.5565577056229729,
-      "winRate": 0.1335410517109435,
-      "sampleNote": "全人口 4 主宰三核同场（含高人口与外挂局；七/八级实盘看固定名单）"
+      "mean": 5.56,
+      "topFourRate": 0.27480745618930685,
+      "winRate": 0.013729210849425159
     },
     {
       "sectionId": "sample-block-1020",
@@ -10458,6 +10476,249 @@
       "mean": 3.4030701276038826,
       "topFourRate": 0.6879158032500818,
       "winRate": 0.27601156069364163
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 7,
+      "roster": [
+        "braum",
+        "draven",
+        "gragas",
+        "kai-sa",
+        "leona",
+        "lillia",
+        "samira"
+      ],
+      "build": "6072346",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000001158",
+        "coreRoster": [
+          "braum",
+          "draven",
+          "gragas",
+          "kai-sa",
+          "leona",
+          "lillia"
+        ]
+      },
+      "sampleScope": "全人口 · 卡莎、德莱文、布隆、古拉加斯、蕾欧娜、莉莉娅同场",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Kaisa19-1&unit=DA_Braum19-1&unit=DA_Gragas19-1&unit=DA_Draven19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        4966,
+        5634,
+        5074,
+        4692,
+        4536,
+        4546,
+        4557,
+        3704
+      ],
+      "games": 37709,
+      "observedOn": "2026-12-07",
+      "mean": 4.288392691399931,
+      "topFourRate": 0.5400832692460685,
+      "winRate": 0.1316926993555915,
+      "systemSample": true
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 7,
+      "roster": [
+        "braum",
+        "draven",
+        "gnar",
+        "gragas",
+        "kai-sa",
+        "olaf",
+        "yorick"
+      ],
+      "build": "6072346",
+      "conditions": {
+        "kind": "core",
+        "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
+        "coreRoster": [
+          "braum",
+          "draven",
+          "gragas",
+          "kai-sa",
+          "olaf",
+          "yorick"
+        ]
+      },
+      "sampleScope": "全人口 · 卡莎、德莱文、布隆、古拉加斯、奥拉夫、约里克同场",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Kaisa19-1&unit=DA_Braum19-1&unit=DA_Gragas19-1&unit=DA_Draven19-1&unit=DA_Olaf19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        4737,
+        5177,
+        4443,
+        3716,
+        3464,
+        3002,
+        2602,
+        1822
+      ],
+      "games": 28963,
+      "observedOn": "2026-12-07",
+      "mean": 3.85,
+      "topFourRate": 0.6240030383592859,
+      "winRate": 0.1635534992922004
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 7,
+      "roster": [
+        "amumu",
+        "braum",
+        "draven",
+        "gragas",
+        "kai-sa",
+        "twisted-fate",
+        "vayne"
+      ],
+      "build": "6072346",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e03d922e-b5be-490c-aaa2-374ec0dc94bd",
+        "coreRoster": [
+          "amumu",
+          "braum",
+          "draven",
+          "gragas",
+          "kai-sa"
+        ]
+      },
+      "sampleScope": "全人口 · 卡莎、德莱文、布隆、古拉加斯、阿木木同场",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Kaisa19-1&unit=DA_Braum19-1&unit=DA_Gragas19-1&unit=DA_Draven19-1&unit=DA_Amumu19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        1191,
+        1004,
+        867,
+        756,
+        733,
+        831,
+        842,
+        721
+      ],
+      "games": 6945,
+      "observedOn": "2026-12-07",
+      "mean": 4.2,
+      "topFourRate": 0.5497480201583873,
+      "winRate": 0.1714902807775378
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 7,
+      "roster": [
+        "amumu",
+        "braum",
+        "draven",
+        "gragas",
+        "kai-sa",
+        "twisted-fate",
+        "vayne"
+      ],
+      "build": "6072346",
+      "querySignature": "[7,[\"amumu\",\"braum\",\"draven\",\"gragas\",\"kai-sa\",\"twisted-fate\",\"vayne\"]]",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e03d922e-b5be-490c-aaa2-374ec0dc94bd",
+        "population": 7
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=7&duplicate_unit_count=0&unit=DA_Amumu19-1&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        9,
+        8,
+        8,
+        13,
+        21,
+        21,
+        25,
+        9
+      ],
+      "games": 114,
+      "observedOn": "2026-12-07",
+      "mean": 5.08,
+      "topFourRate": 0.3333333333333333,
+      "winRate": 0.07894736842105263
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 8,
+      "roster": [
+        "amumu",
+        "braum",
+        "draven",
+        "gragas",
+        "illaoi",
+        "kai-sa",
+        "twisted-fate",
+        "vayne"
+      ],
+      "build": "6072346",
+      "querySignature": "[8,[\"amumu\",\"braum\",\"draven\",\"gragas\",\"illaoi\",\"kai-sa\",\"twisted-fate\",\"vayne\"]]",
+      "conditions": {
+        "kind": "full",
+        "teamId": "9380b415-7d4d-4337-b64a-adc26c607249",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&duplicate_unit_count=0&unit=DA_Amumu19-1&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Illaoi19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        146,
+        117,
+        107,
+        72,
+        65,
+        52,
+        23,
+        12
+      ],
+      "games": 594,
+      "observedOn": "2026-12-07",
+      "mean": 3.17,
+      "topFourRate": 0.7441077441077442,
+      "winRate": 0.24579124579124578
+    },
+    {
+      "sectionId": "sample-block-1020",
+      "population": 9,
+      "roster": [
+        "amumu",
+        "braum",
+        "draven",
+        "gragas",
+        "illaoi",
+        "kai-sa",
+        "twisted-fate",
+        "vayne",
+        "yuumi"
+      ],
+      "build": "6072346",
+      "querySignature": "[9,[\"amumu\",\"braum\",\"draven\",\"gragas\",\"illaoi\",\"kai-sa\",\"twisted-fate\",\"vayne\",\"yuumi\"]]",
+      "conditions": {
+        "kind": "full",
+        "teamId": "0a69cbac-262f-49c9-a33c-758bc0876a86",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Amumu19-1&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Gragas19-1&unit=DA_Kaisa19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Illaoi19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        94,
+        59,
+        22,
+        20,
+        12,
+        4,
+        3,
+        0
+      ],
+      "games": 214,
+      "observedOn": "2026-12-07",
+      "mean": 2.16,
+      "topFourRate": 0.9112149532710281,
+      "winRate": 0.4392523364485981
     }
   ],
   "renataNasusReference": {

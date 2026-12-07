@@ -872,7 +872,7 @@ test("a phase can use its public board title and share only explicitly common ad
 
 test("Draven's Juggernaut boards omit the original route's exclusive advice", () => {
   const section = json("../data/public-preview.json").sections.find(entry => entry.id === "sample-block-1020");
-  const oldBoards = new Set([section.primaryTeamId, "2c797a5f-2ed1-442c-86b9-f2fe48f39526"]);
+  const oldBoards = new Set(["00000000-0000-4000-8000-000000001158", "2c797a5f-2ed1-442c-86b9-f2fe48f39526"]);
   const exclusiveAdvice = ["sample-block-1020-step-1", "sample-block-1020-step-2", "sample-block-1020-step-3"];
   const newBoards = ["309fc538-9e63-43f5-a1b6-1472c320f278", "2a56c741-65df-4714-8ad9-459dd6ecc00d"];
   for (const id of [...oldBoards, ...newBoards]) {
@@ -884,6 +884,13 @@ test("Draven's Juggernaut boards omit the original route's exclusive advice", ()
     for (const id of exclusiveAdvice) assert.equal(shared.has(id), oldRoute);
     assert.ok(shared.has("sample-block-1020-adjustment"), board.name);
     if (!oldRoute) assert.ok(current.some(block => block.id.startsWith("sample-block-1020-juggernaut-")), board.name);
+  }
+  const amumuBoards = section.teams.filter(board => board.pieces.some(piece => piece.unitId === "amumu"));
+  assert.equal(amumuBoards.length, 3);
+  for (const board of amumuBoards) {
+    const { current, shared } = guideBody(section, board);
+    for (const id of [...exclusiveAdvice, "sample-block-1020-adjustment"]) assert(!shared.has(id));
+    assert(current.some(block => block.id.startsWith("kaisa-amumu-") && block.id.endsWith("-roll")));
   }
 });
 
