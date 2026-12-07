@@ -131,7 +131,7 @@ export function applyOwnerStages(section: Section, edits: OwnerStageOverride[], 
     if (!board || !primary || stages.has(id)) continue;
     stages.set(id, { teamId: id, parentTeamId: primary, boardRole: "stage", name: guideBoardName(board), notes: board.notes });
   }
-  for (const { board, parentTeamId, slug } of edits) {
+  for (const { board, parentTeamId, slug, source } of edits) {
     const prior = teams.get(board.teamId);
     const team = stageTeam(section, board, prior);
     const roles = stageRoles(section, team, data, prior);
@@ -141,7 +141,7 @@ export function applyOwnerStages(section: Section, edits: OwnerStageOverride[], 
       roles });
     teams.set(board.teamId, team);
     boardSlugs[board.teamId] = slug;
-    webStageStats[board.teamId] = board.stats;
+    if (!source || board.stats !== source.stats) webStageStats[board.teamId] = board.stats;
     if (!prior) webStageParents[board.teamId] = parentTeamId;
   }
   const stageTeamIds = [...new Set([...(section.stageTeamIds ?? []), ...edits.map(edit => edit.board.teamId)])];

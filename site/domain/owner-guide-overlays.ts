@@ -53,8 +53,9 @@ export function exportGuideOverlays(section: Section, edits: GuideOverlays, data
     stages: result.stages.map(({ board, parentTeamId, slug, conflict, source, effective }) => {
       const metadata = result.section.reroll?.stages.find(stage => stage.teamId === board.teamId);
       const liveTeam = sectionTeams(result.section).find(team => team.id === board.teamId);
+      const stats = source && source.stats === board.stats ? result.section.webStageStats?.[board.teamId] : board.stats;
       return { teamId: board.teamId, parentTeamId, slug, source, board, conflict,
-        effective: effective && liveTeam ? { team: liveTeam, stage: metadata, stats: board.stats } : null };
+        effective: effective && liveTeam ? { team: liveTeam, stage: metadata, stats } : null };
     }),
   };
 }

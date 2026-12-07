@@ -6,7 +6,7 @@ import data from "../data/season.json" with { type: "json" };
 import { checkGuideUnlock, completeSmeechLineup, guideUnlockExample, guideUnlockTarget } from "../domain/guide-unlock-example.ts";
 import { exportGuideOverlays, readGuideOverlays } from "../domain/owner-guide-overlays.ts";
 import { createOwnerStage, exceedsOwnerStageLimit, ownerStageBoards, ownerStageStatus, stageSlug } from "../domain/owner-guide-stages.ts";
-import { canonicalGuidePath, resolveBoardTeamIdFor } from "../domain/guide-slugs.ts";
+import { boardPublicSlugFor, canonicalGuidePath, resolveBoardTeamIdFor } from "../domain/guide-slugs.ts";
 import { publishedBoardRefreshPlan } from "../domain/owner-board-query.ts";
 
 const section = preview.sections.find(section => section.id === "true-damage-akali");
@@ -52,6 +52,21 @@ test("过渡盘以 UUID v4 和人口短链发布，预留原短链，老路线�
   assert.equal(exceedsOwnerStageLimit(parent, [board, board, board, board], [board, board, board, board]), false);
 });
 
+test("仓库过渡盘改名沿用原战绩，主动勾选才写入网页统计设置", () => {
+  const [original] = ownerStageBoards(section, parent);
+  assert.equal(original.stats, false);
+  const board = { ...original, name: "原盘改名" };
+  const edit = { parentTeamId: parent.id, slug: boardPublicSlugFor(section, board.teamId), source: original, board };
+  const overlay = { stages: { [board.teamId]: edit } };
+  const renamed = exportGuideOverlays(section, overlay, data).stages[0];
+  assert.equal(renamed.effective.team.webTitle, `${board.population}级 · 原盘改名`);
+  assert.equal(renamed.effective.stats, undefined);
+  assert.equal(readGuideOverlays(section, overlay, data).section.webStageStats[board.teamId], undefined);
+
+  const enrolled = { stages: { [board.teamId]: { ...edit, board: { ...board, stats: true } } } };
+  assert.equal(readGuideOverlays(section, enrolled, data).section.webStageStats[board.teamId], true);
+});
+
 test("导出沿用稳定 ID、原盘与阶段格式，合批和仓库冲突按字段读回", () => {
   const board = createOwnerStage(parent, "前期试盘", 9, true);
   const edit = { parentTeamId: parent.id, slug: stageSlug(section, 9), source: null, board };
@@ -66,6 +81,7 @@ test("导出沿用稳定 ID、原盘与阶段格式，合批和仓库冲突按�
   assert.equal(stage.effective.stage.parentTeamId, parent.id);
   assert.equal(stage.effective.stage.boardRole, "stage");
   assert.equal(stage.effective.stage.ownEvidenceOnly, true);
+  assert.equal(stage.effective.stats, false);
   assert.deepEqual(JSON.parse(JSON.stringify(stage.effective.team.pieces)), JSON.parse(JSON.stringify(board.pieces)));
   const resolved = readGuideOverlays(section, overlay, data).section;
   const path = canonicalGuidePath(resolved, board.teamId);
