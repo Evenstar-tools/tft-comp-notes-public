@@ -778,7 +778,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const orderedBlocks = preferredBlocks?.some((id, index) => id !== guideContentBlocks[index]) ? preferredBlocks : undefined;
   const hasConditions = !!(equipmentConditions || referenceConditions || conditionEditor);
   const stageCredit = mainBoardActive && !showFlex ? guideStageCredit(section, team.id) : undefined;
-  const tempo = (tempoPassages.length > 0 || stageCredit || mainBoardActive && (!!advice || !!notes.starHint) || !orderedBlocks && hasConditions || ownerEditor.editing) &&
+  const unlockExample = detailView && mainBoardActive ? section.unlockExample : undefined;
+  const tempo = (tempoPassages.length > 0 || unlockExample || stageCredit || mainBoardActive && (!!advice || !!notes.starHint) || !orderedBlocks && hasConditions || ownerEditor.editing) &&
     <section className="guide-tempo-card" aria-label="节奏与解锁要点">
       {ownerEditor.editing ? <div className="owner-page-anchor" data-owner-selected={ownerEditor.active?.kind === "copy" || undefined}>
         <h3>节奏与解锁要点</h3><OwnerInlineEdit label="编辑攻略文案" onClick={() => ownerEditor.open("copy")} />
@@ -786,6 +787,18 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       {tempoPassages.map(passage => <p key={passage.source} id={passage.blockId ? "note-" + passage.blockId : undefined}>
         {passage.source === entry && <span className="guide-tempo-tag">进场</span>}{displayTraitNames(passage.text)}
       </p>)}
+      {unlockExample && <section className="guide-unlock-example" aria-label={unlockExample.title}>
+        <h4>{unlockExample.title}</h4>
+        {unlockExample.lineups.map(({ label, unitIds }) => <ul key={label} role="list" aria-label={label}>
+          {unitIds.map(id => {
+            const unit = unitMap.get(id);
+            return unit && <li key={id}>
+              <img className={"guide-piece-portrait cost-" + unit.cost} src={unit.image}
+                width={38} height={38} loading="lazy" decoding="async" alt={unit.name} title={unit.name} />
+            </li>;
+          })}
+        </ul>)}
+      </section>}
       {mainBoardActive && notes.starHint && <p className="star-hint">{notes.starHint}</p>}
       {mainBoardActive && advice && <p className="guide-patch-advice">
         <a className="guide-tempo-tag" href={advice.href}>{advice.label}</a>{displayTraitNames(advice.note)}
