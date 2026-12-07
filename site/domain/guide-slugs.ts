@@ -299,9 +299,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039": "lv9",
     "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039": "lv8",
   } },
-  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
+  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
     "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",
+    "a7407a4a-b5cc-486a-877e-cfd52c2379e7": "lv9-illbeats",
     "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
   } },
   "arcanist-taliyah-vladimir": { slug: "arcanist-taliyah-vladimir", searchAliases: { "lv8": ["隆吸水", "法师编舞岩雀吸血鬼", "法师编舞师岩雀吸血鬼"], "lv9-nidalee": ["隆吸水九级"] }, boards: {
@@ -333,7 +334,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
     "69b58664-27f4-4404-b4fb-1475fe1583ff": "lv8",
   } },
-  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"], "lv8-heartsteel": ["心之钢赛娜", "三心之钢赛娜", "心钢赛娜", "三真伤心钢赛娜"] }, boards: {
+  "true-damage-senna": { slug: "true-damage-senna", searchAliases: { "lv7": ["真伤赛娜", "赛娜艾克", "塞纳艾克"], "lv7-leona": ["赛娜双护卫", "塞纳双护卫"], "lv7-jazz": ["赛娜艾克爵士", "塞纳艾克爵士", "三真伤爵士", "爵士赛娜"], "lv8-heartsteel": ["心之钢赛娜", "三心之钢赛娜", "心钢赛娜", "三真伤心钢赛娜"], "lv7-five-true-damage": ["五真实伤害赛娜", "五真伤赛娜", "赛娜亚索阿木木", "赛娜阿木木", "真伤阿木木", "五真伤塞纳", "Sad Senna"] }, boards: {
     "cfd4c9e6-f92d-4fd6-819b-486ec2461c03": "lv7",
     "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb": "lv8",
     "51c9fe08-447f-41e6-9f1b-975cf5b6053e": "lv7-leona",
@@ -341,6 +342,9 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1ea232ff-d861-4584-a1af-6f2eeacbdd75": "lv9-mundo",
     "bbba1636-14ed-42cf-85fd-7d5b02ceca7f": "lv8-heartsteel",
     "2fb69b33-383b-428d-ab44-c370b784a0ea": "lv9-heartsteel-bard",
+    "25351603-7061-4e01-bfe7-2c1181f3ebfa": "lv7-five-true-damage",
+    "152e1480-2d40-47d0-a9c4-293a5818bd06": "lv8-five-true-damage",
+    "ffa917ae-090a-4b16-a4ae-37345c9b3195": "lv9-five-true-damage",
   } },
   "jazz-bard": { slug: "jazz-bard", boards: {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",

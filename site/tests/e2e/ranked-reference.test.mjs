@@ -4,6 +4,19 @@ import currentPatch from "../../data/current-patch.json" with { type: "json" };
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+test("游客从全部攻略的最新分栏看到编舞师阿狸拉露恩的原生体系均名", async t => {
+  await withSite(t, "archive-family-mean", async site => {
+    const guest = await site.newPage("archive-guest");
+    await goto(guest, "/");
+    await guest.getByRole("link", { name: "全部攻略", exact: true }).click();
+    await guest.getByRole("navigation", { name: "攻略分类" }).getByRole("link", { name: "最新", exact: true }).click();
+    const rating = guest.locator("#guide-card-choreo-ahri-alune .guide-placement");
+    await rating.getByText("体系均名", { exact: true }).waitFor();
+    assert.match(await rating.textContent(), /体系均名 \d\.\d{2}\s*[\d.]+K 场/);
+    assert.match(await rating.getAttribute("title"), /游戏原生体系 · 近 \d+ 天 · 构建 \d+/);
+  });
+});
+
 test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩默认排位", {
   skip: currentPatch.seasonId !== "s19-live",
 }, async t => {

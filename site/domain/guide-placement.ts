@@ -47,7 +47,20 @@ export interface PlacementRecord {
   };
   referencesAugment?: string;
   augmentBuild?: { teamId: string; label: string; kind: "guide" | "observed" };
-  conditions?: { kind: "core" | "full"; teamId?: string; coreRoster?: string[]; population?: number; trait?: { id: string; level: number }; traits?: Record<string, number>; units?: SampleUnit[]; augmentId?: string };
+  conditions?: {
+    kind: "core" | "full";
+    teamId?: string;
+    coreRoster?: string[];
+    population?: number;
+    trait?: { id: string; level: number };
+    traits?: Record<string, number>;
+    traitPartition?: {
+      id: string;
+      tiers: { level: number; traits?: Record<string, number>; additionalUnits?: string[]; excludeUnits?: string[] }[];
+    };
+    units?: SampleUnit[];
+    augmentId?: string;
+  };
 }
 
 export interface PlacementBatch {

@@ -22,7 +22,8 @@ export type TrendDiscovery = {
   patch: string; reason: string; status?: string; href?: string; games?: number; mean?: number;
 };
 export type CompTrendModel = {
-  scope: string; note?: string; days: string[]; tracks: TrendTrack[]; patches: TrendPatch[]; discoveries: TrendDiscovery[];
+  scope: string; note?: string; currentPatchPending?: boolean;
+  days: string[]; tracks: TrendTrack[]; patches: TrendPatch[]; discoveries: TrendDiscovery[];
 };
 
 type RankSample = Pick<TrendPoint, "games" | "mean" | "topFourRate" | "winRate">;
@@ -48,6 +49,17 @@ export type CompTrendHistory = {
 };
 const dayMs = 86_400_000;
 const trendDay = (date: string) => Math.floor(Date.parse(date) / dayMs);
+const minBatchInterval = 3 * 3_600_000;
+
+function recentComparablePoints(track: TrendTrack, metric: TrendMetric) {
+  const last = track.points.at(-1);
+  return track.points.slice(-4).filter(point => point[metric] !== null && point.segment === last?.segment &&
+    (metric !== "mean" || (point.board?.name === last?.board?.name && point.board?.href === last?.board?.href)));
+}
+
+export function hasTrendComparison(track: TrendTrack, latest: string | undefined) {
+  return track.points.at(-1)?.at === latest && recentComparablePoints(track, "strength").length > 1;
+}
 
 export function selectTrendWindow(tracks: TrendTrack[], filter: string, days: string[], metric: TrendMetric) {
   const latest = days.at(-1);
@@ -57,9 +69,7 @@ export function selectTrendWindow(tracks: TrendTrack[], filter: string, days: st
   const latestValue = (track: TrendTrack) => track.points.at(-1)?.[metric] ?? null;
   const change = (track: TrendTrack) => {
     const last = track.points.at(-1)!;
-    const recent = track.points.slice(-4).filter(point =>
-      point[metric] !== null && (metric !== "mean" ||
-        (point.board?.name === last.board?.name && point.board?.href === last.board?.href)));
+    const recent = recentComparablePoints(track, metric);
     if (recent.length < 2) return 0;
     const raw = (last[metric] as number) - (recent[0][metric] as number);
     return higherIsBetter ? raw : -raw;
@@ -96,13 +106,14 @@ function era(edition: string) {
 
 function guideHref(sectionId: string, teamId: string | undefined, boards: ReadonlyMap<string, ReadonlySet<string>>) {
   const teams = boards.get(sectionId);
-  if (!teams) return;
-  return canonicalGuidePath(sectionId, teamId && teams.has(teamId) ? teamId : undefined);
+  if (!teams || (teamId && !teams.has(teamId))) return;
+  return canonicalGuidePath(sectionId, teamId);
 }
 
 function qualified(point: RankSample) {
   return Number.isSafeInteger(point.games) && point.games >= 100 && Number.isFinite(point.mean) && point.mean >= 1 && point.mean <= 8 &&
-    [point.topFourRate, point.winRate].every(rate => Number.isFinite(rate) && rate >= 0 && rate <= 1);
+    [point.topFourRate, point.winRate].every(rate => Number.isFinite(rate) && rate >= 0 && rate <= 1) &&
+    point.winRate <= point.topFourRate;
 }
 
 function impactTotals(batchId: string, series: ReadonlyMap<string, HistoryTrack["points"][number]>[]) {
@@ -151,16 +162,25 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
         : history.scope !== "international" || !["1100", "RANKED", "RANKED_TFT"].includes(history.queue))) return;
   const archive = history.batches.filter(batch => Number.isFinite(Date.parse(batch.capturedAt)))
     .sort((a, b) => Date.parse(a.capturedAt) - Date.parse(b.capturedAt));
-  const batches = [...new Map(archive.map(batch => [trendDay(batch.capturedAt), batch])).values()];
+  const daily = [...new Map(archive.map(batch => [trendDay(batch.capturedAt), batch])).values()];
+  const batches: HistoryBatch[] = [];
+  // Keep the latest observation of a near-midnight pair as well as each day's last batch.
+  for (const batch of daily.reverse()) {
+    const newer = batches.at(-1);
+    if (!newer || Date.parse(newer.capturedAt) - Date.parse(batch.capturedAt) >= minBatchInterval) batches.push(batch);
+  }
+  batches.reverse();
   if (!batches.length) return;
   const batchIndex = new Map(archive.map((batch, index) => [batch.id, { batch, index }]));
   const latest = batches[batches.length - 1];
+  const latestIsCurrent = !!active && active.build === latest.build &&
+    Date.parse(latest.capturedAt) >= Date.parse(active.effectiveAt);
   const unitIndex = new Map(season.units.map(unit => [unit.id, unit]));
   const seriesSamples = history.series.map(series => new Map(series.points.map(point => [point.batchId, point])));
   const observations = batches.map(batch => ({ batch, totals: impactTotals(batch.id, seriesSamples) }));
   const tracks = history.series.flatMap<TrendTrack>((series, seriesIndex) => {
     const href = guideHref(series.sectionId, series.teamId, boards);
-    if (!href) return [];
+    if (!boards.has(series.sectionId)) return [];
     const pointIndex = seriesSamples[seriesIndex];
     const points: TrendPoint[] = [];
     let previousIndex = -2;
@@ -195,7 +215,7 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     const costs = [...new Set(carries.map(unit => Math.min(5, unit.cost)))].sort((a, b) => a - b);
     return [{
       id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points, delta,
-      recommended: current && active?.build === latest.build && now.mean <= 4.5,
+      recommended: current && latestIsCurrent,
       recommendedKey: currentPoint?.clusterId === undefined ? undefined : String(currentPoint.clusterId),
     }];
   });
@@ -212,7 +232,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     const readings = [...daily.values()].sort((a, b) => Date.parse(a.point.at) - Date.parse(b.point.at));
     const current = readings.at(-1)!.member;
     const previous = readings.at(-2);
-    const points = readings.map(({ member, point }) => ({ ...point, board: { name: member.name, href: member.href } }));
+    const points = readings.map(({ member, point }) => ({ ...point, segment: member.id + ":" + point.segment,
+      board: { name: member.name, href: member.href } }));
     for (const member of members) tracks.splice(tracks.indexOf(member), 1);
     tracks.push({ ...current, id: family.members[0], name: family.name, points,
       delta: previous?.member === current && previous.point === current.points.at(-2) ? current.delta : undefined });
@@ -273,6 +294,7 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
   const scope = [history.source, currentEra.replace("-", " ").toUpperCase(), "近 " + latest.windowDays + " 天滚动样本"].join(" · ");
   return {
     scope, days: batches.map(batch => batch.capturedAt), tracks, patches, discoveries,
-    note: "每天取归档的最后一批滚动样本，缺样日无读数。换盘保留当天的构筑和样本。Top 10 按最新观测日的综合表现排序。",
+    currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
+    note: "每天取 UTC 最后一批，间隔不足 3 小时保留较新批。缺样日、换盘或换统计口径时断线。Top 10 按最新观测日的综合表现排序。",
   };
 }

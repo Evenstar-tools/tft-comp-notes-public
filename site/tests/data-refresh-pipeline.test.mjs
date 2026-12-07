@@ -134,6 +134,31 @@ test("core evidence verifies the actual queries before accepting their declared 
     error.includes("羁绊档位与核心样本不一致")));
 });
 
+test("trait partitions reject overlapping tiers, incomplete queries, and a mismatched union link", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-placement.json");
+  const batch = readJson(file);
+  const index = batch.records.findIndex(row => row.conditions?.traitPartition);
+  assert.ok(index >= 0);
+  const original = batch.records[index];
+  const cases = [
+    [row => { row.queryParts[1].url = row.queryParts[0].url; }, /羁绊档位与核心样本不一致|保持各档互斥/],
+    [row => { row.queryParts.pop(); }, /完整覆盖声明的互斥档位/],
+    [row => { delete row.queryParts[0].excludeUrl; }, /扣除条件与声明不一致/],
+    [row => { row.url = row.url.replace("%21", ""); }, /合并查询链接与分羁绊档筛选不一致/],
+  ];
+  for (const [mutate, expected] of cases) {
+    const row = structuredClone(original);
+    mutate(row);
+    batch.records[index] = row;
+    writeFileSync(file, JSON.stringify(batch));
+    const result = run(cwd, "--verify");
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    assert.ok(JSON.parse(result.stdout).errors.some(error =>
+      error.includes(row.conditions.teamId) && expected.test(error)), result.stdout);
+  }
+});
+
 test("new regular routes require their own refreshable sample or an explicit review note", t => {
   const cwd = fixture(t, { gitRepository: true });
   const git = (...args) => {
@@ -398,7 +423,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   const familyLanding = family.rows.find(row => row.landingTeamId === landingPin.teamId);
   assert.ok(familyLanding);
   writeFileSync(familyFile, JSON.stringify({ ...family, rows: family.rows.filter(row => row !== familyLanding),
-    isolatedBindings: [{ clusterId: familyLanding.clusterId, guide: familyLanding.name,
+    isolatedBindings: [...(family.isolatedBindings ?? []), { clusterId: familyLanding.clusterId, guide: familyLanding.name,
       reason: "本批没有原分组", roster: [], sourceCarries: [] }],
   }));
   const isolated = run(cwd, "--verify");
@@ -448,7 +473,7 @@ test("the homepage counts approved system cores with the current native cohort a
   const familyMap = readJson(mapFile);
   const writeCohort = (rows, fields = {}) => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
-    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [] }));
+    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [], isolatedBindings: [] }));
     writeFileSync(mapFile, JSON.stringify({
       ...familyMap,
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),
@@ -562,7 +587,9 @@ test("the gate rejects dropped bound clusters and invalid family-map board refer
 
   const isolated = { clusterId: viego.clusterId, guide: viego.name, reason: "代表棋盘有变",
     roster: ["DA_Aurora19"], sourceCarries: ["阿萝拉"] };
-  writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining, isolatedBindings: [isolated] }));
+  writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining,
+    isolatedBindings: [...(family.isolatedBindings ?? []), isolated],
+  }));
   const isolatedRelease = verifyRelease();
   // Run the permanent-removal checks independently of the isolation outcome.
   writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining }));
@@ -791,6 +818,41 @@ test("a rebuilt fixed-board query retains its named-unit equipment filters", () 
     "    pass",
     "else:",
     "    raise AssertionError('A fixed board cannot silently lose the equipment filter holder')",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test("fixed board refresh totals alternative trait effects without mixing tiers or rosters", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib, sys",
+    "from types import SimpleNamespace",
+    "from urllib.parse import urlencode",
+    "sys.path.insert(0, 'scripts')",
+    "mod = importlib.import_module('refresh-guide-distributions')",
+    "tiers = 'DA_TrueDamage19_3,DA_TrueDamage19_4,DA_TrueDamage19_5,DA_TrueDamage19_6'",
+    "senna = 'DA_Senna19'",
+    "def row(roster, traits, counts):",
+    "    return {'units_traits': roster + '|' + traits, 'placement_count': counts, 'total_games': sum(counts)}",
+    "rows = [row(senna, 'DA_TrueDamage19_3&DA_Hitmaker19_1', [1,0,0,0,0,0,0,0]),",
+    "        row(senna, 'DA_TrueDamage19_6&DA_Hitmaker19_1', [0,2,0,0,0,0,0,0]),",
+    "        row(senna, 'DA_TrueDamage19_2&DA_Hitmaker19_1', [0,0,3,0,0,0,0,0]),",
+    "        row(senna, 'DA_TrueDamage19_3', [0,0,0,4,0,0,0,0]),",
+    "        row('DA_Yasuo19', 'DA_TrueDamage19_3&DA_Hitmaker19_1', [0,0,0,0,5,0,0,0])]",
+    "class Session:",
+    "    def __enter__(self): return self",
+    "    def __exit__(self, *args): pass",
+    "    def mount(self, *args): pass",
+    "    def get(self, url, params, timeout):",
+    "        assert url.endswith('exact_units_traits2') and ('trait', tiers) in params",
+    "        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {'data': rows})",
+    "sys.modules['requests'] = SimpleNamespace(Session=Session)",
+    "sys.modules['requests.adapters'] = SimpleNamespace(HTTPAdapter=lambda **kwargs: None)",
+    "sys.modules['urllib3.util.retry'] = SimpleNamespace(Retry=lambda **kwargs: None)",
+    "query = [('tab','comps'), ('set','TFTSet19'), ('queue','1100'), ('patch','19.1'), ('b_patch','b'), ('days',3),",
+    "         ('unit',senna+'-1'), ('trait',tiers), ('trait','DA_Hitmaker19_1')]",
+    "assert mod.fetch_counts(mod.EXPLORER + '?' + urlencode(query), 'TFTSet19') == [1,2,0,0,0,0,0,0]",
   ].join("\n");
   const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);

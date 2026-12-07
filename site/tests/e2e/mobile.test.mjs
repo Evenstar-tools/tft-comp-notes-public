@@ -32,13 +32,23 @@ test("手机端首页、梯队与气泡、攻略和发布管理无横向溢出",
     assert.equal(await latest.count(), 0);
     await assertNoHorizontalOverflow(guest);
 
+    const cardItems = node => node.locator("[data-item-id]").evaluateAll(items => items.map(item => item.dataset.itemId));
+    await goto(guest, "/?sort=category&q=" + encodeURIComponent("猫岩"));
+    const encoreCard = guest.locator(".guide-result").filter({
+      has: guest.getByRole("heading", { name: "安可塔莉垭&悠米", exact: true }),
+    }).first();
+    const yuumi = encoreCard.locator('.guide-card-avatar[data-unit-id="yuumi"]');
+    await yuumi.locator('.guide-card-stars[aria-label="2 星"]').waitFor();
+    assert.equal(await yuumi.getAttribute("data-core"), "副C");
+    assert.deepEqual(await cardItems(yuumi), ["TFT_Item_ArchangelsStaff", "TFT_Item_HextechGunblade", "TFT_Item_JeweledGauntlet"]);
+    await assertNoHorizontalOverflow(guest);
+
     await goto(guest, "/?sort=category&q=" + encodeURIComponent("非主流奇亚娜伊芙琳"));
     const rerollCard = guest.locator(".guide-result").filter({ has: guest.getByRole("heading", { name: "非主流奇亚娜伊芙琳", exact: true }) }).first();
     const evelynn = rerollCard.locator('.guide-card-avatar[data-unit-id="evelynn"]');
     await evelynn.locator('.guide-card-stars[aria-label="3 星"]').waitFor();
     assert.equal(await evelynn.getAttribute("data-core"), "副C");
     const evelynnItems = ["TFT_Item_UnstableConcoction", "TFT_Item_JeweledGauntlet", "TFT_Item_RabadonsDeathcap"];
-    const cardItems = node => node.locator("[data-item-id]").evaluateAll(items => items.map(item => item.dataset.itemId));
     assert.deepEqual(await cardItems(evelynn), evelynnItems);
     await rerollCard.getByRole("button", { name: /快看棋盘/ }).click();
     const quickEvelynn = rerollCard.locator('.guide-quick-view li[data-unit-id="evelynn"]');

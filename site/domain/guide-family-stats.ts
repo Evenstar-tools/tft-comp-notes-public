@@ -38,8 +38,10 @@ export interface GuideFamilyBatch {
   spansBuilds?: boolean;
   rows: GuideFamilyStat[];
   smallSamples?: GuideFamilySmallSample[];
+  isolatedBindings?: { clusterId: string | number }[];
 }
 
+export const guideFamilyMinGames = 100;
 export const placementCutoff = 4.5;
 export const highWinRateCutoff = 0.15;
 export type RecommendationTier = "recommended" | "secondary" | "review";
@@ -48,7 +50,7 @@ export const guideTierLabels = { recommended: "推荐", secondary: "次选", rev
 export function recommendationTier(
   stat?: Pick<GuideFamilySmallSample, "games" | "mean"> & { winRate?: number | null },
 ): RecommendationTier {
-  if (!stat || !Number.isSafeInteger(stat.games) || stat.games < 100 ||
+  if (!stat || !Number.isSafeInteger(stat.games) || stat.games < guideFamilyMinGames ||
       stat.mean === null || !Number.isFinite(stat.mean) || stat.mean < 1 || stat.mean > 8) return "review";
   const highWinRate = stat.winRate !== undefined && stat.winRate !== null && Number.isFinite(stat.winRate) &&
     stat.winRate >= highWinRateCutoff && stat.winRate <= 1;
@@ -288,21 +290,31 @@ function homeSelectionPriority(route: HomeRecommendationCandidate) {
   return route.launchOrder !== undefined || (route.override === "include" && !hasHomeRecommendationSample(route.rating)) ? 2 : 3;
 }
 
+export function recommendationRouteClaims() {
+  const boards = new Set<string>();
+  const families = new Set<string>();
+  return {
+    has: (boardIds: readonly string[], familyIds: readonly string[]) =>
+      boardIds.some(id => boards.has(id)) || familyIds.some(id => families.has(id)),
+    add(boardIds: readonly string[], familyIds: readonly string[]) {
+      for (const id of boardIds) boards.add(id);
+      for (const id of familyIds) families.add(id);
+    },
+  };
+}
+
 export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[]) {
   const groups: Record<RecommendationGroup, T[]> = { featured: [], reroll: [], fast8: [], fast9: [], heroAugment: [] };
-  const families = new Set<string>();
-  const boards = new Set<string>();
+  const claims = recommendationRouteClaims();
   const guidesByGroup = new Set<string>();
   const guideKey = (route: T, group = route.group) => group + ":" + route.rating.sectionId;
   const rank = (a: T, b: T) => homeSelectionPriority(a) - homeSelectionPriority(b) || compareHomeRoutes(a, b);
-  const isClaimed = (route: T) => boards.has(route.rating.teamId) || families.has(route.familyId) ||
-    route.relatedFamilyIds?.some(id => families.has(id));
+  const familyIds = (route: T) => [route.familyId, ...(route.relatedFamilyIds ?? [])];
+  const isClaimed = (route: T) => claims.has([route.rating.teamId], familyIds(route));
   function claim(route: T) {
     groups[route.group].push(route);
     guidesByGroup.add(guideKey(route));
-    boards.add(route.rating.teamId);
-    families.add(route.familyId);
-    for (const id of route.relatedFamilyIds ?? []) families.add(id);
+    claims.add([route.rating.teamId], familyIds(route));
   }
 
   const featured = candidates.filter(route => route.group === "featured" && route.override !== "exclude");
@@ -384,7 +396,7 @@ export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, secti
   if (batch.seasonId !== seasonId || !batch.patch || !batch.updatedAt || batch.days < 1) return [];
   const rows: GuideFamilySmallSample[] = includeSmallSamples ? [...batch.rows, ...(batch.smallSamples ?? [])] : batch.rows;
   return rows.flatMap(stat => {
-    const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < 100;
+    const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < guideFamilyMinGames;
     if (stat.sectionId !== sectionId || (!countOnly && recommendationTier(stat) === "review")) return [];
     const team = stat.teamId ? teams.find(t => t.id === stat.teamId) : teams[0];
     if (!team || !familyRosterMatches(stat, team)) return [];

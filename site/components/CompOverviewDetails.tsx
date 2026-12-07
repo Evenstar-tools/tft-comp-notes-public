@@ -3,9 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
-import type { OverviewComp } from "@/domain/comp-overview";
+import { overviewMeanLabel, type OverviewComp } from "@/domain/comp-overview";
 import { formatGameCount } from "@/lib/game-count";
-import { formatRecommendationMean } from "@/domain/guide-family-stats";
 
 export const overviewPercent = (rate: number) => (rate * 100).toFixed(1) + "%";
 
@@ -35,7 +34,8 @@ export function useCompOverviewSelection() {
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
     events: (comp: OverviewComp) => ({
-      "aria-label": comp.name + "，均名 " + formatRecommendationMean(comp.mean) + "，查看攻略",
+      "aria-label": [comp.name, "均名 " + overviewMeanLabel(comp),
+        comp.coreWindow && "核心样本", "查看攻略"].filter(Boolean).join("，"),
       "aria-describedby": (selected ?? active?.comp)?.id === comp.id ? id : undefined,
       onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
         if (event.pointerType === "mouse") setHover({ comp, element: event.currentTarget });
@@ -69,11 +69,12 @@ function CompMetrics({ comp }: { comp: OverviewComp }) {
     <strong>{comp.name}</strong>
     <div className="comp-overview-tags">
       {comp.rating && <span>站内 {comp.rating}</span>}
+      {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
       {comp.style && <span>{comp.style}</span>}
     </div>
     <dl>
-      <div><dt>均名</dt><dd>{formatRecommendationMean(comp.mean)}</dd></div>
-      <div><dt>局均出场</dt><dd>{comp.appearances.toFixed(3)}</dd></div>
+      <div><dt>均名</dt><dd>{overviewMeanLabel(comp)}</dd></div>
+      {comp.appearances !== null && <div><dt>局均出场</dt><dd>{comp.appearances.toFixed(3)}</dd></div>}
       <div><dt>登顶率</dt><dd>{overviewPercent(comp.winRate)}</dd></div>
       <div><dt>前四率</dt><dd>{overviewPercent(comp.topFourRate)}</dd></div>
       <div><dt>样本场次</dt><dd>{formatGameCount(comp.games)}</dd></div>

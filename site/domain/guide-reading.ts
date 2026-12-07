@@ -52,7 +52,12 @@ const boardLoadoutPrefix = "棋盘配装 · ";
 const creditLine = /^(B站|阵容原创)[：:][ \t]*(\S[^\r\n]*)$/u;
 
 export function guideStageCredit(section: Section, teamId: string) {
-  const source = section.reroll?.stages.find(stage => stage.teamId === teamId)?.bilibili;
+  const stage = section.reroll?.stages.find(entry => entry.teamId === teamId);
+  const reference = stage?.reference;
+  if (reference?.url.startsWith("https://") && URL.canParse(reference.url)) {
+    return { label: "阵容来源：", name: reference.name, href: reference.url };
+  }
+  const source = stage?.bilibili;
   if (!source || !/^BV[A-Za-z0-9]{10}$/.test(source.videoId)) return;
   return {
     label: "B站：",

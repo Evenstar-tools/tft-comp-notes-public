@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading.ts";
-import { guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
+import { guideArchivePlacements, guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards,
+  guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
 import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
 import { GUIDE_SECTION_IDS } from "../domain/guide-identities.ts";
 import { usedPopulation } from "../domain/team.ts";
@@ -61,6 +62,46 @@ test("the Ahri main board stays below its nine-level upgrade after a ten-unit ov
   const overridden = { ...main, pieces: [...main.pieces, upgrade.pieces[1], upgrade.pieces[0]] };
   const rows = guidePromotionRows([overridden, upgrade], () => undefined, placement, { section });
   assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upgrade.id, "9级补卡"], [main.id, "停在8级"]]);
+});
+
+const ahriSection = publication.sections.find(section => section.id === "choreo-ahri-alune");
+const ahriBoards = sectionTeams(ahriSection);
+const [ahriMain, , ahriLatest] = ahriBoards;
+const archivePatch = { seasonId: season.id, label: "19.1b", build: "6072346", effectiveAt: "2026-12-03T03:54:11Z" };
+const ahriStat = {
+  sectionId: ahriSection.id, teamId: ahriMain.id, clusterId: "430001",
+  name: "编舞师阿狸拉露恩", sourceName: "Choreographer Ahri", carryIds: ["ahri", "alune"], url: metatft,
+  games: 888389, mean: 3.95, winRate: 0.169, topFourRate: 0.608,
+};
+const ahriFamily = {
+  seasonId: archivePatch.seasonId, patch: archivePatch.label, build: archivePatch.build, queue: "RANKED",
+  updatedAt: "2026-12-07T02:56:49Z", days: 3, rows: [ahriStat],
+};
+const archiveRatings = (family, cores = new Map(), rankable = true) =>
+  guideArchivePlacements(ahriSection, ahriBoards, family, season.id, archivePatch, { rankable, cores });
+
+test("archive cards show the current native family on the bound board and its authored upgrade", () => {
+  const ratings = archiveRatings(ahriFamily);
+  assert.deepEqual(ratings.get(ahriMain.id), { family: ahriStat });
+  assert.deepEqual(ratings.get(ahriLatest.id), { family: ahriStat });
+});
+
+test("archive cards select only the native family when a core sample is also available", () => {
+  const core = { games: 3200, mean: 3.97 };
+  const cores = new Map([[ahriLatest.id, core]]);
+  assert.deepEqual(archiveRatings(ahriFamily, cores).get(ahriLatest.id), { family: ahriStat });
+  assert.deepEqual(archiveRatings(ahriFamily, cores, false).get(ahriLatest.id), { core });
+});
+
+test("archive cards omit isolated native families and never use a small sample's mean", () => {
+  const isolated = [{ clusterId: ahriStat.clusterId }];
+  const small = { ...ahriStat, games: 99 };
+  const smallBatch = { ...ahriFamily, rows: [], smallSamples: [small] };
+  assert.equal(archiveRatings({ ...ahriFamily, isolatedBindings: isolated }).has(ahriMain.id), false);
+  assert.equal(archiveRatings({ ...smallBatch, isolatedBindings: isolated }).has(ahriMain.id), false);
+  const ratings = archiveRatings(smallBatch);
+  assert.deepEqual(ratings.get(ahriMain.id), { family: { ...small, mean: null } });
+  assert.equal(ratings.has(ahriLatest.id), false);
 });
 
 test("the public nine-level rock Vayne board takes precedence over its old eight-level name", () => {
