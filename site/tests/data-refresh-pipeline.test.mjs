@@ -134,6 +134,31 @@ test("core evidence verifies the actual queries before accepting their declared 
     error.includes("羁绊档位与核心样本不一致")));
 });
 
+test("trait partitions reject overlapping tiers, incomplete queries, and a mismatched union link", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-placement.json");
+  const batch = readJson(file);
+  const index = batch.records.findIndex(row => row.conditions?.traitPartition);
+  assert.ok(index >= 0);
+  const original = batch.records[index];
+  const cases = [
+    [row => { row.queryParts[1].url = row.queryParts[0].url; }, /羁绊档位与核心样本不一致|保持各档互斥/],
+    [row => { row.queryParts.pop(); }, /完整覆盖声明的互斥档位/],
+    [row => { delete row.queryParts[0].excludeUrl; }, /扣除条件与声明不一致/],
+    [row => { row.url = row.url.replace("%21", ""); }, /合并查询链接与分羁绊档筛选不一致/],
+  ];
+  for (const [mutate, expected] of cases) {
+    const row = structuredClone(original);
+    mutate(row);
+    batch.records[index] = row;
+    writeFileSync(file, JSON.stringify(batch));
+    const result = run(cwd, "--verify");
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    assert.ok(JSON.parse(result.stdout).errors.some(error =>
+      error.includes(row.conditions.teamId) && expected.test(error)), result.stdout);
+  }
+});
+
 test("new regular routes require their own refreshable sample or an explicit review note", t => {
   const cwd = fixture(t, { gitRepository: true });
   const git = (...args) => {

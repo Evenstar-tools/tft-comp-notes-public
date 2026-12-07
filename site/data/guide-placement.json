@@ -6460,23 +6460,23 @@
       },
       "querySignature": "[9,[\"annie\",\"braum\",\"mel\",\"taliyah\",\"taric\",\"vi\",\"yorick\",\"yuumi\",\"zac\"]]",
       "build": "6072346",
-      "games": 1344,
+      "games": 1427,
       "sampleScope": "9级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&trait=DA_Juggernaut19_3&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Mel19-1&unit=DA_Taliyah19-1&unit=DA_Taric19-1&unit=DA_Vi19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        333,
-        321,
-        273,
-        169,
-        117,
-        77,
+        351,
+        341,
+        295,
+        185,
+        118,
+        81,
         41,
-        13
+        15
       ],
       "observedOn": "2026-12-07",
-      "mean": 2.91,
-      "topFourRate": 0.8154761904761905,
-      "winRate": 0.24776785714285715
+      "mean": 2.9,
+      "topFourRate": 0.8213034337771549,
+      "winRate": 0.24597056762438682
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -6498,24 +6498,63 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
-      "games": 78,
+      "games": 77,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Juggernaut19_3&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taric19-1&unit=DA_Taliyah19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[9,[\"annie\",\"braum\",\"taliyah\",\"taric\",\"vi\",\"vladimir\",\"yorick\",\"yuumi\",\"zac\"]]",
       "build": "6072346",
       "placementCounts": [
-        15,
+        13,
         12,
-        15,
-        15,
+        14,
+        17,
         11,
         5,
         3,
         2
       ],
       "observedOn": "2026-12-07",
-      "mean": 3.41,
-      "topFourRate": 0.7307692307692307,
-      "winRate": 0.19230769230769232
+      "mean": 3.49,
+      "topFourRate": 0.7272727272727273,
+      "winRate": 0.16883116883116883
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "conditions": {
+        "kind": "full",
+        "teamId": "a7407a4a-b5cc-486a-877e-cfd52c2379e7",
+        "population": 9
+      },
+      "roster": [
+        "braum",
+        "graves",
+        "illaoi",
+        "renekton",
+        "syndra",
+        "taliyah",
+        "taric",
+        "yuumi",
+        "zac"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 四大触打击乐 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
+      "games": 92,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&trait=DA_Illbeats19_3&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Graves19-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&unit=DA_Syndra19-1&unit=DA_Taliyah19-1&unit=DA_Taric19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[9,[\"braum\",\"graves\",\"illaoi\",\"renekton\",\"syndra\",\"taliyah\",\"taric\",\"yuumi\",\"zac\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        32,
+        19,
+        15,
+        15,
+        5,
+        3,
+        3,
+        0
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 2.6,
+      "topFourRate": 0.8804347826086957,
+      "winRate": 0.34782608695652173
     },
     {
       "sectionId": "sample-block-1004",
@@ -9913,15 +9952,30 @@
         "kind": "core",
         "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
         "coreRoster": [
-          "braum",
           "taliyah",
-          "yuumi",
-          "zac"
+          "yuumi"
         ],
-        "traits": {
-          "juggernaut": 6,
-          "beach-pop": 3,
-          "illbeats": 2
+        "traitPartition": {
+          "id": "illbeats",
+          "tiers": [
+            {
+              "level": 2,
+              "traits": {
+                "juggernaut": 6,
+                "beach-pop": 3
+              },
+              "additionalUnits": [
+                "braum",
+                "zac"
+              ],
+              "excludeUnits": [
+                "vladimir"
+              ]
+            },
+            {
+              "level": 4
+            }
+          ]
         }
       },
       "roster": [
@@ -9935,29 +9989,32 @@
         "zac"
       ],
       "population": 8,
-      "sampleScope": "全人口 · 6 主宰、3 海之歌、2 大触打击乐 · 塔莉垭、扎克、悠米、布隆同场 · 排除弗拉基米尔",
-      "games": 6989,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&trait=DA_Illbeats19_1&unit=DA_Taliyah19-1&unit=DA_Braum19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=%21DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "全人口 · 六主宰双大触与四大触两种成型",
+      "games": 10690,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B0%5D%5Btrait%5D=DA_Illbeats19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B1%5D%5Btrait%5D=DA_Juggernaut19_3&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B2%5D%5Btrait%5D=DA_OceanSong19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B3%5D%5Bunit_unique%5D=DA_Braum19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B4%5D%5Bunit_unique%5D=DA_Zac19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B5%5D%5Bunit_unique%5D=%21DA_Vladimir19-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Btrait%5D=DA_Illbeats19_3&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        1030,
-        1153,
-        1098,
-        1004,
-        859,
-        824,
-        617,
-        404
+        1980,
+        1887,
+        1637,
+        1426,
+        1220,
+        1148,
+        844,
+        548
       ],
       "observedOn": "2026-12-07",
-      "mean": 3.925597367291458,
-      "topFourRate": 0.6131063099155817,
-      "winRate": 0.14737444555730433,
-      "sampleNote": "双大触区分四大触路线，弗拉基米尔同场局从体系样本扣除，九级补弗拉基米尔另有固定棋盘战绩。",
+      "mean": 3.708980355472404,
+      "topFourRate": 0.6482694106641721,
+      "winRate": 0.18521983161833488,
+      "sampleNote": "六主宰与四大触两种成型合计",
       "systemSample": true,
       "queryParts": [
         {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&trait=DA_Illbeats19_1&unit=DA_Taliyah19-1&unit=DA_Braum19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&trait=DA_Illbeats19_1&unit=DA_Taliyah19-1&unit=DA_Braum19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3"
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_1&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&unit=DA_Braum19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_1&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&unit=DA_Braum19-1&unit=DA_Zac19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3"
+        },
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=b&days=3"
         }
       ]
     },

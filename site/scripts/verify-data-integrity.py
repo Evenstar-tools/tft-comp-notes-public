@@ -784,6 +784,76 @@ def partitioned_core_stars(url, parts, unit_id, stars, source_ids):
     return part_stars
 
 
+def same_explorer_query(url, expected):
+    if not isinstance(url, str):
+        return False
+    source = urlsplit(url)
+    query = parse_qs(source.query, keep_blank_values=True)
+    return ((source.scheme, source.netloc, source.path) == ("https", "www.metatft.com", "/explorer")
+            and {key: sorted(values) for key, values in query.items()}
+            == {key: sorted(values) for key, values in expected.items()})
+
+
+def check_partitioned_core_traits(row, scope, parts, placement_window, source_ids, trait_tiers):
+    partition = scope["traitPartition"]
+    if (not isinstance(partition, dict) or set(partition) != {"id", "tiers"}
+            or not isinstance(partition["id"], str) or not partition["id"]
+            or not isinstance(partition["tiers"], list) or len(partition["tiers"]) < 2
+            or any(key in scope for key in ("traits", "trait", "units", "population"))
+            or not row.get("systemSample") or "queryParts" not in row):
+        raise ValueError("分羁绊档样本须声明同一羁绊的各档，并作为不限结算人口的体系样本")
+    tiers = partition["tiers"]
+    if len(tiers) != len(parts):
+        raise ValueError("分羁绊档查询须完整覆盖声明的互斥档位")
+
+    common_units = set(scope["coreRoster"])
+    tokens = {unit_id: api_id + "-1" for api_id, unit_id in source_ids.items()}
+    common = None
+    grouped = {}
+    seen_levels = set()
+    trait_id = partition["id"]
+    for index, (tier, part) in enumerate(zip(tiers, parts)):
+        if (not isinstance(tier, dict) or set(tier) - {"level", "traits", "additionalUnits", "excludeUnits"}
+                or type(tier.get("level")) is not int or tier["level"] in seen_levels):
+            raise ValueError("分羁绊档查询须完整覆盖声明的互斥档位")
+        seen_levels.add(tier["level"])
+        extra = tier.get("additionalUnits", [])
+        excluded = tier.get("excludeUnits", [])
+        if (any(not isinstance(group, list) or any(not isinstance(uid, str) or uid not in tokens for uid in group)
+                or len(set(group)) != len(group) for group in (extra, excluded))
+                or common_units & (set(extra) | set(excluded)) or set(extra) & set(excluded)):
+            raise ValueError("分羁绊档查询的附加或排除棋子声明无效")
+        traits = tier.get("traits", {})
+        if (not isinstance(traits, dict) or trait_id in traits or any(type(level) is not int for level in traits.values())):
+            raise ValueError("分羁绊档查询的附加羁绊声明无效")
+        traits = {trait_id: tier["level"], **traits}
+        units = common_units | set(extra)
+        included, parsed_units = core_query(part["url"], placement_window, units, dict.fromkeys(units, (None, None)),
+                                            traits, None, source_ids, trait_tiers)
+        pins = included.get("trait", [])
+        if (set(parsed_units) != units or len(pins) != len(traits)
+                or {trait_tiers.get(token) for token in pins} != {(tid, str(level)) for tid, level in traits.items()}):
+            raise ValueError("分羁绊档查询须逐条匹配声明的精确档位和棋子，保持各档互斥")
+        window = {key: values for key, values in included.items() if key not in ("trait", "unit")}
+        if set(window) - {"tab", "set", "patch", "b_patch", "queue", "rank", "days"} or (common is not None and common != window):
+            raise ValueError("分羁绊档查询须沿用同一采样窗口，且只使用已声明的棋子和羁绊筛选")
+        common = window
+        if ("excludeUrl" in part) != bool(excluded) or (excluded and not same_explorer_query(
+                part["excludeUrl"], {**included, "unit": included["unit"] + [tokens[uid] for uid in excluded]})):
+            raise ValueError("分羁绊档查询的扣除条件与声明不一致")
+
+        predicates = ([("trait", token) for token in pins]
+                      + [("unit_unique", tokens[uid]) for uid in extra]
+                      + [("unit_unique", "!" + tokens[uid]) for uid in excluded])
+        for order, (key, token) in enumerate(predicates):
+            prefix = f"sf[0][or][{index}]"
+            if len(predicates) > 1:
+                prefix += f"[and][{order}]"
+            grouped[f"{prefix}[{key}]"] = [token]
+    if not same_explorer_query(row.get("url"), {**common, "unit": [tokens[uid] for uid in common_units], **grouped}):
+        raise ValueError("合并查询链接与分羁绊档筛选不一致")
+
+
 def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors):
     core = set(scope["coreRoster"])
     unit_filters = {unit_id: (None, None) for unit_id in core}
@@ -810,6 +880,12 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
     if not isinstance(parts, list) or not parts or any(
             not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
         errors.append(f"{path}：组合核心样本缺少可执行查询")
+        return
+    if "traitPartition" in scope:
+        try:
+            check_partitioned_core_traits(row, scope, parts, placement_window, source_ids, trait_tiers)
+        except ValueError as exc:
+            errors.append(f"{path}：{exc}")
         return
     alternatives = [(unit_id, stars, items) for unit_id, (stars, items) in unit_filters.items()
                     if isinstance(stars, list)]

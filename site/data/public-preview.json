@@ -32874,7 +32874,7 @@
     },
     {
       "id": "juggernaut-taliyah",
-      "title": "六主宰岩雀",
+      "title": "安可塔莉垭&悠米",
       "category": "高费阵容",
       "kind": "guide",
       "blocks": [
@@ -33026,6 +33026,46 @@
           ]
         },
         {
+          "id": "juggernaut-taliyah-illbeats-copy-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 四大触",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 四大触"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-illbeats-copy",
+          "type": "text",
+          "text": "八级先把六主宰打起来。升九后还有钱补质量，俄洛伊、布隆、悠米和大触打击乐纹章都到手，再换四大触。19.1b 近三天四大触岩雀八级结算均名约 5.44，只能停八就继续打六主宰。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级先把六主宰打起来。升九后还有钱补质量，俄洛伊、布隆、悠米和大触打击乐纹章都到手，再换四大触。"
+              }
+            },
+            {
+              "text_run": {
+                "content": "19.1b 近三天四大触岩雀八级结算均名约 5.44",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&level=8&queue=1100&patch=19.1&b_patch=b&days=3"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "，只能停八就继续打六主宰。"
+              }
+            }
+          ]
+        },
+        {
           "id": "juggernaut-taliyah-loadouts",
           "type": "heading",
           "level": 3,
@@ -33041,11 +33081,11 @@
         {
           "id": "juggernaut-taliyah-lv8-loadout",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "text": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n悠米第三件也可再补一把大天使之杖。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 岩雀过渡\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。"
+                "content": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n悠米第三件也可再补一把大天使之杖。"
               }
             }
           ]
@@ -33053,11 +33093,23 @@
         {
           "id": "juggernaut-taliyah-lv9-mel-loadout",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n梅尔接余下法装。",
+          "text": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n梅尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n梅尔接余下法装。"
+                "content": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n梅尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-taliyah-lv9-illbeats-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 四大触\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n功能装：雷克顿。大触打击乐纹章。\n悠米第三件也可再补一把大天使之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 四大触\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n功能装：雷克顿。大触打击乐纹章。\n悠米第三件也可再补一把大天使之杖。"
               }
             }
           ]
@@ -33065,11 +33117,11 @@
         {
           "id": "juggernaut-taliyah-lv9-vladimir-loadout",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n弗拉基米尔接余下法装。",
+          "text": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n弗拉基米尔接余下法装。"
+                "content": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
               }
             }
           ]
@@ -33090,7 +33142,7 @@
             "items": [
               "TFT_Item_SpearOfShojin",
               "TFT_Item_JeweledGauntlet",
-              "TFT_Item_PowerGauntlet"
+              "TFT_Item_RabadonsDeathcap"
             ]
           },
           {
@@ -33110,9 +33162,9 @@
             "position": 26,
             "stars": 2,
             "items": [
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_StatikkShiv"
+              "TFT_Item_ArchangelsStaff",
+              "TFT_Item_HextechGunblade",
+              "TFT_Item_JeweledGauntlet"
             ]
           },
           {
@@ -33173,7 +33225,7 @@
               "items": [
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
@@ -33193,9 +33245,9 @@
               "position": 26,
               "stars": 2,
               "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
               ]
             },
             {
@@ -33255,7 +33307,7 @@
               "items": [
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
@@ -33275,9 +33327,9 @@
               "position": 26,
               "stars": 2,
               "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
               ]
             },
             {
@@ -33331,6 +33383,106 @@
           "boardRole": "stage"
         },
         {
+          "id": "a7407a4a-b5cc-486a-877e-cfd52c2379e7",
+          "sectionId": "juggernaut-taliyah",
+          "name": "九级 · 四大触",
+          "category": "高费阵容",
+          "notes": "大触打击乐纹章留给雷克顿，格雷福斯接剩下的物理装。",
+          "pieces": [
+            {
+              "instanceId": "567990ca-9796-4a13-af4c-44a05d33c031",
+              "unitId": "taliyah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "37b5b2a3-e76a-401c-a2e4-00d9f011e875",
+              "unitId": "zac",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "f852dc5e-dc46-48b7-b625-ecf09d4672be",
+              "unitId": "yuumi",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "fb3cf9ab-8714-44c3-a282-7996e38259c5",
+              "unitId": "braum",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a4ab2262-f8a9-465a-bc70-c270d0982fc7",
+              "unitId": "illaoi",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "188db804-5bc0-42c1-bd26-1edb9bd12d6c",
+              "unitId": "taric",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "185eafdd-dfbe-4a54-8ac1-6b7bb4203807",
+              "unitId": "renekton",
+              "position": 10,
+              "stars": 2,
+              "items": [
+                "emblem-illbeats"
+              ]
+            },
+            {
+              "instanceId": "5e48c754-9428-473e-ab6b-04f2107494c3",
+              "unitId": "graves",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "84ca363c-588f-4d1c-8bd5-3781a26886e0",
+              "unitId": "syndra",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 20,
+            "rainstick": 13
+          },
+          "revision": 1,
+          "updatedAt": "2026-12-07T08:09:51.104Z",
+          "boardRole": "stage",
+          "conditions": [
+            {
+              "kind": "required",
+              "itemId": "emblem-illbeats",
+              "recipientId": "renekton"
+            }
+          ]
+        },
+        {
           "id": "e44b90c4-8435-4f5e-b46c-e1b26fac6c05",
           "sectionId": "juggernaut-taliyah",
           "name": "九级 · 补弗拉基米尔",
@@ -33345,7 +33497,7 @@
               "items": [
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
@@ -33365,9 +33517,9 @@
               "position": 26,
               "stars": 2,
               "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet"
               ]
             },
             {
@@ -33424,6 +33576,7 @@
       "primaryTeamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
       "stageTeamIds": [
         "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+        "a7407a4a-b5cc-486a-877e-cfd52c2379e7",
         "e44b90c4-8435-4f5e-b46c-e1b26fac6c05"
       ],
       "summaryBlockId": "juggernaut-taliyah-start"

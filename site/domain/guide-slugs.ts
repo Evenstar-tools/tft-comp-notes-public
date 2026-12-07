@@ -299,9 +299,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039": "lv9",
     "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039": "lv8",
   } },
-  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
+  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
     "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",
+    "a7407a4a-b5cc-486a-877e-cfd52c2379e7": "lv9-illbeats",
     "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
   } },
   "arcanist-taliyah-vladimir": { slug: "arcanist-taliyah-vladimir", searchAliases: { "lv8": ["隆吸水", "法师编舞岩雀吸血鬼", "法师编舞师岩雀吸血鬼"], "lv9-nidalee": ["隆吸水九级"] }, boards: {

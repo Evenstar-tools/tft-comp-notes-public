@@ -12,7 +12,7 @@ type RosterMember = ReturnType<typeof guideRoster>[number];
 
 function cardRole({ role, piece }: RosterMember) {
   if (role === "主C" || role === "主输出") return "主C";
-  if (role === "主坦" || (role === "副C" && piece.stars === 3 && piece.items.length === 3)) return role;
+  if (role === "主坦" || (role === "副C" && piece.items.length === 3)) return role;
 }
 
 function shortName(member: RosterMember) {
