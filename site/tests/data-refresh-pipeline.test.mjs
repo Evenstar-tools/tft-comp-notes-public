@@ -423,7 +423,7 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   const familyLanding = family.rows.find(row => row.landingTeamId === landingPin.teamId);
   assert.ok(familyLanding);
   writeFileSync(familyFile, JSON.stringify({ ...family, rows: family.rows.filter(row => row !== familyLanding),
-    isolatedBindings: [{ clusterId: familyLanding.clusterId, guide: familyLanding.name,
+    isolatedBindings: [...(family.isolatedBindings ?? []), { clusterId: familyLanding.clusterId, guide: familyLanding.name,
       reason: "本批没有原分组", roster: [], sourceCarries: [] }],
   }));
   const isolated = run(cwd, "--verify");
@@ -473,7 +473,7 @@ test("the homepage counts approved system cores with the current native cohort a
   const familyMap = readJson(mapFile);
   const writeCohort = (rows, fields = {}) => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
-    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [] }));
+    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [], isolatedBindings: [] }));
     writeFileSync(mapFile, JSON.stringify({
       ...familyMap,
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),
@@ -587,7 +587,9 @@ test("the gate rejects dropped bound clusters and invalid family-map board refer
 
   const isolated = { clusterId: viego.clusterId, guide: viego.name, reason: "代表棋盘有变",
     roster: ["DA_Aurora19"], sourceCarries: ["阿萝拉"] };
-  writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining, isolatedBindings: [isolated] }));
+  writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining,
+    isolatedBindings: [...(family.isolatedBindings ?? []), isolated],
+  }));
   const isolatedRelease = verifyRelease();
   // Run the permanent-removal checks independently of the isolation outcome.
   writeFileSync(familyFile, JSON.stringify({ ...family, rows: remaining }));
