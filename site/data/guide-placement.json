@@ -28,22 +28,22 @@
       ],
       "population": 9,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 7706,
+      "games": 18936,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        1412,
-        1946,
-        1784,
-        1244,
-        764,
-        368,
-        146,
-        42
+        3357,
+        4597,
+        4430,
+        3192,
+        1905,
+        957,
+        377,
+        121
       ],
-      "observedOn": "2026-12-06",
-      "mean": 2.99,
-      "topFourRate": 0.8287049052686218,
-      "winRate": 0.18323384375811055
+      "observedOn": "2026-12-07",
+      "mean": 3.04,
+      "topFourRate": 0.8225602027883396,
+      "winRate": 0.17728136882129278
     },
     {
       "sectionId": "sample-block-0307",
@@ -183,22 +183,22 @@
       ],
       "population": 8,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 12200,
+      "games": 28466,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        365,
-        597,
-        1282,
-        2020,
-        2330,
-        2439,
-        1959,
-        1208
+        842,
+        1299,
+        2928,
+        4670,
+        5437,
+        5619,
+        4676,
+        2995
       ],
-      "observedOn": "2026-12-06",
-      "mean": 5.18,
-      "topFourRate": 0.34950819672131145,
-      "winRate": 0.029918032786885245
+      "observedOn": "2026-12-07",
+      "mean": 5.22,
+      "topFourRate": 0.34212745029157593,
+      "winRate": 0.029579147052624183
     },
     {
       "sectionId": "sample-block-0275",
@@ -220,22 +220,22 @@
       ],
       "population": 9,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 25661,
+      "games": 32092,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Camille19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        3589,
-        5096,
-        5678,
-        4812,
-        3292,
-        1964,
-        940,
-        290
+        4477,
+        6275,
+        7030,
+        5939,
+        4172,
+        2550,
+        1242,
+        407
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.4,
-      "topFourRate": 0.7472428977826273,
-      "winRate": 0.13986204746502476
+      "observedOn": "2026-12-07",
+      "mean": 3.43,
+      "topFourRate": 0.7391561759940172,
+      "winRate": 0.1395051726286925
     },
     {
       "conditions": {
@@ -629,12 +629,17 @@
         "teamId": "00000000-0000-4000-8000-000000000042",
         "coreRoster": [
           "kobuko",
+          "seraphine",
           "ziggs"
         ],
+        "traits": {
+          "hyperpop": 5
+        },
         "units": [
           {
             "unitId": "ziggs",
-            "stars": 3
+            "stars": 3,
+            "items": 3
           },
           {
             "unitId": "kobuko",
@@ -654,23 +659,25 @@
         "ziggs"
       ],
       "population": 9,
-      "sampleScope": "吉格斯、可酷伯三星 · 不限结算人口 · 其余棋子不限",
-      "games": 839177,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "全人口 · 4–5 高能流行 · 萨勒芬妮与三星可酷伯、三星三件吉格斯同场",
+      "games": 622665,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_GlitterBomb19_3%2CDA_GlitterBomb19_4&unit=DA_Ziggs19-1_3_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        174335,
-        119972,
-        110122,
-        100438,
-        91755,
-        88274,
-        83520,
-        70761
+        143294,
+        90216,
+        79556,
+        71033,
+        64687,
+        62869,
+        60692,
+        50318
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.92,
-      "topFourRate": 0.6016215887709029,
-      "winRate": 0.20774520750687878
+      "observedOn": "2026-12-07",
+      "mean": 3.8135482161354823,
+      "topFourRate": 0.61686300016863,
+      "winRate": 0.23013016630130168,
+      "sampleNote": "只统计芬妮在场的 4–5 高能双三星，且吉格斯带满三件，排除单追与炸弹人过渡局。",
+      "systemSample": true
     },
     {
       "sectionId": "sample-block-0420",
@@ -695,20 +702,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Garen19-1&unit=DA_Kobuko19-1&unit=DA_Lulu19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Swain19-1&unit=DA_Teemo19-1&unit=DA_Tristana19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        22353,
-        23815,
-        28084,
-        25346,
-        18304,
-        11095,
-        5060,
-        1306
+        24662,
+        26660,
+        32396,
+        29234,
+        21727,
+        13484,
+        6220,
+        1640
       ],
-      "games": 135363,
-      "observedOn": "2026-12-06",
-      "mean": 3.4,
-      "topFourRate": 0.7357845201421364,
-      "winRate": 0.1651337514682742
+      "games": 156023,
+      "observedOn": "2026-12-07",
+      "mean": 3.45,
+      "topFourRate": 0.7239445466373547,
+      "winRate": 0.15806643892246655
     },
     {
       "roster": [
@@ -3328,22 +3335,22 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定名单 · 星级不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 37053,
+      "games": 42920,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&trait=DA_DemonVision19_1&trait=DA_Jazz19_1&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        1386,
-        1709,
-        3694,
-        5380,
-        6269,
-        6808,
-        6463,
-        5344
+        1741,
+        2162,
+        4405,
+        6399,
+        7222,
+        7736,
+        7196,
+        6059
       ],
-      "observedOn": "2026-12-06",
-      "mean": 5.33,
-      "topFourRate": 0.32842145035489706,
-      "winRate": 0.037405878066553315
+      "observedOn": "2026-12-07",
+      "mean": 5.27,
+      "topFourRate": 0.34266076421248837,
+      "winRate": 0.040563839701770736
     },
     {
       "conditions": {
@@ -3368,22 +3375,22 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定名单 · 星级不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 28220,
+      "games": 25779,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&trait=DA_DemonVision19_1&trait=DA_Jazz19_1&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        4520,
-        6461,
-        6129,
-        4597,
-        3049,
-        1953,
-        1088,
-        423
+        4591,
+        6251,
+        5766,
+        4075,
+        2517,
+        1509,
+        777,
+        293
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.27,
-      "topFourRate": 0.7692062367115521,
-      "winRate": 0.16017009213323885
+      "observedOn": "2026-12-07",
+      "mean": 3.11,
+      "topFourRate": 0.8023197175995965,
+      "winRate": 0.17809069397571667
     },
     {
       "conditions": {
@@ -4006,10 +4013,10 @@
         "kind": "core",
         "teamId": "00000000-0000-4000-8000-000000000082",
         "coreRoster": [
-          "smeech",
-          "kayle"
+          "kayle",
+          "mel",
+          "yorick"
         ],
-        "population": 9,
         "traits": {
           "jazz": 3,
           "pentakill": 3
@@ -4027,23 +4034,25 @@
         "yorick"
       ],
       "population": 9,
-      "sampleScope": "9 级结算 · 3 爵士乐、3 五杀乐队 · 史密奇与凯尔同场",
-      "games": 35752,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&trait=DA_Jazz19_2&trait=DA_Pentakill19_1&unit=DA_Smeech19-1&unit=DA_Kayle19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "全人口 · 3 五杀、2–4 爵士 · 凯尔、梅尔、约里克同场 · 史密奇、星级、装备与纹章不限",
+      "games": 185529,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Pentakill19_1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        5396,
-        7408,
-        7937,
-        6380,
-        4378,
-        2572,
-        1253,
-        428
+        25187,
+        30103,
+        29872,
+        27764,
+        24308,
+        21342,
+        16485,
+        10468
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.33,
-      "topFourRate": 0.7585869321995973,
-      "winRate": 0.1509286193779369
+      "observedOn": "2026-12-07",
+      "mean": 3.9605452516857205,
+      "topFourRate": 0.6086703426418512,
+      "winRate": 0.13575775215734467,
+      "sampleNote": "八级以双爵士稳血，三爵士与史密奇成型局保留在全人口样本内。",
+      "systemSample": true
     },
     {
       "conditions": {
@@ -4053,7 +4062,11 @@
           "alistar",
           "aurora",
           "pyke"
-        ]
+        ],
+        "traits": {
+          "jazz": 2,
+          "rock": 3
+        }
       },
       "roster": [
         "alistar",
@@ -4066,23 +4079,25 @@
         "swain"
       ],
       "population": 8,
-      "sampleScope": "三核心 · 阿萝拉、阿利斯塔、派克",
-      "games": 118076,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Aurora19-1&unit=DA_Alistar19-1&unit=DA_Pyke19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "全人口 · 至少 2 爵士、3 摇滚恶魔 · 阿萝拉、阿利斯塔、派克同场 · 星级、装备与纹章不限",
+      "games": 112718,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_DemonVision19_1%2CDA_DemonVision19_2%2CDA_DemonVision19_3%2CDA_DemonVision19_4&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Pyke19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        14238,
-        17275,
-        17822,
-        16659,
-        14775,
-        13656,
-        12395,
-        11256
+        14841,
+        17811,
+        18102,
+        16505,
+        13999,
+        12461,
+        10402,
+        8597
       ],
-      "observedOn": "2026-12-06",
-      "mean": 4.25,
-      "topFourRate": 0.5589112097293268,
-      "winRate": 0.12058335309461703
+      "observedOn": "2026-12-07",
+      "mean": 4.0556077999964515,
+      "topFourRate": 0.5967015028655583,
+      "winRate": 0.13166486275483952,
+      "sectionId": "sample-block-1090",
+      "systemSample": true
     },
     {
       "roster": [
@@ -6380,52 +6395,6 @@
     {
       "sectionId": "juggernaut-taliyah",
       "conditions": {
-        "kind": "core",
-        "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
-        "coreRoster": [
-          "taliyah",
-          "taric",
-          "yuumi",
-          "zac"
-        ],
-        "traits": {
-          "juggernaut": 6,
-          "beach-pop": 3
-        }
-      },
-      "roster": [
-        "annie",
-        "braum",
-        "mel",
-        "taliyah",
-        "taric",
-        "vi",
-        "yorick",
-        "yuumi",
-        "zac"
-      ],
-      "population": 9,
-      "sampleScope": "6主宰 · 3海之歌 · 塔莉垭、扎克、悠米、塔里克同场 · 不限结算人口 · 无纹章、人口装或重复棋子",
-      "games": 4602,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Taliyah19-1&unit=DA_Zac19-1&unit=DA_Yuumi19-1&unit=DA_Taric19-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "placementCounts": [
-        687,
-        771,
-        711,
-        664,
-        568,
-        541,
-        401,
-        259
-      ],
-      "observedOn": "2026-12-06",
-      "mean": 3.91,
-      "topFourRate": 0.6156019122120817,
-      "winRate": 0.14928292046936115
-    },
-    {
-      "sectionId": "juggernaut-taliyah",
-      "conditions": {
         "kind": "full",
         "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
         "population": 8
@@ -6442,24 +6411,24 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1034,
+      "games": 1283,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Juggernaut19_3&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taric19-1&unit=DA_Taliyah19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Ekko19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[8,[\"annie\",\"braum\",\"ekko\",\"taliyah\",\"taric\",\"yorick\",\"yuumi\",\"zac\"]]",
       "build": "6072346",
       "placementCounts": [
-        15,
         18,
-        89,
-        153,
-        210,
-        228,
-        188,
-        133
+        19,
+        98,
+        183,
+        252,
+        279,
+        252,
+        182
       ],
-      "observedOn": "2026-12-06",
-      "mean": 5.54,
-      "topFourRate": 0.26595744680851063,
-      "winRate": 0.014506769825918761
+      "observedOn": "2026-12-07",
+      "mean": 5.64,
+      "topFourRate": 0.24785658612626657,
+      "winRate": 0.014029618082618862
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -6467,10 +6436,10 @@
       "roster": [
         "annie",
         "braum",
+        "mel",
         "taliyah",
         "taric",
         "vi",
-        "vladimir",
         "yorick",
         "yuumi",
         "zac"
@@ -6480,25 +6449,25 @@
         "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
         "population": 9
       },
-      "querySignature": "[9,[\"annie\",\"braum\",\"taliyah\",\"taric\",\"vi\",\"vladimir\",\"yorick\",\"yuumi\",\"zac\"]]",
+      "querySignature": "[9,[\"annie\",\"braum\",\"mel\",\"taliyah\",\"taric\",\"vi\",\"yorick\",\"yuumi\",\"zac\"]]",
       "build": "6072346",
-      "games": 62,
-      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taliyah19-1&unit=DA_Taric19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "games": 1344,
+      "sampleScope": "9级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&trait=DA_Juggernaut19_3&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Mel19-1&unit=DA_Taliyah19-1&unit=DA_Taric19-1&unit=DA_Vi19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        9,
-        13,
-        13,
-        11,
-        9,
-        4,
-        2,
-        1
+        333,
+        321,
+        273,
+        169,
+        117,
+        77,
+        41,
+        13
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.37,
-      "topFourRate": 0.7419354838709677,
-      "winRate": 0.14516129032258066
+      "observedOn": "2026-12-07",
+      "mean": 2.91,
+      "topFourRate": 0.8154761904761905,
+      "winRate": 0.24776785714285715
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -6520,24 +6489,24 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定名单 · 无重复棋子 · 纹章与人口装不限",
-      "games": 62,
+      "games": 78,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Juggernaut19_3&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Taric19-1&unit=DA_Taliyah19-1&unit=DA_Yorick19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "querySignature": "[9,[\"annie\",\"braum\",\"taliyah\",\"taric\",\"vi\",\"vladimir\",\"yorick\",\"yuumi\",\"zac\"]]",
       "build": "6072346",
       "placementCounts": [
-        9,
-        13,
-        13,
+        15,
+        12,
+        15,
+        15,
         11,
-        9,
-        4,
-        2,
-        1
+        5,
+        3,
+        2
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.37,
-      "topFourRate": 0.7419354838709677,
-      "winRate": 0.14516129032258066
+      "observedOn": "2026-12-07",
+      "mean": 3.41,
+      "topFourRate": 0.7307692307692307,
+      "winRate": 0.19230769230769232
     },
     {
       "sectionId": "sample-block-1004",
@@ -6599,7 +6568,8 @@
           "yorick"
         ],
         "traits": {
-          "pentakill": 3
+          "pentakill": 3,
+          "jazz": 2
         }
       },
       "roster": [
@@ -6613,26 +6583,26 @@
         "yorick"
       ],
       "population": 8,
-      "sampleScope": "8级结算 · 3五杀 · 凯尔、梅尔、约里克同场 · 其余棋子、星级、装备与纹章不限",
-      "sampleNote": "核心分层：3五杀 + 凯尔、梅尔、约里克同场（不限外挂与纹章）",
+      "sampleScope": "8级结算 · 3五杀、2–4爵士 · 凯尔、梅尔、约里克同场 · 其余棋子、星级、装备与纹章不限",
+      "sampleNote": "核心分层：3五杀、2–4爵士，凯尔、梅尔、约里克同场。",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 36244,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_Pentakill19_1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "games": 56668,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Pentakill19_1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        620,
-        1052,
-        2649,
-        4764,
-        6514,
-        7729,
-        7338,
-        5578
+        1126,
+        1809,
+        4506,
+        7970,
+        10397,
+        11787,
+        11041,
+        8032
       ],
-      "observedOn": "2026-12-06",
-      "mean": 5.65,
-      "topFourRate": 0.250662178567487,
-      "winRate": 0.01710627966008167
+      "observedOn": "2026-12-07",
+      "mean": 5.55,
+      "topFourRate": 0.2719524246488318,
+      "winRate": 0.019870120703042282
     },
     {
       "sectionId": "sample-block-0275",
@@ -6667,22 +6637,22 @@
       "sampleNote": "核心分层：3五杀 + 3爵士 + 史密奇、凯尔、梅尔、约里克同场（不限外挂与纹章）",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 34739,
+      "games": 53189,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&trait=DA_Pentakill19_1&trait=DA_Jazz19_2&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&unit=DA_Smeech19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        5313,
-        7280,
-        7752,
-        6214,
-        4224,
-        2436,
-        1158,
-        362
+        8322,
+        11291,
+        11938,
+        9396,
+        6307,
+        3656,
+        1713,
+        566
       ],
-      "observedOn": "2026-12-06",
-      "mean": 3.3,
-      "topFourRate": 0.7645297792106854,
-      "winRate": 0.15294049915081032
+      "observedOn": "2026-12-07",
+      "mean": 3.28,
+      "topFourRate": 0.7698396284946135,
+      "winRate": 0.15646092237116696
     },
     {
       "sectionId": "sample-block-0338",
@@ -9927,6 +9897,60 @@
       "winRate": 0.22138882760987327,
       "sampleNote": "纯武器芬妮体系：合并 4 护卫与 6 护卫并排除烈娜塔（剔除非护卫杂牌）",
       "systemSample": true
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "conditions": {
+        "kind": "core",
+        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "coreRoster": [
+          "braum",
+          "taliyah",
+          "yuumi",
+          "zac"
+        ],
+        "traits": {
+          "juggernaut": 6,
+          "beach-pop": 3,
+          "illbeats": 2
+        }
+      },
+      "roster": [
+        "annie",
+        "braum",
+        "ekko",
+        "taliyah",
+        "taric",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 6 主宰、3 海之歌、2 大触打击乐 · 塔莉垭、扎克、悠米、布隆同场 · 排除弗拉基米尔",
+      "games": 6989,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&trait=DA_Illbeats19_1&unit=DA_Taliyah19-1&unit=DA_Braum19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=%21DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        1030,
+        1153,
+        1098,
+        1004,
+        859,
+        824,
+        617,
+        404
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 3.925597367291458,
+      "topFourRate": 0.6131063099155817,
+      "winRate": 0.14737444555730433,
+      "sampleNote": "双大触区分四大触路线，弗拉基米尔同场局从体系样本扣除，九级补弗拉基米尔另有固定棋盘战绩。",
+      "systemSample": true,
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&trait=DA_Illbeats19_1&unit=DA_Taliyah19-1&unit=DA_Braum19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&trait=DA_Illbeats19_1&unit=DA_Taliyah19-1&unit=DA_Braum19-1&unit=DA_Yuumi19-1&unit=DA_Zac19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=3"
+        }
+      ]
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
