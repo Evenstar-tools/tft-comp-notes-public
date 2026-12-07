@@ -7,7 +7,11 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 WINDOW_KEYS = {"queue", "patch", "b_patch", "days", "rank"}
 RANKS = set("IRON BRONZE SILVER GOLD PLATINUM EMERALD DIAMOND MASTER GRANDMASTER CHALLENGER".split())
 ITEM_GROUP_KEY = re.compile(r"sf\[0\]\[(!?or|and)\]\[(\d+)\]\[unit_item_unique\]")
-ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+)-1")
+# S19 ranked lookup publishes the Prodigy emblem under this placeholder API name.
+# Recheck the lookup and wearer results when switching sets.
+EXPLORER_ITEM_ALIASES = {"TFT_Emblem_CHANGEME": "天才纹章"}
+ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+|"
+                              + "|".join(map(re.escape, EXPLORER_ITEM_ALIASES)) + r")-1")
 
 
 def equipped_item_group(pairs, allowed_units):
@@ -124,3 +128,33 @@ def scoped_url(url, window):
     parts = urlsplit(url)
     filters = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k not in WINDOW_KEYS and k not in window]
     return urlunsplit(parts._replace(query=urlencode([*filters, *window.items()])))
+
+
+def explorer_request(url, set_name):
+    pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
+    exact = ("tab", "comps") in pairs
+    if ("set", set_name) not in pairs or not (exact or ("tab", "units") in pairs):
+        raise ValueError(f"Unsupported season or query: {url}")
+    window = {k: v for k, v in pairs if k in WINDOW_KEYS}
+    if not {"queue", "patch", "b_patch", "days"} <= window.keys():
+        raise ValueError(f"Missing explicit patch window: {url}")
+    params = [*window.items(), ("formatnoarray", "true"), ("compact", "true"), ("permit_filter_adjustment", "false")]
+    units, trait_groups = set(), []
+    for key, value in pairs:
+        if key in ("tab", "set") or window.get(key) == value or key.startswith("sf["):
+            continue
+        if key in ("trait", "level", "emblem_count", "tactician_item_count", "duplicate_unit_count"):
+            params.append((key, value))
+            if key == "trait":
+                trait_groups.append(set(value.split(",")))
+        elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?|_\.\*_[0-3])?", value):
+            units.add(value.rsplit("-", 1)[0])
+            suffix = value.rsplit("-", 1)[1]
+            if suffix == "1":
+                params.append(("unit_unique", value))
+            else:
+                params.append(("unit_tier_numitems_unique", value if suffix.count("_") == 2 else value + "_.*"))
+        else:
+            raise ValueError(f"Unrecognised query parameter {key}={value}")
+    params.extend(equipped_item_group(pairs, units))
+    return exact, params, units, trait_groups

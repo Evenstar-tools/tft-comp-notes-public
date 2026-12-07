@@ -12,6 +12,7 @@
 
 .guide-stats-units-column { width: 23%; }
 .guide-stats-metric-column { width: 11%; }
+.guide-stats-table[data-core-samples] .guide-stats-metric-column { width: 13%; }
 .guide-stats-table :is(th, td) { padding: 10px 14px; vertical-align: middle; }
 .guide-stats-table thead th {
   padding-block: 0;
@@ -80,6 +81,7 @@
 .guide-stats-portraits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
 .guide-stats-unit { min-width: 0; display: grid; justify-items: center; gap: 3px; }
 .guide-stats-unit > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; line-height: 1.25; color: var(--muted); }
+.guide-stats-table[data-core-samples] .guide-stats-unit > span { overflow: visible; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .guide-stats-unit img {
   display: block;
   width: 36px;
@@ -92,6 +94,7 @@
 .guide-stats-table .guide-stats-metric { text-align: end; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .guide-stats-metric strong { display: block; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; }
 .guide-stats-metric small { display: block; margin-block-start: 2px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.guide-stats-metric .guide-feature-badge { margin-block-start: 3px; }
 @media (min-width: 761px) and (max-width: 1040px) {
   .guide-stats-table .guide-stats-metric, .guide-stats-sort-head button { padding-inline: 6px; }
 }
@@ -120,7 +123,6 @@
   margin-block-end: 8px;
 }
 .guide-core-stats-head h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text); }
-.guide-core-stats-head p { margin: 0; font-size: .8125rem; color: var(--muted); }
 @media (min-width: 761px) {
   .guide-stats-table tbody td.guide-stats-units { padding-block: 7px; }
   .guide-stats-table thead th:nth-child(2) { padding-inline-start: clamp(20px, 2vw, 32px); }
@@ -144,7 +146,7 @@
   .guide-stats-table tbody tr:last-child { border-end-start-radius: 7px; border-end-end-radius: 7px; }
   .guide-stats-table tbody :is(th, td) { min-width: 0; padding: 0; border: 0; }
   .guide-stats-table .guide-stats-identity { grid-column: 1 / -1; padding: 0 2px 8px; }
-  .guide-stats-table tr:has(.guide-stats-unit) .guide-stats-title { padding-inline-end: 64px; }
+  .guide-stats-table:not([data-core-samples]) tr:has(.guide-stats-unit) .guide-stats-title { padding-inline-end: 64px; }
   .guide-stats-title a { font-size: 1rem; line-height: 1.4; }
   .guide-stats-mobile-meta {
     display: flex;
@@ -169,6 +171,16 @@
   .guide-stats-portraits { display: flex; gap: 4px; }
   .guide-stats-unit img { width: 26px; height: 26px; }
   .guide-stats-unit > span, .guide-stats-unit:nth-child(n + 3) { display: none; }
+  .guide-stats-table[data-core-samples] tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .guide-stats-table[data-core-samples] .guide-stats-units {
+    position: static;
+    grid-column: 1 / -1;
+    padding: 0 2px 8px;
+  }
+  .guide-stats-table[data-core-samples] .guide-stats-portraits { gap: 10px; }
+  .guide-stats-table[data-core-samples] .guide-stats-unit { display: grid; }
+  .guide-stats-table[data-core-samples] .guide-stats-unit > span { display: block; }
+  .guide-stats-table[data-core-samples] .guide-feature-badge { align-self: center; }
   .guide-rank-meta { flex-basis: 100%; justify-content: space-between; }
   .guide-stats-metric .guide-stats-sample { display: none; }
   .guide-stats-table .guide-stats-metric {

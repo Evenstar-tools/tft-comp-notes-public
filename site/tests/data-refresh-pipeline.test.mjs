@@ -115,6 +115,7 @@ test("core evidence verifies the actual queries before accepting their declared 
     row.conditions?.trait?.id === "true-damage" && row.conditions?.units?.some(unit => unit.items === 3));
   assert.ok(vlad && draven && senna);
   vlad.url = vlad.url.replace("DA_Vladimir19-1", "DA_Jinx19-1");
+  delete draven.sourcePeriod;
   draven.queryParts[0].excludeUrl = draven.queryParts[0].excludeUrl.replace("DA_Trickshot19_1", "DA_Trickshot19_2");
   senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_3").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
   const originalSenna = senna.url;
@@ -492,6 +493,11 @@ test("the homepage counts approved system cores with the current native cohort a
       : { ...row, places: [0, 0, 0, 200, 0, 0, 0, 0], games: 200, mean: 4, topFourRate: 1, winRate: 0 };
   });
   writeCohort(kept);
+  const placementFile = join(cwd, "data", "guide-placement.json");
+  const placement = readJson(placementFile);
+  writeFileSync(placementFile, JSON.stringify({ ...placement,
+    records: placement.records.filter(row => !row.featureOf?.clusterId),
+  }));
   const check = (overrides, fields = {}) => {
     const overrideKeys = new Set(overrides.map(({ teamId }) => teamId));
     writeFileSync(file, JSON.stringify({ ...raw, ...fields,
@@ -503,10 +509,9 @@ test("the homepage counts approved system cores with the current native cohort a
   };
   const lowCount = warnings => warnings.find(warning => /本版推荐达线及手动入榜仅/.test(warning));
   assert.equal(lowCount(check([])), undefined);
-  const placementFile = join(cwd, "data", "guide-placement.json");
   const checkedPlacement = readJson(placementFile);
   writeFileSync(placementFile, JSON.stringify({ ...checkedPlacement,
-    records: checkedPlacement.records.filter(row => !row.systemSample),
+    records: checkedPlacement.records.filter(row => !row.systemSample && !row.featureOf),
   }));
   assert.match(lowCount(check([])), /仅 2 套/);
 
@@ -777,6 +782,22 @@ test("opening carry collection requires an audited loadout and keeps the 100-gam
     "        except ValueError as error:",
     "            assert 'No usable anchor sample' in str(error)",
     "        assert target.read_bytes() == saved",
+    "    from urllib.parse import parse_qsl, urlencode, urlsplit",
+    "    plan['useBoardCarryFilter'] = True",
+    "    gear_filter = ('sf[0][or][0][unit_item_unique]', 'DA_Viego19-1&DA_Bloodthirster-1')",
+    "    schema['guide-placement.json']['records'] = [{'sectionId':'guide','conditions':{'teamId':'board','kind':'full'},",
+    "        'url':mod.EXPLORER + urlencode([gear_filter])}]",
+    "    def filtered_fetch(url):",
+    "        if '/lookups/' not in url:",
+    "            pairs = [(key, value) for key, value in parse_qsl(urlsplit(url).query) if key.startswith('sf[')]",
+    "            assert pairs == [gear_filter]",
+    "        return fetch(url)",
+    "    mod.fetch = filtered_fetch",
+    "    sys.argv = ['refresh-guide-carries.py', '--team', 'board']",
+    "    payloads['recent_matches']['data'] = [match]",
+    "    mod.main()",
+    "    row, = json.loads(target.read_bytes())['rows']",
+    "    assert gear_filter in parse_qsl(urlsplit(row['url']).query) and not row['gearComparable']",
   ].join("\n");
   const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -949,6 +970,11 @@ test("targeted system core refresh subtracts overlaps by place without refreshin
     "    row = result['records'][2]",
     "    assert row['placementCounts'] == list(range(5, 13)) and row['games'] == 68 and row['mean'] == 348 / 68",
     "    assert all('b_patch=c' in source for part in row['queryParts'] for source in part.values())",
+    "    fetched.clear()",
+    "    sys.argv += ['--team', 'same-board']",
+    "    mod.main()",
+    "    assert fetched == ['Viego'] and mod.BATCH.read_bytes() == saved",
+    "    sys.argv = sys.argv[:2]",
     "    buckets['Overlap'] = [2] * 8",
     "    try:",
     "        mod.main()",
@@ -958,6 +984,29 @@ test("targeted system core refresh subtracts overlaps by place without refreshin
     "    assert mod.BATCH.read_bytes() == saved",
   ].join("\n");
   const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test("Ashe carry refresh preserves Renekton equipment exclusions with an unrestricted system sample", () => {
+  const command = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib.util, sys",
+    "sys.path.insert(0, 'scripts')",
+    "spec = importlib.util.spec_from_file_location('carry_refresh', 'scripts/refresh-guide-carries.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "plan = next(row for row in mod.read('guide-carry-queries.json') if row['carryId'] == 'ashe')",
+    "records = mod.read('guide-placement.json')['records']",
+    "filters = mod.carry_equipment_group(plan, records, {'DA_Renekton19'})",
+    "assert filters and all(k.startswith('sf[0][!or]') and v.startswith('DA_Renekton19-1&') for k, v in filters)",
+    "system_only = [row for row in records if row.get('systemSample')]",
+    "try:",
+    "    mod.carry_equipment_group(plan, system_only, {'DA_Renekton19'})",
+    "    raise AssertionError('must stop when the fixed-board exclusions are missing')",
+    "except ValueError as error:",
+    "    assert 'fixed-board equipment group' in str(error)",
+  ].join("\n");
+  const result = spawnSync(command[0], [...command.slice(1), "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 

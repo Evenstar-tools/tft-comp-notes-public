@@ -279,7 +279,7 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
       const system = records.find(row => row.systemSample);
       assert.equal(system?.conditions.population, undefined);
       const filters = new URL(system.url).searchParams;
-      assert.deepEqual(filters.getAll("unit").sort(), ["DA_DrMundo19-1", "DA_Zeri19-1"]);
+      assert.deepEqual(filters.getAll("unit"), ["DA_Zeri19-1"]);
       assert.equal(filters.get("trait"), "DA_EDM19_1");
       assert.equal(filters.get("level"), null);
       const traitLevels = Object.fromEntries(active(team.pieces).map(trait => [trait.id, trait.level]));
@@ -310,17 +310,23 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
   }
 });
 
-test("Seraphine system samples match only two- or three-star boards with three item slots", () => {
+test("K/DA Seraphine ranks with both stars and any gear while the independent feature requires her emblem", () => {
   const team = board(guide("0367"), "0094");
   const batch = json("../data/guide-placement.json");
   const record = batch.records.find(row => row.conditions?.teamId === team.id && row.systemSample);
-  assert.deepEqual(record.conditions.units, [{ unitId: "seraphine", stars: [2, 3], items: 3 }]);
+  const feature = batch.records.find(row => row.featureOf?.teamId === team.id);
+  assert.deepEqual(record.conditions.units, [{ unitId: "seraphine", stars: [2, 3] }]);
+  assert.deepEqual(feature.conditions.units, [{ unitId: "seraphine", stars: [2, 3], items: 3, itemIds: ["emblem-k-da"] }]);
   const sourceUnits = url => new URL(url).searchParams.get("unit");
   assert.deepEqual(sourceUnits(record.url).split(","), record.queryParts.map(part => sourceUnits(part.url)));
-  const sample = (stars, items = 3) => {
+  for (const url of [feature.url, ...feature.queryParts.map(part => part.url)]) {
+    assert.equal(new URL(url).searchParams.get("sf[0][and][0][unit_item_unique]"), "DA_Seraphine19_Indie-1&DA_KDA19_Emblem-1");
+  }
+  const sample = (stars, items = 3, emblem = true) => {
     const pieces = team.pieces.map(piece => piece.unitId === "seraphine"
-      ? { ...piece, stars, items: piece.items.slice(0, items) } : piece);
-    return findPlacement({ ...batch, records: [record] }, pieces.map(piece => piece.unitId), usedPopulation(pieces), {
+      ? { ...piece, stars, items: piece.items.slice(0, items).map(id => !emblem && id === "emblem-k-da" ? "TFT_Item_RabadonsDeathcap" : id) }
+      : piece);
+    return findPlacement({ ...batch, records: [feature, record] }, pieces.map(piece => piece.unitId), usedPopulation(pieces), {
       edition: preview.season.id, teamId: team.id, pieces,
     });
   };
@@ -328,7 +334,8 @@ test("Seraphine system samples match only two- or three-star boards with three i
   assert.equal(sample(3)?.games, record.games);
   assert.equal(sample(1), undefined);
   assert.equal(sample(4), undefined);
-  assert.equal(sample(3, 2), undefined);
+  assert.equal(sample(3, 2)?.games, record.games);
+  assert.equal(sample(3, 3, false)?.games, record.games);
 });
 
 test("the retired Smeech family keeps its original board queries across queues", () => {

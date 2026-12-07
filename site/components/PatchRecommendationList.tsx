@@ -7,6 +7,9 @@ import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
 import { formatGameCount } from "@/lib/game-count";
+import { overviewMeanLabel, type compTiers } from "@/domain/comp-overview";
+import type { GuideFeature } from "@/domain/guide-placement";
+import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
@@ -16,6 +19,8 @@ export type RecommendationCard = {
   group: RecommendationGroup;
   isHeroAugment?: boolean;
   tier?: RecommendationTier;
+  overviewTier?: typeof compTiers[number];
+  features?: GuideFeature[];
   rating: HomeRecommendationRating;
   team: Team;
   title: string;
@@ -116,6 +121,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
   selectedEntry?: string;
   initialTierGroup?: RecommendationTierGroup;
 }) {
+  const listId = useId();
   const [selectedTierGroup, setSelectedTierGroup] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
   if (!cards.length && !onAddFeatured) return null;
   const tierGroups = availableRecommendationTierGroups(cards.map(card => card.tier));
@@ -152,7 +158,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
     </div>}
     <RecommendationSort className="home-patch-groups" move={reorder} canDrop={(teamId, group) =>
       recommendationGroupAllowsGuide(group, Boolean(cards.find(card => card.team.id === teamId)?.isHeroAugment))}>
-    {groups.map(({ id: group, label, entries }) => {
+    {groups.map(({ id: group, label, entries }, groupIndex) => {
       const heading = "home-patch-" + group;
       return <section key={group} className="home-patch-group" aria-labelledby={heading} data-sort-group={reorder ? group : undefined}>
         <div className="home-patch-group-head" data-sort-end={reorder ? true : undefined}>
@@ -166,30 +172,31 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
           data-sort-end>拖入阵容</button>}
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
           {entries.map((card, cardIndex) => {
-            const { tier, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
+            const { tier, overviewTier, features, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
             const priorityAvatars = jumpGroups[0]?.id === group && cardIndex === 0;
             const copyEditor = renderCopyEditor?.(card);
             const edit = onEditCopy ?? onEdit;
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
+            const labelId = `${listId}-${groupIndex}-${cardIndex}`;
             const back = homeGuideReturn(home, cardId, team.id);
             const href = guideLink(rating.sectionId, entryTeamId ?? team.id, back);
             const note = timing === "" || upgrade === "" ? "" : opening;
             const hasAdvice = Boolean(timing || upgrade) && !copyEditor;
-            const ratingId = rating.mean === undefined ? undefined : id + "-mean";
+            const ratingId = rating.mean === undefined ? undefined : labelId + "-mean";
             let placement;
             if (rating.mean !== undefined) {
               const tone = rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle";
-              const mean = formatRecommendationMean(rating.mean);
+              const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
               const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
                 rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
-              const meanLabel = coreMean ? "核心均名" : "均名";
+              const meanLabel = features?.length ? "体系均名" : coreMean ? "核心均名" : "均名";
               const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
                 formatGameCount(rating.games) + " 场",
                 !coreMean && stats && `${stats.queue} ${stats.patch} · 近 ${stats.days} 天体系样本`, rating.sampleScope,
               ].filter(Boolean).join(" · ");
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
-                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
+                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b><GuideFeatureBadges features={features} /></span>
                 {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}
               </span>;
             }
@@ -198,10 +205,10 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
               data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined} data-owner-rating={!!onEditTier || undefined}
               data-owner-selected={!!copyEditor || !!edit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
-                aria-labelledby={id + "-title"} aria-describedby={[id + "-roles", shownStrategy && id + "-strategy",
-                  (hasAdvice || !copyEditor && note) && id + "-note", ratingId, tier && id + "-tier"].filter(Boolean).join(" ")}>
-                {tier && !onEditTier && <RecommendationTierMark id={id + "-tier"} tier={tier} />}
-                <div className="home-patch-avatars" id={id + "-roles"}>
+                aria-labelledby={labelId + "-title"} aria-describedby={[labelId + "-roles", shownStrategy && labelId + "-strategy",
+                  (hasAdvice || !copyEditor && note) && labelId + "-note", ratingId, tier && labelId + "-tier"].filter(Boolean).join(" ")}>
+                {tier && !onEditTier && <RecommendationTierMark id={labelId + "-tier"} tier={tier} />}
+                <div className="home-patch-avatars" id={labelId + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
                     <img className={"cost-" + unit.cost} src={unit.image} alt="" title={unit.name}
                       width={32} height={32} decoding="async" loading={priorityAvatars ? "eager" : "lazy"} fetchPriority={priorityAvatars ? "high" : undefined} />
@@ -212,18 +219,19 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
                 </div>
                 <div className="home-patch-card-copy">
                   <div className="home-patch-title">
-                    <h3 id={id + "-title"}>{title}</h3>
-                    {shownStrategy && <span id={id + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
+                    <h3 id={labelId + "-title"}>{title}</h3>
+                    {shownStrategy && <span id={labelId + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
+                    {overviewTier && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
                   </div>
-                  {hasAdvice ? <dl id={id + "-note"} className="home-patch-advice">
+                  {hasAdvice ? <dl id={labelId + "-note"} className="home-patch-advice">
                     {timing && <><dt>时机</dt><dd>{timing}</dd></>}
                     {upgrade && <><dt>升等</dt><dd>{upgrade}</dd></>}
-                  </dl> : !copyEditor && note && <p id={id + "-note"}>{note}</p>}
+                  </dl> : !copyEditor && note && <p id={labelId + "-note"}>{note}</p>}
                   {hit && <p className="home-patch-hit">{hit}</p>}
                 </div>
                 {placement}
               </a>
-              {onEditTier && <RecommendationTierEdit id={id + "-tier"} title={title} tier={tier} onChange={next => {
+              {onEditTier && <RecommendationTierEdit id={labelId + "-tier"} title={title} tier={tier} onChange={next => {
                 if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
                 onEditTier(rating.sectionId, team.id, next);
               }} />}

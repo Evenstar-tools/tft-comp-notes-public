@@ -2,6 +2,13 @@
 @source "./**/*.{ts,tsx}";
 @source "../components/*.tsx";
 @source "../components/ui/popover.tsx";
+
+.guide-feature-badge {
+  display: inline-block; padding: 0 4px; margin-inline-start: 2px; border-radius: 4px;
+  color: var(--accent); background: var(--raised); font-size: .7rem; line-height: 1.45;
+  font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
 :root {
   color-scheme: light;
   --masthead-height: 64px;

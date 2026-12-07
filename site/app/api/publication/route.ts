@@ -11,6 +11,7 @@ import {
   editGuidePreview,
   livePublication,
   ownerContentBasePublication,
+  publicGuidePublication,
   publishSections,
   publishedSnapshotSource,
   restorePublication,
@@ -20,6 +21,12 @@ import { listWebEdits } from "@/server/owner-content";
 import { snapshotChanges, type RestorePreview } from "@/domain/publication-review";
 import { z } from "zod";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
+import { guideMainSuggestions } from "@/domain/guide-main-suggestions";
+import type { PlacementBatch } from "@/domain/guide-placement";
+import { currentPatchRecommendations } from "@/server/patch-recommendations";
+import currentPatch from "@/data/current-patch.json";
+import familyStats from "@/data/guide-family-stats.json";
+import placement from "@/data/guide-placement.json";
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("sync") }),
   z.object({ action: z.literal("preview"), draftId: z.string().uuid(), sectionId: z.string().max(100), primaryTeamId: z.string().uuid(), summaryBlockId: z.string().max(100).optional(), stageTeamIds: z.array(z.string().uuid()).max(100).optional() }),
@@ -56,6 +63,7 @@ export async function GET(request: Request) {
         "SELECT id,kind,status,updated_at FROM sync_jobs ORDER BY updated_at DESC LIMIT 8",
       )
       .all();
+    const publicGuides = await publicGuidePublication();
     return Response.json(
       {
         draft: await draftDocument(),
@@ -64,6 +72,8 @@ export async function GET(request: Request) {
         history: history.results,
         jobs: jobs.results,
         webDrafts: await listWebEdits(await ownerContentBasePublication(), "drafts"),
+        mainSuggestions: publicGuides ? guideMainSuggestions(publicGuides, familyStats, placement as unknown as PlacementBatch, currentPatch,
+          currentPatchRecommendations(publicGuides)?.reviewedRollingPatch) : [],
       },
       { headers },
     );

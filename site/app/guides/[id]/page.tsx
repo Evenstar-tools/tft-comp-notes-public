@@ -82,7 +82,9 @@ export default async function Guide({
   const teams = sectionTeams(section);
   const authoredTeam = guideMainTeam(section, teams, preferred)?.id;
   const allowSibling = team === undefined && !initialStage && !initialFlex && !linkParams.poster && !linkParams.stats;
-  const selection = selectGuideSystem([...localSystems, ...siblingSystems], { sectionId: section.id, teamId: authoredTeam, level: guideMainLevel(section, teams) }, allowSibling);
+  const allSystems = [...localSystems, ...siblingSystems];
+  const selection = section.ownerPrimaryTeamId ? { sectionId: section.id, teamId: section.ownerPrimaryTeamId, systems: allSystems }
+    : selectGuideSystem(allSystems, { sectionId: section.id, teamId: authoredTeam, level: guideMainLevel(section, teams) }, allowSibling);
   if (selection.sectionId !== section.id) {
     const sibling = live.sections.find(candidate => candidate.id === selection.sectionId);
     redirect(canonicalGuidePath(sibling ?? selection.sectionId, selection.teamId, linkParams));

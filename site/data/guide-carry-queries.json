@@ -448,6 +448,7 @@
     "board": "六级慢搜",
     "carryId": "ashe",
     "tankId": "renekton",
+    "equipmentScope": "鳄鱼排除指定输出装",
     "anchorIds": [
       "renekton",
       "jax",
@@ -779,12 +780,9 @@
       "TFT_Item_TitansResolve",
       "TFT_Item_SteraksGage"
     ],
-    "tankItems": [
-      "TFT_Item_GargoyleStoneplate",
-      "TFT_Item_WarmogsArmor",
-      "TFT_Item_Redemption"
-    ],
-    "augment": true
+    "tankItems": [],
+    "augment": true,
+    "useBoardCarryFilter": true
   },
   {
     "sectionId": "sample-block-0171",
@@ -804,12 +802,30 @@
       "TFT_Item_TitansResolve",
       "TFT_Item_SteraksGage"
     ],
-    "tankItems": [
-      "TFT_Item_GargoyleStoneplate",
-      "TFT_Item_WarmogsArmor",
-      "TFT_Item_Redemption"
+    "tankItems": [],
+    "augment": true,
+    "useBoardCarryFilter": true
+  },
+  {
+    "sectionId": "sample-block-0171",
+    "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+    "board": "八级 · 扎克三追",
+    "carryId": "renekton",
+    "tankId": "zac",
+    "anchorIds": [
+      "ashe",
+      "jax",
+      "zac"
     ],
-    "augment": true
+    "traits": {},
+    "carryItems": [
+      "TFT_Item_Bloodthirster",
+      "TFT_Item_TitansResolve",
+      "TFT_Item_SteraksGage"
+    ],
+    "tankItems": [],
+    "augment": true,
+    "useBoardCarryFilter": true
   },
   {
     "sectionId": "sample-block-0466",

@@ -10,7 +10,7 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import equipped_item_group
+from guide_stats_window import WINDOW_KEYS, equipped_item_group, explorer_request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -740,10 +740,10 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
     return query, parsed_units
 
 
-def valid_core_stars(stars, items):
+def valid_core_stars(stars):
     if type(stars) is int:
         return 1 <= stars <= 4
-    return (items is not None and isinstance(stars, list) and len(stars) >= 2
+    return (isinstance(stars, list) and len(stars) >= 2
             and all(type(star) is int and 1 <= star <= 4 for star in stars)
             and len(set(stars)) == len(stars))
 
@@ -861,7 +861,7 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
     if not isinstance(declared, list) or any(
             not isinstance(unit, dict) or not isinstance(unit.get("unitId"), str) or unit["unitId"] not in core
             or ("stars" not in unit and "items" not in unit)
-            or ("stars" in unit and not valid_core_stars(unit["stars"], unit.get("items")))
+            or ("stars" in unit and not valid_core_stars(unit["stars"]))
             or ("items" in unit and (type(unit["items"]) is not int or not 0 <= unit["items"] <= 3))
             for unit in declared):
         errors.append(f"{path}：核心样本的棋子星级或装数声明无效")
@@ -926,6 +926,172 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             errors.append(f"{path}（查询 {index}）：{exc}")
 
 
+def query_variants(record):
+    return record.get("queryParts", [{"url": record.get("url")}])
+
+
+def disallow_system_equipment(url, reroll_sources):
+    pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
+    for key, value in pairs:
+        if key in {"emblem_count", "tactician_item_count"} or key.endswith("[unit_item_unique]"):
+            raise ValueError("体系均名须放开装备条件，另用特色样本")
+        if key == "unit":
+            for token in value.split(","):
+                if (match := EXPLORER_UNIT.fullmatch(token)) and match[3] is not None:
+                    if match[1] not in reroll_sources or match.groups()[1:] != ("3", "3"):
+                        raise ValueError("体系均名仅低费赌狗可锁三星三件")
+
+
+def feature_query_delta(baseline, feature):
+    def filters(url):
+        source = urlsplit(url)
+        if (source.scheme, source.netloc, source.path) != ("https", "www.metatft.com", "/explorer"):
+            raise ValueError("特色查询须使用 MetaTFT Explorer")
+        query = parse_qs(source.query, keep_blank_values=True)
+        units = {}
+        for value in query.pop("unit", []):
+            unit_ids = set()
+            states = set()
+            for token in value.split(","):
+                match = EXPLORER_UNIT.fullmatch(token)
+                if not match:
+                    raise ValueError("特色查询包含无效的棋子筛选")
+                unit_ids.add(match[1])
+                states.add((match[2] if match[2] != ".*" else None, match[3]))
+            unit_id = next(iter(unit_ids))
+            if len(unit_ids) != 1 or len(states) != len(value.split(",")) or unit_id in units:
+                raise ValueError("特色合并查询须按同一棋子合并筛选")
+            units[unit_id] = states
+        return query, units
+
+    before, base_units = filters(baseline)
+    after, feature_units = filters(feature)
+    fixed_keys = WINDOW_KEYS | {"set", "tab", "level"}
+    if any(before.get(key) != after.get(key) for key in fixed_keys) or before.get("tab") != ["units"]:
+        raise ValueError("特色查询须沿用体系样本的筛选窗口和结算人口")
+    old_filters = Counter((key, value) for key, values in before.items() for value in values)
+    new_filters = Counter((key, value) for key, values in after.items() for value in values)
+    extra = new_filters - old_filters
+    if (old_filters - new_filters or not base_units.keys() <= feature_units.keys()
+            or any(key.startswith("sf[") for key in before) and any(key.startswith("sf[") for key, _ in extra)):
+        raise ValueError("特色查询须保留体系查询的全部条件")
+    upgrades = set()
+    for unit, states in base_units.items():
+        selected = feature_units[unit]
+        if len(states) != len(selected):
+            raise ValueError("特色查询须保留体系的全部星级分支")
+        for star, slots in states:
+            matches = [(s, n) for s, n in selected if (star is None or s == star) and (slots is None or n == slots)]
+            if len(matches) != 1:
+                raise ValueError("特色查询须保留体系的星级与装数条件")
+            chosen_star, chosen_slots = matches[0]
+            if (star, slots) != matches[0]:
+                upgrades.add((unit, chosen_star if star is None else None, chosen_slots if slots is None else None))
+    added_units = {unit: states for unit, states in feature_units.items() if unit not in base_units}
+    if not (extra or upgrades or added_units):
+        raise ValueError("特色查询须增加独立条件")
+    return extra, upgrades, added_units
+
+
+def check_ranked_placement_metrics(record):
+    counts = record.get("placementCounts")
+    if not isinstance(counts, list) or len(counts) != 8 or any(type(n) is not int or n < 0 for n in counts):
+        raise ValueError("需要 8 个非负整数名次桶")
+    games = record.get("games")
+    if type(games) is not int or games != sum(counts):
+        raise ValueError("games 与名次桶合计不符")
+    metrics = (("mean", sum(i * n for i, n in enumerate(counts, 1)), 1, 8),
+               ("topFourRate", sum(counts[:4]), 0, 1), ("winRate", counts[0], 0, 1))
+    for field, total, lower, upper in metrics:
+        value = record.get(field)
+        if games == 0:
+            if value is not None:
+                raise ValueError(f"空样本不能携带 {field}")
+        elif (type(value) not in (int, float) or not lower <= value <= upper
+              or abs(value - total / games) > 1e-9):
+            raise ValueError(f"{field} 与名次桶复算值不符")
+
+
+def check_feature_samples(placement, family_map, errors):
+    rows = placement.get("records") or []
+    cores = {}
+    for row in rows:
+        if row.get("systemSample") is True and not row.get("sourcePeriod"):
+            key = (row.get("sectionId"), row.get("conditions", {}).get("teamId"))
+            cores.setdefault(key, []).append(row)
+            try:
+                check_ranked_placement_metrics(row)
+            except ValueError as error:
+                errors.append(f"data/guide-placement.json 体系样本 {key[0]} {key[1]}：{error}")
+    native = {(row.get("sectionId"), row.get("teamId"), str(row.get("clusterId")))
+              for row in family_map.get("rows", [])}
+    seen = set()
+    for row in rows:
+        if not {"featureOf", "featureLabel", "featureReference"} & row.keys():
+            continue
+        try:
+            ref = row.get("featureOf")
+            label = row.get("featureLabel")
+            mapping = row.get("featureReference")
+            bound = (row.get("sectionId"), row.get("conditions", {}).get("teamId"))
+            if (not isinstance(ref, dict) or not {"sectionId", "teamId"} <= ref.keys()
+                    or set(ref) - {"sectionId", "teamId", "clusterId"}
+                    or not all(isinstance(value, str) and value for value in ref.values())
+                    or (ref["sectionId"], ref["teamId"]) != bound
+                    or not isinstance(label, str) or not label.strip() or len(label) > 12
+                    or any(row.get(flag) for flag in ("systemSample", "windowHours", "sourcePeriod", "detailOnly", "referencesAugment"))
+                    or row.get("conditions", {}).get("kind") != "core" or not row.get("sampleScope")):
+                raise ValueError("特色样本须指定同篇体系、绑定棋盘、短标签和特色口径")
+            cluster = ref.get("clusterId")
+            identity = (*bound, cluster, label)
+            if identity in seen:
+                raise ValueError("所属体系的特色标签重复")
+            seen.add(identity)
+            check_ranked_placement_metrics(row)
+            if cluster is not None:
+                if (*bound, cluster) not in native or not isinstance(mapping, dict):
+                    raise ValueError("原生体系 featureOf 未绑定，或缺少可复采基准")
+                baseline = mapping
+                try:
+                    check_ranked_placement_metrics(baseline)
+                except ValueError as error:
+                    raise ValueError(f"原生体系基准：{error}") from error
+                sampled = sample_date(row.get("observedOn"))
+                if sampled is None or sample_date(baseline.get("observedOn")) != sampled:
+                    raise ValueError("原生体系基准与特色样本须同日采样")
+                for part in query_variants(baseline):
+                    for url in part.values():
+                        disallow_system_equipment(url, set())
+            else:
+                baselines = cores.get(bound, [])
+                if len(baselines) != 1 or mapping is not None:
+                    raise ValueError("featureOf 须指向唯一的体系核心记录")
+                baseline = baselines[0]
+            delta = feature_query_delta(baseline["url"], row["url"])
+            base_parts, feature_parts = query_variants(baseline), query_variants(row)
+            if (not base_parts or len(base_parts) != len(feature_parts)
+                    or ("queryParts" in baseline) != ("queryParts" in row)):
+                raise ValueError("特色分段查询须对应体系的全部分段")
+            set_name = parse_qs(urlsplit(row["url"]).query).get("set", [""])[0]
+            remaining = list(feature_parts)
+            for base_part in base_parts:
+                for part in remaining:
+                    if set(base_part) != set(part):
+                        continue
+                    try:
+                        if all(feature_query_delta(base_part[key], part[key]) == delta for key in part):
+                            break
+                    except ValueError:
+                        continue
+                else:
+                    raise ValueError("特色分段与合并链接的额外条件不一致")
+                for url in [*part.values(), *base_part.values()]:
+                    explorer_request(url, set_name)
+                remaining.remove(part)
+        except (ValueError, TypeError, KeyError, AttributeError) as error:
+            errors.append(f"data/guide-placement.json 特色样本 {row.get('sectionId')} {row.get('featureLabel')}：{error}")
+
+
 def check_sample_bindings(placement, boards, current, errors):
     by_team = {team_id: (section_id, board) for (section_id, team_id), board in boards.items()}
     s19_pbe = current.get("seasonId") == "s19-pbe"
@@ -941,6 +1107,9 @@ def check_sample_bindings(placement, boards, current, errors):
                            for level, names in tiers.items() if isinstance(names, list)
                            for source in names if isinstance(source, str)}
     placement_window = module_scope("guide-placement", placement, placement)
+    season = read_json("data/season.json", dict, errors)
+    low_cost = {unit["id"] for unit in season.get("units", []) if 1 <= unit["cost"] <= 3}
+    reroll_sources = {source for source, unit in source_ids.items() if unit in low_cost}
     for index, row in enumerate(placement.get("records") or []):
         if not isinstance(row, dict) or row.get("sourcePeriod") or row.get("boardObservation"):
             continue
@@ -962,6 +1131,14 @@ def check_sample_bindings(placement, boards, current, errors):
                                        or row.get("sectionId") != section_id or row.get("detailOnly")
                                        or row.get("promotionCore") or row.get("windowHours")):
             errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
+        if row.get("systemSample"):
+            try:
+                disallow_system_equipment(row["url"], reroll_sources)
+                for part in query_variants(row):
+                    for url in part.values():
+                        disallow_system_equipment(url, reroll_sources)
+            except (ValueError, TypeError, KeyError, AttributeError) as error:
+                errors.append(f"{path}：{error}")
         units = board_units(board)
         population = board_population(board)
         signature = row.get("querySignature")
@@ -1210,6 +1387,7 @@ def check_references(recommendations, family, current, effective,
     check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
                                  current, effective, patch_ready, family_aligned, isolated_landings, warnings, errors)
     check_sample_bindings(placement, boards, current, errors)
+    check_feature_samples(placement, family_map, errors)
 
 
 def release_inventory(preview, reroll, family_map, placement):

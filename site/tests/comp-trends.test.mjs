@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCompTrendModel, selectTrendWindow } from "../domain/comp-trends.ts";
+import { buildCompTrendModel, selectTrendWindow, trendPatchLabel, trendSegmentConnections } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
 
@@ -92,6 +92,15 @@ test("the Classical Jhin track keeps both samples across the 427 to 428 change a
   assert.equal(track.points.at(-2).at, earlier.capturedAt);
   assert.equal(track.points.at(-1).at, latest.capturedAt);
   assert.notEqual(track.points.at(-2).segment, track.points.at(-1).segment);
+  const [old, recent] = track.points.slice(-2);
+  const [bridge] = trendSegmentConnections(track, new Set(trend.days));
+  assert.deepEqual(bridge.segment, [old, recent].map(point => ({ x: Date.parse(point.at.slice(0, 10)), y: point.strength })));
+  assert.deepEqual(trendSegmentConnections(track, new Set([recent.at])), []);
+  const renamedBoard = { ...track, points: [{ ...old, board: { name: "原盘", href: "/guides/original" } },
+    { ...recent, board: { name: "新盘", href: "/guides/replacement" } }] };
+  assert.deepEqual(trendSegmentConnections(renamedBoard, new Set(trend.days)), []);
+  assert.equal(trendPatchLabel("19.1b 实装"), "19.1b 热补");
+  assert.equal(trendPatchLabel("19.1 实装"), "19.1");
   assert.equal(track.delta, undefined);
   assert.ok(trend.patches.some(patch => patch.at === latest.effectiveAt && patch.href === "/updates?entry=pbe-6018196"));
   assert.ok(trend.patches.every(patch => patch.label !== earlier.patch + " 首批"));
@@ -127,6 +136,7 @@ test("a missing sample rules out the delta until the following comparable batch"
   assert.equal(partial.name, "四大触打击乐德莱文");
   assert.deepEqual(partial.points.map(point => point.at), [batches[0].capturedAt, batches[2].capturedAt]);
   assert.notEqual(partial.points[0].segment, partial.points[1].segment);
+  assert.equal(trendSegmentConnections(partial, new Set(batches.map(batch => batch.capturedAt))).length, 1);
   assert.equal(partial.delta, undefined);
 
   const resumed = build({ ...archive, batches, series: [series] }).tracks[0];

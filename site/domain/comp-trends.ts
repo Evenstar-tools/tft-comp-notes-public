@@ -51,6 +51,26 @@ const dayMs = 86_400_000;
 const trendDay = (date: string) => Math.floor(Date.parse(date) / dayMs);
 const minBatchInterval = 3 * 3_600_000;
 
+export function trendSegmentConnections(track: TrendTrack, visibleDays: ReadonlySet<string>) {
+  const points = track.points.filter(point => visibleDays.has(point.at));
+  const board = (point: TrendPoint) => point.board?.href ?? point.board?.name;
+  return points.slice(1).flatMap((point, index) => {
+    const prior = points[index];
+    return prior.segment !== point.segment && board(prior) === board(point) ? [{
+      key: track.id + ":" + point.at, trackId: track.id,
+      segment: [
+        { x: trendDay(prior.at) * dayMs, y: prior.strength },
+        { x: trendDay(point.at) * dayMs, y: point.strength },
+      ] as const,
+    }] : [];
+  });
+}
+
+export function trendPatchLabel(label: string) {
+  const version = label.split(" ")[0];
+  return /^\d+\.\d+[a-z]+$/i.test(version) ? `${version} 热补` : version;
+}
+
 function recentComparablePoints(track: TrendTrack, metric: TrendMetric) {
   const last = track.points.at(-1);
   return track.points.slice(-4).filter(point => point[metric] !== null && point.segment === last?.segment &&

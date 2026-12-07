@@ -4,6 +4,7 @@ import { recommendationTiers, type PatchRecommendation, type PatchRecommendation
 import { KDA_SERAPHINE_LV7_BOARD_ID } from "./guide-identities.ts";
 import { checkGuideUnlock, guideUnlockExample, guideUnlockTarget, type GuideUnlockExample } from "./guide-unlock-example.ts";
 import { ownerStageIssues, ownerStageSchema, sameOwnerStage, type OwnerStage } from "./owner-guide-stages.ts";
+import { guidePrimaryOption } from "./owner-guide-overlays.ts";
 import type { Section } from "./document";
 import type { Season } from "./types";
 
@@ -47,6 +48,7 @@ const guideFields = z.strictObject({
   opening: z.string().trim().max(1800),
   notes: z.string().trim().max(6000),
   blocks: guideBlocks.optional(),
+  primaryTeamId: teamId.nullable().optional(),
   unlockExample: guideUnlockExample.nullable().optional(),
   stageBoards: z.array(ownerStageSchema).max(32).refine(boards => new Set(boards.map(board => board.teamId)).size === boards.length).optional(),
 });
@@ -137,6 +139,8 @@ export type OwnerContentMutation = z.infer<typeof ownerContentMutation>;
 
 export function guideOverlayIssues(section: Section, current: GuideFields, next: GuideFields, data: Season) {
   const issues: { severity: "error" | "warning"; message: string }[] = [];
+  if (next.primaryTeamId && next.primaryTeamId !== current.primaryTeamId && !guidePrimaryOption(section, next.primaryTeamId))
+    issues.push({ severity: "error", message: "请选择这套攻略内的有效主线或变种棋盘" });
   if (next.unlockExample && JSON.stringify(next.unlockExample) !== JSON.stringify(current.unlockExample)) {
     const target = guideUnlockTarget(next.unlockExample.title, data.units);
     const known = new Set(data.units.map(unit => unit.id));

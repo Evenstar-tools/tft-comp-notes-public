@@ -5,6 +5,7 @@ import { tierConditionForBoard, type HomeFields } from "@/domain/owner-content";
 import type { Item } from "@/domain/types";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
 import { ItemIcon } from "./ItemIcon";
+import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
 export function CompTierWall({ model, from, conditions, items, onEditCondition }: {
@@ -37,7 +38,10 @@ export function CompTierWall({ model, from, conditions, items, onEditCondition }
                   </span>}
                 </span>
                 <span className="comp-tier-name">{comp.name}</span>
-                <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>
+                <span className="comp-tier-metrics">
+                  <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>
+                  <GuideFeatureBadges features={comp.features} />
+                </span>
               </a>
               {onEditCondition && <div className="comp-tier-edit">
                 <OwnerInlineEdit label={"编辑" + comp.name + "的条件"} onClick={() => onEditCondition(comp.teamId)} />

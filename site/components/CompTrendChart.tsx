@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { TrendPoint } from "@/domain/comp-trends";
+import type { TrendPoint, trendSegmentConnections } from "@/domain/comp-trends";
 
 export type Observation = { time: number; day: number; points: Map<string, TrendPoint>; values: Record<string, number> };
 export type PlotLine = { key: string; trackId: string; name: string; color: string; pointCount: number; firstDay?: number };
@@ -33,8 +33,10 @@ function plotScale(rows: Observation[]): { domain: [number, number]; ticks: numb
   return { domain, ticks };
 }
 
-export function CompTrendChart({ rows, lines, highlighted, activeDay, onSelect, onHover, renderTooltip }: {
+export function CompTrendChart({ rows, lines, connections, hotfixMarks, highlighted, activeDay, onSelect, onHover, renderTooltip }: {
   rows: Observation[]; lines: PlotLine[];
+  connections: (ReturnType<typeof trendSegmentConnections>[number] & { color: string })[];
+  hotfixMarks: { day: number; label: string }[];
   highlighted?: string; activeDay?: number;
   onSelect: (time: number) => void;
   onHover: (trackId: string | undefined) => void;
@@ -62,6 +64,11 @@ export function CompTrendChart({ rows, lines, highlighted, activeDay, onSelect, 
         tickLine={false} axisLine={false}
         tick={{ fontSize: 12, fill: "var(--muted)" }} />
       {activeDay !== undefined && <ReferenceLine x={activeDay} stroke="var(--line)" />}
+      {hotfixMarks.map(mark => <ReferenceLine key={mark.label + mark.day} x={mark.day} stroke="var(--muted)" strokeOpacity={0.45}
+        strokeDasharray="3 4" pointerEvents="none" label={{ value: mark.label, position: "insideTopRight", fill: "var(--muted)", fontSize: 11 }} />)}
+      {connections.map(({ key, trackId, segment, color }) => <ReferenceLine key={key} className="comp-trend-bridge"
+        segment={segment} stroke={color} strokeDasharray="5 5" strokeWidth={2} pointerEvents="none" aria-hidden="true"
+        strokeOpacity={highlighted && highlighted !== trackId ? 0.12 : 0.76} />)}
       {orderedLines.map(line => {
         const emphasized = highlighted === line.trackId;
         const opacity = highlighted && !emphasized ? 0.14 : 1;

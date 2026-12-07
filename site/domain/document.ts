@@ -57,6 +57,8 @@ export interface Section {
   team?: Team;
   teams?: Team[];
   primaryTeamId?: string;
+  /** A published owner choice for the default route. Board and evidence IDs remain stable. */
+  ownerPrimaryTeamId?: string;
   stageTeamIds?: string[];
   boardSlugs?: Record<string, string>;
   summaryBlockId?: string;

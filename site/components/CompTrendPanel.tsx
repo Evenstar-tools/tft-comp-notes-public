@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { formatGameCount } from "@/lib/game-count";
 import type { Observation, PlotLine } from "./CompTrendChart";
-import { hasTrendComparison, selectTrendWindow, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
+import { hasTrendComparison, selectTrendWindow, trendPatchLabel, trendSegmentConnections, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
 import { overviewGuideHref } from "@/domain/comp-overview";
 import { beijingDateTime } from "@/lib/beijing-time";
 import "./comp-trend-panel.css";
@@ -31,6 +31,9 @@ function makePlot(days: string[], tracks: TrendTrack[]) {
   }));
   const lines: PlotLine[] = [];
   const colors = new Map<string, string>();
+  const visibleDays = new Set(days);
+  const connections = tracks.flatMap((track, index) => trendSegmentConnections(track, visibleDays)
+    .map(link => ({ ...link, color: trackColors[index] })));
   const chartStart = Date.parse(days[0]);
   for (const [index, track] of tracks.entries()) {
     const color = trackColors[index];
@@ -52,7 +55,7 @@ function makePlot(days: string[], tracks: TrendTrack[]) {
       line.pointCount += 1;
     }
   }
-  return { rows: [...observations.values()].sort((a, b) => a.time - b.time), lines, colors };
+  return { rows: [...observations.values()].sort((a, b) => a.time - b.time), lines, colors, connections };
 }
 
 function trendReadout(tracks: TrendTrack[], row: Observation | undefined) {
@@ -123,7 +126,7 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
   const pinned = visible.find(track => track.id === focused);
   const waitingForComparison = (activeFilter === "up" || activeFilter === "down") &&
     !ranked.some(track => hasTrendComparison(track, model.days.at(-1)));
-  const { rows, lines, colors } = useMemo(() => makePlot(days, visible), [days, visible]);
+  const { rows, lines, colors, connections } = useMemo(() => makePlot(days, visible), [days, visible]);
   const highlighted = hovered ?? pinned?.id;
   const activeRow = rows.find(row => row.time === selectedTime) ?? rows.at(-1);
   const readoutRow = rows.find(row => row.time === previewTime) ?? activeRow;
@@ -133,6 +136,8 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
     const time = Date.parse(patch.at);
     return start !== undefined && end !== undefined && time >= start && time <= end;
   });
+  const hotfixMarks = patchMarks.map(patch => ({ day: Math.floor(Date.parse(patch.at) / 86_400_000) * 86_400_000,
+    label: trendPatchLabel(patch.label) })).filter(mark => mark.label.endsWith("热补"));
   const pinnedPoint = pinned && readoutRow?.points.get(pinned.id);
   const pinnedHref = pinnedPoint?.board ? pinnedPoint.board.href : pinned?.href;
   const pinnedStartsHere = pinnedPoint && lines.some(line => line.trackId === pinned?.id && line.firstDay === readoutRow?.day);
@@ -191,7 +196,7 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
             </output>}
           </div>
           <div className="comp-trend-canvas">
-            <CompTrendChart rows={rows} lines={lines}
+            <CompTrendChart rows={rows} lines={lines} connections={connections} hotfixMarks={hotfixMarks}
               highlighted={highlighted} activeDay={previewTime === undefined && selectedTime !== undefined ? activeRow?.day : undefined}
               onSelect={setSelectedTime} onHover={setHovered}
               renderTooltip={row => <TrendTooltip row={row} tracks={visible}
@@ -201,7 +206,7 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
             {patchMarks.length > 0 && <div className="comp-trend-patches" aria-label="补丁节点">
               {patchMarks.map(patch => <span key={patch.at + patch.label}>
                 <time dateTime={patch.at} title={beijingDateTime.format(new Date(patch.at)) + " 北京时间"}>{beijingDay.format(new Date(patch.at))}</time>
-                {patch.href ? <a href={patch.href}>{patch.label.split(" ")[0]}</a> : patch.label.split(" ")[0]}
+                {patch.href ? <a href={patch.href}>{trendPatchLabel(patch.label)}</a> : trendPatchLabel(patch.label)}
               </span>)}
             </div>}
             {lines.some(line => line.firstDay !== undefined) && <span className="comp-trend-start-key">首次收录起点</span>}

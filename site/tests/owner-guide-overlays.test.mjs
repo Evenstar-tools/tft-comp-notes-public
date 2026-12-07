@@ -8,6 +8,7 @@ import { exportGuideOverlays, readGuideOverlays } from "../domain/owner-guide-ov
 import { createOwnerStage, exceedsOwnerStageLimit, ownerStageBoards, ownerStageStatus, stageSlug } from "../domain/owner-guide-stages.ts";
 import { boardPublicSlugFor, canonicalGuidePath, resolveBoardTeamIdFor } from "../domain/guide-slugs.ts";
 import { publishedBoardRefreshPlan } from "../domain/owner-board-query.ts";
+import { guideMainTeam } from "../domain/guide-reading.ts";
 
 const section = preview.sections.find(section => section.id === "true-damage-akali");
 const parent = section.teams.find(board => board.id === section.primaryTeamId);
@@ -103,4 +104,31 @@ test("导出沿用稳定 ID、原盘与阶段格式，合批和仓库冲突按�
   const optIn = publishedBoardRefreshPlan({ season: data, sections: [eligible] }, { records: [] }, "build", roster);
   assert.equal(optIn.boards[0].webGuide, true);
   assert.equal(optIn.boards[0].teamId, board.teamId);
+});
+
+test("主线覆盖选择有效变种，原锚点、阶段和直链保留", () => {
+  const guide = preview.sections.find(entry => entry.id === "true-damage-senna");
+  const variant = "bbba1636-14ed-42cf-85fd-7d5b02ceca7f";
+  const stage = "2fb69b33-383b-428d-ab44-c370b784a0ea";
+  const primary = { source: guide.primaryTeamId, content: variant };
+  const effective = readGuideOverlays(guide, { primaryTeamId: primary }, data).section;
+  assert.equal(guideMainTeam(effective, effective.teams).id, variant);
+  assert.equal(effective.primaryTeamId, guide.primaryTeamId);
+  assert.equal(effective.teams, guide.teams);
+  assert.equal(resolveBoardTeamIdFor(effective, "lv7"), guide.primaryTeamId);
+  assert.equal(resolveBoardTeamIdFor(effective, "lv8-heartsteel"), variant);
+  const exported = exportGuideOverlays(guide, { primaryTeamId: primary }, data);
+  assert.deepEqual(exported.primaryTeamId, { ...primary, conflict: false, effective: variant });
+  assert.equal(exportGuideOverlays(effective, { primaryTeamId: primary }, data).primaryTeamId.conflict, false);
+  const restored = { primaryTeamId: { source: variant, content: null } };
+  assert.equal(readGuideOverlays(effective, restored, data).section.ownerPrimaryTeamId, undefined);
+  assert.deepEqual(exportGuideOverlays(effective, restored, data).primaryTeamId,
+    { source: variant, content: null, conflict: false, effective: null });
+  for (const current of [
+    exportGuideOverlays(guide, { primaryTeamId: { ...primary, content: stage } }, data),
+    exportGuideOverlays({ ...guide, primaryTeamId: stage }, { primaryTeamId: primary }, data),
+  ]) {
+    assert.equal(current.primaryTeamId.conflict, true);
+    assert.equal(current.primaryTeamId.effective, null);
+  }
 });

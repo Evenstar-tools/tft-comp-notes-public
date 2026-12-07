@@ -192,7 +192,7 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   const credit = guideCredit(section);
   if (credit) folded.add(credit.id);
   const augment = heroAugmentForGuide(section);
-  const primary = gameData && primaryFirst(sectionTeams(section), section.primaryTeamId)[0];
+  const primary = gameData && primaryFirst(sectionTeams(section), section.ownerPrimaryTeamId ?? section.primaryTeamId)[0];
   const augmentAtBoard = augment && gameData && primary && guideEquipmentConditions(section, [primary], gameData)?.rows.some(row => row.id === augment.id);
   if (primary) for (const block of allBlocks(section.blocks)) {
     if (isBoardLoadout(block) || ((block.type === "heading" || block.label) && block.text === boardLoadoutHeading)) folded.add(block.id);

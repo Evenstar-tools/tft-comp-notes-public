@@ -87,14 +87,14 @@ export function boardTitle(section: Section, team: Team, distinguish = false) {
   // These variants transfer the main carry's items, while the parent guide keeps its own headliner.
   if (team.id === "00000000-0000-4000-8000-000000000049") return "双电子女枪";
   if (team.id === "00000000-0000-4000-8000-000000000090") return "五离子金克丝";
-  const primary = section.primaryTeamId ?? sectionTeams(section)[0]?.id;
+  const primary = section.ownerPrimaryTeamId ?? section.primaryTeamId ?? sectionTeams(section)[0]?.id;
   if (team.id === primary && !distinguish) return section.title;
   const variant = guideBoardName(team).replace(/^[一二三四五六七八九十]+级\s*·\s*/, "");
   return variant && variant !== section.title ? section.title + " · " + variant : section.title;
 }
 
 export function recommendationBoardTitle(section: Section, team: Team, firstUnitName?: string) {
-  const primary = section.primaryTeamId ?? sectionTeams(section)[0]?.id;
+  const primary = section.ownerPrimaryTeamId ?? section.primaryTeamId ?? sectionTeams(section)[0]?.id;
   const name = guideBoardName(team).replace(/^[一二三四五六七八九十\d]+(?:级|人口)\s*·\s*/, "");
   const carry = firstUnitName?.split(/[·・]/)[0].trim();
   return team.id !== primary && carry && name.includes(carry) ? name : boardTitle(section, team);
@@ -114,7 +114,10 @@ export function groupGuides(sections: Section[], season: Season, rate: Rate): Gu
     // Require a direct match for every cross-guide pair. A chain of small swaps can otherwise merge unrelated builds.
     const existing = groups.find(group => boards.every(a => group.boards.every(b => compatible(a, b))));
     if (existing) { existing.sections.push(section); existing.boards.push(...boards); }
-    else groups.push({ sections: [section], boards, lead: anchor });
+    else {
+      const primary = others.find(team => team.id === section.ownerPrimaryTeamId);
+      groups.push({ sections: [section], boards, lead: primary ? profile(section, primary, season, rate) : anchor });
+    }
   }
   return groups;
 }

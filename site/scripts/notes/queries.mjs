@@ -543,7 +543,11 @@ export async function dataHealth(site, { online = false } = {}) {
     alertsModule.checkUpstream(current, family),
     alertsModule.checkGithubAlerts(undefined, fetch, { current, family }),
   ]) : [undefined, undefined];
-  const report = alertsModule.summarizeRefresh({ current, trends, family, bindings, recommendations, review, upstream });
+  const mainSuggestions = site.mod.mainSuggestions.guideMainSuggestions(site.live, family, data.placement, current,
+    site.mod.patchRecommendations.currentPatchRecommendations(site.live)?.reviewedRollingPatch);
+  const report = alertsModule.summarizeRefresh({
+    current, trends, family, bindings, placement: data.placement, recommendations, review, upstream, mainSuggestions,
+  });
   if (github) {
     report.alerts.push(...github.alerts);
     report.warnings.push(...github.warnings);

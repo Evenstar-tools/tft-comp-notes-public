@@ -226,6 +226,18 @@
 
 .guide-detail-page .guide-variant-option:hover { background: var(--raised); }
 .guide-detail-page .guide-variant-option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.guide-detail-page .guide-variant-strip[data-owner-edit] .guide-variant-strip-list > li { flex-direction: column; align-items: stretch; }
+.guide-detail-page .guide-variant-promote {
+  flex: none;
+  align-self: flex-start;
+  min-height: 28px;
+  padding-inline: 6px;
+  margin-inline-start: 8px;
+  color: var(--accent);
+  font-size: .75rem;
+  white-space: nowrap;
+}
+.guide-detail-page .guide-variant-promote:not(:disabled):hover { background: var(--raised); }
 .guide-detail-page .guide-variant-option[aria-pressed="true"]::before {
   content: "";
   position: absolute;

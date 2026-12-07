@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
-from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, scoped_url
+from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, explorer_request, scoped_url
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 BATCH = DATA / "guide-placement.json"
@@ -103,32 +103,7 @@ def install_board_queries(batch, records):
 
 
 def fetch_counts(url, set_name):
-    pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
-    exact = ("tab", "comps") in pairs
-    if ("set", set_name) not in pairs or not (exact or ("tab", "units") in pairs):
-        raise ValueError(f"Unsupported season or query: {url}")
-    window = {k: v for k, v in pairs if k in WINDOW_KEYS}
-    if not {"queue", "patch", "b_patch", "days"} <= window.keys():
-        raise ValueError(f"Missing explicit patch window: {url}")
-    params = [*window.items(), ("formatnoarray", "true"), ("compact", "true"), ("permit_filter_adjustment", "false")]
-    units, trait_groups = set(), []
-    for key, value in pairs:
-        if key in ("tab", "set") or window.get(key) == value or key.startswith("sf["):
-            continue
-        if key in ("trait", "level", "emblem_count", "tactician_item_count", "duplicate_unit_count"):
-            params.append((key, value))
-            if key == "trait":
-                trait_groups.append(set(value.split(",")))
-        elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?|_\.\*_[0-3])?", value):
-            units.add(value.rsplit("-", 1)[0])
-            suffix = value.rsplit("-", 1)[1]
-            if suffix == "1":
-                params.append(("unit_unique", value))
-            else:
-                params.append(("unit_tier_numitems_unique", value if suffix.count("_") == 2 else value + "_.*"))
-        else:
-            raise ValueError(f"Unrecognised query parameter {key}={value}")
-    params.extend(equipped_item_group(pairs, units))
+    exact, params, units, trait_groups = explorer_request(url, set_name)
     import requests
     from requests.adapters import HTTPAdapter
     from urllib3.util.retry import Retry
@@ -206,13 +181,13 @@ def query_result(sample, url, status, observed_on, games, **identity):
     return {key: value for key, value in {
         "sectionId": sample.get("sectionId"), "teamId": conditions.get("teamId"),
         "querySignature": sample.get("querySignature"), "scope": sample.get("sampleScope") or sample.get("scope"),
-        "label": sample.get("label"), **identity,
+        "label": sample.get("featureLabel") or sample.get("label"), **identity,
         "url": url, "status": status, "observedOn": observed_on, "games": games,
     }.items() if value is not None}
 
 
 def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=None, build=None, now_iso=None,
-                           team_scoped=False, coverage=None):
+                           team_scoped=False, coverage=None, precise=False):
     preserved = []
     unexpected_zero_active = 0
     for r in records:
@@ -225,6 +200,7 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
             total == 0
             and hours is None
             and not team_scoped
+            and not r.get("featureOf")
             and _same_patch_scope(r["url"], window)
             and (not r.get("querySignature") or r.get("build") == build)
             and type(prev_games) is int
@@ -247,7 +223,7 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
             r.update(windowHours=hours, build=build, checkedAt=now_iso)
         if total:
             mean = sum(i * n for i, n in enumerate(counts, 1)) / total
-            r.update(mean=mean if r.get("systemSample") is True else round(mean, 2),
+            r.update(mean=mean if precise or r.get("systemSample") is True or r.get("featureOf") else round(mean, 2),
                      topFourRate=sum(counts[:4]) / total, winRate=counts[0] / total)
         else:
             for field in ("mean", "winRate", "topFourRate"):
@@ -312,11 +288,11 @@ def main():
     parser.add_argument("--hours", type=int, help="Collect a current-build window for the selected boards")
     parser.add_argument("--board-queries", type=Path, help="Include verified published-board query plans")
     parser.add_argument("--board-queries-only", action="store_true", help="Refresh only the new published-board queries")
-    parser.add_argument("--system-cores-only", action="store_true", help="Refresh only all-level system core samples")
+    parser.add_argument("--system-cores-only", action="store_true", help="Refresh system core samples and their feature samples")
     parser.add_argument("--query-receipt", type=Path, help="Write collection status for each queried board")
     args = parser.parse_args()
-    if args.system_cores_only and (args.team or args.hours is not None or args.board_queries or args.board_queries_only):
-        parser.error("--system-cores-only cannot be combined with --team, --hours or published-board queries")
+    if args.system_cores_only and (args.hours is not None or args.board_queries or args.board_queries_only):
+        parser.error("--system-cores-only cannot be combined with --hours or published-board queries")
     if (args.board_queries_only and not args.board_queries) or (args.board_queries and (args.team or args.hours is not None)):
         parser.error("Published-board queries use the standard cohort and cannot be combined with --team or --hours")
     batch = json.loads(BATCH.read_text(encoding="utf-8"))
@@ -354,17 +330,21 @@ def main():
         and not row.get("conditions", {}).get("augmentId")
         and (not row.get("windowHours") or args.hours is not None)
     ]
+    if args.board_queries_only:
+        records = requested
+    def system_query(row):
+        return row.get("systemSample") is True or "featureOf" in row
+
+    if args.system_cores_only:
+        records = [row for row in records if system_query(row)]
+        if not records:
+            raise ValueError("No refreshable system core samples")
     if args.team:
-        records = [row for row in records if not row.get("systemSample") and row.get("conditions", {}).get("teamId") in args.team]
+        records = [row for row in records if row.get("conditions", {}).get("teamId") in args.team
+                   and (args.system_cores_only or not system_query(row))]
         missing = set(args.team) - {row["conditions"]["teamId"] for row in records}
         if missing:
             raise ValueError(f"No refreshable records for: {', '.join(sorted(missing))}")
-    if args.board_queries_only:
-        records = requested
-    if args.system_cores_only:
-        records = [row for row in records if row.get("systemSample") is True]
-        if not records:
-            raise ValueError("No refreshable system core samples")
     comparison_groups = batch.get("boardComparisons", []) if full_refresh else []
     comparisons = [sample for group in comparison_groups for sample in group["samples"]]
     core_url = (batch.get("renataNasusReference") or {}).get("url")
@@ -378,10 +358,13 @@ def main():
     ]
     formation = [entry for group in formation_groups for board in group["boards"]
                  for entry in [board["sample"], board.get("subset", {}).get("sample")] if entry]
+    # A native cluster has a separately replayable Explorer baseline for comparing its feature.
+    feature_refs = [row["featureReference"] for row in records if "featureReference" in row]
+    sample_rows = records + feature_refs
     urls = list(dict.fromkeys([
         *([core] if core else []),
-        *(scoped_url(r["url"], window) for r in records + comparisons + formation if "queryParts" not in r),
-        *(url for row in records if "queryParts" in row for part in scoped_query_parts(row, window) for url in part.values()),
+        *(scoped_url(r["url"], window) for r in sample_rows + comparisons + formation if "queryParts" not in r),
+        *(url for row in sample_rows if "queryParts" in row for part in scoped_query_parts(row, window) for url in part.values()),
     ]))
     with ThreadPoolExecutor(max_workers=4) as pool:
         snapshots = dict(zip(urls, pool.map(lambda url: fetch_counts(url, cohort.set_name), urls)))
@@ -398,6 +381,7 @@ def main():
         records, snapshots, observed,
         window=window, hours=args.hours, build=build, now_iso=now_iso, team_scoped=not full_refresh, coverage=coverage,
     )
+    apply_refreshed_counts(feature_refs, snapshots, observed, window=window, team_scoped=True, coverage=coverage, precise=True)
     if empty_anchor and not any(row["status"] == "refreshed" for row in coverage):
         raise ValueError("The S19 launch guide samples are empty; keeping the previous snapshot")
     if full_refresh:

@@ -11,6 +11,7 @@ import { isVersionUpdate, versionUpdateLink } from "@/domain/version-updates";
 import { getPublishedPatchRecommendations, patchRecommendationLabels, readablePatchIntroduction, sectionsAfterPartialPublish } from "@/domain/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
 import type { DocumentDraft, Publication, Section } from "@/domain/document";
+import type { GuideMainSuggestion } from "@/domain/guide-main-suggestions";
 import type { RestorePreview, WebEditEntry } from "@/domain/publication-review";
 import "./publication-manager.css";
 import { DocumentView } from "./DocumentView";
@@ -25,6 +26,7 @@ interface State {
   history: { id: string; created_at: string; created_by_name: string | null; note: string | null; parent_id: string | null }[];
   jobs: { id: string; kind: string; status: string; updated_at: string }[];
   webDrafts: WebEditEntry[];
+  mainSuggestions: GuideMainSuggestion[];
   liveSource?: "repository" | "snapshot";
 }
 function PreviewChoices({ section, busy, save }: { section: Section; busy: boolean; save: (teamId: string, blockId: string, stages: string[]) => void }) {
@@ -219,7 +221,26 @@ export function PublicationManager() {
         {canManage && <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")}>成员</button>}
         <button type="button" aria-pressed={tab === "account"} onClick={() => setTab("account")}>我的账号</button>
       </div>
-      {tab === "guides" && <WebGuidePanel />}
+      {tab === "guides" && <>
+        {!!state?.mainSuggestions?.length && <section className="web-draft-list main-route-suggestions" aria-labelledby="main-route-suggestions">
+          <h2 id="main-route-suggestions">建议换主阵 <span>{state.mainSuggestions.length}</span></h2>
+          {state.mainSuggestions.map(suggestion => {
+            const { candidate, main, reason, delta } = suggestion;
+            const { sample } = candidate;
+            const href = candidate.href + (candidate.href.includes("?") ? "&" : "?") + "ownerEdit=1";
+            return <div className="web-draft-row" key={suggestion.sectionId}>
+              <div>
+                <strong>{suggestion.title} · {candidate.title}</strong>
+                <small>{sample.scope} {sample.mean.toFixed(2)} · {sample.games.toLocaleString("zh-CN")} 场
+                  {reason === "better" ? ` · 均名低 ${delta?.toFixed(2)}` : " · 主阵暂无同口径样本"}</small>
+                {main.sample && <small>主阵 · {main.title} · {main.sample.scope} {main.sample.mean.toFixed(2)} · {main.sample.games.toLocaleString("zh-CN")} 场</small>}
+              </div>
+              <a className="button" href={canPublish ? href : candidate.href} aria-label={`查看变种 ${suggestion.title} ${candidate.title}`}>查看变种</a>
+            </div>;
+          })}
+        </section>}
+        <WebGuidePanel />
+      </>}
       {tab === "members" && canManage && <MembersPanel />}
       {tab === "account" && <AccountPanel />}
       {!canPublish && ["feishu", "history"].includes(tab) && <p className="notice">当前身份可以查看，发布、同步和恢复需要「发布」身份。</p>}

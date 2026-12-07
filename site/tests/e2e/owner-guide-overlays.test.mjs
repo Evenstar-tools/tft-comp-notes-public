@@ -40,6 +40,73 @@ async function publish(page) {
   await editBar(page).getByRole("status").filter({ hasText: "已发布" }).waitFor();
 }
 
+test("赛娜设为主线经过预览发布，游客默认盘、旧直链、搜索和恢复一致", async t => {
+  await withSite(t, "guide-primary", async site => {
+    const guidePath = "/guides/true-damage-senna";
+    const oldPath = guidePath + "?team=lv7";
+    const originalId = "cfd4c9e6-f92d-4fd6-819b-486ec2461c03";
+    const promotedId = "bbba1636-14ed-42cf-85fd-7d5b02ceca7f";
+    const target = { sectionId: "true-damage-senna", teamId: originalId };
+    const editorApi = `/api/owner/content?section=${target.sectionId}&team=${target.teamId}`;
+    const board = (page, id) => page.locator(`[data-guide-team-id="${id}"]`);
+    const owner = await site.newPage("owner");
+    const guest = await site.newPage("guest", { viewport: mobile, isMobile: true, hasTouch: true });
+    await signIn(owner);
+    await goto(guest, guidePath);
+    const initialBoard = await guest.locator("[data-guide-team-id]").getAttribute("data-guide-team-id");
+    await openPencil(owner, oldPath);
+    const original = await api(owner, editorApi);
+    const invalidStage = "2fb69b33-383b-428d-ab44-c370b784a0ea";
+    await api(owner, "/api/owner/content", { method: "PUT", status: 400, data: {
+      target, revision: original.revision, baseVersion: original.baseVersion,
+      fields: { ...original.published, primaryTeamId: invalidStage }, publish: false,
+    } });
+    const { member } = await inviteAndJoin(site, owner, "editor", "line-guide-member", "阵容编辑员", "编辑");
+    await openPencil(member, oldPath);
+    assert.equal(await member.getByRole("button", { name: /^设为主线/ }).count(), 0);
+    await api(member, "/api/owner/content", { method: "PUT", status: 403, data: {
+      target, revision: original.revision, baseVersion: original.baseVersion,
+      fields: { ...original.published, primaryTeamId: promotedId }, publish: false,
+    } });
+    await openPencil(owner, oldPath);
+    await owner.getByRole("navigation", { name: "同套变种" }).getByRole("button", { name: /^设为主线.*(?:心钢|心之钢)/ }).click();
+    await editBar(owner).getByRole("button", { name: "保存草稿", exact: true }).click();
+    await editBar(owner).getByRole("status").filter({ hasText: "云端草稿" }).waitFor();
+    assert.equal((await api(owner, editorApi)).draft.primaryTeamId, promotedId);
+    await editBar(owner).getByRole("button", { name: "预览草稿" }).click();
+    await board(owner, promotedId).waitFor();
+    await editBar(owner).getByRole("button", { name: "返回编辑" }).click();
+    await goto(guest, guidePath);
+    await board(guest, initialBoard).waitFor();
+    await publish(owner);
+    const exported = await api(owner, "/api/owner/export");
+    assert.deepEqual(exported.content.guideOverlays.find(row => row.sectionId === target.sectionId).primaryTeamId,
+      { source: originalId, content: promotedId, conflict: false, effective: promotedId });
+    await goto(guest, guidePath);
+    await board(guest, promotedId).waitFor();
+    await assertNoHorizontalOverflow(guest);
+    await goto(guest, oldPath);
+    await board(guest, originalId).waitFor();
+    const search = query => api(guest, "/api/search?q=" + encodeURIComponent(query));
+    assert.ok((await search("真伤制作人赛娜")).groups.flatMap(group => group.hits)
+      .some(hit => hit.href === guidePath + "?team=lv8-heartsteel"));
+    assert.ok((await search("三真伤爵士")).groups.flatMap(group => group.hits)
+      .some(hit => hit.href === guidePath + "?team=lv7-jazz"));
+    await goto(guest, "/?sort=category");
+    await guest.locator("#guide-card-true-damage-senna a[data-home-board='" + promotedId + "']").waitFor();
+
+    await editBar(owner).getByRole("button", { name: "历史", exact: true }).click();
+    const history = owner.getByRole("region", { name: "编辑历史" });
+    await history.getByRole("button", { name: /变更前公开版/ }).click();
+    await history.getByRole("button", { name: "恢复为草稿" }).click();
+    await editBar(owner).getByRole("status").filter({ hasText: "已恢复为草稿" }).waitFor();
+    await owner.getByRole("dialog").getByRole("button", { name: "关闭编辑面板" }).click();
+    await publish(owner);
+    await goto(guest, guidePath);
+    await board(guest, initialBoard).waitFor();
+  });
+});
+
 test("真伤攻略：解锁组别、过渡盘、游客直链、导出及历史恢复", async t => {
   await withSite(t, "guide-overlays", async site => {
     t.diagnostic("隔离生产预览 " + site.origin);
