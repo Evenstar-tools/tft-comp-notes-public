@@ -132,6 +132,31 @@ function recommendation(group, id, tier) {
   return { group, tier, title: id, team: { id }, rating: { sectionId: id }, avatars: [], stages: [] };
 }
 
+test("each card's short accessibility references resolve locally and preserve its public return anchor", () => {
+  const cards = [recommendation("featured", "first-board", "S"), recommendation("fast8", "second-board", "A")];
+  const html = renderCards(cards);
+  const articles = [...html.matchAll(/<article\b[^>]*>.*?<\/article>/g)].map(match => match[0]);
+  assert.equal(articles.length, cards.length);
+  const used = new Set();
+  for (const [index, article] of articles.entries()) {
+    const { rating, team } = cards[index];
+    const cardKey = `patch-${rating.sectionId}-${team.id}`;
+    const anchor = "guide-card-" + cardKey;
+    const back = position.homeGuideReturn("/", cardKey, team.id);
+    assert.ok(article.includes(`id="${anchor}"`));
+    assert.ok(article.includes(`href="${reading.guideLink(rating.sectionId, team.id, back).replaceAll("&", "&amp;")}"`));
+    const link = article.match(/<a\b[^>]*>/)[0];
+    for (const attr of ["aria-labelledby", "aria-describedby"]) {
+      const refs = link.match(new RegExp(attr + '="([^"]+)"'))[1].split(" ");
+      for (const ref of refs) {
+        assert.ok(!ref.includes(anchor) && !used.has(ref), ref);
+        assert.equal(article.split(` id="${ref}"`).length, 2, ref);
+        used.add(ref);
+      }
+    }
+  }
+});
+
 test("homepage opening remains visible until an owner explicitly hides the copy", () => {
   const card = { ...recommendation("fast8", "原卡", "A"), opening: "原有的进场原文" };
   assert.match(renderCards([card]), /原有的进场原文/);
