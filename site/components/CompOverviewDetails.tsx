@@ -23,7 +23,7 @@ export function CompPortraits({ comp }: { comp: OverviewComp }) {
   </span>;
 }
 
-export function useCompOverviewSelection() {
+export function useCompOverviewSelection(tierWall = false) {
   const id = useId();
   const [hover, setHover] = useState<{ comp: OverviewComp; element: HTMLElement }>();
   const [focus, setFocus] = useState<typeof hover>();
@@ -33,9 +33,9 @@ export function useCompOverviewSelection() {
     id, active, selected,
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
-    events: (comp: OverviewComp) => ({
-      "aria-label": [comp.name, "均名 " + overviewMeanLabel(comp),
-        comp.coreWindow && "核心样本", "查看攻略"].filter(Boolean).join("，"),
+    events: (comp: OverviewComp, condition?: string) => ({
+      "aria-label": [comp.name, condition && "条件 " + condition, "均名 " + overviewMeanLabel(comp),
+        !tierWall && comp.coreWindow && "核心样本", "查看攻略"].filter(Boolean).join("，"),
       "aria-describedby": (selected ?? active?.comp)?.id === comp.id ? id : undefined,
       onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
         if (event.pointerType === "mouse") setHover({ comp, element: event.currentTarget });
@@ -64,13 +64,16 @@ export function useCompOverviewSelection() {
   };
 }
 
-function CompMetrics({ comp }: { comp: OverviewComp }) {
+function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condition?: string; tierWall?: boolean }) {
   return <>
     <strong>{comp.name}</strong>
     <div className="comp-overview-tags">
-      {comp.rating && <span>站内 {comp.rating}</span>}
-      {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
-      {comp.style && <span>{comp.style}</span>}
+      {tierWall ? <span>{comp.playstyle}</span> : <>
+        {comp.rating && <span>站内 {comp.rating}</span>}
+        {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
+        {comp.style && <span>{comp.style}</span>}
+      </>}
+      {condition && <span className="comp-overview-condition">{condition}</span>}
     </div>
     <dl>
       <div><dt>均名</dt><dd>{overviewMeanLabel(comp)}</dd></div>
@@ -82,8 +85,8 @@ function CompMetrics({ comp }: { comp: OverviewComp }) {
   </>;
 }
 
-export function CompOverviewTooltip({ active, id }: {
-  active: NonNullable<ReturnType<typeof useCompOverviewSelection>["active"]>; id: string;
+export function CompOverviewTooltip({ active, id, condition, tierWall }: {
+  active: NonNullable<ReturnType<typeof useCompOverviewSelection>["active"]>; id: string; condition?: string; tierWall?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -108,20 +111,20 @@ export function CompOverviewTooltip({ active, id }: {
   }, [active]);
   return createPortal(<div className="comp-overview-tooltip comp-overview-details" role="tooltip" ref={ref}
     id={id} data-tier={active.comp.tier}>
-    <CompMetrics comp={active.comp} />
+    <CompMetrics comp={active.comp} condition={condition} tierWall={tierWall} />
     <small>查看攻略 <ArrowUpRight size={12} aria-hidden /></small>
   </div>, document.body);
 }
 
-export function CompOverviewDetailCard({ comp, href, id, close }: {
-  comp: OverviewComp; href: string; id: string; close: () => void;
+export function CompOverviewDetailCard({ comp, href, id, close, condition, tierWall }: {
+  comp: OverviewComp; href: string; id: string; close: () => void; condition?: string; tierWall?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => { ref.current?.scrollIntoView({ block: "nearest" }); }, [comp.id]);
   return <section className="comp-overview-detail-card comp-overview-details" ref={ref} id={id} data-tier={comp.tier}
     aria-label={comp.name + "数据"}>
     <button type="button" className="comp-overview-close" aria-label="关闭阵容数据" onClick={close}><X size={16} /></button>
-    <CompMetrics comp={comp} />
+    <CompMetrics comp={comp} condition={condition} tierWall={tierWall} />
     <a href={href} className="text-link">查看攻略 <ArrowUpRight size={14} aria-hidden /></a>
   </section>;
 }

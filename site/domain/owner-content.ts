@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { homeRecommendationGroupLimit, recommendationGroups } from "./guide-family-stats.ts";
 import { recommendationTiers, type PatchRecommendation, type PatchRecommendationBatch } from "./patch-recommendations.ts";
+import { KDA_SERAPHINE_LV7_BOARD_ID } from "./guide-identities.ts";
+import { checkGuideUnlock, guideUnlockExample, guideUnlockTarget, type GuideUnlockExample } from "./guide-unlock-example.ts";
+import { ownerStageIssues, ownerStageSchema, sameOwnerStage, type OwnerStage } from "./owner-guide-stages.ts";
+import type { Section } from "./document";
+import type { Season } from "./types";
 
+export const tierConditionMaxLength = 18;
 export const guideContentBlocks = ["equipment", "body", "conditions", "stats"] as const;
 export const homeContentBlocks = ["intro", "recommendations"] as const;
 export type GuideContentBlock = typeof guideContentBlocks[number];
@@ -41,18 +47,33 @@ const guideFields = z.strictObject({
   opening: z.string().trim().max(1800),
   notes: z.string().trim().max(6000),
   blocks: guideBlocks.optional(),
+  unlockExample: guideUnlockExample.nullable().optional(),
+  stageBoards: z.array(ownerStageSchema).max(32).refine(boards => new Set(boards.map(board => board.teamId)).size === boards.length).optional(),
 });
+const tierConditionText = z.string().trim().max(tierConditionMaxLength);
+const tierCondition = z.strictObject({ label: tierConditionText, itemId: z.string().min(1).max(100).optional() });
+type TierCondition = z.infer<typeof tierCondition>;
 const homeFields = z.strictObject({
   introTitle: z.string().trim().max(120),
   intro: z.string().trim().max(1800),
   blocks: homeBlocks.optional(),
   cardNotes: z.record(teamId, z.string().trim().max(240)).refine(notes => Object.keys(notes).length <= 500).optional(),
+  tierConditions: z.record(teamId, z.union([tierConditionText, tierCondition]))
+    .refine(conditions => Object.keys(conditions).length <= 500).optional(),
   recommendations: z.array(recommendation).max(500).refine(rows =>
     new Set(rows.map(row => JSON.stringify([row.sectionId, row.teamId]))).size === rows.length
   ).optional(),
 });
 export type GuideFields = z.infer<typeof guideFields>;
 export type HomeFields = z.infer<typeof homeFields>;
+
+export function tierConditionForBoard(boardId: string, conditions?: HomeFields["tierConditions"]): TierCondition {
+  const saved = conditions?.[boardId];
+  const fallback = boardId === KDA_SERAPHINE_LV7_BOARD_ID ? { label: "K/DA 转", itemId: "emblem-k-da" } : { label: "" };
+  if (typeof saved === "string") return saved === fallback.label ? fallback : { label: saved };
+  return saved ?? fallback;
+}
+
 const announcementFields = z.strictObject({
   announcementTitle: z.string().trim().min(1).max(120),
   highlights: z.array(z.strictObject({
@@ -73,7 +94,26 @@ export type PreviousRecommendations = { build: string; published?: HomeRecommend
 export type OwnerContentState = {
   revision: number; baseVersion: string; published: GuideFields | HomeFields | AnnouncementFields; draft?: GuideFields | HomeFields | AnnouncementFields;
   previousRecommendations?: PreviousRecommendations;
+  guideOverlayConflicts?: { unlockExample?: { content: GuideUnlockExample | null }; stageBoards?: OwnerStage[] };
+  guideStageRepositoryIds?: string[];
 };
+
+export function setHomeRecommendationTier(rows: HomeRecommendation[], target: Pick<HomeRecommendation, "sectionId" | "teamId">,
+  tier: HomeRecommendation["tier"], currentlyRecommended: boolean): HomeRecommendation[] {
+  const current = rows.find(row => row.sectionId === target.sectionId && row.teamId === target.teamId);
+  if (current?.tier === tier) return rows;
+  const next: HomeRecommendation = { ...target, ...current };
+  if (tier) {
+    next.tier = tier;
+    if (currentlyRecommended && !next.override) next.override = "include";
+  } else {
+    delete next.tier;
+  }
+  if (!current) return [...rows, next];
+  const hasOverrides = next.tier || next.override || next.group || next.position !== undefined ||
+    next.timing !== undefined || next.upgrade !== undefined;
+  return hasOverrides ? rows.map(row => row === current ? next : row) : rows.filter(row => row !== current);
+}
 
 export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: HomeRecommendation): HomeRecommendation[] {
   const index = rows.findIndex(row => row.sectionId === previous.sectionId && row.teamId === previous.teamId);
@@ -89,11 +129,33 @@ export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: Ho
 
 const mutation = { revision: z.number().int().nonnegative(), baseVersion: z.string().min(1).max(512_000).optional(), publish: z.boolean() };
 export const ownerContentMutation = z.union([
-  z.strictObject({ ...mutation, target: guideTarget, fields: guideFields }),
+  z.strictObject({ ...mutation, target: guideTarget, fields: guideFields, acknowledgedWarnings: z.array(z.string().max(320)).max(160).optional() }),
   z.strictObject({ ...mutation, target: homeTarget, fields: homeFields }),
   z.strictObject({ ...mutation, target: announcementTarget, fields: announcementFields }),
 ]);
 export type OwnerContentMutation = z.infer<typeof ownerContentMutation>;
+
+export function guideOverlayIssues(section: Section, current: GuideFields, next: GuideFields, data: Season) {
+  const issues: { severity: "error" | "warning"; message: string }[] = [];
+  if (next.unlockExample && JSON.stringify(next.unlockExample) !== JSON.stringify(current.unlockExample)) {
+    const target = guideUnlockTarget(next.unlockExample.title, data.units);
+    const known = new Set(data.units.map(unit => unit.id));
+    if (!next.unlockExample.lineups.length) issues.push({ severity: "error", message: "请至少添加一组解锁名单，或移除解锁示例" });
+    next.unlockExample.lineups.forEach((lineup, index) => {
+      const prefix = `第 ${index + 1} 组「${lineup.label}」`;
+      if (!lineup.unitIds.length || lineup.unitIds.some(id => !known.has(id)))
+        issues.push({ severity: "error", message: prefix + "含空名单或无效棋子" });
+      const check = checkGuideUnlock(target, lineup, data.units);
+      if (check && !check.satisfied) issues.push({ severity: "warning", message: prefix + " · " + check.message });
+    });
+  }
+  for (const board of next.stageBoards ?? []) {
+    const prior = current.stageBoards?.find(entry => entry.teamId === board.teamId);
+    if (prior && sameOwnerStage(board, prior)) continue;
+    issues.push(...ownerStageIssues(section, board, data));
+  }
+  return issues;
+}
 
 export function applyOwnerHomeRecommendations(
   base: PatchRecommendationBatch | undefined,

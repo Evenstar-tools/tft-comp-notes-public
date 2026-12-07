@@ -239,7 +239,7 @@
   .home-patch-avatars img { width: 32px; height: 32px; }
 }
 
-.home-guide-library {
+:is(.home-guide-library, .home-rating-options) {
   --tier-font: "Palatino Linotype", "Constantia", "Book Antiqua", Georgia, serif;
   --tier-prism-blue: light-dark(#22a9d6, #69d9fa);
   --tier-prism-violet: light-dark(#7c5cd6, #b3a0ff);
@@ -248,10 +248,10 @@
   --tier-prism-green: light-dark(#1ca28a, #66dfc2);
   --tier-prism: linear-gradient(105deg, var(--tier-prism-blue), var(--tier-prism-violet), var(--tier-prism-pink), var(--tier-prism-gold), var(--tier-prism-green));
 }
-.home-guide-library [data-tier^="S"] { --tier-metal: var(--cost-5); }
-.home-guide-library [data-tier^="A"] { --tier-metal: var(--cost-4); }
-.home-guide-library [data-tier="B"] { --tier-metal: var(--cost-3); }
-.home-patch-card[data-tier] {
+:is(.home-guide-library, .home-rating-options) [data-tier^="S"] { --tier-metal: var(--cost-5); }
+:is(.home-guide-library, .home-rating-options) [data-tier^="A"] { --tier-metal: var(--cost-4); }
+:is(.home-guide-library, .home-rating-options) [data-tier="B"] { --tier-metal: var(--cost-3); }
+.home-patch-card:is([data-tier], [data-owner-rating]) {
   --tier-space: 31px;
   --tier-top: 5px;
   --tier-left: 17px;
@@ -272,7 +272,7 @@
   content: ""; position: absolute; inset: -1px -1px auto -1px; height: 2px; border-radius: 10px 10px 0 0; pointer-events: none;
   background: var(--tier-prism); opacity: .88;
 }
-.home-patch-card[data-tier] .home-patch-title { padding-inline-start: var(--tier-space); }
+.home-patch-card:is([data-tier], [data-owner-rating]) .home-patch-title { padding-inline-start: var(--tier-space); }
 .home-patch-tier-mark {
   --tier-metal-light: color-mix(in srgb, var(--tier-metal) 72%, light-dark(#fff0cc, #ffffff));
   --tier-metal-shade: color-mix(in srgb, var(--tier-metal) 74%, light-dark(#1a1004, #141926));
@@ -286,13 +286,34 @@
   --tier-edge: light-dark(#5f4996, #2d2552);
   filter: drop-shadow(0 1px 3px light-dark(rgba(100, 76, 172, .22), rgba(140, 118, 240, .34)));
 }
+.home-rating-trigger {
+  position: absolute; z-index: 2; top: var(--tier-top); left: var(--tier-left);
+  display: grid; place-items: center; min-width: 30px; height: max(34px, calc(38px * var(--tier-scale)));
+  padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.home-rating-trigger .home-patch-tier-mark { position: static; }
+.home-rating-trigger:is(:hover, [data-state="open"]) { background: var(--raised); color: var(--accent); }
+.home-rating-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.home-patch-card[data-owner-rating]:not([data-tier]) .home-rating-trigger { left: calc(var(--tier-left) - 5px); }
+.home-rating-options[data-slot="popover-content"] {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  width: min(12.5rem, calc(100vw - 16px)); padding: 6px;
+  border-color: var(--line); border-radius: 8px; background: var(--panel); color: var(--text);
+}
+.home-rating-options button {
+  min-height: 40px; padding: 2px 4px; white-space: nowrap; border: 1px solid transparent; border-radius: 5px;
+  background: transparent; color: var(--text); font-size: .8125rem;
+}
+.home-rating-options button[data-tier] { color: var(--tier-metal, var(--text)); font: 700 1.125rem var(--tier-font); }
+.home-rating-options button[data-tier="OP"] { color: var(--tier-prism-violet); }
+.home-rating-options button:is(:hover, [aria-pressed="true"]) { border-color: var(--accent); background: var(--raised); }
 @media (max-width: 999px) {
-  .home-patch-card[data-tier] { --tier-top: 3px; --tier-left: 11px; --tier-scale: .84; --tier-space: 27px; }
+  .home-patch-card:is([data-tier], [data-owner-rating]) { --tier-top: 3px; --tier-left: 11px; --tier-scale: .84; --tier-space: 27px; }
   .home-patch-card:is([data-tier$="+"], [data-tier$="-"]) { --tier-space: 35px; }
   .home-patch-card[data-tier="OP"] { --tier-left: 10px; --tier-top: 4px; --tier-space: 48px; }
 }
 @media (max-width: 400px) {
-  .home-patch-card[data-tier] { --tier-top: 6px; --tier-left: 11px; --tier-scale: .80; --tier-space: 26px; }
+  .home-patch-card:is([data-tier], [data-owner-rating]) { --tier-top: 6px; --tier-left: 11px; --tier-scale: .80; --tier-space: 26px; }
   .home-patch-card:is([data-tier$="+"], [data-tier$="-"]) { --tier-space: 34px; }
   .home-patch-card[data-tier="OP"] { --tier-left: 10px; --tier-top: 7px; --tier-space: 46px; }
 }

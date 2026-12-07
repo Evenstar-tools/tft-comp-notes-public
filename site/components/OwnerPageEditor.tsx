@@ -2,11 +2,15 @@
 
 import { ChevronDown, ChevronUp, LayoutList, Pencil, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
-import { announcementFieldNames, guideContentBlocks, homeContentBlocks, type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import { announcementFieldNames, guideContentBlocks, guideOverlayIssues, homeContentBlocks, setHomeRecommendationTier, tierConditionForBoard, tierConditionMaxLength,
+  type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import type { Section } from "@/domain/document";
+import type { Item, Season, Team } from "@/domain/types";
 import { AnnouncementHighlightFields } from "./AnnouncementHighlightFields";
 import { ContentHistoryPanel } from "./ContentHistory";
+import { ItemIcon } from "./ItemIcon";
 import { recommendationTiers } from "@/domain/patch-recommendations";
 import { RecommendationGuidePicker } from "./RecommendationGuidePicker";
 import { RecommendationHistory } from "./RecommendationHistory";
@@ -17,19 +21,24 @@ import currentPatch from "@/data/current-patch.json";
 import { recommendationGroups } from "@/domain/guide-family-stats";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
 
+const OwnerGuideUnlockFields = lazy(() => import("./OwnerGuideUnlockFields").then(module => ({ default: module.OwnerGuideUnlockFields })));
+const OwnerGuideStageFields = lazy(() => import("./OwnerGuideStageFields").then(module => ({ default: module.OwnerGuideStageFields })));
+
 type Fields = PageFields;
 type RecordState<T extends Fields> = PageSnapshot<T> & { working: T; conflicts?: FieldConflict<T>[]; stale?: boolean };
-type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" |
-  "announcementTitle" | "highlights" | "environment" | "lineup" | "review" | "compare" | "discard" | "history";
+type Panel = "identity" | "board" | "copy" | "layout" | "intro" | "recommendations" | "addRecommendation" | "tierCondition" |
+  "unlockExample" | "stageBoards" | "announcementTitle" | "highlights" | "environment" | "lineup" | "review" | "compare" | "discard" | "history";
 type Recommendation = NonNullable<HomeFields["recommendations"]>[number];
 
 const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", conditions: "定阵条件", stats: "对局表现" } as const;
 const homeBlocks = { intro: "首页介绍", recommendations: "本版推荐" } as const;
 const headings = {
   identity: "攻略名称", board: "棋盘名称", copy: "攻略文案", layout: "区块顺序",
-  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？", history: "编辑历史",
+  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", tierCondition: "梯队条件",
+  review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？", history: "编辑历史",
   announcementTitle: announcementFieldNames.announcementTitle, highlights: announcementFieldNames.highlights,
   environment: announcementFieldNames.environment, lineup: announcementFieldNames.lineupIntro,
+  unlockExample: "编辑解锁组别", stageBoards: "编辑过渡盘",
 };
 
 function targetKey(target?: OwnerContentTarget) {
@@ -145,7 +154,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     setFeedback({ key, status: "已应用比较结果" });
   }
 
-  async function persist(publish: boolean) {
+  async function persist(publish: boolean, acknowledgedWarnings?: string[]) {
     if (!target || !record || record.stale || record.conflicts?.length || saving.current) return;
     saving.current = true;
     setBusy(true);
@@ -154,7 +163,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
       const result = await request<PageSnapshot<T>>("/api/owner/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target, revision: record.revision, baseVersion: record.baseVersion, fields: record.working, publish }),
+        body: JSON.stringify({ target, revision: record.revision, baseVersion: record.baseVersion, fields: record.working, publish, acknowledgedWarnings }),
       });
       setRecords(previous => ({ ...previous, [key]: { ...result, working: result.draft ?? result.published } }));
       storeRecovery(cacheKey);
@@ -215,6 +224,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     busy, error: localError, status: localStatus, open, change, persist, compareLatest, resolveConflict,
     hasCloudDraft: !!record?.draft, conflict: !!record?.stale || !!record?.conflicts?.length, conflicts: record?.conflicts,
     previousRecommendations: record?.previousRecommendations,
+    guideOverlayConflicts: record?.guideOverlayConflicts, guideStageRepositoryIds: record?.guideStageRepositoryIds,
     historyUrl: "/api/owner/content/history?" + query, revision: record?.revision,
     savedFields: record?.draft ?? record?.published, restore,
     discardPanel: () => { replaceWorking(panelStart.current); setPanel(undefined); },
@@ -243,7 +253,7 @@ export function OwnerEditFlag<T extends Fields>({ editor, caption = "编辑本�
 }
 
 export function OwnerInlineEdit({ label, caption, onClick }: { label: string; caption?: string; onClick: () => void }) {
-  return <button type="button" className="owner-page-pencil" title={label} aria-label={label} onClick={onClick}>
+  return <button type="button" className="owner-page-pencil" data-caption={!!caption || undefined} title={label} aria-label={label} onClick={onClick}>
     <Pencil size={15} aria-hidden />{caption}
   </button>;
 }
@@ -306,6 +316,10 @@ function RecommendationFields({ fields, choices, selected, select, update, place
   const rows = fields.recommendations ?? [];
   const current = rows.find(row => id(row) === selected);
   const removed = current?.override === "exclude";
+  function changeTier(option: RecommendationChoice, tier: Recommendation["tier"]) {
+    const updated = setHomeRecommendationTier(rows, { sectionId: option.sectionId, teamId: option.teamId }, tier, !!option.currentlyRecommended);
+    if (updated !== rows) update({ recommendations: updated });
+  }
   function edit(option: RecommendationChoice, patch: Partial<Recommendation>, feature = false) {
     const previous = rows.find(row => id(row) === id(option));
     const next: Recommendation = { sectionId: option.sectionId, teamId: option.teamId, ...previous, ...patch };
@@ -343,11 +357,9 @@ function RecommendationFields({ fields, choices, selected, select, update, place
         <legend>强度评级</legend>
         <div className="owner-recommendation-tiers">
           {recommendationTiers.map(tier => <button key={tier} type="button" data-tier={tier} aria-label={tier} aria-pressed={current?.tier === tier}
-            onClick={() => {
-              const nextTier = current?.tier === tier ? undefined : tier;
-              edit(choice, { tier: nextTier, ...(!current?.override && nextTier && choice.currentlyRecommended && { override: "include" }) });
-            }}><span>{tier.replace("-", "–")}</span></button>)}
-          <button type="button" aria-pressed={!current?.tier} onClick={() => edit(choice, { tier: undefined })}>无评级</button>
+            onClick={() => changeTier(choice, current?.tier === tier ? undefined : tier)}>
+            <span>{tier.replace("-", "–")}</span></button>)}
+          <button type="button" aria-pressed={!current?.tier} onClick={() => changeTier(choice, undefined)}>无评级</button>
         </div>
       </fieldset>
       {!removed && <label>本版推荐<select value={current?.override ?? ""} onChange={event => edit(choice, {
@@ -362,7 +374,9 @@ function RecommendationFields({ fields, choices, selected, select, update, place
   </>;
 }
 
-function OwnerDrawer({ label, subtitle, close, children, footer }: { label: string; subtitle?: string; close: () => void; children: ReactNode; footer: ReactNode }) {
+function OwnerDrawer({ label, subtitle, wide, close, children, footer }: {
+  label: string; subtitle?: string; wide?: "unlock" | "stage"; close: () => void; children: ReactNode; footer: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useEffect(() => {
@@ -371,6 +385,7 @@ function OwnerDrawer({ label, subtitle, close, children, footer }: { label: stri
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
   return <dialog ref={ref} className={subtitle ? "owner-page-drawer owner-announcement-drawer" : "owner-page-drawer"}
+    data-guide-panel={wide}
     aria-labelledby={heading} onCancel={event => { event.preventDefault(); close(); }}>
     <header><div><h2 id={heading}>{label}</h2>{subtitle && <p>{subtitle}</p>}</div>
       <button type="button" aria-label="关闭编辑面板" onClick={close}><X size={20} aria-hidden /></button></header>
@@ -396,17 +411,28 @@ function rowDescription(row: Recommendation) {
 }
 
 function explainValue(name: string, value: unknown, choices: RecommendationChoice[]) {
+  if (name === "unlockExample") {
+    const example = value as GuideFields["unlockExample"];
+    return example ? [example.title, ...example.lineups.map(row => row.label + " · " + row.unitIds.join("、"))].join("\n") : "无解锁示例";
+  }
+  if (name === "stageBoards") {
+    const boards = value as GuideFields["stageBoards"];
+    return boards?.map(board => `${board.name} · ${board.population} 级 · ${board.stats ? "每日战绩已选" : "每日战绩关闭"}\n` +
+      board.pieces.map(piece => `${piece.unitId} (${piece.position + 1} 格, ${piece.stars} 星${piece.items.length ? " · " + piece.items.join("、") : ""})`).join("、")
+    ).join("\n") || "无过渡盘";
+  }
   if (name === "highlights" && Array.isArray(value)) return value
     .filter(row => row.text?.trim()).map(row => [row.label, row.text].filter(Boolean).join("：")).join("\n") || "已清空";
   if (name === "environment" && Array.isArray(value)) return value.filter(line => line.trim()).join("\n") || "已清空";
   if (name === "lineupNotes" && value && typeof value === "object") return Object.values(value)
     .filter(Boolean).join("\n") || "已清空";
   if (name === "blocks" && Array.isArray(value)) return value.map(id => blockNames[id]).join(" → ");
-  if (name === "cardNotes" && value && typeof value === "object") return Object.entries(value)
+  if ((name === "cardNotes" || name === "tierConditions") && value && typeof value === "object") return Object.entries(value)
     .map(([id, note]) => {
       const choice = choices.find(entry => entry.teamId === id);
-      return (choice?.boardTitle || choice?.title || "棋盘") + " · " + (note || "已隐藏");
-    }).join("\n") || "恢复原文";
+      const label = typeof note === "string" ? note : note.label;
+      return (choice?.boardTitle || choice?.title || "棋盘") + " · " + (label || "已隐藏");
+    }).join("\n") || (name === "tierConditions" ? "使用默认标记" : "恢复原文");
   if (name === "recommendations" && Array.isArray(value)) return value.map((row: Recommendation) => {
     const choice = choices.find(c => c.teamId === row.teamId);
     return [choice?.boardTitle || choice?.title || "已归档棋盘", rowDescription(row), row.tier && "评级 " + row.tier]
@@ -433,21 +459,28 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
   </div>;
 }
 
-function PublishChanges({ published, working, scope, choices, project }: {
-  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements;
+function PublishChanges({ published, working, scope, choices, project, tierItems }: {
+  published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements; tierItems?: Item[];
 }) {
   const guide = "boardTitle" in working;
   const names = changedFields(published, working) as string[];
   const changes: [string, string][] = [];
   for (const name of names) {
-    if (name === "cardNotes") {
-      const before = (published as HomeFields).cardNotes ?? {};
-      const after = (working as HomeFields).cardNotes ?? {};
+    if (name === "cardNotes" || name === "tierConditions") {
+      const before = (published as HomeFields)[name] ?? {};
+      const after = (working as HomeFields)[name] ?? {};
       for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (before[id] === after[id]) continue;
+        if (JSON.stringify(before[id]) === JSON.stringify(after[id])) continue;
         const board = choices.find(choice => choice.teamId === id);
-        changes.push([board?.boardTitle || board?.title || "攻略卡片短评",
-          after[id] === undefined ? "恢复原文" : after[id] || "已隐藏"]);
+        if (name === "tierConditions") {
+          const { label, itemId } = tierConditionForBoard(id, after);
+          const item = itemId ? tierItems?.find(item => item.id === itemId) : undefined;
+          changes.push([board?.boardTitle || board?.title || "梯队条件",
+            "条件 · " + (label.trim() || "已隐藏") + (item ? " · 图标 " + item.name : "")]);
+        } else {
+          const detail = after[id] === undefined ? "恢复原文" : String(after[id]) || "已隐藏";
+          changes.push([board?.boardTitle || board?.title || "攻略卡片短评", detail]);
+        }
       }
     } else if (name === "recommendations") {
       const before = (published as HomeFields).recommendations ?? [];
@@ -489,17 +522,23 @@ function PublishChanges({ published, working, scope, choices, project }: {
   }
   return <><p className="owner-review-scope">{scope}</p>
     <dl className="owner-publish-diff">{changes.map(([title, detail], i) => <div key={i}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>
-    {guide && <small>此次发布更新攻略页面。站位和配装在对应棋盘单独发布。</small>}</>;
+    </>;
 }
 
-export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string } |
-  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements; onPlaced: (teamId: string) => void } |
+export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string; section: Section; board: Team; data: Season } |
+  { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements;
+    onPlaced: (teamId: string) => void; tierConditionName?: string; tierItems: Item[] } |
   { editor: Editor<AnnouncementFields>; kind: "announcement"; scope: string; impactLabels: Record<string, string> })) {
   const highlightForm = "owner-announcement-highlights";
   const canPublish = useCan("publish");
   const canRestore = useCan("draft:write");
   const panel = editor.active;
+  const reviewForm = "owner-page-publish-review";
   if (!panel || !editor.working) return null;
+  const issues = panel.kind === "review" && props.kind === "guide" && editor.published
+    ? guideOverlayIssues(props.section, editor.published as GuideFields, editor.working as GuideFields, props.data) : [];
+  const warnings = [...new Set(issues.filter(issue => issue.severity === "warning").map(issue => issue.message))];
+  const errors = issues.filter(issue => issue.severity === "error");
   let body: ReactNode;
   if (panel.kind === "discard") {
     body = <p>{editor.hasCloudDraft ? "将恢复到上次保存的云端草稿。" : "将恢复到当前公开版。"}</p>;
@@ -507,8 +546,22 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     body = <ConflictFields conflicts={editor.conflicts ?? []} guide={props.kind === "guide"} choices={props.kind === "home" ? props.choices : []}
       resolve={editor.resolveConflict} close={editor.close} />;
   } else if (panel.kind === "review" && editor.published) {
-    body = <PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
-      project={props.kind === "home" ? props.project : undefined} />;
+    body = <><PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
+      project={props.kind === "home" ? props.project : undefined} tierItems={props.kind === "home" ? props.tierItems : undefined} />
+      <form id={reviewForm} onSubmit={event => {
+        event.preventDefault();
+        if (!errors.length) void editor.persist(true, props.kind === "guide" ? warnings : undefined);
+      }}>
+        {!!errors.length && <ul className="owner-guide-issues" role="alert">{errors.map(({ message }, index) =>
+          <li key={index} data-severity="error">{message}</li>)}</ul>}
+        {!!warnings.length && <fieldset className="owner-guide-confirm">
+          <legend>逐条确认发布提示</legend>
+          {warnings.map(message => <label key={message} className="owner-guide-check">
+            <input type="checkbox" required />{message}
+          </label>)}
+        </fieldset>}
+      </form>
+    </>;
   } else if (props.kind === "announcement") {
     const fields = editor.working as AnnouncementFields;
     const change = editor.change as (fields: Partial<AnnouncementFields>) => void;
@@ -537,9 +590,40 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     </>;
     if (panel.kind === "layout") body = <OrderFields order={fields.blocks ?? [...guideContentBlocks]} labels={guideBlocks}
       onChange={blocks => change({ blocks: blocks as GuideFields["blocks"] })} />;
+    if (panel.kind === "unlockExample" && canPublish) body = <OwnerGuideUnlockFields value={fields.unlockExample}
+      units={props.data.units} pending={editor.guideOverlayConflicts?.unlockExample} change={unlockExample => change({ unlockExample })} />;
+    if (panel.kind === "stageBoards" && canPublish) body = <OwnerGuideStageFields rows={fields.stageBoards ?? []}
+      repositoryIds={editor.guideStageRepositoryIds ?? []} parent={props.board} section={props.section} data={props.data}
+      startNew={panel.entry === "new"} pending={editor.guideOverlayConflicts?.stageBoards} change={stageBoards => change({ stageBoards })} />;
   } else {
     const fields = editor.working as HomeFields;
     const change = editor.change as (fields: Partial<HomeFields>) => void;
+    if (panel.kind === "tierCondition" && panel.entry) {
+      const teamId = panel.entry;
+      const condition = tierConditionForBoard(teamId, fields.tierConditions);
+      const item = props.tierItems.find(item => item.id === condition.itemId);
+      const setCondition = (label: string, itemId?: string) => {
+        const tierConditions = { ...fields.tierConditions };
+        const base = tierConditionForBoard(teamId);
+        const next = { label, itemId: label.trim() ? itemId : undefined };
+        if (next.label === base.label && next.itemId === base.itemId) delete tierConditions[teamId];
+        else tierConditions[teamId] = next;
+        change({ tierConditions });
+      };
+      body = <>
+        <label>条件标记<input maxLength={tierConditionMaxLength} value={condition.label}
+          placeholder="如 K/DA 转，留空隐藏" onChange={event => setCondition(event.target.value, condition.itemId)} /></label>
+        <label><span>装备图标{item && <ItemIcon key={item.id} item={item} size={22} />}</span>
+          <select value={item?.id ?? ""} onChange={event => {
+            const next = props.tierItems.find(item => item.id === event.target.value);
+            setCondition(condition.label || next?.name.slice(0, tierConditionMaxLength) || "", next?.id);
+          }}>
+            <option value="">仅显示文字</option>
+            {props.tierItems.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+      </>;
+    }
     if (panel.kind === "intro") body = <>
       <label>标题<input maxLength={120} value={fields.introTitle} onChange={event => change({ introTitle: event.target.value })} /></label>
       <label>首页介绍<textarea rows={6} maxLength={1800} value={fields.intro} onChange={event => change({ intro: event.target.value })} /></label>
@@ -560,12 +644,15 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     ? panel.entry ? "调整摆放位置" : headings[panel.kind]
     : headings[panel.kind];
   const announcementPanel = props.kind === "announcement" && ["announcementTitle", "highlights", "environment", "lineup"].includes(panel.kind);
-  return <OwnerDrawer key={panel.key + panel.kind} label={heading} subtitle={announcementPanel ? props.scope : undefined} close={editor.close} footer={
+  const subtitle = announcementPanel ? props.scope
+    : panel.kind === "tierCondition" && props.kind === "home" ? props.tierConditionName : undefined;
+  return <OwnerDrawer key={panel.key + panel.kind} label={heading} subtitle={subtitle}
+    wide={panel.kind === "stageBoards" ? "stage" : panel.kind === "unlockExample" ? "unlock" : undefined} close={editor.close} footer={
     panel.kind === "discard" ? <>
       <button type="button" onClick={editor.close}>返回</button><button type="button" onClick={editor.discardLocal}>确认放弃</button>
     </> : panel.kind === "review" ? <>
       <button type="button" disabled={editor.busy} onClick={editor.close}>返回</button>
-      {canPublish && <button type="button" className="owner-page-primary" disabled={editor.busy} onClick={() => void editor.persist(true)}>发布到公开站</button>}
+      {canPublish && <button type="submit" form={reviewForm} className="owner-page-primary" disabled={editor.busy || !!errors.length}>发布到公开站</button>}
     </> : panel.kind === "addRecommendation" || panel.kind === "compare" || panel.kind === "history" ? null : announcementPanel ? <>
       {props.kind === "announcement" && panel.kind === "highlights" && <button type="submit" form={highlightForm} className="owner-highlight-add"
         disabled={(editor.working as AnnouncementFields).highlights.length >= 32}><Plus size={16} aria-hidden />添加一条</button>}
@@ -586,7 +673,7 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
         format={(name, value) => name === "lineupNotes" && props.kind === "announcement" && value && typeof value === "object"
           ? Object.entries(value).filter(([, note]) => note).map(([id, note]) => (props.impactLabels[id] ?? "阵容") + " · " + note).join("\n") || "空白"
           : explainValue(name, value, props.kind === "home" ? props.choices : [])} />}
-    {body}
+    <Suspense fallback={<small role="status">正在载入编辑面板…</small>}>{body}</Suspense>
     {editor.error && <p className="owner-page-error" role="alert">{editor.error}</p>}
     {editor.status && panel.kind !== "review" && <small role="status">{editor.status}</small>}
   </OwnerDrawer>;

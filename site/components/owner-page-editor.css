@@ -11,6 +11,7 @@
   color: var(--muted);
 }
 .owner-page-flag {display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; padding-inline:9px; font-size:.8125rem; white-space:nowrap; border-color: var(--line); margin-inline-start: auto;}
+.owner-page-pencil[data-caption] {display:inline-flex; gap:4px; width:auto; padding-inline:6px; white-space:nowrap; font-size:.8125rem;}
 .owner-page-flag[aria-pressed="true"],.owner-page-flag:hover,.owner-page-pencil:hover,.owner-page-pencil:focus-visible {
   color: var(--accent);
   background: var(--raised);
@@ -162,6 +163,52 @@
 .owner-conflict-review label > span {display:grid; gap:3px; white-space:pre-wrap; overflow-wrap:anywhere;}
 .owner-conflict-review label strong {font-size:.82rem; color:var(--muted);}
 .owner-compare-actions {display:flex; justify-content:flex-end; gap:8px;}
+.owner-page-drawer[data-guide-panel="unlock"] {width: min(520px, 100%);}
+.owner-page-drawer[data-guide-panel="stage"] {width: min(920px, 100%);}
+.owner-guide-fields,.owner-guide-selected {display:grid; gap:10px; min-width:0;}
+.owner-guide-selected {padding-top:10px; border-top:1px solid var(--line);}
+.owner-guide-row {display:flex; gap:8px; align-items:end; flex-wrap:wrap;}
+.owner-guide-row > label:first-child {flex:1 1 12rem; min-width:0;}
+.owner-guide-row > * {max-width:100%;}
+.owner-guide-actions,.owner-guide-stage-actions {display:flex; flex-wrap:wrap; align-items:center; gap:6px;}
+.owner-guide-stage-actions {margin-block:6px;}
+.owner-guide-actions button {display:inline-flex; align-items:center; gap:5px;}
+.owner-guide-actions [aria-pressed=true] {border-color:var(--accent); color:var(--accent);}
+.owner-guide-list,.owner-guide-roster {display:grid; gap:4px; list-style:none; margin:0; padding:0;}
+.owner-guide-list > li {display:grid; grid-template-columns:minmax(0,1fr) repeat(3,auto); gap:4px; align-items:start;}
+.owner-guide-list > li > button:first-child {text-align:left; overflow-wrap:anywhere;}
+.owner-guide-list > li > button > small {display:block; margin-top:2px;}
+.owner-guide-list > li[data-active] > button:first-child {border-color:var(--accent); background:var(--raised);}
+.owner-guide-list button:not(:first-child) {min-width:34px; padding-inline:6px;}
+.owner-guide-roster {display:flex; flex-wrap:wrap; gap:8px;}
+.owner-guide-roster > li {display:grid; justify-items:center; gap:3px;}
+.owner-guide-roster img,.owner-guide-pick-grid img {object-fit:cover; border-radius:4px;}
+.owner-guide-roster > li > div {display:flex; gap:2px;}
+.owner-page-drawer .owner-guide-roster button {min-width:25px; min-height:30px; padding:3px;}
+.owner-guide-pick-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7.4rem),1fr)); gap:4px; margin-block:6px;}
+.owner-guide-pick-grid button {display:flex; align-items:center; gap:5px; text-align:left; overflow-wrap:anywhere;}
+.owner-guide-pick-grid small {grid-column:1/-1; color:var(--muted);}
+.owner-page-fields .owner-guide-check {display:flex; align-items:baseline; gap:8px;}
+.owner-page-fields .owner-guide-check input {width:1rem; height:1rem; flex:none; accent-color:var(--accent);}
+.owner-guide-confirm {min-width:0; border:1px solid var(--line); display:grid; gap:10px;}
+.owner-guide-issues {margin:0; padding-inline-start:20px; font-size:.875rem; overflow-wrap:anywhere;}
+.owner-guide-pending {border-inline-start:2px solid var(--accent); padding-inline:8px; display:grid; gap:4px; justify-items:start;}
+.owner-guide-remove,.owner-guide-issues [data-severity=error] {color:light-dark(#963232,#ff9b9e);}
+[data-unlock-status=missing],.owner-guide-issues [data-severity=warning] {color:light-dark(#855600,#f0c579);}
+[data-unlock-status=pass] {color:light-dark(#12613a,#94d9ab);}
+.owner-guide-stage-preview details {margin-block:8px;}
+.owner-stage-workspace.editor {margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px;}
+.owner-stage-board,.owner-stage-tools {min-width:0; display:grid; gap:6px; align-content:start;}
+.owner-stage-board .owner-guide-actions strong {margin-inline-end:auto;}
+.owner-stage-workspace .piece-editor {max-height:360px; overflow:auto;}
+.owner-stage-tools .unit-browser .filter-bar {flex-wrap:wrap;}
+.owner-stage-tools .unit-browser,.owner-guide-selected .unit-browser {min-width:0;}
+@media (max-width:670px) {
+  .owner-stage-workspace.editor {grid-template-columns:minmax(0,1fr);}
+  .owner-guide-list > li > button:first-child {display:grid; justify-items:start; white-space:normal;}
+  .owner-guide-list > li > button {min-height:42px;}
+  .owner-page-drawer .owner-guide-roster button {min-width:29px; min-height:35px;}
+}
 @media (max-width:600px) {
   .owner-page-flag,.owner-page-pencil {height: 40px;}
   .owner-page-pencil {width:40px;}

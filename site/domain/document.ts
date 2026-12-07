@@ -1,6 +1,7 @@
 import type { PublishedBoardEdit, PublishedBoardLayout, PublishedBoardOverride } from "./published-board-layout";
 import type { HomeFields } from "./owner-content";
 import type { Season, Team } from "./types";
+import type { GuideUnlockExample } from "./guide-unlock-example";
 export interface RichElement {
   text_run?: {
     content: string;
@@ -62,12 +63,12 @@ export interface Section {
   /** Guide-level search nicknames written on the site; they open the default board. */
   searchAliases?: string[];
   /** Temporary unlock rosters shown in the guide prose. */
-  unlockExample?: {
-    title: string;
-    lineups: { label: string; unitIds: string[] }[];
-  };
+  unlockExample?: GuideUnlockExample;
   /** Web guides: boards the daily refresh samples by their fixed roster. */
   statsTeamIds?: string[];
+  /** Stages managed through the page editor use the web guide query plan. */
+  webStageStats?: Record<string, boolean>;
+  webStageParents?: Record<string, string>;
   generatedRegions?: Record<string, { textId: string; imageId: string }>;
   reroll?: {
     entryTeamId?: string;

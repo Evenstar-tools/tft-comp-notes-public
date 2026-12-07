@@ -1,4 +1,4 @@
-export type ContentRevisionKind = "draft" | "publish" | "restore";
+export type ContentRevisionKind = "draft" | "publish" | "restore" | "baseline";
 export type ContentRevision<T extends object> = {
   id: string;
   revision: number;

@@ -29,6 +29,7 @@ import { editorLink, itemLink, posterShareLink, readPosterShare, type PosterShar
 import { smeechGuideHand, smeechUnlockPath } from "@/domain/smeech-links";
 import { posterStageTitle } from "@/domain/poster";
 import { boardStages, readTeamStage, stageLabels } from "@/domain/team-stages";
+import { isOwnerStageParent } from "@/domain/owner-guide-stages";
 import { boardPopulation, traitCounts, traitGroup, usedPopulation } from "@/domain/team";
 import { displayTraitNames } from "@/domain/trait-names.mjs";
 import { heroAugmentForGuide, heroAugmentCategory, omitRepeatedHeroEntry } from "@/domain/hero-augments";
@@ -232,7 +233,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     return canonicalGuidePath(section, team.id, { from: returnTo, stage: stage === mainStage ? undefined : stage, flex });
   }
   const guideHref = publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined;
-  const canEditTarget = cloudOwner && publicationId && guideHref && currentEdition && mainBoardActive && !showFlex;
+  const webStageParent = section.webStageParents?.[team.id];
+  const canPublishPage = session?.permissions?.includes("publish");
+  const canEditTarget = cloudOwner && publicationId && guideHref && currentEdition && mainBoardActive && !showFlex && !webStageParent;
   const ownerEditor = useOwnerPageEditor<GuideFields>(canEditTarget ? { sectionId: section.id, teamId: team.id } : undefined);
   const canEditPositions = canEditTarget && ownerEditor.editing;
   const ownerFields = ownerEditor.previewFields;
@@ -266,7 +269,11 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const swapIds = new Set(sameLevelSwaps.map(({ board }) => board.id));
   const phaseBoards = displayedSystemBoards.filter(board => board.id === team.id || !swapIds.has(board.id));
   const phaseSteps = systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? [], section) : authoredPhases;
-  const linkedPhases = phaseSteps ?? fallbackPhases ?? [];
+  const existingPhases = phaseSteps ?? fallbackPhases ?? [];
+  const stageRouteParent = section.reroll?.stages.find(stage => stage.teamId === team.id && stage.boardRole === "stage")?.parentTeamId;
+  const extraStages = teams.filter(board => section.webStageParents?.[board.id] === (stageRouteParent ?? team.id) &&
+    !existingPhases.some(step => step.team?.id === board.id));
+  const linkedPhases = [...extraStages.map(board => ({ label: guideBoardName(board), text: "", team: board })), ...existingPhases];
   const firstPhases = linkedPhases.length > 3 && linkedPhases.at(-1)?.team
     ? [...linkedPhases.slice(0, 2), linkedPhases.at(-1)!] : linkedPhases.slice(0, 3);
   const remainingPhases = linkedPhases.filter(step => !firstPhases.includes(step));
@@ -301,10 +308,14 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       Boolean(stat.heroAugment) === heroGuide && (!launchStats || recommendationTier(stat) !== "review" && stat.games >= placementBatch.minGames))
     : [];
   const matchingFamily = familyRows.filter(row => row.boards.some(board => board.id === team.id) && familyRosterMatches(row.stat, team));
-  const overall = !fixedStatsOnly && matchingFamily.length === 1 ? matchingFamily[0].stat : undefined;
-  const showMatchStats = mainBoardActive && !showFlex;
+  const managedStageStats = section.webStageStats?.[team.id];
+  const overall = managedStageStats === undefined && !fixedStatsOnly && matchingFamily.length === 1 ? matchingFamily[0].stat : undefined;
+  const showMatchStats = mainBoardActive && !showFlex && managedStageStats !== false;
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
-  const placement = detailView && showMatchStats && !overall && !heroGuide && (!fixedStatsOnly || !team.publishedRosterChanged)
+  const stageSample = managedStageStats && teamPlacement(team, section, "fixed");
+  const placement = managedStageStats !== undefined
+    ? detailView && showMatchStats && stageSample && !stageSample.sourcePeriod && stageSample.games >= placementBatch.minGames ? stageSample : undefined
+    : detailView && showMatchStats && !overall && !heroGuide && (!fixedStatsOnly || !team.publishedRosterChanged)
     ? team.publishedRosterChanged
       ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) ??
         (editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined)
@@ -777,18 +788,20 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const orderedBlocks = preferredBlocks?.some((id, index) => id !== guideContentBlocks[index]) ? preferredBlocks : undefined;
   const hasConditions = !!(equipmentConditions || referenceConditions || conditionEditor);
   const stageCredit = mainBoardActive && !showFlex ? guideStageCredit(section, team.id) : undefined;
-  const unlockExample = detailView && mainBoardActive ? section.unlockExample : undefined;
+  const unlockExample = detailView && mainBoardActive
+    ? ownerFields?.unlockExample !== undefined ? ownerFields.unlockExample : section.unlockExample : undefined;
   const tempo = (tempoPassages.length > 0 || unlockExample || stageCredit || mainBoardActive && (!!advice || !!notes.starHint) || !orderedBlocks && hasConditions || ownerEditor.editing) &&
     <section className="guide-tempo-card" aria-label="节奏与解锁要点">
       {ownerEditor.editing ? <div className="owner-page-anchor" data-owner-selected={ownerEditor.active?.kind === "copy" || undefined}>
         <h3>节奏与解锁要点</h3><OwnerInlineEdit label="编辑攻略文案" onClick={() => ownerEditor.open("copy")} />
+        {canPublishPage && <OwnerInlineEdit label="编辑解锁组别" caption="解锁组别" onClick={() => ownerEditor.open("unlockExample")} />}
       </div> : <h3>节奏与解锁要点</h3>}
       {tempoPassages.map(passage => <p key={passage.source} id={passage.blockId ? "note-" + passage.blockId : undefined}>
         {passage.source === entry && <span className="guide-tempo-tag">进场</span>}{displayTraitNames(passage.text)}
       </p>)}
       {unlockExample && <section className="guide-unlock-example" aria-label={unlockExample.title}>
         <h4>{unlockExample.title}</h4>
-        {unlockExample.lineups.map(({ label, unitIds }) => <ul key={label} role="list" aria-label={label}>
+        {unlockExample.lineups.map(({ label, unitIds }, index) => <ul key={index} role="list" aria-label={label}>
           {unitIds.map(id => {
             const unit = unitMap.get(id);
             return unit && <li key={id}>
@@ -837,7 +850,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const readerBlocks = { equipment, body: tempo, conditions: hasConditions && <section className="owner-page-conditions" aria-label="定阵条件">{conditions}</section>, stats };
   return <>{renderHeader?.(team, detailView ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
     <OwnerEditBar editor={ownerEditor} />
-    <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(team)} />
+    <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(team)}
+      section={section} board={team} data={season} />
     <section className={`guide-reader${section.reroll ? " guide-reroll" : ""}`} aria-label="阵容棋盘与运营">
     {!detailView && simpleStageControls}
     {!detailView && openingLine}
@@ -883,6 +897,12 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           data-owner-selected={ownerEditor.active?.kind === "board" || undefined}>
           <span>{publicBoardName || guideBoardName(team)}</span>{editBoardName}
         </div>}
+        {canPublishPage && ownerEditor.editing && isOwnerStageParent(section, team) && <div className="owner-guide-stage-actions">
+          <button type="button" className="guide-zoom-trigger" onClick={() => ownerEditor.open("stageBoards", "new")}>新增过渡盘</button>
+          <button type="button" className="guide-zoom-trigger" onClick={() => ownerEditor.open("stageBoards")}>管理过渡盘</button>
+        </div>}
+        {canPublishPage && webStageParent && <a className="guide-zoom-trigger"
+          href={canonicalGuidePath(section, webStageParent, { ownerEdit: "1" })}>返回主盘管理过渡盘</a>}
         {detailView && mobileCoreRoles.length > 0 && <div className="guide-mobile-core" aria-label="棋盘核心">
           {mobileCoreRoles.map(role => <span key={role.label + ":" + role.units.join(",")}>
             <b>{role.label}</b> {role.units.map(name).join("、")}
@@ -907,6 +927,14 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           })}</ul>
         </div>
         {nextStageCard}
+        {ownerFields?.stageBoards && <section className="owner-guide-stage-preview" aria-label="过渡盘草稿预览">
+          <h4>过渡盘草稿</h4>
+          {ownerFields.stageBoards.length ? ownerFields.stageBoards.map(stage => <details key={stage.teamId}>
+            <summary>{stage.population}级 · {stage.name}</summary>
+            <Board data={season} pieces={stage.pieces} instrumentPositions={stage.instrumentPositions} readOnly
+              targeting={null} selectedId={null} onCell={() => {}} />
+          </details>) : <p>当前主线无过渡盘。</p>}
+        </section>}
         {detailView && renderPromotionComparison()}
         {stageComparison}
         {flexPreview && <div className="guide-flex-slot" aria-label="灵活位">

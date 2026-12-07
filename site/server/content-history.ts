@@ -22,7 +22,7 @@ export async function readContentHistory<T extends object>({ scope, target, draf
   const [history, edited, published] = await Promise.all([
     db.prepare(`SELECT * FROM owner_content_revisions WHERE ${targetFilter} ${newestFirst} LIMIT ?`)
       .bind(scope, target, draftKey, limit).all<RevisionRow>(),
-    db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind<>'publish' ${newestFirst} LIMIT 1`)
+    db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind IN ('draft','restore') ${newestFirst} LIMIT 1`)
       .bind(scope, target, draftKey).first<RevisionRow>(),
     db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind='publish' ${newestFirst} LIMIT 1`)
       .bind(scope, target, draftKey).first<RevisionRow>(),
@@ -41,7 +41,7 @@ export async function readContentRevision<T extends object>({ scope, target, dra
 
 export function contentRevisionWrites(
   { scope, target, draftKey }: ContentHistoryKey, revision: number, kind: ContentRevisionKind,
-  fields: object, actor: Actor, at = Date.now(),
+  fields: object, actor: Actor, at = Date.now(), baseline?: object,
 ) {
   const db = database();
   const body = serializeContentFields(fields);
@@ -51,10 +51,16 @@ export function contentRevisionWrites(
     db.prepare(`INSERT INTO owner_content_revisions (id,scope,target,draft_key,revision,kind,body,author_id,author_name,created_at)
       SELECT ?,?,?,?,?,?,?,?,?,? WHERE changes()=1 AND (
         ?<>'draft' OR ? IS NOT (SELECT body FROM owner_content_revisions WHERE ${targetFilter} ${newestFirst} LIMIT 1)
+      )
+      UNION ALL
+      SELECT ?,?,?,?,?,'baseline',?,?,?,? WHERE changes()=1 AND ? IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM owner_content_revisions WHERE ${targetFilter} AND kind='baseline'
       )`).bind(randomUUID(), scope, target, draftKey, revision, kind, body, actor.userId, actor.displayName, at,
-      kind, body, scope, target, draftKey),
-    db.prepare(`DELETE FROM owner_content_revisions WHERE changes()=1 AND id IN (
-      SELECT id FROM owner_content_revisions WHERE ${targetFilter} AND kind<>'publish' ${newestFirst} LIMIT -1 OFFSET ?
+      kind, body, scope, target, draftKey,
+      randomUUID(), scope, target, draftKey, revision - 1, baseline ? serializeContentFields(baseline) : null,
+      actor.userId, actor.displayName, at - 1, baseline ? 1 : null, scope, target, draftKey),
+    db.prepare(`DELETE FROM owner_content_revisions WHERE changes()>0 AND id IN (
+      SELECT id FROM owner_content_revisions WHERE ${targetFilter} AND kind IN ('draft','restore') ${newestFirst} LIMIT -1 OFFSET ?
     )`).bind(scope, target, draftKey, limit),
   ];
 }

@@ -258,7 +258,7 @@ function withGameData(section: Section, data: Season): Section {
   const pieces = teams.flatMap(team => [team, ...Object.values(team.stages ?? {})].flatMap(board => board.pieces))
     .flatMap(piece => piece.alternate ? [piece, piece.alternate] : [piece]);
   const conditions = teams.flatMap(team => [...(team.conditions ?? []), ...(team.guideConditions ?? [])].filter(rule => "itemId" in rule));
-  const unitIds = new Set(pieces.map(piece => piece.unitId));
+  const unitIds = new Set([...pieces.map(piece => piece.unitId), ...section.unlockExample?.lineups.flatMap(row => row.unitIds) ?? []]);
   const currentEdition = sameEdition(snapshot.id, season.id);
   const executionUnits = currentEdition ? guideExecutionUnitIds(section.id, teams) : [];
   const availableUnits = new Map(snapshot.units.map(unit => [unit.id, unit]));

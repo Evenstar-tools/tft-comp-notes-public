@@ -2,6 +2,7 @@ import type { Publication, Section } from "./document";
 import { sectionTeams, sharedConditionBoard } from "./document-flow.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
 import { allowsWebGuideStats, type PlacementBatch } from "./guide-placement.ts";
+import { boardLevel } from "./guide-reading.ts";
 import { usedPopulation } from "./team.ts";
 import type { Piece, Season, Team, TeamCondition } from "./types";
 import { sameEdition } from "./version-updates.ts";
@@ -77,16 +78,19 @@ export function publishedBoardRefreshPlan(
     const overridden = new Set((publication.boardOverrides ?? [])
       .filter(edit => edit.sectionId === sectionId && effectiveIds.has(edit.teamId) && sameEdition(edit.edition, data.id))
       .map(edit => edit.teamId));
-    if (!overridden.size && !webGuide) return [];
+    if (!overridden.size && !webGuide && !section.webStageStats) return [];
     const shared = sharedRequirements(section);
     return teams.flatMap(team => {
       const teamId = team.id;
-      if (webGuide ? !allowsWebGuideStats(section, teamId)
-        : !team.publishedRosterNeedsReview && !(team.publishedRosterChanged && overridden.has(teamId))) return [];
+      const webStage = section.webStageStats?.[teamId];
+      const enrolled = webStage ?? (webGuide ? allowsWebGuideStats(section, teamId) : undefined);
+      const originalChanged = team.publishedRosterNeedsReview || (team.publishedRosterChanged && overridden.has(teamId));
+      if (enrolled === false || (enrolled === undefined && !originalChanged)) return [];
       const roster = team.pieces.map(piece => piece.unitId).sort();
       const signature = boardQuerySignature(team.pieces);
       const population = usedPopulation(team.pieces);
-      if (!supportsOrdinaryBoardQuery(section, team, data, shared) || roster.some(id => !unitIds[id])) {
+      if ((webStage && population !== boardLevel(section, team)) ||
+        !supportsOrdinaryBoardQuery(section, team, data, shared) || roster.some(id => !unitIds[id])) {
         // Preserve the signature shape used for reviews of active boards.
         review.push({ sectionId, teamId, signature: JSON.stringify([signature, shared, requiredConditionKeys(team.conditions),
           restrictedEquipment(team, data), false]) });
@@ -99,7 +103,7 @@ export function publishedBoardRefreshPlan(
         return [];
       }
       return [{ sectionId, teamId, population, roster, units: roster.map(id => unitIds[id] + "-1"), signature,
-        ...(webGuide && { webGuide: true as const }) }];
+        ...(enrolled && { webGuide: true as const }) }];
     });
   });
   return { boards, review, ...(sampled.length ? { sampled } : {}) };

@@ -12,11 +12,13 @@ import { guideBoardSearchAliases } from "../domain/guide-slugs.ts";
 import * as time from "../lib/beijing-time.ts";
 import * as gameCount from "../lib/game-count.ts";
 import * as position from "../lib/home-position.ts";
+import * as utils from "../lib/utils.ts";
 
 const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
+  ["@/lib/utils", utils],
   ["@/domain/guide-search", search], ["./recommendation-board-picker.css", {}],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
   ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
@@ -30,6 +32,7 @@ function loadComponent(name) {
   return exports;
 }
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
+imports.set("./ui/popover", loadComponent("ui/popover"));
 const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
 const { reorderRecommendation } = loadComponent("RecommendationPlacement");
 

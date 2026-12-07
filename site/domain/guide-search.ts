@@ -47,7 +47,7 @@ export function guideStyleKey(value: string) {
   return key(value).replace(/^84$/, "速八").replace(/^95$/, "速九")
     .replace(/^[速](\d)/, (_, digit: string) => "速" + digits[Number(digit)])
     .replace(/^(\d)([级费])/, (_, digit: string, label: string) => digits[Number(digit)] + label)
-    .replace(/慢d$/, "慢搜").replace(/运营$/, "");
+    .replace(/慢d$/, "慢搜").replace(/^赌狗$/, "慢搜").replace(/运营$/, "");
 }
 
 export function matchesGuideStyle(actual: string, requested: string) {

@@ -58,6 +58,7 @@ test("uses comparable current samples, exact board links, and existing portrait 
   const [comp] = comps;
   assert.equal(comp.appearances, 0.2);
   assert.equal(comp.rating, "A+");
+  assert.equal(comp.teamId, "landing");
   assert.equal(comp.style, "英雄强化");
   assert.deepEqual(comp.primary, { name: units[0].name, src: "/assets/unit-first.jpg", fallback: units[0].image });
   assert.equal(comp.secondary.src, units[1].image);
@@ -69,6 +70,14 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(build({ ...batch, build: "old" }).comps.length, 0);
   assert.equal(build({ ...batch, totalFinishes: undefined }).comps.length, 0);
   assert.equal(build(batch, [{ ...section, team: { ...team, publishedRosterNeedsReview: true } }]).comps.length, 0);
+});
+
+test("tier cards retain the route playstyle at its higher-level landing board", () => {
+  const guide = { ...section, teams: [{ ...section.teams[0], name: "九级上限" }] };
+  const playstyle = style => build(batch, [{ ...guide, blocks: [{ id: "style", type: "text", text: "打法：" + style }] }]).comps[0].playstyle;
+  assert.equal(playstyle("84"), "84");
+  assert.equal(playstyle("95"), "95");
+  assert.equal(playstyle("2费慢搜"), "低费慢搜");
 });
 
 test("approved current cores can reach T2 or trap, and fill only routes without a native row", () => {
@@ -93,6 +102,7 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   assert.deepEqual(comps.map(comp => comp.id), ["valid", ...coreIds]);
   assert.deepEqual(comps.map(comp => comp.tier), ["hero-augment", "t2", "t2", "trap"]);
   assert.equal(comps[1].guide, "/guides/core-guide?team=core-board");
+  assert.equal(comps[1].teamId, "core-board");
   assert.equal(comps[1].coreWindow, "近三天");
   assert.equal(comps[1].appearances, null);
   assert.equal(comps[1].tier, "t2");
