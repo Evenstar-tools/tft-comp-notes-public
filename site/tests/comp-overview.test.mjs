@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompOverview, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
+import { buildCompOverview, groupOverviewPoints, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, overviewRepresentatives, placeOverviewLabels } from "../domain/comp-overview.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
 
 const patch = { seasonId: "s19-live", build: "6072346", label: "19.1b", effectiveAt: "2026-12-03T00:00:00Z" };
@@ -147,18 +147,48 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   assert.deepEqual(build({ ...batch, isolatedBindings: [{ clusterId: row.clusterId }] }).comps, []);
 });
 
-test("median is independent of input order and bubble displacement keeps metric anchors", () => {
+test("median is independent of input order", () => {
   const values = [0.4, 0.1, 0.7, 0.2];
   assert.equal(overviewMedian(values).toFixed(2), "0.30");
   assert.deepEqual(values, [0.4, 0.1, 0.7, 0.2]);
-  const bubbles = ["a", "b", "c"].map(id => ({ id, x: 70, y: 50, radius: 15 }));
-  const placed = placeOverviewBubbles(bubbles, 142, 122, 52);
-  for (const [index, point] of placed.entries()) {
-    assert.equal(point.anchorX, 70);
-    assert.equal(point.anchorY, 50);
-    assert.ok(Math.hypot(point.x - 70, point.y - 50) <= 52.01);
-    for (const prior of placed.slice(0, index)) assert.ok(Math.hypot(point.x - prior.x, point.y - prior.y) >= 33);
-  }
+});
+
+test("groups overlapping square marks around actual metric anchors", () => {
+  const anchor = Object.freeze({ id: "anchor", x: 50, y: 40, radius: 10 });
+  const same = Object.freeze({ ...anchor, id: "same" });
+  const corner = Object.freeze({ id: "corner", x: 71, y: 61, radius: 8 });
+  const second = Object.freeze({ id: "second", x: 90, y: 61, radius: 10 });
+  const both = Object.freeze({ id: "both", x: 73, y: 41, radius: 10 });
+  const separate = Object.freeze({ id: "separate", x: 50, y: 64, radius: 10 });
+
+  const groups = groupOverviewPoints(Object.freeze([anchor, same, corner, second, both, separate]));
+
+  assert.deepEqual(groups, [
+    { anchor, members: [same, corner, both] },
+    { anchor: second, members: [] },
+    { anchor: separate, members: [] },
+  ]);
+  assert.equal(groups[0].anchor, anchor);
+  assert.equal(groups[1].anchor, second);
+  assert.equal(groups[0].members[1], corner);
+});
+
+test("selects up to three representative comps in each quadrant in sample order", () => {
+  const row = (id, appearances, winRate, games) => ({ id, appearances, winRate, games });
+  const comps = [
+    row("right-high-z", 0.3, 0.19, 400),
+    row("cold-low", 0.08, 0.09, 200),
+    row("right-high-a", 0.4, 0.16, 400),
+    row("low-pick-b", 0.09, 0.16, 400),
+    row("at-medians", 0.2, 0.15, 450),
+    row("popular-low", 0.3, 0.09, 380),
+    row("low-pick-a", 0.05, 0.18, 470),
+    row("popular-high", 0.6, 0.2, 550),
+  ];
+  const expected = ["popular-high", "low-pick-a", "at-medians", "low-pick-b", "right-high-a", "popular-low", "cold-low"];
+
+  assert.deepEqual(overviewRepresentatives(Object.freeze(comps), 0.2, 0.15).map(comp => comp.id), expected);
+  assert.deepEqual(overviewRepresentatives([...comps].reverse(), 0.2, 0.15).map(comp => comp.id), expected);
 });
 
 test("appearance ticks use round steps and cover all data, including exact multiples", () => {

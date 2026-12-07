@@ -1,14 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { compTiers, overviewGroups, overviewHeroGroup, overviewAppearanceAxis, overviewGuideHref, overviewMedian, placeOverviewBubbles, placeOverviewLabels, type CompOverview, type OverviewGroup } from "@/domain/comp-overview";
-import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { compTiers, groupOverviewPoints, overviewGroups, overviewHeroGroup, overviewAppearanceAxis, overviewGuideHref, overviewMedian, overviewRepresentatives, placeOverviewLabels, type CompOverview, type OverviewGroup } from "@/domain/comp-overview";
+import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, overviewPercent, useCompOverviewSelection } from "./CompOverviewDetails";
 
 type BubbleFilter = OverviewGroup | "all";
 const filters = [{ id: "all", label: "常规总览" }, ...overviewGroups] as const;
 const quadrants = ["冷门高上限", "热门强势", "冷门低上限", "热门但登顶难"];
-const winRateTicks = [0, 0.25, 0.5, 0.75, 1];
-const bubbleRadius = (topFourRate: number, compact: boolean) => compact ? 10 + 9 * topFourRate : 15 + 13 * topFourRate;
+const winRateTicks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+const markerSize = (topFourRate: number, compact: boolean) => compact ? 18 + 14 * topFourRate : 24 + 17 * topFourRate;
 
 export function CompBubbleChart({ model, from }: { model?: CompOverview; from: string }) {
   const [filter, setFilter] = useState<BubbleFilter>("all");
@@ -33,6 +33,10 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
 }) {
   const selection = useCompOverviewSelection();
   const plane = useRef<HTMLDivElement>(null);
+  const nearby = useRef<HTMLElement>(null);
+  const nearbyId = useId();
+  const [showAll, setShowAll] = useState(false);
+  const [clusterId, setClusterId] = useState<string>();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const plotted = useMemo(() => comps.flatMap(comp => comp.appearances === null ? [] :
     [{ ...comp, appearances: comp.appearances }]), [comps]);
@@ -48,92 +52,125 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
   }, [hasPlot]);
 
   const visible = comps.filter(comp => filter === "all" || comp.tier === filter);
-  const visiblePlot = plotted.filter(comp => filter === "all" || comp.tier === filter);
   const missingAppearances = visible.filter(comp => comp.appearances === null);
-  const selected = visible.find(comp => comp.id === selection.selected?.id);
   const active = selection.active;
   const { max: maxX, ticks: appearanceTicks } = overviewAppearanceAxis(Math.max(...plotted.map(comp => comp.appearances)));
   const maxY = Math.ceil(Math.max(0.05, ...plotted.map(comp => comp.winRate)) * 20) / 20;
   const medianX = overviewMedian(plotted.map(comp => comp.appearances));
   const medianY = overviewMedian(plotted.map(comp => comp.winRate));
-  const inset = 24;
+  const representatives = overviewRepresentatives(plotted, medianX, medianY);
+  const hasRange = filter === "all" && representatives.length < plotted.length;
+  const visiblePlot = hasRange && !showAll ? representatives : plotted.filter(comp => filter === "all" || comp.tier === filter);
+  const compact = width < 580;
+  const inset = compact ? 14 : 20;
   const x = (value: number) => inset + value / maxX * (width - 2 * inset);
   const y = (value: number) => height - inset - value / maxY * (height - 2 * inset);
-  const layout = useMemo(() => {
-    if (width < 2 * inset || height < 2 * inset) return new Map<string, ReturnType<typeof placeOverviewBubbles>[number]>();
-    const compact = width < 600;
-    const points = plotted.map(comp => ({
-      id: comp.id,
-      x: inset + comp.appearances / maxX * (width - 2 * inset),
-      y: height - inset - comp.winRate / maxY * (height - 2 * inset),
-      radius: bubbleRadius(comp.topFourRate, compact),
-    }));
-    // On narrow plots, place the crowded low-appearance edge before points with room to move right.
-    if (compact) points.sort((a, b) => a.x - b.x);
-    const placed = placeOverviewBubbles(points, width, height, compact ? 88 : 76);
-    return new Map(placed.map(point => [point.id, point]));
-  }, [plotted, width, height, maxX, maxY]);
+  const plotBounds = { left: x(0), right: width - x(maxX) };
+  const points = width > 2 * inset && height > 2 * inset ? [...visiblePlot]
+    .sort((a, b) => b.games - a.games || a.id.localeCompare(b.id))
+    .map(comp => ({
+      id: comp.id, x: x(comp.appearances), y: y(comp.winRate),
+      radius: markerSize(comp.topFourRate, compact) / 2, comp,
+    })) : [];
+  const clusters = groupOverviewPoints(points);
+  const expanded = clusters.find(group => group.members.length && group.anchor.id === clusterId);
+  const expandedId = expanded?.anchor.id;
+  const selected = visible.find(comp => comp.id === selection.selected?.id);
+  const labels = width >= 620 ? placeOverviewLabels(clusters.flatMap(({ anchor, members }) => members.length ? [] : [{
+    ...anchor, name: anchor.comp.name, tier: anchor.comp.tier, appearances: anchor.comp.appearances,
+  }]), width, height, clusters.map(group => group.anchor)) : [];
+  useLayoutEffect(() => {
+    if (expandedId && compact) nearby.current?.scrollIntoView({ block: "nearest" });
+  }, [expandedId, compact]);
 
-  const labels = width >= 620 ? placeOverviewLabels(visiblePlot.flatMap(comp => {
-    const point = layout.get(comp.id);
-    return point ? [{ ...point, name: comp.name, tier: comp.tier, appearances: comp.appearances }] : [];
-  }), width, height) : [];
+  function clearSelection() {
+    selection.reset();
+    setClusterId(undefined);
+  }
 
   return <>
-    <div className="comp-bubble-filters chip-group" role="group" aria-label="按梯队筛选气泡">
-      {filters.map(tier => <button key={tier.id} type="button" className="chip" data-tier={tier.id}
-        aria-pressed={filter === tier.id} onClick={() => { onFilter(tier.id); selection.reset(); }}>
-        {tier.id !== "all" && <i aria-hidden="true" />}{tier.label}
-      </button>)}
+    <div className="comp-bubble-controls">
+      <div className="comp-bubble-filters chip-group" role="group" aria-label="按梯队筛选气泡">
+        {filters.map(tier => <button key={tier.id} type="button" className="chip" data-tier={tier.id}
+          aria-pressed={filter === tier.id} onClick={() => { onFilter(tier.id); clearSelection(); }}>
+          {tier.id !== "all" && <i aria-hidden="true" />}{tier.label}
+        </button>)}
+      </div>
+      {hasRange && <div className="comp-bubble-filters chip-group" role="group" aria-label="气泡显示范围">
+        <button type="button" className="chip" aria-pressed={!showAll} onClick={() => { setShowAll(false); clearSelection(); }}>
+          代表阵容 {representatives.length}
+        </button>
+        <button type="button" className="chip" aria-pressed={showAll} onClick={() => { setShowAll(true); clearSelection(); }}>全部</button>
+      </div>}
     </div>
     {hasPlot && <div className="comp-bubble-frame" aria-label="局均出场与登顶率分布">
       <span className="comp-bubble-y-title">登顶率</span>
       <div className="comp-bubble-plane" ref={plane}>
         {quadrants.map((label, index) => <span key={label} className={"comp-bubble-quadrant q" + index}>{label}</span>)}
         {width > 0 && <div className="comp-bubble-guides" aria-hidden="true">
-          {winRateTicks.map(tick => <div className="comp-bubble-grid-line" style={{ top: y(maxY * tick) }} key={tick}>
-            <span>{Number((maxY * tick * 100).toFixed(1))}%</span>
+          <span className="comp-bubble-axis" style={{ left: x(0), top: y(maxY), height: y(0) - y(maxY) }} />
+          {winRateTicks.map(tick => <div className="comp-bubble-grid-line" style={{ ...plotBounds, top: y(maxY * tick) }} key={tick}>
+            <span style={{ right: `calc(100% + ${inset + 3}px)` }}>{Number((maxY * tick * 100).toFixed(1))}%</span>
           </div>)}
           {appearanceTicks.map(({ value, label }) => <span className="comp-bubble-x-tick" style={{ left: x(value) }} key={value}>
             {label}
           </span>)}
-          <div className="comp-bubble-median median-x" style={{ left: x(medianX) }} />
-          <div className="comp-bubble-median median-y" style={{ top: y(medianY) }} />
-          {visiblePlot.map(comp => {
-            const point = layout.get(comp.id);
-            if (!point) return null;
-            const { anchorX, anchorY } = point;
-            const dx = point.x - anchorX, dy = point.y - anchorY;
-            const shift = Math.hypot(dx, dy);
-            return shift >= 4 && <span key={comp.id} className="comp-bubble-leader" data-active={active?.comp.id === comp.id || undefined}
-              style={{ left: anchorX, top: anchorY, width: shift, rotate: Math.atan2(dy, dx) + "rad" }} />;
-          })}
+          <div className="comp-bubble-median median-x" style={{ left: x(medianX), top: y(maxY), height: y(0) - y(maxY) }} />
+          <div className="comp-bubble-median median-y" style={{ ...plotBounds, top: y(medianY) }} />
           {labels.map(({ id, name, ...style }) => <span key={id} className="comp-bubble-label" style={style}>
             {name}
           </span>)}
         </div>}
-        {visiblePlot.map(comp => {
-          const point = layout.get(comp.id);
-          if (!point) return null;
-          const size = point.radius * 2;
-          return <a key={comp.id} className="comp-bubble-point" data-tier={comp.tier}
+        {clusters.flatMap(({ anchor, members }) => {
+          const { comp } = anchor;
+          const markStyle = { left: anchor.x, top: anchor.y, "--size": anchor.radius * 2 + "px" } as CSSProperties;
+          if (members.length) return [
+            ...members.map(mark => <span key={mark.id} className="comp-bubble-position" aria-hidden="true" data-tier={mark.comp.tier}
+              data-comp-id={mark.id} data-active={selected?.id === mark.id || undefined} style={{ left: mark.x, top: mark.y }} />),
+            <button key={anchor.id} type="button" className="comp-bubble-point comp-bubble-stack" style={markStyle}
+              data-comp-id={anchor.id} data-members={members.length + 1} aria-label={`查看 ${members.length + 1} 套相近阵容`}
+              aria-expanded={expanded?.anchor.id === anchor.id} aria-controls={expanded?.anchor.id === anchor.id ? nearbyId : undefined}
+              onClick={() => {
+                selection.reset();
+                setClusterId(expanded?.anchor.id === anchor.id ? undefined : anchor.id);
+              }}>{members.length + 1}</button>,
+          ];
+          return <a key={comp.id} className="comp-bubble-point" data-tier={comp.tier} data-comp-id={comp.id}
             data-active={active?.comp.id === comp.id || selected?.id === comp.id || undefined}
             href={overviewGuideHref(comp.guide, from)} {...selection.events(comp)}
-            style={{ left: point.x, top: point.y, "--size": size + "px" } as CSSProperties}>
-            <CompPortraits comp={comp} />
+            style={markStyle}>
+            <CompPortraits comp={comp} primaryOnly />
           </a>;
         })}
       </div>
       <span className="comp-bubble-x-title">局均出场</span>
     </div>}
+    {expanded && <section className="comp-bubble-nearby" ref={nearby} id={nearbyId} aria-label="相近阵容">
+      <header>
+        <h3>相近阵容</h3>
+        <button className="comp-overview-close" type="button" aria-label="收起相近阵容" onClick={clearSelection}>×</button>
+      </header>
+      <ul>
+        {[expanded.anchor, ...expanded.members].map(({ comp }) => <li key={comp.id}>
+          <button type="button" data-tier={comp.tier} aria-pressed={selected?.id === comp.id}
+            onClick={() => selection.pick(comp)}>
+            <CompPortraits comp={comp} primaryOnly />
+            <span>{comp.name}</span>
+            <span className="comp-bubble-nearby-metrics" aria-label={`局均出场 ${comp.appearances.toFixed(3)}，登顶率 ${overviewPercent(comp.winRate)}`}>
+              {comp.appearances.toFixed(3)} · {overviewPercent(comp.winRate)}
+            </span>
+          </button>
+        </li>)}
+      </ul>
+    </section>}
     {!visible.length && <p className="comp-overview-empty" role="status">这个梯队暂无阵容</p>}
     {missingAppearances.length > 0 && <div className="comp-bubble-core-set">
       <p>缺同批局均出场</p>
       <ul>{missingAppearances.map(comp => <li key={comp.id} data-tier={comp.tier}>
         <a href={overviewGuideHref(comp.guide, from)} {...selection.events(comp)}
           data-selected={selected?.id === comp.id || undefined}
-          style={{ "--size": bubbleRadius(comp.topFourRate, width < 600) * 2 + "px" } as CSSProperties}>
-          <CompPortraits comp={comp} /><span>{comp.name}</span>
+          style={{ "--size": markerSize(comp.topFourRate, compact) + "px" } as CSSProperties}>
+          <CompPortraits comp={comp} primaryOnly /><span>{comp.name}</span>
         </a>
       </li>)}</ul>
     </div>}
@@ -142,7 +179,9 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
     <div className="comp-bubble-legend">
       {(filter === overviewHeroGroup.id ? [overviewHeroGroup] : compTiers).map(tier =>
         <span data-tier={tier.id} key={tier.id}><i aria-hidden="true" />{tier.label}</span>)}
-      <span className="comp-bubble-key">气泡大小代表前四率高低{hasPlot && " · 虚线为本组中位数 · 细线标出原始位置"}</span>
+      {hasPlot && <span className="comp-bubble-key">头像大小 · 前四率　虚线 · 中位数
+        {clusters.some(group => group.members.length > 0) && "　数字 · 相近阵容"}
+      </span>}
     </div>
     {active && !selected && <CompOverviewTooltip active={active} id={selection.id} />}
   </>;
