@@ -26308,13 +26308,13 @@
       "category": "慢搜阵容",
       "blocks": [
         {
-          "id": "sample-block-0927",
+          "id": "kaisa-juggernaut-entry",
           "type": "text",
-          "text": "德莱文、卡莎和布隆来得多，物理装和肉装都能做，就停七追三。",
+          "text": "德莱文和布隆来得多、能做启动装和肉装，七级先开四主宰稳血。",
           "elements": [
             {
               "text_run": {
-                "content": "德莱文、卡莎和布隆来得多，物理装和肉装都能做，就停七追三。"
+                "content": "德莱文和布隆来得多、能做启动装和肉装，七级先开四主宰稳血。"
               }
             }
           ]
@@ -26340,6 +26340,122 @@
           "text": "打法：三费慢搜"
         },
         {
+          "id": "kaisa-amumu-lv7",
+          "type": "heading",
+          "level": 3,
+          "text": "七级 · 卡莎阿木木",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 卡莎阿木木"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-entry",
+          "type": "text",
+          "text": "卡莎、阿木木来得多，攻速装和肉装都能做时，七级走卡莎阿木木。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "卡莎、阿木木来得多，攻速装和肉装都能做时，七级走卡莎阿木木。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv7-roll",
+          "type": "text",
+          "text": "七级先搜两星卡莎、阿木木，攻速装给卡莎，肉装给阿木木。卡莎和阿木木接近三星就留七追，德莱文有余装、张数也近再一起追。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级先搜两星卡莎、阿木木，攻速装给卡莎，肉装给阿木木。卡莎和阿木木接近三星就留七追，德莱文有余装、张数也近再一起追。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv7-flex",
+          "type": "text",
+          "text": "崔斯特没来先上莎弥拉。解锁薇恩要上不同名的摇滚或花式射手凑够 5 星，卡莎和德莱文两星时再上一张花式就够。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "崔斯特没来先上莎弥拉。解锁薇恩要上不同名的摇滚或花式射手凑够 5 星，卡莎和德莱文两星时再上一张花式就够。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv8",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 补俄洛伊",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 补俄洛伊"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv8-roll",
+          "type": "text",
+          "text": "卡莎三星、阿木木能扛后上八补俄洛伊。崔斯特到手再换下临时打工的莎弥拉，德莱文接剩余物理装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "卡莎三星、阿木木能扛后上八补俄洛伊。崔斯特到手再换下临时打工的莎弥拉，德莱文接剩余物理装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv9",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 补悠米",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 补悠米"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv9-roll",
+          "type": "text",
+          "text": "八级打得过且有钱再升九，补悠米开四大触打击乐。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级打得过且有钱再升九，补悠米开四大触打击乐。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-source",
+          "type": "text",
+          "text": "卡莎阿木木对局来源：DataTFT 灭神杯",
+          "elements": [
+            {
+              "text_run": {
+                "content": "卡莎阿木木对局来源：DataTFT 灭神杯",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://www.datatft.com/mieshencup/rank"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-1020-rhythm",
           "type": "heading",
           "level": 3,
@@ -26350,6 +26466,22 @@
                 "content": "通用运营"
               }
             }
+          ]
+        },
+        {
+          "id": "sample-block-0927",
+          "type": "text",
+          "text": "德莱文、卡莎和布隆来得多，物理装和肉装都能做，就停七追三。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "德莱文、卡莎和布隆来得多，物理装和肉装都能做，就停七追三。"
+              }
+            }
+          ],
+          "boardIds": [
+            "00000000-0000-4000-8000-000000001158",
+            "2c797a5f-2ed1-442c-86b9-f2fe48f39526"
           ]
         },
         {
@@ -26410,6 +26542,12 @@
                 "content": "德莱文站右下角，卡莎靠同侧隔一格。德莱文先做青龙刀和无尽，布隆接肉装，卡莎用轻语补破甲。"
               }
             }
+          ],
+          "boardIds": [
+            "00000000-0000-4000-8000-000000001158",
+            "2c797a5f-2ed1-442c-86b9-f2fe48f39526",
+            "309fc538-9e63-43f5-a1b6-1472c320f278",
+            "2a56c741-65df-4714-8ad9-459dd6ecc00d"
           ]
         },
         {
@@ -26544,10 +26682,359 @@
               }
             }
           ]
+        },
+        {
+          "id": "kaisa-amumu-lv7-amumu-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 卡莎阿木木\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 卡莎阿木木\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv8-amumu-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 补俄洛伊\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 补俄洛伊\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kaisa-amumu-lv9-amumu-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补悠米\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补悠米\n主C：卡莎。鬼索的狂暴之刃、海妖之怒、最后的轻语。\n主坦：阿木木。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：德莱文。朔极之矛、无尽之刃、强袭者的链枷。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
       "teams": [
+        {
+          "id": "309fc538-9e63-43f5-a1b6-1472c320f278",
+          "name": "七级 · 四主宰德莱文卡莎",
+          "category": "待分类",
+          "notes": "德莱文来得多、青龙刀和无尽能做就进。赌德莱文时优先补前排质量。",
+          "revision": 1,
+          "updatedAt": "2026-12-06T15:00:27.633Z",
+          "sectionId": "sample-block-1020",
+          "pieces": [
+            {
+              "instanceId": "add5efd1-1935-4309-91fb-7fc00c7c2bba",
+              "unitId": "gragas",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "d1ceccf1-968d-4bae-adca-56cb7a0e5f1e",
+              "unitId": "braum",
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "0b1ec09b-aa7a-490c-b756-5c9fae16e881",
+              "unitId": "yorick",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "ecd9791b-b923-4c83-8dff-f4faedadecb7",
+              "unitId": "olaf",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "3fbf7605-45ee-4099-b0fd-e9bd27802460",
+              "unitId": "gnar",
+              "stars": 2,
+              "items": [],
+              "position": 23
+            },
+            {
+              "instanceId": "21c8f83c-db16-4d08-9bbc-80de3f917b0e",
+              "unitId": "kai-sa",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "453b2a85-a35a-4a5e-8bab-83054f10cab9",
+              "unitId": "draven",
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            }
+          ],
+          "boardRole": "main"
+        },
+        {
+          "id": "e03d922e-b5be-490c-aaa2-374ec0dc94bd",
+          "name": "七级 · 卡莎阿木木",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-07T10:05:35.022Z",
+          "sectionId": "sample-block-1020",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "bde4992e-e695-4955-a913-0abbab961997",
+              "unitId": "amumu",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "05ed15dd-522d-46d7-ac17-9bbc1b466a0e",
+              "unitId": "braum",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "62f8810e-8832-449c-9571-76971dcef75a",
+              "unitId": "gragas",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3a2e83f8-b5c1-40ba-9703-ed91ad3281eb",
+              "unitId": "twisted-fate",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "e5411287-9e08-43e9-a396-fd4eb99bab5b",
+              "unitId": "vayne",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "0691264b-d734-48e9-a6b6-3eba458a9f1c",
+              "unitId": "draven",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "fccac9e1-5a39-44ce-a61a-74bba02cd435",
+              "unitId": "kai-sa",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9380b415-7d4d-4337-b64a-adc26c607249",
+          "name": "八级 · 补俄洛伊",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-07T10:05:35.022Z",
+          "sectionId": "sample-block-1020",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "ef0301cd-d566-47fa-8686-d106b69af062",
+              "unitId": "amumu",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "294a3e9a-61f1-43de-b663-974fcf2bd043",
+              "unitId": "braum",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5d09b926-ad87-441f-80a5-646cd374ebe4",
+              "unitId": "gragas",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dde3e33c-12dc-4c03-a7a6-6f786cf62ab7",
+              "unitId": "twisted-fate",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "e3423cbb-637e-4314-93ab-663dabd26a80",
+              "unitId": "vayne",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "93d05a13-dc4d-458e-8a90-b8f0ec3d1878",
+              "unitId": "draven",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "4d5e95d4-a911-443b-87c5-3e30b473d5ec",
+              "unitId": "kai-sa",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "3b498409-1d0e-4e2a-b92e-17a5f81c3a04",
+              "unitId": "illaoi",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "0a69cbac-262f-49c9-a33c-758bc0876a86",
+          "name": "九级 · 补悠米",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-07T10:05:35.022Z",
+          "sectionId": "sample-block-1020",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "eabbe56a-02df-443d-96f0-c8371ad83b67",
+              "unitId": "amumu",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "2113c993-2cfb-409b-90fa-5ff855793143",
+              "unitId": "braum",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "eda2deee-fbe7-437d-b920-cdacaba8a07f",
+              "unitId": "gragas",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4cc825ae-e3c8-4195-8081-274562f09f3b",
+              "unitId": "twisted-fate",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "9025fd65-7001-4532-8d1b-b31af4db06aa",
+              "unitId": "vayne",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "35c80221-92b6-4deb-bbfb-e332baaa691d",
+              "unitId": "draven",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "2e395388-d789-4853-8c52-5b5cd97e9a59",
+              "unitId": "kai-sa",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "71c08b56-aafb-41f5-ad10-842a1dabeb34",
+              "unitId": "illaoi",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c3addb1f-cc15-4965-b2eb-7c8dd05ca088",
+              "unitId": "yuumi",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            }
+          ]
+        },
         {
           "id": "00000000-0000-4000-8000-000000001158",
           "name": "七级 · 双C追三",
@@ -26618,7 +27105,8 @@
               ],
               "position": 27
             }
-          ]
+          ],
+          "boardRole": "variant"
         },
         {
           "id": "2c797a5f-2ed1-442c-86b9-f2fe48f39526",
@@ -26699,79 +27187,6 @@
             }
           ],
           "boardRole": "stage"
-        },
-        {
-          "id": "309fc538-9e63-43f5-a1b6-1472c320f278",
-          "name": "七级 · 四主宰德莱文卡莎",
-          "category": "待分类",
-          "notes": "德莱文来得多、青龙刀和无尽能做就进。赌德莱文时优先补前排质量。",
-          "revision": 1,
-          "updatedAt": "2026-12-06T15:00:27.633Z",
-          "sectionId": "sample-block-1020",
-          "pieces": [
-            {
-              "instanceId": "add5efd1-1935-4309-91fb-7fc00c7c2bba",
-              "unitId": "gragas",
-              "stars": 2,
-              "items": [],
-              "position": 1
-            },
-            {
-              "instanceId": "d1ceccf1-968d-4bae-adca-56cb7a0e5f1e",
-              "unitId": "braum",
-              "stars": 2,
-              "items": [
-                "TFT_Item_Crownguard",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor"
-              ],
-              "position": 4
-            },
-            {
-              "instanceId": "0b1ec09b-aa7a-490c-b756-5c9fae16e881",
-              "unitId": "yorick",
-              "stars": 2,
-              "items": [],
-              "position": 6
-            },
-            {
-              "instanceId": "ecd9791b-b923-4c83-8dff-f4faedadecb7",
-              "unitId": "olaf",
-              "stars": 2,
-              "items": [],
-              "position": 8
-            },
-            {
-              "instanceId": "3fbf7605-45ee-4099-b0fd-e9bd27802460",
-              "unitId": "gnar",
-              "stars": 2,
-              "items": [],
-              "position": 23
-            },
-            {
-              "instanceId": "21c8f83c-db16-4d08-9bbc-80de3f917b0e",
-              "unitId": "kai-sa",
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
-                "TFT_Item_LastWhisper"
-              ],
-              "position": 25
-            },
-            {
-              "instanceId": "453b2a85-a35a-4a5e-8bab-83054f10cab9",
-              "unitId": "draven",
-              "stars": 3,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_InfinityEdge",
-                "TFT_Item_PowerGauntlet"
-              ],
-              "position": 27
-            }
-          ],
-          "boardRole": "variant"
         },
         {
           "id": "2a56c741-65df-4714-8ad9-459dd6ecc00d",
@@ -26855,39 +27270,25 @@
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000001158",
-        "name": "七级 · 双C追三",
+        "id": "309fc538-9e63-43f5-a1b6-1472c320f278",
+        "name": "七级 · 四主宰德莱文卡莎",
         "category": "待分类",
-        "notes": "七级追德莱文、卡莎和布隆三星。",
+        "notes": "德莱文来得多、青龙刀和无尽能做就进。赌德莱文时优先补前排质量。",
         "revision": 1,
-        "updatedAt": "2026-11-24T11:25:00.483Z",
+        "updatedAt": "2026-12-06T15:00:27.633Z",
         "sectionId": "sample-block-1020",
         "pieces": [
           {
-            "instanceId": "9f0953b2-e5d2-4178-afe3-ae25f8a9036c",
-            "unitId": "lillia",
+            "instanceId": "add5efd1-1935-4309-91fb-7fc00c7c2bba",
+            "unitId": "gragas",
             "stars": 2,
             "items": [],
             "position": 1
           },
           {
-            "instanceId": "385ec680-13be-400b-bdac-5008d5f12fef",
-            "unitId": "leona",
-            "stars": 1,
-            "items": [],
-            "position": 2
-          },
-          {
-            "instanceId": "b911b6a2-d90a-471d-a96f-001ce90a365b",
-            "unitId": "gragas",
-            "stars": 1,
-            "items": [],
-            "position": 3
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001088",
+            "instanceId": "d1ceccf1-968d-4bae-adca-56cb7a0e5f1e",
             "unitId": "braum",
-            "stars": 3,
+            "stars": 2,
             "items": [
               "TFT_Item_Crownguard",
               "TFT_Item_GargoyleStoneplate",
@@ -26896,16 +27297,30 @@
             "position": 4
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001093",
-            "unitId": "samira",
+            "instanceId": "0b1ec09b-aa7a-490c-b756-5c9fae16e881",
+            "unitId": "yorick",
+            "stars": 2,
+            "items": [],
+            "position": 6
+          },
+          {
+            "instanceId": "ecd9791b-b923-4c83-8dff-f4faedadecb7",
+            "unitId": "olaf",
+            "stars": 2,
+            "items": [],
+            "position": 8
+          },
+          {
+            "instanceId": "3fbf7605-45ee-4099-b0fd-e9bd27802460",
+            "unitId": "gnar",
             "stars": 2,
             "items": [],
             "position": 23
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001124",
+            "instanceId": "21c8f83c-db16-4d08-9bbc-80de3f917b0e",
             "unitId": "kai-sa",
-            "stars": 3,
+            "stars": 2,
             "items": [
               "TFT_Item_GuinsoosRageblade",
               "TFT_Item_RunaansHurricane",
@@ -26914,7 +27329,7 @@
             "position": 25
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001133",
+            "instanceId": "453b2a85-a35a-4a5e-8bab-83054f10cab9",
             "unitId": "draven",
             "stars": 3,
             "items": [
@@ -26924,13 +27339,16 @@
             ],
             "position": 27
           }
-        ]
+        ],
+        "boardRole": "main"
       },
-      "summaryBlockId": "sample-block-0927",
-      "primaryTeamId": "00000000-0000-4000-8000-000000001158",
+      "summaryBlockId": "kaisa-juggernaut-entry",
+      "primaryTeamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
       "stageTeamIds": [
         "2c797a5f-2ed1-442c-86b9-f2fe48f39526",
-        "2a56c741-65df-4714-8ad9-459dd6ecc00d"
+        "2a56c741-65df-4714-8ad9-459dd6ecc00d",
+        "9380b415-7d4d-4337-b64a-adc26c607249",
+        "0a69cbac-262f-49c9-a33c-758bc0876a86"
       ]
     },
     {

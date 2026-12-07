@@ -115,6 +115,7 @@ test("core evidence verifies the actual queries before accepting their declared 
     row.conditions?.trait?.id === "true-damage" && row.conditions?.units?.some(unit => unit.items === 3));
   assert.ok(vlad && draven && senna);
   vlad.url = vlad.url.replace("DA_Vladimir19-1", "DA_Jinx19-1");
+  delete draven.sourcePeriod;
   draven.queryParts[0].excludeUrl = draven.queryParts[0].excludeUrl.replace("DA_Trickshot19_1", "DA_Trickshot19_2");
   senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_3").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
   const originalSenna = senna.url;

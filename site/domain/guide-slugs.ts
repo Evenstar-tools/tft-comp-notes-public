@@ -256,8 +256,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001167": "95-lv9",
   } },
   "sample-block-1020": { slug: "hitmaker-draven", searchAliases: {
+    "lv7-amumu": ["赌卡莎", "卡莎阿木木", "三星卡莎阿木木", "花式卡莎阿木木", "卡莎木木"],
     "lv7-juggernaut": ["四主宰德莱文", "四主宰德莱文卡莎", "四主宰卡莎德莱文"],
   }, boards: {
+    "e03d922e-b5be-490c-aaa2-374ec0dc94bd": "lv7-amumu",
+    "9380b415-7d4d-4337-b64a-adc26c607249": "lv8-amumu",
+    "0a69cbac-262f-49c9-a33c-758bc0876a86": "lv9-amumu",
     "00000000-0000-4000-8000-000000001158": "lv8-kaisa",
     "2c797a5f-2ed1-442c-86b9-f2fe48f39526": "lv8-vayne",
     "309fc538-9e63-43f5-a1b6-1472c320f278": "lv7-juggernaut",
