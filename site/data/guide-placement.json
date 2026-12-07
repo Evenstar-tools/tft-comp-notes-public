@@ -635,6 +635,59 @@
           "seraphine",
           "ziggs"
         ],
+        "units": [
+          {
+            "unitId": "ziggs",
+            "stars": 3
+          },
+          {
+            "unitId": "kobuko",
+            "stars": 3
+          }
+        ]
+      },
+      "roster": [
+        "garen",
+        "kobuko",
+        "lulu",
+        "nidalee",
+        "seraphine",
+        "swain",
+        "teemo",
+        "tristana",
+        "ziggs"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 吉格斯、可酷伯双三星 · 萨勒芬妮同场",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleNote": "只要求吉格斯、可酷伯三星和萨勒芬妮上场，装备和羁绊档位不限。",
+      "placementCounts": [
+        173664,
+        110057,
+        99153,
+        89287,
+        82965,
+        81989,
+        80882,
+        72119
+      ],
+      "games": 790116,
+      "observedOn": "2026-12-07",
+      "mean": 3.92,
+      "topFourRate": 0.5975844053278253,
+      "winRate": 0.21979557432073266,
+      "systemSample": true
+    },
+    {
+      "sectionId": "sample-block-0420",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000042",
+        "coreRoster": [
+          "kobuko",
+          "seraphine",
+          "ziggs"
+        ],
         "traits": {
           "hyperpop": 5
         },
@@ -10306,59 +10359,6 @@
       "mean": 2.0,
       "topFourRate": 1.0,
       "winRate": 0.0
-    },
-    {
-      "sectionId": "sample-block-0420",
-      "conditions": {
-        "kind": "core",
-        "teamId": "00000000-0000-4000-8000-000000000042",
-        "coreRoster": [
-          "kobuko",
-          "seraphine",
-          "ziggs"
-        ],
-        "units": [
-          {
-            "unitId": "ziggs",
-            "stars": 3
-          },
-          {
-            "unitId": "kobuko",
-            "stars": 3
-          }
-        ]
-      },
-      "roster": [
-        "garen",
-        "kobuko",
-        "lulu",
-        "nidalee",
-        "seraphine",
-        "swain",
-        "teemo",
-        "tristana",
-        "ziggs"
-      ],
-      "population": 9,
-      "sampleScope": "全人口 · 吉格斯、可酷伯双三星 · 萨勒芬妮同场",
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
-      "sampleNote": "只要求吉格斯、可酷伯三星和萨勒芬妮上场，装备和羁绊档位不限。",
-      "placementCounts": [
-        173664,
-        110057,
-        99153,
-        89287,
-        82965,
-        81989,
-        80882,
-        72119
-      ],
-      "games": 790116,
-      "observedOn": "2026-12-07",
-      "mean": 3.92,
-      "topFourRate": 0.5975844053278253,
-      "winRate": 0.21979557432073266,
-      "systemSample": true
     }
   ],
   "renataNasusReference": {
