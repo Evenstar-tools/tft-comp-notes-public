@@ -123,10 +123,10 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   });
   const coreGuide = { ...section, id: "core-guide", team: { ...team, id: "core-board" },
     teams: ["stage", "t2-core", "trap-core", "invalid-mean", "too-small", "ordinary", "history", "fixed"].map(id => ({ ...team, id })) };
-  const cores = guide => guide === section ? new Map([["landing", core("landing")]]) : new Map([
+  const cores = guide => guide === section ? new Map([["landing", core("landing", { totalFinishes: 4000 })]]) : new Map([
     ["core-board", core("core-board")], ["stage", core("core-board")],
-    ["t2-core", core("t2-core", { mean: 4.5949 })],
-    ["trap-core", core("trap-core", { mean: 4.60 })],
+    ["t2-core", core("t2-core", { mean: 4.5949, totalFinishes: 2000 })],
+    ["trap-core", core("trap-core", { mean: 4.60, totalFinishes: 99 })],
     ["invalid-mean", core("invalid-mean", { mean: 9 })],
     ["too-small", core("too-small", { games: 99 })],
     ["ordinary", core("ordinary", { systemSample: undefined })],
@@ -140,8 +140,10 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   assert.equal(comps[0].guide, "/guides/core-guide?team=core-board");
   assert.equal(comps[0].teamId, "core-board");
   assert.equal(comps[0].coreWindow, "近三天");
-  assert.equal(comps[0].appearances, null);
-  assert.deepEqual(build({ ...batch, build: "old" }, [coreGuide], cores).comps.map(comp => comp.id), coreIds);
+  assert.deepEqual(comps.map(comp => comp.appearances), [null, 0.4, null, 0.2]);
+  const withoutNative = build({ ...batch, build: "old", totalFinishes: undefined }, [coreGuide], cores).comps;
+  assert.deepEqual(withoutNative.map(comp => comp.id), coreIds);
+  assert.deepEqual(withoutNative.map(comp => comp.appearances), [null, 0.4, null]);
   assert.deepEqual(build({ ...batch, isolatedBindings: [{ clusterId: row.clusterId }] }).comps, []);
 });
 

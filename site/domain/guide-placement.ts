@@ -33,6 +33,8 @@ export interface PlacementRecord {
   sampleNote?: string;
   sampleLabel?: string;
   systemSample?: true;
+  // Unfiltered Explorer finishes captured alongside this system sample.
+  totalFinishes?: number;
   featureOf?: GuideFeatureSystem;
   featureLabel?: string;
   featureReference?: {

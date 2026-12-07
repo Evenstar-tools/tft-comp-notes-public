@@ -2,7 +2,7 @@ import type { Section } from "./document";
 import type { Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
 import type { GuideFeature, GuideFeatureSystem, PlacementRating } from "./guide-placement";
-import { currentRecommendationEvidence, familyMetricValue, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import { currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "./reroll-stages.ts";
@@ -42,7 +42,7 @@ export type CompOverview = {
 };
 type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[] };
 type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "games" | "mean" | "topFourRate" | "winRate" |
-  "window" | "sourcePeriod" | "detailOnly" | "referencesAugment">;
+  "window" | "sourcePeriod" | "detailOnly" | "referencesAugment" | "totalFinishes">;
 type OverviewPatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
 
 export function overviewMeanLabel(comp: Pick<OverviewComp, "mean">) {
@@ -179,13 +179,14 @@ export function buildCompOverview(
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
+      const pickRate = familyPickRate(games, core.totalFinishes);
       candidates.push({
         id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
         hero, boardIds, guide: guideLink(section, team.id), primary, secondary,
         features: featuresFor?.({ sectionId: section.id, teamId: team.id }, mean, data.id),
         rating: ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
-        coreWindow: core.window, mean, winRate, topFourRate, games, appearances: null,
+        coreWindow: core.window, mean, winRate, topFourRate, games, appearances: pickRate === null ? null : pickRate * 8,
       });
       claims.add(boardIds, [team.id]);
     }

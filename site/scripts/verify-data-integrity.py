@@ -1016,6 +1016,13 @@ def check_feature_samples(placement, family_map, errors):
     rows = placement.get("records") or []
     cores = {}
     for row in rows:
+        if "totalFinishes" in row and not row.get("sourcePeriod"):
+            scope = row.get("conditions") or {}
+            overall, games = row["totalFinishes"], row.get("games")
+            if (row.get("systemSample") is not True or scope.get("kind") != "core"
+                    or scope.get("population") is not None or type(overall) is not int
+                    or type(games) is not int or not 0 < games <= overall):
+                errors.append(f"data/guide-placement.json {scope.get('teamId')}：局均出场分母仅用于全人口核心样本，须大于零且不小于样本场数")
         if row.get("systemSample") is True and not row.get("sourcePeriod"):
             key = (row.get("sectionId"), row.get("conditions", {}).get("teamId"))
             cores.setdefault(key, []).append(row)

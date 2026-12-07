@@ -15,15 +15,13 @@ export function CompBubbleChart({ model, from }: { model?: CompOverview; from: s
   const heroView = filter === overviewHeroGroup.id;
   const comps = useMemo(() => model?.comps.filter(comp => (comp.tier === overviewHeroGroup.id) === heroView) ?? [],
     [model, heroView]);
-  const cores = comps.filter(comp => comp.coreWindow).length;
-  const plotted = comps.length - cores;
-  const sampleLabel = heroView ? " 套英雄强化" : " 套体系";
+  const plotted = comps.filter(comp => comp.appearances !== null);
+  const sampleLabel = heroView ? "套英雄强化" : "套阵容";
   return <section className="comp-overview comp-bubble-chart" aria-labelledby="comp-bubble-title">
     <header className="comp-overview-header">
       <h2 id="comp-bubble-title">四象限强度</h2>
-      {model && comps.length > 0 && <p>{cores
-        ? [plotted ? plotted + sampleLabel : undefined, cores + " 套核心样本"].filter(Boolean).join(" · ")
-        : `近 ${model.days} 天 · ${plotted}${sampleLabel}`}</p>}
+      {model && plotted.length > 0 && <p>{!plotted.some(comp => comp.coreWindow) && `近 ${model.days} 天 · `}
+        {plotted.length} {sampleLabel}</p>}
     </header>
     {model?.comps.length ? <CompBubblePlot comps={comps} filter={filter} onFilter={setFilter} from={from} /> :
       <p className="comp-overview-empty">当前版本暂无可比体系样本。</p>}
@@ -51,7 +49,7 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
 
   const visible = comps.filter(comp => filter === "all" || comp.tier === filter);
   const visiblePlot = plotted.filter(comp => filter === "all" || comp.tier === filter);
-  const visibleCores = visible.filter(comp => comp.appearances === null);
+  const missingAppearances = visible.filter(comp => comp.appearances === null);
   const selected = visible.find(comp => comp.id === selection.selected?.id);
   const active = selection.active;
   const { max: maxX, ticks: appearanceTicks } = overviewAppearanceAxis(Math.max(...plotted.map(comp => comp.appearances)));
@@ -129,9 +127,9 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
       <span className="comp-bubble-x-title">局均出场</span>
     </div>}
     {!visible.length && <p className="comp-overview-empty" role="status">这个梯队暂无阵容</p>}
-    {visibleCores.length > 0 && <div className="comp-bubble-core-set">
-      <p>核心样本 · 缺同批局均出场</p>
-      <ul>{visibleCores.map(comp => <li key={comp.id} data-tier={comp.tier}>
+    {missingAppearances.length > 0 && <div className="comp-bubble-core-set">
+      <p>缺同批局均出场</p>
+      <ul>{missingAppearances.map(comp => <li key={comp.id} data-tier={comp.tier}>
         <a href={overviewGuideHref(comp.guide, from)} {...selection.events(comp)}
           data-selected={selected?.id === comp.id || undefined}
           style={{ "--size": bubbleRadius(comp.topFourRate, width < 600) * 2 + "px" } as CSSProperties}>
