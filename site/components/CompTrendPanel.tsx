@@ -5,7 +5,8 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { formatGameCount } from "@/lib/game-count";
 import type { Observation, PlotLine } from "./CompTrendChart";
-import { selectTrendWindow, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
+import { hasTrendComparison, selectTrendWindow, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
+import { overviewGuideHref } from "@/domain/comp-overview";
 import { beijingDateTime } from "@/lib/beijing-time";
 import "./comp-trend-panel.css";
 
@@ -32,21 +33,24 @@ function makePlot(days: string[], tracks: TrendTrack[]) {
   const colors = new Map<string, string>();
   const chartStart = Date.parse(days[0]);
   for (const [index, track] of tracks.entries()) {
-    const key = "s" + index;
     const color = trackColors[index];
     colors.set(track.id, color);
-    let pointCount = 0;
-    let firstDay: number | undefined;
+    let line: PlotLine | undefined;
+    let segment: string | undefined;
     const firstTime = Date.parse(track.points[0].at);
     for (const point of track.points) {
       const row = observations.get(Date.parse(point.at));
       if (!row) continue;
+      if (!line || segment !== point.segment) {
+        line = { key: "s" + lines.length, trackId: track.id, name: track.name, color, pointCount: 0,
+          firstDay: row.time === firstTime && firstTime > chartStart ? row.day : undefined };
+        lines.push(line);
+        segment = point.segment;
+      }
       row.points.set(track.id, point);
-      row.values[key] = point.strength;
-      if (row.time === firstTime && firstTime > chartStart) firstDay = row.day;
-      pointCount += 1;
+      row.values[line.key] = point.strength;
+      line.pointCount += 1;
     }
-    if (pointCount) lines.push({ key, trackId: track.id, color, name: track.name, pointCount, firstDay });
   }
   return { rows: [...observations.values()].sort((a, b) => a.time - b.time), lines, colors };
 }
@@ -78,11 +82,12 @@ function TrendTooltip({ row, tracks, colors, focused, onPreview }: {
   </div>;
 }
 
-function DiscoveryCard({ item }: { item: TrendDiscovery }) {
+function DiscoveryCard({ item, from }: { item: TrendDiscovery; from: string }) {
   const external = item.href?.startsWith("https://");
+  const href = item.href && (external ? item.href : overviewGuideHref(item.href, from));
   const Icon = external ? ArrowUpRight : ChevronRight;
   return <li className="comp-trend-discovery">
-    <h4>{item.href ? <a href={item.href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>{item.name}<Icon size={13} aria-hidden="true" /></a> : item.name}</h4>
+    <h4>{href ? <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>{item.name}<Icon size={13} aria-hidden="true" /></a> : item.name}</h4>
     <p>{[item.reason, item.status].filter(Boolean).join(" · ")}</p>
     {(typeof item.games === "number" || typeof item.mean === "number") && <small>
       {typeof item.mean === "number" && "均名 " + item.mean.toFixed(2)}
@@ -92,7 +97,7 @@ function DiscoveryCard({ item }: { item: TrendDiscovery }) {
   </li>;
 }
 
-export function CompTrendPanel({ model }: { model: CompTrendModel }) {
+export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: string }) {
   const id = useId();
   const [filter, setFilter] = useState("top");
   const [page, setPage] = useState(0);
@@ -117,7 +122,7 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
   const visible = useMemo(() => matches.slice(firstTrack, firstTrack + pageSize), [matches, firstTrack, pageSize]);
   const pinned = visible.find(track => track.id === focused);
   const waitingForComparison = (activeFilter === "up" || activeFilter === "down") &&
-    !ranked.some(track => track.points.length > 1);
+    !ranked.some(track => hasTrendComparison(track, model.days.at(-1)));
   const { rows, lines, colors } = useMemo(() => makePlot(days, visible), [days, visible]);
   const highlighted = hovered ?? pinned?.id;
   const activeRow = rows.find(row => row.time === selectedTime) ?? rows.at(-1);
@@ -129,6 +134,7 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
     return start !== undefined && end !== undefined && time >= start && time <= end;
   });
   const pinnedPoint = pinned && readoutRow?.points.get(pinned.id);
+  const pinnedHref = pinnedPoint?.board ? pinnedPoint.board.href : pinned?.href;
   const pinnedStartsHere = pinnedPoint && lines.some(line => line.trackId === pinned?.id && line.firstDay === readoutRow?.day);
   const costs = [...new Set(ranked.filter(track => track.points.at(-1)?.at === model.days.at(-1))
     .flatMap(track => track.costs))].sort((a, b) => a - b);
@@ -145,6 +151,7 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
   return <section className="comp-trend-panel" id="comp-trends" aria-labelledby={id + "-title"}>
     <header className="comp-trend-header">
       <h2 id={id + "-title"}>阵容趋势</h2>
+      {(model.currentPatchPending && ranked.length > 0) && <p className="comp-trend-empty">当前补丁暂无可比样本，显示历史观测。</p>}
       {ranked.length > 0 && <label className="comp-trend-filter-label">
         <span>筛选</span>
         <select className="comp-trend-filter" aria-label="筛选趋势阵容" value={activeFilter}
@@ -252,12 +259,12 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
                 <div><dt>补丁</dt><dd>{pinnedPoint.patch}</dd></div>
               </dl>
             </> : <span>当天无样本</span>}
-            {pinned.href && <a href={pinnedPoint?.board?.href ?? pinned.href}>查看阵容 <ChevronRight size={13} aria-hidden="true" /></a>}
+            {pinnedHref && <a href={overviewGuideHref(pinnedHref, from)}>查看阵容 <ChevronRight size={13} aria-hidden="true" /></a>}
             {pinnedPoint?.sourceUrl && <a href={pinnedPoint.sourceUrl} target="_blank" rel="noopener">查看数据 <ArrowUpRight size={13} aria-hidden="true" /></a>}
           </div>}
         </div>
       </div>
-      : <p className="comp-trend-empty">{waitingForComparison ? "至少需两天可比样本"
+      : <p className="comp-trend-empty">{waitingForComparison ? "最新观测至少需两天同口径样本"
         : ranked.length ? "当前筛选暂无综合表现数据"
         : "暂无可比样本"}</p>}
     {model.discoveries.length > 0 && <details className="comp-trend-watch">
@@ -266,7 +273,7 @@ export function CompTrendPanel({ model }: { model: CompTrendModel }) {
         const { at, patch } = items[0];
         return <section key={key} className="comp-trend-discovery-group">
           <h3><time dateTime={at.slice(0, 10)}>{archiveDay.format(new Date(at))}</time><span>{patch}</span></h3>
-          <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} />)}</ul>
+          <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} from={from} />)}</ul>
         </section>;
       })}
     </details>}

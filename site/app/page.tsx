@@ -23,6 +23,7 @@ import { buildCompOverview } from "@/domain/comp-overview";
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { GuideList } from "@/components/GuideList";
+import { guideDirectoryCorePlacements } from "@/components/GuidePlacement";
 import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
 import { HomeGuideBanner } from "@/components/GuideNavigation";
@@ -117,7 +118,9 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const trends = live && showingTrends ? homeTrends(live, regularGuides, patch) : undefined;
   const overviewRecommendations = showingOverview ? currentPatchRecommendations(live) : undefined;
   const overview = showingOverview && homeSeason ? buildCompOverview(guideFamilyStats, patch, homeSeason, guides, overviewRecommendations,
-    path => existsSync(join(process.cwd(), "public", path.slice(1)))) : undefined;
+    path => existsSync(join(process.cwd(), "public", path.slice(1))),
+    (section, teams) => guideDirectoryCorePlacements(section, teams, guideFamilyStats, overviewRecommendations?.reviewedRollingPatch,
+      { systemOnly: true })) : undefined;
   return (
     <div className="home-library">
       {live && homeSeason && guides.length ? (

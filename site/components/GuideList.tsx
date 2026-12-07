@@ -81,13 +81,6 @@ function filterView(view: GuideFilters["view"]): View {
   return view === "hero-augments" || isHomeOverview(view) ? view : "regular";
 }
 
-function guideFromTrends(href: string | undefined, home: string) {
-  if (!href?.startsWith("/guides/")) return href;
-  const url = new URL(href, "https://tft.local");
-  url.searchParams.set("from", home);
-  return url.pathname + url.search + url.hash;
-}
-
 function familySortFrom(filters: GuideFilters): FamilySort {
   const metric = filters.metric ?? "mean";
   return { metric, direction: filters.direction ?? (metric === "mean" ? "asc" : "desc") };
@@ -1349,10 +1342,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     ...trends,
     tracks: trends.tracks.map(track => ({
       ...track,
-      href: guideFromTrends(track.href, home),
       recommended: track.recommended && currentHomeRoutes.some(route => track.recommendedKey === route.familyId),
     })),
-    discoveries: trends.discoveries.map(discovery => ({ ...discovery, href: guideFromTrends(discovery.href, home) })),
   };
 
   function handleLibraryClickCapture(event: MouseEvent<HTMLDivElement>) {
@@ -1515,7 +1506,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     {view === "tier-wall" && <CompTierWall model={overview} from={home} />}
     {showingTrends && <>
       <CompBubbleChart model={overview} from={home} />
-      {trendModel ? <CompTrendPanel model={trendModel} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
+      {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
       {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
     </>}
     {!showingOverview && <>

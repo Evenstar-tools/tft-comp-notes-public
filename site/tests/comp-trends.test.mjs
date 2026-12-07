@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCompTrendModel, selectTrendWindow } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
+import { validHomeReturn } from "../lib/home-position.ts";
 
 // Fixed samples keep the scope and continuity checks stable as production archives roll forward.
 const oldBatches = [
@@ -143,6 +144,30 @@ test("each UTC day uses its latest batch for every track without filling back a 
   assert.deepEqual(trend.tracks[0].points.map(point => point.at), dates.slice(1));
   const series = { ...classical, points: classical.points.filter(point => point.batchId !== batches[1].id) };
   assert.deepEqual(build({ ...history, series: [series] }).tracks[0].points.map(point => point.at), [dates[2]]);
+});
+
+test("nearby batches on opposite UTC dates keep only the latest display point and preserve the archive", () => {
+  const dates = ["2026-12-05T23:00:00Z", "2026-12-06T23:40:00Z", "2026-12-07T00:01:00Z",
+    "2026-12-07T00:20:00Z"];
+  const batches = oldBatches.slice(0, dates.length).map((batch, i) => ({ ...batch, capturedAt: dates[i] }));
+  const history = { ...archive, batches, series: [classical] };
+  const trend = build(history);
+  assert.deepEqual(trend.days, [dates[0], dates[3]]);
+  assert.deepEqual(trend.tracks[0].points.map(point => point.at), trend.days);
+  assert.deepEqual(history.batches.map(batch => batch.capturedAt), dates);
+});
+
+test("a pre-effective batch stays historical, and an unavailable board cannot link to a different board", () => {
+  const active = { build: hotfix.build, effectiveAt: "2026-11-24T02:00:00Z", updateId: "s19-pbe-hotfix" };
+  const stale = build(archive, season, active);
+  assert.equal(stale.currentPatchPending, true);
+  assert.equal(stale.tracks[0].recommended, false);
+  const model = buildCompTrendModel(archive, season, new Map([[classical.sectionId, new Set()]]));
+  assert.equal(model.tracks[0].href, undefined);
+  assert.ok(model.tracks[0].points.length);
+  const from = "/?view=comp-trends#comp-trends";
+  assert.equal(validHomeReturn(from), from);
+  assert.equal(validHomeReturn("/?view=tier-wall#comp-trends"), undefined);
 });
 
 test("trend pick rate uses only the total player finishes of the same batch", () => {
@@ -351,6 +376,8 @@ test("strength rising and falling filters follow the four-observation delta thre
   assert.deepEqual(selectTrendWindow([falling, flat, rising], "up", days, "strength").tracks.map(t => t.id), ["rising"]);
   assert.deepEqual(selectTrendWindow([falling, flat, rising], "down", days, "strength").tracks.map(t => t.id), ["falling"]);
   assert.deepEqual(selectTrendWindow([flat, falling, rising], "top", days, "strength").tracks.map(t => t.id), ["rising", "flat", "falling"]);
+  const changed = { ...rising, points: rising.points.map((point, i) => ({ ...point, segment: i < 3 ? "prior" : "latest" })) };
+  assert.deepEqual(selectTrendWindow([changed], "up", days, "strength").tracks, []);
 });
 
 test("appendCompTrendBatch rejects malformed >=100-game regular rows while skipping small samples", () => {

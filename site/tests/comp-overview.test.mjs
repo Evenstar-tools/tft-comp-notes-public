@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompOverview, overviewAppearanceAxis, overviewGuideHref, overviewMedian, overviewTier, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
+import { buildCompOverview, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, overviewTier, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
 
 const patch = { seasonId: "s19-live", build: "6072346", label: "19.1b", effectiveAt: "2026-12-03T00:00:00Z" };
@@ -22,17 +22,33 @@ const batch = {
   rows: [row, { ...row, clusterId: "tiny", games: 99 }, { ...row, clusterId: "bad", winRate: 2 },
     { ...row, clusterId: "unpublished", sectionId: "draft" }, { ...row, clusterId: "missing", teamId: "deleted" }],
 };
-const build = (source = batch, guides = [section]) => buildCompOverview(source, patch, season, guides, {
+const build = (source = batch, guides = [section], cores) => buildCompOverview(source, patch, season, guides, {
   entries: [{ sectionId: section.id, teamId: "landing", tier: "A+" }],
-}, path => path === "/assets/unit-first.jpg");
+}, path => path === "/assets/unit-first.jpg", cores);
 
 test("tiers use the raw mean and apply the T0 win and trap boundaries", () => {
-  assert.equal(overviewTier(4.10, 0.15), "t0");
-  assert.equal(overviewTier(4.10, 0.1499), "t1");
+  assert.equal(overviewTier(4.10, 0.13), "t0");
+  assert.equal(overviewTier(4.10, 0.1299), "t1");
+  assert.equal(overviewTier(4.1001, 0.13), "t1");
   assert.equal(overviewTier(4.28, 0.2), "t1");
   assert.equal(overviewTier(4.2801, 0.2), "t2");
   assert.equal(overviewTier(4.5999, 0.2), "t2");
   assert.equal(overviewTier(4.60, 0.2), "trap");
+  assert.equal(overviewMeanLabel({ mean: 4.1001, tier: "t1" }), "4.1001");
+  assert.equal(overviewMeanLabel({ mean: 4.2801, tier: "t2" }), "4.2801");
+  assert.equal(overviewMeanLabel({ mean: 4.5999, tier: "t2" }), "4.5999");
+});
+
+test("hero augmentation is a separate group after the four tiers, including specially marked boards", () => {
+  const regular = { ...row, heroAugment: false };
+  const specialBoard = { ...section, teams: [{ ...section.teams[0], special: "英雄强化" }] };
+  const heroGuide = { ...section, category: "英雄强化阵容" };
+  const source = { ...batch, rows: [regular] };
+  assert.deepEqual(overviewGroups.map(group => group.id), ["t0", "t1", "t2", "trap", "hero-augment"]);
+  assert.equal(build().comps[0].tier, "hero-augment");
+  assert.equal(build(source, [specialBoard]).comps[0].tier, "hero-augment");
+  assert.equal(build(source, [heroGuide]).comps[0].tier, "hero-augment");
+  assert.equal(build(source).comps[0].tier, "t0");
 });
 
 test("uses comparable current samples, exact board links, and existing portrait paths", () => {
@@ -53,6 +69,35 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(build({ ...batch, build: "old" }).comps.length, 0);
   assert.equal(build({ ...batch, totalFinishes: undefined }).comps.length, 0);
   assert.equal(build(batch, [{ ...section, team: { ...team, publishedRosterNeedsReview: true } }]).comps.length, 0);
+});
+
+test("approved current cores can reach T2 or trap, and fill only routes without a native row", () => {
+  const core = (teamId, extra = {}) => ({
+    systemSample: true, conditions: { kind: "core", teamId }, games: 100,
+    mean: 4.4, winRate: 0.16, topFourRate: 0.6, window: "近三天", ...extra,
+  });
+  const coreGuide = { ...section, id: "core-guide", team: { ...team, id: "core-board" },
+    teams: ["stage", "t2-core", "trap-core", "invalid-mean", "too-small", "ordinary", "history", "fixed"].map(id => ({ ...team, id })) };
+  const cores = guide => guide === section ? new Map([["landing", core("landing")]]) : new Map([
+    ["core-board", core("core-board")], ["stage", core("core-board")],
+    ["t2-core", core("t2-core", { mean: 4.5999 })],
+    ["trap-core", core("trap-core", { mean: 4.60 })],
+    ["invalid-mean", core("invalid-mean", { mean: 9 })],
+    ["too-small", core("too-small", { games: 99 })],
+    ["ordinary", core("ordinary", { systemSample: undefined })],
+    ["history", core("history", { sourcePeriod: { patch: "old" } })],
+    ["fixed", core("fixed", { conditions: { kind: "core", teamId: "fixed", population: 8 } })],
+  ]);
+  const { comps } = build(batch, [section, coreGuide], cores);
+  const coreIds = ["core:core-board", "core:t2-core", "core:trap-core"];
+  assert.deepEqual(comps.map(comp => comp.id), ["valid", ...coreIds]);
+  assert.deepEqual(comps.map(comp => comp.tier), ["hero-augment", "t2", "t2", "trap"]);
+  assert.equal(comps[1].guide, "/guides/core-guide?team=core-board");
+  assert.equal(comps[1].coreWindow, "近三天");
+  assert.equal(comps[1].appearances, null);
+  assert.equal(comps[1].tier, "t2");
+  assert.deepEqual(build({ ...batch, build: "old" }, [coreGuide], cores).comps.map(comp => comp.id), coreIds);
+  assert.deepEqual(build({ ...batch, isolatedBindings: [{ clusterId: row.clusterId }] }).comps, []);
 });
 
 test("median is independent of input order and bubble displacement keeps metric anchors", () => {

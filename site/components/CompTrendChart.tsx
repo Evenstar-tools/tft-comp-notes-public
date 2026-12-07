@@ -65,7 +65,7 @@ export function CompTrendChart({ rows, lines, highlighted, activeDay, onSelect, 
       {orderedLines.map(line => {
         const emphasized = highlighted === line.trackId;
         const opacity = highlighted && !emphasized ? 0.14 : 1;
-        return <Line key={line.trackId} className="comp-trend-curve" type="monotoneX" dataKey={"values." + line.key} name={line.name} stroke={line.color}
+        return <Line key={line.key} className="comp-trend-curve" type="monotoneX" dataKey={"values." + line.key} name={line.name} stroke={line.color}
           strokeWidth={emphasized ? 3.4 : 2.25} strokeLinecap="round" opacity={opacity}
           dot={(emphasized || line.pointCount === 1 || line.firstDay !== undefined) ? ({ cx, cy, payload }) => {
             if (cx == null || cy == null || payload.values[line.key] === undefined) return null;
@@ -82,11 +82,11 @@ export function CompTrendChart({ rows, lines, highlighted, activeDay, onSelect, 
             return <circle cx={cx} cy={cy} r={3.5} fill={line.color} stroke="var(--panel)" strokeWidth={1.4} opacity={opacity} />;
           } : false}
           activeDot={emphasized ? { r: 4.7, stroke: "var(--panel)", strokeWidth: 1.8 } : false}
-          connectNulls isAnimationActive={false} />;
+          isAnimationActive={false} />;
       })}
-      {lines.filter(line => line.pointCount > 1).map(line => <Line key={line.trackId + "-hit"} type="monotoneX"
+      {lines.filter(line => line.pointCount > 1).map(line => <Line key={line.key + "-hit"} type="monotoneX"
         dataKey={"values." + line.key} stroke="transparent" strokeWidth={12} className="comp-trend-hit"
-        tooltipType="none" legendType="none" dot={false} activeDot={false} connectNulls isAnimationActive={false}
+        tooltipType="none" legendType="none" dot={false} activeDot={false} isAnimationActive={false}
         onMouseEnter={() => onHover(line.trackId)} onMouseLeave={() => onHover(undefined)} />)}
       <Tooltip cursor={{ stroke: "var(--muted)", strokeOpacity: 0.6, strokeDasharray: "3 3" }} isAnimationActive={false}
         content={({ active, label }) => renderTooltip(active ? rows.find(row => row.day === Number(label)) : undefined)} />

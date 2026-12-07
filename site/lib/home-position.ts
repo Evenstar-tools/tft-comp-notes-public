@@ -13,5 +13,6 @@ export function homeCardTarget(hash: string) {
 export function validHomeReturn(value: unknown) {
   if (typeof value !== "string" || value.length > 1024 || !/^\/(?:find)?(?:[?#]|$)/.test(value) || /[\r\n\t\\]/.test(value)) return;
   const url = new URL(value, "https://tft.local");
-  if ((url.pathname === "/" || url.pathname === "/find") && (!url.hash || homeCardTarget(url.hash))) return value;
+  const trends = url.pathname === "/" && url.searchParams.get("view") === "comp-trends" && url.hash === "#comp-trends";
+  if ((url.pathname === "/" || url.pathname === "/find") && (!url.hash || homeCardTarget(url.hash) || trends)) return value;
 }

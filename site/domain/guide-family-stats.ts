@@ -38,6 +38,7 @@ export interface GuideFamilyBatch {
   spansBuilds?: boolean;
   rows: GuideFamilyStat[];
   smallSamples?: GuideFamilySmallSample[];
+  isolatedBindings?: { clusterId: string | number }[];
 }
 
 export const placementCutoff = 4.5;
@@ -288,21 +289,31 @@ function homeSelectionPriority(route: HomeRecommendationCandidate) {
   return route.launchOrder !== undefined || (route.override === "include" && !hasHomeRecommendationSample(route.rating)) ? 2 : 3;
 }
 
+export function recommendationRouteClaims() {
+  const boards = new Set<string>();
+  const families = new Set<string>();
+  return {
+    has: (boardIds: readonly string[], familyIds: readonly string[]) =>
+      boardIds.some(id => boards.has(id)) || familyIds.some(id => families.has(id)),
+    add(boardIds: readonly string[], familyIds: readonly string[]) {
+      for (const id of boardIds) boards.add(id);
+      for (const id of familyIds) families.add(id);
+    },
+  };
+}
+
 export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[]) {
   const groups: Record<RecommendationGroup, T[]> = { featured: [], reroll: [], fast8: [], fast9: [], heroAugment: [] };
-  const families = new Set<string>();
-  const boards = new Set<string>();
+  const claims = recommendationRouteClaims();
   const guidesByGroup = new Set<string>();
   const guideKey = (route: T, group = route.group) => group + ":" + route.rating.sectionId;
   const rank = (a: T, b: T) => homeSelectionPriority(a) - homeSelectionPriority(b) || compareHomeRoutes(a, b);
-  const isClaimed = (route: T) => boards.has(route.rating.teamId) || families.has(route.familyId) ||
-    route.relatedFamilyIds?.some(id => families.has(id));
+  const familyIds = (route: T) => [route.familyId, ...(route.relatedFamilyIds ?? [])];
+  const isClaimed = (route: T) => claims.has([route.rating.teamId], familyIds(route));
   function claim(route: T) {
     groups[route.group].push(route);
     guidesByGroup.add(guideKey(route));
-    boards.add(route.rating.teamId);
-    families.add(route.familyId);
-    for (const id of route.relatedFamilyIds ?? []) families.add(id);
+    claims.add([route.rating.teamId], familyIds(route));
   }
 
   const featured = candidates.filter(route => route.group === "featured" && route.override !== "exclude");
