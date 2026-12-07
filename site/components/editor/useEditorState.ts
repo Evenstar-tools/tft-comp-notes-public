@@ -7,8 +7,9 @@ import { readGuideBoardSource, type GuideBoardSource } from "../guide-board-tran
 export function useEditorState(
   ownerMode: boolean,
   setGuideBoardSource: Dispatch<SetStateAction<GuideBoardSource | null>>,
+  initialTeam?: Team,
 ) {
-  const [draftTeam, setDraftTeam] = useState<Team>(emptyTeam);
+  const [draftTeam, setDraftTeam] = useState<Team>(() => initialTeam ?? emptyTeam());
   const [stage, setStage] = useState<BoardStage>("late");
   const team = useMemo(() => readTeamStage(draftTeam, stage), [draftTeam, stage]);
   const lateBoard = readTeamStage(draftTeam, "late");
@@ -25,13 +26,13 @@ export function useEditorState(
     setDraftTeam(next);
     setStage(selectedStage);
     setGuideBoardSource(current => {
-      if (source !== undefined) return source;
+      if (source !== undefined || initialTeam) return source ?? null;
       if (current?.draftId === next.id) return current;
       return readGuideBoardSource(next.id) ?? (!ownerMode && next.sourceGuide ? {
         draftId: next.id, title: next.sourceGuide.title, href: next.sourceGuide.href, sourceGuide: next.sourceGuide,
       } : null);
     });
-  }, [ownerMode]);
+  }, [ownerMode, initialTeam]);
 
   const commit = useCallback((change: (prev: Team) => Team) => {
     const prev = teamRef.current;

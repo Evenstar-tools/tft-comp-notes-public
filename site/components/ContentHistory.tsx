@@ -6,7 +6,7 @@ import { request } from "./api";
 import "./owner-page-editor.css";
 import "./content-history.css";
 
-const kindLabels: Record<ContentRevisionKind, string> = { draft: "草稿", publish: "发布", restore: "恢复" };
+const kindLabels: Record<ContentRevisionKind, string> = { draft: "草稿", publish: "发布", restore: "恢复", baseline: "变更前公开版" };
 const relativeTime = new Intl.RelativeTimeFormat("zh-CN", { numeric: "auto" });
 
 function since(at: number) {

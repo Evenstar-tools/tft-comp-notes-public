@@ -152,6 +152,27 @@ const minimumTraits = 9;
 const minimumMedley = traits[collabIndex].thresholds[0];
 const maxResults = 12;
 const minCounts = traits.map(trait => trait.thresholds[0]);
+
+// Evaluate the roster itself, without the solver's extra cards and role preferences.
+export function smeechRosterCheck(input: SmeechInput) {
+  const members = input.medleyGroup === undefined ? undefined : medleyGroups.get(input.medleyGroup);
+  const counts = new Uint8Array(traits.length);
+  const seen = new Set<number>();
+  for (const id of input.handUnitIds) {
+    const unit = unitById.get(id);
+    if (!unit || seen.has(unit.nameIndex)) continue;
+    seen.add(unit.nameIndex);
+    for (const index of unit.traits) counts[index]++;
+    if (members?.has(id)) counts[collabIndex]++;
+  }
+  for (const id of input.emblems.filter(id => emblemIds.has(id)).slice(0, 3)) counts[traitIndices.get(id)!]++;
+  return {
+    active: minCounts.reduce((sum, min, i) => sum + Number(counts[i] >= min), 0),
+    required: minimumTraits,
+    medley: counts[collabIndex],
+    medleyRequired: members && input.requireMedley3 ? minimumMedley : 0,
+  };
+}
 function traitValue(index: number, count: number) {
   const minimum = minCounts[index];
   if (count < minimum) return Math.max(0, count - 1) * 30 + (count ? 44 : 0);

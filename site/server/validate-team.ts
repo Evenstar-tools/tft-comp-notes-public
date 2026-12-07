@@ -1,32 +1,14 @@
 import { z } from "zod";
 import { mixedForms } from "@/domain/team";
 import { boardStages } from "@/domain/team-stages";
+import { teamBoardSchema } from "@/domain/team-board-schema";
 import { conditionItemCategory, conditionKey } from "@/domain/guide-equipment-conditions";
 import type { BoardSetup, Team } from "@/domain/types";
 import { itemMap, season } from "@/data";
 import augmentCatalog from "@/data/augment-catalog.json";
 import { ApiError } from "./access";
 
-const boardPosition = z.number().int().min(0).max(27);
-const pieceLoadout = z.object({
-  instanceId: z.string().uuid(),
-  unitId: z.string(),
-  stars: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  items: z.array(z.string()).max(3),
-});
-export const teamBoardSchema = z.object({
-  instrumentPositions: z.object({
-    maracas: boardPosition.optional(), rainstick: boardPosition.optional(), infernalIdol: boardPosition.optional(),
-  }).strict().optional(),
-  pieces: z
-    .array(
-      pieceLoadout.extend({
-        position: boardPosition,
-        alternate: pieceLoadout.optional(),
-      }),
-    )
-    .max(28),
-}).strict();
+export { teamBoardSchema };
 const conditionKind = z.enum(["required", "option", "upgrade"]);
 const conditionId = z.string().min(1).max(180);
 const condition = z.union([

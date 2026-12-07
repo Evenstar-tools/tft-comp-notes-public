@@ -400,6 +400,10 @@ export function boardPublicSlug(sectionId: string, teamId: string): string {
   return (guide && mappedSlug(guide.boards, teamId)) ?? teamId;
 }
 
+export function reservedGuideBoardSlugs(sectionId: string) {
+  return Object.values(mappedSlug(guideSlugs, sectionId)?.boards ?? {});
+}
+
 type BoardSlugSection = Pick<Section, "id" | "boardSlugs">;
 
 export function boardPublicSlugFor(section: BoardSlugSection, teamId: string): string {
