@@ -38,7 +38,7 @@ import { PatchRecommendationList, type RecommendationCard } from "./PatchRecomme
 import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { OwnerCardCopy } from "./OwnerCardCopy";
-import { applyOwnerHomeRecommendations, homeContentBlocks, type HomeFields } from "@/domain/owner-content";
+import { applyOwnerHomeRecommendations, homeContentBlocks, setHomeRecommendationTier, type HomeFields } from "@/domain/owner-content";
 import { reorderRecommendation, type RecommendationSlot } from "./RecommendationPlacement";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
@@ -1611,6 +1611,11 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
         onEdit={editRecommendation}
         onEditCopy={canEditCopy ? (sectionId, teamId) => setInlineCopy("recommendation:" + sectionId + ":" + teamId) : undefined}
+        onEditTier={canEditCopy && !ownerEditor.busy ? (sectionId, teamId, tier) => {
+          const rows = ownerEditor.working?.recommendations ?? [];
+          const updated = setHomeRecommendationTier(rows, { sectionId, teamId }, tier, true);
+          if (updated !== rows) ownerEditor.change({ recommendations: updated });
+        } : undefined}
         renderCopyEditor={card => {
           const { sectionId, teamId } = card.rating;
           if (!canEditCopy || ownerEditor.active || inlineCopy !== "recommendation:" + sectionId + ":" + teamId) return;

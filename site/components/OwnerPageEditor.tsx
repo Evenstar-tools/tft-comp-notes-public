@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, LayoutList, Pencil, Plus, X } from "lucide-reac
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { RecommendationPlacement, type ProjectPlacements, type RecommendationChoice } from "./RecommendationPlacement";
-import { announcementFieldNames, guideContentBlocks, homeContentBlocks, type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
+import { announcementFieldNames, guideContentBlocks, homeContentBlocks, setHomeRecommendationTier, type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
 import { AnnouncementHighlightFields } from "./AnnouncementHighlightFields";
 import { ContentHistoryPanel } from "./ContentHistory";
 import { recommendationTiers } from "@/domain/patch-recommendations";
@@ -306,6 +306,10 @@ function RecommendationFields({ fields, choices, selected, select, update, place
   const rows = fields.recommendations ?? [];
   const current = rows.find(row => id(row) === selected);
   const removed = current?.override === "exclude";
+  function changeTier(option: RecommendationChoice, tier: Recommendation["tier"]) {
+    const updated = setHomeRecommendationTier(rows, { sectionId: option.sectionId, teamId: option.teamId }, tier, !!option.currentlyRecommended);
+    if (updated !== rows) update({ recommendations: updated });
+  }
   function edit(option: RecommendationChoice, patch: Partial<Recommendation>, feature = false) {
     const previous = rows.find(row => id(row) === id(option));
     const next: Recommendation = { sectionId: option.sectionId, teamId: option.teamId, ...previous, ...patch };
@@ -343,11 +347,9 @@ function RecommendationFields({ fields, choices, selected, select, update, place
         <legend>强度评级</legend>
         <div className="owner-recommendation-tiers">
           {recommendationTiers.map(tier => <button key={tier} type="button" data-tier={tier} aria-label={tier} aria-pressed={current?.tier === tier}
-            onClick={() => {
-              const nextTier = current?.tier === tier ? undefined : tier;
-              edit(choice, { tier: nextTier, ...(!current?.override && nextTier && choice.currentlyRecommended && { override: "include" }) });
-            }}><span>{tier.replace("-", "–")}</span></button>)}
-          <button type="button" aria-pressed={!current?.tier} onClick={() => edit(choice, { tier: undefined })}>无评级</button>
+            onClick={() => changeTier(choice, current?.tier === tier ? undefined : tier)}>
+            <span>{tier.replace("-", "–")}</span></button>)}
+          <button type="button" aria-pressed={!current?.tier} onClick={() => changeTier(choice, undefined)}>无评级</button>
         </div>
       </fieldset>
       {!removed && <label>本版推荐<select value={current?.override ?? ""} onChange={event => edit(choice, {
