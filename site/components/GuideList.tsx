@@ -1437,7 +1437,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     <OwnerEditBar editor={ownerEditor}
       onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
     <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
-      project={projectPlacements} onPlaced={showPlacement}
+      project={projectPlacements} onPlaced={showPlacement} tierItems={season.items}
       tierConditionName={ownerEditor.active?.kind === "tierCondition"
         ? overview?.comps.find(comp => comp.teamId === ownerEditor.active?.entry)?.name : undefined} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
@@ -1527,7 +1527,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       <a href={homeLink("regular", nextSelections("regular"), "latest", latest ? latestLimit : latestDefaultLimit)} aria-current={latest ? "true" : undefined}
         onClick={event => changeView(event, "regular", "latest")}>最新</a>
     </nav>}
-    {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions}
+    {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
       <CompBubbleChart model={overview} from={home} />

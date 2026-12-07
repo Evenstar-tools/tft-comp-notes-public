@@ -72,6 +72,14 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(build(batch, [{ ...section, team: { ...team, publishedRosterNeedsReview: true } }]).comps.length, 0);
 });
 
+test("tier cards retain the route playstyle at its higher-level landing board", () => {
+  const guide = { ...section, teams: [{ ...section.teams[0], name: "九级上限" }] };
+  const playstyle = style => build(batch, [{ ...guide, blocks: [{ id: "style", type: "text", text: "打法：" + style }] }]).comps[0].playstyle;
+  assert.equal(playstyle("84"), "84");
+  assert.equal(playstyle("95"), "95");
+  assert.equal(playstyle("2费慢搜"), "低费慢搜");
+});
+
 test("approved current cores can reach T2 or trap, and fill only routes without a native row", () => {
   const core = (teamId, extra = {}) => ({
     systemSample: true, conditions: { kind: "core", teamId }, games: 100,

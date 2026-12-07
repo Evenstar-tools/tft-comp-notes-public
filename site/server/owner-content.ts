@@ -609,7 +609,9 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
   if ("tierConditions" in fields && fields.tierConditions) {
     for (const section of sections.values()) for (const board of sectionTeams(section)) {
       const condition = fields.tierConditions[board.id];
-      if (condition !== undefined) details.push(section.title + " / " + guideBoardName(board) + " · 条件 " + (condition || "已隐藏"));
+      if (condition === undefined) continue;
+      const label = typeof condition === "string" ? condition : condition.label;
+      details.push(section.title + " / " + guideBoardName(board) + " · 条件 " + (label || "已隐藏"));
     }
   }
   if ("recommendations" in fields && fields.recommendations) {

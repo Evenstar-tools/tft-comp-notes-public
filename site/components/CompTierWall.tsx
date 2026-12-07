@@ -1,15 +1,17 @@
 "use client";
 
 import { overviewGroups, overviewGuideHref, overviewMeanLabel, type CompOverview } from "@/domain/comp-overview";
-import { tierConditionLabel, type HomeFields } from "@/domain/owner-content";
+import { tierConditionForBoard, type HomeFields } from "@/domain/owner-content";
+import type { Item } from "@/domain/types";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
+import { ItemIcon } from "./ItemIcon";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
-export function CompTierWall({ model, from, conditions, onEditCondition }: {
-  model?: CompOverview; from: string; conditions?: HomeFields["tierConditions"]; onEditCondition?: (teamId: string) => void;
+export function CompTierWall({ model, from, conditions, items, onEditCondition }: {
+  model?: CompOverview; from: string; conditions?: HomeFields["tierConditions"]; items: Item[]; onEditCondition?: (teamId: string) => void;
 }) {
-  const selection = useCompOverviewSelection();
-  const conditionFor = (teamId: string) => tierConditionLabel(teamId, conditions).trim();
+  const selection = useCompOverviewSelection(true);
+  const conditionFor = (teamId: string) => tierConditionForBoard(teamId, conditions);
   return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title">
     <header className="comp-overview-header">
       <h2 id="comp-tier-wall-title">梯队速览</h2>
@@ -23,16 +25,19 @@ export function CompTierWall({ model, from, conditions, onEditCondition }: {
         <div className="comp-tier-comps">
           <ul>{comps.map(comp => {
             const condition = conditionFor(comp.teamId);
+            const label = condition.label.trim();
+            const item = condition.itemId ? items.find(item => item.id === condition.itemId) : undefined;
             return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined}>
               <a href={overviewGuideHref(comp.guide, from)} data-selected={selected?.id === comp.id || undefined}
-                data-core-sample={comp.coreWindow ? true : undefined} {...selection.events(comp, condition)}>
+                data-core-sample={comp.coreWindow ? true : undefined} {...selection.events(comp, label)}>
                 <span className="comp-tier-portrait">
                   <CompPortraits comp={comp} />
-                  {condition && <span className="comp-tier-condition">{condition}</span>}
+                  {label && <span className="comp-tier-condition" data-item={item?.id} aria-hidden>
+                    {item ? <ItemIcon key={item.id} item={item} size={22} /> : label}
+                  </span>}
                 </span>
                 <span className="comp-tier-name">{comp.name}</span>
                 <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>
-                {comp.coreWindow && <span className="comp-tier-core">核心样本</span>}
               </a>
               {onEditCondition && <div className="comp-tier-edit">
                 <OwnerInlineEdit label={"编辑" + comp.name + "的条件"} onClick={() => onEditCondition(comp.teamId)} />
@@ -41,11 +46,11 @@ export function CompTierWall({ model, from, conditions, onEditCondition }: {
           })}</ul>
           {!comps.length && <p>暂无符合条件的体系</p>}
           {selected && <CompOverviewDetailCard comp={selected} href={overviewGuideHref(selected.guide, from)}
-            id={selection.id} close={selection.close} condition={conditionFor(selected.teamId)} />}
+            id={selection.id} close={selection.close} tierWall condition={conditionFor(selected.teamId).label.trim()} />}
         </div>
       </section>;
     }) : <p className="comp-overview-empty">当前版本暂无可比体系样本。</p>}
-    {selection.active && !selection.selected && <CompOverviewTooltip active={selection.active} id={selection.id}
-      condition={conditionFor(selection.active.comp.teamId)} />}
+    {selection.active && !selection.selected && <CompOverviewTooltip active={selection.active} id={selection.id} tierWall
+      condition={conditionFor(selection.active.comp.teamId).label.trim()} />}
   </section>;
 }

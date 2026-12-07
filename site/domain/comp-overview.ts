@@ -2,9 +2,9 @@ import type { Section } from "./document";
 import type { Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
 import type { PlacementRating } from "./guide-placement";
-import { currentRecommendationEvidence, familyMetricValue, formatRecommendationMean, guideFamilyRows, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import { currentRecommendationEvidence, familyMetricValue, formatRecommendationMean, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
-import { guideBoardName, guideFacets, guideLink, guidePlaystyle, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
+import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "./reroll-stages.ts";
 import { currentLaunchGuideFamily } from "./guide-variant-strip.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
@@ -25,7 +25,7 @@ export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
 type Portrait = { name: string; src: string; fallback?: string };
 export type OverviewComp = {
-  id: string; teamId: string; name: string; tier: OverviewGroup; guide: string;
+  id: string; teamId: string; name: string; tier: OverviewGroup; guide: string; playstyle: "低费慢搜" | "84" | "95";
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
 };
@@ -80,6 +80,20 @@ function heroAugmentBoard(section: Section, team: Team) {
     team.category === overviewHeroGroup.label || ("special" in team && team.special === overviewHeroGroup.label);
 }
 
+function overviewStyles(section: Section, team: Team, primary: Team, data: Season): Pick<OverviewComp, "style" | "playstyle"> {
+  const explicit = guidePlaystyle(section, team) ?? guidePlaystyle(section);
+  if (explicit) return { style: explicit, playstyle: explicit };
+  const { style, costs } = guideFacets(section, team, data);
+  const strategy = guideStrategyLabel(section, team, data, primary) ?? style;
+  const rollLevel = guideRollLevel(section, team) ?? (team === primary ? undefined : guideRollLevel(section, primary));
+  const group = recommendationGroup(strategy, costs, rollLevel);
+  const level = boardLevel(section, primary);
+  const playstyle = group === "fast8" ? "84" : group === "fast9" ? "95"
+    : group === "reroll" || /慢[搜D]|赌|追[三3]/i.test(strategy) || (rollLevel !== undefined && rollLevel <= 7) || level < 8
+      ? "低费慢搜" : level >= 9 ? "95" : "84";
+  return { style: style || undefined, playstyle };
+}
+
 export function buildCompOverview(
   batch: GuideFamilyBatch, patch: OverviewPatch | undefined, season: Season,
   sections: Section[], recommendations: PatchRecommendationBatch | undefined, hasAsset: (path: string) => boolean,
@@ -108,11 +122,12 @@ export function buildCompOverview(
       if (claims.has([landing.id], [id])) continue;
       const [primary, secondary] = portraits(carryIds(stat.carryIds, section, landing, data), data.units, hasAsset);
       const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
-      const style = hero ? overviewHeroGroup.label : (guidePlaystyle(section, landing) || guideFacets(section, landing, data).style || undefined);
+      const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
       model.comps.push({
         id, teamId: landing.id, name: displayGuideName(stat.name), tier: hero ? overviewHeroGroup.id : overviewTier(stat.mean, winRate),
         guide: guideLink(section, landing.id), primary, secondary,
-        rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id), style,
+        rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
+        style: hero ? overviewHeroGroup.label : style, playstyle,
         mean: stat.mean, appearances: pickRate * 8, winRate, topFourRate, games: stat.games,
       });
       claims.add(boards.map(board => board.id), [id]);
@@ -131,16 +146,16 @@ export function buildCompOverview(
         !Number.isFinite(topFourRate) || winRate < 0 || winRate > topFourRate || topFourRate > 1) continue;
       const boardIds = [...coresByBoard].filter(([, sample]) => sample.conditions?.teamId === team.id).map(([id]) => id);
       if (claims.has(boardIds, [team.id])) continue;
-      const style = guidePlaystyle(section, team);
+      const { playstyle, style } = overviewStyles(section, team, teams[0] ?? team, data);
       const hero = heroAugmentBoard(section, team);
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
       model.comps.push({
-        id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), style),
+        id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
         tier: hero ? overviewHeroGroup.id : overviewTier(mean, winRate), guide: guideLink(section, team.id), primary, secondary,
         rating: ratings.get(section.id + ":" + team.id),
-        style: hero ? overviewHeroGroup.label : (style || guideFacets(section, team, data).style || undefined),
+        style: hero ? overviewHeroGroup.label : style, playstyle,
         coreWindow: core.window, mean, winRate, topFourRate, games, appearances: null,
       });
       claims.add(boardIds, [team.id]);
