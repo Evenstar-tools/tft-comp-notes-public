@@ -821,6 +821,41 @@ test("a rebuilt fixed-board query retains its named-unit equipment filters", () 
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+test("fixed board refresh totals alternative trait effects without mixing tiers or rosters", () => {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const script = [
+    "import importlib, sys",
+    "from types import SimpleNamespace",
+    "from urllib.parse import urlencode",
+    "sys.path.insert(0, 'scripts')",
+    "mod = importlib.import_module('refresh-guide-distributions')",
+    "tiers = 'DA_TrueDamage19_3,DA_TrueDamage19_4,DA_TrueDamage19_5,DA_TrueDamage19_6'",
+    "senna = 'DA_Senna19'",
+    "def row(roster, traits, counts):",
+    "    return {'units_traits': roster + '|' + traits, 'placement_count': counts, 'total_games': sum(counts)}",
+    "rows = [row(senna, 'DA_TrueDamage19_3&DA_Hitmaker19_1', [1,0,0,0,0,0,0,0]),",
+    "        row(senna, 'DA_TrueDamage19_6&DA_Hitmaker19_1', [0,2,0,0,0,0,0,0]),",
+    "        row(senna, 'DA_TrueDamage19_2&DA_Hitmaker19_1', [0,0,3,0,0,0,0,0]),",
+    "        row(senna, 'DA_TrueDamage19_3', [0,0,0,4,0,0,0,0]),",
+    "        row('DA_Yasuo19', 'DA_TrueDamage19_3&DA_Hitmaker19_1', [0,0,0,0,5,0,0,0])]",
+    "class Session:",
+    "    def __enter__(self): return self",
+    "    def __exit__(self, *args): pass",
+    "    def mount(self, *args): pass",
+    "    def get(self, url, params, timeout):",
+    "        assert url.endswith('exact_units_traits2') and ('trait', tiers) in params",
+    "        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {'data': rows})",
+    "sys.modules['requests'] = SimpleNamespace(Session=Session)",
+    "sys.modules['requests.adapters'] = SimpleNamespace(HTTPAdapter=lambda **kwargs: None)",
+    "sys.modules['urllib3.util.retry'] = SimpleNamespace(Retry=lambda **kwargs: None)",
+    "query = [('tab','comps'), ('set','TFTSet19'), ('queue','1100'), ('patch','19.1'), ('b_patch','b'), ('days',3),",
+    "         ('unit',senna+'-1'), ('trait',tiers), ('trait','DA_Hitmaker19_1')]",
+    "assert mod.fetch_counts(mod.EXPLORER + '?' + urlencode(query), 'TFTSet19') == [1,2,0,0,0,0,0,0]",
+  ].join("\n");
+  const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
 test("a web guide board query is marked and checked on its own fixed roster", () => {
   const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
   const script = [

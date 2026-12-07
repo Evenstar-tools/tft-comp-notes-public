@@ -10124,6 +10124,184 @@
       "mean": 1.48,
       "topFourRate": 0.993421052631579,
       "winRate": 0.6536654135338346
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "core",
+        "teamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
+        "coreRoster": [
+          "amumu",
+          "senna",
+          "yasuo"
+        ],
+        "trait": {
+          "id": "true-damage",
+          "level": 5
+        },
+        "units": [
+          {
+            "unitId": "amumu",
+            "items": 3
+          },
+          {
+            "unitId": "senna",
+            "items": 3
+          },
+          {
+            "unitId": "yasuo",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "amumu",
+        "senna",
+        "yasuo"
+      ],
+      "sampleScope": "5真实伤害 · 赛娜、亚索、阿木木同场且各占满3个装备格 · 不限结算人口、星级和其余棋子",
+      "games": 645,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&unit=DA_Amumu19-1_.%2A_3&unit=DA_Senna19-1_.%2A_3&unit=DA_Yasuo19-1_.%2A_3&queue=1100&patch=19.1&b_patch=b&days=3",
+      "placementCounts": [
+        59,
+        107,
+        115,
+        98,
+        76,
+        80,
+        66,
+        44
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 4.16,
+      "topFourRate": 0.5875968992248062,
+      "winRate": 0.09147286821705426
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
+        "population": 7,
+        "trait": {
+          "id": "true-damage",
+          "level": 5
+        }
+      },
+      "roster": [
+        "amumu",
+        "ekko",
+        "kennen",
+        "qiyana",
+        "senna",
+        "yasuo",
+        "yone"
+      ],
+      "population": 7,
+      "sampleScope": "7级结算 · 固定名单 · 5真实伤害 · 不限星级、装备和纹章 · 无重复棋子",
+      "games": 104,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[7,[\"amumu\",\"ekko\",\"kennen\",\"qiyana\",\"senna\",\"yasuo\",\"yone\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        0,
+        0,
+        2,
+        4,
+        9,
+        21,
+        27,
+        41
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 6.83,
+      "topFourRate": 0.057692307692307696,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "152e1480-2d40-47d0-a9c4-293a5818bd06",
+        "population": 8,
+        "trait": {
+          "id": "true-damage",
+          "level": 5
+        }
+      },
+      "roster": [
+        "akali-true-damage",
+        "amumu",
+        "ekko",
+        "kennen",
+        "senna",
+        "xayah",
+        "yasuo",
+        "yone"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 固定名单 · 5真实伤害 · 不限星级、装备和纹章 · 无重复棋子",
+      "games": 121,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Xayah19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[8,[\"akali-true-damage\",\"amumu\",\"ekko\",\"kennen\",\"senna\",\"xayah\",\"yasuo\",\"yone\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        5,
+        16,
+        28,
+        29,
+        17,
+        19,
+        5,
+        2
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 4.02,
+      "topFourRate": 0.6446280991735537,
+      "winRate": 0.04132231404958678
+    },
+    {
+      "sectionId": "true-damage-senna",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ffa917ae-090a-4b16-a4ae-37345c9b3195",
+        "population": 9,
+        "trait": {
+          "id": "true-damage",
+          "level": 5
+        }
+      },
+      "roster": [
+        "akali-true-damage",
+        "amumu",
+        "ekko",
+        "kennen",
+        "leona",
+        "senna",
+        "xayah",
+        "yasuo",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 固定名单 · 5真实伤害 · 不限星级、装备和纹章 · 无重复棋子",
+      "games": 1,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Senna19-1&unit=DA_Xayah19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.1&b_patch=b&days=3",
+      "querySignature": "[9,[\"akali-true-damage\",\"amumu\",\"ekko\",\"kennen\",\"leona\",\"senna\",\"xayah\",\"yasuo\",\"yone\"]]",
+      "build": "6072346",
+      "placementCounts": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 2.0,
+      "topFourRate": 1.0,
+      "winRate": 0.0
     }
   ],
   "renataNasusReference": {

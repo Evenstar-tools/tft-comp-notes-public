@@ -26,7 +26,7 @@ const whisper = "TFT_Item_LastWhisper";
 // The S19 roster currently omits attack range. These are the reviewed defaults
 // for the featured carries; future snapshots can supply attackRange directly.
 const s19BacklineCarries = new Set(["ahri", "draven", "jhin", "jinx", "kai-sa", "kayle", "malzahar", "miss-fortune",
-  "seraphine", "vayne", "xayah", "ziggs"]);
+  "senna", "seraphine", "vayne", "xayah", "ziggs"]);
 const s19Fighters = new Set(["baron-nashor", "briar", "graves", "gwen", "olaf", "pyke", "renekton", "smeech", "viego", "yone"]);
 const amumuNeighbors = new Set(boardNeighbors(4));
 export const positioningRules = new Set(["amumu-position", "amumu-front-row", "amumu-adjacent", "amumu-carry-side",

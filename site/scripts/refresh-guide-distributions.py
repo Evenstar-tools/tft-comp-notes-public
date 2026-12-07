@@ -111,14 +111,14 @@ def fetch_counts(url, set_name):
     if not {"queue", "patch", "b_patch", "days"} <= window.keys():
         raise ValueError(f"Missing explicit patch window: {url}")
     params = [*window.items(), ("formatnoarray", "true"), ("compact", "true"), ("permit_filter_adjustment", "false")]
-    units, traits = set(), set()
+    units, trait_groups = set(), []
     for key, value in pairs:
         if key in ("tab", "set") or window.get(key) == value or key.startswith("sf["):
             continue
         if key in ("trait", "level", "emblem_count", "tactician_item_count", "duplicate_unit_count"):
             params.append((key, value))
             if key == "trait":
-                traits.add(value)
+                trait_groups.append(set(value.split(",")))
         elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?|_\.\*_[0-3])?", value):
             units.add(value.rsplit("-", 1)[0])
             suffix = value.rsplit("-", 1)[1]
@@ -146,7 +146,8 @@ def fetch_counts(url, set_name):
     for row in rows:
         if exact:
             roster, active = row["units_traits"].split("|", 1)
-            if set(roster.split("&")) != units or not traits.issubset(active.split("&")):
+            active_traits = set(active.split("&"))
+            if set(roster.split("&")) != units or any(group.isdisjoint(active_traits) for group in trait_groups):
                 continue
         buckets = row["placement_count"]
         if len(buckets) != 8 or any(type(n) is not int or n < 0 for n in buckets):
