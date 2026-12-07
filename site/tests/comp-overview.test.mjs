@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompOverview, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, overviewTier, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
+import { buildCompOverview, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
 
 const patch = { seasonId: "s19-live", build: "6072346", label: "19.1b", effectiveAt: "2026-12-03T00:00:00Z" };
@@ -26,17 +26,53 @@ const build = (source = batch, guides = [section], cores) => buildCompOverview(s
   entries: [{ sectionId: section.id, teamId: "landing", tier: "A+" }],
 }, path => path === "/assets/unit-first.jpg", cores);
 
-test("tiers use the raw mean and apply the T0 win and trap boundaries", () => {
-  assert.equal(overviewTier(4.10, 0.13), "t0");
-  assert.equal(overviewTier(4.10, 0.1299), "t1");
-  assert.equal(overviewTier(4.1001, 0.13), "t1");
-  assert.equal(overviewTier(4.28, 0.2), "t1");
-  assert.equal(overviewTier(4.2801, 0.2), "t2");
-  assert.equal(overviewTier(4.5999, 0.2), "t2");
-  assert.equal(overviewTier(4.60, 0.2), "trap");
-  assert.equal(overviewMeanLabel({ mean: 4.1001, tier: "t1" }), "4.1001");
-  assert.equal(overviewMeanLabel({ mean: 4.2801, tier: "t2" }), "4.2801");
-  assert.equal(overviewMeanLabel({ mean: 4.5999, tier: "t2" }), "4.5999");
+function buildRanked(samples) {
+  const guides = samples.map((_, i) => ({ id: `guide-${i}`, title: "阵容", blocks: [], team: { ...team, id: `board-${i}` } }));
+  const rows = samples.map((sample, i) => ({ ...row, ...sample, heroAugment: sample.heroAugment ?? false,
+    sectionId: guides[i].id, teamId: guides[i].team.id, clusterId: `family-${i}`, landingTeamId: undefined }));
+  return build({ ...batch, rows }, guides);
+}
+
+test("tiers and mean labels use the same rounded thresholds", () => {
+  const values = [
+    [4.1007, 0.13, "4.10", "t0"],
+    [4.10, 0.1299, "4.10", "t1"],
+    [4.105, 0.2, "4.11", "t1"],
+    [4.2849, 0.2, "4.28", "t1"],
+    [4.285, 0.2, "4.29", "t2"],
+    [4.5949, 0.2, "4.59", "t2"],
+    [4.595, 0.2, "4.60", "trap"],
+  ];
+  const { comps, tierByBoard } = buildRanked(values.map(([mean, winRate]) => ({ mean, winRate })));
+  for (const [index, [, , label, tier]] of values.entries()) {
+    const id = `board-${index}`;
+    const comp = comps.find(comp => comp.teamId === id);
+    assert.equal(overviewMeanLabel(comp), label);
+    assert.equal(comp.tier, tier);
+    assert.equal(tierByBoard[id], tier);
+  }
+});
+
+test("T0 takes 15 percent of regular comps, rounded and limited to three through six slots", () => {
+  for (const [regular, heroes, expected] of [[4, 0, 3], [33, 0, 5], [33, 26, 5], [50, 0, 6]]) {
+    const { comps } = buildRanked(Array.from({ length: regular + heroes }, (_, i) => ({ heroAugment: i >= regular,
+      mean: i >= regular ? 3.7 : 4.05 })));
+    assert.equal(comps.filter(comp => comp.tier === "t0").length, expected);
+    assert.equal(comps.filter(comp => comp.tier === "t1").length, regular - expected);
+    assert.equal(comps.filter(comp => comp.tier === "hero-augment").length, heroes);
+  }
+});
+
+test("T0 favors better rounded mean, then win rate and games across rounded ties", () => {
+  const { comps } = buildRanked([
+    { mean: 4.096, winRate: 0.18, games: 1000 },
+    { mean: 4.101, winRate: 0.20, games: 100 },
+    { mean: 4.104, winRate: 0.20, games: 300 },
+    { mean: 4.09, winRate: 0.13, games: 100 },
+    { mean: 3.90, winRate: 0.12, games: 100 },
+  ]);
+  assert.deepEqual(comps.filter(comp => comp.tier === "t0").map(comp => comp.teamId), ["board-3", "board-2", "board-1"]);
+  assert.deepEqual(comps.filter(comp => comp.tier === "t1").map(comp => comp.teamId), ["board-4", "board-0"]);
 });
 
 test("hero augmentation is a separate group after the four tiers, including specially marked boards", () => {
@@ -48,7 +84,7 @@ test("hero augmentation is a separate group after the four tiers, including spec
   assert.equal(build().comps[0].tier, "hero-augment");
   assert.equal(build(source, [specialBoard]).comps[0].tier, "hero-augment");
   assert.equal(build(source, [heroGuide]).comps[0].tier, "hero-augment");
-  assert.equal(build(source).comps[0].tier, "t0");
+  assert.deepEqual(build(source).tierByBoard, { landing: "t0", "main-board": "t0" });
 });
 
 test("uses comparable current samples, exact board links, and existing portrait paths", () => {
@@ -89,7 +125,7 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
     teams: ["stage", "t2-core", "trap-core", "invalid-mean", "too-small", "ordinary", "history", "fixed"].map(id => ({ ...team, id })) };
   const cores = guide => guide === section ? new Map([["landing", core("landing")]]) : new Map([
     ["core-board", core("core-board")], ["stage", core("core-board")],
-    ["t2-core", core("t2-core", { mean: 4.5999 })],
+    ["t2-core", core("t2-core", { mean: 4.5949 })],
     ["trap-core", core("trap-core", { mean: 4.60 })],
     ["invalid-mean", core("invalid-mean", { mean: 9 })],
     ["too-small", core("too-small", { games: 99 })],
@@ -99,13 +135,12 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   ]);
   const { comps } = build(batch, [section, coreGuide], cores);
   const coreIds = ["core:core-board", "core:t2-core", "core:trap-core"];
-  assert.deepEqual(comps.map(comp => comp.id), ["valid", ...coreIds]);
-  assert.deepEqual(comps.map(comp => comp.tier), ["hero-augment", "t2", "t2", "trap"]);
-  assert.equal(comps[1].guide, "/guides/core-guide?team=core-board");
-  assert.equal(comps[1].teamId, "core-board");
-  assert.equal(comps[1].coreWindow, "近三天");
-  assert.equal(comps[1].appearances, null);
-  assert.equal(comps[1].tier, "t2");
+  assert.deepEqual(comps.map(comp => comp.id), [...coreIds, "valid"]);
+  assert.deepEqual(comps.map(comp => comp.tier), ["t2", "t2", "trap", "hero-augment"]);
+  assert.equal(comps[0].guide, "/guides/core-guide?team=core-board");
+  assert.equal(comps[0].teamId, "core-board");
+  assert.equal(comps[0].coreWindow, "近三天");
+  assert.equal(comps[0].appearances, null);
   assert.deepEqual(build({ ...batch, build: "old" }, [coreGuide], cores).comps.map(comp => comp.id), coreIds);
   assert.deepEqual(build({ ...batch, isolatedBindings: [{ clusterId: row.clusterId }] }).comps, []);
 });

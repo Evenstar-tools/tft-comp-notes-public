@@ -11,6 +11,7 @@ export const fieldNames: Record<string, string> = {
   cardNotes: "攻略卡片短评", tierConditions: "梯队条件",
   unlockExample: "整套攻略 · 解锁组别",
   stageBoards: "当前主线 · 过渡盘",
+  primaryTeamId: "整套攻略 · 主线棋盘",
 };
 
 export function changedFields<T extends PageFields>(a: T, b: T) {

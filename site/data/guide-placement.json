@@ -1595,8 +1595,7 @@
             "stars": [
               2,
               3
-            ],
-            "items": 3
+            ]
           }
         ]
       },
@@ -1604,32 +1603,91 @@
         "seraphine"
       ],
       "population": 7,
-      "sampleScope": "全人口 · 二星或三星萨勒芬妮携带三件装 · 3/5/7/10/13/15 星 K/DA · 纹章、具体装备不限",
+      "sampleScope": "全人口 · 二星或三星萨勒芬妮 · K/DA 任意档位 · 装备不限",
       "systemSample": true,
-      "games": 491927,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3%2CDA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3",
+      "games": 725590,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2%2CDA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3",
       "queryParts": [
         {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3"
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3"
         },
         {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3"
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3"
         }
       ],
       "placementCounts": [
-        123721,
-        84323,
-        62663,
-        53581,
-        46604,
-        43777,
-        41984,
-        35274
+        148308,
+        104684,
+        83045,
+        76179,
+        72153,
+        75484,
+        80726,
+        85011
       ],
       "observedOn": "2026-12-07",
-      "mean": 3.5908620588014077,
-      "topFourRate": 0.659219762281802,
-      "winRate": 0.25150276362143165
+      "mean": 4.093725106465084,
+      "topFourRate": 0.5681114679088741,
+      "winRate": 0.20439642222191595,
+      "sampleNote": "二星和三星分开采样后合计，K/DA 纹章佩戴人与装备件数不限。"
+    },
+    {
+      "sectionId": "sample-block-0367",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000094",
+        "coreRoster": [
+          "seraphine"
+        ],
+        "units": [
+          {
+            "unitId": "seraphine",
+            "stars": [
+              2,
+              3
+            ],
+            "items": 3,
+            "itemIds": [
+              "emblem-k-da"
+            ]
+          }
+        ]
+      },
+      "roster": [
+        "seraphine"
+      ],
+      "population": 7,
+      "sampleScope": "全人口 · 二星或三星萨勒芬妮三件装（含本人携带 K/DA 纹章）· K/DA 任意档位",
+      "games": 161426,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3%2CDA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=3"
+        },
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=3"
+        }
+      ],
+      "placementCounts": [
+        36313,
+        26725,
+        20075,
+        17122,
+        15107,
+        14905,
+        15781,
+        15398
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 3.8227546987474135,
+      "topFourRate": 0.6209346697558015,
+      "winRate": 0.2249513709067932,
+      "sampleNote": "萨勒芬妮本人携带 K/DA 纹章并带满三件，二星和三星分开采样后合计。",
+      "featureOf": {
+        "sectionId": "sample-block-0367",
+        "teamId": "00000000-0000-4000-8000-000000000094"
+      },
+      "featureLabel": "转"
     },
     {
       "conditions": {
@@ -3979,7 +4037,6 @@
         "kind": "core",
         "teamId": "00000000-0000-4000-8000-000000000105",
         "coreRoster": [
-          "dr-mundo",
           "zeri"
         ],
         "traits": {
@@ -3987,28 +4044,27 @@
         }
       },
       "roster": [
-        "dr-mundo",
         "zeri"
       ],
       "population": 9,
-      "sampleScope": "全人口 · 双电子 · 泽丽、蒙多同场 · 史密奇、星级、装备与纹章不限",
+      "sampleScope": "全人口 · 双电子 · 泽丽同场 · 星级、装备与纹章不限",
       "systemSample": true,
-      "games": 570035,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_EDM19_1&unit=DA_Zeri19-1&unit=DA_DrMundo19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "games": 710607,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_EDM19_1&unit=DA_Zeri19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        139756,
-        72080,
-        65973,
-        63860,
-        62366,
-        63858,
-        60105,
-        42037
+        163360,
+        89683,
+        80802,
+        78304,
+        77511,
+        81300,
+        79870,
+        59777
       ],
       "observedOn": "2026-12-07",
-      "mean": 3.840613295674827,
-      "topFourRate": 0.5993824940573824,
-      "winRate": 0.24517091055812362
+      "mean": 3.955785687447492,
+      "topFourRate": 0.5799956938223237,
+      "winRate": 0.22988796901803668
     },
     {
       "sectionId": "sample-block-0275",
@@ -7941,12 +7997,6 @@
           "ashe",
           "jax",
           "renekton"
-        ],
-        "units": [
-          {
-            "unitId": "ashe",
-            "items": 3
-          }
         ]
       },
       "roster": [
@@ -7958,25 +8008,25 @@
         "taric"
       ],
       "population": 6,
-      "sampleScope": "艾希携带三件装备，贾克斯、雷克顿同场 · 鳄鱼排除指定输出装 · 不限结算人口",
-      "sampleNote": "艾希三件装备，鳄鱼排除指定输出装",
+      "sampleScope": "全人口 · 艾希、贾克斯与雷克顿同场 · 装备不限",
+      "sampleNote": "体系样本保留三名核心棋子同场，装备由独立对照样本分析。",
       "systemSample": true,
-      "games": 13228,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1_.%2A_3&unit=DA_Jax19-1&unit=DA_Renekton19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdge-1&sf%5B0%5D%5B%21or%5D%5B1%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGage-1&sf%5B0%5D%5B%21or%5D%5B2%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJustice-1&sf%5B0%5D%5B%21or%5D%5B3%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Bloodthirster-1&sf%5B0%5D%5B%21or%5D%5B4%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_TitansResolve-1&sf%5B0%5D%5B%21or%5D%5B5%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Deathblade-1&sf%5B0%5D%5B%21or%5D%5B6%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_StrikersFlail-1&sf%5B0%5D%5B%21or%5D%5B7%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GiantSlayer-1&sf%5B0%5D%5B%21or%5D%5B8%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_GuinsoosRageblade-1&sf%5B0%5D%5B%21or%5D%5B9%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5B%21or%5D%5B10%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HextechGunblade-1&sf%5B0%5D%5B%21or%5D%5B11%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Quicksilver-1&sf%5B0%5D%5B%21or%5D%5B12%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury-1&sf%5B0%5D%5B%21or%5D%5B13%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_RedBuff-1&sf%5B0%5D%5B%21or%5D%5B14%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_SteraksGageRadiant-1&sf%5B0%5D%5B%21or%5D%5B15%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_InfinityEdgeRadiant-1&sf%5B0%5D%5B%21or%5D%5B16%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_HandOfJusticeRadiant-1&sf%5B0%5D%5B%21or%5D%5B17%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_KrakensFury_Radiant-1&sf%5B0%5D%5B%21or%5D%5B18%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_GoldCollector-1&sf%5B0%5D%5B%21or%5D%5B19%5D%5Bunit_item_unique%5D=DA_Renekton19-1%26DA_Artifact_HellfireHatchet-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "games": 115880,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        931,
-        1616,
-        1926,
-        2042,
-        1961,
-        1867,
-        1636,
-        1249
+        10696,
+        18836,
+        20124,
+        18109,
+        15786,
+        13717,
+        10844,
+        7768
       ],
       "observedOn": "2026-12-07",
-      "mean": 4.5781675234351376,
-      "topFourRate": 0.4925158754157847,
-      "winRate": 0.07038100997883277
+      "mean": 4.146185709354505,
+      "topFourRate": 0.5847859855022437,
+      "winRate": 0.09230238177424922
     },
     {
       "sectionId": "sample-block-0122",
@@ -10345,6 +10395,69 @@
       "mean": 3.46,
       "topFourRate": 0.7236842105263158,
       "winRate": 0.18421052631578946
+    },
+    {
+      "sectionId": "sample-block-0229",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000017",
+        "coreRoster": [
+          "amumu",
+          "malzahar"
+        ],
+        "traits": {
+          "prodigy": 5
+        }
+      },
+      "roster": [
+        "amumu",
+        "malzahar"
+      ],
+      "population": 7,
+      "featureOf": {
+        "sectionId": "sample-block-0229",
+        "teamId": "00000000-0000-4000-8000-000000000017",
+        "clusterId": "430011"
+      },
+      "featureLabel": "转木木",
+      "sampleScope": "全人口 · 五天才与玛尔扎哈同场 · 阿木木本人携带天才纹章",
+      "sampleNote": "原生体系 430011 用于梯队。特色按五天才与玛尔扎哈同场的 Explorer 基准作同口径对照。",
+      "games": 36676,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Malzahar19-1&unit=DA_Amumu19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Amumu19-1%26TFT_Emblem_CHANGEME-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "featureReference": {
+        "label": "五天才玛尔扎哈 · 特色基准",
+        "sampleScope": "全人口 · 五天才与玛尔扎哈同场 · 装备不限",
+        "games": 362386,
+        "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Malzahar19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+        "placementCounts": [
+          53866,
+          54531,
+          52638,
+          50843,
+          47469,
+          43161,
+          36025,
+          23853
+        ],
+        "observedOn": "2026-12-07",
+        "mean": 4.038577649246935,
+        "topFourRate": 0.5846749046596723,
+        "winRate": 0.1486426076062541
+      },
+      "placementCounts": [
+        10123,
+        6407,
+        4660,
+        4040,
+        3606,
+        3132,
+        2752,
+        1956
+      ],
+      "observedOn": "2026-12-07",
+      "mean": 3.4030701276038826,
+      "topFourRate": 0.6879158032500818,
+      "winRate": 0.27601156069364163
     }
   ],
   "renataNasusReference": {

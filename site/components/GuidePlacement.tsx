@@ -3,7 +3,8 @@ import coreData from "@/data/patch-recommendation-stats.json";
 import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
-import { allowsWebGuideStats, findPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
+import { allowsWebGuideStats, findPlacement, placementEvidenceKind, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
+import { featureReviewReason } from "@/domain/guide-features.mjs";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
 import { boardLevel, primaryFirst } from "@/domain/guide-reading";
 import { AD_GRAVES_BOARD_IDS } from "@/domain/guide-identities";
@@ -19,6 +20,7 @@ const coreStats: RecommendationStats = coreData;
 const placementBatch = batch as PlacementBatch;
 const systemSampleTeams = new Set(placementBatch.records.filter(row => row.systemSample)
   .map(row => row.conditions?.teamId));
+const featureSamples = placementBatch.records.filter(row => row.featureOf);
 const metaTftPatch: { patch: string; bPatch?: string } = currentPatch.metaTftPatch;
 const placementScopes = ["fixed", "core", "lineup", "augment", "promotion"] as const;
 type PlacementScope = typeof placementScopes[number];
@@ -48,6 +50,18 @@ export function guideStatsLaunch(edition: string) {
 export function currentGuidePlacementBatch(edition: string) {
   return sameEdition(edition, currentPatch.seasonId) && placementBatch.build === currentPatch.build &&
     placementBatch.patch === "Ranked " + metaTftPatch.patch + (metaTftPatch.bPatch ?? "");
+}
+
+export function guideFeaturesForSystem(system: GuideFeatureSystem, mean: number, edition: string): GuideFeature[] {
+  if (!sameEdition(edition, currentPatch.seasonId) || placementBatch.build !== currentPatch.build ||
+      !placementBatch.edition || !edition.startsWith(placementBatch.edition + ".")) return [];
+  return featureSamples.flatMap(row => {
+    const ref = row.featureOf;
+    if (!ref || row.sourcePeriod || ref.sectionId !== system.sectionId || ref.teamId !== system.teamId || ref.clusterId !== system.clusterId ||
+        !row.featureLabel || !row.sampleScope || row.mean === undefined || row.winRate === undefined || featureReviewReason(row, mean)) return [];
+    return [{ label: row.featureLabel, mean: row.mean, games: row.games, winRate: row.winRate, scope: row.sampleScope,
+      referenceMean: row.featureReference?.mean }];
+  });
 }
 
 export function teamPlacement(team: Team, section: Section, scope?: PlacementScope, { includeEmpty = false, systemOnly = false } = {}) {
@@ -91,15 +105,18 @@ export type GuideCorePlacement = Pick<PlacementRating,
 
 export function guideCorePlacement(section: Section, boards: Team[], entryId: string | undefined,
   { boundOnly = false, systemOnly = false } = {}): GuideCorePlacement | undefined {
-  if (systemOnly && !boards.some(team => systemSampleTeams.has(team.id))) return;
   const ordered = primaryFirst(boards, entryId);
-  const placement = placementBatch.build === currentPatch.build && guideHeaderCoreSample(ordered, board => {
-    const system = teamPlacement(board, section, "core", { systemOnly: true });
-    const sample = systemOnly || system?.mean !== undefined ? system :
-      teamPlacement(board, section, "core") ?? teamPlacement(board, section, "lineup");
-    return !boundOnly || sample?.conditions?.teamId === board.id ? sample : undefined;
-  }, placementBatch.minGames);
-  if (placement) return placement;
+  if (placementBatch.build === currentPatch.build) {
+    const select = (approved: boolean) => guideHeaderCoreSample(ordered, board => {
+      const sample = approved ? teamPlacement(board, section, "core", { systemOnly: true }) :
+        teamPlacement(board, section, "core") ?? teamPlacement(board, section, "lineup");
+      return !boundOnly || sample?.conditions?.teamId === board.id ? sample : undefined;
+    }, placementBatch.minGames);
+    const system = ordered.some(team => systemSampleTeams.has(team.id)) ? select(true) : undefined;
+    if (system || systemOnly) return system;
+    const core = select(false);
+    if (core) return core;
+  }
   if (systemOnly || !canRankRecommendations(coreStats, (section.gameData ?? season).id, currentPatch)) return;
   for (const board of ordered) {
     const row = coreStats.rows.find(entry => entry.sectionId === section.id && entry.teamId === board.id);

@@ -48,6 +48,23 @@ def key(name):
     return re.sub("[^a-z0-9]", "", name.lower())
 
 
+def carry_equipment_group(plan, records, allowed_units):
+    if not plan.get("equipmentScope"):
+        return []
+    groups = set()
+    for row in records:
+        binding = row.get("conditions", {})
+        if (row.get("sectionId") != plan["sectionId"] or binding.get("teamId") != plan["teamId"]
+                or binding.get("kind") != "full" or row.get("sourcePeriod")):
+            continue
+        group = equipped_item_group(parse_qsl(urlsplit(row["url"]).query), allowed_units)
+        if group:
+            groups.add(tuple(sorted(group)))
+    if len(groups) != 1:
+        raise ValueError(f"Expected one fixed-board equipment group for {plan['teamId']}")
+    return list(groups.pop())
+
+
 def audit_games(records, plan, cohort, units, required, traits, full_gear, item_ids, augment_id):
     window = cohort.window
     ranks = window["rank"].split(",") if "rank" in window else None
@@ -133,11 +150,7 @@ def main():
             and not i.get("associatedTraits") and "thiefsgloves" not in i["apiName"].lower()
             and not any(t.endswith((".Emblem", ".Component")) for t in i.get("tags", []))}
     item_ids = {k: v["pbeId"] for k, v in read("item-reference.json")["items"].items() if v.get("pbeId")}
-    equipment_scopes = {
-        row["sectionId"]: row for row in read("guide-placement.json")["records"]
-        if row.get("systemSample") and not row.get("sourcePeriod")
-        and any(key.startswith("sf[") for key, _ in parse_qsl(urlsplit(row["url"]).query))
-    }
+    placement_records = read("guide-placement.json")["records"]
     base = [*window.items(), ("compact", "true"), ("formatnoarray", "true"), ("permit_filter_adjustment", "false")]
 
     def query(plan):
@@ -172,13 +185,11 @@ def main():
                 params.append(("unit_unique", value))
             else:
                 params.append(("unit_tier_numitems_unique", value if value.rpartition("-")[2].count("_") == 2 else value + "_.*"))
-        equipment_scope = equipment_scopes.get(plan["sectionId"])
-        if equipment_scope:
-            equipment_group = equipped_item_group(parse_qsl(urlsplit(equipment_scope["url"]).query),
-                                                 {units[uid] for uid in [carry_id, *plan["anchorIds"]]})
+        equipment_group = carry_equipment_group(plan, placement_records, {units[uid] for uid in [carry_id, *plan["anchorIds"]]})
+        if equipment_group:
             filters.extend(equipment_group)
             params.extend(equipment_group)
-            descriptions.append(equipment_scope.get("sampleNote") or equipment_scope["sampleScope"])
+            descriptions.append(plan["equipmentScope"])
         suffix = "?" + urlencode([*base, *params])
         records = fetch(API + "recent_matches" + suffix)["data"]
         audit, verified = audit_games(records, plan, cohort, units, required, thresholds, full, item_ids,

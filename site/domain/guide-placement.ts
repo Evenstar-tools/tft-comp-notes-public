@@ -4,6 +4,8 @@ import type { Team } from "./types";
 import { tierPerformance } from "./trait-performance.ts";
 
 type SampleUnit = { unitId: string; stars?: number | number[]; items?: number; completedItems?: number; itemIds?: string[] };
+export type GuideFeatureSystem = { sectionId: string; teamId: string; clusterId?: string };
+export type GuideFeature = { label: string; mean: number; games: number; winRate: number; scope: string; referenceMean?: number };
 type SampleBoard = {
   edition?: string;
   augmentId?: string;
@@ -31,6 +33,13 @@ export interface PlacementRecord {
   sampleNote?: string;
   sampleLabel?: string;
   systemSample?: true;
+  featureOf?: GuideFeatureSystem;
+  featureLabel?: string;
+  featureReference?: {
+    url: string; games: number; mean?: number; sampleScope?: string; observedOn?: string;
+    placementCounts?: number[];
+    queryParts?: { url: string; excludeUrl?: string }[];
+  };
   queryParts?: { url: string; excludeUrl?: string }[];
   detailOnly?: boolean;
   promotionCore?: boolean;
@@ -245,6 +254,7 @@ export function findPlacement(batch: PlacementBatch, roster: string[], populatio
   const identity = [...roster].sort().join(",");
   function matches(entry: PlacementRecord) {
     if (entry.build && entry.build !== batch.build) return false;
+    if (entry.featureOf) return false;
     const scope = entry.conditions;
     if (board?.requireBoundFull && (!board.teamId || scope?.kind !== "full" || scope.teamId !== board.teamId)) return false;
     if ((scope?.augmentId ?? entry.referencesAugment) !== board?.augmentId) return false;

@@ -39,6 +39,7 @@ async function load() {
     team: "domain/team.ts",
     familyStats: "domain/guide-family-stats.ts",
     variantStrip: "domain/guide-variant-strip.ts",
+    mainSuggestions: "domain/guide-main-suggestions.ts",
     placement: "domain/guide-placement.ts",
     carryStats: "domain/guide-carry-stats.ts",
     homeSearch: "domain/home-guide-search.ts",

@@ -19,11 +19,11 @@ import currentPatch from "@/data/current-patch.json";
 import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
 import guideFamilyStats from "@/data/guide-family-stats.json";
-import { buildCompOverview } from "@/domain/comp-overview";
+import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { GuideList } from "@/components/GuideList";
-import { guideDirectoryCorePlacements } from "@/components/GuidePlacement";
+import { guideDirectoryCorePlacements, guideFeaturesForSystem } from "@/components/GuidePlacement";
 import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
 import { HomeGuideBanner } from "@/components/GuideNavigation";
@@ -33,6 +33,7 @@ import "@/components/comp-overview.css";
 
 export const dynamic = "force-dynamic";
 const guideDates: Record<string, GuideRecordingDates> = recordedGuideDates;
+const homeOverviews = new WeakMap<Publication, CompOverview>();
 
 type HomeQuery = Record<string, string | string[] | undefined>;
 
@@ -116,11 +117,15 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
   const homeSeason = live && sameEdition(live.season.id, currentSeason.id) ? currentSeason : live?.season;
   const trends = live && showingTrends ? homeTrends(live, regularGuides, patch) : undefined;
-  const overviewRecommendations = showingOverview ? currentPatchRecommendations(live) : undefined;
-  const overview = showingOverview && homeSeason ? buildCompOverview(guideFamilyStats, patch, homeSeason, guides, overviewRecommendations,
-    path => existsSync(join(process.cwd(), "public", path.slice(1))),
-    (section, teams) => guideDirectoryCorePlacements(section, teams, guideFamilyStats, overviewRecommendations?.reviewedRollingPatch,
-      { systemOnly: true })) : undefined;
+  const recommendations = currentPatchRecommendations(live);
+  let overview = live && homeOverviews.get(live);
+  if (live && homeSeason && !overview) {
+    overview = buildCompOverview(guideFamilyStats, patch, homeSeason, guides, recommendations,
+      path => existsSync(join(process.cwd(), "public", path.slice(1))),
+      (section, teams) => guideDirectoryCorePlacements(section, teams, guideFamilyStats, recommendations?.reviewedRollingPatch,
+        { systemOnly: true }), guideFeaturesForSystem);
+    homeOverviews.set(live, overview);
+  }
   return (
     <div className="home-library">
       {live && homeSeason && guides.length ? (
@@ -128,7 +133,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
           <GuideList index={packedHomeGuideIndex(live, () => ({
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
-              recommendations: showingOverview ? overviewRecommendations : currentPatchRecommendations(live),
+              recommendations,
               baseRecommendations: live.ownerHome?.recommendations ? currentPatchRecommendations({ ...live, ownerHome: undefined }) : undefined,
               cardCopies: homepageCardCopies(live),
               ownerHome: live.ownerHome,
@@ -136,7 +141,11 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
-            overview={overview} patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
+            overview={showingOverview ? overview ?? undefined : undefined} overviewTiers={overview?.tierByBoard}
+            overviewFeatures={overview?.featuresByBoard}
+            overviewFamilies={overview ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
+              .map(({ id, tier, features }) => [id, { tier, features }])) : undefined}
+            patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />
         </>
       ) : <>

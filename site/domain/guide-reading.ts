@@ -425,7 +425,8 @@ export function boardLevelWarning(section: Section, team: Team) {
 }
 
 export function guideBoardKind(section: Section, team: Team, primary: Team) {
-  if (team.id === primary.id) return "主阵";
+  if (team.id === (section.ownerPrimaryTeamId ?? primary.id)) return "主阵";
+  if (team.id === primary.id) return "变阵";
   const stage = section.stageTeamIds?.includes(team.id) ?? (team.boardRole === "stage");
   if (!stage) return "变阵";
   return boardLevel(section, team) > boardLevel(section, primary) ? "上限" : "过渡";
@@ -436,6 +437,8 @@ export function guideMainLevel(section: Section, teams: Team[]) {
 }
 
 export function guideMainTeam(section: Section, teams: Team[], preferred?: Team) {
+  const ownerPrimary = teams.find(board => board.id === section.ownerPrimaryTeamId);
+  if (ownerPrimary) return ownerPrimary;
   const primary = teams.find(board => board.id === primaryBoardId(section)) ?? teams[0];
   const entry = teams.find(board => board.id === section.reroll?.entryTeamId);
   const level = guideMainLevel(section, teams);

@@ -8,7 +8,8 @@ import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
-import { guideCorePlacement, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
+import { guideCorePlacement, guideFeaturesForSystem, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
+import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
 import { GuideBoardZoom } from "./GuideBoardZoom";
@@ -30,6 +31,7 @@ import { smeechGuideHand, smeechUnlockPath } from "@/domain/smeech-links";
 import { posterStageTitle } from "@/domain/poster";
 import { boardStages, readTeamStage, stageLabels } from "@/domain/team-stages";
 import { isOwnerStageParent } from "@/domain/owner-guide-stages";
+import { guidePrimaryOption } from "@/domain/owner-guide-overlays";
 import { boardPopulation, traitCounts, traitGroup, usedPopulation } from "@/domain/team";
 import { displayTraitNames } from "@/domain/trait-names.mjs";
 import { heroAugmentForGuide, heroAugmentCategory, omitRepeatedHeroEntry } from "@/domain/hero-augments";
@@ -124,8 +126,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
 }) {
   const teams = primaryFirst(sectionTeams(section), section.primaryTeamId);
   const primary = teams[0];
-  const defaultTeamId = defaultTeam ?? section.reroll?.entryTeamId ?? primary?.id;
-  const [selectedTeam, setTeam] = useState(initialTeam ?? defaultTeamId);
+  const defaultTeamId = defaultTeam ?? section.ownerPrimaryTeamId ?? section.reroll?.entryTeamId ?? primary?.id;
+  const [selectedTeam, setTeam] = useState(initialTeam);
   const [selectedStage, setSelectedStage] = useState(initialStage);
   const [selectedFlex, setSelectedFlex] = useState(initialFlex);
   const [selectedPiece, setPiece] = useState("");
@@ -152,7 +154,18 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const cloudOwner = session?.isOwner && session.databaseConfigured;
   const currentEdition = sameEdition(data.id, season.id);
   const canReadPlayerTeams = !!publicationId && currentEdition && !cloudOwner && (!!session || !!sessionError);
-  const team = teams.find(entry => entry.id === selectedTeam) ?? primary;
+  const editBoard = teams.find(entry => entry.id === (selectedTeam ?? defaultTeamId)) ?? primary;
+  const editStage = editBoard?.mainStage ?? "late";
+  const editStageActive = !selectedStage || selectedStage === editStage ||
+    selectedStage === "late" || !editBoard?.stages?.[selectedStage]?.pieces.length;
+  const editFlex = editBoard && editStageActive && guideFlexPreview(section.id, editBoard, data);
+  const canEditTarget = editBoard && cloudOwner && publicationId && currentEdition && editStageActive &&
+    (!editFlex || selectedFlex !== editFlex.id) && !section.webStageParents?.[editBoard.id];
+  const canPublishPage = session?.permissions?.includes("publish");
+  const ownerEditor = useOwnerPageEditor<GuideFields>(canEditTarget ? { sectionId: section.id, teamId: editBoard.id } : undefined);
+  const ownerFields = ownerEditor.previewFields;
+  const previewPrimary = teams.find(entry => entry.id === ownerFields?.primaryTeamId);
+  const team = previewPrimary ?? editBoard;
   useEffect(() => {
     if (!canReadPlayerTeams) return;
     function refreshPlayerTeams() {
@@ -176,7 +189,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     function navigate() {
       const params = new URL(window.location.href).searchParams;
       const wantsPoster = params.get("poster") === "1";
-      setTeam(resolveBoardTeamIdFor(section, params.get("team") ?? undefined) ?? defaultTeamId);
+      setTeam(resolveBoardTeamIdFor(section, params.get("team") ?? undefined));
       setSelectedStage(boardStages.find(stage => stage === params.get("stage")));
       setSelectedFlex(params.get("flex") ?? undefined);
       setStage(false); setRouteNote(""); setPiece(""); setPrevious(""); setZoomed(false); setSampleView(undefined); setVariantOpen(false);
@@ -186,7 +199,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     }
     window.addEventListener("popstate", navigate);
     return () => window.removeEventListener("popstate", navigate);
-  }, [publicationId, defaultTeamId, section]);
+  }, [publicationId, section]);
   const closePiece = useCallback(() => {
     const origin = pieceOrigin.current;
     setPiece("");
@@ -213,7 +226,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   if (!team) return null;
   const launchStats = guideStatsLaunch(data.id);
   const currentSystem = systems?.find(system => system.sectionId === section.id && system.boardIds.includes(team.id));
-  const variantDisplay = systems && guideSystemDisplay(systems, section.id, defaultTeamId);
+  const mainTeamId = ownerFields?.primaryTeamId ?? (ownerEditor.editing ? ownerEditor.working?.primaryTeamId : undefined) ?? defaultTeamId;
+  const variantDisplay = systems && guideSystemDisplay(systems, section.id, mainTeamId);
   const archived = isArchivedRerollBoard(section, team.id);
   const preferCoreComparison = authoredDirectoryRoute(section, team.id)?.preferCoreComparison;
   const systemBoards = archived ? [team] : currentSystem ? teams.filter(board => currentSystem.boardIds.includes(board.id)) : teams;
@@ -234,12 +248,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   }
   const guideHref = publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined;
   const webStageParent = section.webStageParents?.[team.id];
-  const canPublishPage = session?.permissions?.includes("publish");
-  const canEditTarget = cloudOwner && publicationId && guideHref && currentEdition && mainBoardActive && !showFlex && !webStageParent;
-  const ownerEditor = useOwnerPageEditor<GuideFields>(canEditTarget ? { sectionId: section.id, teamId: team.id } : undefined);
   const canEditPositions = canEditTarget && ownerEditor.editing;
-  const ownerFields = ownerEditor.previewFields;
-  const publicBoardName = ownerFields?.boardTitle ?? team.ownerBoardTitle;
+  const boardFields = team === editBoard ? ownerFields : undefined;
+  const publicBoardName = boardFields?.boardTitle ?? team.ownerBoardTitle;
   const ownerEditTitle = ownerEditor.editing && <OwnerInlineEdit label="编辑阵容名称" onClick={() => ownerEditor.open("identity")} />;
   const isVariantSystem = !!variantDisplay && variantDisplay.ordered.length >= 2 && !!currentSystem &&
     currentSystem !== variantDisplay.ordered[0];
@@ -327,6 +338,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const patch = placement?.patch ?? familyStats.patch;
   const windowLabel = placement?.window ?? "近 " + familyStats.days + " 天";
   const mean = overview ? overview.mean : undefined;
+  const featureTeam = overall ? overall.teamId ?? matchingFamily[0]?.team.id : placement?.systemSample ? placement.conditions?.teamId : undefined;
+  const features = featureTeam && mean !== undefined ? guideFeaturesForSystem({ sectionId: section.id, teamId: featureTeam,
+    clusterId: overall && String(overall.clusterId) }, mean, data.id) : [];
   const meanLabel = overall ? "均名" : evidence === "core" ? "核心均名" : evidence === "lineup" ? "名单共现均名" : evidence === "fixed" ? "棋盘均名" : "均名";
   const topFour = overview && overview.topFourRate !== undefined && mean !== undefined
     ? percent.format(overview.topFourRate) : undefined;
@@ -363,7 +377,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const passages: GuidePassage[] = [];
   const seenCopy = new Set<string>();
   const authoredOpening = ownerFields?.opening ?? section.ownerOpening;
-  const authoredNotes = ownerFields?.notes ?? team.ownerNotes;
+  const authoredNotes = boardFields?.notes ?? team.ownerNotes;
   for (const [raw, copyBoard] of [[authoredOpening ?? entry, primary],
     [authoredOpening === undefined ? introText : undefined, introTeam],
     [authoredOpening === undefined ? openingText : undefined, team],
@@ -581,7 +595,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     });
     const mixed = options.some(option => option.system.stat) && options.some(option => !option.system.stat);
     const currentKey = currentSystem && currentSystem.sectionId + ":" + currentSystem.teamId;
-    return <nav className="guide-variant-strip" aria-label="同套变种" data-count={options.length} data-mobile-open={variantOpen}>
+    return <nav className="guide-variant-strip" aria-label="同套变种" data-count={options.length} data-mobile-open={variantOpen}
+      data-owner-edit={canPublishPage && ownerEditor.editing || undefined}>
       <div className="guide-variant-strip-head">
         <h3>同套变种（{options.length}）</h3>
       </div>
@@ -606,6 +621,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           </span>
           {(!launchStats || system.stat || core) && optionStats(sample, scope, source)}
         </>;
+        const promote = canPublishPage && ownerEditor.editing && ownerEditor.working && board && system !== mainSystem &&
+          (guidePrimaryOption(section, board.id) ?? system.boardIds.map(id => guidePrimaryOption(section, id)).find(Boolean));
         return <li key={system.sectionId + ":" + system.teamId} data-current={current || undefined}
           data-group-start={groupStart || undefined}>{board
           ? <button type="button" className="guide-variant-option" aria-pressed={current} onClick={() => {
@@ -616,6 +633,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             }
           }}>{contents}</button>
           : <a className="guide-variant-option" href={guideLink(system.sectionId, system.teamId, returnTo)}>{contents}</a>}
+          {promote && <button type="button" className="guide-variant-promote"
+            aria-label={`设为主线 · ${system.title}`} disabled={ownerEditor.busy || ownerEditor.conflict}
+            onClick={() => ownerEditor.change({ primaryTeamId: promote.id })}>设为主线</button>}
         </li>;
       })}</GuideVariantList>
     </nav>;
@@ -784,7 +804,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       anchored={!equipmentConditions} onViewBoard={() => pickTeam(referenceConditions.board)} />}
     {!equipmentConditions && conditionEditor && <div className="owner-page-anchor"><h3>定阵条件</h3>{conditionEditor}</div>}
   </>;
-  const preferredBlocks = ownerFields?.blocks ?? team.ownerBlocks;
+  const preferredBlocks = boardFields?.blocks ?? team.ownerBlocks;
   const orderedBlocks = preferredBlocks?.some((id, index) => id !== guideContentBlocks[index]) ? preferredBlocks : undefined;
   const hasConditions = !!(equipmentConditions || referenceConditions || conditionEditor);
   const stageCredit = mainBoardActive && !showFlex ? guideStageCredit(section, team.id) : undefined;
@@ -826,7 +846,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           title={[scope, windowLabel, placement?.systemSample && placement.sampleScope].filter(Boolean).join(" · ")}>MetaTFT · {patch} ↗</a>
       </div>
       {mean !== undefined && <dl className="guide-overview-metrics">
-        <div><dt>平均名次</dt><dd data-tone={tone}>{mean.toFixed(2)}</dd></div>
+        <div><dt>{features.length ? "体系均名" : "平均名次"}</dt><dd data-tone={tone}>{mean.toFixed(2)} <GuideFeatureBadges features={features} /></dd></div>
         <div><dt>前四率</dt><dd>{topFour ?? "—"}</dd></div>
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}
@@ -927,9 +947,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           })}</ul>
         </div>
         {nextStageCard}
-        {ownerFields?.stageBoards && <section className="owner-guide-stage-preview" aria-label="过渡盘草稿预览">
+        {boardFields?.stageBoards && <section className="owner-guide-stage-preview" aria-label="过渡盘草稿预览">
           <h4>过渡盘草稿</h4>
-          {ownerFields.stageBoards.length ? ownerFields.stageBoards.map(stage => <details key={stage.teamId}>
+          {boardFields.stageBoards.length ? boardFields.stageBoards.map(stage => <details key={stage.teamId}>
             <summary>{stage.population}级 · {stage.name}</summary>
             <Board data={season} pieces={stage.pieces} instrumentPositions={stage.instrumentPositions} readOnly
               targeting={null} selectedId={null} onCell={() => {}} />

@@ -12,7 +12,7 @@ import { heroAugmentCategory } from "@/domain/hero-augments";
 import { sectionTeams } from "@/domain/document-flow";
 import { authoredParagraphs, guideBoardName, isEditorialSection, readingNotes, sourceSummary } from "@/domain/guide-reading";
 import { boardPublicSlug, boardPublicSlugFor, canonicalGuidePath, guidePublicSlug } from "@/domain/guide-slugs";
-import { exportGuideOverlays, readGuideOverlays, type GuideOverlays } from "@/domain/owner-guide-overlays";
+import { exportGuideOverlays, guidePrimaryOption, readGuideOverlays, type GuideOverlays } from "@/domain/owner-guide-overlays";
 import { embeddedOwnerStageCount, exceedsOwnerStageLimit, isOwnerStageParent, ownerStageBoards, sameOwnerStage, stageSlug } from "@/domain/owner-guide-stages";
 import { can } from "@/domain/roles";
 import type { WebEditEntry } from "@/domain/publication-review";
@@ -76,6 +76,7 @@ function guideFields(data: Publication["season"], section: Section, board: Team)
     opening: sourceSummary(section) ?? readingNotes(section, primary, data).opening,
     notes: board.notes ?? "",
     blocks: [...guideContentBlocks],
+    primaryTeamId: section.ownerPrimaryTeamId ?? null,
     unlockExample: section.unlockExample ?? null,
     ...(isOwnerStageParent(section, board) && { stageBoards: ownerStageBoards(section, board) }),
   };
@@ -173,6 +174,7 @@ function guideContentState(context: ReturnType<typeof targetGuide>, row: Content
   const resolved = readGuideOverlays(context.section, edits.overlays, context.data);
   const current = guidePublishedFields({
     ...context.baseline, unlockExample: resolved.section.unlockExample ?? null,
+    primaryTeamId: resolved.section.ownerPrimaryTeamId ?? null,
     ...(context.baseline.stageBoards && { stageBoards: ownerStageBoards(resolved.section, context.board) }),
   }, edits, context.draftKey);
   const state = contentState(row, current, storedDraft<GuideFields>(row, context.draftKey), context.baseVersion);
@@ -495,6 +497,7 @@ async function saveOwnerContentMutation(
   const next: GuideFields = { ...current, ...submitted };
   if (restoring) {
     // History written before the overlay fields existed represents the repository defaults.
+    next.primaryTeamId = submitted.primaryTeamId === undefined ? context.baseline.primaryTeamId : submitted.primaryTeamId;
     next.unlockExample = submitted.unlockExample === undefined ? context.baseline.unlockExample : submitted.unlockExample;
     next.stageBoards = submitted.stageBoards ?? context.baseline.stageBoards;
     if (submitted.stageBoards) {
@@ -504,9 +507,19 @@ async function saveOwnerContentMutation(
     }
   }
   const changes = fieldEdits(current, next);
-  const editsOverlay = changes.unlockExample !== undefined || changes.stageBoards !== undefined;
-  if (editsOverlay && !can(actor.role, "publish")) throw new ApiError(403, "过渡盘和解锁组别需要发布权限");
+  const editsOverlay = changes.unlockExample !== undefined || changes.stageBoards !== undefined || changes.primaryTeamId !== undefined;
+  if (editsOverlay && !can(actor.role, "publish")) throw new ApiError(403, "主线、过渡盘和解锁组别需要发布权限");
   const overlays = { ...savedEdits.overlays };
+  if (changes.primaryTeamId !== undefined) {
+    const content = next.primaryTeamId ?? null;
+    if (content === context.baseline.primaryTeamId) delete overlays.primaryTeamId;
+    else {
+      const source = context.section.ownerPrimaryTeamId ?? context.section.primaryTeamId ?? sectionTeams(context.section)[0]?.id;
+      if (!source || content !== null && !guidePrimaryOption(context.section, content))
+        throw new ApiError(400, "请选择这套攻略内的有效主线或变种棋盘");
+      overlays.primaryTeamId = { source, content };
+    }
+  }
   if (changes.unlockExample !== undefined) {
     if (isDeepStrictEqual(next.unlockExample, context.baseline.unlockExample)) delete overlays.unlock;
     else overlays.unlock = { source: context.baseline.unlockExample ?? null, content: next.unlockExample ?? null };
@@ -639,7 +652,7 @@ function publishedOwnerEdits(publication: Publication, results: PublishedOwnerRo
     const row = selectedGuideRow((section.gameData ?? publication.season).id, rows.get(section.id) ?? []);
     if (!row) return [];
     const { boards, overlays: authored, ...shared }: GuideEdits = JSON.parse(row.published);
-    if (authored?.unlock || authored?.stages) overlays.push({ section, edits: authored });
+    if (authored?.unlock || authored?.stages || authored?.primaryTeamId) overlays.push({ section, edits: authored });
     const ids = new Set(sectionTeams(section).map(team => team.id));
     const activeBoards = Object.entries(boards ?? {}).filter(([id]) => ids.has(id));
     const fields = { ...shared, ...(activeBoards.length && { boards: Object.fromEntries(activeBoards) }) };
@@ -685,7 +698,7 @@ const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
   blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
   tierConditions: "梯队条件",
-  unlockExample: "解锁组别", stageBoards: "过渡盘",
+  unlockExample: "解锁组别", stageBoards: "过渡盘", primaryTeamId: "主线棋盘",
 };
 function editLabels(fields: object) {
   return Object.keys(fields).filter(key => Object.hasOwn(fieldLabels, key)).map(key => fieldLabels[key as keyof typeof fieldLabels]);
@@ -784,6 +797,11 @@ export async function listWebEdits(publication: Publication, kind: "drafts" | "p
       };
       if (resolved.unlock) issue(primary, resolved.unlock.conflict ? "线上解锁组别与仓库更新有冲突" : "解锁组别",
         resolved.unlock.content?.title ?? "已移除解锁示例", resolved.unlock.conflict);
+      if (resolved.primary) {
+        const board = sectionTeams(section).find(team => team.id === resolved.primary?.content);
+        issue(primary, resolved.primary.conflict ? "线上主线与仓库更新有冲突" : "主线棋盘",
+          board ? guideBoardName(board) : "原主线棋盘已移除", resolved.primary.conflict);
+      }
       for (const edit of resolved.stages) issue(edit.parentTeamId, edit.conflict ? "线上过渡盘与仓库更新有冲突" : "过渡盘",
         edit.board.name, edit.conflict);
     }

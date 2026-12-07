@@ -7,6 +7,8 @@ import { RecommendationPlacement, type ProjectPlacements, type RecommendationCho
 import { announcementFieldNames, guideContentBlocks, guideOverlayIssues, homeContentBlocks, setHomeRecommendationTier, tierConditionForBoard, tierConditionMaxLength,
   type AnnouncementFields, type GuideFields, type HomeFields, type OwnerContentTarget } from "@/domain/owner-content";
 import type { Section } from "@/domain/document";
+import { sectionTeams } from "@/domain/document-flow";
+import { guideBoardName } from "@/domain/guide-reading";
 import type { Item, Season, Team } from "@/domain/types";
 import { AnnouncementHighlightFields } from "./AnnouncementHighlightFields";
 import { ContentHistoryPanel } from "./ContentHistory";
@@ -410,7 +412,12 @@ function rowDescription(row: Recommendation) {
     .filter(Boolean).join(" · ") || "自动";
 }
 
-function explainValue(name: string, value: unknown, choices: RecommendationChoice[]) {
+function explainValue(name: string, value: unknown, choices: RecommendationChoice[], section?: Section) {
+  if (name === "primaryTeamId") {
+    if (!value) return "按默认规则选择";
+    const board = section && sectionTeams(section).find(team => team.id === value);
+    return board ? guideBoardName(board) : "原主线棋盘";
+  }
   if (name === "unlockExample") {
     const example = value as GuideFields["unlockExample"];
     return example ? [example.title, ...example.lineups.map(row => row.label + " · " + row.unitIds.join("、"))].join("\n") : "无解锁示例";
@@ -459,8 +466,9 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
   </div>;
 }
 
-function PublishChanges({ published, working, scope, choices, project, tierItems }: {
+function PublishChanges({ published, working, scope, choices, project, tierItems, section }: {
   published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements; tierItems?: Item[];
+  section?: Section;
 }) {
   const guide = "boardTitle" in working;
   const names = changedFields(published, working) as string[];
@@ -518,7 +526,7 @@ function PublishChanges({ published, working, scope, choices, project, tierItems
         changes.push([old.title, old.group + " · 移出本版推荐"]);
       }
       if (!changes.length) changes.push(["本版推荐", "更新推荐顺序"]);
-    } else changes.push([fieldLabel(name, guide), explainValue(name, working[name as keyof Fields], choices)]);
+    } else changes.push([fieldLabel(name, guide), explainValue(name, working[name as keyof Fields], choices, section)]);
   }
   return <><p className="owner-review-scope">{scope}</p>
     <dl className="owner-publish-diff">{changes.map(([title, detail], i) => <div key={i}><dt>{title}</dt><dd>{detail}</dd></div>)}</dl>
@@ -547,7 +555,8 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
       resolve={editor.resolveConflict} close={editor.close} />;
   } else if (panel.kind === "review" && editor.published) {
     body = <><PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
-      project={props.kind === "home" ? props.project : undefined} tierItems={props.kind === "home" ? props.tierItems : undefined} />
+      project={props.kind === "home" ? props.project : undefined} tierItems={props.kind === "home" ? props.tierItems : undefined}
+      section={props.kind === "guide" ? props.section : undefined} />
       <form id={reviewForm} onSubmit={event => {
         event.preventDefault();
         if (!errors.length) void editor.persist(true, props.kind === "guide" ? warnings : undefined);
@@ -672,7 +681,7 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
           ? announcementFieldNames[name as keyof AnnouncementFields] : fieldLabel(name, props.kind === "guide")}
         format={(name, value) => name === "lineupNotes" && props.kind === "announcement" && value && typeof value === "object"
           ? Object.entries(value).filter(([, note]) => note).map(([id, note]) => (props.impactLabels[id] ?? "阵容") + " · " + note).join("\n") || "空白"
-          : explainValue(name, value, props.kind === "home" ? props.choices : [])} />}
+          : explainValue(name, value, props.kind === "home" ? props.choices : [], props.kind === "guide" ? props.section : undefined)} />}
     <Suspense fallback={<small role="status">正在载入编辑面板…</small>}>{body}</Suspense>
     {editor.error && <p className="owner-page-error" role="alert">{editor.error}</p>}
     {editor.status && panel.kind !== "review" && <small role="status">{editor.status}</small>}

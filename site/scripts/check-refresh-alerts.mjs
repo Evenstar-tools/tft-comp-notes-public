@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { describeIsolatedFamily, heroAugmentSourceUnits } from "./family-review.mjs";
 import { formatGithubRefreshSlot, githubRefreshHealth } from "./github-refresh-health.mjs";
 import { refreshCohort } from "./refresh-cohort.mjs";
+import { featureReviewReason } from "../domain/guide-features.mjs";
 
 const site = new URL("../", import.meta.url);
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -66,7 +67,8 @@ function strongUncollected({ family, trends, batch, review }) {
   return [...clues.values()].sort((a, b) => a.mean - b.mean || b.games - a.games || a.id.localeCompare(b.id));
 }
 
-export function summarizeRefresh({ current, trends, family, bindings, recommendations, review, upstream, modules = [], profile, refreshOutcome }) {
+export function summarizeRefresh({ current, trends, family, bindings, placement, recommendations, review, upstream,
+  modules = [], profile, refreshOutcome, mainSuggestions }) {
   const batch = freshest(trends.batches ?? []);
   const latestSample = [family.updatedAt, batch?.capturedAt].filter(value => time(value))
     .sort((a, b) => time(b) - time(a))[0] ?? null;
@@ -92,6 +94,19 @@ export function summarizeRefresh({ current, trends, family, bindings, recommenda
     ...(usableReview?.model === family.model ? usableReview?.isolatedBindings ?? [] : [])]
     .map(row => [row.clusterId, row]));
   alerts.push(...Array.from(isolated.values(), describeIsolatedFamily));
+  if (placement && placement.build === current.build) {
+    const guideRecords = placement.records ?? [];
+    const names = new Map(recommendations?.entries?.map(row => [row.sectionId, row.name ?? row.title]));
+    for (const sample of guideRecords) {
+      const ref = sample.featureOf;
+      if (!ref || sample.sourcePeriod) continue;
+      const system = ref.clusterId
+        ? family.build === current.build && family.rows?.find(row => String(row.clusterId) === ref.clusterId && row.sectionId === ref.sectionId && row.teamId === ref.teamId)
+        : guideRecords.find(row => row.systemSample && !row.sourcePeriod && row.sectionId === ref.sectionId && row.conditions?.teamId === ref.teamId);
+      const reason = featureReviewReason(sample, system?.mean);
+      if (reason) alerts.push(`${system?.name || names.get(ref.sectionId) || ref.sectionId} · ${sample.featureLabel}：${reason}`);
+    }
+  }
   if (patch) alerts.push(`检测到较新的小版本 ${patch}（当前 ${currentPatch}）`);
   if (Number.isSafeInteger(build) && build > int(current.build)) {
     alerts.push(`检测到较新的构建 ${build}（当前 ${current.build}），需核对实装和样本`);
@@ -158,6 +173,10 @@ export function summarizeRefresh({ current, trends, family, bindings, recommenda
     }
   }
   if (clues.length) alerts.push(`有 ${clues.length} 条未收录强阵待复核（至少 100 场，均名 ≤ 4.40）`);
+  if (mainSuggestions?.length) {
+    const examples = mainSuggestions.slice(0, 3).map(suggestion => suggestion.title).join("、");
+    alerts.push(`有 ${mainSuggestions.length} 篇攻略建议换主阵（${examples}）`);
+  }
   if (refreshOutcome === "failure") alerts.push("本轮采集失败，查看工作流日志和复核清单");
 
   const warnings = [...(upstream?.warnings ?? [])];
@@ -172,7 +191,7 @@ export function summarizeRefresh({ current, trends, family, bindings, recommenda
   } : null;
   return { needsAttention: alerts.length > 0, alerts, warnings, modules, profile, refreshOutcome, upstream: upstreamEvidence,
     latestSample, pendingSample: time(usableReview?.updatedAt) > time(latestSample) ? usableReview.updatedAt : undefined,
-    observationDays, currentPatch, currentBuild: current.build, upstreamStatus, clues };
+    observationDays, currentPatch, currentBuild: current.build, upstreamStatus, clues, mainSuggestions };
 }
 
 const markdown = value => String(value).replace(/\s+/g, " ").replaceAll("@", "＠").replace(/[\\`*_{}\[\]<>]/g, "\\$&");
@@ -193,6 +212,15 @@ export function refreshSummaryMarkdown(report) {
   ];
   if (report.alerts.length) lines.push("", "### 待核对", ...report.alerts.map(alert => "- " + markdown(alert)));
   if (report.warnings.length) lines.push("", "### 巡检提示", ...report.warnings.map(warning => "- " + markdown(warning)));
+  if (report.mainSuggestions?.length) {
+    lines.push("", "### 建议换主阵");
+    for (const { title, main, candidate, reason, delta } of report.mainSuggestions) {
+      const { sample } = candidate;
+      const comparison = reason === "better" ? `比 ${main.title} 低 ${delta.toFixed(2)}` : "主阵暂无同口径样本";
+      const baseline = main.sample ? `（当前 ${main.sample.scope} ${main.sample.mean.toFixed(2)} · ${main.sample.games} 场）` : "";
+      lines.push(`- ${markdown(title)} → ${markdown(candidate.title)} · ${sample.scope} ${sample.mean.toFixed(2)} · ${sample.games} 场 · ${markdown(comparison)}${baseline}`);
+    }
+  }
   if (report.clues.length) {
     lines.push("", "### 阵容线索");
     for (const clue of report.clues.slice(0, 10)) {
@@ -332,22 +360,24 @@ async function main() {
     "summary-out": { type: "string" }, "json-out": { type: "string" },
     "check-upstream": { type: "boolean" }, "check-github": { type: "boolean" },
     dot: { type: "boolean" }, repo: { type: "string" },
-    profile: { type: "string" }, "refresh-outcome": { type: "string" },
+    profile: { type: "string" }, "refresh-outcome": { type: "string" }, "main-suggestions": { type: "boolean" },
   } });
   const readJson = async path => JSON.parse(await readFile(new URL(path, site), "utf8"));
   const optionalJson = path => readJson(path).catch(error => {
     if (error.code !== "ENOENT") throw error;
   });
-  const [current, trends, family, bindings, recommendations, review] = await Promise.all([
+  const [current, trends, family, bindings, placement, recommendations, review] = await Promise.all([
     readJson("data/current-patch.json"), readJson("data/comp-trends.json"), readJson("data/guide-family-stats.json"),
-    optionalJson("data/guide-family-map.json"), optionalJson("data/patch-recommendations.json"),
+    optionalJson("data/guide-family-map.json"), optionalJson("data/guide-placement.json"),
+    optionalJson("data/patch-recommendations.json"),
     optionalJson("outputs/family-review/review.json"),
   ]);
-  const [upstream, github] = await Promise.all([
+  const [upstream, github, mainSuggestions] = await Promise.all([
     values["check-upstream"] ? checkUpstream(current, family) : undefined,
     values["check-github"] ? checkGithubAlerts(values.repo || defaultRepoSlug, fetch, { current, family }) : undefined,
+    values["main-suggestions"] && placement ? repositoryMainSuggestions() : undefined,
   ]);
-  const report = summarizeRefresh({ current, trends, family, bindings, recommendations, review, upstream,
+  const report = summarizeRefresh({ current, trends, family, bindings, placement, recommendations, review, upstream, mainSuggestions,
     modules: changedModules(), profile: values.profile, refreshOutcome: values["refresh-outcome"] });
   if (github) {
     report.alerts.push(...github.alerts);
@@ -365,6 +395,14 @@ async function main() {
   if (!values["summary-out"]) {
     process.stdout.write(values.dot ? formatDotSummary(report) : summary);
   }
+}
+
+export async function repositoryMainSuggestions() {
+  // The preflight runs before dependencies are installed. Only load the site when a report requests suggestions.
+  const { loadSite } = await import("./notes/site.mjs");
+  const { live, mod, data } = await loadSite();
+  return mod.mainSuggestions.guideMainSuggestions(live, data.familyStats, data.placement, data.currentPatch,
+    mod.patchRecommendations.currentPatchRecommendations(live)?.reviewedRollingPatch);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

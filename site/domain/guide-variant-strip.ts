@@ -133,7 +133,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
   const teams = primaryFirst(sectionTeams(section).filter(board => !isArchivedRerollBoard(section, board.id)), section.primaryTeamId);
   const primary = teams[0];
   if (!primary) return [];
-  const main = guideMainLevel(section, teams) !== undefined ? guideMainTeam(section, teams) : undefined;
+  const main = section.ownerPrimaryTeamId || guideMainLevel(section, teams) !== undefined ? guideMainTeam(section, teams) : undefined;
   const byId = new Map(teams.map(board => [board.id, board]));
   const hero = !!heroAugmentForGuide(section) || section.category === heroAugmentCategory;
   const directoryRoutes = authoredDirectoryRoutes(section);
@@ -203,7 +203,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
   attachStages();
   // Separate authored entrances take precedence over merely sharing units with another route.
   const routeAnchors = teams.filter(board => rerollEntryTeamId(section, board.id));
-  if (routeAnchors.length > 1) {
+  if (routeAnchors.length > 1 || section.ownerPrimaryTeamId) {
     for (const board of routeAnchors) if (!owners.has(board.id)) create(board);
     attachStages();
   }

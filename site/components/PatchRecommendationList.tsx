@@ -7,6 +7,9 @@ import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
 import { formatGameCount } from "@/lib/game-count";
+import { overviewMeanLabel, type compTiers } from "@/domain/comp-overview";
+import type { GuideFeature } from "@/domain/guide-placement";
+import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
@@ -16,6 +19,8 @@ export type RecommendationCard = {
   group: RecommendationGroup;
   isHeroAugment?: boolean;
   tier?: RecommendationTier;
+  overviewTier?: typeof compTiers[number];
+  features?: GuideFeature[];
   rating: HomeRecommendationRating;
   team: Team;
   title: string;
@@ -166,7 +171,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
           data-sort-end>拖入阵容</button>}
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
           {entries.map((card, cardIndex) => {
-            const { tier, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
+            const { tier, overviewTier, features, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
             const priorityAvatars = jumpGroups[0]?.id === group && cardIndex === 0;
             const copyEditor = renderCopyEditor?.(card);
             const edit = onEditCopy ?? onEdit;
@@ -180,16 +185,16 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
             let placement;
             if (rating.mean !== undefined) {
               const tone = rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle";
-              const mean = formatRecommendationMean(rating.mean);
+              const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
               const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
                 rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
-              const meanLabel = coreMean ? "核心均名" : "均名";
+              const meanLabel = features?.length ? "体系均名" : coreMean ? "核心均名" : "均名";
               const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
                 formatGameCount(rating.games) + " 场",
                 !coreMean && stats && `${stats.queue} ${stats.patch} · 近 ${stats.days} 天体系样本`, rating.sampleScope,
               ].filter(Boolean).join(" · ");
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
-                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
+                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b><GuideFeatureBadges features={features} /></span>
                 {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}
               </span>;
             }
@@ -214,6 +219,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
                   <div className="home-patch-title">
                     <h3 id={id + "-title"}>{title}</h3>
                     {shownStrategy && <span id={id + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
+                    {overviewTier && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
                   </div>
                   {hasAdvice ? <dl id={id + "-note"} className="home-patch-advice">
                     {timing && <><dt>时机</dt><dd>{timing}</dd></>}

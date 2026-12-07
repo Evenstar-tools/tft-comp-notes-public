@@ -448,6 +448,7 @@
     "board": "六级慢搜",
     "carryId": "ashe",
     "tankId": "renekton",
+    "equipmentScope": "鳄鱼排除指定输出装",
     "anchorIds": [
       "renekton",
       "jax",

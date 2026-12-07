@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import * as overview from "../domain/comp-overview.ts";
 import * as reading from "../domain/guide-reading.ts";
 import * as stats from "../domain/guide-family-stats.ts";
 import * as search from "../domain/guide-search.ts";
@@ -17,6 +18,7 @@ import * as utils from "../lib/utils.ts";
 const require = createRequire(import.meta.url);
 const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
+  ["@/domain/comp-overview", overview],
   ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
   ["@/lib/utils", utils],
   ["@/domain/guide-search", search], ["./recommendation-board-picker.css", {}],
@@ -33,6 +35,7 @@ function loadComponent(name) {
 }
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
 imports.set("./ui/popover", loadComponent("ui/popover"));
+imports.set("./GuideFeatureBadges", loadComponent("GuideFeatureBadges"));
 const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
 const { reorderRecommendation } = loadComponent("RecommendationPlacement");
 

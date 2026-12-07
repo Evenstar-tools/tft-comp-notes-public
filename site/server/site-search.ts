@@ -236,15 +236,17 @@ function namedGuides(context: Context, term: string, exactTitleOnly: boolean, ex
     const titleRank = rankTitle(section.title);
     if (!teams.length || excludedSections?.has(section.id) || (exactTitleOnly && titleRank !== 3)) return [];
     const augment = heroAugmentForGuide(section);
+    const primary = section.ownerPrimaryTeamId ?? teams[0].id;
     return teams.flatMap(team => {
       const name = guideBoardName(team);
-      const titleScore = team.id === teams[0].id ? titleRank * 2 : 0;
+      const titleScore = team.id === primary ? titleRank * 2 : 0;
       const familyNames = familiesByBoard.get(team.id)?.map(({stat}) => rankTitle(stat.name)) ?? [];
       const boardScore = Math.max(rankTitle(name), rankTitle(boardTitle(section, team)), searchNameRank(term, [augment?.name ?? ""]), ...familyNames);
       const rank = Math.max(titleScore, boardScore);
       if (!rank) return [];
-      const entry = titleScore && titleScore >= boardScore ? teams.find(board => board.id === section.reroll?.entryTeamId) : undefined;
-      const hit = guideHit(guide, team, entry ? guideBoardName(entry) : team.id === teams[0].id ? undefined : name);
+      const entry = titleScore && titleScore >= boardScore && !section.ownerPrimaryTeamId
+        ? teams.find(board => board.id === section.reroll?.entryTeamId) : undefined;
+      const hit = guideHit(guide, team, entry ? guideBoardName(entry) : team.id === primary ? undefined : name);
       return [{ rank, sectionId: section.id, hit: entry ? { ...hit, href: guideLink(section, entry.id) } : hit }];
     });
   }).sort((a,b) => b.rank - a.rank)
@@ -457,7 +459,8 @@ export async function performSiteSearch(input: string, exclude?: string, publica
   // A registered board name may include a level that would otherwise be parsed as a filter.
   if (extra.intent === "browse" && !extra.excluded && !extra.lowCosts) {
     const aliasHits = context.guides.flatMap(guide => {
-      const board = guideBoardBySearchAlias(guide.section.id, guide.teams, term, guide.section.searchAliases);
+      const { section } = guide;
+      const board = guideBoardBySearchAlias(section.id, primaryFirst(guide.teams, section.ownerPrimaryTeamId), term, section.searchAliases);
       return board ? [{ sectionId: guide.section.id, hit: guideHit(guide, board) }] : [];
     });
     if (aliasHits.length) {

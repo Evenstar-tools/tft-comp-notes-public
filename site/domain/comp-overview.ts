@@ -1,8 +1,8 @@
 import type { Section } from "./document";
 import type { Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
-import type { PlacementRating } from "./guide-placement";
-import { currentRecommendationEvidence, familyMetricValue, formatRecommendationMean, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import type { GuideFeature, GuideFeatureSystem, PlacementRating } from "./guide-placement";
+import { currentRecommendationEvidence, familyMetricValue, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "./reroll-stages.ts";
@@ -21,34 +21,58 @@ export const compTiers = [
 export const overviewHeroGroup = { id: "hero-augment", label: "英雄强化", description: undefined } as const;
 export const overviewGroups = [...compTiers, overviewHeroGroup] as const;
 
+const t0Share = 0.15;
+const t0MinSlots = 3;
+const t0MaxSlots = 6;
+const meanFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+
 export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
 type Portrait = { name: string; src: string; fallback?: string };
 export type OverviewComp = {
   id: string; teamId: string; name: string; tier: OverviewGroup; guide: string; playstyle: "低费慢搜" | "84" | "95";
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
+  features?: GuideFeature[];
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
 };
-export type CompOverview = { comps: OverviewComp[]; days: number; updatedAt?: string };
+export type OverviewTiersByBoard = Partial<Record<string, OverviewGroup>>;
+export type OverviewFeaturesByBoard = Partial<Record<string, GuideFeature[]>>;
+export type CompOverview = {
+  comps: OverviewComp[]; tierByBoard: OverviewTiersByBoard; featuresByBoard: OverviewFeaturesByBoard; days: number; updatedAt?: string;
+};
+type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[] };
 type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "games" | "mean" | "topFourRate" | "winRate" |
   "window" | "sourcePeriod" | "detailOnly" | "referencesAugment">;
 type OverviewPatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
 
-export function overviewTier(mean: number, winRate: number): CompTier {
-  if (mean >= 4.60) return "trap";
-  if (mean <= 4.10 && winRate >= 0.13) return "t0";
-  return mean <= 4.28 ? "t1" : "t2";
+export function overviewMeanLabel(comp: Pick<OverviewComp, "mean">) {
+  return meanFormat.format(comp.mean);
 }
 
-export function overviewMeanLabel(comp: Pick<OverviewComp, "mean" | "tier">) {
-  let label = formatRecommendationMean(comp.mean);
-  const cutoff = comp.tier === "t1" ? 4.10 : comp.tier === "t2" ? 4.28 : undefined;
-  if (comp.tier === "t2" && Number(label) === 4.60) {
-    for (let digits = 3; Number(label) === 4.60 && digits < 16; digits++) label = comp.mean.toFixed(digits);
-  } else if (cutoff !== undefined && comp.mean > cutoff && Number(label) === cutoff) {
-    for (let digits = 3; Number(label) === cutoff && digits < 16; digits++) label = comp.mean.toFixed(digits);
+function rankOverviewComps(candidates: OverviewCandidate[], model: CompOverview) {
+  const regular = candidates.filter(comp => !comp.hero).map(comp => ({ comp, mean: Number(overviewMeanLabel(comp)) }));
+  const heroes = candidates.filter(comp => comp.hero);
+  regular.sort((a, b) => a.mean - b.mean || b.comp.winRate - a.comp.winRate ||
+    b.comp.games - a.comp.games || a.comp.id.localeCompare(b.comp.id));
+  heroes.sort((a, b) => a.mean - b.mean || b.games - a.games || a.id.localeCompare(b.id));
+
+  let slots = Math.min(t0MaxSlots, Math.max(t0MinSlots, Math.round(regular.length * t0Share)));
+  const add = ({ boardIds, hero: _hero, ...comp }: OverviewCandidate, tier: OverviewGroup) => {
+    model.comps.push({ ...comp, tier });
+    for (const boardId of boardIds) {
+      model.tierByBoard[boardId] = tier;
+      if (comp.features?.length) model.featuresByBoard[boardId] = comp.features;
+    }
+  };
+  for (const { comp, mean } of regular) {
+    let tier: CompTier = mean >= 4.60 ? "trap" : mean <= 4.28 ? "t1" : "t2";
+    if (slots > 0 && mean <= 4.10 && comp.winRate >= 0.13) {
+      tier = "t0";
+      slots--;
+    }
+    add(comp, tier);
   }
-  return label;
+  for (const hero of heroes) add(hero, overviewHeroGroup.id);
 }
 
 export function overviewGuideHref(guide: string, from: string) {
@@ -98,9 +122,11 @@ export function buildCompOverview(
   batch: GuideFamilyBatch, patch: OverviewPatch | undefined, season: Season,
   sections: Section[], recommendations: PatchRecommendationBatch | undefined, hasAsset: (path: string) => boolean,
   systemCoresFor?: (section: Section, teams: Team[]) => ReadonlyMap<string, OverviewCore>,
+  featuresFor?: (system: GuideFeatureSystem, mean: number, edition: string) => GuideFeature[],
 ): CompOverview {
-  const model: CompOverview = { comps: [], days: batch.days };
+  const model: CompOverview = { comps: [], tierByBoard: {}, featuresByBoard: {}, days: batch.days };
   if (!patch) return model;
+  const candidates: OverviewCandidate[] = [];
   const current = isLiveLaunchTransition(patch) ? currentLaunchGuideFamily(batch, season.id, patch) :
     currentRecommendationEvidence(batch, season.id, patch, recommendations?.reviewedRollingPatch);
   const ratings = new Map(recommendations?.entries.map(entry => [entry.sectionId + ":" + entry.teamId, entry.tier]));
@@ -119,18 +145,20 @@ export function buildCompOverview(
       const topFourRate = familyMetricValue(stat, "topFourRate");
       if (isolated.has(id) || pickRate === null || winRate === null || topFourRate === null || winRate > topFourRate) continue;
       const landing = boards[0] ?? team;
-      if (claims.has([landing.id], [id])) continue;
+      const boardIds = boards.length ? boards.map(board => board.id) : [team.id];
+      if (claims.has(boardIds, [id])) continue;
       const [primary, secondary] = portraits(carryIds(stat.carryIds, section, landing, data), data.units, hasAsset);
       const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
       const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
-      model.comps.push({
-        id, teamId: landing.id, name: displayGuideName(stat.name), tier: hero ? overviewHeroGroup.id : overviewTier(stat.mean, winRate),
+      candidates.push({
+        id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds,
+        features: featuresFor?.({ sectionId: section.id, teamId: team.id, clusterId: id }, stat.mean, data.id),
         guide: guideLink(section, landing.id), primary, secondary,
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
         mean: stat.mean, appearances: pickRate * 8, winRate, topFourRate, games: stat.games,
       });
-      claims.add(boards.map(board => board.id), [id]);
+      claims.add(boardIds, [id]);
     }
   }
   if (systemCoresFor) for (const { section, teams, data } of guides) {
@@ -151,9 +179,10 @@ export function buildCompOverview(
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
-      model.comps.push({
+      candidates.push({
         id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
-        tier: hero ? overviewHeroGroup.id : overviewTier(mean, winRate), guide: guideLink(section, team.id), primary, secondary,
+        hero, boardIds, guide: guideLink(section, team.id), primary, secondary,
+        features: featuresFor?.({ sectionId: section.id, teamId: team.id }, mean, data.id),
         rating: ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
         coreWindow: core.window, mean, winRate, topFourRate, games, appearances: null,
@@ -161,7 +190,7 @@ export function buildCompOverview(
       claims.add(boardIds, [team.id]);
     }
   }
-  model.comps.sort((a, b) => a.mean - b.mean || b.games - a.games || a.id.localeCompare(b.id));
+  rankOverviewComps(candidates, model);
   if (current) model.updatedAt = batch.updatedAt ?? undefined;
   return model;
 }

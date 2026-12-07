@@ -149,6 +149,7 @@ async function main() {
   const tempDir = mkdtempSync(join(tmpdir(), "tft-refresh-"));
   const reportPath = join(tempDir, "upstream.json");
   const receipt = join(tempDir, "collected.json");
+  const dailySummary = join(tempDir, "daily-summary.md");
   const boardQueryPath = join(tempDir, "board-queries.json");
   const catalogPath = join(tempDir, "catalog.json");
   const upstreamIsAligned = () => {
@@ -207,6 +208,13 @@ async function main() {
       console.log("结果：" + conflict + "，本轮保留生产批次");
       return;
     }
+    if (archive) {
+      run(process.execPath, ["scripts/check-refresh-alerts.mjs", "--main-suggestions", "--profile", profile,
+        "--refresh-outcome", "success", "--summary-out", dailySummary]);
+      const summary = readFileSync(dailySummary, "utf8");
+      console.log(summary);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
+    }
     if (!changes.length) {
       console.log("结果：所选模块已采集和核验，本轮快照未变化");
       return "unchanged";
@@ -227,6 +235,7 @@ async function main() {
   } finally {
     rmSync(reportPath, { force: true });
     rmSync(receipt, { force: true });
+    rmSync(dailySummary, { force: true });
     rmSync(boardQueryPath, { force: true });
     rmSync(catalogPath, { force: true });
     rmdirSync(tempDir);
