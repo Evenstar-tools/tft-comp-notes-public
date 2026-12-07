@@ -53,6 +53,7 @@ import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchR
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
 import type { CompOverview } from "@/domain/comp-overview";
 import { latestGuideActivity } from "@/domain/guide-recency";
+import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
 
 const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => module.CompTrendPanel), {
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
@@ -382,16 +383,23 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   }, [previousDeadline]);
   const hasCurrentCore = !!patch && canRankRecommendations(coreStats, season.id, patch);
   const showArchiveCore = view === "regular" && !recommended;
-  const archiveCorePlacements = useMemo(() => {
-    const ratings = new Map<string, GuideCorePlacement>();
+  const showArchiveFamily = activeTab === "archive" && view === "regular" && sort !== "mean";
+  const familyBuild = familyStats.build ?? patch?.build;
+  const archivePlacements = useMemo(() => {
+    const ratings = new Map<string, GuideArchivePlacement<GuideCorePlacement>>();
     if (!showArchiveCore || !patch) return ratings;
     for (const { section, teams } of library.regular) {
-      for (const [id, sample] of guideDirectoryCorePlacements(section, teams, familyStats, recommendations?.reviewedRollingPatch)) {
+      const reviewedRollingPatch = recommendations?.reviewedRollingPatch;
+      const cores = guideDirectoryCorePlacements(section, teams, familyStats, reviewedRollingPatch);
+      const samples = guideArchivePlacements(section, teams, familyStats, (section.gameData ?? season).id, patch, {
+        rankable: showArchiveFamily && hasCurrentCore, cores, reviewedRollingPatch,
+      });
+      for (const [id, sample] of samples) {
         ratings.set(id, sample);
       }
     }
     return ratings;
-  }, [library.regular, patch, recommendations?.reviewedRollingPatch, showArchiveCore]);
+  }, [hasCurrentCore, library.regular, patch, recommendations?.reviewedRollingPatch, season, showArchiveCore, showArchiveFamily]);
   const showTiers = view === "regular" && !recommendationTab && !latest;
   const tierFilter = showTiers ? category : "";
   const homeEntries = [...library.regular, ...library["hero-augments"]];
@@ -612,7 +620,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     if (nativeSectionIds.has(entry.section.id) || entry.section.category === heroAugmentCategory) return [];
     const primaryBoard = entry.team;
     if (!primaryBoard) return [];
-    const core = archiveCorePlacements.get(primaryBoard.id);
+    const core = archivePlacements.get(primaryBoard.id)?.core;
     if (!core || core.mean === undefined || core.topFourRate === undefined || core.winRate === undefined) return [];
     const tier = boardTier(entry.section, primaryBoard, { games: core.games, mean: core.mean, winRate: core.winRate });
     if (tierFilter && tierLabels[tier] !== tierFilter) return [];
@@ -661,7 +669,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const branch = activity.branch && (!needle && !style && !cost ||
       entry.matches.some(match => match.board.id === activity.branch?.id)) ? activity.branch : undefined;
     const team = branch ?? entry.team;
-    const core = archiveCorePlacements.get(team.id);
+    const core = archivePlacements.get(team.id)?.core;
     const rows = hasCurrentStats ? matchingRows(entry).filter(row => row.team.id === team.id) : [];
     const rating = rows.length === 1 ? rows[0].stat : core?.mean === undefined ? undefined : { ...core, mean: core.mean };
     const hit = entry.matches.find(match => match.board.id === team.id);
@@ -688,7 +696,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             route.matches.find(result => belongs(result.board));
           if (!hit) continue;
           const choices = route.teams.filter(board => belongs(board) && boardLevel(route.section, board) === boardLevel(route.section, hit.board));
-          const core = archiveCorePlacements.get(teamId);
+          const core = archivePlacements.get(teamId)?.core;
           const rating = matches.find(match => match.team.id === teamId)?.stat ??
             (core?.mean !== undefined ? { ...core, mean: core.mean } : undefined);
           cards.push({
@@ -720,7 +728,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         stage.boardRole === "stage" && stage.parentTeamId === focus.id &&
         cards.some(card => card.section.id === route.section.id && card.clusterId && card.team?.id === stage.teamId));
       if (ratedStageCoversFocus) continue;
-      const core = focus && archiveCorePlacements.get(focus.id);
+      const core = focus && archivePlacements.get(focus.id)?.core;
       if (focus && route.familyBoards.has(focus.id) && !core) {
         if (!cards.length && route === entry) cards.push(primaryCard);
         continue;
@@ -1136,7 +1144,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
 
   const renderCards = (group: Card[], groupName: string, eager: boolean) => {
     const CardTitle = groupName ? "h3" : "h2";
-    return <div className="guide-list reader-list">{group.map(({ section, data, team, teams, matches, augment, siblings, family, rating: matchedRating, core, routeName, clusterId, rows, routes, cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes, newBranch }, index) => {
+    return <div className="guide-list reader-list">{group.map(({ section, data, team, teams, matches, augment, siblings, family, rating: matchedRating, core: matchedCore, routeName, clusterId, rows, routes, cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes, newBranch }, index) => {
       const playstyle = guidePlaystyle(section, team);
       const primary = teams[0];
       const kind = team && guideBoardKind(section, team, primary);
@@ -1144,16 +1152,29 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         boardLevel(section, team) === boardLevel(section, primary);
       const alternative = team && team.id !== primary.id;
       const review = reviewFor(section.id, team?.id);
+      const archiveRegular = showArchiveFamily && !augment && section.category !== heroAugmentCategory;
+      const native = archiveRegular && team ? archivePlacements.get(team.id)?.family : undefined;
+      const nativeUnderReview = native && [team?.id, native.teamId ?? primary?.id]
+        .some(id => decisions.get(`${section.id}:${id}`)?.status === "review");
+      const familySample = nativeUnderReview ? undefined : native;
+      const core = familySample ? undefined : matchedCore;
       const belowCoreDisplay = !!core && core.games <= 500;
-      const hiddenOnLaunch = launchTransition && (review || belowCoreDisplay || (matchedRating && !hasHomeRecommendationSample(matchedRating)));
-      const rating = hiddenOnLaunch || (review && !core) ? undefined : matchedRating;
-      const showMean = rating && (core ? !belowCoreDisplay : recommendationTier(rating) !== "review");
+      const sample = familySample ?? (archiveRegular && !core ? undefined : matchedRating);
+      const hiddenOnLaunch = launchTransition && (review || belowCoreDisplay ||
+        (familySample ? recommendationTier(familySample) === "review" : matchedRating && !hasHomeRecommendationSample(matchedRating)));
+      const rating = hiddenOnLaunch || (review && !core) ? undefined : sample;
+      const shownMean = rating && rating.mean !== null &&
+        (core ? !belowCoreDisplay : recommendationTier(rating) !== "review") ? rating.mean : undefined;
       const coreScope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心") : undefined;
-      const meanLabel = coreScope ? coreScope + "均名" : "均名";
-      const ratingSource = core ? [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ")
+      const meanLabel = familySample ? "体系均名" : coreScope ? coreScope + "均名" : "均名";
+      const ratingSource = familySample ? ["游戏原生体系", `近 ${familyStats.days} 天`, familyBuild && `构建 ${familyBuild}`].filter(Boolean).join(" · ")
+        : core ? [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ")
         : familyStats.patch + " · 近 " + familyStats.days + " 天体系样本";
-      const formation = rating && !core && team ? formationCoreResult(team, data.id, patch?.build) : undefined;
-      const sampleLabel = coreScope && !showMean ? coreScope + "样本" : formation && "跨人口样本";
+      const formation = rating && !familySample && !core && team ? formationCoreResult(team, data.id, patch?.build) : undefined;
+      const sampleLabel = shownMean === undefined && familySample ? "少量样本"
+        : shownMean === undefined && coreScope ? coreScope + "样本" : formation && "跨人口样本";
+      const tone = familySample ? systemMeanTone(shownMean)
+        : shownMean === undefined ? "limited" : shownMean < 4.5 ? "strong" : shownMean > 4.5 ? "weak" : "middle";
       const useGuideEntry = team && !newBranch && (!needle || matches.some(match => match.board.id === team.id && match.namedFamily));
       const link = guideLink(section, (useGuideEntry ? rerollEntryTeamId(section, team.id) : undefined) ?? team?.id,
         homeGuideReturn(home, cardId, team?.id));
@@ -1249,10 +1270,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
               {review && <span className="guide-review-badge" id={reviewId} title={review.note}>待复核</span>}
               {!review && needle && !latest && !isHeroList && tier !== "recommended" && <span className="guide-playstyle-tag">{tierLabels[tier]}</span>}
             </div>
-            {rating && <span id={ratingId} className={"guide-placement " + (!showMean ? "limited" : rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle")}
-              title={[ratingSource, showMean && rating.topFourRate !== undefined && ("前四 " + (100 * rating.topFourRate).toFixed(1) + "%"),
-                showMean && rating.winRate !== undefined && ("吃鸡 " + (100 * rating.winRate).toFixed(1) + "%")].filter(Boolean).join(" · ")}>
-              {showMean && <><span>{meanLabel}</span> <strong>{core ? rating.mean.toFixed(2) : formatRecommendationMean(rating.mean)}</strong></>}
+            {rating && <span id={ratingId} className={"guide-placement " + tone}
+              title={[ratingSource, shownMean !== undefined && rating.topFourRate != null && ("前四 " + (100 * rating.topFourRate).toFixed(1) + "%"),
+                shownMean !== undefined && rating.winRate != null && ("吃鸡 " + (100 * rating.winRate).toFixed(1) + "%")].filter(Boolean).join(" · ")}>
+              {shownMean !== undefined && <><span>{meanLabel}</span> <strong>{familySample || core ? shownMean.toFixed(2) : formatRecommendationMean(shownMean)}</strong></>}
               <small>{formatGameCount(rating.games)} 场{sampleLabel && " · " + sampleLabel}</small>
             </span>}
           </div>
