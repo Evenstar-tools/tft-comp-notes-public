@@ -369,6 +369,37 @@ test("release reconciliation rejects missing samples and stale data within the s
   assert.ok(errors.some(error => error.includes("data/hero-stats.json：采样时间倒退")));
 });
 
+test("native conditional equipment is checked against the current family and its holder baseline", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-family-stats.json");
+  const family = readJson(file);
+  const { sectionId, teamId, clusterId } = family.rows.find(row => row.carryIds.includes("ezreal") &&
+    row.sectionId === "sample-block-0254");
+  const sourceUrl = `https://api-hc.metatft.com/tft-comps-api/comp_details?comp=${clusterId}&cluster_id=${family.model}`;
+  const item = { itemId: "DA_Artifact_LudensTempest", unitId: "ezreal", games: 177, mean: 4.0847 };
+  const sample = { sectionId, teamId, clusterId, observedAt: family.updatedAt, sourceUrl,
+    baseline: { games: 8178, mean: 5.139 }, items: [item] };
+  const verify = rows => {
+    writeFileSync(file, JSON.stringify({ ...family, conditionStats: rows }));
+    return JSON.parse(run(cwd, "--verify").stdout);
+  };
+  const accepted = verify([sample]);
+  assert.equal(accepted.ok, true, accepted.errors.join("\n"));
+
+  const malformed = verify([{
+    ...sample, sourceUrl: sourceUrl + "&cluster_id=1",
+    observedAt: new Date(Date.parse(family.updatedAt) - 25 * 60 * 60 * 1000).toISOString(),
+    items: [item, item, { ...item, itemId: "DA_BlueBuffRadiant", games: 8179 },
+      { ...item, itemId: "blue-buff", unitId: "lucian", mean: 8.1 }],
+  }, sample, { ...sample, teamId: "different-board" }]);
+  assert.equal(malformed.ok, false);
+  const conditionErrors = malformed.errors.filter(error => error.includes(".conditionStats"));
+  for (const expected of [
+    "MetaTFT 详情来源", "距体系批次不超过 24 小时", "同件装备重复", "超过持有者基准",
+    "棋盘内同一持有者", "1–8 范围的均名", "条件统计重复", "同批唯一的原生体系及其公开棋盘",
+  ]) assert.ok(conditionErrors.some(error => error.includes(expected)), conditionErrors.join("\n"));
+});
+
 test("the gate rejects a bad histogram and a missing history archive", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-family-stats.json");
@@ -474,7 +505,9 @@ test("the homepage counts approved system cores with the current native cohort a
   const familyMap = readJson(mapFile);
   const writeCohort = (rows, fields = {}) => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
-    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [], isolatedBindings: [] }));
+    writeFileSync(familyFile, JSON.stringify({
+      ...family, ...fields, rows, smallSamples: [], isolatedBindings: [], conditionStats: [],
+    }));
     writeFileSync(mapFile, JSON.stringify({
       ...familyMap,
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),

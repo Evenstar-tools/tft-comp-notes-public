@@ -36,7 +36,7 @@ import { boardPopulation, traitCounts, traitGroup, usedPopulation } from "@/doma
 import { displayTraitNames } from "@/domain/trait-names.mjs";
 import { heroAugmentForGuide, heroAugmentCategory, omitRepeatedHeroEntry } from "@/domain/hero-augments";
 import familyData from "@/data/guide-family-stats.json";
-import { familyRosterMatches, guideFamilyRows, recommendationTier, type GuideFamilyBatch } from "@/domain/guide-family-stats";
+import { currentFamilyConditionStats, familyRosterMatches, guideFamilyRows, recommendationTier, type GuideFamilyBatch } from "@/domain/guide-family-stats";
 import currentPatch from "@/data/current-patch.json";
 import type { Section } from "@/domain/document";
 import { guideContentBlocks, type GuideFields } from "@/domain/owner-content";
@@ -307,6 +307,11 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const augment = heroAugmentForGuide(section);
   const equipmentConditions = guideEquipmentConditions(section, teams, data, undefined, team);
   const referenceConditions = guideReferenceConditions(section, teams, data, team);
+  const conditionSample = detailView ? currentFamilyConditionStats(familyStats, data.id, currentPatch, section.id) : undefined;
+  const conditionSampleBoard = conditionSample && teams.find(board => board.id === conditionSample.teamId);
+  const conditionSampleFamily = conditionSample && familyStats.rows.find(stat => String(stat.clusterId) === conditionSample.clusterId);
+  const activeConditionSample = conditionSampleBoard && conditionSampleFamily &&
+    familyRosterMatches(conditionSampleFamily, conditionSampleBoard) ? conditionSample : undefined;
   const inlineAugment = augment && equipmentConditions?.rows.some(row => row.id === augment.id);
   const augmentUnitName = inlineAugment ? data.units.find(unit => unit.id === augment.unitId)?.name : undefined;
   const heroGuide = !!augment || section.category === heroAugmentCategory;
@@ -799,9 +804,11 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       })}
     </div>;
   const conditions = <>
-    {equipmentConditions && <GuideEquipmentConditions conditions={equipmentConditions} guideHref={guideHref} editor={conditionEditor} />}
+    {equipmentConditions && <GuideEquipmentConditions conditions={equipmentConditions} guideHref={guideHref} editor={conditionEditor}
+      sample={equipmentConditions.board?.id === activeConditionSample?.teamId ? activeConditionSample : undefined} />}
     {referenceConditions && <GuideEquipmentConditions conditions={referenceConditions} guideHref={guideHref}
-      anchored={!equipmentConditions} onViewBoard={() => pickTeam(referenceConditions.board)} />}
+      anchored={!equipmentConditions} onViewBoard={() => pickTeam(referenceConditions.board)}
+      sample={referenceConditions.board.id === activeConditionSample?.teamId ? activeConditionSample : undefined} />}
     {!equipmentConditions && conditionEditor && <div className="owner-page-anchor"><h3>定阵条件</h3>{conditionEditor}</div>}
   </>;
   const preferredBlocks = boardFields?.blocks ?? team.ownerBlocks;

@@ -250,6 +250,23 @@
 .guide-equipment-conditions-item[data-named] { display: flex; align-items: center; gap: 7px; padding-inline: 4px; font-size: .875rem; }
 .guide-equipment-conditions-item[data-named] > img { flex: none; }
 .guide-equipment-condition-detail { color: var(--muted); font-size: .8125rem; }
+.guide-equipment-conditions li[data-condition-stats] { flex-basis: 100%; }
+.guide-equipment-condition-stats {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.guide-equipment-condition-stats strong { color: var(--text); }
+.guide-equipment-condition-baseline {
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: var(--muted);
+  font-size: .8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (min-width: 1100px) {
   .guide-equipment-conditions ul { gap: 6px; }
   .guide-equipment-conditions li:not([data-named]) { padding-inline: 4px; }

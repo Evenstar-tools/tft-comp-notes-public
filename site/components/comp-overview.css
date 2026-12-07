@@ -102,6 +102,16 @@
 .comp-overview-details dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0; }
 .comp-overview-details dt { font-size: 11px; color: var(--muted); }
 .comp-overview-details dd { margin: 1px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.comp-overview-item-conditions { width: 100%; margin-block: 8px; border-collapse: collapse; font-size: 12px; }
+.comp-overview-item-conditions :is(th, td) { padding-block: 3px; }
+.comp-overview-item-conditions thead { border-block-end: 1px solid var(--line); color: var(--muted); }
+.comp-overview-item-conditions th:first-child { text-align: start; }
+.comp-overview-item-conditions tbody th { font-weight: 500; }
+.comp-overview-item-conditions tbody th > span { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.comp-overview-item-conditions .item-icon { flex: none; }
+.comp-overview-item-conditions :is(td, th:not(:first-child)) {
+  width: 1%; padding-inline-start: 8px; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
 .comp-overview-details :is(small, .text-link) { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); }
 .comp-overview-detail-card { position: relative; margin-block: 8px; }
 .comp-overview-detail-card strong { padding-inline-end: 32px; }

@@ -108,6 +108,26 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(build(batch, [{ ...section, team: { ...team, publishedRosterNeedsReview: true } }]).comps.length, 0);
 });
 
+test("native condition samples use their source cluster and do not change the overview mean", () => {
+  const item = { id: "artifact", name: "装备", image: "/assets/items/artifact.webp", description: "" };
+  const fullSeason = { ...season, items: [item] };
+  const sample = {
+    sectionId: section.id, teamId: team.id, clusterId: row.clusterId,
+    observedAt: batch.updatedAt, sourceUrl: "https://www.metatft.com/comps",
+    baseline: { games: 190, mean: 3.9 },
+    items: [{ unitId: units[0].id, itemId: item.id, games: 125, mean: 3.68 }],
+  };
+  const compFor = conditionStats => buildCompOverview({ ...batch, conditionStats }, patch, fullSeason,
+    [{ ...section, gameData: { ...season, items: [] } }], undefined, () => false).comps[0];
+  const comp = compFor([sample]);
+  assert.deepEqual(comp.itemConditions, [{ item, unitName: units[0].name, games: 125, mean: 3.68 }]);
+  assert.equal(comp.teamId, "landing");
+  assert.equal(comp.mean, row.mean);
+  assert.equal(comp.games, row.games);
+  assert.equal(compFor([{ ...sample, clusterId: "tiny" }]).itemConditions, undefined);
+  assert.equal(compFor([{ ...sample, observedAt: "2026-12-02T00:00:00Z" }]).itemConditions, undefined);
+});
+
 test("tier cards retain the route playstyle at its higher-level landing board", () => {
   const guide = { ...section, teams: [{ ...section.teams[0], name: "九级上限" }] };
   const playstyle = style => build(batch, [{ ...guide, blocks: [{ id: "style", type: "text", text: "打法：" + style }] }]).comps[0].playstyle;

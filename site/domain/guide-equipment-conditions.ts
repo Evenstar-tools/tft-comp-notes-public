@@ -76,15 +76,13 @@ const guideConditions: Partial<Record<string, {
   conditions: ConditionRule[];
 }>> = { [GUIDE_SECTION_IDS.encoreEzreal]: {
   boardId: "00000000-0000-4000-8000-000000000050",
-  build: "6018196",
-  label: "8级四安可",
+  label: "四安可主盘",
   sharedInEditor: true,
   wearerId: "ezreal",
-  source: "https://api-hc.metatft.com/tft-explorer-api/unit_builds/DA_Ezreal19?queue=PBE&patch=19.1&b_patch=b&days=3&permit_filter_adjustment=false&compact=true&formatnoarray=true&duplicate_unit_count=0&unit_tier_numitems_unique=DA_Ezreal19-1_3_3&level=8&trait=DA_Encore19_2&trait=DA_Heartsteel19_2&unit_unique=DA_Nasus19-1&unit_unique=DA_Lucian19-1&item_holder_unit=DA_Ezreal19-1",
   conditions: [
-    { itemId: "DA_Artifact_SilvermereDawn", replaces: "TFT_Item_PowerGauntlet", kind: "required", featured: true, games: 30 },
-    { itemId: "DA_BlueBuffRadiant", replaces: "TFT_Item_BlueBuff", kind: "upgrade", featured: true, action: "开战获得 20 法力，更早启动。", games: 21 },
-    { itemId: "DA_Artifact_GoldCollector", replaces: "TFT_Item_PowerGauntlet", kind: "option", action: "处决残血，有机会掉金币。", games: 27 },
+    { itemId: "DA_Artifact_SilvermereDawn", replaces: "TFT_Item_PowerGauntlet", kind: "required", featured: true },
+    { itemId: "DA_BlueBuffRadiant", replaces: "TFT_Item_BlueBuff", kind: "required", featured: true },
+    { itemId: "DA_Artifact_GoldCollector", replaces: "TFT_Item_PowerGauntlet", kind: "upgrade" },
     { augmentId: "DA_Augment19_Heartsteel_SmallSquad", kind: "option", action: "保留瑟提、奎桑提，开 3 心之钢。" },
   ],
 }, [GUIDE_SECTION_IDS.rockVayne]: {

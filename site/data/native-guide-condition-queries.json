@@ -1,0 +1,9 @@
+[
+  {
+    "sectionId": "sample-block-0254",
+    "teamId": "00000000-0000-4000-8000-000000000050",
+    "unitId": "ezreal",
+    "sourceUnitId": "DA_Ezreal19",
+    "itemIds": ["DA_BlueBuffRadiant", "DA_Artifact_SilvermereDawn", "DA_Artifact_GoldCollector"]
+  }
+]

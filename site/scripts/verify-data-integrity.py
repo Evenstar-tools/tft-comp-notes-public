@@ -38,7 +38,7 @@ RANKED_QUEUES = {"RANKED", "RANKED_TFT", "1100"}
 PENDING_AUXILIARY = {
     "hero-stats": ("previous",),
     "trait-stats": ("scopes", "comparison"),
-    "guide-family-stats": ("smallSamples", "isolatedBindings", "previous", "totalFinishes"),
+    "guide-family-stats": ("smallSamples", "isolatedBindings", "previous", "totalFinishes", "conditionStats"),
     "guide-placement": ("formationComparisons",),
     "comp-trends": ("batches", "discoveries", "families"),
 }
@@ -1346,6 +1346,85 @@ def check_isolated_families(family, bindings, present, errors):
     return isolated
 
 
+def check_native_condition_stats(family, boards, current, effective, family_aligned, errors):
+    path = "data/guide-family-stats.json.conditionStats"
+    rows = family.get("conditionStats", [])
+    if not isinstance(rows, list):
+        errors.append(f"{path}：须为数组")
+        return
+    if not rows:
+        return
+    scope, queue, _ = module_scope("guide-family-stats", family, family)
+    model, updated = family.get("model"), timestamp(family.get("updatedAt"))
+    if (not family_aligned or not scope or not scope.endswith("-live") or str(queue).upper() not in RANKED_QUEUES
+            or family.get("build") != current.get("build") or type(model) is not int or model <= 0 or not updated):
+        errors.append(f"{path}：仅支持当前正式服排位的同构建原生体系")
+        return
+
+    def identity(row):
+        if isinstance(row, dict):
+            key = (row.get("sectionId"), row.get("teamId"), row.get("clusterId"))
+            if all(isinstance(value, str) and value.strip() for value in key):
+                return key
+        return None
+
+    def valid_counts(sample):
+        return (isinstance(sample, dict) and type(sample.get("games")) is int and sample["games"] > 0
+                and type(sample.get("mean")) in (int, float) and 1 <= sample["mean"] <= 8)
+
+    native = Counter(map(identity, family.get("rows", [])))
+    seen = set()
+    for index, row in enumerate(rows):
+        label = f"{path}[{index}]"
+        key = identity(row)
+        if not key or not matches(BUILD, key[2]) or native[key] != 1 or key[:2] not in boards:
+            errors.append(f"{label}：须绑定同批唯一的原生体系及其公开棋盘")
+            continue
+        if key in seen:
+            errors.append(f"{label}：同一原生体系的条件统计重复")
+            continue
+        seen.add(key)
+        try:
+            source = row.get("sourceUrl")
+            parts = urlsplit(source) if isinstance(source, str) else None
+            valid_source = (parts and (parts.scheme, parts.netloc, parts.path) ==
+                            ("https", "api-hc.metatft.com", "/tft-comps-api/comp_details")
+                            and not parts.fragment and parse_qs(parts.query, keep_blank_values=True, strict_parsing=True) ==
+                            {"comp": [key[2]], "cluster_id": [str(model)]})
+        except ValueError:
+            valid_source = False
+        if not valid_source:
+            errors.append(f"{label}.sourceUrl：须为对应模型和分组的 MetaTFT 详情来源")
+        observed = timestamp(row.get("observedAt"))
+        if not observed or observed < effective or abs(updated - observed) > timedelta(hours=24):
+            errors.append(f"{label}.observedAt：须与本构建一致，且距体系批次不超过 24 小时")
+        baseline = row.get("baseline")
+        valid_baseline = valid_counts(baseline)
+        if not valid_baseline:
+            errors.append(f"{label}.baseline：须有正整数场次及 1–8 范围的均名")
+        items = row.get("items")
+        if not isinstance(items, list) or not items:
+            errors.append(f"{label}.items：须包含至少一项装备条件")
+            continue
+        roster = board_units(boards[key[:2]])
+        unit = items[0].get("unitId") if isinstance(items[0], dict) else None
+        equipment = set()
+        for item_index, sample in enumerate(items):
+            item_label = f"{label}.items[{item_index}]"
+            holder = sample.get("unitId") if isinstance(sample, dict) else None
+            item_id = sample.get("itemId") if isinstance(sample, dict) else None
+            if not isinstance(holder, str) or holder != unit or holder not in roster:
+                errors.append(f"{item_label}.unitId：须与基准为棋盘内同一持有者")
+            if not isinstance(item_id, str) or not item_id.strip() or item_id in equipment:
+                errors.append(f"{item_label}.itemId：缺少装备 ID 或同件装备重复")
+            else:
+                equipment.add(item_id)
+            if not valid_counts(sample):
+                errors.append(f"{item_label}：须有正整数场次及 1–8 范围的均名")
+            elif valid_baseline and sample["games"] > baseline["games"]:
+                errors.append(f"{item_label}.games：装备子样本场次超过持有者基准")
+
+
 def check_references(recommendations, family, current, effective,
                      patch_ready, family_aligned, warnings, errors):
     preview = read_json("data/public-preview.json", dict, errors)
@@ -1384,6 +1463,7 @@ def check_references(recommendations, family, current, effective,
                 if not isinstance(section_id, str) or section_id not in ids:
                     errors.append(f"{path}.sectionId：未在公开攻略中找到")
     isolated_landings = set() if pending_map else check_family_bindings(family_map, family, boards, family_aligned, errors)
+    check_native_condition_stats(family, boards, current, effective, family_aligned, errors)
     check_recommendation_entries(recommendations, family, placement, boards, primaries, sections_by_id,
                                  current, effective, patch_ready, family_aligned, isolated_landings, warnings, errors)
     check_sample_bindings(placement, boards, current, errors)
