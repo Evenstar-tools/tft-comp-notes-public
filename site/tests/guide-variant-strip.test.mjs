@@ -311,6 +311,19 @@ test("Hyperpop keeps one streamlined three-stage route across levels six, eight 
   const branch = boards(system);
   const threeChoreo = branch.find(board => board.id === ids["lv9-choreo"]);
   assert.equal(usedPopulation(threeChoreo.pieces), 9);
+  const batch = read("guide-placement");
+  const records = batch.records.filter(row => row.sectionId === section.id && row.systemSample && !row.sourcePeriod);
+  assert.equal(records.length, 1);
+  const pieces = threeChoreo.pieces.map(piece => piece.unitId === "ziggs" ? { ...piece, items: [] } : piece);
+  const result = findPlacement({ ...batch, records }, pieces.map(piece => piece.unitId), 9, {
+    teamId: threeChoreo.id, edition: season.id, pieces,
+  });
+  assert(result?.mean !== undefined);
+  assert.deepEqual(result.conditions.units, [{ unitId: "ziggs", stars: 3 }, { unitId: "kobuko", stars: 3 }]);
+  const query = new URL(result.url).searchParams;
+  assert.deepEqual(query.getAll("unit").sort(), ["DA_Kobuko19-1_3", "DA_Seraphine19_Indie-1", "DA_Ziggs19-1_3"]);
+  assert.equal(query.has("trait"), false);
+  assert.equal(query.has("level"), false);
   const { phases } = guideRoute(section, branch, threeChoreo);
   assert.equal(phases.some(phase => phase.team?.id === ids.lv6), true);
   assert.equal(phases.some(phase => phase.team?.id === ids["lv8-garen"]), true);
