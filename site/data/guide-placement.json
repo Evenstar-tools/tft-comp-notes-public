@@ -10048,30 +10048,44 @@
         "trait": {
           "id": "true-damage",
           "level": 5
-        }
+        },
+        "units": [
+          {
+            "unitId": "amumu",
+            "items": 3
+          },
+          {
+            "unitId": "senna",
+            "items": 3
+          },
+          {
+            "unitId": "yasuo",
+            "items": 3
+          }
+        ]
       },
       "roster": [
         "amumu",
         "senna",
         "yasuo"
       ],
-      "sampleScope": "5真实伤害 · 赛娜、亚索、阿木木同场 · 不限结算人口、星级与装备",
-      "games": 2739,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&unit=DA_Amumu19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.1&b_patch=b&days=3",
+      "sampleScope": "5真实伤害 · 赛娜、亚索、阿木木同场且各占满3个装备格 · 不限结算人口、星级和其余棋子",
+      "games": 422,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&unit=DA_Amumu19-1_.%2A_3&unit=DA_Senna19-1_.%2A_3&unit=DA_Yasuo19-1_.%2A_3&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        87,
-        223,
-        293,
-        319,
-        372,
-        399,
-        458,
-        588
+        42,
+        69,
+        78,
+        62,
+        53,
+        46,
+        44,
+        28
       ],
       "observedOn": "2026-12-07",
-      "mean": 5.42,
-      "topFourRate": 0.33661920408908363,
-      "winRate": 0.03176341730558598
+      "mean": 4.11,
+      "topFourRate": 0.5947867298578199,
+      "winRate": 0.0995260663507109
     },
     {
       "sectionId": "true-damage-senna",
