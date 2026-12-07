@@ -49,7 +49,8 @@ def key(name):
 
 
 def carry_equipment_group(plan, records, allowed_units):
-    if not plan.get("equipmentScope"):
+    use_board_filter = plan.get("useBoardCarryFilter")
+    if not (use_board_filter or plan.get("equipmentScope")):
         return []
     groups = set()
     for row in records:
@@ -62,7 +63,10 @@ def carry_equipment_group(plan, records, allowed_units):
             groups.add(tuple(sorted(group)))
     if len(groups) != 1:
         raise ValueError(f"Expected one fixed-board equipment group for {plan['teamId']}")
-    return list(groups.pop())
+    equipment_group = list(groups.pop())
+    if use_board_filter and not all("[or]" in name for name, _ in equipment_group):
+        raise ValueError(f"Expected a positive carry equipment group for {plan['board']}")
+    return equipment_group
 
 
 def audit_games(records, plan, cohort, units, required, traits, full_gear, item_ids, augment_id):
@@ -185,11 +189,13 @@ def main():
                 params.append(("unit_unique", value))
             else:
                 params.append(("unit_tier_numitems_unique", value if value.rpartition("-")[2].count("_") == 2 else value + "_.*"))
-        equipment_group = carry_equipment_group(plan, placement_records, {units[uid] for uid in [carry_id, *plan["anchorIds"]]})
+        use_board_filter = plan.get("useBoardCarryFilter")
+        equipment_units = [carry_id] if use_board_filter else [carry_id, *plan["anchorIds"]]
+        equipment_group = carry_equipment_group(plan, placement_records, {units[uid] for uid in equipment_units})
         if equipment_group:
             filters.extend(equipment_group)
             params.extend(equipment_group)
-            descriptions.append(plan["equipmentScope"])
+            descriptions.append(carry["name"] + "带指定输出或战士装" if use_board_filter else plan["equipmentScope"])
         suffix = "?" + urlencode([*base, *params])
         records = fetch(API + "recent_matches" + suffix)["data"]
         audit, verified = audit_games(records, plan, cohort, units, required, thresholds, full, item_ids,
