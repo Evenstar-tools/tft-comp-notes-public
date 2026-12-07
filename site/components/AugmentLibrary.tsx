@@ -5,11 +5,10 @@ import { ChevronDown, Hexagon, Search } from "lucide-react";
 import { season, unitMap } from "@/data";
 import catalog from "@/data/augment-catalog.json";
 import { augmentArtPath } from "@/data/augment-art";
-import resultHistory from "@/data/augment-results.json";
 import type { AugmentBoard } from "@/domain/guide-placement";
 import {
-  augmentCardId, augmentSearchText, currentSelectionSnapshot, isBronzeAugment, matchSelectionEntry, normalizeAugmentQuery, rarityClass, selectionSnapshots, tierOrder, validAugmentReturn,
-  type AugmentEntry, type AugmentGuide, type CurrentAugmentEdition, type SelectionRow,
+  augmentCardId, augmentSearchText, hasSelectionResult, isBronzeAugment, matchSelectionEntry, normalizeAugmentQuery, rarityClass, tierOrder, validAugmentReturn,
+  type AugmentEntry, type AugmentGuide, type AugmentStatsContext, type CurrentAugmentEdition, type SelectionRow, type SelectionSnapshot,
 } from "@/domain/augment-library";
 import { guideLink } from "@/domain/guide-reading";
 import { heroAugmentForUnit, heroAugmentsById, heroAugmentProfileLink, rankedHeroAugmentSources } from "@/domain/hero-augments";
@@ -19,7 +18,6 @@ import { AugmentBoardBuilds } from "./AugmentBoardBuilds";
 import { HeroAugmentGear, HeroSkill } from "./HeroAugmentDetails";
 import { AugmentStats, augmentUrl, pageSize, useAugmentFilters, type AugmentParams } from "./AugmentStats";
 
-const snapshots = selectionSnapshots(resultHistory);
 const augmentUnits = new Map(Array.from(heroAugmentsById, ([id, augment]) => [id, unitMap.get(augment.unitId)]));
 const currentHeroAugments = new Map(Array.from(heroAugmentsById, ([id, augment]) => [id, heroAugmentForUnit(augment.unitId, season.id)]));
 const catalogSorts = [
@@ -40,7 +38,7 @@ function sampleForSort(boards: AugmentBoard[]) {
 }
 
 function representativePick(rows: SelectionRow[]) {
-  const available = rows.filter(row => row.games !== 0 && (row.mean != null || row.top4 != null || row.grade));
+  const available = rows.filter(row => row.mean != null || row.top4 != null || row.grade);
   return available.find(row => !row.round || row.round === "all") ??
     available.reduce<SelectionRow | undefined>((best, row) =>
       !best || (row.mean ?? Infinity) < (best.mean ?? Infinity) ? row : best, undefined);
@@ -168,36 +166,38 @@ function Detail({ entry, guide, samples, results, returnTo }: {
 
 type Props = {
   guides: Record<string, AugmentGuide>; samples: Record<string, AugmentBoard[]>;
-  initial: AugmentParams; edition: CurrentAugmentEdition; statsView: boolean;
+  initial: AugmentParams; edition: CurrentAugmentEdition;
+  selection?: SelectionSnapshot; stats?: AugmentStatsContext;
 };
 
-export function AugmentLibrary({guides, samples, initial, edition, statsView}: Props) {
+export function AugmentLibrary({guides, samples, initial, edition, selection, stats}: Props) {
   const { season: selectedSeason, realm, patch, q, tier } = initial;
   return <section className="aug-page">
     <header className="aug-heading"><h1>海克斯</h1>
-      <nav aria-label="海克斯查询"><a href={statsView ? augmentUrl({q, tier}) : "/augments"} aria-current={!statsView ? "page" : undefined}>强化图鉴</a>
-        {statsView ? <span aria-current="page">选取战绩</span> :
-          <a href={augmentUrl({view:"stats",season:selectedSeason,realm,patch,q,tier})}>选取战绩</a>}</nav>
-      {!statsView && <details className="aug-catalog-source">
+      {(selection || stats) && <nav aria-label="海克斯查询">
+        <a href={stats ? augmentUrl({q, tier}) : "/augments"} aria-current={!stats ? "page" : undefined}>强化图鉴</a>
+        {stats ? <span aria-current="page">选取战绩</span> :
+          <a href={augmentUrl({view:"stats",season:selectedSeason,realm,patch,q,tier})}>选取战绩</a>}
+      </nav>}
+      {!stats && <details className="aug-catalog-source">
         <summary>资料来源</summary>
         <a href={catalog.source} target="_blank" rel="noreferrer">S19 测试服图鉴 ↗</a>
       </details>}
     </header>
-    {statsView ? <AugmentStats snapshots={snapshots} edition={edition} initial={initial}/> :
-      <Catalog guides={guides} samples={samples} edition={edition} initial={initial}/>}
+    {stats ? <AugmentStats context={stats} launchTransition={edition.launchTransition} initial={initial}/> :
+      <Catalog guides={guides} samples={samples} edition={edition} selection={selection} initial={initial}/>}
   </section>;
 }
 
-function Catalog({guides,samples,edition,initial}:Omit<Props,"statsView">) {
+function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">) {
   const {filters,change,limit} = useAugmentFilters(initial);
   const {q:query="", tier:rarity="", round="", kind="", sort:chosenSort="default", id:open=""} = filters;
   const hasBoardStats = Object.keys(samples).length > 0;
   const sort = !hasBoardStats && chosenSort === "board" ? "default" : chosenSort;
-  const selection = currentSelectionSnapshot(snapshots, edition.season, edition.realm, edition.patch);
   const selectionById = useMemo(() => {
     const lookup = new Map<string,SelectionRow[]>();
     for (const row of selection?.rows ?? []) {
-      if (edition.launchTransition && (row.games ?? 0) < 100) continue;
+      if (!hasSelectionResult(row) || edition.launchTransition && (row.games ?? 0) < 100) continue;
       const entry = matchSelectionEntry(row,catalog.rows);
       if (entry) lookup.set(entry.id, [...(lookup.get(entry.id) ?? []), row]);
     }
