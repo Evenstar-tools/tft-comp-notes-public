@@ -1,10 +1,15 @@
 "use client";
 
 import { overviewGroups, overviewGuideHref, overviewMeanLabel, type CompOverview } from "@/domain/comp-overview";
+import { tierConditionLabel, type HomeFields } from "@/domain/owner-content";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
+import { OwnerInlineEdit } from "./OwnerPageEditor";
 
-export function CompTierWall({ model, from }: { model?: CompOverview; from: string }) {
+export function CompTierWall({ model, from, conditions, onEditCondition }: {
+  model?: CompOverview; from: string; conditions?: HomeFields["tierConditions"]; onEditCondition?: (teamId: string) => void;
+}) {
   const selection = useCompOverviewSelection();
+  const conditionFor = (teamId: string) => tierConditionLabel(teamId, conditions).trim();
   return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title">
     <header className="comp-overview-header">
       <h2 id="comp-tier-wall-title">梯队速览</h2>
@@ -16,21 +21,31 @@ export function CompTierWall({ model, from }: { model?: CompOverview; from: stri
       return <section key={tier.id} className="comp-tier-row" data-tier={tier.id} aria-labelledby={"comp-tier-" + tier.id}>
         <h3 id={"comp-tier-" + tier.id}><strong>{tier.label}</strong>{tier.description && <span>{tier.description}</span>}</h3>
         <div className="comp-tier-comps">
-          <ul>{comps.map(comp => <li key={comp.id}>
-            <a href={overviewGuideHref(comp.guide, from)} data-selected={selected?.id === comp.id || undefined}
-              data-core-sample={comp.coreWindow ? true : undefined} {...selection.events(comp)}>
-              <CompPortraits comp={comp} />
-              <span className="comp-tier-name">{comp.name}</span>
-              <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>
-              {comp.coreWindow && <span className="comp-tier-core">核心样本</span>}
-            </a>
-          </li>)}</ul>
+          <ul>{comps.map(comp => {
+            const condition = conditionFor(comp.teamId);
+            return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined}>
+              <a href={overviewGuideHref(comp.guide, from)} data-selected={selected?.id === comp.id || undefined}
+                data-core-sample={comp.coreWindow ? true : undefined} {...selection.events(comp, condition)}>
+                <span className="comp-tier-portrait">
+                  <CompPortraits comp={comp} />
+                  {condition && <span className="comp-tier-condition">{condition}</span>}
+                </span>
+                <span className="comp-tier-name">{comp.name}</span>
+                <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>
+                {comp.coreWindow && <span className="comp-tier-core">核心样本</span>}
+              </a>
+              {onEditCondition && <div className="comp-tier-edit">
+                <OwnerInlineEdit label={"编辑" + comp.name + "的条件"} onClick={() => onEditCondition(comp.teamId)} />
+              </div>}
+            </li>;
+          })}</ul>
           {!comps.length && <p>暂无符合条件的体系</p>}
           {selected && <CompOverviewDetailCard comp={selected} href={overviewGuideHref(selected.guide, from)}
-            id={selection.id} close={selection.close} />}
+            id={selection.id} close={selection.close} condition={conditionFor(selected.teamId)} />}
         </div>
       </section>;
     }) : <p className="comp-overview-empty">当前版本暂无可比体系样本。</p>}
-    {selection.active && !selection.selected && <CompOverviewTooltip active={selection.active} id={selection.id} />}
+    {selection.active && !selection.selected && <CompOverviewTooltip active={selection.active} id={selection.id}
+      condition={conditionFor(selection.active.comp.teamId)} />}
   </section>;
 }

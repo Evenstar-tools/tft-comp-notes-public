@@ -58,6 +58,7 @@ test("uses comparable current samples, exact board links, and existing portrait 
   const [comp] = comps;
   assert.equal(comp.appearances, 0.2);
   assert.equal(comp.rating, "A+");
+  assert.equal(comp.teamId, "landing");
   assert.equal(comp.style, "英雄强化");
   assert.deepEqual(comp.primary, { name: units[0].name, src: "/assets/unit-first.jpg", fallback: units[0].image });
   assert.equal(comp.secondary.src, units[1].image);
@@ -93,6 +94,7 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   assert.deepEqual(comps.map(comp => comp.id), ["valid", ...coreIds]);
   assert.deepEqual(comps.map(comp => comp.tier), ["hero-augment", "t2", "t2", "trap"]);
   assert.equal(comps[1].guide, "/guides/core-guide?team=core-board");
+  assert.equal(comps[1].teamId, "core-board");
   assert.equal(comps[1].coreWindow, "近三天");
   assert.equal(comps[1].appearances, null);
   assert.equal(comps[1].tier, "t2");

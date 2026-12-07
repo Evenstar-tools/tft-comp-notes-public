@@ -150,6 +150,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const [inlineCopy, setInlineCopy] = useState<string>();
   const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict;
   const cardNotes = (ownerEditor.editing ? ownerEditor.working?.cardNotes : preview?.cardNotes) ?? ownerHome?.cardNotes;
+  const tierConditions = (ownerEditor.editing ? ownerEditor.working?.tierConditions : preview?.tierConditions) ?? ownerHome?.tierConditions;
   const workingRows = ownerEditor.editing && ownerEditor.working?.recommendations;
   const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : undefined);
   const recommendations = patch && draftRows
@@ -1436,7 +1437,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     <OwnerEditBar editor={ownerEditor}
       onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
     <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
-      project={projectPlacements} onPlaced={showPlacement} />
+      project={projectPlacements} onPlaced={showPlacement}
+      tierConditionName={ownerEditor.active?.kind === "tierCondition"
+        ? overview?.comps.find(comp => comp.teamId === ownerEditor.active?.entry)?.name : undefined} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">
       <div className="guide-order-row">
@@ -1524,7 +1527,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       <a href={homeLink("regular", nextSelections("regular"), "latest", latest ? latestLimit : latestDefaultLimit)} aria-current={latest ? "true" : undefined}
         onClick={event => changeView(event, "regular", "latest")}>最新</a>
     </nav>}
-    {view === "tier-wall" && <CompTierWall model={overview} from={home} />}
+    {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions}
+      onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
       <CompBubbleChart model={overview} from={home} />
       {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}

@@ -25,7 +25,7 @@ export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
 type Portrait = { name: string; src: string; fallback?: string };
 export type OverviewComp = {
-  id: string; name: string; tier: OverviewGroup; guide: string;
+  id: string; teamId: string; name: string; tier: OverviewGroup; guide: string;
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
 };
@@ -110,7 +110,7 @@ export function buildCompOverview(
       const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
       const style = hero ? overviewHeroGroup.label : (guidePlaystyle(section, landing) || guideFacets(section, landing, data).style || undefined);
       model.comps.push({
-        id, name: displayGuideName(stat.name), tier: hero ? overviewHeroGroup.id : overviewTier(stat.mean, winRate),
+        id, teamId: landing.id, name: displayGuideName(stat.name), tier: hero ? overviewHeroGroup.id : overviewTier(stat.mean, winRate),
         guide: guideLink(section, landing.id), primary, secondary,
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id), style,
         mean: stat.mean, appearances: pickRate * 8, winRate, topFourRate, games: stat.games,
@@ -137,7 +137,7 @@ export function buildCompOverview(
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
       model.comps.push({
-        id: "core:" + team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), style),
+        id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), style),
         tier: hero ? overviewHeroGroup.id : overviewTier(mean, winRate), guide: guideLink(section, team.id), primary, secondary,
         rating: ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : (style || guideFacets(section, team, data).style || undefined),

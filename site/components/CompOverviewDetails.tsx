@@ -33,8 +33,8 @@ export function useCompOverviewSelection() {
     id, active, selected,
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
-    events: (comp: OverviewComp) => ({
-      "aria-label": [comp.name, "均名 " + overviewMeanLabel(comp),
+    events: (comp: OverviewComp, condition?: string) => ({
+      "aria-label": [comp.name, condition && "条件 " + condition, "均名 " + overviewMeanLabel(comp),
         comp.coreWindow && "核心样本", "查看攻略"].filter(Boolean).join("，"),
       "aria-describedby": (selected ?? active?.comp)?.id === comp.id ? id : undefined,
       onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
@@ -64,10 +64,11 @@ export function useCompOverviewSelection() {
   };
 }
 
-function CompMetrics({ comp }: { comp: OverviewComp }) {
+function CompMetrics({ comp, condition }: { comp: OverviewComp; condition?: string }) {
   return <>
     <strong>{comp.name}</strong>
     <div className="comp-overview-tags">
+      {condition && <span className="comp-overview-condition">条件 · {condition}</span>}
       {comp.rating && <span>站内 {comp.rating}</span>}
       {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
       {comp.style && <span>{comp.style}</span>}
@@ -82,8 +83,8 @@ function CompMetrics({ comp }: { comp: OverviewComp }) {
   </>;
 }
 
-export function CompOverviewTooltip({ active, id }: {
-  active: NonNullable<ReturnType<typeof useCompOverviewSelection>["active"]>; id: string;
+export function CompOverviewTooltip({ active, id, condition }: {
+  active: NonNullable<ReturnType<typeof useCompOverviewSelection>["active"]>; id: string; condition?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -108,20 +109,20 @@ export function CompOverviewTooltip({ active, id }: {
   }, [active]);
   return createPortal(<div className="comp-overview-tooltip comp-overview-details" role="tooltip" ref={ref}
     id={id} data-tier={active.comp.tier}>
-    <CompMetrics comp={active.comp} />
+    <CompMetrics comp={active.comp} condition={condition} />
     <small>查看攻略 <ArrowUpRight size={12} aria-hidden /></small>
   </div>, document.body);
 }
 
-export function CompOverviewDetailCard({ comp, href, id, close }: {
-  comp: OverviewComp; href: string; id: string; close: () => void;
+export function CompOverviewDetailCard({ comp, href, id, close, condition }: {
+  comp: OverviewComp; href: string; id: string; close: () => void; condition?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => { ref.current?.scrollIntoView({ block: "nearest" }); }, [comp.id]);
   return <section className="comp-overview-detail-card comp-overview-details" ref={ref} id={id} data-tier={comp.tier}
     aria-label={comp.name + "数据"}>
     <button type="button" className="comp-overview-close" aria-label="关闭阵容数据" onClick={close}><X size={16} /></button>
-    <CompMetrics comp={comp} />
+    <CompMetrics comp={comp} condition={condition} />
     <a href={href} className="text-link">查看攻略 <ArrowUpRight size={14} aria-hidden /></a>
   </section>;
 }

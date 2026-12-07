@@ -6,6 +6,7 @@ import { isValidElement } from "react";
 import ts from "typescript";
 import { newOwnerSession, ownerCookieName } from "../server/owner-session.ts";
 import { getDatabaseClient } from "../server/runtime-db.ts";
+import { KDA_SERAPHINE_LV7_BOARD_ID } from "../domain/guide-identities.ts";
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const pbePatch = {
@@ -164,12 +165,17 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     globalThis.ownerContentTestPublication = original;
 
     const home = await (await GET(request("?home=1"))).json();
+    const { tierConditionLabel } = await import("../domain/owner-content.ts");
+    assert.equal(tierConditionLabel(KDA_SERAPHINE_LV7_BOARD_ID), "K/DA 转");
+    assert.equal(tierConditionLabel(boardId), "");
+    assert.equal(tierConditionLabel(KDA_SERAPHINE_LV7_BOARD_ID, { [KDA_SERAPHINE_LV7_BOARD_ID]: "" }), "");
     assert.deepEqual(home.published.recommendations, baseRecommendations);
     assert.equal(home.previousRecommendations?.published, undefined);
     assert.equal(home.previousRecommendations?.draft, undefined);
     const homeFields = {
       ...home.published, introTitle: "开服说明", intro: "开服欢迎", blocks: ["recommendations", "intro"],
       cardNotes: { [boardId]: "八级先搜两个两星。" },
+      tierConditions: { [boardId]: "转职开局" },
       recommendations: [{ sectionId, teamId: boardId, override: "pin", group: "featured", tier: "OP", position: 9,
         timing: "", upgrade: "八级找前排两星。" }],
     };
@@ -191,10 +197,12 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     const [publishedHome] = await listWebEdits(original, "published");
     assert.ok(publishedHome.details.some(detail => detail.includes("独立推荐 · OP · 组内第 9 位")));
     assert.ok(publishedHome.details.some(detail => detail.includes(homeFields.cardNotes[boardId])));
+    assert.ok(publishedHome.details.some(detail => detail.includes(homeFields.tierConditions[boardId])));
     assert.deepEqual((await exportPublishedOwnerEdits(original)).home.cardNotes, homeFields.cardNotes);
     const savedHome = await homePublish.json();
     const homeDraft = await PUT(request("", { target: { home: true }, revision: savedHome.revision, baseVersion: savedHome.baseVersion, publish: false,
       fields: { ...homeFields, intro: "新版草稿", cardNotes: { [boardId]: "" },
+        tierConditions: { [boardId]: "" },
         recommendations: [{ sectionId, teamId: boardId, override: "exclude" }] } }));
     assert.equal(homeDraft.status, 200);
     const { revision: oldBuildRevision, baseVersion: oldBuildBase } = await homeDraft.json();
@@ -268,9 +276,11 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       assert.deepEqual(newBuild.published.recommendations, homeFields.recommendations);
       assert.equal(newBuild.draft.intro, "新版草稿");
       assert.deepEqual(newBuild.draft.cardNotes, { [boardId]: "" });
+      assert.deepEqual(newBuild.draft.tierConditions, { [boardId]: "" });
       assert.deepEqual(newBuild.draft.recommendations, [excluded]);
       const [homePending] = await listWebEdits(original, "drafts");
-      assert.deepEqual(homePending, { title: "首页 · 本版推荐", href: "/?ownerEdit=1", fields: ["首页介绍", "攻略卡片短评", "本版推荐"] });
+      assert.deepEqual(homePending, { title: "首页 · 本版推荐", href: "/?ownerEdit=1",
+        fields: ["首页介绍", "攻略卡片短评", "梯队条件", "本版推荐"] });
       assert.equal((await PUT(request("", {
         target: { home: true }, revision: oldBuildRevision, baseVersion: oldBuildBase, fields: homeFields, publish: true,
       }))).status, 409);
@@ -280,6 +290,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       assert.equal(accepted.status, 200);
       assert.equal((await applyPublishedOwnerContent(original)).ownerHome.intro, "新版草稿");
       assert.deepEqual((await exportPublishedOwnerEdits(original)).home.cardNotes, { [boardId]: "" });
+      assert.deepEqual((await exportPublishedOwnerEdits(original)).home.tierConditions, { [boardId]: "" });
       assert.deepEqual((await exportPublishedOwnerEdits(original)).home.recommendations, [excluded]);
       const currentHome = await (await GET(request("?home=1"))).json();
       assert.deepEqual(currentHome.previousRecommendations, previousRecommendations);

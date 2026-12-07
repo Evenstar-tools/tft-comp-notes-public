@@ -49,6 +49,17 @@
   color: var(--text); text-decoration: none;
 }
 .comp-tier-comps a:not(.text-link):is(:hover, :focus-visible, [data-selected]) { background: var(--raised); }
+.comp-tier-tile { position: relative; }
+.comp-tier-tile[data-can-edit] { padding-top: 24px; }
+.comp-tier-edit { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.comp-tier-portrait { position: relative; display: grid; justify-items: center; width: min(100%, 74px); }
+.comp-tier-condition {
+  position: absolute; inset-block-start: -5px; inset-inline-start: 0; max-width: 100%;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  padding: 0 4px; border: 1px solid currentColor; border-radius: 4px;
+  color: light-dark(#69428e, #e2c5f5); background: light-dark(#f4eafa, #352343);
+  font-size: 11px; font-weight: 700; line-height: 1.35; pointer-events: none;
+}
 .comp-tier-name { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
 .comp-tier-mean { font-size: 12px; color: var(--comp-tier-color); font-variant-numeric: tabular-nums; font-weight: 700; }
 .comp-tier-core { color: var(--muted); font-size: 11px; }
@@ -80,6 +91,7 @@
 .comp-overview-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .comp-overview-tags:not(:empty) { margin-block-start: 5px; }
 .comp-overview-tags span { border-radius: 3px; background: var(--raised); padding: 1px 5px; color: var(--muted); }
+.comp-overview-tags .comp-overview-condition { color: light-dark(#69428e, #e2c5f5); background: light-dark(#f4eafa, #352343); }
 .comp-overview-details dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0; }
 .comp-overview-details dt { font-size: 11px; color: var(--muted); }
 .comp-overview-details dd { margin: 1px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
