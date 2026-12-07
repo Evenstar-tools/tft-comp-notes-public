@@ -46,6 +46,8 @@ export interface Section {
   title: string;
   /** First public recording of this guide, independent of later edits. */
   recordedAt?: string;
+  /** Most recent reviewed change to how this guide is played. */
+  strategyUpdatedAt?: string;
   ownerTitle?: string;
   ownerOpening?: string;
   category: string;

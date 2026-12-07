@@ -25375,7 +25375,7 @@
     },
     {
       "id": "sample-block-0988",
-      "title": "六法四主宰卡尔萨斯",
+      "title": "六主宰三五杀死歌",
       "category": "阵容储备",
       "blocks": [
         {
@@ -25384,7 +25384,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "死歌、安妮来得多且有回蓝、法装才进。六级慢搜三星死歌，第三件缺续航就用科技枪。安妮没三星先用两星斯维因扛。",
+                "content": "死歌、安妮来得多且有回蓝、法装才进。六级慢搜三星死歌，第三件缺续航就用科技枪。安妮质量不够就先让两星古拉加斯扛。",
                 "text_element_style": {
                   "bold": true,
                   "inline_code": false,
@@ -25396,7 +25396,7 @@
             }
           ],
           "level": 0,
-          "text": "死歌、安妮来得多且有回蓝、法装才进。六级慢搜三星死歌，第三件缺续航就用科技枪。安妮没三星先用两星斯维因扛。"
+          "text": "死歌、安妮来得多且有回蓝、法装才进。六级慢搜三星死歌，第三件缺续航就用科技枪。安妮质量不够就先让两星古拉加斯扛。"
         },
         {
           "id": "karthus-playstyle",
@@ -25416,7 +25416,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "死歌三星拉八，缺牌先用三五杀过渡。前两排合计只站一人打一轮开吸血鬼，场面稳了再升九。蔚没到可用酒桶补主宰。",
+                "content": "死歌三星拉八，缺牌先用三五杀过渡。八级稳住再升九。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -25428,34 +25428,7 @@
             }
           ],
           "level": 0,
-          "text": "死歌三星拉八，缺牌先用三五杀过渡。前两排合计只站一人打一轮开吸血鬼，场面稳了再升九。蔚没到可用酒桶补主宰。"
-        },
-        {
-          "id": "web-spellweaver-karthus-nine-roles",
-          "type": "text",
-          "text": "棋盘配装 · 九级 · 六法四主宰卡尔萨斯梅尔\n主C：卡尔萨斯。海克斯科技枪刃、珠光护手、蓝霸符。\n主坦：安妮。狂徒铠甲、石像鬼石板甲、振奋盔甲。\n副C：梅尔。朔极之矛、莫雷洛秘典、虚空之杖。\n副坦：斯维因。石像鬼石板甲、石像鬼石板甲、冕卫。"
-        },
-        {
-          "id": "karthus-stage-board-source",
-          "type": "text",
-          "text": "六级棋盘参考 · La Casita del TFT",
-          "elements": [
-            {
-              "text_run": {
-                "content": "六级棋盘参考 · La Casita del TFT",
-                "text_element_style": {
-                  "link": {
-                    "url": "https://lacasitadeltft.com/en/tierlist/comps/19/good-collab-karthus"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "web-spellweaver-karthus-six-roles",
-          "type": "text",
-          "text": "棋盘配装 · 六级 · 四法追三\n主C：卡尔萨斯。海克斯科技枪刃、珠光护手、蓝霸符。\n主坦：安妮。狂徒铠甲、石像鬼石板甲、振奋盔甲。"
+          "text": "死歌三星拉八，缺牌先用三五杀过渡。八级稳住再升九。"
         },
         {
           "id": "karthus-ap-lv6-ap-reroll-heading",
@@ -25593,160 +25566,6 @@
       "kind": "guide",
       "teams": [
         {
-          "id": "00000000-0000-4000-8000-000000001121",
-          "name": "九级 · 六法四主宰卡尔萨斯梅尔",
-          "category": "待分类",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-24T11:20:59.057Z",
-          "sectionId": "sample-block-0988",
-          "pieces": [
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001137",
-              "unitId": "annie",
-              "stars": 3,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption"
-              ],
-              "position": 1
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001156",
-              "unitId": "swain",
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Crownguard"
-              ],
-              "position": 4
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001112",
-              "unitId": "yorick",
-              "stars": 2,
-              "items": [],
-              "position": 5
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001100",
-              "unitId": "gragas",
-              "stars": 2,
-              "items": [
-                "TFT_Item_NegatronCloak"
-              ],
-              "position": 9
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001132",
-              "unitId": "vladimir",
-              "stars": 1,
-              "items": [],
-              "position": 10
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001104",
-              "unitId": "olaf",
-              "stars": 2,
-              "items": [],
-              "position": 11
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001080",
-              "unitId": "karthus",
-              "stars": 3,
-              "items": [
-                "TFT_Item_HextechGunblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_BlueBuff"
-              ],
-              "position": 21
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001099",
-              "unitId": "zoe",
-              "stars": 2,
-              "items": [],
-              "position": 23
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001120",
-              "unitId": "mel",
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 27
-            }
-          ]
-        },
-        {
-          "id": "fe42c7e4-1f6b-46cf-9532-80aadbe065e3",
-          "name": "六级 · 四法追三",
-          "category": "待分类",
-          "notes": "安妮还没三星时，斯维因先两星可先接肉。死歌三星后再升人口。",
-          "revision": 1,
-          "updatedAt": "2026-11-25T05:52:59.340Z",
-          "sectionId": "sample-block-0988",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "a1cffeda-324c-412b-93ad-f67c339a94b5",
-              "unitId": "annie",
-              "position": 1,
-              "stars": 3,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "79935285-8734-4bfc-9aaf-bdaa8f42af98",
-              "unitId": "olaf",
-              "position": 2,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "df5e9be5-955a-491b-a9e5-e2b37d6c5712",
-              "unitId": "renekton",
-              "position": 3,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "dccbcba8-d904-4656-8341-2f3bbef6dda0",
-              "unitId": "swain",
-              "position": 12,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "5f5fda5b-bd2d-48a1-855a-f39a25995576",
-              "unitId": "karthus",
-              "position": 21,
-              "stars": 3,
-              "items": [
-                "TFT_Item_HextechGunblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_BlueBuff"
-              ]
-            },
-            {
-              "instanceId": "d92c6946-b821-42d7-807d-965f91e383c2",
-              "unitId": "zoe",
-              "position": 23,
-              "stars": 2,
-              "items": []
-            }
-          ]
-        },
-        {
           "id": "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4",
           "name": "六级 · 安妮死歌酒桶芬妮四追",
           "notes": "死歌和安妮先稳场，卡六追四张二费三星。",
@@ -25823,7 +25642,6 @@
           "revision": 1,
           "updatedAt": "2026-12-06T04:04:11.049Z",
           "sectionId": "sample-block-0988",
-          "boardRole": "variant",
           "pieces": [
             {
               "instanceId": "5e7e0129-0067-49bb-bfae-a750d0875b33",
@@ -26074,100 +25892,89 @@
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000001121",
-        "name": "九级 · 六法四主宰卡尔萨斯梅尔",
+        "id": "fcf091d9-bc82-4502-b350-ef716a60637c",
+        "name": "八级 · 六主宰三五杀死歌",
+        "notes": "八级集齐六主宰，死歌打第一波，芬妮补法系输出。",
         "category": "待分类",
-        "notes": "",
         "revision": 1,
-        "updatedAt": "2026-11-24T11:20:59.057Z",
+        "updatedAt": "2026-12-06T04:04:11.049Z",
         "sectionId": "sample-block-0988",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000001137",
-            "unitId": "annie",
-            "stars": 3,
-            "items": [
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_Redemption"
-            ],
-            "position": 1
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001156",
-            "unitId": "swain",
-            "stars": 2,
-            "items": [
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_Crownguard"
-            ],
-            "position": 4
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001112",
-            "unitId": "yorick",
-            "stars": 2,
-            "items": [],
-            "position": 5
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001100",
-            "unitId": "gragas",
-            "stars": 2,
-            "items": [
-              "TFT_Item_NegatronCloak"
-            ],
-            "position": 9
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001132",
-            "unitId": "vladimir",
-            "stars": 1,
-            "items": [],
-            "position": 10
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001104",
-            "unitId": "olaf",
-            "stars": 2,
-            "items": [],
-            "position": 11
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001080",
+            "instanceId": "5e7e0129-0067-49bb-bfae-a750d0875b33",
             "unitId": "karthus",
+            "position": 22,
             "stars": 3,
             "items": [
-              "TFT_Item_HextechGunblade",
+              "TFT_Item_BlueBuff",
               "TFT_Item_JeweledGauntlet",
-              "TFT_Item_BlueBuff"
-            ],
-            "position": 21
+              "TFT_Item_HextechGunblade"
+            ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001099",
-            "unitId": "zoe",
-            "stars": 2,
-            "items": [],
-            "position": 23
+            "instanceId": "234b39d4-92ba-4238-b8da-d58eb5ef62b4",
+            "unitId": "annie",
+            "position": 2,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001120",
-            "unitId": "mel",
-            "stars": 2,
+            "instanceId": "76f49372-d2c3-4950-a09d-31a186ceb367",
+            "unitId": "seraphine",
+            "position": 25,
+            "stars": 3,
             "items": [
               "TFT_Item_SpearOfShojin",
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_StatikkShiv"
-            ],
-            "position": 27
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_PowerGauntlet"
+            ]
+          },
+          {
+            "instanceId": "d3d1231d-dc3e-471e-8750-9d3de6c9b77d",
+            "unitId": "gragas",
+            "position": 0,
+            "stars": 3,
+            "items": [
+              "TFT_Item_Crownguard",
+              "TFT_Item_DragonsClaw"
+            ]
+          },
+          {
+            "instanceId": "d387dbc1-9c99-4218-a35e-33cb0ff5c032",
+            "unitId": "olaf",
+            "position": 10,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "01364a90-3212-42c2-8795-cc4a7e30d7d6",
+            "unitId": "ekko",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "eae785ce-7b6b-449f-bd04-6d56ad6fe705",
+            "unitId": "braum",
+            "position": 5,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "5734d3de-128e-4378-ba38-a4356c677989",
+            "unitId": "yorick",
+            "position": 11,
+            "stars": 2,
+            "items": []
           }
         ]
       },
-      "primaryTeamId": "00000000-0000-4000-8000-000000001121",
+      "primaryTeamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
       "stageTeamIds": [
-        "fe42c7e4-1f6b-46cf-9532-80aadbe065e3",
         "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4",
         "6660c6fc-9086-4274-b2cb-4b908f1dab4d",
         "b5fd60df-d90a-4be9-bf4c-def0f0e44361"

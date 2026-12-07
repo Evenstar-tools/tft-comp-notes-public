@@ -18,6 +18,8 @@ export const GUIDE_SECTION_IDS = {
   oceanGraves: "sample-block-0251",
   /** 四主宰男枪 */
   juggernautGraves: "juggernaut-graves",
+  /** 六主宰三五杀死歌 */
+  juggernautKarthus: "sample-block-0988",
   /** 四安可伊泽瑞尔 */
   encoreEzreal: "sample-block-0254",
   /** 海洋艾希 */

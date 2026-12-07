@@ -90,6 +90,10 @@ test("legacy paths, UUID board queries and merged routes resolve directly to the
     ["sample-block-0407", "00000000-0000-4000-8000-000000001177", "choreographer-draven-viego", "00000000-0000-4000-8000-000000001177", "/guides/choreographer-draven-viego", "lv7"],
     ["medley-sona", "lv8", "medley-sona", "5837173d-ab45-4aa7-a0d0-12958d68ff52", "/guides/medley-sona", "lv9"],
     ["medley-sona", "384e0481-971e-4c90-a71c-7dd2781df2b2", "medley-sona", "5837173d-ab45-4aa7-a0d0-12958d68ff52", "/guides/medley-sona", "lv9"],
+    ["spellweaver-karthus", "lv6", "sample-block-0988", "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4", "/guides/spellweaver-karthus", "lv6-ap-reroll"],
+    ["sample-block-0988", "fe42c7e4-1f6b-46cf-9532-80aadbe065e3", "sample-block-0988", "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4", "/guides/spellweaver-karthus", "lv6-ap-reroll"],
+    ["spellweaver-karthus", "lv9-mel", "sample-block-0988", "6660c6fc-9086-4274-b2cb-4b908f1dab4d", "/guides/spellweaver-karthus", "lv9-ap-mordekaiser"],
+    ["spellweaver-karthus", "00000000-0000-4000-8000-000000001121", "sample-block-0988", "6660c6fc-9086-4274-b2cb-4b908f1dab4d", "/guides/spellweaver-karthus", "lv9-ap-mordekaiser"],
   ];
   for (const [id, rawTeam, sectionId, teamId, pathname, boardSlug] of cases) {
     const { redirectTo } = resolveGuideRequest(id, rawTeam, published.sections, params);

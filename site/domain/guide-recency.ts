@@ -6,7 +6,8 @@ export function latestGuideActivity(section: Section, boards: Team[]) {
   const publishedAt = Date.parse(section.recordedAt ?? "");
   if (!Number.isFinite(publishedAt) || !boards.length) return undefined;
 
-  let at = publishedAt;
+  const strategyAt = Date.parse(section.strategyUpdatedAt ?? "");
+  let at = strategyAt > publishedAt ? strategyAt : publishedAt;
   let branch: Team | undefined;
   const primary = boards[0];
   for (const board of boards) {

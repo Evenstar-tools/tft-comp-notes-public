@@ -107,6 +107,18 @@ export function selectGuideSystem(
   };
 }
 
+export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, defaultTeamId?: string) {
+  const main = systems.find(system => system.sectionId === sectionId &&
+    defaultTeamId !== undefined && system.boardIds.includes(defaultTeamId));
+  const leading = main ? [main, ...systems.filter(system => system !== main)] : systems;
+  const nativeFirst = Boolean(leading[0]?.stat);
+  // Keep unlike evidence in distinct groups without moving the default route out of first place.
+  return { main, ordered: [
+    ...leading.filter(system => Boolean(system.stat) === nativeFirst),
+    ...leading.filter(system => Boolean(system.stat) !== nativeFirst),
+  ] };
+}
+
 type GuidePatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
 
 export function currentLaunchGuideFamily(batch: GuideFamilyBatch, edition: string, patch?: GuidePatch) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { approvedGuideSystemCore, guideSystems, selectGuideSystem } from "../domain/guide-variant-strip.ts";
+import { approvedGuideSystemCore, guideSystemDisplay, guideSystems, selectGuideSystem } from "../domain/guide-variant-strip.ts";
 
 const sectionId = "variant-selection";
 const patch = { seasonId: "s19-pbe", label: "PBE 19.1c", build: "6045507", effectiveAt: "2026-11-27T22:35:38Z" };
@@ -89,6 +89,23 @@ test("approved full-population cores can choose a better route within one compar
 
   assert.equal(result.teamId, "better");
   assert.equal(result.systems[0].teamId, "better");
+});
+
+test("the variant strip marks the default stage's route and keeps its evidence group first", () => {
+  const native = route("native", { stat: nativeStats(3.45, 0.20) });
+  const author = route("author", { approvedCore: approvedGuideSystemCore(core("author", 4.10, ["Jinx", "Gwen"]), "author") });
+  const better = route("better-opening", {
+    boardIds: ["better-opening", "better-completion"],
+    approvedCore: approvedGuideSystemCore(core("better-completion", 3.72, ["Braum", "Viego"]), "better-completion"),
+  });
+  const selected = selectGuideSystem([native, author, better], authored("author"));
+  assert.equal(selected.teamId, "better-opening");
+  assert.deepEqual(selected.systems, [better, native, author]);
+
+  const display = guideSystemDisplay(selected.systems, sectionId, selected.teamId);
+  assert.equal(display.main, better);
+  assert.deepEqual(display.ordered, [better, author, native]);
+  assert.deepEqual(guideSystemDisplay(selected.systems, sectionId, native.teamId).ordered, [native, better, author]);
 });
 
 test("an authored route with native evidence compares native routes even when approved core looks stronger", () => {

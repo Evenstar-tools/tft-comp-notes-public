@@ -48,6 +48,16 @@ const legacyGuideRedirects: Record<string, { sectionId: string; teamId: string; 
 
 export const mergedGuideIds = Object.keys(legacyGuideRedirects);
 
+const retiredBoardSlugs: Record<string, Record<string, string>> = {
+  "medley-sona": { "lv8": "lv9", "384e0481-971e-4c90-a71c-7dd2781df2b2": "lv9" },
+  [GUIDE_SECTION_IDS.juggernautKarthus]: {
+    "lv6": "lv6-ap-reroll",
+    "fe42c7e4-1f6b-46cf-9532-80aadbe065e3": "lv6-ap-reroll",
+    "lv9-mel": "lv9-ap-mordekaiser",
+    "00000000-0000-4000-8000-000000001121": "lv9-ap-mordekaiser",
+  },
+};
+
 function movedBoardDestination(sectionId: string, teamId: string | undefined, sections: Section[]) {
   const move = guideBoardMoves.find(move => move.from === sectionId && move.teamIds.some(id => id === teamId));
   if (move && teamId && sections.some(section => section.id === move.to && sectionTeams(section).some(team => team.id === teamId))) {
@@ -82,9 +92,9 @@ export function resolveGuideRequest(id: string, rawTeam: string | undefined, sec
   }
   const section = sections.find(entry => entry.id === sectionId);
   if (!section) return;
-  const retiredMedleyStage = sectionId === "medley-sona" &&
-    (rawTeam === "lv8" || rawTeam === "384e0481-971e-4c90-a71c-7dd2781df2b2");
-  const teamId = resolveBoardTeamIdFor(section, retiredMedleyStage ? "lv9" : rawTeam);
+  const retired = retiredBoardSlugs[sectionId];
+  const requested = rawTeam && retired && Object.hasOwn(retired, rawTeam) ? retired[rawTeam] : rawTeam;
+  const teamId = resolveBoardTeamIdFor(section, requested);
   // Keep stable UUID links usable if an edited web board later gets a different level slug.
   const stableBoardLink = rawTeam !== undefined && section.boardSlugs && Object.hasOwn(section.boardSlugs, rawTeam);
   if (id !== guidePublicSlug(sectionId) || (!stableBoardLink && teamId !== undefined && rawTeam !== boardPublicSlugFor(section, teamId))) {

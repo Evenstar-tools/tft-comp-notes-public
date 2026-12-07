@@ -662,7 +662,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   type Card = Result & { rating?: Pick<GuideFamilyStat, "mean" | "games"> & Partial<Pick<GuideFamilyStat, "topFourRate" | "winRate">>;
     core?: GuideCorePlacement; routeName?: string; clusterId?: GuideFamilyStat["clusterId"]; routes?: Team[]; cardId: string;
     newBranch?: string; tier: ReturnType<typeof recommendationTier> };
-  const latestCards = latest ? candidates.flatMap<Card & { recordedAt: number }>(entry => {
+  const latestCards = latest ? candidates.flatMap<Card & { activityAt: number }>(entry => {
     const activity = latestGuideActivity(entry.section, entry.teams);
     if (!activity) return [];
     const branch = activity.branch && (!needle && !style && !cost ||
@@ -675,8 +675,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return [{ ...entry, team, siblings: [], rating, core: rows.length === 1 ? undefined : core,
       clusterId: rows.length === 1 ? rows[0].stat.clusterId : undefined,
       cardId: entry.section.id, routeName: entry.section.title, newBranch: branch && guideBoardName(branch),
-      context: hit?.context, unitLabel: hit?.unitLabel, tier: boardTier(entry.section, team, rating), recordedAt: activity.at }];
-  }).sort((a, b) => b.recordedAt - a.recordedAt || a.cardId.localeCompare(b.cardId)) : [];
+      context: hit?.context, unitLabel: hit?.unitLabel, tier: boardTier(entry.section, team, rating), activityAt: activity.at }];
+  }).sort((a, b) => b.activityAt - a.activityAt || a.cardId.localeCompare(b.cardId)) : [];
   const results = latest ? latestCards.slice(0, latestLimit) : (ranked && !needle) || recommended ? [] : grouped.flatMap<Card>(entry => {
     const primaryCard = { ...entry, cardId: entry.section.id, tier: "review" as const };
     if (isHeroList) {
