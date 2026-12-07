@@ -1,7 +1,7 @@
 import { formatGameCount } from "../lib/game-count.ts";
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
-import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, recommendationTier, type GuideFamilyBatch, type GuideFamilyStat } from "./guide-family-stats.ts";
+import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, guideFamilyMinGames, guideFamilyRows, recommendationTier, type GuideFamilyBatch, type GuideFamilySmallSample, type GuideFamilyStat } from "./guide-family-stats.ts";
 import { fixedBoardPlacementDetail, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
 import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, primaryFirst } from "./guide-reading.ts";
 import { heroAugmentForGuide, heroAugmentCategory } from "./hero-augments.ts";
@@ -241,6 +241,36 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     return { sectionId: section.id, teamId: entry.id, level: boardLevel(section, entry), boardIds: boards.map(board => board.id),
       title, ...(stat && { stat }) };
   }));
+}
+
+export type GuideArchivePlacement<Core> = { family: GuideFamilySmallSample; core?: never } | { core: Core; family?: never };
+
+export function guideArchivePlacements<Core>(section: Section, boards: Team[], batch: GuideFamilyBatch, edition: string,
+  patch: GuidePatch, { rankable, cores, reviewedRollingPatch }: {
+    rankable: boolean; cores: ReadonlyMap<string, Core>; reviewedRollingPatch?: string;
+  }) {
+  const ratings = new Map<string, GuideArchivePlacement<Core>>();
+  for (const [id, core] of cores) ratings.set(id, { core });
+  if (!rankable || !currentRecommendationEvidence(batch, edition, patch, reviewedRollingPatch)) return ratings;
+
+  const isolated = new Set(batch.isolatedBindings?.map(row => String(row.clusterId)));
+  const available = (row: GuideFamilySmallSample) =>
+    row.sectionId === section.id && !row.heroAugment && !isolated.has(String(row.clusterId));
+  const current = { ...batch, rows: batch.rows.filter(available), smallSamples: batch.smallSamples?.filter(available) };
+  if (!current.rows.length && !current.smallSamples?.length) return ratings;
+  // Count-only rows have only verified their own board.
+  for (const { stat, team } of guideFamilyRows(current, edition, section.id, boards, { includeSmallSamples: true })) {
+    if (stat.games < guideFamilyMinGames) ratings.set(team.id, { family: { ...stat, mean: null } });
+  }
+  const byId = new Map(boards.map(board => [board.id, board]));
+  for (const { stat, boardIds } of guideSystems(section, current, edition, patch, guideFamilyMinGames, reviewedRollingPatch)) {
+    if (!stat) continue;
+    for (const id of boardIds) {
+      const board = byId.get(id);
+      if (board && familyRosterMatches(stat, board)) ratings.set(id, { family: stat });
+    }
+  }
+  return ratings;
 }
 
 export function guideSystemDisplayBoards(section: Section, boards: Team[], current: Team) {

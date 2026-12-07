@@ -38,8 +38,10 @@ export interface GuideFamilyBatch {
   spansBuilds?: boolean;
   rows: GuideFamilyStat[];
   smallSamples?: GuideFamilySmallSample[];
+  isolatedBindings?: Pick<GuideFamilyStat, "clusterId">[];
 }
 
+export const guideFamilyMinGames = 100;
 export const placementCutoff = 4.5;
 export const highWinRateCutoff = 0.15;
 export type RecommendationTier = "recommended" | "secondary" | "review";
@@ -48,7 +50,7 @@ export const guideTierLabels = { recommended: "推荐", secondary: "次选", rev
 export function recommendationTier(
   stat?: Pick<GuideFamilySmallSample, "games" | "mean"> & { winRate?: number | null },
 ): RecommendationTier {
-  if (!stat || !Number.isSafeInteger(stat.games) || stat.games < 100 ||
+  if (!stat || !Number.isSafeInteger(stat.games) || stat.games < guideFamilyMinGames ||
       stat.mean === null || !Number.isFinite(stat.mean) || stat.mean < 1 || stat.mean > 8) return "review";
   const highWinRate = stat.winRate !== undefined && stat.winRate !== null && Number.isFinite(stat.winRate) &&
     stat.winRate >= highWinRateCutoff && stat.winRate <= 1;
@@ -384,7 +386,7 @@ export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, secti
   if (batch.seasonId !== seasonId || !batch.patch || !batch.updatedAt || batch.days < 1) return [];
   const rows: GuideFamilySmallSample[] = includeSmallSamples ? [...batch.rows, ...(batch.smallSamples ?? [])] : batch.rows;
   return rows.flatMap(stat => {
-    const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < 100;
+    const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < guideFamilyMinGames;
     if (stat.sectionId !== sectionId || (!countOnly && recommendationTier(stat) === "review")) return [];
     const team = stat.teamId ? teams.find(t => t.id === stat.teamId) : teams[0];
     if (!team || !familyRosterMatches(stat, team)) return [];
