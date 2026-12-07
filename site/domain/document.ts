@@ -46,6 +46,8 @@ export interface Section {
   title: string;
   /** First public recording of this guide, independent of later edits. */
   recordedAt?: string;
+  /** Most recent reviewed change to how this guide is played. */
+  strategyUpdatedAt?: string;
   ownerTitle?: string;
   ownerOpening?: string;
   category: string;
@@ -59,6 +61,11 @@ export interface Section {
   summaryBlockId?: string;
   /** Guide-level search nicknames written on the site; they open the default board. */
   searchAliases?: string[];
+  /** Temporary unlock rosters shown in the guide prose. */
+  unlockExample?: {
+    title: string;
+    lineups: { label: string; unitIds: string[] }[];
+  };
   /** Web guides: boards the daily refresh samples by their fixed roster. */
   statsTeamIds?: string[];
   generatedRegions?: Record<string, { textId: string; imageId: string }>;

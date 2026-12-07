@@ -14,6 +14,7 @@ import { validHeroReturn } from "../domain/library-navigation.ts";
 import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { homeTab, homeTabs } from "../domain/home-view.ts";
 import { latestGuideActivity } from "../domain/guide-recency.ts";
+import { homeGuidePreview } from "../domain/home-guide-preview.ts";
 import { guideNavigationHref } from "../domain/guide-navigation.ts";
 
 const json = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
@@ -37,7 +38,7 @@ test("homepage views and legacy hero augment deep links select the right tab", (
   assert.equal(homeTab(parseGuideFilters({ sort: "mean" })), "archive");
 });
 
-test("latest guides keep the limit in archive URLs and only count newly recorded branches", () => {
+test("latest guides keep the limit and rank recorded branches and reviewed strategy changes", () => {
   const filters = parseGuideFilters({ sort: "latest", limit: "20", view: "hero-augments", category: "次选" });
   assert.equal(homeTab(filters), "archive");
   assert.equal(guideNavigationHref("/", filters), "/?sort=latest&limit=20");
@@ -56,6 +57,13 @@ test("latest guides keep the limit in archive URLs and only count newly recorded
   const sameLevel = { ...cap, name: "八级成型变阵" };
   assert.deepEqual(latestGuideActivity({ ...section, statsTeamIds: [] }, [primary, transition, sameLevel]),
     { at: Date.parse(branchAt), branch: sameLevel });
+
+  const revised = homeGuidePreview({ ...section, teams: [primary, transition, cap], blocks: [] }, data,
+    { recordedAt, strategyUpdatedAt: editedAt });
+  assert.equal(revised.recordedAt, recordedAt);
+  assert.deepEqual(latestGuideActivity(revised, revised.teams), { at: Date.parse(editedAt), branch: undefined });
+  assert.deepEqual(latestGuideActivity({ ...revised, strategyUpdatedAt: recordedAt }, revised.teams),
+    { at: Date.parse(branchAt), branch: revised.teams[2] });
 });
 
 test("mutually linked stages keep the selected board's heading", () => {

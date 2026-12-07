@@ -3,7 +3,7 @@ import { sectionTeams } from "./document-flow.ts";
 import type { BoardSetup, Season, Team } from "./types";
 import { sameEdition } from "./version-updates.ts";
 
-export type GuideRecordingDates = { recordedAt: string; boards?: Record<string, string> };
+export type GuideRecordingDates = { recordedAt: string; strategyUpdatedAt?: string; boards?: Record<string, string> };
 
 function firstRecording(publishedAt?: string, repositoryAt?: string) {
   if (!publishedAt) return repositoryAt;
@@ -45,6 +45,7 @@ export function homeGuidePreview(section: Section, season: Season, dates?: Guide
   return {
     ...rest,
     ...(recordedAt && { recordedAt }),
+    ...(dates?.strategyUpdatedAt && { strategyUpdatedAt: dates.strategyUpdatedAt }),
     ...(gameData && !sameEdition(gameData.id, season.id) && { gameData }),
     ...(boards.length && { teams: boards.map(team => previewTeam(team, dates?.boards?.[team.id])) }),
     blocks: previewBlocks(blocks),

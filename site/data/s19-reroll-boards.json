@@ -2269,15 +2269,8 @@
   },
   {
     "sectionId": "sample-block-0988",
-    "entryTeamId": "fe42c7e4-1f6b-46cf-9532-80aadbe065e3",
+    "entryTeamId": "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4",
     "stages": [
-      {
-        "teamId": "fe42c7e4-1f6b-46cf-9532-80aadbe065e3",
-        "parentTeamId": "00000000-0000-4000-8000-000000001121",
-        "name": "六级 · 四法追三",
-        "notes": "安妮还没三星时，斯维因先两星可先接肉。死歌三星后再升人口。",
-        "boardRole": "stage"
-      },
       {
         "teamId": "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4",
         "name": "六级 · 安妮死歌酒桶芬妮四追",
@@ -2285,38 +2278,6 @@
         "boardRole": "stage",
         "parentTeamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
         "entry": true,
-        "roles": [
-          {
-            "label": "主C",
-            "units": [
-              "karthus"
-            ]
-          },
-          {
-            "label": "主坦",
-            "units": [
-              "annie"
-            ]
-          },
-          {
-            "label": "副C",
-            "units": [
-              "seraphine"
-            ]
-          },
-          {
-            "label": "副坦",
-            "units": [
-              "gragas"
-            ]
-          }
-        ]
-      },
-      {
-        "teamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
-        "name": "八级 · 六主宰三五杀死歌",
-        "notes": "八级集齐六主宰，死歌打第一波，芬妮补法系输出。",
-        "boardRole": "variant",
         "roles": [
           {
             "label": "主C",

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { sectionTeams } from "../domain/document-flow.ts";
-import { guideRoute, readingNotes } from "../domain/guide-reading.ts";
-import { guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, systemMeanTone } from "../domain/guide-variant-strip.ts";
+import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading.ts";
+import { guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
 import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
 import { GUIDE_SECTION_IDS } from "../domain/guide-identities.ts";
 import { usedPopulation } from "../domain/team.ts";
@@ -35,6 +35,25 @@ const patch = { seasonId: "s19-pbe", label: "PBE 19.1c", build: "6037882", effec
 const pbeEdition = patch.seasonId + "-19.1.0." + patch.build;
 const placement = { minGames: 100, greenThrough: 3.4, redFrom: 4.25 };
 const metatft = "https://www.metatft.com/explorer?tab=comps";
+
+test("Karthus enters the four-chase stage of his only route and keeps the eight-level swap and nine-level upgrade", () => {
+  const section = publication.sections.find(section => section.id === GUIDE_SECTION_IDS.juggernautKarthus);
+  const teams = sectionTeams(section);
+  const [entry, main, swap, upgrade] = ["lv6-ap-reroll", "lv8-ap-juggernaut", "lv8-zac-taric", "lv9-ap-mordekaiser"]
+    .map(slug => resolveBoardTeamId(section.id, slug));
+  assert.deepEqual(teams.map(team => team.id).sort(), [entry, main, swap, upgrade].sort());
+  assert.equal(section.primaryTeamId, main);
+  assert.equal(guideMainTeam(section, teams).id, entry);
+
+  const batch = read("guide-family-stats");
+  const systems = guideSystems(section, batch, season.id,
+    { seasonId: season.id, label: batch.patch, build: batch.build }, placement.minGames);
+  const selected = selectGuideSystem(systems, { sectionId: section.id, teamId: entry });
+  assert.equal(selected.teamId, entry);
+  assert.equal(selected.systems.length, 1);
+  assert.deepEqual(selected.systems[0].boardIds.sort(), [entry, main, swap, upgrade].sort());
+  assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[swap, main]]);
+});
 
 test("the Ahri main board stays below its nine-level upgrade after a ten-unit override", () => {
   const section = publication.sections.find(section => section.id === "choreo-ahri-alune");

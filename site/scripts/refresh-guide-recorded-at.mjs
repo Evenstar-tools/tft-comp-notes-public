@@ -59,11 +59,15 @@ function readIndex() {
   const iso = value => typeof value === "string" && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
   return new Map(Object.entries(entries).map(([sectionId, entry]) => {
     if (!entry || !iso(entry.recordedAt)) throw new Error(`攻略录入时间无效 · ${sectionId}`);
+    const { strategyUpdatedAt } = entry;
+    if (strategyUpdatedAt !== undefined && (!iso(strategyUpdatedAt) || strategyUpdatedAt < entry.recordedAt)) {
+      throw new Error(`攻略打法更新时间无效 · ${sectionId}`);
+    }
     const boards = new Map(Object.entries(entry.boards ?? {}));
     for (const [boardId, at] of boards) {
       if (!iso(at) || at < entry.recordedAt) throw new Error(`棋盘录入时间无效 · ${sectionId}/${boardId}`);
     }
-    return [sectionId, { recordedAt: entry.recordedAt, boards }];
+    return [sectionId, { recordedAt: entry.recordedAt, strategyUpdatedAt, boards }];
   }));
 }
 
@@ -161,7 +165,8 @@ try {
       fillFromHistory(index, values.ref ?? "HEAD");
     }
     const data = Object.fromEntries(sortedEntries(index).map(([id, entry]) => [id, {
-      recordedAt: entry.recordedAt, boards: Object.fromEntries(sortedEntries(entry.boards)),
+      recordedAt: entry.recordedAt, strategyUpdatedAt: entry.strategyUpdatedAt,
+      boards: Object.fromEntries(sortedEntries(entry.boards)),
     }]));
     writeFileSync(indexPath, JSON.stringify(data, null, 2) + "\n", "utf8");
     console.log("已更新阵容录入时间。");

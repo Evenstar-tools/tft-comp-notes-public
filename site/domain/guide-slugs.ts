@@ -1,4 +1,5 @@
 import type { Section } from "./document";
+import { GUIDE_SECTION_IDS } from "./guide-identities.ts";
 
 type GuideSlugs = { slug: string; boards: Record<string, string>; searchAliases?: Record<string, string[]> };
 
@@ -239,18 +240,16 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001122": "lv8",
     "00000000-0000-4000-8000-000000001126": "lv6-4-spellweaver",
   } },
-  "sample-block-0988": { slug: "spellweaver-karthus", searchAliases: {
+  [GUIDE_SECTION_IDS.juggernautKarthus]: { slug: "spellweaver-karthus", searchAliases: {
     "lv6-ap-reroll": ["安妮死歌酒桶芬妮", "死歌四追", "安妮死歌四追"],
-    "lv8-ap-juggernaut": ["六主宰死歌", "纯法死歌", "三五杀死歌"],
-    "lv8-zac-taric": ["主宰卡尔萨斯", "主宰死歌", "死歌扎克塔里克", "死歌扎克宝石"],
+    "lv8-ap-juggernaut": ["六主宰死歌", "纯法死歌", "三五杀死歌", "主宰卡尔萨斯", "主宰死歌"],
+    "lv8-zac-taric": ["死歌扎克塔里克", "死歌扎克宝石"],
     "lv9-ap-mordekaiser": ["死歌铁男", "三五杀铁男"],
   }, boards: {
     "b5dcd80c-31c4-4267-8e18-5d35ed74c4f4": "lv6-ap-reroll",
     "fcf091d9-bc82-4502-b350-ef716a60637c": "lv8-ap-juggernaut",
     "b5fd60df-d90a-4be9-bf4c-def0f0e44361": "lv8-zac-taric",
     "6660c6fc-9086-4274-b2cb-4b908f1dab4d": "lv9-ap-mordekaiser",
-    "fe42c7e4-1f6b-46cf-9532-80aadbe065e3": "lv6",
-    "00000000-0000-4000-8000-000000001121": "lv9-mel",
   } },
   "sample-block-0870": { slug: "headliner-alune-yuumi", boards: {
     "449f6054-46e9-4bbd-ad34-5ea5b2c24a0d": "lv8",
@@ -274,7 +273,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
   } },
   "choreo-ahri-alune": { slug: "choreo-ahri-alune", searchAliases: {
-    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "K/DA阿狸", "天才阿狸"],
+    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
     "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
     "lv9-nidalee": ["阿狸奈德丽", "阿狸豹女", "天才豹女", "编舞狐狸天才豹女"],
   }, boards: {
@@ -312,7 +311,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "mosher-yasuo-yone": { slug: "mosher-yasuo-yone", boards: {
     "edad46b7-e909-4233-b0c5-79d6899db862": "lv8",
   } },
-  "true-damage-akali": { slug: "true-damage-akali", boards: {
+  "true-damage-akali": { slug: "true-damage-akali", searchAliases: { "lv9": ["真实伤害亚索", "真伤亚索阿卡丽"] }, boards: {
     "bace6643-9e7b-4b21-9ceb-36e58a535ee4": "lv9",
     "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7": "lv8",
   } },
