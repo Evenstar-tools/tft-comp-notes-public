@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
+import { Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, recommendationTiers, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -9,6 +10,7 @@ import { formatGameCount } from "@/lib/game-count";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 export type RecommendationCard = {
   group: RecommendationGroup;
@@ -78,13 +80,36 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
   </svg>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
+function RecommendationTierEdit({ id, title, tier, onChange }: {
+  id: string; title: string; tier?: RecommendationTier; onChange: (tier?: RecommendationTier) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  function select(next?: RecommendationTier) {
+    setOpen(false);
+    if (next !== tier) onChange(next);
+  }
+  return <Popover open={open} onOpenChange={setOpen}>
+    <PopoverTrigger asChild>
+      <button type="button" className="home-rating-trigger" aria-label={`编辑${title}的评级`} title={tier ? `评级 ${tier}` : "设置评级"}>
+        {tier ? <RecommendationTierMark id={id} tier={tier} /> : <Star size={16} aria-hidden />}
+      </button>
+    </PopoverTrigger>
+    <PopoverContent className="home-rating-options" align="start" collisionPadding={8} aria-label={`${title}的强度评级`}>
+      {recommendationTiers.map(option => <button type="button" key={option} data-tier={option} aria-label={option}
+        aria-pressed={tier === option} onClick={() => select(option)}>{option.replace("-", "–")}</button>)}
+      <button type="button" aria-pressed={!tier} onClick={() => select()}>无评级</button>
+    </PopoverContent>
+  </Popover>;
+}
+
+export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
   previousBuild?: boolean;
   onEdit?: (sectionId: string, teamId: string) => void;
   onEditCopy?: (sectionId: string, teamId: string) => void;
+  onEditTier?: (sectionId: string, teamId: string, tier?: RecommendationTier) => void;
   renderCopyEditor?: (card: RecommendationCard) => ReactNode;
   onAddFeatured?: () => void;
   onReorder?: (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
@@ -170,12 +195,12 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
             }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
             return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorder ? team.id : undefined}
-              data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined}
+              data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined} data-owner-rating={!!onEditTier || undefined}
               data-owner-selected={!!copyEditor || !!edit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={id + "-title"} aria-describedby={[id + "-roles", shownStrategy && id + "-strategy",
                   (hasAdvice || !copyEditor && note) && id + "-note", ratingId, tier && id + "-tier"].filter(Boolean).join(" ")}>
-                {tier && <RecommendationTierMark id={id + "-tier"} tier={tier} />}
+                {tier && !onEditTier && <RecommendationTierMark id={id + "-tier"} tier={tier} />}
                 <div className="home-patch-avatars" id={id + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
                     <img className={"cost-" + unit.cost} src={unit.image} alt="" title={unit.name}
@@ -198,6 +223,10 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
                 </div>
                 {placement}
               </a>
+              {onEditTier && <RecommendationTierEdit id={id + "-tier"} title={title} tier={tier} onChange={next => {
+                if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
+                onEditTier(rating.sectionId, team.id, next);
+              }} />}
               {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
                 onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}

@@ -75,6 +75,23 @@ export type OwnerContentState = {
   previousRecommendations?: PreviousRecommendations;
 };
 
+export function setHomeRecommendationTier(rows: HomeRecommendation[], target: Pick<HomeRecommendation, "sectionId" | "teamId">,
+  tier: HomeRecommendation["tier"], currentlyRecommended: boolean): HomeRecommendation[] {
+  const current = rows.find(row => row.sectionId === target.sectionId && row.teamId === target.teamId);
+  if (current?.tier === tier) return rows;
+  const next: HomeRecommendation = { ...target, ...current };
+  if (tier) {
+    next.tier = tier;
+    if (currentlyRecommended && !next.override) next.override = "include";
+  } else {
+    delete next.tier;
+  }
+  if (!current) return [...rows, next];
+  const hasOverrides = next.tier || next.override || next.group || next.position !== undefined ||
+    next.timing !== undefined || next.upgrade !== undefined;
+  return hasOverrides ? rows.map(row => row === current ? next : row) : rows.filter(row => row !== current);
+}
+
 export function reuseHomeRecommendation(rows: HomeRecommendation[], previous: HomeRecommendation): HomeRecommendation[] {
   const index = rows.findIndex(row => row.sectionId === previous.sectionId && row.teamId === previous.teamId);
   const current = rows[index];
