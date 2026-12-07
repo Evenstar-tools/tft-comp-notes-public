@@ -31055,6 +31055,72 @@
           ]
         },
         {
+          "id": "true-damage-senna-amumu-lv7-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "七级 · 五真实伤害赛娜阿木木"
+        },
+        {
+          "id": "true-damage-senna-amumu-lv7-plan",
+          "type": "text",
+          "text": "大剑多、赛娜和阿木木来牌顺再进。最迟 4-1 上七找两星赛娜、阿木木稳血，再卡利息追双三星。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "大剑多、赛娜和阿木木来牌顺再进。最迟 4-1 上七找两星赛娜、阿木木稳血，再卡利息追双三星。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-amumu-lv7-tip",
+          "type": "text",
+          "text": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-amumu-lv8-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 五真伤补霞"
+        },
+        {
+          "id": "true-damage-senna-amumu-lv8-plan",
+          "type": "text",
+          "text": "累计 320 珠光贵气解锁真伤阿卡丽，换下奇亚娜。霞开双金曲制作人，缺前排可把这个位置换成副坦。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "累计 320 珠光贵气解锁真伤阿卡丽，换下奇亚娜。霞开双金曲制作人，缺前排可把这个位置换成副坦。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-amumu-lv9-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 五真伤补蕾欧娜"
+        },
+        {
+          "id": "true-damage-senna-amumu-lv9-plan",
+          "type": "text",
+          "text": "双三星稳血再上九。蕾欧娜和凯南开双护卫，给阿木木争取多放一次技能。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "双三星稳血再上九。蕾欧娜和凯南开双护卫，给阿木木争取多放一次技能。"
+              }
+            }
+          ]
+        },
+        {
           "id": "true-damage-senna-loadouts",
           "type": "heading",
           "level": 3,
@@ -31147,6 +31213,42 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 心钢赛娜补巴德\n主C：赛娜。朔极之矛、无尽之刃、死亡之刃。\n主坦：奎桑提。冕卫、石像鬼石板甲、狂徒铠甲。\n副C：卢锡安。最后的轻语、朔极之矛、无尽之刃。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-amumu-lv7-items",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 五真实伤害赛娜阿木木\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：阿木木。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。斯特拉克的挑战护手、无尽之刃、正义之手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 五真实伤害赛娜阿木木\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：阿木木。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。斯特拉克的挑战护手、无尽之刃、正义之手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-amumu-lv8-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 五真伤补霞\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：阿木木。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。斯特拉克的挑战护手、无尽之刃、正义之手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 五真伤补霞\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：阿木木。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。斯特拉克的挑战护手、无尽之刃、正义之手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-senna-amumu-lv9-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五真伤补蕾欧娜\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：阿木木。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。斯特拉克的挑战护手、无尽之刃、正义之手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五真伤补蕾欧娜\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：阿木木。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。斯特拉克的挑战护手、无尽之刃、正义之手。"
               }
             }
           ]
@@ -31728,6 +31830,256 @@
               ]
             }
           ]
+        },
+        {
+          "id": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
+          "name": "七级 · 五真实伤害赛娜阿木木",
+          "category": "待分类",
+          "notes": "大剑多、赛娜和阿木木来牌顺再进。最迟 4-1 上七找两星赛娜、阿木木稳血，再卡利息追双三星。",
+          "revision": 1,
+          "updatedAt": "2026-12-07T01:43:36.974Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "560767f6-4dde-4960-90c9-02698b268ea1",
+              "unitId": "amumu",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "83f13a13-eb27-4424-be95-051efbdae7f8",
+              "unitId": "yasuo",
+              "position": 19,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "f48acd2c-bb85-46cf-a971-950ba2579832",
+              "unitId": "ekko",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e5e45caf-8f23-466a-b964-264883618093",
+              "unitId": "kennen",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "048e6a5b-cb89-49f5-a0c0-d10621ef3fcf",
+              "unitId": "yone",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "368f16bd-2d9b-49c8-bd3f-37731da4d4a8",
+              "unitId": "qiyana",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "147f264b-a75d-4d9f-8e56-d581e73f1156",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "152e1480-2d40-47d0-a9c4-293a5818bd06",
+          "name": "八级 · 五真伤补霞",
+          "category": "待分类",
+          "notes": "累计 320 珠光贵气解锁真伤阿卡丽，换下奇亚娜。霞开双金曲制作人，缺前排可把这个位置换成副坦。",
+          "revision": 1,
+          "updatedAt": "2026-12-07T01:43:36.974Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "f2d3302c-626d-46f9-8451-b0e754edb516",
+              "unitId": "amumu",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "71d2565b-65bd-4e35-96af-6d55c1d21ee0",
+              "unitId": "yasuo",
+              "position": 19,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "28db6ae1-b785-4868-82d4-87b732c39951",
+              "unitId": "ekko",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "340a2ecc-31a4-46d3-acf6-200f81497afa",
+              "unitId": "kennen",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2330aa9c-994b-4bbb-9fbc-6ee2133316ce",
+              "unitId": "yone",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b1af0466-ed71-4d3b-914d-2752d9bf9f77",
+              "unitId": "akali-true-damage",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "b159997c-23cf-4cd5-ba80-d0be48264b42",
+              "unitId": "xayah",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "d999ce40-4982-4da7-b644-cc367bca4e11",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ffa917ae-090a-4b16-a4ae-37345c9b3195",
+          "name": "九级 · 五真伤补蕾欧娜",
+          "category": "待分类",
+          "notes": "双三星稳血再上九。蕾欧娜和凯南开双护卫，给阿木木争取多放一次技能。",
+          "revision": 1,
+          "updatedAt": "2026-12-07T01:43:36.974Z",
+          "sectionId": "true-damage-senna",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "70e0ecb1-4968-43a2-84d4-158b2cb8bc3e",
+              "unitId": "amumu",
+              "position": 4,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "b7aded43-ba27-44f2-a3af-5562ca1235d8",
+              "unitId": "yasuo",
+              "position": 19,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "c20553d3-b35c-4b16-bbb9-8fc5905526a9",
+              "unitId": "ekko",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "36ec0dac-dd51-4f4b-8091-1a1b6bddcc65",
+              "unitId": "kennen",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0e064a74-2db1-4d98-86c0-16594c09ac86",
+              "unitId": "yone",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a20197fc-1b16-423c-aa71-d3d1eb0f87a3",
+              "unitId": "akali-true-damage",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "8b76257b-ce56-4b67-8450-1dd303f3dcde",
+              "unitId": "xayah",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "9e00438b-3fc4-4f93-84d6-25841e991bef",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
+              ]
+            },
+            {
+              "instanceId": "5e8728b1-77c8-45aa-b3e8-8f2768d40711",
+              "unitId": "leona",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {
@@ -31809,7 +32161,9 @@
         "3f69e13a-ddcf-4d24-9a6d-1c0d5e1df4cb",
         "51c9fe08-447f-41e6-9f1b-975cf5b6053e",
         "1ea232ff-d861-4584-a1af-6f2eeacbdd75",
-        "2fb69b33-383b-428d-ab44-c370b784a0ea"
+        "2fb69b33-383b-428d-ab44-c370b784a0ea",
+        "152e1480-2d40-47d0-a9c4-293a5818bd06",
+        "ffa917ae-090a-4b16-a4ae-37345c9b3195"
       ],
       "summaryBlockId": "true-damage-senna-start"
     },

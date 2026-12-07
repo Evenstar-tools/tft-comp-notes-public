@@ -85,6 +85,7 @@ export interface Section {
       roles?: { label: string; units: string[] }[];
       ownEvidenceOnly?: true;
       bilibili?: { author: string; videoId: string; startSeconds: number };
+      reference?: { name: string; url: string };
     }[];
     advice: Record<string, string>;
     added: string[];

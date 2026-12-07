@@ -4939,6 +4939,39 @@
         "boardRole": "stage",
         "notes": "赛娜三星且八级锁血再上九，补巴德开三爵士。",
         "ownEvidenceOnly": true
+      },
+      {
+        "teamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
+        "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
+        "name": "七级 · 五真实伤害赛娜阿木木",
+        "boardRole": "variant",
+        "notes": "",
+        "reference": {
+          "name": "Dishsoap · TFT Academy「Sad Senna」",
+          "url": "https://tftacademy.com/tierlist/comps/set-19-sad-senna"
+        }
+      },
+      {
+        "teamId": "152e1480-2d40-47d0-a9c4-293a5818bd06",
+        "parentTeamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
+        "name": "八级 · 五真伤补霞",
+        "boardRole": "stage",
+        "notes": "",
+        "reference": {
+          "name": "Dishsoap · TFT Academy「Sad Senna」",
+          "url": "https://tftacademy.com/tierlist/comps/set-19-sad-senna"
+        }
+      },
+      {
+        "teamId": "ffa917ae-090a-4b16-a4ae-37345c9b3195",
+        "parentTeamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
+        "name": "九级 · 五真伤补蕾欧娜",
+        "boardRole": "stage",
+        "notes": "",
+        "reference": {
+          "name": "Dishsoap · TFT Academy「Sad Senna」",
+          "url": "https://tftacademy.com/tierlist/comps/set-19-sad-senna"
+        }
       }
     ]
   },
