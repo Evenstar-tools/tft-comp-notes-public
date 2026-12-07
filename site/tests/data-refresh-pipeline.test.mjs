@@ -777,6 +777,22 @@ test("opening carry collection requires an audited loadout and keeps the 100-gam
     "        except ValueError as error:",
     "            assert 'No usable anchor sample' in str(error)",
     "        assert target.read_bytes() == saved",
+    "    from urllib.parse import parse_qsl, urlencode, urlsplit",
+    "    plan['useBoardCarryFilter'] = True",
+    "    gear_filter = ('sf[0][or][0][unit_item_unique]', 'DA_Viego19-1&DA_Bloodthirster-1')",
+    "    schema['guide-placement.json']['records'] = [{'conditions':{'teamId':'board','kind':'full'},",
+    "        'url':mod.EXPLORER + urlencode([gear_filter])}]",
+    "    def filtered_fetch(url):",
+    "        if '/lookups/' not in url:",
+    "            pairs = [(key, value) for key, value in parse_qsl(urlsplit(url).query) if key.startswith('sf[')]",
+    "            assert pairs == [gear_filter]",
+    "        return fetch(url)",
+    "    mod.fetch = filtered_fetch",
+    "    sys.argv = ['refresh-guide-carries.py', '--team', 'board']",
+    "    payloads['recent_matches']['data'] = [match]",
+    "    mod.main()",
+    "    row, = json.loads(target.read_bytes())['rows']",
+    "    assert gear_filter in parse_qsl(urlsplit(row['url']).query) and not row['gearComparable']",
   ].join("\n");
   const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
