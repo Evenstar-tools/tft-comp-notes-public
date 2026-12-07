@@ -349,7 +349,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const facet = guideFacets(section, teams[0], data);
       const family = familyBySection.get(section.id);
       const directoryRoutes = authoredDirectoryRoutes(section);
-      const rows = guideFamilyRows(familyStats, data.id, section.id, teams);
+      const rows = guideFamilyRows(familyStats, data.id, section.id, teams, { includeGuideOnly: false });
       const familyBoards = guideFamilyBoardIds(familyStats, data.id, section.id, teams[0]?.id);
       const costsByBoard = new Map(teams.filter(team => guideBoardKind(section, team, teams[0]) !== "过渡")
         .map(team => [team.id, guideFacets(section, team, data).costs]));
@@ -428,6 +428,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const { decisions, webSelections } = rules;
   function canShowBoard(section: Section, team: Team, activeRules = rules, forHome = recommended || showingTrends) {
     if (!forHome) return true;
+    if (team.guideOnly) return false;
     const key = `${section.id}:${team.id}`;
     const override = activeRules.homeOverrides.get(key);
     if (override?.override === "exclude") return false;
@@ -491,7 +492,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return entries.flatMap(entry => {
       const { section, data, teams, filterStyle, augment, searchTopic } = entry;
       const searchFamilies = recommendationsOnly && previousDeadline !== undefined && previousFamilyStats && previousFamilyStats !== homeFamilyStats
-        ? [...entry.rows, ...guideFamilyRows(previousFamilyStats, data.id, section.id, teams)] : entry.rows;
+        ? [...entry.rows, ...guideFamilyRows(previousFamilyStats, data.id, section.id, teams, { includeGuideOnly: false })] : entry.rows;
       if (cost && !entry.costOptions.includes(cost)) return [];
       const searchTeams = primaryFirst(teams.filter(board => (!recommendationsOnly || canShowBoard(section, board)) &&
         (!style || matchesGuideStyle(entry.stylesByBoard.get(board.id) ?? filterStyle, style))), section.ownerPrimaryTeamId);
@@ -546,7 +547,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const ranked = sort === "mean" && view === "regular";
   const comparisonEntries = ranked && hasCurrentStats ? visible.map(entry => ({
     ...entry,
-    rows: guideFamilyRows(familyStats, entry.data.id, entry.section.id, entry.teams, { includeSmallSamples: true }),
+    rows: guideFamilyRows(familyStats, entry.data.id, entry.section.id, entry.teams, { includeSmallSamples: true, includeGuideOnly: false }),
   })) : visible;
   const candidates = equipmentQuery && !ranked ? [] : candidatesFor(comparisonEntries);
   const seen = new Set<string>();
@@ -675,7 +676,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     core?: GuideCorePlacement; routeName?: string; clusterId?: GuideFamilyStat["clusterId"]; routes?: Team[]; cardId: string;
     newBranch?: string; tier: ReturnType<typeof recommendationTier> };
   const latestCards = latest ? candidates.flatMap<Card & { activityAt: number }>(entry => {
-    const activity = latestGuideActivity(entry.section, entry.teams);
+    const activity = latestGuideActivity(entry.section, entry.teams.filter(team => !team.guideOnly));
     if (!activity) return [];
     const branch = activity.branch && (!needle && !style && !cost ||
       entry.matches.some(match => match.board.id === activity.branch?.id)) ? activity.branch : undefined;
@@ -805,7 +806,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return entries.flatMap(entry => {
       const { section, data } = entry;
       const isHero = section.category === heroAugmentCategory;
-      const families = !batch ? [] : batch === homeFamilyStats ? entry.rows : guideFamilyRows(batch, data.id, section.id, entry.teams);
+      const families = !batch ? [] : batch === homeFamilyStats ? entry.rows
+        : guideFamilyRows(batch, data.id, section.id, entry.teams, { includeGuideOnly: false });
       const allows = (board: Team) => canShowBoard(section, board, activeRules, true) &&
         (!entry.matches || entry.matches.some(match => match.board.id === board.id));
       function ownerOverride(board: Team) {

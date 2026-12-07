@@ -92,6 +92,7 @@ export interface Team extends BoardSetup {
   sourceGuide?: SourceGuide;
   posterFormat?: "full" | "quick";
   boardRole?: "variant" | "stage";
+  guideOnly?: true;
   conditions?: TeamCondition[];
   guideConditions?: TeamCondition[];
   boardOverrideConflict?: true;

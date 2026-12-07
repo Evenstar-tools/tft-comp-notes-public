@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildCompOverview, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, placeOverviewBubbles, placeOverviewLabels } from "../domain/comp-overview.ts";
+import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
 
 const patch = { seasonId: "s19-live", build: "6072346", label: "19.1b", effectiveAt: "2026-12-03T00:00:00Z" };
@@ -106,6 +107,20 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(build({ ...batch, build: "old" }).comps.length, 0);
   assert.equal(build({ ...batch, totalFinishes: undefined }).comps.length, 0);
   assert.equal(build(batch, [{ ...section, team: { ...team, publishedRosterNeedsReview: true } }]).comps.length, 0);
+});
+
+test("a guide-only variant keeps its family sample in the guide and leaves public rankings", () => {
+  const variant = { ...team, id: "variant", boardRole: "variant", guideOnly: true };
+  const variantStat = { ...row, clusterId: "variant-family", teamId: variant.id, landingTeamId: undefined, mean: 4.54 };
+  const source = { ...batch, rows: [row, variantStat] };
+  const guide = { ...section, teams: [...section.teams, variant] };
+  const teams = [team, ...guide.teams];
+
+  assert.deepEqual(build(source, [guide]).comps.map(comp => comp.id), [row.clusterId]);
+  assert.deepEqual(guideFamilyRows(source, season.id, guide.id, teams, { includeGuideOnly: false })
+    .map(({ stat }) => stat.clusterId), [row.clusterId]);
+  assert.equal(guideFamilyRows(source, season.id, guide.id, teams)
+    .find(({ team }) => team.id === variant.id)?.stat, variantStat);
 });
 
 test("tier cards retain the route playstyle at its higher-level landing board", () => {

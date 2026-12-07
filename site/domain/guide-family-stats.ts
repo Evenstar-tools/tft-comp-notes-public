@@ -392,17 +392,19 @@ export function familyRosterMatches(stat: Pick<GuideFamilyStat, "boardSignatures
     (!team.publishedRosterChanged || stat.boardSignatures?.[team.id] === boardQuerySignature(team.pieces));
 }
 
-export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, sectionId: string, teams: Team[], { includeSmallSamples = false } = {}) {
+export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, sectionId: string, teams: Team[],
+  { includeSmallSamples = false, includeGuideOnly = true } = {}) {
   if (batch.seasonId !== seasonId || !batch.patch || !batch.updatedAt || batch.days < 1) return [];
+  const visibleTeams = includeGuideOnly ? teams : teams.filter(team => !team.guideOnly);
   const rows: GuideFamilySmallSample[] = includeSmallSamples ? [...batch.rows, ...(batch.smallSamples ?? [])] : batch.rows;
   return rows.flatMap(stat => {
     const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < guideFamilyMinGames;
     if (stat.sectionId !== sectionId || (!countOnly && recommendationTier(stat) === "review")) return [];
-    const team = stat.teamId ? teams.find(t => t.id === stat.teamId) : teams[0];
-    if (!team || !familyRosterMatches(stat, team)) return [];
+    const team = stat.teamId ? visibleTeams.find(t => t.id === stat.teamId) : teams[0];
+    if (!team || (!includeGuideOnly && team.guideOnly) || !familyRosterMatches(stat, team)) return [];
     // The collector has not checked alternate board links for count-only samples.
     const ids = new Set(countOnly ? [team.id] : familyBoardIds(stat, team.id));
-    const boards = [...ids].flatMap(id => teams.find(option => option.id === id && familyRosterMatches(stat, option)) ?? []);
+    const boards = [...ids].flatMap(id => visibleTeams.find(option => option.id === id && familyRosterMatches(stat, option)) ?? []);
     return [{ stat: stat as GuideFamilyStat, team, boards }];
   });
 }
