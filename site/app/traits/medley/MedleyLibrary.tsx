@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Minus, Search, X } from "lucide-react";
 import { TraitBadge } from "@/components/Glyphs";
 import { itemMap, traitMap, unitMap } from "@/data";
@@ -12,6 +12,7 @@ import { unitSearchNames } from "@/domain/unit-search.mjs";
 import type { Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { formatGameCount } from "@/lib/game-count";
+import { unpackPublicPagePayload } from "@/lib/public-page-payload";
 
 const fixed = unitMap.get(catalog.fixedUnit)!;
 const collab = traitMap.get("collab")!;
@@ -230,14 +231,15 @@ function formatSyncTime(iso?: string) {
 }
 
 export function MedleyLibrary({
-  fitsByGroup,
+  packedFits,
   syncMeta,
   initialGroup,
 }: {
-  fitsByGroup: Record<number, MedleyGuideFit[]>;
+  packedFits: string;
   syncMeta: MedleySyncMeta;
   initialGroup?: number;
 }) {
+  const fitsByGroup = useMemo(() => unpackPublicPagePayload<Record<number, MedleyGuideFit[]>>(packedFits), [packedFits]);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [filterMode, setFilterMode] = useState<"all" | "fit" | "full">("all");
