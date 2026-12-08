@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ComponentPropsWithoutRef, type CSSProperties } from "react";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 
 type Tile = { image: string; x: number; y: number; columns: number; rows: number };
 export const EditorArtContext = createContext<ReadonlyMap<string, Tile> | null>(null);
@@ -40,7 +41,10 @@ export function GameIconImage(props: ComponentPropsWithoutRef<"img">) {
     return () => { current = false; };
   }, [source]);
 
-  if (!tile || failedSheet === source) return <img {...props} />;
+  if (!tile || failedSheet === source) {
+    const src = !tiles && typeof props.src === "string" ? smallPortrait(props.src) : props.src;
+    return <img {...props} src={src} />;
+  }
 
   const style = {
     "--editor-icon-width": imageLength(props.width),

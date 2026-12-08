@@ -44,12 +44,11 @@ import { reorderRecommendation, type RecommendationSlot } from "./Recommendation
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
-import { GuideCardBoard, GuideQuickView } from "./GuideCardBoard";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
-import { decodeHomeGuideIndex } from "@/lib/home-guide-index";
+import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
@@ -62,6 +61,8 @@ const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => m
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
 });
 const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
+const GuideCardBoard = dynamic(() => import("./GuideCardBoard").then(module => module.GuideCardBoard));
+const GuideQuickView = dynamic(() => import("./GuideCardBoard").then(module => module.GuideQuickView));
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
@@ -102,7 +103,7 @@ const shortOpenings: Record<string, readonly [source: string, short: string]> = 
   "爵士金克丝": ["八级自带 9 个非唯一羁绊，拉九零换牌自动领史密奇；物理装主养金克丝，战士装留史密奇。", "八级双两星稳血，原盘上九解锁史密奇。"],
   "四大触打击乐德莱文": ["德莱文、布隆来得早，有青龙刀或无尽就走。前期两星韦鲁斯带输出装，两星俄洛伊带肉装。德莱文、布隆各自两星再接装，预留一张韦鲁斯和俄洛伊补羁绊。七级优先追德莱文和布隆，卡莎顺手留。", "德莱文、布隆来得早，有青龙刀或无尽就七级一起追三。"],
   "五杀天使": ["炸弹人带羊刀，纳尔带肉。七级上纳尔、奥拉夫、死歌、炸弹人开天使，八级天使、约里克两星接装。不同名五杀合计 9 星开铁男，没开先用乌鸦，开了换铁男，九级补回乌鸦。", "七级开天使，八级找天使和约里克两星。"],
-  "双电子泽丽": ["速九跳九。高血高经济时，八级用现成打工盘过渡，直上九搜泽丽和蒙多。青龙刀、无尽先给芸阿娜，两星凯尔或卢锡安接装。优先两星泽丽；女枪先两星就上她和卢锡安。蒙多两星再接蕾欧娜的肉装。", "八级用现成打工盘过渡，存钱直上九找泽丽和蒙多。"],
+  "双电子泽丽": ["速九跳九。高血高经济时，八级用现成打工盘过渡，直上九搜泽丽和蒙多。青龙刀、无尽先给芸阿娜，两星凯尔或卢锡安接装。优先两星泽丽；女枪先两星就上她和卢锡安。蒙多两星再接蕾欧娜的肉装。", "保血存钱，直接上九找泽丽和蒙多。"],
   "七海之歌扎克男枪": ["奥拉夫带男枪装，鳄鱼带两件肉装开艾希。七级上五个不同的海之歌或主唱开扎克，塔里克只算一个。八级搜男枪、扎克，谁两星谁接装，留一张空装鳄鱼。", "七级凑五个不同的海之歌或主唱开扎克，八级找扎克、男枪两星。"],
   "K/DA转芬妮": ["有 K/DA 纹章再走。二阶段选秀前刷 4 次解锁芬妮。金铲铲加大棒可合纹章。", "有 K/DA 转再走，二阶段选秀前刷 4 次开芬妮。"],
   "K/DA毒舞莉莉娅": ["2-1 拿到莉莉娅专属，先合离子或正义。五级先拼双护卫、五颗 K/DA 星。", "五级追莉莉娅，先合离子或正义。"],
@@ -135,8 +136,8 @@ const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } 
 const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
-export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, overview, overviewTiers, overviewFeatures, overviewFamilies, patch, fromItem, checkedAt }: {
-  index: string; season?: Season; initial?: GuideFilters;
+export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, overview, overviewTiers, overviewFeatures, overviewFamilies, patch, fromItem, checkedAt }: {
+  index: string; template?: HomeGuideTemplate; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
   overview?: CompOverview;
   overviewTiers?: OverviewTiersByBoard;
@@ -148,7 +149,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   checkedAt: number;
 }) {
   const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
-    cardCopies, ownerHome, retainedHomeSelections } = useMemo(() => decodeHomeGuideIndex(index), [index]);
+    cardCopies, ownerHome, retainedHomeSelections } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
@@ -696,7 +697,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     if (isHeroList) {
       const rows = hasCurrentStats ? entry.rows.filter(({ stat, boards }) =>
         stat.heroAugment && boards.some(board => board.id === entry.team?.id)) : [];
-      return [{ ...primaryCard, rating: rows.length === 1 ? rows[0].stat : undefined }];
+      const core = entry.team && guideDirectoryCorePlacements(entry.section, entry.teams, familyStats,
+        recommendations?.reviewedRollingPatch, { systemOnly: true }).get(entry.team.id);
+      const rating = core?.mean !== undefined ? { ...core, mean: core.mean } : rows.length === 1 ? rows[0].stat : undefined;
+      return [{ ...primaryCard, rating, core }];
     }
     const cards: Card[] = [];
     for (const route of [entry, ...entry.siblings]) {
@@ -810,7 +814,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       // Keep the family ID for deduplication and trend links when the card uses a core sample.
       const families = !batch ? [] : guideFamilyRows(batch, data.id, section.id, entry.teams,
         { includeGuideOnly: false, includeTrendOnly: useOwnerOverrides });
-      const systemCores = useOwnerOverrides && !isHero
+      const systemCores = useOwnerOverrides
         ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch, { systemOnly: true })
         : undefined;
       const allows = (board: Team) => canShowBoard(section, board, activeRules, true) &&

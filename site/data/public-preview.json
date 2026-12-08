@@ -10996,12 +10996,12 @@
           "elements": [
             {
               "text_run": {
-                "content": "高血高经济、有物理成装才走速九。"
+                "content": "高血高经济、有物理成装才走速九。八级少花钱，能跳就直接上九。"
               }
             }
           ],
           "level": 0,
-          "text": "高血高经济、有物理成装才走速九。"
+          "text": "高血高经济、有物理成装才走速九。八级少花钱，能跳就直接上九。"
         },
         {
           "id": "sample-block-0078",
@@ -11021,11 +11021,11 @@
         {
           "id": "sample-block-0002",
           "type": "text",
-          "text": "八级稳血 · 凯尔打工",
+          "text": "八级 · 历史过渡",
           "elements": [
             {
               "text_run": {
-                "content": "八级稳血 · 凯尔打工",
+                "content": "八级 · 历史过渡",
                 "text_element_style": {
                   "bold": true
                 }
@@ -11037,7 +11037,7 @@
         {
           "id": "sample-block-0314",
           "type": "text",
-          "text": "七级上四名不同的五杀或疾风开凯尔。两星凯尔或卢锡安代持，蕾欧娜带肉装，八级先稳血。"
+          "text": "保血存钱，有经济直接跳九。"
         },
         {
           "id": "sample-block-0030",
@@ -11058,11 +11058,11 @@
         {
           "id": "sample-block-0264",
           "type": "text",
-          "text": "九级先搜两星泽丽接输出装，蒙多两星再换下蕾欧娜。",
+          "text": "九级优先两星泽丽接输出装，女枪先两星就和卢锡安一起上。蒙多两星再接前排肉装。",
           "elements": [
             {
               "text_run": {
-                "content": "九级先搜两星泽丽接输出装，蒙多两星再换下蕾欧娜。"
+                "content": "九级优先两星泽丽接输出装，女枪先两星就和卢锡安一起上。蒙多两星再接前排肉装。"
               }
             }
           ]
@@ -11334,7 +11334,7 @@
         {
           "id": "web-zeri-kayle-transition-roles",
           "type": "text",
-          "text": "棋盘配装 · 八级稳血 · 凯尔打工\n主C：凯尔。朔极之矛、无尽之刃、强袭者的链枷。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+          "text": "棋盘配装 · 八级 · 历史过渡\n主C：凯尔。朔极之矛、无尽之刃、强袭者的链枷。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
         },
         {
           "id": "sample-block-0235-loadout-heading",
@@ -11452,9 +11452,9 @@
         },
         {
           "id": "00000000-0000-4000-8000-000000000003",
-          "name": "八级稳血 · 凯尔打工",
+          "name": "八级 · 历史过渡",
           "category": "待分类",
-          "notes": "凯尔二星接芸阿娜装备，蕾欧娜先吃肉装。",
+          "notes": "",
           "revision": 1,
           "updatedAt": "2026-11-19T15:51:15.175Z",
           "sectionId": "sample-block-0235",
@@ -13329,7 +13329,7 @@
     },
     {
       "id": "sample-block-0275",
-      "title": "三爵士五杀史密奇",
+      "title": "爵士乐天使史密奇",
       "category": "高费阵容",
       "blocks": [
         {
@@ -13429,11 +13429,11 @@
           "id": "8d5353f4-4d98-42c6-af75-a05b6e8c2b29",
           "type": "heading",
           "level": 3,
-          "text": "三爵士凯尔 · 九级洛克",
+          "text": "九级 · 史密奇",
           "elements": [
             {
               "text_run": {
-                "content": "三爵士凯尔 · 九级洛克"
+                "content": "九级 · 史密奇"
               }
             }
           ]
@@ -13441,11 +13441,11 @@
         {
           "id": "8cdd9527-bbf6-4933-9c50-6aa990b2673e",
           "type": "text",
-          "text": "八级先用凯尔、约里克两星稳血，九级开出史密奇后留洛克。凯尔继续拿主 C 装，史密奇吃余下的战士装。",
+          "text": "八级凯尔、约里克两星稳血，九级解锁史密奇。凯尔拿主C装，史密奇接战士装，洛克可换卡蜜尔。",
           "elements": [
             {
               "text_run": {
-                "content": "八级先用凯尔、约里克两星稳血，九级开出史密奇后留洛克。凯尔继续拿主 C 装，史密奇吃余下的战士装。"
+                "content": "八级凯尔、约里克两星稳血，九级解锁史密奇。凯尔拿主C装，史密奇接战士装，洛克可换卡蜜尔。"
               }
             }
           ]
@@ -13490,11 +13490,11 @@
         {
           "id": "4686e99e-70e2-4600-a8f4-73e1705f41a6",
           "type": "text",
-          "text": "棋盘配装 · 三爵士凯尔 · 九级洛克\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。",
+          "text": "棋盘配装 · 九级 · 史密奇\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 三爵士凯尔 · 九级洛克\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。"
+                "content": "棋盘配装 · 九级 · 史密奇\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。"
               }
             }
           ]
@@ -13682,7 +13682,7 @@
         },
         {
           "id": "0fefbce5-45df-4a09-b2ea-60978adafe14",
-          "name": "三爵士凯尔 · 九级洛克",
+          "name": "九级 · 史密奇",
           "notes": "",
           "category": "待分类",
           "revision": 1,
@@ -17035,22 +17035,14 @@
         {
           "id": "sample-block-0141",
           "type": "text",
+          "text": "2-1 拿骑熊强化才走。眼泪、大剑或拳套开得顺，优先做安妮法装。",
           "elements": [
             {
               "text_run": {
-                "content": "2-1 拿安妮专属会解锁提伯斯，低星熊让内瑟斯先扛。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "2-1 拿骑熊强化才走。眼泪、大剑或拳套开得顺，优先做安妮法装。"
               }
             }
-          ],
-          "level": 0,
-          "text": "2-1 拿安妮专属会解锁提伯斯，低星熊让内瑟斯先扛。"
+          ]
         },
         {
           "id": "sample-block-0292",
@@ -17093,184 +17085,58 @@
           "text": "专属强化：Tibbers! I Can't See the Stage"
         },
         {
-          "id": "sample-block-0747",
+          "id": "annie-seven-shared",
           "type": "heading",
-          "elements": [
-            {
-              "text_run": {
-                "content": "强化机制",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 3,
-          "text": "强化机制"
+          "level": 4,
+          "text": "通用运营"
         },
         {
           "id": "sample-block-0029",
           "type": "text",
+          "text": "安妮开战跳到最强的提伯斯身上。让两星奎桑提顶在熊前，安妮放熊身后。",
           "elements": [
             {
               "text_run": {
-                "content": "",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "安妮开战跳到最强的提伯斯身上。让两星奎桑提顶在熊前，安妮放熊身后。"
               }
             }
-          ],
-          "level": 0,
-          "text": ""
-        },
-        {
-          "id": "sample-block-0778",
-          "type": "heading",
-          "elements": [
-            {
-              "text_run": {
-                "content": "停级追三",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 3,
-          "text": "停级追三"
+          ]
         },
         {
           "id": "sample-block-0068",
           "type": "text",
+          "text": "六级卡利息追安妮三星，两星内瑟斯先扛。提伯斯两星后接肉装，双质量齐了再拉人口。",
           "elements": [
             {
               "text_run": {
-                "content": "六级卡利息追安妮，内瑟斯来得多再追。安妮三星、熊两星才上八。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "六级卡利息追安妮三星，两星内瑟斯先扛。提伯斯两星后接肉装，双质量齐了再拉人口。"
               }
             }
-          ],
-          "level": 0,
-          "text": "六级卡利息追安妮，内瑟斯来得多再追。安妮三星、熊两星才上八。"
-        },
-        {
-          "id": "sample-block-0786",
-          "type": "heading",
-          "elements": [
-            {
-              "text_run": {
-                "content": "配装顺序",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 3,
-          "text": "配装顺序"
+          ]
         },
         {
           "id": "sample-block-0438",
           "type": "text",
+          "text": "前排用伊莉丝挂离子减魔抗，格温到手后接剩下的回蓝和法装。",
           "elements": [
             {
               "text_run": {
-                "content": "过渡用日炎，成型后玛尔扎哈削魔抗，可接鬼书补重伤。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "前排用伊莉丝挂离子减魔抗，格温到手后接剩下的回蓝和法装。"
               }
             }
-          ],
-          "level": 0,
-          "text": "过渡用日炎，成型后玛尔扎哈削魔抗，可接鬼书补重伤。"
-        },
-        {
-          "id": "sample-block-0507",
-          "type": "heading",
-          "elements": [
-            {
-              "text_run": {
-                "content": "升七、升八",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 3,
-          "text": "升七、升八"
+          ]
         },
         {
           "id": "sample-block-0321",
           "type": "text",
+          "text": "五离子先打，累计 250 次欢呼解锁格温，八级补齐七离子。奎桑提和提伯斯开双护卫。",
           "elements": [
             {
               "text_run": {
-                "content": "希瓦娜没来就留内瑟斯，稳血后再考虑追三星熊。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "五离子先打，累计 250 次欢呼解锁格温，八级补齐七离子。奎桑提和提伯斯开双护卫。"
               }
             }
-          ],
-          "level": 0,
-          "text": "希瓦娜没来就留内瑟斯，稳血后再考虑追三星熊。"
-        },
-        {
-          "id": "sample-block-0001",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 0,
-          "text": ""
+          ]
         },
         {
           "id": "sample-block-0085",
@@ -17370,6 +17236,60 @@
             {
               "text_run": {
                 "content": "六级追安妮三星，先留两星内瑟斯扛。提伯斯到两星再交肉装，熊未到可用莉莉娅开双护卫。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annie-five-ionic-heading",
+          "type": "heading",
+          "level": 4,
+          "text": "八级成型 · 五离子三天才"
+        },
+        {
+          "id": "annie-five-ionic-copy",
+          "type": "text",
+          "text": "格温还没解锁时，留两星艾克、玛尔扎哈撑前后排。希瓦娜、阿萝拉和格温齐了再转七离子。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "格温还没解锁时，留两星艾克、玛尔扎哈撑前后排。希瓦娜、阿萝拉和格温齐了再转七离子。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annie-nine-mel-heading",
+          "type": "heading",
+          "level": 4,
+          "text": "九级 · 补梅尔"
+        },
+        {
+          "id": "annie-nine-mel-copy",
+          "type": "text",
+          "text": "安妮三星、熊两星稳血后上九。先来梅尔就补双法师和 R&B，缺法术减伤时优先上。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮三星、熊两星稳血后上九。先来梅尔就补双法师和 R&B，缺法术减伤时优先上。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annie-nine-swain-heading",
+          "type": "heading",
+          "level": 4,
+          "text": "九级 · 补斯维因"
+        },
+        {
+          "id": "annie-nine-swain-copy",
+          "type": "text",
+          "text": "梅尔未到，先补两星斯维因开双法师。前排想多扛一轮时，剩下的肉装先交给他。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "梅尔未到，先补两星斯维因开双法师。前排想多扛一轮时，剩下的肉装先交给他。"
               }
             }
           ]
@@ -17481,10 +17401,189 @@
           ],
           "level": 0,
           "text": "棋盘配装 · 八级成型 · 五离子三天才\n主C：安妮。纳什之牙、珠光护手、强袭者的链枷。\n主坦：提伯斯。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：玛尔扎哈。朔极之矛、莫雷洛秘典。\n功能装：玛尔扎哈。鬼书挂重伤，技能削魔抗。"
+        },
+        {
+          "id": "annie-seven-main-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 七离子奎桑提\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：伊莉丝。离子火花。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 七离子奎桑提\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：伊莉丝。离子火花。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annie-seven-mel-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补梅尔\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：伊莉丝。离子火花。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补梅尔\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：伊莉丝。离子火花。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annie-seven-swain-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补斯维因\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：伊莉丝。离子火花。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补斯维因\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：伊莉丝。离子火花。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
       "teams": [
+        {
+          "id": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+          "name": "八级 · 七离子奎桑提",
+          "category": "待分类",
+          "pieces": [
+            {
+              "instanceId": "eea42e61-7c26-4a4b-9452-53932036089a",
+              "unitId": "annie",
+              "position": 17,
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "a35a2bf3-2320-4315-b1fe-5776f33a30cf",
+              "unitId": "tibbers",
+              "position": 9,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "5cb0e45a-d67c-46fc-aaa2-39a6a16716fa",
+              "unitId": "elise",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "3be7b316-4df4-4509-a129-8d2d85934edb",
+              "unitId": "k-sante",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d99c1c64-d18a-4413-89f0-f78fe14a4424",
+              "unitId": "shyvana",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "faefd8d0-3d33-40cf-bd74-620083589a7c",
+              "unitId": "gwen",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "a842180a-4a03-410b-80dd-31d0e7029c18",
+              "unitId": "aurora",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9dfd70c7-c769-4466-b56b-0a84fd8fe085",
+              "unitId": "lux",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "notes": "伊莉丝和安妮同侧，离子火花覆盖熊先打的目标。",
+          "revision": 1,
+          "updatedAt": "2026-12-08T13:13:41.383Z",
+          "sectionId": "sample-block-0466"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000088",
+          "name": "六级慢 D · 三离子",
+          "category": "待分类",
+          "notes": "两星安妮先出伤害，内瑟斯和提伯斯开双保镖。一星熊先上，等二星再换主坦。",
+          "revision": 1,
+          "updatedAt": "2026-11-19T16:05:32.105Z",
+          "sectionId": "sample-block-0466",
+          "pieces": [
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000455",
+              "unitId": "annie",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Leviathan",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000827",
+              "unitId": "nasus",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000981",
+              "unitId": "tibbers",
+              "position": 3,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000319",
+              "unitId": "elise",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000154",
+              "unitId": "swain",
+              "position": 5,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000544",
+              "unitId": "olaf",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            }
+          ]
+        },
         {
           "id": "00000000-0000-4000-8000-000000000035",
           "name": "八级成型 · 五离子三天才",
@@ -17561,154 +17660,273 @@
               "stars": 2,
               "items": []
             }
-          ]
+          ],
+          "boardRole": "variant"
         },
         {
-          "id": "00000000-0000-4000-8000-000000000088",
-          "name": "六级慢 D · 三离子",
+          "id": "3668cf87-59d4-444c-ac9a-c3da39ea816a",
+          "name": "九级 · 补梅尔",
           "category": "待分类",
-          "notes": "两星安妮先出伤害，内瑟斯和提伯斯开双保镖。一星熊先上，等二星再换主坦。",
-          "revision": 1,
-          "updatedAt": "2026-11-19T16:05:32.105Z",
-          "sectionId": "sample-block-0466",
           "pieces": [
             {
-              "instanceId": "00000000-0000-4000-8000-000000000455",
+              "instanceId": "d3c14cb9-d7c3-421f-9813-c789377a3aa0",
               "unitId": "annie",
               "position": 17,
-              "stars": 2,
+              "stars": 3,
               "items": [
-                "TFT_Item_Leviathan",
                 "TFT_Item_JeweledGauntlet",
+                "TFT_Item_SpearOfShojin",
                 "TFT_Item_PowerGauntlet"
               ]
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000827",
-              "unitId": "nasus",
-              "position": 2,
+              "instanceId": "3f1e3417-7922-432b-947b-7e7a2f4069fe",
+              "unitId": "tibbers",
+              "position": 9,
               "stars": 2,
               "items": [
-                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
                 "TFT_Item_WarmogsArmor",
-                "TFT_Item_Crownguard"
+                "TFT_Item_Redemption"
               ]
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000981",
-              "unitId": "tibbers",
+              "instanceId": "c2312f33-69ae-4a6c-a0ae-147b37480b1a",
+              "unitId": "elise",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "ee8979f2-9c2d-4010-a7f1-ad364024cc97",
+              "unitId": "k-sante",
               "position": 3,
-              "stars": 1,
+              "stars": 2,
               "items": []
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000319",
-              "unitId": "elise",
+              "instanceId": "4565c336-e347-4e90-a425-874354f062fc",
+              "unitId": "shyvana",
               "position": 4,
               "stars": 2,
-              "items": [
-                "TFT_Item_RedBuff"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000154",
-              "unitId": "swain",
-              "position": 5,
-              "stars": 1,
               "items": []
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000000544",
-              "unitId": "olaf",
-              "position": 8,
+              "instanceId": "3ead1b74-ef2f-4a47-a319-3c0d39f3080f",
+              "unitId": "gwen",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "18a6505f-91fb-4114-babb-5760ed295a3b",
+              "unitId": "aurora",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f6e5fea4-d2ba-41d7-b740-25aea77553bd",
+              "unitId": "lux",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "22a251bc-9207-412f-a420-b59dda6340f3",
+              "unitId": "mel",
+              "position": 24,
               "stars": 2,
               "items": []
             }
-          ]
+          ],
+          "notes": "前排格位沿用八级，梅尔补技能减伤。",
+          "revision": 1,
+          "updatedAt": "2026-12-08T13:13:41.383Z",
+          "sectionId": "sample-block-0466",
+          "boardRole": "stage"
+        },
+        {
+          "id": "5fbffcf8-a789-40e9-848c-7d039e389b20",
+          "name": "九级 · 补斯维因",
+          "category": "待分类",
+          "pieces": [
+            {
+              "instanceId": "1dd757f1-0550-450e-b348-59f6a989259a",
+              "unitId": "annie",
+              "position": 17,
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "60e1369b-cc49-4ef4-9e71-77321b9bed59",
+              "unitId": "tibbers",
+              "position": 9,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "2c696bac-6e73-4f23-ae8b-88e76570185b",
+              "unitId": "elise",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "5696eb86-b197-4760-bd2b-035748573aa0",
+              "unitId": "k-sante",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "49a37266-774f-4274-903b-9ac52e49d2ce",
+              "unitId": "shyvana",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f0f23180-e4d0-445a-b2dc-f99fa4d9bcc7",
+              "unitId": "gwen",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "fb075bf1-d402-4281-a829-bd0b1b1415e9",
+              "unitId": "aurora",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "51feeafa-a6bd-41e1-8890-cd53295a2305",
+              "unitId": "lux",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "facb8903-0e71-4990-aea2-2e0efecf979f",
+              "unitId": "swain",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "notes": "斯维因放第二排，接奎桑提身后的火力。",
+          "revision": 1,
+          "updatedAt": "2026-12-08T13:13:41.383Z",
+          "sectionId": "sample-block-0466",
+          "boardRole": "stage"
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000035",
-        "name": "八级成型 · 五离子三天才",
+        "id": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "name": "八级 · 七离子奎桑提",
         "category": "待分类",
-        "notes": "八级挂五离子三天才。安妮开战骑熊，防装熊居中吃火力。",
-        "revision": 1,
-        "updatedAt": "2026-11-19T16:05:45.814Z",
-        "sectionId": "sample-block-0466",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000398",
+            "instanceId": "eea42e61-7c26-4a4b-9452-53932036089a",
             "unitId": "annie",
             "position": 17,
             "stars": 3,
             "items": [
-              "TFT_Item_Leviathan",
               "TFT_Item_JeweledGauntlet",
+              "TFT_Item_SpearOfShojin",
               "TFT_Item_PowerGauntlet"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000162",
+            "instanceId": "a35a2bf3-2320-4315-b1fe-5776f33a30cf",
             "unitId": "tibbers",
-            "position": 3,
+            "position": 9,
             "stars": 2,
             "items": [
-              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Crownguard",
               "TFT_Item_WarmogsArmor",
-              "TFT_Item_Crownguard"
+              "TFT_Item_Redemption"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000221",
-            "unitId": "malzahar",
-            "position": 23,
-            "stars": 2,
-            "items": [
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_Morellonomicon"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000407",
+            "instanceId": "5cb0e45a-d67c-46fc-aaa2-39a6a16716fa",
             "unitId": "elise",
-            "position": 2,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000913",
-            "unitId": "ekko",
             "position": 1,
             "stars": 2,
+            "items": [
+              "TFT_Item_IonicSpark"
+            ]
+          },
+          {
+            "instanceId": "3be7b316-4df4-4509-a129-8d2d85934edb",
+            "unitId": "k-sante",
+            "position": 3,
+            "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000794",
+            "instanceId": "d99c1c64-d18a-4413-89f0-f78fe14a4424",
             "unitId": "shyvana",
             "position": 4,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000537",
-            "unitId": "swain",
-            "position": 5,
+            "instanceId": "faefd8d0-3d33-40cf-bd74-620083589a7c",
+            "unitId": "gwen",
+            "position": 12,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          },
+          {
+            "instanceId": "a842180a-4a03-410b-80dd-31d0e7029c18",
+            "unitId": "aurora",
+            "position": 23,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000773",
+            "instanceId": "9dfd70c7-c769-4466-b56b-0a84fd8fe085",
             "unitId": "lux",
             "position": 26,
             "stars": 2,
             "items": []
           }
-        ]
+        ],
+        "notes": "伊莉丝和安妮同侧，离子火花覆盖熊先打的目标。",
+        "revision": 1,
+        "updatedAt": "2026-12-08T13:13:41.383Z",
+        "sectionId": "sample-block-0466"
       },
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000000088"
+        "00000000-0000-4000-8000-000000000088",
+        "3668cf87-59d4-444c-ac9a-c3da39ea816a",
+        "5fbffcf8-a789-40e9-848c-7d039e389b20"
       ],
-      "primaryTeamId": "00000000-0000-4000-8000-000000000035"
+      "primaryTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+      "summaryBlockId": "sample-block-0141"
     },
     {
       "id": "sample-block-0273",
@@ -33829,11 +34047,11 @@
           "id": "juggernaut-taliyah-mel-copy-heading",
           "type": "heading",
           "level": 3,
-          "text": "九级 · 补梅尔",
+          "text": "九级 · 双法吸血鬼",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 补梅尔"
+                "content": "九级 · 双法吸血鬼"
               }
             }
           ]
@@ -33841,11 +34059,11 @@
         {
           "id": "juggernaut-taliyah-mel-copy",
           "type": "text",
-          "text": "八级稳血才升九，梅尔接余法装。艾克到手可换蔚，保六主宰。",
+          "text": "八级稳血再上九。弗拉基米尔和安妮开双法，蔚换下艾克保六主宰。",
           "elements": [
             {
               "text_run": {
-                "content": "八级稳血才升九，梅尔接余法装。艾克到手可换蔚，保六主宰。"
+                "content": "八级稳血再上九。弗拉基米尔和安妮开双法，蔚换下艾克保六主宰。"
               }
             }
           ]
@@ -33854,11 +34072,11 @@
           "id": "juggernaut-taliyah-vlad-copy-heading",
           "type": "heading",
           "level": 3,
-          "text": "九级 · 补弗拉基米尔",
+          "text": "九级 · 吸血鬼后排",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 补弗拉基米尔"
+                "content": "九级 · 吸血鬼后排"
               }
             }
           ]
@@ -33943,11 +34161,11 @@
         {
           "id": "juggernaut-taliyah-lv9-mel-loadout",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n梅尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
+          "text": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补梅尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n梅尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
+                "content": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
               }
             }
           ]
@@ -33967,11 +34185,11 @@
         {
           "id": "juggernaut-taliyah-lv9-vladimir-loadout",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
+          "text": "棋盘配装 · 九级 · 吸血鬼后排\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补弗拉基米尔\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
+                "content": "棋盘配装 · 九级 · 吸血鬼后排\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
               }
             }
           ]
@@ -34145,9 +34363,9 @@
         {
           "id": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
           "sectionId": "juggernaut-taliyah",
-          "name": "九级 · 补梅尔",
+          "name": "九级 · 双法吸血鬼",
           "category": "高费阵容",
-          "notes": "九级上梅尔接余法装。悠米和塔莉垭同侧吃砂槌、打同一边前排。",
+          "notes": "九级上弗拉基米尔，与安妮开双法。蔚换下艾克维持六主宰。",
           "pieces": [
             {
               "instanceId": "8f6c5380-a3aa-4838-a64b-c09dcf18fe05",
@@ -34163,7 +34381,7 @@
             {
               "instanceId": "a06be52d-7e1c-426c-bfb0-64347311a7cf",
               "unitId": "zac",
-              "position": 5,
+              "position": 4,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -34185,7 +34403,7 @@
             {
               "instanceId": "68e3c39e-a664-4bed-ad8b-c8d70655c3d5",
               "unitId": "braum",
-              "position": 3,
+              "position": 0,
               "stars": 2,
               "items": []
             },
@@ -34199,30 +34417,42 @@
             {
               "instanceId": "ad971167-43b1-45cb-a4b6-3f2922843fe2",
               "unitId": "taric",
-              "position": 8,
+              "position": 2,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "f9390057-baf1-4137-990f-0547b67f8bb8",
               "unitId": "annie",
-              "position": 10,
+              "position": 3,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "72147b26-0737-4aed-9188-e7b820d92678",
               "unitId": "vi",
-              "position": 12,
+              "position": 13,
               "stars": 2,
-              "items": []
+              "items": [
+                "TFT_Item_ThiefsGloves"
+              ]
             },
             {
-              "instanceId": "cc31bada-89b6-4788-9f64-d30470cd6b07",
-              "unitId": "mel",
-              "position": 24,
-              "stars": 2,
-              "items": []
+              "instanceId": "f917ed83-103c-4d8a-b8cb-98f713f0de8e",
+              "unitId": "vladimir",
+              "position": 19,
+              "stars": 1,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ],
+              "alternate": {
+                "instanceId": "b7f410bb-d2b9-4826-9c1b-dbf8776d1f1e",
+                "unitId": "mel",
+                "stars": 1,
+                "items": []
+              }
             }
           ],
           "instrumentPositions": {
@@ -34335,7 +34565,7 @@
         {
           "id": "e44b90c4-8435-4f5e-b46c-e1b26fac6c05",
           "sectionId": "juggernaut-taliyah",
-          "name": "九级 · 补弗拉基米尔",
+          "name": "九级 · 吸血鬼后排",
           "category": "高费阵容",
           "notes": "弗拉基米尔与安妮开双法，岩雀和悠米配齐后再给他法装。",
           "pieces": [

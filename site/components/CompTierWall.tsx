@@ -47,7 +47,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
                 <span className="comp-tier-name">{comp.name}</span>
                 <span className="comp-tier-metrics">
                   <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>
-                  <GuideFeatureBadges features={comp.features} />
+                  <GuideFeatureBadges features={comp.features} tooltip={false} />
                 </span>
               </a>
               {onEditCondition && <div className="comp-tier-edit">

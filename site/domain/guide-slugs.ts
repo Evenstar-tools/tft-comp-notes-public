@@ -133,7 +133,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001262": "lv9-twisted-fate",
     "00000000-0000-4000-8000-000000000119": "lv8-pentakill-rock",
   } },
-  "sample-block-0275": { slug: "jazz-smeech", searchAliases: { "lv9-kayle-locke": ["爵士凯尔", "爵士天使", "九级洛克凯尔"] }, boards: {
+  "sample-block-0275": { slug: "jazz-smeech", searchAliases: { "lv9-kayle-locke": ["爵士凯尔", "爵士天使", "九级洛克凯尔", "三爵士五杀史密奇", "爵士乐天使史密奇"] }, boards: {
     "00000000-0000-4000-8000-000000000014": "lv8",
     "00000000-0000-4000-8000-000000000082": "lv9",
     "0fefbce5-45df-4a09-b2ea-60978adafe14": "lv9-kayle-locke",
@@ -170,9 +170,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "d78a44d5-edd8-4481-8efb-35333087cd33": "lv8-ashe",
     "6e00b313-8db2-492c-b7da-b97f0f6dad44": "lv9-zac-zeri",
   } },
-  "sample-block-0466": { slug: "rider-annie", boards: {
+  "sample-block-0466": { slug: "rider-annie", searchAliases: { "lv8-seven-ionic": ["七离子安妮", "七离子骑熊", "奎桑提骑熊安妮"] }, boards: {
     "00000000-0000-4000-8000-000000000035": "lv8",
     "00000000-0000-4000-8000-000000000088": "lv6",
+    "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5": "lv8-seven-ionic",
+    "3668cf87-59d4-444c-ac9a-c3da39ea816a": "lv9-mel",
+    "5fbffcf8-a789-40e9-848c-7d039e389b20": "lv9-swain",
   } },
   "sample-block-0273": { slug: "bite-elise", boards: {
     "00000000-0000-4000-8000-000000000073": "lv5",
@@ -303,7 +306,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039": "lv9",
     "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039": "lv8",
   } },
-  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
+  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭", "双法吸血鬼", "岩雀吸血鬼双法"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
     "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",
     "a7407a4a-b5cc-486a-877e-cfd52c2379e7": "lv9-illbeats",

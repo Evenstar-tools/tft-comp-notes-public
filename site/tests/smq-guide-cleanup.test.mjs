@@ -24,7 +24,7 @@ test("the published Smeech routes reach nine non-unique traits with the original
   assert.equal(jhin.primaryTeamId, board(jhin, "0059").id);
   assert.equal(five.primaryTeamId, board(five, "0082").id);
   assert.equal(five.category, "高费阵容");
-  assert.equal(guideSectionWithCurrentNames(five).title, "三爵士五杀史密奇");
+  assert.equal(guideSectionWithCurrentNames(five).title, "爵士乐天使史密奇");
   assert.equal(jhin.teams.length, 7);
   assert.equal(five.teams.length, 3);
   assert.equal(active(board(jhin, "0059").pieces).length, 8);

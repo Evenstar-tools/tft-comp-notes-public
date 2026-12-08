@@ -1,4 +1,5 @@
 "use client";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { season } from "@/data";
 import { traitLibraryLink } from "@/domain/library-navigation";
@@ -63,7 +64,7 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
       const matches = memberQuery && unitSearchNames(unit).some(name => name.toLowerCase().includes(memberQuery));
       return <a key={unit.id} href={"/heroes?" + new URLSearchParams({ unit: unit.id, trait: trait.id })}
         className={"cost-" + unit.cost + (matches ? " matches-search" : "")} aria-label={unit.name} title={unit.name}>
-        <img src={unit.image} alt="" width={36} height={36} loading="lazy" decoding="async" />
+        <img src={smallPortrait(unit.image)} alt="" width={36} height={36} loading="lazy" decoding="async" />
         <span>{unit.name}</span>
       </a>;
     })}

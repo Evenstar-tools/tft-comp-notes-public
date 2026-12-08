@@ -6,6 +6,7 @@ import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats
 import { allowsWebGuideStats, findPlacement, isApprovedSystemSample, placementEvidenceKind, placementRating, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating, type PlacementRecord } from "@/domain/guide-placement";
 import { normalizeRank, rankFromUrl } from "@/domain/rank-scope.mjs";
 import { featureReviewReason } from "@/domain/guide-features.mjs";
+import { resolveGuideFeature } from "@/domain/guide-feature-condition";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
 import { boardLevel, primaryFirst } from "@/domain/guide-reading";
 import { AD_GRAVES_BOARD_IDS } from "@/domain/guide-identities";
@@ -78,9 +79,9 @@ export function guideFeaturesForSystem(system: GuideFeatureSystem, mean: number,
   return featureSamples.flatMap(row => {
     const ref = row.featureOf;
     if (!ref || row.sourcePeriod || ref.sectionId !== system.sectionId || ref.teamId !== system.teamId || ref.clusterId !== system.clusterId ||
-        !row.featureLabel || !row.sampleScope || row.mean === undefined || row.winRate === undefined || featureReviewReason(row, mean)) return [];
-    return [{ label: row.featureLabel, mean: row.mean, games: row.games, winRate: row.winRate, scope: row.sampleScope,
-      referenceMean: row.featureReference?.mean }];
+        !row.sampleScope || row.mean === undefined || row.winRate === undefined || featureReviewReason(row, mean)) return [];
+    const feature = resolveGuideFeature(row);
+    return feature ? [{ ...feature, mean: row.mean, games: row.games, winRate: row.winRate }] : [];
   });
 }
 
@@ -89,7 +90,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   if (section.webStageStats?.[team.id] && boardLevel(section, team) !== boardPopulation(team)) return;
   const augment = heroAugmentForGuide(section);
   if ((section.category === heroAugmentCategory && !augment) || (team.publishedRosterNeedsReview && scope !== "augment")) return;
-  const augmentId = scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
+  const augmentId = systemOnly || scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
   const data = section.gameData ?? season;
   const traitLevels = Object.fromEntries(traitCounts(team.pieces, data.units, data.traits, data.items).map(({ id, level }) => [id, level]));
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;

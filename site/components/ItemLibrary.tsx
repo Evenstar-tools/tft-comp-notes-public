@@ -1,4 +1,5 @@
 "use client";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
@@ -427,7 +428,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
                     aria-label={name + " · " + unit.name + "使用战绩"}
                     aria-current={open && wearer === unit.id ? "true" : undefined}
                     onClick={event => openWearer(event, entry.id, unit.id)}>
-                    <img src={unit.image} alt="" width={25} height={25} loading="lazy" />
+                    <img src={smallPortrait(unit.image)} alt="" width={25} height={25} loading="lazy" />
                     <span>{unit.name}</span><small>{row.games >= minGames && row.mean !== undefined && row.mean.toFixed(2) + " · "}<span>{formatGameCount(row.games)} 场</span></small>
                   </a>;
                 }) : <small className="gear-holder-empty">暂无使用者数据</small>}
@@ -585,7 +586,7 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
         const holder = board.holders.has(unit.id);
         const label = unit.name + (holder ? "（携带者）" : "");
         return <Image key={unit.id} className={"cost-" + unit.cost} data-holder={holder || undefined}
-          src={unit.image} alt={label} title={label} width={28} height={28} unoptimized />;
+          src={smallPortrait(unit.image)} alt={label} title={label} width={28} height={28} unoptimized />;
       })}
       </span>
       {!!otherHolders.length && <small className="gear-use-holders">其他携带者 {otherHolders.map(id => unitMap.get(id)?.name).join("、")}</small>}
@@ -668,7 +669,7 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
                       <a className={"gear-unit cost-" + unit.cost} href={wearerHref(unit.id)}
                         aria-label={"查看" + unit.name + "使用战绩"} aria-current={active ? "true" : undefined}
                         onClick={event => onWearer(event, unit.id)}>
-                        <img src={unit.image} alt="" width={32} height={32} loading="lazy" />
+                        <img src={smallPortrait(unit.image)} alt="" width={32} height={32} loading="lazy" />
                         <span>{label.base}{label.form && <small>{label.form}</small>}</span>
                       </a>
                       <a className="gear-wearer-hero" href={withStatPeriod("/heroes?unit=" + encodeURIComponent(unit.id), period)}

@@ -3,13 +3,14 @@ import currentPatch from "@/data/current-patch.json";
 import catalog from "@/data/medley-groups.json";
 import gearEvidence from "@/data/medley-gear-evidence.json";
 import { currentWearerSnapshot } from "@/domain/gear-wearer";
-import { buildMedleyFits, type MedleyGuideFit, type MedleySyncMeta } from "@/domain/medley-fit";
+import { buildMedleyFits, type MedleySyncMeta } from "@/domain/medley-fit";
 import { medleyCatalogVerification, medleyEligibleGuideCount, medleyGuideRoutes } from "@/domain/medley-guide-routes";
 import { publicGuidePublication } from "./publication";
+import { packPublicPagePayload } from "./public-page-payload";
 
 export type MedleyComputation = {
   key: string;
-  fitsByGroup: Record<number, MedleyGuideFit[]>;
+  packedFits: string;
   syncMeta: MedleySyncMeta;
 };
 
@@ -28,7 +29,7 @@ export async function getMedleyFitsForCurrentPublication(): Promise<MedleyComput
   const fitsByGroup = buildMedleyFits(catalog.groups, routes, season.units, season.items, catalog.fixedUnit, 5, evidence);
   cachedComputation = {
     key,
-    fitsByGroup,
+    packedFits: packPublicPagePayload(fitsByGroup),
     syncMeta: {
       guideCount,
       routeCount: routes.length,

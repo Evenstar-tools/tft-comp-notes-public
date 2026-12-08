@@ -227,7 +227,7 @@ export function guideDetail(site, ref) {
     boards: teams.map(team => ({
       ...boardSummary(site, section, team, teams[0]),
       systems: systems.filter(system => system.boardIds.includes(team.id))
-        .map(system => system.clusterId ?? (system.source === "核心样本" ? "核心样本" : "无数据")),
+        .map(system => system.clusterId ?? (system.mean === undefined ? "无数据" : system.source)),
     })),
     systems,
   };
@@ -240,21 +240,22 @@ function guideSystems(site, section) {
   const teams = mod.documentFlow.sectionTeams(section);
   const systems = mod.variantStrip.guideSystems(section, data.familyStats, sectionData(site, section).id, data.currentPatch,
     data.placement.minGames, recommendations?.reviewedRollingPatch).map(system => {
-    if (system.stat) return system;
     const boards = teams.filter(board => system.boardIds.includes(board.id));
     const sample = mod.guidePlacement.guideCorePlacement(section, boards, system.teamId, { boundOnly: true, systemOnly: true });
+    if (mod.placement.isApprovedSystemSample(sample)) return { ...system, preferredCore: sample };
+    if (system.stat) return system;
     const boundBoard = sample?.conditions?.teamId;
     const approvedCore = boundBoard && mod.variantStrip.approvedGuideSystemCore(sample, boundBoard, data.currentPatch.build);
     return approvedCore ? { ...system, approvedCore } : system;
   });
   return systems.map(system => {
-    const stat = system.stat;
-    const core = system.approvedCore;
+    const stat = system.preferredCore ? undefined : system.stat;
+    const core = system.preferredCore ?? system.approvedCore;
     return {
       title: mod.traitNames.displayGuideName(system.title),
       teamId: system.teamId,
       boardIds: system.boardIds,
-      source: stat ? "体系聚类" : core ? "核心样本" : "暂无体系数据",
+      source: system.preferredCore ? "体系样本" : stat ? "体系聚类" : core ? "核心样本" : "暂无体系数据",
       clusterId: stat?.clusterId,
       clusterName: stat?.sourceName,
       landingTeamId: stat?.landingTeamId,

@@ -5,7 +5,9 @@ import { tierPerformance } from "./trait-performance.ts";
 
 type SampleUnit = { unitId: string; stars?: number | number[]; items?: number; completedItems?: number; itemIds?: string[] };
 export type GuideFeatureSystem = { sectionId: string; teamId: string; clusterId?: string };
-export type GuideFeature = { label: string; mean: number; games: number; winRate: number; scope: string; referenceMean?: number };
+export type GuideFeatureCondition = { kind: "emblem" | "radiant" | "artifact"; name: string; holder: string } |
+  { kind: "augment"; name: string; holder?: never };
+export type GuideFeature = { name: string; holderName?: string; mean: number; games: number; winRate: number };
 type SampleBoard = {
   edition?: string;
   augmentId?: string;
@@ -37,7 +39,7 @@ export interface PlacementRecord {
   // Unfiltered Explorer finishes captured alongside this system sample.
   totalFinishes?: number;
   featureOf?: GuideFeatureSystem;
-  featureLabel?: string;
+  feature?: GuideFeatureCondition;
   featureReference?: {
     url: string; games: number; mean?: number; sampleScope?: string; observedOn?: string;
     placementCounts?: number[];
@@ -71,6 +73,7 @@ export interface PlacementRecord {
       tiers: { level: number; traits?: Record<string, number>; additionalUnits?: string[]; excludeUnits?: string[] }[];
     };
     units?: SampleUnit[];
+    carryLoadout?: { unitId: string; includeItems: string[]; excludeItems: string[] };
     augmentId?: string;
   };
 }

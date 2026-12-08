@@ -71,13 +71,13 @@
     {
       "clusterId": "430008",
       "sourceName": "Swiftstriker Kayle",
-      "name": "三爵士凯尔 · 九级洛克",
+      "name": "爵士乐天使史密奇",
       "sectionId": "sample-block-0275",
       "teamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
       "landingTeamId": "00000000-0000-4000-8000-000000000014",
       "carryIds": [
         "kayle",
-        "locke"
+        "smeech"
       ],
       "url": "https://www.metatft.com/comps#DA_Pentakill19-DA_Kayle19-DA_Mel19",
       "boardSignatures": {
@@ -725,7 +725,7 @@
       "sourceName": "Tibbers! I Can't See the Stage Annie",
       "name": "骑熊安妮",
       "sectionId": "sample-block-0466",
-      "teamId": "00000000-0000-4000-8000-000000000035",
+      "teamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
       "carryIds": [
         "annie"
       ],

@@ -164,7 +164,7 @@ export function buildCompOverview(
       const id = String(stat.clusterId);
       const landing = boards[0] ?? team;
       const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
-      const core = hero ? undefined : boards.map(board => coresByBoard?.get(board.id)).find(isApprovedSystemSample);
+      const core = boards.map(board => coresByBoard?.get(board.id)).find(isApprovedSystemSample);
       const mean = core?.mean ?? stat.mean;
       const games = core?.games ?? stat.games;
       const pickRate = core ? familyPickRate(games, core.totalFinishes) : familyMetricValue(stat, "pickRate", batch.totalFinishes);

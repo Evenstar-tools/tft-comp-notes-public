@@ -1,3 +1,4 @@
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { equipmentLabel } from "@/domain/guide-equipment";
 import { guideRoster, type GuideRole } from "@/domain/guide-reading";
@@ -62,7 +63,7 @@ export function GuideCardBoard({ team, level, data, roles, chaseTargets, eager, 
           return <span className={"guide-card-avatar cost-" + unit.cost} data-core={role} data-unit-id={unit.id} key={piece.instanceId}
             title={unit.name + (chaseThree ? " · 追三星" : role ? ` · ${piece.stars} 星` : "")}>
             <span className="guide-card-portrait">
-              <img src={unit.image} alt="" width={56} height={42} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async" />
+              <img src={smallPortrait(unit.image)} alt="" width={56} height={42} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async" />
               {(role || chaseThree) && <Stars className="guide-card-stars" count={piece.stars} size={12} />}
             </span>
             {role && <>
@@ -107,7 +108,7 @@ export function GuideQuickView({ id, team, data, roles, note, href }: {
           const { unit, piece } = member;
           const role = cardRole(member);
           return <li key={piece.instanceId} data-unit-id={unit.id}>
-            <img className={"guide-piece-portrait cost-" + unit.cost} src={unit.image} alt="" width={38} height={38} loading="lazy" decoding="async" />
+            <img className={"guide-piece-portrait cost-" + unit.cost} src={smallPortrait(unit.image)} alt="" width={38} height={38} loading="lazy" decoding="async" />
             <span className="guide-quick-view-owner">
               <strong>{shortName(member)}</strong>
               <small>{role ? role + " · " : ""}{piece.stars} 星</small>

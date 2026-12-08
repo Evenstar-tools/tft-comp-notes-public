@@ -9,6 +9,12 @@
   font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 
+.guide-feature-tooltip {
+  position: fixed; z-index: 60; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--text); box-shadow: 0 3px 10px #0002; pointer-events: none;
+  font-size: .8125rem; line-height: 1.45;
+}
+
 :root {
   color-scheme: light;
   --masthead-height: 64px;

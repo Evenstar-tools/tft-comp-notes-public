@@ -15,8 +15,8 @@
       {
         "label": "推荐三件",
         "items": [
-          "TFT_Item_Leviathan",
           "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin",
           "TFT_Item_PowerGauntlet"
         ],
         "note": "安妮拿输出装，提伯斯接肉装。"

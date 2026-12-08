@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import currentPatch from "../../data/current-patch.json" with { type: "json" };
+import familyStats from "../../data/guide-family-stats.json" with { type: "json" };
+import placement from "../../data/guide-placement.json" with { type: "json" };
 import selectionHistory from "../../data/augment-results.json" with { type: "json" };
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
@@ -43,6 +45,63 @@ test("游客从全部攻略的最新分栏看到编舞师阿狸拉露恩的原�
     const source = await rating.getAttribute("title");
     assert.match(source, /游戏原生体系 · 构建 \d+/);
     assert.doesNotMatch(source, /白金以上|近 \d+ 天/);
+  });
+});
+
+test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和旧棋盘直链仍可查", {
+  skip: currentPatch.seasonId !== "s19-live",
+}, async t => {
+  const sectionId = "sample-block-0466";
+  const mainId = "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5";
+  const legacyId = "00000000-0000-4000-8000-000000000035";
+  const guide = "/guides/rider-annie";
+  const core = placement.records.find(sample => sample.sectionId === sectionId && sample.systemSample &&
+    !sample.sourcePeriod && sample.conditions?.teamId === mainId);
+  const native = familyStats.rows.find(sample => sample.sectionId === sectionId && sample.heroAugment);
+  assert.ok(core && native, "当前快照应同时有高离子核心和骑熊原生体系");
+  const mean = core.mean.toFixed(2);
+
+  await withSite(t, "high-ionic-rider-annie", async site => {
+    const guest = await site.newPage("rider-annie-guest");
+    const hasBoard = id => guest.locator(`[data-guide-team-id="${id}"]`).waitFor();
+
+    await goto(guest, "/?view=hero-augments");
+    const archiveCard = guest.locator(`#guide-card-${sectionId}`);
+    const archiveRating = archiveCard.locator(".guide-placement");
+    await archiveRating.getByText("体系均名", { exact: true }).waitFor();
+    assert.equal(await archiveRating.locator("strong").textContent(), mean);
+    assert.equal(new URL(await archiveCard.locator(".guide-result-main").getAttribute("href"), site.origin)
+      .searchParams.get("team"), "lv8-seven-ionic");
+
+    await goto(guest, "/?view=tier-wall");
+    const tierCard = guest.locator('.comp-tier-row[data-tier="hero-augment"] .comp-tier-tile')
+      .filter({ has: guest.locator(`a[href^="${guide}?"]`) });
+    await tierCard.waitFor();
+    assert.equal(await tierCard.locator(".comp-tier-mean").textContent(), mean);
+    await tierCard.locator("a").click();
+    await hasBoard(mainId);
+
+    const overview = guest.getByRole("region", { name: "对局表现", exact: true });
+    await overview.getByText("体系均名", { exact: true }).waitFor();
+    assert.equal((await overview.locator(".guide-overview-metrics dd").first().innerText()).trim(), mean);
+    assert.equal(await overview.locator(".guide-overview-head a").getAttribute("href"), core.url);
+    await overview.getByText("对局数据", { exact: true }).click();
+    await overview.getByRole("button", { name: /^体系战绩/ }).click();
+    const source = overview.locator(".guide-family-result-head a");
+    await source.waitFor();
+    assert.equal(await source.getAttribute("href"), native.url);
+    assert.equal(await overview.locator(".guide-family-metrics dd").first().textContent(), native.mean.toFixed(2));
+
+    const comparison = guest.getByRole("region", { name: "上人口与补卡对照", exact: true });
+    for (const [name, id] of [["梅尔", "3668cf87-59d4-444c-ac9a-c3da39ea816a"], ["斯维因", "5fbffcf8-a789-40e9-848c-7d039e389b20"]]) {
+      await comparison.getByRole("button", { name: new RegExp(name) }).click();
+      await hasBoard(id);
+    }
+
+    await goto(guest, guide + "?team=lv8");
+    await hasBoard(legacyId);
+    await goto(guest, guide);
+    await hasBoard(mainId);
   });
 });
 
