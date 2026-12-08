@@ -47,7 +47,15 @@ jobs:
         run: |
           npm run guides:audit -- --all --strict
           node scripts/refresh-guide-recorded-at.mjs --check
+      - name: Read deployed Node version
+        id: production-runtime
+        run: echo "version=$(jq -er '.nodeVersion' edgeone.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.production-runtime.outputs.version }}
       - name: Verify production build
+        env:
+          NODE_OPTIONS: ''
         run: npx next build --webpack
 
   e2e:
