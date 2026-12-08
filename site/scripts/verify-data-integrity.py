@@ -707,7 +707,7 @@ def check_recommendation_entries(recommendations, family, placement, boards, pri
                 featured_boards.update(keys)
     manual_routes = {(section_id, group) for (section_id, team_id), (group, _) in manual.items()
                      if (section_id, team_id) not in featured_boards}
-    eligible_samples = list(families) if current_family else []
+    eligible_samples = [row for row in families if not row.get("trendOnly")] if current_family else []
     scoped, _, version = module_scope("guide-placement", placement, placement)
     if (scoped == current["seasonId"] and version == current["patch"] and placement.get("build") == current["build"]
             and placement.get("sampleStatus") != "pending"):
@@ -1015,7 +1015,7 @@ def query_variants(record):
     return record.get("queryParts", [{"url": record.get("url")}])
 
 
-def disallow_system_equipment(url, reroll_sources):
+def disallow_system_equipment(url):
     pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     for key, value in pairs:
         if key in {"emblem_count", "tactician_item_count"} or key.endswith("[unit_item_unique]"):
@@ -1023,8 +1023,7 @@ def disallow_system_equipment(url, reroll_sources):
         if key == "unit":
             for token in value.split(","):
                 if (match := EXPLORER_UNIT.fullmatch(token)) and match[3] is not None:
-                    if match[1] not in reroll_sources or match.groups()[1:] != ("3", "3"):
-                        raise ValueError("体系均名仅低费赌狗可锁三星三件")
+                    raise ValueError("体系均名须放开装备件数")
 
 
 def feature_query_delta(baseline, feature):
@@ -1153,7 +1152,7 @@ def check_feature_samples(placement, family_map, errors):
                     raise ValueError("原生体系基准与特色样本须同日采样")
                 for part in query_variants(baseline):
                     for url in part.values():
-                        disallow_system_equipment(url, set())
+                        disallow_system_equipment(url)
             else:
                 baselines = cores.get(bound, [])
                 if len(baselines) != 1 or mapping is not None:
@@ -1199,9 +1198,6 @@ def check_sample_bindings(placement, boards, current, errors):
                            for level, names in tiers.items() if isinstance(names, list)
                            for source in names if isinstance(source, str)}
     placement_window = module_scope("guide-placement", placement, placement)
-    season = read_json("data/season.json", dict, errors)
-    low_cost = {unit["id"] for unit in season.get("units", []) if 1 <= unit["cost"] <= 3}
-    reroll_sources = {source for source, unit in source_ids.items() if unit in low_cost}
     for index, row in enumerate(placement.get("records") or []):
         if not isinstance(row, dict) or row.get("sourcePeriod") or row.get("boardObservation"):
             continue
@@ -1225,10 +1221,10 @@ def check_sample_bindings(placement, boards, current, errors):
             errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
         if row.get("systemSample"):
             try:
-                disallow_system_equipment(row["url"], reroll_sources)
+                disallow_system_equipment(row["url"])
                 for part in query_variants(row):
                     for url in part.values():
-                        disallow_system_equipment(url, reroll_sources)
+                        disallow_system_equipment(url)
             except (ValueError, TypeError, KeyError, AttributeError) as error:
                 errors.append(f"{path}：{error}")
         units = board_units(board)
@@ -1326,6 +1322,8 @@ def check_family_bindings(family_map, family, boards, family_aligned, errors):
             errors.append(f"{path}.clusterId：重复绑定分组 {cluster_id}")
         else:
             bound_clusters[cluster_id] = row
+        if "trendOnly" in row and row["trendOnly"] is not True:
+            errors.append(f"{path}.trendOnly：仅用于趋势和线索去重时填 true")
         section_id, team_id = row.get("sectionId"), row.get("teamId")
         if isinstance(section_id, str):
             if not isinstance(team_id, str) or (section_id, team_id) not in boards:
@@ -1393,8 +1391,9 @@ def check_family_bindings(family_map, family, boards, family_aligned, errors):
                         or actual.get("landingTeamId") != row.get("landingTeamId")
                         or actual.get("sharedTeamIds", []) != row.get("sharedTeamIds", [])
                         or actual.get("carryIds") != row.get("carryIds")
+                        or actual.get("trendOnly") is not row.get("trendOnly")
                         or actual.get("url") != row.get("url")):
-                    errors.append(f"{stats_name}：体系 {cid} 的攻略、棋盘、主 C 或来源与 {map_name} 不一致")
+                    errors.append(f"{stats_name}：体系 {cid} 的攻略、棋盘、主 C、展示范围或来源与 {map_name} 不一致")
             orphans = sorted(set(present) - bound_clusters.keys())
             if orphans:
                 errors.append(f"{stats_name}：存在未在 {map_name} 登记的残留分组（{'、'.join(orphans[:5])}）")

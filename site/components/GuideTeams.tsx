@@ -329,28 +329,33 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const showMatchStats = mainBoardActive && !showFlex && managedStageStats !== false;
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
   const stageSample = managedStageStats && teamPlacement(team, section, "fixed");
-  const placement = managedStageStats !== undefined
+  const preferredCore = currentSystem?.preferredCore;
+  const systemCore = detailView && showMatchStats && managedStageStats === undefined && !fixedStatsOnly &&
+    !team.publishedRosterNeedsReview && (!team.publishedRosterChanged || preferredCore?.conditions?.teamId === team.id)
+    ? preferredCore : undefined;
+  const nativeOverview = systemCore ? undefined : overall;
+  const placement = systemCore ?? (managedStageStats !== undefined
     ? detailView && showMatchStats && stageSample && !stageSample.sourcePeriod && stageSample.games >= placementBatch.minGames ? stageSample : undefined
     : detailView && showMatchStats && !overall && !heroGuide && (!fixedStatsOnly || !team.publishedRosterChanged)
     ? team.publishedRosterChanged
       ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) ??
         (editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined)
       : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id, { systemOnly: fixedStatsOnly })
-    : undefined;
-  const overview = detailView && (showMatchStats ? overall ?? placement : undefined);
+    : undefined);
+  const overview = detailView && (showMatchStats ? nativeOverview ?? placement : undefined);
   const evidence = placement && placementEvidenceKind(placement);
   const scope = evidence ? sampleScopes[evidence] : "体系战绩";
   const patch = placement?.patch ?? familyStats.patch;
   const mean = overview ? overview.mean : undefined;
-  const featureTeam = overall ? overall.teamId ?? matchingFamily[0]?.team.id : placement?.systemSample ? placement.conditions?.teamId : undefined;
+  const featureTeam = nativeOverview ? nativeOverview.teamId ?? matchingFamily[0]?.team.id : placement?.systemSample ? placement.conditions?.teamId : undefined;
   const features = featureTeam && mean !== undefined ? guideFeaturesForSystem({ sectionId: section.id, teamId: featureTeam,
-    clusterId: overall && String(overall.clusterId) }, mean, data.id) : [];
-  const meanLabel = overall ? "均名" : evidence === "core" ? "核心均名" : evidence === "lineup" ? "名单共现均名" : evidence === "fixed" ? "棋盘均名" : "均名";
+    clusterId: nativeOverview && String(nativeOverview.clusterId) }, mean, data.id) : [];
+  const meanLabel = systemCore ? "体系均名" : nativeOverview ? "均名" : evidence === "core" ? "核心均名" : evidence === "lineup" ? "名单共现均名" : evidence === "fixed" ? "棋盘均名" : "均名";
   const topFour = overview && overview.topFourRate !== undefined && mean !== undefined
     ? percent.format(overview.topFourRate) : undefined;
   const win = overview && overview.winRate !== undefined && mean !== undefined
     ? percent.format(overview.winRate) : undefined;
-  const tone = overall ? systemMeanTone(mean) : (placement?.tone ?? systemMeanTone(mean));
+  const tone = nativeOverview ? systemMeanTone(mean) : (placement?.tone ?? systemMeanTone(mean));
   function openMatchStats() {
     if (matchDetails.current) matchDetails.current.open = true;
     setSampleView(evidence === "core" || evidence === "lineup" ? "carry" : evidence === "fixed" ? "board" : "family");
@@ -593,11 +598,12 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       // Four or more swapped units make a different lineup; its title already names the carry and trait.
       const distant = !!swap && Math.max(swap.add.length, swap.drop.length) >= 4;
       const change = distant ? undefined : swap?.describe(3) || system.change;
-      const core = !system.stat && !heroGuide ? system.approvedCore?.sample ?? (board && guideCorePlacement(section,
-        teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined;
-      return { system, board, current, change, fullChange: distant ? undefined : swap?.describe() || system.change, core };
+      const family = system.preferredCore ? undefined : system.stat;
+      const core = system.preferredCore ?? (!family && !heroGuide ? system.approvedCore?.sample ?? (board && guideCorePlacement(section,
+        teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined);
+      return { system, board, current, change, fullChange: distant ? undefined : swap?.describe() || system.change, core, family };
     });
-    const mixed = options.some(option => option.system.stat) && options.some(option => !option.system.stat);
+    const mixed = options.some(option => option.family) && options.some(option => !option.family);
     const currentKey = currentSystem && currentSystem.sectionId + ":" + currentSystem.teamId;
     return <nav className="guide-variant-strip" aria-label="同套变种" data-count={options.length} data-mobile-open={variantOpen}
       data-owner-edit={canPublishPage && ownerEditor.editing || undefined}>
@@ -609,13 +615,13 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         <span><small>当前变种</small><strong>{currentSystem?.title ?? selectedBoardLabel}</strong></span>
         <span>换变种 <ChevronDown size={16} aria-hidden /></span>
       </button>
-      <GuideVariantList id={variantOptionsId} overflow={options.length > 4} currentKey={currentKey}>{options.map(({ system, board, current, change, fullChange, core }, index) => {
-        const sample = guideSystemSample(system.stat ?? core);
-        const source = system.stat ? `${system.stat.sourceName} · ${familyStats.patch}`
+      <GuideVariantList id={variantOptionsId} overflow={options.length > 4} currentKey={currentKey}>{options.map(({ system, board, current, change, fullChange, core, family }, index) => {
+        const sample = guideSystemSample(family ?? core);
+        const source = family ? `${family.sourceName} · ${familyStats.patch}`
           : core && [core.patch, core.sampleScope].filter(Boolean).join(" · ");
-        const scope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名")
-          : system.stat && mixed ? "体系均名" : undefined;
-        const groupStart = mixed && index > 0 && Boolean(system.stat) !== Boolean(options[index - 1].system.stat);
+        const scope = system.preferredCore ? "体系均名" : core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名")
+          : family && mixed ? "体系均名" : undefined;
+        const groupStart = mixed && index > 0 && Boolean(family) !== Boolean(options[index - 1].family);
         const contents = <>
           <span className="guide-variant-option-copy">
             <strong>{system.title}</strong>
@@ -623,7 +629,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             {current && <small className="guide-variant-current">当前</small>}
             {change && <small className="guide-variant-change" title={fullChange}>{change}</small>}
           </span>
-          {(!launchStats || system.stat || core) && optionStats(sample, scope, source)}
+          {(!launchStats || family || core) && optionStats(sample, scope, source)}
         </>;
         const promote = canPublishPage && ownerEditor.editing && ownerEditor.working && board && system !== mainSystem &&
           (guidePrimaryOption(section, board.id) ?? system.boardIds.map(id => guidePrimaryOption(section, id)).find(Boolean));
@@ -750,10 +756,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   </div>;
   const strategy = detailView && !guidePlaystyle(section, team) ? guideFacets(section, team, data) : undefined;
   const style = strategy?.styleLabel ?? strategy?.style;
-  const overviewClusterId = detailView && !heroGuide ? overall?.clusterId : undefined;
+  const overviewClusterId = detailView && !heroGuide ? nativeOverview?.clusterId : undefined;
   const matchEvidence = showMatchStats ? guideMatchEvidence({
     team, teams: displayedSystemBoards, section, edition: data.id, augmentName: augment?.name, heroGuide, familyRows,
-    overviewClusterId,
+    overviewClusterId, includeDetailOnly: detailView,
   }) : undefined;
   const rating = matchEvidence?.selected.rating;
   const compactFixed = detailView && !heroGuide && !oceanBoards && !preferCoreComparison && !!rating?.games &&
@@ -852,7 +858,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           title={[scope, placement?.systemSample && placement.sampleScope].filter(Boolean).join(" · ")}>MetaTFT · {patch} ↗</a>
       </div>
       {mean !== undefined && <dl className="guide-overview-metrics">
-        <div><dt>{features.length ? "体系均名" : "平均名次"}</dt><dd data-tone={tone}>{mean.toFixed(2)} <GuideFeatureBadges features={features} /></dd></div>
+        <div><dt>{features.length || systemCore ? "体系均名" : "平均名次"}</dt><dd data-tone={tone}>{mean.toFixed(2)} <GuideFeatureBadges features={features} /></dd></div>
         <div><dt>前四率</dt><dd>{topFour ?? "—"}</dd></div>
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}

@@ -2,7 +2,7 @@ import { formatGameCount } from "../lib/game-count.ts";
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
 import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, guideFamilyMinGames, guideFamilyRows, recommendationTier, type GuideFamilyBatch, type GuideFamilySmallSample, type GuideFamilyStat } from "./guide-family-stats.ts";
-import { fixedBoardPlacementDetail, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
+import { fixedBoardPlacementDetail, isApprovedSystemSample, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
 import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, primaryFirst } from "./guide-reading.ts";
 import { heroAugmentForGuide, heroAugmentCategory } from "./hero-augments.ts";
 import { authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "./reroll-stages.ts";
@@ -19,7 +19,7 @@ type ApprovedSystemCore = {
 };
 export type GuideSystem = {
   sectionId: string; teamId: string; boardIds: string[]; title: string; level?: number; stat?: GuideFamilyStat;
-  approvedCore?: ApprovedSystemCore; change?: string;
+  approvedCore?: ApprovedSystemCore; preferredCore?: SystemCoreSample & Pick<PlacementRating, "tone">; change?: string;
 };
 type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
 type Thresholds = Pick<PlacementBatch, "minGames" | "greenThrough" | "redFrom">;
@@ -111,11 +111,12 @@ export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, de
   const main = systems.find(system => system.sectionId === sectionId &&
     defaultTeamId !== undefined && system.boardIds.includes(defaultTeamId));
   const leading = main ? [main, ...systems.filter(system => system !== main)] : systems;
-  const nativeFirst = Boolean(leading[0]?.stat);
+  const native = (system?: GuideSystem) => Boolean(system?.stat && !system.preferredCore);
+  const nativeFirst = native(leading[0]);
   // Keep unlike evidence in distinct groups without moving the default route out of first place.
   return { main, ordered: [
-    ...leading.filter(system => Boolean(system.stat) === nativeFirst),
-    ...leading.filter(system => Boolean(system.stat) !== nativeFirst),
+    ...leading.filter(system => native(system) === nativeFirst),
+    ...leading.filter(system => native(system) !== nativeFirst),
   ] };
 }
 
@@ -237,7 +238,7 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     const branch = name.replace(/^[一二三四五六七八九十\d]+(?:级|人口)(?:上限|成型|稳血)?\s*(?:[·｜]\s*)?/, "");
     const title = directoryRoutes.find(route => route.teamId === anchor.id || route.teamId === entry.id)?.directoryTitle ??
       (row?.name || branch || (anchor.id === primary.id ? section.title : name));
-    const stat = validBatch ? row : undefined;
+    const stat = validBatch && !row?.trendOnly ? row : undefined;
     return { sectionId: section.id, teamId: entry.id, level: boardLevel(section, entry), boardIds: boards.map(board => board.id),
       title, ...(stat && { stat }) };
   }));
@@ -245,7 +246,8 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
 
 export type GuideArchivePlacement<Core> = { family: GuideFamilySmallSample; core?: never } | { core: Core; family?: never };
 
-export function guideArchivePlacements<Core>(section: Section, boards: Team[], batch: GuideFamilyBatch, edition: string,
+export function guideArchivePlacements<Core extends Pick<PlacementRating, "games">>(
+  section: Section, boards: Team[], batch: GuideFamilyBatch, edition: string,
   patch: GuidePatch, { rankable, cores, reviewedRollingPatch }: {
     rankable: boolean; cores: ReadonlyMap<string, Core>; reviewedRollingPatch?: string;
   }) {
@@ -260,14 +262,14 @@ export function guideArchivePlacements<Core>(section: Section, boards: Team[], b
   if (!current.rows.length && !current.smallSamples?.length) return ratings;
   // Count-only rows have only verified their own board.
   for (const { stat, team } of guideFamilyRows(current, edition, section.id, boards, { includeSmallSamples: true })) {
-    if (stat.games < guideFamilyMinGames) ratings.set(team.id, { family: { ...stat, mean: null } });
+    if (stat.games < guideFamilyMinGames && !isApprovedSystemSample(cores.get(team.id))) ratings.set(team.id, { family: { ...stat, mean: null } });
   }
   const byId = new Map(boards.map(board => [board.id, board]));
   for (const { stat, boardIds } of guideSystems(section, current, edition, patch, guideFamilyMinGames, reviewedRollingPatch)) {
     if (!stat) continue;
     for (const id of boardIds) {
       const board = byId.get(id);
-      if (board && familyRosterMatches(stat, board)) ratings.set(id, { family: stat });
+      if (board && familyRosterMatches(stat, board) && !isApprovedSystemSample(cores.get(id))) ratings.set(id, { family: stat });
     }
   }
   return ratings;

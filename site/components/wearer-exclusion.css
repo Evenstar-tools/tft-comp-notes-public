@@ -28,7 +28,10 @@
   padding:4px;border:1px solid var(--line);border-radius:7px;
   background:var(--panel);color:var(--text);box-shadow:0 7px 22px light-dark(#24251a29,#0008);
 }
-.wearer-exclude-list {max-height:min(17rem,calc(var(--available-height) - 10px));overflow-y:auto;}
+.wearer-exclude-list {
+  max-height:min(17rem,calc(var(--available-height) - 10px));
+  overflow-y:auto;overscroll-behavior-y:contain;
+}
 .wearer-exclude-option {
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   min-height:36px;padding:4px 7px;border-radius:4px;font-size:.875rem;cursor:pointer;

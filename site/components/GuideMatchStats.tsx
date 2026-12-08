@@ -16,7 +16,7 @@ import { formatGameCount } from "@/lib/game-count";
 import { carryEvidence, GuideCarryStats } from "./GuideCarryStats";
 import { GuideDistribution, guideDistributionSamples } from "./GuideDistribution";
 import { currentFormationFamilyReference, formationEvidence, GuideFormationFamilyReference, GuideFormationStats } from "./GuideFormationStats";
-import { guideStatsLaunch, PlacementBadge, PlacementMethod, PlacementRates, rankedOceanBoards, teamPlacement } from "./GuidePlacement";
+import { guideDetailCorePlacements, guideStatsLaunch, PlacementBadge, PlacementMethod, PlacementRates, rankedOceanBoards, teamPlacement } from "./GuidePlacement";
 
 const family = familyData as GuideFamilyBatch;
 const views = [["family", "体系战绩"], ["board", "固定终盘"], ["carry", "核心与装备"]] as const;
@@ -58,6 +58,7 @@ function PlacementSummary({ rating, stage = false, label }: { rating: PlacementR
     {label && <small className="muted">{label}</small>}
     <PlacementBadge rating={detail} />
     <PlacementRates rating={detail} stage={stage} />
+    {rating.detailOnly && rating.sampleNote && <p className="muted">{rating.sampleNote}</p>}
     <details className="guide-stat-method"><summary>样本口径</summary><PlacementMethod rating={rating} /></details>
   </div>;
 }
@@ -90,14 +91,15 @@ export function GuideFixedMatchSummary({ rating, team, sectionId, edition, showP
 
 type MatchEvidenceInput = {
   team: Team; teams: Team[]; section: Section; edition: string; augmentName?: string; heroGuide: boolean;
-  familyRows: ReturnType<typeof guideFamilyRows>; overviewClusterId?: string | number;
+  familyRows: ReturnType<typeof guideFamilyRows>; overviewClusterId?: string | number; includeDetailOnly?: boolean;
 };
 
-export function guideMatchEvidence({ team, teams, section, edition, augmentName, heroGuide, familyRows, overviewClusterId }: MatchEvidenceInput) {
+export function guideMatchEvidence({ team, teams, section, edition, augmentName, heroGuide, familyRows,
+  overviewClusterId, includeDetailOnly }: MatchEvidenceInput) {
   const launch = guideStatsLaunch(edition);
   const matchingFamily = !launch || currentLaunchGuideFamily(family, edition, currentPatch);
   const rareRows = family.seasonId === edition && matchingFamily
-    ? family.smallSamples?.filter(stat => stat.sectionId === section.id &&
+    ? family.smallSamples?.filter(stat => stat.sectionId === section.id && !stat.trendOnly &&
       (launch ? recommendationTier(stat) !== "review" && stat.games >= placements.minGames : stat.games > 0)) ?? [] : [];
   function evidenceFor(board: Team) {
     const fixedStatsOnly = section.reroll?.stages.some(stage => stage.teamId === board.id && stage.ownEvidenceOnly);
@@ -105,7 +107,10 @@ export function guideMatchEvidence({ team, teams, section, edition, augmentName,
     const rating = teamPlacement(board, section, heroGuide ? "augment" : "fixed");
     const unrestricted = heroGuide ? teamPlacement(board, section, "fixed") : undefined;
     const boardRatings = [unrestricted, rating].filter((sample): sample is PlacementRating => !!sample?.games);
-    const related = !heroGuide && !fixedStatsOnly ? [teamPlacement(board, section, "lineup"), teamPlacement(board, section, "core")]
+    const related = !heroGuide && !fixedStatsOnly ? [
+      ...(includeDetailOnly ? guideDetailCorePlacements(section, board, edition) : []),
+      teamPlacement(board, section, "lineup"), teamPlacement(board, section, "core"),
+    ]
       .filter((sample): sample is PlacementRating => !!sample?.games && !sample.systemSample) : [];
     const carry = fixedStatsOnly ? { rows: [], builds: [] } : carryEvidence(edition, section.id, board, augmentName);
     const rows = matchingFamily && !fixedStatsOnly
@@ -153,7 +158,7 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
     return views.find(([key]) => key === value)?.[1];
   };
   const visibleViews = populatedViews.length > 0 ? populatedViews : views;
-  const order = authoredDirectoryRoute(section, team.id)?.preferCoreComparison
+  const order = related.some(sample => sample.detailOnly) || authoredDirectoryRoute(section, team.id)?.preferCoreComparison
     ? ["carry", "board", "family"] as const : ["family", "board", "carry"] as const;
   const preferredView = view ?? order.find(type => groups[type].some(sample => sample.games > 0)) ?? "board";
   const activeView = visibleViews.some(([value]) => value === preferredView) ? preferredView : visibleViews[0][0];

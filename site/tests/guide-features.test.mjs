@@ -56,6 +56,13 @@ def filter_url(url, key):
     pairs = [(k, v) for k, v in parse_qsl(s.query, keep_blank_values=True) if k != key]
     return urlunsplit(s._replace(query=urlencode(pairs)))
 assert check() == []
+verify.disallow_system_equipment('https://www.metatft.com/explorer?unit=DA_Qiyana19-1_3')
+try:
+    verify.disallow_system_equipment('https://www.metatft.com/explorer?unit=DA_Qiyana19-1_3_3')
+except ValueError as error:
+    assert '须放开装备件数' in str(error)
+else:
+    raise AssertionError('a three-item reroll sample entered system stats')
 assert check(lambda a, b, _: b['featureOf'].update(clusterId='nonexistent'))
 assert check(lambda a, b, batch: batch['records'].remove(next(r for r in batch['records'] if r.get('systemSample') and r['sectionId'] == a['sectionId'])))
 assert check(lambda a, b, _: a.update(url=filter_url(a['url'], 'trait')))

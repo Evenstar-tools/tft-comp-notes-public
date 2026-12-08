@@ -22,7 +22,7 @@ export function WearerExclusion({ units, excluded, onChange }: {
     return !needle || Boolean(names.get(unit.id)?.some(name => name.includes(needle)));
   }
 
-  return <Combobox.Root multiple items={units} value={selected} filter={matches} autoHighlight limit={6}
+  return <Combobox.Root multiple items={units} value={selected} filter={matches} autoHighlight
     itemToStringLabel={unit => unit.name} itemToStringValue={unit => unit.id} onValueChange={next => {
       if (next.length <= maxExcludedWearers) onChange(next.map(unit => unit.id));
     }}>

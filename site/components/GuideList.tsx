@@ -9,7 +9,7 @@ import familyData from "@/data/guide-family-stats.json";
 import coreData from "@/data/patch-recommendation-stats.json";
 import { displayGuideName, displayTraitNames } from "@/domain/trait-names.mjs";
 import { canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, recommendationGroupAllowsGuide, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
-import { placementEvidenceKind } from "@/domain/guide-placement";
+import { isApprovedSystemSample, placementEvidenceKind } from "@/domain/guide-placement";
 import { guideStatsPortraitIds } from "@/domain/guide-stats-portraits";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
@@ -572,6 +572,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     if (entry.directoryRoutes.length && !entry.directoryRoutes.some(route => route.teamId === stat.teamId)) return [];
     if ((cost && !entry.rowCosts(stat).includes(cost)) || (carryQuery && !stat.carryIds.some(id => carryQuery.has(id)))) return [];
     const hits = boards.flatMap(board => {
+      if (!ranked && isApprovedSystemSample(archivePlacements.get(board.id)?.core)) return [];
       const hit = entry.matches.find(match => match.board.id === board.id && (!match.namedFamily || familyNameMatches(stat, intent.text)));
       return hit ? [{ board, rank:hit.rank }] : [];
     }).sort((a,b) => b.rank-a.rank);
@@ -780,7 +781,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   type HomeSelection = {
     entry: HomeEntry; team: Team; group: RecommendationGroup; defaultGroup?: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
     relatedFamilyIds?: string[];
-    systemCore?: boolean;
+    systemCore?: boolean | "approved";
     strategy?: string; exact?: Candidate["matches"][number]; decision?: PatchRecommendation;
     override?: PatchRecommendation["override"]; pinOrder?: number; position?: number; launchOrder?: number; upgradeTeam?: Team;
   };
@@ -806,8 +807,12 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     return entries.flatMap(entry => {
       const { section, data } = entry;
       const isHero = section.category === heroAugmentCategory;
-      const families = !batch ? [] : batch === homeFamilyStats ? entry.rows
-        : guideFamilyRows(batch, data.id, section.id, entry.teams, { includeGuideOnly: false });
+      // Keep the family ID for deduplication and trend links when the card uses a core sample.
+      const families = !batch ? [] : guideFamilyRows(batch, data.id, section.id, entry.teams,
+        { includeGuideOnly: false, includeTrendOnly: useOwnerOverrides });
+      const systemCores = useOwnerOverrides && !isHero
+        ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch, { systemOnly: true })
+        : undefined;
       const allows = (board: Team) => canShowBoard(section, board, activeRules, true) &&
         (!entry.matches || entry.matches.some(match => match.board.id === board.id));
       function ownerOverride(board: Team) {
@@ -852,25 +857,31 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           const override = ownerOverride(team);
           const context = homeRouteContext(entry, team, !!override, decisions);
           if (!context) return [];
-          const rating = { ...stat, teamId: team.id, carryId: stat.carryIds[0] };
+          const core = systemCores?.get(team.id);
+          const preferred = isApprovedSystemSample(core) && core?.mean !== undefined ? { ...core, mean: core.mean } : undefined;
+          const identity = { sectionId: section.id, teamId: team.id, name: stat.name, carryId: stat.carryIds[0] };
+          const rating = preferred ? { ...preferred, ...identity,
+            sampleScope: [preferred.patch, preferred.sampleScope].filter(Boolean).join(" · "),
+          } : stat.trendOnly ? identity : { ...stat, ...identity };
           const upgradeTeam = context.group === "fast8" && stat.landingTeamId === team.id && eligible.includes(anchor) &&
             boardLevel(section, anchor) > boardLevel(section, team) ? anchor : undefined;
           return [{ entry, team, rating, familyId: String(stat.clusterId), ...context,
+            systemCore: preferred ? "approved" : undefined,
             relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
             override: override?.override, pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id), upgradeTeam }];
         });
       });
 
-      const systemCores = useOwnerOverrides && !isHero
-        ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch, { systemOnly: true })
-        : undefined;
       for (const team of entry.teams) {
         const override = ownerOverride(team);
         const core = systemCores?.get(team.id);
         const mean = core?.mean;
         const systemCore = core?.systemSample === true && mean !== undefined;
         const coreAnchor = systemCore ? core.conditions?.teamId : undefined;
-        if ((!override && coreAnchor !== team.id) || !allows(team) || routes.some(route => route.team.id === team.id)) continue;
+        const sameSystem = core && routes.find(route => route.systemCore === "approved" &&
+          "url" in route.rating && route.rating.url === core.url);
+        if ((!override && (coreAnchor !== team.id || sameSystem)) || !allows(team) ||
+          routes.some(route => route.team.id === team.id)) continue;
         const context = homeRouteContext(entry, team, !!override, decisions);
         if (!context) continue;
         const name = section.reroll?.entryTeamId === team.id ? section.title : boardTitle(section, team);
@@ -879,7 +890,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           ...identity, url: core.url, games: core.games, mean, topFourRate: core.topFourRate, winRate: core.winRate,
           sampleScope: [core.patch, core.sampleScope].filter(Boolean).join(" · "),
         } : identity;
-        routes.push({ entry, team, rating, familyId: coreAnchor ?? team.id, systemCore, ...context, override: override?.override,
+        routes.push({ entry, team, rating, familyId: sameSystem?.familyId ?? coreAnchor ?? team.id,
+          systemCore: isApprovedSystemSample(core) ? "approved" : systemCore, ...context, override: override?.override,
           relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
           pinOrder: override?.pinOrder, position: override?.position, launchOrder: openingOrder?.get(team.id) });
       }
@@ -973,7 +985,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     const { section, data } = entry;
     const directoryRoute = authoredDirectoryRoute(section, team.id);
     const mergedAnchor = directoryRoute && entry.teams.find(board => board.id === directoryRoute.teamId && board.id !== team.id);
-    const sharedCore = rating.mean === undefined
+    const sharedCore = systemCore === "approved" ? undefined : rating.mean === undefined
       ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch).get(team.id)
       : mergedAnchor && currentHomeEvidence && guideCorePlacement(section, [mergedAnchor], mergedAnchor.id, { boundOnly: true });
     const shownRating = sharedCore && sharedCore.mean !== undefined ? {
@@ -1178,7 +1190,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         .some(id => decisions.get(`${section.id}:${id}`)?.status === "review");
       const familySample = nativeUnderReview ? undefined : native;
       const core = familySample ? undefined : matchedCore;
-      const belowCoreDisplay = !!core && core.games <= 500;
+      const approvedCore = isApprovedSystemSample(core);
+      const belowCoreDisplay = !!core && core.games <= 500 && !approvedCore;
       const sample = familySample ?? (archiveRegular && !core ? undefined : matchedRating);
       const hiddenOnLaunch = launchTransition && (review || belowCoreDisplay ||
         (familySample ? recommendationTier(familySample) === "review" : matchedRating && !hasHomeRecommendationSample(matchedRating)));
@@ -1194,7 +1207,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         ? familySample ? shownFamily?.features : sampleBoardId ? overviewFeatures?.[sampleBoardId] : undefined
         : undefined;
       const coreScope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心") : undefined;
-      const meanLabel = familySample || features?.length ? "体系均名" : coreScope ? coreScope + "均名" : "均名";
+      const meanLabel = familySample || features?.length || approvedCore ? "体系均名" : coreScope ? coreScope + "均名" : "均名";
       const ratingSource = familySample ? ["游戏原生体系", familyBuild && `构建 ${familyBuild}`].filter(Boolean).join(" · ")
         : core ? [core.patch, core.sampleScope].filter(Boolean).join(" · ")
         : familyStats.patch + " · 体系样本";

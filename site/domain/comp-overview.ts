@@ -1,7 +1,7 @@
 import type { Section } from "./document";
 import type { Item, Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
-import type { GuideFeature, GuideFeatureSystem, PlacementRating } from "./guide-placement";
+import { isApprovedSystemSample, type GuideFeature, type GuideFeatureSystem, type PlacementRating } from "./guide-placement.ts";
 import { currentFamilyConditionStats, currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
@@ -157,22 +157,26 @@ export function buildCompOverview(
     const teams = primaryFirst(sectionTeams(section)
       .filter(team => !team.guideOnly && !isArchivedRerollBoard(section, team.id)), section.primaryTeamId);
     const data = section.gameData ?? season;
-    return { section, teams, data };
+    return { section, teams, data, coresByBoard: systemCoresFor?.(section, teams) };
   });
-  for (const { section, teams, data } of current ? guides : []) {
+  for (const { section, teams, data, coresByBoard } of current ? guides : []) {
     for (const { stat, team, boards } of guideFamilyRows(batch, data.id, section.id, teams)) {
       const id = String(stat.clusterId);
-      const pickRate = familyMetricValue(stat, "pickRate", batch.totalFinishes);
-      const winRate = familyMetricValue(stat, "winRate");
-      const topFourRate = familyMetricValue(stat, "topFourRate");
-      if (isolated.has(id) || pickRate === null || winRate === null || topFourRate === null || winRate > topFourRate) continue;
       const landing = boards[0] ?? team;
-      const boardIds = boards.length ? boards.map(board => board.id) : [team.id];
+      const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
+      const core = hero ? undefined : boards.map(board => coresByBoard?.get(board.id)).find(isApprovedSystemSample);
+      const mean = core?.mean ?? stat.mean;
+      const games = core?.games ?? stat.games;
+      const pickRate = core ? familyPickRate(games, core.totalFinishes) : familyMetricValue(stat, "pickRate", batch.totalFinishes);
+      const winRate = core?.winRate ?? familyMetricValue(stat, "winRate");
+      const topFourRate = core?.topFourRate ?? familyMetricValue(stat, "topFourRate");
+      if (isolated.has(id) || (!core && pickRate === null) || winRate === null || topFourRate === null || winRate > topFourRate) continue;
+      const coreBoard = core?.conditions?.teamId;
+      const boardIds = [...new Set([team.id, ...boards.map(board => board.id), ...coreBoardIds(coresByBoard, coreBoard)])];
       if (claims.has(boardIds, [id])) continue;
       const [primary, secondary] = portraits(carryIds(stat.carryIds, section, landing, data), data.units, hasAsset);
-      const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
       const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
-      const conditionStats = currentFamilyConditionStats(batch, data.id, patch, section.id, id);
+      const conditionStats = core ? undefined : currentFamilyConditionStats(batch, data.id, patch, section.id, id);
       const itemConditions = conditionStats?.items.flatMap(({ unitId, itemId, games, mean }) => {
         const item = season.items.find(entry => entry.id === itemId) ?? data.items.find(entry => entry.id === itemId);
         const unit = data.units.find(entry => entry.id === unitId);
@@ -180,18 +184,18 @@ export function buildCompOverview(
       });
       candidates.push({
         id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds,
-        features: featuresFor?.({ sectionId: section.id, teamId: team.id, clusterId: id }, stat.mean, data.id),
+        features: featuresFor?.({ sectionId: section.id, teamId: coreBoard ?? team.id, clusterId: core ? undefined : id }, mean, data.id),
         ...(itemConditions?.length ? { itemConditions } : undefined),
         guide: guideLink(section, landing.id), primary, secondary,
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
-        mean: stat.mean, appearances: pickRate * 8, winRate, topFourRate, games: stat.games,
+        coreWindow: core?.window, mean, appearances: pickRate === null ? null : pickRate * 8, winRate, topFourRate, games,
       });
       claims.add(boardIds, [id]);
     }
   }
-  if (systemCoresFor) for (const { section, teams, data } of guides) {
-    const coresByBoard = systemCoresFor(section, teams);
+  for (const { section, teams, data, coresByBoard } of guides) {
+    if (!coresByBoard?.size) continue;
     for (const team of teams) {
       const core = coresByBoard.get(team.id);
       if (!core?.systemSample || core.conditions?.teamId !== team.id || core.conditions.kind !== "core" ||
@@ -201,7 +205,7 @@ export function buildCompOverview(
       if (mean === undefined || recommendationTier({ games, mean }) === "review" ||
         winRate === undefined || topFourRate === undefined || !Number.isFinite(winRate) ||
         !Number.isFinite(topFourRate) || winRate < 0 || winRate > topFourRate || topFourRate > 1) continue;
-      const boardIds = [...coresByBoard].filter(([, sample]) => sample.conditions?.teamId === team.id).map(([id]) => id);
+      const boardIds = coreBoardIds(coresByBoard, team.id);
       if (claims.has(boardIds, [team.id])) continue;
       const { playstyle, style } = overviewStyles(section, team, teams[0] ?? team, data);
       const hero = heroAugmentBoard(section, team);
@@ -223,6 +227,10 @@ export function buildCompOverview(
   rankOverviewComps(candidates, model);
   if (current) model.updatedAt = batch.updatedAt ?? undefined;
   return model;
+}
+
+function coreBoardIds(cores: ReadonlyMap<string, OverviewCore> | undefined, teamId?: string) {
+  return cores && teamId ? [...cores].filter(([, sample]) => sample.conditions?.teamId === teamId).map(([id]) => id) : [];
 }
 
 export function overviewMedian(values: number[]) {

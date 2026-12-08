@@ -277,7 +277,7 @@ const spansBuilds = Date.parse(updatedAt) - cohort.windowDays * 86400000 < patch
     batch.sampleStatus !== "pending" && batch.patch === patch && (batch.build !== currentPatch.build || batch.spansBuilds));
 const conditionStats = await refreshNativeGuideConditions({
   plans: await readJson(resolve(root, "data/native-guide-condition-queries.json")),
-  rows, priors: [prior, published], cohort, model: model.cluster_id, unitIds, seasonId: season.id, patchStart,
+  rows: rows.filter(row => !row.trendOnly), priors: [prior, published], cohort, model: model.cluster_id, unitIds, seasonId: season.id, patchStart,
   batchTime: stats.updated,
   fetchJson: url => fetchJson(url, 12000),
 });
