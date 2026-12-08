@@ -358,15 +358,15 @@
         "yunana",
         "yan"
       ],
-      "ability": "本场战斗结束前，攻击会额外发射一颗法球，造成(13/20/30%攻击力＋3/5/7%法强)物理伤害。",
+      "ability": "本场战斗结束前，攻击会额外发射一颗法球，造成(14/21/33/56%攻击力＋3/5/7/12%法强)物理伤害。",
       "splashImage": "/assets/datatft/yunara-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919804&race=&job=&cost=&role=&q=#unit",
       "abilityName": "青春灵蕴拳",
       "mana": "50/80",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -389,15 +389,15 @@
         "吉格斯",
         "Ziggs"
       ],
-      "ability": "被动：攻击造成40/60/90/150额外魔法伤害。\n主动：向目标投掷一颗炸弹，对其造成155/235/355/600魔法伤害，并对邻格的敌人们造成70/105/160/275魔法伤害。",
+      "ability": "被动：攻击造成37/56/84/143额外魔法伤害。\n主动：向目标投掷一颗炸弹，对其造成155/235/355/600魔法伤害，并对邻格的敌人们造成70/105/160/275魔法伤害。",
       "splashImage": "/assets/datatft/ziggs-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919115&race=&job=&cost=&role=&q=#unit",
       "abilityName": "闪耀三连弹",
       "mana": "0/50",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6045507",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-28"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -540,15 +540,15 @@
         "yizeruier",
         "yzre"
       ],
-      "ability": "发射导弹标记目标，再以第二发引爆。爆炸对目标造成 (190/285/440/750% 攻击力＋30/45/70/120% 法强) 物理伤害，对 1 格内的其他敌人造成主目标爆炸伤害 33% 的物理伤害。\n心之钢本命：爆炸伤害提高 25%，每第三次施放改为命中 2 格内的敌人。",
+      "ability": "发射导弹标记目标，再以第二发引爆。爆炸对目标造成 (200/300/460/785% 攻击力＋30/45/70/120% 法强) 物理伤害，对 1 格内的其他敌人造成主目标爆炸伤害 33% 的物理伤害。\n心之钢本命：爆炸伤害提高 25%，每第三次施放改为命中 2 格内的敌人。",
       "splashImage": "/assets/datatft/ezreal-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919081&race=&job=&cost=&role=&q=#unit",
       "abilityName": "咬紧牙关",
       "mana": "0/35",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6045507",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-28"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -678,15 +678,15 @@
         "luxian",
         "lxa"
       ],
-      "ability": "冲刺至附近的一个格子，随后向目标射出两发子弹，每发造成(90/135/205/350%攻击力＋8/12/18%法强)物理伤害。",
+      "ability": "冲刺至附近的一个格子，随后向目标射出两发子弹，每发造成(90/135/205/350%攻击力＋8/12/18/31%法强)物理伤害。",
       "splashImage": "/assets/datatft/lucian-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919236&race=&job=&cost=&role=&q=#unit",
       "abilityName": "冷酷追击",
       "mana": "0/20",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -882,15 +882,15 @@
         "shamila",
         "sml"
       ],
-      "ability": "被动：【莎弥拉】对敌人造成暴击时，目标会被沉醉7秒。\n主动：向当前目标射出10发子弹，每发造成(4/6/9%法强＋31/47/70/119%攻击力)伤害。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
+      "ability": "被动：【莎弥拉】对敌人造成暴击时，目标会被沉醉7秒。\n主动：向当前目标射出10发子弹，每发造成(4/6/9/15%法强＋31/47/70/119%攻击力)伤害。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
       "splashImage": "/assets/datatft/samira-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919360&race=&job=&cost=&role=&q=#unit",
       "abilityName": "子弹与玫瑰",
       "mana": "0/55",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "让一名「古典」「非主流」或「花式射手」弈子携带 2 件装备。",
@@ -959,15 +959,15 @@
         "cuisitana",
         "cstn"
       ],
-      "ability": "向附近3名敌人投掷炸弹并引爆，每颗炸弹造成(125/190/285%攻击力＋15/20/30%法强)物理伤害。最后一次引爆会改为造成280/420/630物理伤害。",
+      "ability": "向附近3名敌人投掷炸弹并引爆，每颗炸弹造成(135/205/310%攻击力＋15/20/30%法强)物理伤害。最后一次引爆会改为造成300/450/680物理伤害。",
       "splashImage": "/assets/datatft/tristana-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919018&race=&job=&cost=&role=&q=#unit",
       "abilityName": "爆头狂摇",
       "mana": "0/55",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "在「高能流行」激活期间，累计完成 5 次击杀。",
@@ -1024,15 +1024,15 @@
         "bade",
         "bd"
       ],
-      "ability": "被动：获得【旅者号角】。在被装备的状态下，施放技能会生成经验值并且攻击会提供额外法力值。\n主动：召唤一波木灵，对命中的敌人造成265/400/650魔法伤害，每穿过一个敌人，造成的伤害就会降低30%。",
+      "ability": "被动：获得【旅者号角】。在被装备的状态下，施放技能会生成经验值并且攻击会提供额外法力值。\n主动：召唤一波木灵，对命中的敌人造成265/400/690魔法伤害，每穿过一个敌人，造成的伤害就会降低30%（最低为25%）。",
       "splashImage": "/assets/datatft/bard-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919432&race=&job=&cost=&role=&q=#unit",
       "abilityName": "来与我共嗡",
       "mana": "20/80",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -1203,15 +1203,15 @@
         "jialiao",
         "jla"
       ],
-      "ability": "获得持续4秒的(325/400/550%法强＋10%最大生命值)护盾值。晕眩本场战斗中造成最多伤害的敌人 1 秒，并对其造成 120/180/300 魔法伤害。",
+      "ability": "获得持续4秒的(300/350/550%法强＋10%最大生命值)护盾值。晕眩本场战斗中造成最多伤害的敌人 1 秒，并对其造成 120/180/300 魔法伤害。",
       "splashImage": "/assets/datatft/galio-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919003&race=&job=&cost=&role=&q=#unit",
       "abilityName": "奏响风暴",
       "mana": "50/120",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6045507",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-28"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -1286,15 +1286,15 @@
         "maerzhaha",
         "mezh"
       ],
-      "ability": "对目标发射一道光束达2秒，造成260/390/625魔法伤害。该能量会按一定节奏爆炸4次，对1格范围内的敌人施加持续4秒的30%魔抗击碎，且每次爆发都会造成36/54/86魔法伤害。\n魔抗击碎：降低魔法抗性",
+      "ability": "对目标发射一道光束达2秒，造成275/415/660魔法伤害。该能量会按一定节奏爆炸4次，对1格范围内的敌人施加持续4秒的30%魔抗击碎，且每次爆发都会造成36/54/86魔法伤害。\n魔抗击碎：降低魔法抗性",
       "splashImage": "/assets/datatft/malzahar-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919090&race=&job=&cost=&role=&q=#unit",
       "abilityName": "禁忌魔音",
       "mana": "0/55",
       "abilitySource": {
-        "label": "Riot PBE 19.1.0.6028987",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-25"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -1528,15 +1528,15 @@
         "laluen",
         "lle"
       ],
-      "ability": "聚光灯照向目标，造成 315/475/2250 魔法伤害。目标周围 2 格内的敌人分摊 340/510/2750 魔法伤害。若目标阵亡，溢出的伤害由最近的 2 名敌人分摊。\n心之钢本命：对目标发射 5 次冲击，每次造成 30/45/72 魔法伤害。",
+      "ability": "聚光灯照向目标，造成 315/475/2250 魔法伤害。目标周围 2 格内的敌人分摊 340/510/2750 魔法伤害。若目标阵亡，溢出的伤害由最近的 2 名敌人分摊。\n心之钢本命：对目标发射 5 次冲击，每次造成 35/52/72 魔法伤害。",
       "splashImage": "/assets/datatft/alune-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919955&race=&job=&cost=&role=&q=#unit",
       "abilityName": "聚光灯",
       "mana": "20/65",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6045507",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-28"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "7 级及以上，上场 4 名不同的「心之钢」或「天才」弈子，两种羁绊合计。",
@@ -1720,15 +1720,15 @@
         "kaier",
         "ke"
       ],
-      "ability": "被动：攻击会造成40/60/500额外魔法伤害。\n主动：在4秒内，获得80%攻击速度、无限距离，并且每次攻击都会召唤一把圣剑。随后，对目标降下剑雨，对2格内的所有敌人造成180/270/2000伤害，并且每把圣剑会对目标额外造成45/68/480魔法伤害。",
+      "ability": "被动：攻击会造成45/67/500额外魔法伤害。\n主动：在4秒内，获得80%攻击速度、无限距离，并且每次攻击都会召唤一把圣剑。随后，对目标降下剑雨，对2格内的所有敌人造成180/270/2000伤害，并且每把圣剑会对目标额外造成45/68/480魔法伤害。",
       "splashImage": "/assets/datatft/kayle-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919010&race=&job=&cost=&role=&q=#unit",
       "abilityName": "前往地狱的阶梯",
       "mana": "0/50",
       "abilitySource": {
-        "label": "11 月 23 日 PBE 更新",
-        "url": "https://x.com/TheTruexy/status/2124948130936541578",
-        "updatedAt": "2026.11.23"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "7 级及以上，上场 4 名不同的「五杀摇滚」或「疾风射手」弈子，两种羁绊合计。",
@@ -1761,15 +1761,15 @@
         "leiouna",
         "lon"
       ],
-      "ability": "获得持续4秒的600/750/2000/3500护盾值。召唤7/7/25/25 道光束轰击附近的敌人，每道光束造成50/75/1500/2550魔法伤害，并使目标的魔法抗性降低4。",
+      "ability": "获得持续4秒的625/775/2000/3500护盾值。召唤7/7/25/25 道光束轰击附近的敌人，每道光束造成50/75/1500/2550魔法伤害，并使目标的魔法抗性降低4。",
       "splashImage": "/assets/datatft/leona-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919089&race=&job=&cost=&role=&q=#unit",
       "abilityName": "协调灯光秀",
       "mana": "60/115",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6045507",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-28"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -1870,18 +1870,18 @@
         "chuishi",
         "cs"
       ],
-      "ability": "被动：每6秒，使相距最远且暂未沉醉的敌人沉醉12秒。\n主动：治疗300/400/2000生命值。随后，在3秒内从至多3个附近的敌人身上汲取80/100/1000最大生命值。在汲取状态下，获得15%伤害减免。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
+      "ability": "被动：每6秒，使相距最远且暂未沉醉的敌人沉醉12秒。\n主动：治疗320/440/2000生命值。随后，在3秒内从至多3个附近的敌人身上汲取50/75/1000最大生命值。在汲取状态下，获得15%伤害减免。\n陷入【沉醉】的敌人会为【古典乐】弈子提供加成。",
       "splashImage": "/assets/datatft/thresh-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919412&race=&job=&cost=&role=&q=#unit",
       "abilityName": "魂引之灯 (再现)",
       "mana": "40/100",
       "abilitySource": {
-        "label": "Riot PBE 19.1.0.6028987",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-25"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
-        "text": "使敌人因「古典乐」累计沉醉 250 秒。",
+        "text": "使敌人因「古典乐」累计沉醉 275 秒。",
         "raw": "Have enemies spend 250 seconds Captivated by Classical.",
         "note": "",
         "source": {
@@ -1990,15 +1990,15 @@
         "Xayah",
         "x"
       ],
-      "ability": "召唤30/30/60根羽刃攻击当前目标，每根羽刃造成(22/33/150%攻击力＋3/5/16%法强)物理伤害并降低1护甲。",
+      "ability": "召唤30/30/60根羽刃攻击当前目标，每根羽刃造成(23/35/150%攻击力＋3/5/16%法强)物理伤害并降低1护甲。",
       "splashImage": "/assets/datatft/xayah-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919498&race=&job=&cost=&role=&q=#unit",
       "abilityName": "羽刃飞如风中叶",
       "mana": "0/60",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -2017,15 +2017,15 @@
         "yasuo",
         "ys"
       ],
-      "ability": "冲刺并向前突刺，对一条直线内的敌人们造成180/270/1400物理伤害。\n每第3次施放会击飞当前目标，并对其造成400/600/2500物理伤害。然后将其猛砸下来，对1/1/2格内的敌人们造成210/315/1700物理伤害。",
+      "ability": "冲刺并向前突刺，对一条直线内的敌人们造成180/270/1400物理伤害。\n每第3次施放会击飞当前目标，并对其造成400/600/2500物理伤害。然后将其猛砸下来，对1/1/2格内的敌人们造成210/315/2200物理伤害。",
       "splashImage": "/assets/datatft/yasuo-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919157&race=&job=&cost=&role=&q=#unit",
       "abilityName": "狂风绝息斩",
       "mana": "0/30",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6014015",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-22"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "7 级及以上，上场的不同名真实伤害或舞者弈子合计达到 6 星。",
@@ -2084,16 +2084,15 @@
         "yuelike",
         "ylk"
       ],
-      "ability": "回复 (440/525/2000%法强＋8%最大生命值) 生命值，并生成 2 格范围的区域，每秒对其中的敌人造成 25/40/1250 魔法伤害。独奏结尾召唤室女，对区域内敌人造成 100/150/2400 魔法伤害，并使其攻速降低 20%，持续 4 秒。",
+      "ability": "回复 (475/565/2000%法强＋8%最大生命值) 生命值，并生成 2 格范围的区域，每秒对其中的敌人造成 25/40/1250 魔法伤害。独奏结尾召唤室女，对区域内敌人造成 100/150/2400 魔法伤害，并使其攻速降低 20%，持续 4 秒。",
       "splashImage": "/assets/datatft/yorick-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919083&race=&job=&cost=&role=&q=#unit",
       "abilityName": "死之舞",
       "mana": "50/100",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19",
-        "note": "据当前英文说明翻译"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -2506,15 +2505,15 @@
         "naideli",
         "ndl"
       ],
-      "ability": "猛扑派对：对敌人们猛扑4/4/99次，每次造成140/210/2000魔法伤害，每次猛扑的伤害提升40/40/75%。\n生命之舞：治疗325/500/2000。随后对当前目标投掷标枪，造成360/540/3000魔法伤害并在其周围散落3朵花。花朵会在短暂延迟后，对半径1格内的敌人造成80/120/500魔法伤害。\n在美洲狮形态下施放【猛扑派对】，在人类形态下施放【生命之舞】。",
+      "ability": "猛扑派对：对敌人们猛扑4/4/99次，每次造成150/225/2000魔法伤害，每次猛扑的伤害提升40/40/75%。\n生命之舞：治疗350/525/2000。随后对当前目标投掷标枪，造成360/540/3000魔法伤害并在其周围散落3朵花。花朵会在短暂延迟后，对半径1格内的敌人造成80/120/500魔法伤害。\n在美洲狮形态下施放【猛扑派对】，在人类形态下施放【生命之舞】。",
       "splashImage": "/assets/datatft/nidalee-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919076&race=&job=&cost=&role=&q=#unit",
       "abilityName": "猛扑派对/生命之舞",
       "mana": "20/45",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -2563,15 +2562,15 @@
         "paike",
         "pk"
       ],
-      "ability": "被动：每当一名敌人生命值低于10/10/93%时，立即对其施放技能，然后冲刺回当前目标。\n主动：对目标造成320/515/4000物理伤害，并对一个X型区域内的敌人们造成100/150/800伤害。处决任何生命值低于10/10/93%的敌人。\n基础攻速为 0.85。",
+      "ability": "被动：每当一名敌人生命值低于10/10/93%时，立即对其施放技能，然后冲刺回当前目标。\n主动：对目标造成300/470/4000物理伤害，并对一个X型区域内的敌人们造成90/135/800伤害。处决任何生命值低于10/10/93%的敌人。\n基础攻速为 0.85。",
       "splashImage": "/assets/datatft/pyke-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919555&race=&job=&cost=&role=&q=#unit",
       "abilityName": "赐你处决",
       "mana": "0/30",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "7 级及以上，战斗结束时，持有至少 85 金币。",
@@ -2737,16 +2736,15 @@
         "wei",
         "w"
       ],
-      "ability": "召唤两只巨型拳套。获得 300/400/500 护盾，持续 2 秒，并为附近 2/2/10 名友军各提供 125/165/215 护盾。猛击目标 5/5/40 次，每次对其造成 130/200/1000 物理伤害，对 2 格内其他敌人造成 35/55/400 物理伤害。\n电子舞曲升级：额外猛击一次，并回复相当于技能伤害 15% 的生命值。",
+      "ability": "召唤两只巨型拳套。获得 300/400/2500 护盾，持续 2 秒，并为附近 2/2/10 名友军各提供 125/165/215 护盾。猛击目标 5/5/40 次，每次对其造成 130/200/1500 物理伤害，对 2 格内其他敌人造成 35/55/500 物理伤害。\n电子舞曲升级：额外猛击一次，并回复相当于技能伤害 15% 的生命值。",
       "splashImage": "/assets/datatft/vi-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919254&race=&job=&cost=&role=&q=#unit",
       "abilityName": "节拍痛击",
       "mana": "0/50",
       "abilitySource": {
-        "label": "MetaTFT PBE 5995286",
-        "url": "https://www.metatft.com/new-set#Units",
-        "updatedAt": "2026.11.19",
-        "note": "据当前英文说明翻译"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       }
     },
     {
@@ -2765,15 +2763,15 @@
         "fulajimier",
         "fljme"
       ],
-      "ability": "被动：获得30/30/100%全能吸血。处于减益状态的敌人陷入沉醉。\n主动：对3个相距最近的敌人造成120/180/999魔法伤害和持续3秒的沉醉。\n每第5/5/1次施放技能时，会在棋盘上掉落一盏吊灯。吊灯会对所有敌人造成400/640/9999魔法伤害，敌人每远离爆炸中心一格，这个伤害就会降低10%。\n减益：灼烧、重伤、魔抗击碎、护甲击碎、破法、弱化、缓速、易损\n客户端推荐装备改用正义之手替代莫雷洛秘典。",
+      "ability": "被动：获得30/30/100%全能吸血。处于减益状态的敌人陷入沉醉。\n主动：对3个相距最近的敌人造成110/165/999魔法伤害和持续3秒的沉醉。\n每第5/5/1次施放技能时，会在棋盘上掉落一盏吊灯。吊灯会对所有敌人造成400/640/9999魔法伤害，敌人每远离爆炸中心一格，这个伤害就会降低10%。\n减益：灼烧、重伤、魔抗击碎、护甲击碎、破法、弱化、缓速、易损\n客户端推荐装备改用正义之手替代莫雷洛秘典。",
       "splashImage": "/assets/datatft/vladimir-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919008&race=&job=&cost=&role=&q=#unit",
       "abilityName": "歌剧魅影",
       "mana": "0/40",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6035832",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-26"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "8 级及以上，战场前两排合计只放 1 名弈子。",
@@ -2864,15 +2862,15 @@
         "Rakan",
         "l"
       ],
-      "ability": "冲向附近的一群敌人，然后猛掷8/8/32根羽毛，由1格内的敌人们分摊，每根造成115/190/2400魔法伤害。\n【洛】的本尊会命中2格内的敌人，并将他们短暂击飞。",
+      "ability": "冲向附近的一群敌人，然后猛掷8/8/32根羽毛，由1格内的敌人们分摊，每根造成125/210/2400魔法伤害。\n【洛】的本尊会命中2格内的敌人，并将他们短暂击飞。",
       "splashImage": "/assets/datatft/rakan-splash.jpg",
       "imageSource": "https://www.datatft.com/database/unit?id=919497&race=&job=&cost=&role=&q=#unit",
       "abilityName": "翩若孔雀",
       "mana": "0/55",
       "abilitySource": {
-        "label": "MetaTFT PBE 19.1.0.6014015",
-        "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-        "updatedAt": "2026-11-22"
+        "label": "MetaTFT 19.1.0.6056524 · 19.1 热补核对",
+        "url": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json",
+        "updatedAt": "2026-12-08"
       },
       "unlock": {
         "text": "8 级及以上，任务分别记录 4 连胜和 3 连败。",
@@ -3028,7 +3026,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 洛会伴随可放置的分身作战，分身拥有他一部分最大生命值、可造成伤害，并复制他的成装与光明装（Completed and Radiant items）。",
+      "description": "(1) 洛会伴随 2/2/9 个可放置的分身作战，分身拥有他 50% 最大生命值、造成他 30% 的伤害，并复制他的成装与光明装（Completed and Radiant items）。",
       "image": "/assets/trait-boyband.svg",
       "dynamic": false,
       "provisional": true,
@@ -3047,7 +3045,7 @@
         4,
         6
       ],
-      "description": "古典英雄会以各自独特的方式「迷醉」（Captivate）敌人。他们获得伤害增幅，且每当有敌人处于迷醉状态时，伤害增幅会周期性提高。 (2) 额外伤害增幅；被迷醉的敌人造成的伤害降低。 (4) 额外伤害增幅；被迷醉的敌人阵亡时抛出玫瑰，为一名古典英雄治疗。 (6) 额外伤害增幅；被迷醉的敌人阵亡时有机会加入你的备战席。",
+      "description": "古典英雄会以各自独特的方式「迷醉」（Captivate）敌人。他们获得伤害增幅，且每当有敌人处于迷醉状态时，伤害增幅每 6 秒提高 1%。 (2) 额外 8% 伤害增幅；被迷醉的敌人造成的伤害降低 10%。 (4) 额外 20% 伤害增幅；被迷醉的敌人阵亡时抛出玫瑰，为一名古典英雄治疗 10% 生命值。 (6) 额外 35% 伤害增幅；被迷醉的敌人阵亡时有 15% 概率加入你的备战席。",
       "image": "/assets/traits/classical.svg",
       "dynamic": false,
       "provisional": true,
@@ -3064,7 +3062,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 商店中可能出现「神秘乐器」（Mystical Instruments）。每种稀有度各有一件。 每拥有 1 件，你的队伍就获得额外法术强度。玛尔扎哈获得双倍。 若他已造成足够伤害且你集齐全部 5 件乐器，玛尔扎哈会写出他的杰作，解锁纳什男爵。",
+      "description": "(1) 商店中可能出现「神秘乐器」（Mystical Instruments）。每种稀有度各有一件。 每拥有 1 件，你的队伍就获得 3% 额外法术强度。玛尔扎哈获得双倍。 若他已造成 60,000 伤害且你集齐全部 5 件乐器，玛尔扎哈会写出他的杰作，解锁纳什男爵。",
       "image": "/assets/trait-composer.svg",
       "dynamic": false,
       "provisional": true,
@@ -3123,7 +3121,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 若阿木木在战斗开始时没有相邻友军，他会获得额外护甲与魔法抗性。",
+      "description": "(1) 若阿木木在战斗开始时没有相邻友军，他会一至三星分别获得 25/40/55 点额外护甲与魔法抗性。",
       "image": "/assets/trait-emo.svg",
       "dynamic": false,
       "provisional": true,
@@ -3211,7 +3209,7 @@
         4,
         5
       ],
-      "description": "弈子按星级在玩家对战后获得 3/6/12/40 点热力值，每次参与击杀再得 1 点。累积热力升级可领取奖励。 (2) 获得 100 生命值和 10% 攻速。 (3) 获得 200 生命值和 15% 攻速，热力值变为 1.5 倍。 (4) 获得 300 生命值和 25% 攻速，热力值变为 3 倍。 (5) 获得 500 生命值和 40% 攻速，热力值变为 3.5 倍。",
+      "description": "弈子按星级在玩家对战后获得 3/6/12/40 点热力值，每次参与击杀再得 1 点。累积热力升级可领取奖励。 (2) 获得 100 生命值和 10% 攻速。 (3) 获得 150 生命值和 15% 攻速，热力值变为 1.5 倍。 (4) 获得 200 生命值和 20% 攻速，热力值变为 2.5 倍。 (5) 获得 350 生命值和 33% 攻速，热力值变为 3 倍。",
       "image": "/assets/traits/hyperpop.svg",
       "dynamic": false,
       "provisional": true,
@@ -3249,7 +3247,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 战斗结束后，萨勒芬妮会吸引新的粉丝，为你提供一个随机英雄。 当你把某个英雄升到 3 星时，她会成为「新星」（Rising Star），升级她的技能并给予你一份特别的订阅者奖励。 在足够多的英雄达到 3 星后，她会成为「巨星」（Superstar）！",
+      "description": "(1) 战斗结束后，萨勒芬妮会吸引新的粉丝，为你提供一个随机英雄。 当你把某个英雄升到 3 星时，她会成为「新星」（Rising Star），升级她的技能并给予你一份特别的订阅者奖励。 在 4 个英雄达到 3 星后，她会成为「巨星」（Superstar）！",
       "image": "/assets/trait-indie.svg",
       "dynamic": false,
       "provisional": true,
@@ -3285,7 +3283,7 @@
         3,
         4
       ],
-      "description": "每有 1 个已激活的羁绊（唯一羁绊除外），你的队伍就获得额外生命值与伤害增幅。 (2) 额外生命值、额外伤害增幅 (3) 额外生命值、额外伤害增幅 (4) 额外生命值、额外伤害增幅",
+      "description": "每有 1 个已激活的羁绊（唯一羁绊除外），你的队伍就获得额外生命值与伤害增幅。 (2) 1% 额外生命值、1% 额外伤害增幅 (3) 1.5% 额外生命值、1.5% 额外伤害增幅 (4) 2% 额外生命值、1.75% 额外伤害增幅",
       "image": "/assets/trait-jazz.svg",
       "dynamic": false,
       "provisional": true,
@@ -3308,7 +3306,7 @@
         15,
         21
       ],
-      "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使技能的法力消耗降低 8%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
+      "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使技能的法力消耗降低 8%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 8% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
       "image": "/assets/traits/k-da.svg",
       "dynamic": false,
       "provisional": true,
@@ -3326,7 +3324,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 当奈德丽在生命值高于某阈值时施放技能，她会变身为美洲狮形态并施放「扑击派对」（Pounce Party）。否则她施放「生命之舞」（Dance of Life）。 每当她生命值降到阈值以下，她会跳开并变回人形态。",
+      "description": "(1) 当奈德丽在生命值高于 75%时施放技能，她会变身为美洲狮形态并施放「扑击派对」（Pounce Party）。否则她施放「生命之舞」（Dance of Life）。 每当她生命值降到 50% 以下，她会跳开并变回人形态。",
       "image": "/assets/trait-mariachi.svg",
       "dynamic": false,
       "provisional": true,
@@ -3361,7 +3359,7 @@
       "thresholds": [
         1
       ],
-      "description": "纳什男爵占 2 人口，并且不可阻挡。他第一次施法后，从所有敌人身上各偷取 5% 攻击力、法强、攻速和暴击率。",
+      "description": "纳什男爵占 2 人口，并且不可阻挡。他第一次施法后，从所有敌人身上各偷取 5%（三星为 30%）攻击力、法强、攻速和暴击率。",
       "image": "/assets/trait-onemonsterband.svg",
       "dynamic": false,
       "provisional": true,
@@ -3400,7 +3398,7 @@
         1,
         2
       ],
-      "description": "(1) 你的队伍受到的技能伤害降低。 (2) 你最强的梅尔与芮尔会被「灵魂链接」。梅尔受到的一部分伤害会转移给芮尔。芮尔会按梅尔造成伤害的一定比例治疗。",
+      "description": "(1) 你的队伍受到的技能伤害降低 6%。 (2) 你最强的梅尔与芮尔会被「灵魂链接」。梅尔受到的 70% 伤害会转移给芮尔。芮尔会按梅尔造成伤害的 25% 治疗。",
       "image": "/assets/trait-rb.svg",
       "dynamic": false,
       "provisional": true,
@@ -3456,7 +3454,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 卡牌大师会把距离最近的友军标记为他的「探戈舞伴」。两人因热情而燃烧，获得攻击速度。他们的伤害会让敌人灼烧与重伤一段时间。 灼烧（Burn）：每秒造成目标最大生命值一定百分比真实伤害。 重伤（Wound）：降低受到的治疗效果。",
+      "description": "(1) 卡牌大师会把距离最近的友军标记为他的「探戈舞伴」。两人因热情而燃烧，获得 15% 攻击速度。他们的伤害会让敌人灼烧与重伤 3 秒。 灼烧（Burn）：每秒造成目标最大生命值 1% 的真实伤害。 重伤（Wound）：降低 33% 受到的治疗效果。",
       "image": "/assets/trait-tango.svg",
       "dynamic": false,
       "provisional": true,
@@ -3487,7 +3485,7 @@
         4,
         6
       ],
-      "description": "你的队伍获得法术强度，法师获得更多。 (2) 额外法术强度，法师获得更多 (4) 额外法术强度，法师获得更多 (6) 额外法术强度，法师获得更多",
+      "description": "你的队伍获得法术强度，法师获得更多。 (2) 12% 额外法术强度，法师获得 25% (4) 18% 额外法术强度，法师获得 50% (6) 30% 额外法术强度，法师获得 75%",
       "image": "/assets/trait-arcanist.svg",
       "dynamic": false,
       "provisional": true,
@@ -3506,7 +3504,7 @@
         4,
         6
       ],
-      "description": "只要至少有一名保镖存活，你的队伍就获得额外护甲与魔法抗性。保镖获得更多。 (2) 保镖获得额外护甲与魔法抗性 (4) 保镖获得额外护甲与魔法抗性 (6) 保镖获得额外护甲与魔法抗性",
+      "description": "只要至少有一名保镖存活，你的队伍就获得额外 15 点护甲与魔法抗性。保镖获得更多。 (2) 保镖获得额外 22 点护甲与魔法抗性 (4) 保镖获得额外 55 点护甲与魔法抗性 (6) 保镖获得额外 105 点护甲与魔法抗性",
       "image": "/assets/trait-bodyguard.svg",
       "dynamic": false,
       "provisional": true,
@@ -3526,7 +3524,7 @@
         4,
         5
       ],
-      "description": "在前 2 排开战的友军获得护盾。其他所有友军获得伤害增幅。编舞英雄获得双倍效果。 (2) 护盾；伤害增幅 (3) 护盾；伤害增幅 (4) 护盾；伤害增幅 (5) 护盾；伤害增幅",
+      "description": "在前 2 排开战的友军获得护盾。其他所有友军获得伤害增幅。编舞英雄获得双倍效果。 (2) 150 护盾；6% 伤害增幅 (3) 225 护盾；9% 伤害增幅 (4) 375 护盾；13% 伤害增幅 (5) 550 护盾；18% 伤害增幅",
       "image": "/assets/trait-choreographer.svg",
       "dynamic": false,
       "provisional": true,
@@ -3544,7 +3542,7 @@
         3,
         5
       ],
-      "description": "娑娜自带合奏，其余成员每局重新选定。合奏弈子每累计造成或受到 8 次伤害就获得灵感，增强攻击力和法术强度。玩家对战中每触发 7 次灵感，获得合奏弈子的复制体。 (3) 灵感提供 8% 攻击力和法术强度。 (5) 灵感提供 20% 攻击力和法术强度。",
+      "description": "娑娜自带合奏，其余成员每局重新选定。合奏弈子每累计造成或受到 8 次伤害就获得灵感，增强攻击力和法术强度。玩家对战中每触发 7 次灵感，获得合奏弈子的复制体。 (3) 灵感提供 12% 攻击力和法术强度。 (5) 灵感提供 22% 攻击力和法术强度。",
       "image": "/assets/trait-collab.svg",
       "dynamic": true,
       "provisional": true,
@@ -3562,7 +3560,7 @@
         2,
         4
       ],
-      "description": "当安可英雄用技能发射投射物时，会额外发射一个效果降低的投射物。 (2) 降低的投射物效果 (4) 降低的投射物效果",
+      "description": "当安可英雄用技能发射投射物时，会额外发射一个效果降低的投射物。 (2) 投射物效能 25% (4) 投射物效能 50%",
       "image": "/assets/trait-encore.svg",
       "dynamic": false,
       "provisional": true,
@@ -3610,7 +3608,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 每当超流行英雄造成足够伤害或承受足够伤害时，额外储存 1 点超流行「Hype」。",
+      "description": "(1) 每当超流行英雄每造成 2,500 伤害或每承受 2,500 伤害时，额外储存 1 点超流行「Hype」。",
       "image": "/assets/trait-hypeman.svg",
       "dynamic": false,
       "provisional": true,
@@ -3630,7 +3628,7 @@
         4,
         6
       ],
-      "description": "主唱获得伤害减免。损失生命值越多，减免越高。 (2) 伤害减免从 15% 增至 25%。 (4) 伤害减免从 25% 增至 35%。 (6) 伤害减免从 35% 增至 45%。",
+      "description": "主唱获得伤害减免。损失生命值越多，减免越高。 (2) 伤害减免从 18% 增至 25%。 (4) 伤害减免从 28% 增至 35%。 (6) 伤害减免从 35% 增至 48%。",
       "image": "/assets/trait-juggernaut.svg",
       "dynamic": false,
       "provisional": true,
@@ -3649,7 +3647,7 @@
         3,
         4
       ],
-      "description": "获得 1 个「聚光灯格」（Spotlight Hex）。在该格开始战斗的友军会在战斗开始时以及此后周期性获得增益。 (2) 额外攻击力与法术强度 (3) 以及法力 (4) 并且他们会掉落金币！",
+      "description": "获得 1 个「聚光灯格」（Spotlight Hex）。在该格开始战斗的友军会在战斗开始时以及此后每 5 秒获得增益。 (2) 额外 6% 攻击力与法术强度 (3) 以及 8 法力 (4) 并且他们会掉落 1 金币！",
       "image": "/assets/trait-manager.svg",
       "dynamic": false,
       "provisional": true,
@@ -3669,7 +3667,7 @@
         4,
         5
       ],
-      "description": "你的队伍获得额外法力回复。天才获得更多。 (2) 额外法力回复 (3) 额外法力回复 (4) 额外法力回复 (5) 额外法力回复；生命值最低的友军会按天才技能造成伤害的一定比例治疗。",
+      "description": "你的队伍获得额外 1 法力回复。天才获得更多。 (2) 2 法力回复 (3) 3 法力回复 (4) 5 法力回复 (5) 6 法力回复；生命值最低的友军会按天才技能造成伤害的 10% 治疗。",
       "image": "/assets/trait-prodigy.svg",
       "dynamic": false,
       "provisional": true,
@@ -3700,7 +3698,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 立即获得一份「唱片合同」（Record Contract），此后周期性获得。签约英雄获得伤害增幅，且他们的击杀会为蒙多医生提供永久生命值。 当「录音艺人」被出售或放回备战席时，「唱片合同」会被归还。",
+      "description": "(1) 立即获得一份「唱片合同」（Record Contract），此后每 4 回合获得一份。签约英雄获得 5% 伤害增幅，且他们的每次击杀会为蒙多医生提供 25 点永久生命值。 当「录音艺人」被出售或放回备战席时，「唱片合同」会被归还。",
       "image": "/assets/trait-recordmogul.svg",
       "dynamic": false,
       "provisional": true,
@@ -3717,7 +3715,7 @@
         4,
         5
       ],
-      "description": "非主流弈子获得技能暴击、暴击几率和暴击伤害。5 非主流时还获得 10% 伤害减免。",
+      "description": "非主流弈子获得技能暴击、暴击几率和暴击伤害。 (2) 15% 暴击几率、12% 暴击伤害 (3) 20% 暴击几率、16% 暴击伤害 (4) 25% 暴击几率、20% 暴击伤害 (5) 35% 暴击几率、22% 暴击伤害，还获得 10% 伤害减免。",
       "image": "/assets/trait-renegade.svg",
       "dynamic": false,
       "provisional": true,
@@ -3736,7 +3734,7 @@
         4,
         6
       ],
-      "description": "屠戮者获得攻击速度与全能吸血，并随其已损失生命值提高，直到上限。 (2) 额外攻击速度、额外全能吸血 (4) 额外攻击速度、额外全能吸血 (6) 额外攻击速度、额外全能吸血",
+      "description": "屠戮者获得攻击速度与全能吸血，并随其已损失生命值提高，最多翻倍。 (2) 20% 额外攻击速度、8% 额外全能吸血 (4) 35% 额外攻击速度、10% 额外全能吸血 (6) 55% 额外攻击速度、12% 额外全能吸血",
       "image": "/assets/trait-slayer.svg",
       "dynamic": false,
       "provisional": true,
@@ -3757,7 +3755,7 @@
         4,
         5
       ],
-      "description": "你的队伍获得攻击速度。 疾风射手会周期性获得更多攻速，直到叠加上限。 (2) 每层额外攻击速度 (3) 每层额外攻击速度 (4) 每层额外攻击速度 (5) 每层额外攻击速度",
+      "description": "你的队伍获得 10% 攻击速度。 疾风射手每 2 秒获得 1 层攻速，最多 5 层。 (2) 每层额外 5% 攻击速度 (3) 每层额外 8% 攻击速度 (4) 每层额外 15% 攻击速度 (5) 每层额外 22% 攻击速度",
       "image": "/assets/trait-swiftstriker.svg",
       "dynamic": false,
       "provisional": true,
@@ -3777,7 +3775,7 @@
         3,
         4
       ],
-      "description": "花式射手的攻击与技能会弹射。每次弹射造成前一次弹射伤害的一定百分比。 (2) 弹射；前一次伤害的一部分 (3) 弹射；前一次伤害的一部分 (4) 弹射；前一次伤害的一部分",
+      "description": "花式射手的攻击与技能会弹射。每次弹射造成前一次弹射伤害的一定百分比。 (2) 弹射 1 次，造成前一次伤害的 22% (3) 弹射 1 次，造成前一次伤害的 30% (4) 弹射 2 次，每次造成前一次伤害的 30%",
       "image": "/assets/trait-trickshot.svg",
       "dynamic": false,
       "provisional": true,
@@ -3794,7 +3792,7 @@
       "thresholds": [
         1
       ],
-      "description": "(1) 战斗开始时：你最强的迦娜会释放一道向前推进的龙卷风，击飞沿途的敌人。",
+      "description": "(1) 战斗开始时：你最强的迦娜会释放一道向前推进的龙卷风，击飞沿途的敌人，一至三星分别持续 1.25、1.75、99 秒。",
       "image": "/assets/trait-windblessed.svg",
       "dynamic": false,
       "provisional": true,
