@@ -1,0 +1,33 @@
+{
+  "emblemSourceIds": {
+    "beach-pop": "DA_Oceansong19_Emblem",
+    "classical": "DA_Virtuosos19_Emblem",
+    "heartsteel": "DA_Heartsteel19_Emblem",
+    "hyperpop": "DA_GlitterBomb19_Emblem",
+    "illbeats": "DA_IllBeats19_Emblem",
+    "ionic-spark": "DA_IonicSpark19_Emblem",
+    "jazz": "DA_Jazz19_Emblem",
+    "k-da": "DA_KDA19_Emblem",
+    "pentakill": "DA_Pentakill19_Emblem",
+    "rock": "DA_DemonVision19_Emblem",
+    "true-damage": "DA_TrueDamage19_Emblem",
+    "arcanist": "DA_Arcanist19_Emblem",
+    "bodyguard": "DA_Bodyguard19_Emblem",
+    "choreographer": "DA_Choreographer19_Emblem",
+    "frontman": "DA_Frontman19_Emblem",
+    "hitmaker": "DA_Hitmaker19_Emblem",
+    "juggernaut": "DA_Juggernaut19_Emblem",
+    "manager": "DA_Manager19_Emblem",
+    "prodigy": "TFT_Emblem_CHANGEME",
+    "renegade": "DA_Renegade19_Emblem",
+    "slayer": "DA_Mosher19_Emblem",
+    "swiftstriker": "DA_Swiftstriker19_Emblem"
+  },
+  "itemNames": {
+    "DA_BlueBuffRadiant": "光蓝霸服",
+    "DA_Artifact_SilvermereDawn": "秘银黎明"
+  },
+  "holderNames": {
+    "seraphine": "芬妮"
+  }
+}

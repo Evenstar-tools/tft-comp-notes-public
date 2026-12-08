@@ -107,7 +107,7 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
         ? family.build === current.build && family.rows?.find(row => String(row.clusterId) === ref.clusterId && row.sectionId === ref.sectionId && row.teamId === ref.teamId)
         : guideRecords.find(row => row.systemSample && !row.sourcePeriod && row.sectionId === ref.sectionId && row.conditions?.teamId === ref.teamId);
       const reason = featureReviewReason(sample, system?.mean);
-      if (reason) alerts.push(`${system?.name || names.get(ref.sectionId) || ref.sectionId} · ${sample.featureLabel}：${reason}`);
+      if (reason) alerts.push(`${system?.name || names.get(ref.sectionId) || ref.sectionId} · ${sample.feature?.name}：${reason}`);
     }
   }
   if (patch) alerts.push(`检测到较新的小版本 ${patch}（当前 ${currentPatch}）`);

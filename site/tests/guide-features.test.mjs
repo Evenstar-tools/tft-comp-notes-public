@@ -6,7 +6,8 @@ import { featureReviewReason } from "../domain/guide-features.mjs";
 import { summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
 
 test("feature badges and alerts share the exact sample and improvement boundaries", () => {
-  const sample = { games: 1000, mean: 4.05, winRate: 0.2, featureLabel: "转", featureOf: { sectionId: "guide", teamId: "board" } };
+  const sample = { games: 1000, mean: 4.05, winRate: 0.2, feature: { kind: "emblem", name: "K/DA转", holder: "seraphine" },
+    featureOf: { sectionId: "guide", teamId: "board" } };
   assert.equal(featureReviewReason(sample, 4.10), undefined);
   assert.equal(featureReviewReason({ ...sample, mean: 4.051 }, 4.10), "特色条件未加分");
   assert.equal(featureReviewReason({ ...sample, games: 999 }, 4.10), "样本不足");
@@ -27,8 +28,8 @@ test("feature badges and alerts share the exact sample and improvement boundarie
   const system = { systemSample: true, sectionId: "guide", conditions: { teamId: "board" }, mean: 4.10 };
   const alerts = feature => summarizeRefresh({ current, trends, family, placement: { build: "1", records: [system, feature] } }).alerts;
   assert.deepEqual(alerts(sample), []);
-  assert.deepEqual(alerts({ ...sample, games: 999 }), ["guide · 转：样本不足"]);
-  assert.deepEqual(alerts({ ...sample, mean: 4.051 }), ["guide · 转：特色条件未加分"]);
+  assert.deepEqual(alerts({ ...sample, games: 999 }), ["guide · K/DA转：样本不足"]);
+  assert.deepEqual(alerts({ ...sample, mean: 4.051 }), ["guide · K/DA转：特色条件未加分"]);
 });
 
 test("feature integrity requires a valid parent and the same extra conditions in every replayed branch", () => {
@@ -56,6 +57,39 @@ def filter_url(url, key):
     pairs = [(k, v) for k, v in parse_qsl(s.query, keep_blank_values=True) if k != key]
     return urlunsplit(s._replace(query=urlencode(pairs)))
 assert check() == []
+assert any('类型或名称' in error for error in check(lambda a, b, _: a['feature'].update(name='有转')))
+assert any('指定棋子本人' in error for error in check(lambda a, b, _: b['feature'].update(holder='malzahar')))
+assert any('装备特色须指定' in error for error in check(lambda a, b, _: a['feature'].pop('holder')))
+assert any('类型或名称' in error for error in check(lambda a, b, _: a['feature'].update(kind='radiant')))
+assert any('结构化条件' in error for error in check(lambda a, b, _: a.update(featureLabel='旧标签')))
+catalog, holders = verify.feature_catalog([])
+base = 'https://www.metatft.com/explorer?tab=units&set=TFTSet19&queue=1100&patch=19.1&b_patch=b&days=30'
+for kind, name, holder, item in [('radiant', '光蓝霸服', 'ezreal', 'DA_BlueBuffRadiant'),
+                                ('artifact', '秘银黎明', 'senna', 'DA_Artifact_SilvermereDawn')]:
+    unit = holders[holder] + '-1'
+    sample = base + '&unit=' + unit
+    pair = ('sf[0][and][0][unit_item_unique]', unit+'&'+item+'-1')
+    query = sample + '&' + urlencode([pair])
+    verify.check_feature_condition(dict(kind=kind,name=name,holder=holder), query,
+        verify.feature_query_delta(sample,query)[0], catalog, holders)
+    try:
+        verify.check_feature_condition(dict(kind=kind,name=name,holder=holder), query, {}, catalog, holders)
+    except ValueError as error:
+        assert '指定棋子本人' in str(error)
+    else:
+        raise AssertionError('an item name was accepted without the matching added filter')
+augment = dict(kind='augment', name='高级贷款')
+augment_url = base + '&augment=DA_AdvancedLoan'
+verify.check_feature_condition(augment, augment_url, verify.feature_query_delta(base,augment_url)[0], catalog, holders)
+assert ('augment','DA_AdvancedLoan') in verify.explorer_request(augment_url,'TFTSet19')[1]
+for candidate, query, message in [(dict(augment, holder='amumu'), augment_url, '海克斯特色须省略携带者'),
+        (augment, base+'&augment=DA_AdvancedLoanPlus', '新增对应海克斯')]:
+    try:
+        verify.check_feature_condition(candidate, query, verify.feature_query_delta(base,query)[0], catalog, holders)
+    except ValueError as error:
+        assert message in str(error)
+    else:
+        raise AssertionError('an invalid augment feature was accepted')
 verify.disallow_system_equipment('https://www.metatft.com/explorer?unit=DA_Qiyana19-1_3')
 try:
     verify.disallow_system_equipment('https://www.metatft.com/explorer?unit=DA_Qiyana19-1_3_3')
@@ -110,5 +144,28 @@ test("an early board's lineup sample cannot hide the approved system and feature
   const system = guideCorePlacement(section, boards, first.id);
   assert.equal(system?.systemSample, true);
   const features = guideFeaturesForSystem({ sectionId: section.id, teamId: system.conditions.teamId }, system.mean, season.id);
-  assert.deepEqual(features.map(feature => feature.label), ["有转"]);
+  assert.deepEqual(features.map(({ name, holderName }) => ({ name, holderName })), [{ name: "K/DA转", holderName: "芬妮" }]);
+});
+
+test("feature display requires catalog names, their exact filters, and a holder only for gear", async () => {
+  const { loadSite } = await import("../scripts/notes/site.mjs");
+  const { data } = await loadSite();
+  const { resolveGuideFeature } = await import("../domain/guide-feature-condition.ts");
+  const [kda, prodigy] = data.placement.records.filter(row => row.featureOf);
+  assert.deepEqual(resolveGuideFeature(prodigy), { name: "天才转", holderName: "阿木木" });
+  assert.equal(resolveGuideFeature({ ...kda, feature: { ...kda.feature, name: "有转" } }), undefined);
+  assert.equal(resolveGuideFeature({ ...prodigy, feature: { ...prodigy.feature, holder: "malzahar" } }), undefined);
+  const base = "https://www.metatft.com/explorer?tab=units&set=TFTSet19";
+  for (const [feature, source, item, holderName] of [
+    [{ kind: "radiant", name: "光蓝霸服", holder: "ezreal" }, "DA_Ezreal19", "DA_BlueBuffRadiant", "伊泽瑞尔"],
+    [{ kind: "artifact", name: "秘银黎明", holder: "senna" }, "DA_Senna19", "DA_Artifact_SilvermereDawn", "赛娜"],
+  ]) {
+    const url = base + "&" + new URLSearchParams({unit: source + "-1", "sf[0][and][0][unit_item_unique]": `${source}-1&${item}-1`});
+    assert.deepEqual(resolveGuideFeature({ feature, url }), { name: feature.name, holderName });
+    assert.equal(resolveGuideFeature({ feature, url, queryParts: [{ url: base }] }), undefined);
+  }
+  const feature = { kind: "augment", name: "高级贷款" };
+  assert.deepEqual(resolveGuideFeature({ feature, url: base + "&augment=DA_AdvancedLoan" }), { name: "高级贷款" });
+  assert.equal(resolveGuideFeature({ feature: { ...feature, holder: "senna" }, url: base + "&augment=DA_AdvancedLoan" }), undefined);
+  assert.equal(resolveGuideFeature({ feature, url: base + "&augment=DA_AdvancedLoanPlus" }), undefined);
 });

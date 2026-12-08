@@ -150,6 +150,8 @@ def explorer_request(url, set_name):
             params.append((key, value))
             if key == "trait":
                 trait_groups.append(set(value.split(",")))
+        elif key == "augment" and re.fullmatch(r"[A-Za-z0-9_]+", value) and sum(k == key for k, _ in pairs) == 1:
+            params.append((key, value))
         elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?|_\.\*_[0-3])?", value):
             units.add(value.rsplit("-", 1)[0])
             suffix = value.rsplit("-", 1)[1]

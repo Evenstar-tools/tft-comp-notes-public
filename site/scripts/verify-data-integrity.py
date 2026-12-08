@@ -10,7 +10,7 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import RANKS, WINDOW_KEYS, equipped_item_group, explorer_request
+from guide_stats_window import ITEM_GROUP_KEY, RANKS, WINDOW_KEYS, equipped_item_group, explorer_request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,7 +62,7 @@ HOME_MAX_FEATURED = 9
 UTC8 = timezone(timedelta(hours=8))
 EXPLORER_UNIT = re.compile(r"([A-Za-z0-9_]+)-1(?:_([1-4]|\.\*)(?:_([0-3]))?)?")
 EXPLORER_FILTERS = {"tab", "set", "queue", "patch", "b_patch", "days", "rank", "level", "unit", "trait",
-                    "emblem_count", "tactician_item_count", "duplicate_unit_count"}
+                    "emblem_count", "tactician_item_count", "duplicate_unit_count", "augment"}
 SPECIALTY_GUIDES = {"英雄强化阵容", "纹章阵容", "条件定阵阵容", "高能流行与天才慢搜", "非常规构筑",
                     "阵容储备", "PBE试阵", "版本更新", "更新记录", "个人理解"}
 
@@ -1096,6 +1096,57 @@ def check_ranked_placement_metrics(record):
             raise ValueError(f"{field} 与名次桶复算值不符")
 
 
+def feature_catalog(errors):
+    season = read_json("data/season.json", dict, errors)
+    traits = read_json("data/trait-reference.json", dict, errors)
+    names = read_json("data/guide-feature-reference.json", dict, errors)
+    items = read_json("data/special-equipment.json", dict, errors).get("items", [])
+    augments = read_json("data/augment-catalog.json", dict, errors).get("rows", [])
+    unit_ids = read_json("data/conditional-gear-unit-ids.json", dict, errors).get("units", {})
+    holders = {unit["id"]: unit_ids[unit["id"]] for unit in season.get("units", []) if unit["id"] in unit_ids}
+    sources = names.get("emblemSourceIds", {})
+    aliases = names.get("itemNames", {})
+    catalog = {kind: {} for kind in ("emblem", "radiant", "artifact", "augment")}
+    for trait in season.get("traits", []):
+        source = sources.get(trait["id"])
+        if source:
+            name = traits.get(trait["id"], {}).get("gameName") or trait["name"]
+            catalog["emblem"].setdefault(name + "转", set()).add(source)
+    for item in items:
+        kind = item.get("category")
+        if kind in ("radiant", "artifact"):
+            for name in filter(None, (item["name"], aliases.get(item["id"]))):
+                catalog[kind].setdefault(name, set()).add(item["id"])
+    for augment in augments:
+        catalog["augment"].setdefault(augment["name"], set()).add(augment["apiName"])
+    return catalog, holders
+
+
+def check_feature_condition(feature, url, extra, catalog, holders):
+    kind, name, holder = feature.get("kind"), feature.get("name"), feature.get("holder")
+    if not isinstance(kind, str) or kind not in catalog or not isinstance(name, str) or name not in catalog[kind]:
+        raise ValueError("特色类型或名称未在站内资料登记")
+    query = parse_qs(urlsplit(url).query, keep_blank_values=True)
+    ids = catalog[kind][name]
+    if kind == "augment":
+        if set(feature) != {"kind", "name"}:
+            raise ValueError("海克斯特色须省略携带者")
+        selections = query.get("augment", [])
+        if len(selections) != 1 or selections[0] not in ids or ("augment", selections[0]) not in extra:
+            raise ValueError("特色查询须新增对应海克斯条件")
+        return
+    if set(feature) != {"kind", "name", "holder"} or not isinstance(holder, str) or holder not in holders:
+        raise ValueError("装备特色须指定站内资料中的携带者")
+    source = holders[holder]
+    units = {match[1] for value in query.get("unit", []) for token in value.split(",")
+             if (match := EXPLORER_UNIT.fullmatch(token))}
+    filters = [(key, value) for key, value in extra if key.startswith("sf[")]
+    required = {f"{source}-1&{item}-1" for item in ids}
+    if source not in units or not any(value in required and (match := ITEM_GROUP_KEY.fullmatch(key))
+            and (match[1] == "and" or (match[1] == "or" and len(filters) == 1)) for key, value in filters):
+        raise ValueError("特色查询须限定指定棋子本人携带对应装备")
+
+
 def check_feature_samples(placement, family_map, errors):
     rows = placement.get("records") or []
     cores = {}
@@ -1116,28 +1167,26 @@ def check_feature_samples(placement, family_map, errors):
                 errors.append(f"data/guide-placement.json 体系样本 {key[0]} {key[1]}：{error}")
     native = {(row.get("sectionId"), row.get("teamId"), str(row.get("clusterId")))
               for row in family_map.get("rows", [])}
+    features = [row for row in rows if {"featureOf", "feature", "featureLabel", "featureReference"} & row.keys()]
+    if not features:
+        return
+    catalog, holders = feature_catalog(errors)
     seen = set()
-    for row in rows:
-        if not {"featureOf", "featureLabel", "featureReference"} & row.keys():
-            continue
+    for row in features:
+        feature = row.get("feature")
         try:
             ref = row.get("featureOf")
-            label = row.get("featureLabel")
             mapping = row.get("featureReference")
             bound = (row.get("sectionId"), row.get("conditions", {}).get("teamId"))
             if (not isinstance(ref, dict) or not {"sectionId", "teamId"} <= ref.keys()
                     or set(ref) - {"sectionId", "teamId", "clusterId"}
                     or not all(isinstance(value, str) and value for value in ref.values())
                     or (ref["sectionId"], ref["teamId"]) != bound
-                    or not isinstance(label, str) or not label.strip() or len(label) > 12
+                    or "featureLabel" in row or not isinstance(feature, dict)
                     or any(row.get(flag) for flag in ("systemSample", "windowHours", "sourcePeriod", "detailOnly", "referencesAugment"))
                     or row.get("conditions", {}).get("kind") != "core" or not row.get("sampleScope")):
-                raise ValueError("特色样本须指定同篇体系、绑定棋盘、短标签和特色口径")
+                raise ValueError("特色样本须指定同篇体系、绑定棋盘、结构化条件和特色口径")
             cluster = ref.get("clusterId")
-            identity = (*bound, cluster, label)
-            if identity in seen:
-                raise ValueError("所属体系的特色标签重复")
-            seen.add(identity)
             check_ranked_placement_metrics(row)
             if cluster is not None:
                 if (*bound, cluster) not in native or not isinstance(mapping, dict):
@@ -1159,6 +1208,11 @@ def check_feature_samples(placement, family_map, errors):
                     raise ValueError("featureOf 须指向唯一的体系核心记录")
                 baseline = baselines[0]
             delta = feature_query_delta(baseline["url"], row["url"])
+            check_feature_condition(feature, row["url"], delta[0], catalog, holders)
+            identity = (*bound, cluster, feature["kind"], feature["name"], feature.get("holder"))
+            if identity in seen:
+                raise ValueError("所属体系的特色条件重复")
+            seen.add(identity)
             base_parts, feature_parts = query_variants(baseline), query_variants(row)
             if (not base_parts or len(base_parts) != len(feature_parts)
                     or ("queryParts" in baseline) != ("queryParts" in row)):
@@ -1180,7 +1234,8 @@ def check_feature_samples(placement, family_map, errors):
                     explorer_request(url, set_name)
                 remaining.remove(part)
         except (ValueError, TypeError, KeyError, AttributeError) as error:
-            errors.append(f"data/guide-placement.json 特色样本 {row.get('sectionId')} {row.get('featureLabel')}：{error}")
+            name = feature.get("name", "") if isinstance(feature, dict) else ""
+            errors.append(f"data/guide-placement.json 特色样本 {row.get('sectionId')} {name}：{error}")
 
 
 def check_sample_bindings(placement, boards, current, errors):
