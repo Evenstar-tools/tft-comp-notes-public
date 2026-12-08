@@ -12,9 +12,9 @@ export function formatHeroItemDelta(value: number) {
   return signedPlacement.format(value).replace("-", "−");
 }
 
-export function HeroItemPlacementDelta({ value }: { value: number }) {
+export function HeroItemPlacementDelta({ value, hint = heroItemDeltaHint }: { value: number; hint?: string }) {
   const display = formatHeroItemDelta(value);
-  return <span className="hero-item-placement-delta" title={heroItemDeltaHint}
+  return <span className="hero-item-placement-delta" title={hint}
     data-tone={display.startsWith("−") ? "good" : display.startsWith("+") ? "weak" : undefined}>
     {display}
   </span>;

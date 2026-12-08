@@ -7,6 +7,7 @@ import rawLiveStats from "@/data/hero-stats.json";
 import currentPatch from "@/data/current-patch.json";
 import type { WearerSnapshot } from "@/data/item-wearers";
 import { currentWearerSnapshot } from "@/domain/gear-wearer";
+import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { clearUrlPending } from "@/domain/url-pending";
 import { commonHeroItems, type HeroItemSample } from "@/domain/hero-insights";
 import type { Unit } from "@/domain/types";
@@ -100,9 +101,10 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
   const currentGear = !duringLaunch || currentWearerSnapshot(liveGearSource, currentPatch);
   const gearSource = period ? archivedGear : liveGearSource;
   const availableItems = period ? previousItems : currentGear ? commonItems : undefined;
+  const scopedGear = unit && gearBuildUnit(unit.id) && gearBuildCohort(period?.id)?.queue === "1100";
   const selector = <StatPeriodSelect period={period} onChange={selectPeriod} />;
   const dataControls = <div className="hero-profile-stat-period">
-    {selector}<HeroStatSources stats={stats} gearSource={period || currentGear ? gearSource : undefined} />
+    {selector}<HeroStatSources stats={stats} gearSource={!scopedGear && (period || currentGear) ? gearSource : undefined} />
   </div>;
   const library = useRef<HTMLDivElement>(null);
   const [sort, setSort] = usePageReturnView<HeroSort>("heroLibraryVisit", { field: "mean", order: "ascending" }, scrollPanels);

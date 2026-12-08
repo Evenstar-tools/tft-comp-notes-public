@@ -29,7 +29,7 @@ type GlobalSample = {
   limit: number;
 };
 
-export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultWearerIds, active = true, fixedWearer = false, holdControl, period }: {
+export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultWearerIds, active = true, fixedWearer = false, holdControl, period, selectedStars }: {
   lockedItems: readonly Item[];
   wearer?: string;
   wearerIds?: readonly string[];
@@ -37,6 +37,7 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
   fixedWearer?: boolean;
   holdControl?: ReactNode;
   period?: string;
+  selectedStars?: number;
 }) {
   const title = useId();
   const hasSampleSource = Boolean(gearBuildCohort(period));
@@ -50,8 +51,8 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
   const unit = unitMap.get(unitId);
   const forUnit = cohorts.filter(entry => entry.unitId === unitId);
   const [starChoice, setStarChoice] = useState<{ unitId: string; stars: number }>();
-  const stars = starChoice?.unitId === unitId ? starChoice.stars :
-    fixedWearer ? 2 : forUnit.find(entry => entry.stars === 2)?.stars ?? forUnit[0]?.stars ?? 2;
+  const stars = selectedStars ?? (starChoice?.unitId === unitId ? starChoice.stars :
+    fixedWearer ? 2 : forUnit.find(entry => entry.stars === 2)?.stars ?? forUnit[0]?.stars ?? 2);
   const forStars = forUnit.filter(entry => entry.stars === stars);
   const [scopeChoice, setScopeChoice] = useState("");
   const scope = forStars.find(entry => entry.teamId === scopeChoice) ?? forStars[0];
@@ -105,38 +106,8 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
     setVisibleCount(initialResultCount);
   }
 
-  return <section className="conditional-gear" aria-labelledby={title}>
-    <div className="conditional-gear-title">
-      <h3 id={title}>三件套</h3>
-      {holdControl ?? (singleItem && <span className="conditional-gear-locked" title={"已固定" + itemName(singleItem)}><LockKeyhole size={13} aria-hidden />
-        <ItemIcon item={singleItem} size={22} /><strong>{itemName(singleItem)}</strong>
-      </span>)}
-    </div>
-    {unit && hasSampleSource && <div className="conditional-gear-toolbar"><div className="conditional-gear-filters">
-      {!fixedWearer && <label>英雄<select aria-label="英雄" value={unitId} onChange={event => changeUnit(event.target.value)}>
-        {candidates.map(id => <option key={id} value={id}>{unitMap.get(id)?.name}</option>)}
-      </select></label>}
-      <label>星级<select aria-label="星级" value={stars} onChange={event => {
-        setStarChoice({ unitId, stars: Number(event.target.value) });
-        setScopeChoice("");
-        setVisibleCount(initialResultCount);
-      }}>
-        {[1, 2, 3].map(value => <option key={value} value={value}>{value} 星</option>)}
-      </select></label>
-      {mode === "guide" && forStars.length > 1 && <label>结算盘<select aria-label="结算盘" value={scope?.teamId} onChange={event => {
-        setScopeChoice(event.target.value);
-        setVisibleCount(initialResultCount);
-      }}>
-        {forStars.map(entry => <option key={entry.teamId} value={entry.teamId}>{scopeLabel(entry)}</option>)}
-      </select></label>}
-    </div>
-    {canUseGuide && <div className="conditional-gear-modes" role="group" aria-label="样本范围">
-      <button type="button" aria-pressed={mode === "global"} onClick={() => changeMode("global")}>不限阵容</button>
-      <button type="button" aria-pressed={mode === "guide"} onClick={() => changeMode("guide")}>攻略样本</button>
-    </div>}
-    {mode === "guide" && scope && forStars.length === 1 &&
-      <span className="conditional-gear-cohort">{scopeLabel(scope)}</span>}
-    {(global || (mode === "guide" && scope)) && <Popover>
+  const sourceInTitle = selectedStars !== undefined && fixedWearer && !canUseGuide;
+  const sourceControl = (global || (mode === "guide" && scope)) && <Popover>
       <PopoverTrigger asChild>
         <button className="conditional-gear-source-button" type="button" aria-label="三件套数据来源" title="三件套数据来源">
           <Info size={15} aria-hidden />
@@ -153,7 +124,43 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
           <a href={scope.url} target="_blank" rel="noreferrer">原始样本</a>
         </>}
       </PopoverContent>
-    </Popover>}</div>}
+  </Popover>;
+
+  return <section className="conditional-gear" aria-labelledby={title}>
+    <div className="conditional-gear-title">
+      <h3 id={title}>三件套</h3>
+      <div className="conditional-gear-title-controls">
+        {holdControl ?? (singleItem && <span className="conditional-gear-locked" title={"已固定" + itemName(singleItem)}><LockKeyhole size={13} aria-hidden />
+          <ItemIcon item={singleItem} size={22} /><strong>{itemName(singleItem)}</strong>
+        </span>)}
+        {sourceInTitle && sourceControl}
+      </div>
+    </div>
+    {unit && hasSampleSource && !sourceInTitle && <div className="conditional-gear-toolbar"><div className="conditional-gear-filters">
+      {!fixedWearer && <label>英雄<select aria-label="英雄" value={unitId} onChange={event => changeUnit(event.target.value)}>
+        {candidates.map(id => <option key={id} value={id}>{unitMap.get(id)?.name}</option>)}
+      </select></label>}
+      {selectedStars === undefined && <label>星级<select aria-label="星级" value={stars} onChange={event => {
+        setStarChoice({ unitId, stars: Number(event.target.value) });
+        setScopeChoice("");
+        setVisibleCount(initialResultCount);
+      }}>
+        {[1, 2, 3].map(value => <option key={value} value={value}>{value} 星</option>)}
+      </select></label>}
+      {mode === "guide" && forStars.length > 1 && <label>结算盘<select aria-label="结算盘" value={scope?.teamId} onChange={event => {
+        setScopeChoice(event.target.value);
+        setVisibleCount(initialResultCount);
+      }}>
+        {forStars.map(entry => <option key={entry.teamId} value={entry.teamId}>{scopeLabel(entry)}</option>)}
+      </select></label>}
+    </div>
+    {canUseGuide && <div className="conditional-gear-modes" role="group" aria-label="样本范围">
+      <button type="button" aria-pressed={mode === "global"} onClick={() => changeMode("global")}>不限阵容</button>
+      <button type="button" aria-pressed={mode === "guide"} onClick={() => changeMode("guide")}>攻略样本</button>
+    </div>}
+    {mode === "guide" && scope && forStars.length === 1 &&
+      <span className="conditional-gear-cohort">{scopeLabel(scope)}</span>}
+    {sourceControl}</div>}
     {rows.length > 0 ? <>
       <table>
         <thead>

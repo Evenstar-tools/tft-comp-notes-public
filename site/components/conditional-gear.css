@@ -4,6 +4,7 @@
   gap:6px 12px;margin-bottom:10px;
 }
 .conditional-gear-title h3 {margin:0;font-size:1.0625rem;font-weight:650;}
+.conditional-gear-title-controls {display:flex;align-items:center;gap:4px;min-width:0;}
 .conditional-gear-locked {
   display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:32px;
   padding:3px 7px;border:1px solid var(--line);border-radius:5px;

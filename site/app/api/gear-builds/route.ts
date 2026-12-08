@@ -1,4 +1,4 @@
-import { conditionalGearAvailable, conditionalGearBuilds, readGearQuery } from "@/server/conditional-gear";
+import { conditionalGearAvailable, conditionalGearBuilds, conditionalGearSingleItems, readGearQuery } from "@/server/conditional-gear";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "请选择棋子和星级，最多锁定两件不同的常规成装。" }, { status: 400 });
   }
   try {
-    return Response.json(await conditionalGearBuilds(query), {
+    return Response.json(query.singleItems ? await conditionalGearSingleItems(query) : await conditionalGearBuilds(query), {
       headers: { "Cache-Control": "public, max-age=120" },
     });
   } catch {
