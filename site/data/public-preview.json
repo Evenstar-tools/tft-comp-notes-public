@@ -38429,15 +38429,15 @@
           "eluoyi",
           "ely"
         ],
-        "ability": "主动：治疗300/350/550/900生命值并在一条长2格的直线上造成 120/180/270/460魔法伤害。\n任务：在玩家战斗期间施放技能时，【俄洛伊】每次获得 2 点基础名望，持有金币每满 10 枚再加 1 点，最多按 70 金币计算。在185名望时，【俄洛伊】晋升为白金认证，从而获得15%伤害减免，并且每次施放技能时转而掉落1金币。",
+        "ability": "主动：治疗300/350/550/900生命值并在一条长2格的直线上造成 120/180/270/460魔法伤害。\n任务：在玩家战斗期间施放技能时，【俄洛伊】每次获得 3 点基础名望，持有金币每满 10 枚再加 1 点，最多按 70 金币计算。在175名望时，【俄洛伊】晋升为白金认证，从而获得15%伤害减免，并且每次施放技能时转而掉落1金币。",
         "splashImage": "/assets/datatft/illaoi-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919420&race=&job=&cost=&role=&q=#unit",
         "abilityName": "金曲版税",
         "mana": "30/90",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         }
       },
       {
@@ -39094,15 +39094,15 @@
           "kasha",
           "ks"
         ],
-        "ability": "被动：每3次攻击发射3枚飞弹，造成(33/50/80/135% 攻击力＋6/9/15/25% 法强)物理伤害。\n主动：获得持续到战斗结束的15%攻击速度。",
+        "ability": "被动：每3次攻击发射3枚飞弹，造成(35/53/85/135% 攻击力＋6/9/15/25% 法强)物理伤害。\n主动：获得持续到战斗结束的15%攻击速度。",
         "splashImage": "/assets/datatft/kai-sa-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919145&race=&job=&cost=&role=&q=#unit",
         "abilityName": "弹如雨下",
         "mana": "0/30",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         }
       },
       {
@@ -39432,15 +39432,15 @@
           "gailun",
           "gl"
         ],
-        "ability": "治疗(350/400/2400%法强＋12%最大生命值)生命值，然后向当前目标发射一道波纹，对命中的敌人造成70/105/2800物理伤害和持续4秒的10%弱化。\n弱化：降低造成的伤害",
+        "ability": "治疗(375/435/2400%法强＋12%最大生命值)生命值，然后向当前目标发射一道波纹，对命中的敌人造成70/105/2800物理伤害和持续4秒的10%弱化。\n弱化：降低造成的伤害",
         "splashImage": "/assets/datatft/garen-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919086&race=&job=&cost=&role=&q=#unit",
         "abilityName": "真理之剑",
         "mana": "30/100",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         }
       },
       {
@@ -39744,15 +39744,15 @@
           "weien",
           "we"
         ],
-        "ability": "被动：被攻击或技能命中时，翻滚并获得25%伤害减免，持续2秒。（4秒冷却时间）\n主动：接下来的3次攻击获得强化，每次造成175/265/2400物理伤害，并额外造成目标最大生命值1.5/2.5/20%的真实伤害。",
+        "ability": "被动：被攻击或技能命中时，翻滚并获得约22%伤害减免（随法强提高），持续2秒。（4秒冷却时间）\n主动：接下来的3次攻击获得强化，每次造成175/265/2400物理伤害，并额外造成目标最大生命值1.5/2.5/20%的真实伤害。",
         "splashImage": "/assets/datatft/vayne-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919067&race=&job=&cost=&role=&q=#unit",
         "abilityName": "至暗时刻",
         "mana": "0/50",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "7 级及以上，场上不同名的「摇滚」或「花式射手」弈子合计达到 5 星。",
@@ -39789,15 +39789,15 @@
           "wk",
           "孙悟空"
         ],
-        "ability": "治疗(375/450/2000%法强＋8%最大生命值)生命值，并在一个2格圆形范围中派出6个分身，随后分身会迅速折返。分身会从它们途经的敌人身上偷取5护甲和魔法抗性，并造成30/45/2500物理伤害。当它们返回时，【孙悟空】获得这些偷来的防御属性。",
+        "ability": "治疗(400/500/2000%法强＋8%最大生命值)生命值，并在一个2格圆形范围中派出6个分身，随后分身会迅速折返。分身会从它们途经的敌人身上偷取5护甲和魔法抗性，并造成30/45/2500物理伤害。当它们返回时，【孙悟空】获得这些偷来的防御属性。",
         "splashImage": "/assets/datatft/wukong-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919062&race=&job=&cost=&role=&q=#unit",
         "abilityName": "万千幻象戏法",
         "mana": "40/100",
         "abilitySource": {
-          "label": "11 月 23 日 PBE 更新",
-          "url": "https://x.com/TheTruexy/status/2124948130936541578",
-          "updatedAt": "2026.11.23"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "霞在场时，让己方弈子累计造成 25,000 点伤害。",
@@ -39892,15 +39892,15 @@
           "yongen",
           "ye"
         ],
-        "ability": "被动：技能依赖攻击力与法强中的较高者。普攻造成 58/87/130.5 物理伤害。\n主动：对目标及最多 2 名附近敌人快速挥击 10/10/30 次，每次造成 42/63/350 物理伤害，其中 60% 的挥击指向主目标。随后斩击当前目标，造成 200/300/1500 物理伤害。\n心之钢本命：挥击次数多 2 次，且无视 25% 护甲。",
+        "ability": "被动：技能依赖攻击力与法强中的较高者。普攻造成 58/87/130.5 物理伤害。\n主动：对目标及最多 2 名附近敌人快速挥击 10/10/30 次，每次造成 42/63/350 物理伤害，其中 60% 的挥击指向主目标。随后斩击当前目标，造成 235/350/1500 物理伤害。\n心之钢本命：挥击次数多 2 次，且无视 30% 护甲。",
         "splashImage": "/assets/datatft/yone-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919777&race=&job=&cost=&role=&q=#unit",
         "abilityName": "两面",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         }
       },
       {
@@ -40054,15 +40054,15 @@
           "akali（zhenshishanghai）",
           "akl（zssh）"
         ],
-        "ability": "B面被动：每参与击杀4次，获得1/1/10玩家生命值。\n主动：快速斩击当前目标，造成520/780/9999魔法伤害，对坦克额外造成50%伤害。在施放技能的状态下，获得25%伤害减免并且无法被攻击选作目标。\n随后，闪烁越过目标并投掷一枚炸弹，造成560/875/9999魔法伤害，该伤害由2/2/8格内的所有敌人分摊。",
+        "ability": "B面被动：每参与击杀4次，获得1/1/10玩家生命值。\n主动：快速斩击当前目标，造成550/835/9999魔法伤害，对坦克额外造成50%伤害。在施放技能的状态下，获得30%伤害减免并且无法被攻击选作目标。\n随后，闪烁越过目标并投掷一枚炸弹，造成560/875/9999魔法伤害，该伤害由2/2/8格内的所有敌人分摊。",
         "splashImage": "/assets/datatft/akali-true-damage-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919953&race=&job=&cost=&role=&q=#unit",
         "abilityName": "像多米诺被推翻",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "另一形态的阿卡丽尚未解锁时，累计获得 320 点「真实伤害」珠光贵气。",
@@ -40092,15 +40092,15 @@
           "efeiliusi",
           "efls"
         ],
-        "ability": "被动：每攻击 4 次获得一把飞轮刃，最多 15 把。每把飞轮刃使普攻额外造成 7/10/200 物理伤害。飞轮刃叠满后获得 30/30/500% 攻击力和无限射程。\n主动：向最近的 3 名敌人发射弹体，造成 (315/475/3000%攻击力＋60/90/300%法强) 物理伤害。弹体分裂成 16 发，每发对路径上的敌人造成 56.25/84.75/3300 物理伤害。获得 75% 攻速，持续 4 秒。\n心之钢本命：开战时自带 5 把飞轮刃。",
+        "ability": "被动：每攻击 4 次获得一把飞轮刃，最多 15 把。每把飞轮刃使普攻额外造成 9/14/200 物理伤害。飞轮刃叠满后获得 30/30/500% 攻击力和无限射程。\n主动：向最近的 3 名敌人发射弹体，造成 (315/475/3000%攻击力＋60/90/300%法强) 物理伤害。弹体分裂成 16 发，每发对路径上的敌人造成 56.25/84.75/3300 物理伤害。获得 75% 攻速，持续 4 秒。\n心之钢本命：开战时自带 5 把飞轮刃。",
         "splashImage": "/assets/datatft/aphelios-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919523&race=&job=&cost=&role=&q=#unit",
         "abilityName": "“邦呀 邦呀 邦呀”",
-        "mana": "40/180",
+        "mana": "50/180",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "上场 2 星拉露恩或 2 星永恩。",
@@ -40158,15 +40158,15 @@
           "gewen",
           "gw"
         ],
-        "ability": "被动：普攻对目标额外造成 60/90/1000 魔法伤害，对锥形范围内其他敌人造成 22/35/500 魔法伤害。冲刺至新目标。\n主动：短暂延迟后，巨剪横扫目标所在一排，对命中的每名敌人造成 90/135/4000 魔法伤害，并额外造成共计 830/1300/8000 魔法伤害，由命中的敌人分摊。命中至多 1 名敌人时，返还 50/50/200 法力。",
+        "ability": "被动：普攻对目标额外造成 60/90/1000 魔法伤害，对锥形范围内其他敌人造成 22/35/500 魔法伤害。冲刺至新目标。\n主动：短暂延迟后，巨剪横扫目标所在一排，对命中的每名敌人造成 90/135/4000 魔法伤害，并额外造成共计 870/1375/8000 魔法伤害，由命中的敌人分摊。命中至多 1 名敌人时，返还 50/50/200 法力。",
         "splashImage": "/assets/datatft/gwen-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919887&race=&job=&cost=&role=&q=#unit",
         "abilityName": "长夜发亮的花火",
         "mana": "0/100",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "让「离子火花」的粉丝累计欢呼 250 次。",
@@ -40236,15 +40236,15 @@
           "liqing",
           "lq"
         ],
-        "ability": "释放一套强力的2/2/99段连击，以神龙猛击起手，并依次施展后续招式。后续释放会延长连招长度。\n神龙猛击：对目标造成(175/280/9900%攻击力＋15/20/660%法强)物理伤害。在2格内的其他敌人会受到40%的该伤害。\n风回雷转：对目标造成256.5/405/14256物理伤害，并将其击飞1/1/10秒。在1格内的其他敌人会受到50%的该伤害。\n天穹重拳：对目标造成475/750/26400物理伤害并标记该目标。如果该目标已被标记，则该次重拳将直击要害，造成400%额外真实伤害。",
+        "ability": "释放一套强力的2/2/99段连击，以神龙猛击起手，并依次施展后续招式。后续释放会延长连招长度。\n神龙猛击：对目标造成(200/320/9900%攻击力＋15/20/660%法强)物理伤害。在2格内的其他敌人会受到40%的该伤害。\n风回雷转：对目标造成290.25/459/14256物理伤害，并将其击飞1/1/10秒。在1格内的其他敌人会受到50%的该伤害。\n天穹重拳：对目标造成483.75/765/23760物理伤害并标记该目标。如果该目标已被标记，则该次重拳将直击要害，造成400%额外真实伤害。",
         "splashImage": "/assets/datatft/lee-sin-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919064&race=&job=&cost=&role=&q=#unit",
         "abilityName": "天界连击，震慑苍穹",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "霞在场时，累计对敌方玩家造成 40 点伤害。",
@@ -40302,15 +40302,15 @@
           "modekaisa",
           "mdks"
         ],
-        "ability": "短暂获得40%伤害减免。召唤一只利爪，在一条宽广的直线上造成100/150/800魔法伤害。相距最近的4名敌人受到的伤害提升25%，并被拉向【莫德凯撒】。\n在战斗的剩余时间里，获得20%全能吸血与+1攻击距离，同时将普通攻击替换为猛击，对目标造成300/480/3000魔法伤害，并对2格内的所有其他敌人造成70/105/1500魔法伤害。",
+        "ability": "短暂获得40%伤害减免。召唤一只利爪，在一条宽广的直线上造成100/150/800魔法伤害。相距最近的4名敌人受到的伤害提升25%，并被拉向【莫德凯撒】。\n在战斗的剩余时间里，获得20%全能吸血与+1攻击距离，同时将普通攻击替换为猛击，对目标造成315/500/3000魔法伤害，并对2格内的所有其他敌人造成70/105/1500魔法伤害。",
         "splashImage": "/assets/datatft/mordekaiser-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919082&race=&job=&cost=&role=&q=#unit",
         "abilityName": "末日之手",
         "mana": "0/60",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "让场上不同名的「五杀摇滚」弈子合计达到 9 星。",
@@ -40545,15 +40545,15 @@
           "cuisite",
           "cst"
         ],
-        "ability": "被动：开战时为商店里的每名弈子抽一张牌。本回合刷新过商店才发奖励。同点数牌有 1 或 2 张给 1/1/100 金币，3 张给随机弈子，4 张给神秘宝箱，5 张给皇家神秘宝箱。\n主动：接下来的 5 次普攻获得 100% 攻速并改为发射卡牌，对目标造成 110/165/2000 魔法伤害，对附近两名敌人造成 30/45/1000 魔法伤害。",
+        "ability": "被动：开战时为商店里的每名弈子抽一张牌。本回合刷新过商店才发奖励。同点数牌有 1 或 2 张给 1/1/100 金币，3 张给随机弈子，4 张给神秘宝箱（弈子奖励为 1 个四费弈子和 1 个三费弈子，金币奖励为 6 金币），5 张给皇家神秘宝箱。\n主动：接下来的 5 次普攻获得 100% 攻速并改为发射卡牌，对目标造成 110/165/2000 魔法伤害，对附近两名敌人造成 30/45/1000 魔法伤害。",
         "splashImage": "/assets/datatft/twisted-fate-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919004&race=&job=&cost=&role=&q=#unit",
         "abilityName": "百搭可塔朵",
         "mana": "0/50",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         }
       },
       {
@@ -40636,15 +40636,15 @@
           "zeli",
           "zl"
         ],
-        "ability": "在棋盘上冲刺，向当前目标连续发射 6 道激光。每道激光对命中的敌人造成物理伤害，无视其 40% 护甲。\n每道伤害：125/190/1000% 攻击力＋30/45/500% 法强。",
+        "ability": "在棋盘上冲刺，向当前目标连续发射 6 道激光。每道激光对命中的敌人造成物理伤害，无视其 35% 护甲。\n每道伤害：125/190/1000% 攻击力＋30/45/500% 法强。",
         "splashImage": "/assets/datatft/zeri-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919221&race=&job=&cost=&role=&q=#unit",
         "abilityName": "午夜镭射",
         "mana": "0/150",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6035832",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-26"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         }
       },
       {
@@ -40738,15 +40738,15 @@
           "shimiqi",
           "Smeech（译名待核）"
         ],
-        "ability": "被动：每次攻击获得 1～4 节拍，三星时获得 4～10 节拍。每 4 秒施放一次技能。\n主动：获得 250/375/40000 护盾，持续 3/3/10 秒，对 2 格内的敌人造成 100/150/4000 物理伤害，再连击当前目标 4 次。每击造成 215/325/2600 物理伤害，每点节拍再加 12/18/350。\n首次累积释放 15 点节拍时，获得一个当前未激活羁绊的纹章，随后提高下一次的门槛。",
+        "ability": "被动：每次攻击获得 1～4 节拍，三星时获得 4～10 节拍。每 4 秒施放一次技能。\n主动：获得 200/300/40000 护盾，持续 3/3/10 秒，对 2 格内的敌人造成 225/350/4000 物理伤害，再连击当前目标 4 次。每击造成 200/300/2600 物理伤害，每点节拍再加 10/15/350。\n首次累积释放 15 点节拍时，获得一个当前未激活羁绊的纹章，随后提高下一次的门槛。",
         "splashImage": "/assets/datatft/smeech-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919958&race=&job=&cost=&role=&q=#unit",
         "abilityName": "节奏上扬",
         "mana": "0/4",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.1 热补公告（12/8）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#mid-patch-updates",
+          "updatedAt": "2026-12-08"
         },
         "unlock": {
           "text": "9 级及以上，同时激活至少 9 个非唯一羁绊。",
@@ -41029,7 +41029,7 @@
           5,
           7
         ],
-        "description": "每名不同的心之钢弈子都能为全队提供一项增益。提高羁绊档位，还能选择成员强化其技能。\n（1）已上场的心之钢成员为全队提供各自的增益。\n（3）选择第一名本命成员，强化其技能。\n（5）再选择第二名本命成员。\n（7）心之钢弈子额外获得已激活心之钢增益的 120%。专属棱彩任务需要造成 200,000 物理伤害和 100,000 魔法伤害，以及减免 150,000 伤害。完成任务后触发乐队回归。",
+        "description": "每名不同的心之钢弈子都能为全队提供一项增益。提高羁绊档位，还能选择成员强化其技能。\n（1）已上场的心之钢成员为全队提供各自的增益。\n（3）选择第一名本命成员，强化其技能。\n（5）再选择第二名本命成员。\n（7）心之钢弈子额外获得已激活心之钢增益的 120%。专属棱彩任务的单人伤害门槛为造成 125,000 物理伤害和 75,000 魔法伤害，以及减免 130,000 伤害。双人模式需要减免 185,000 伤害、造成 100,000 魔法伤害。完成任务后触发乐队回归。",
         "image": "/assets/trait-heartsteel.svg",
         "dynamic": false,
         "provisional": true,
@@ -41066,7 +41066,7 @@
           3,
           4
         ],
-        "description": "打开「酷炫节拍混音器」（Illbeats Mixer）来分配「分贝」（Decibels）。酷炫节拍英雄会根据你的混音获得不同属性。你的队伍获得该混音的一部分。 (2) 分贝 (3) 分贝 (4) 分贝。混音效果更强。 生命值 攻击力 法术强度 击杀时的金币概率",
+        "description": "打开「酷炫节拍混音器」（Illbeats Mixer）来分配「分贝」（Decibels）。酷炫节拍英雄会根据你的混音获得不同属性。其余队友获得一半混音加成。可分配的属性包括生命值、攻击力、法术强度和击杀时掉落金币的概率。\n（2）获得 10 分贝。\n（3）获得 16 分贝。\n（4）获得 18 分贝，混音加成提高 50%。",
         "image": "/assets/trait-illbeats.svg",
         "dynamic": false,
         "provisional": true,
@@ -41104,7 +41104,7 @@
           7,
           10
         ],
-        "description": "成员获得生命值。每 4 秒，粉丝向成员送出一轮信件或礼物。\n（3）获得 100 生命值。每封信回复 2% 生命值并提供 7% 攻速。\n（5）获得 225 生命值。专属礼物提供 22% 攻击力或法术强度。\n（7）获得 400 生命值。每打完两场玩家对战获得金币和一个消耗品。\n（10）完成专属棱彩任务后，粉丝冲上舞台，造成波次伤害。",
+        "description": "成员获得生命值。每 4 秒，粉丝向成员送出一轮信件或礼物。\n（3）获得 100 生命值。每封信回复 2% 生命值并提供 7% 攻速。\n（5）获得 225 生命值。专属礼物提供 25% 攻击力或法术强度。\n（7）获得 400 生命值。每打完两场玩家对战获得金币和一个消耗品。\n（10）完成专属棱彩任务后，粉丝冲上舞台，造成波次伤害。",
         "image": "/assets/trait-ionicspark.svg",
         "dynamic": false,
         "provisional": true,
@@ -41143,7 +41143,7 @@
           15,
           21
         ],
-        "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使技能的法力消耗降低 10%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
+        "description": "K/DA 弈子的总星级每到一档便解锁一首歌。开战时和 8 秒后，K/DA 弈子各获得一次已解锁的歌曲效果。\n（3）《POP/STARS》使技能的法力消耗降低 8%。\n（5）《DRUM GO DUM》提供相当于 12% 最大生命值的护盾，持续 8 秒。\n（7）《VILLAIN》提供 45% 攻速，在 8 秒内衰减。\n（10）《I’LL SHOW YOU》将此前歌曲的效果提高到 1.25 倍。\n（13）《WATCH ME》使全体敌人晕眩 0.8 秒。\n（15）《FIRESTARTER》在 8 秒内造成相当于敌人 10% 最大生命值的魔法伤害。\n（21）取得专属棱彩任务并达到 21 星后，《GIRLS》使 K/DA 成员升到四星。",
         "image": "/assets/traits/k-da.svg",
         "dynamic": false,
         "provisional": true,
@@ -41216,7 +41216,7 @@
           5,
           7
         ],
-        "description": "成员获得攻击力和法术强度。前几名低于 10% 生命值的敌人会被处决，并在原地召唤友军食尸鬼。\n（3）获得 15% 攻击力和法术强度，可处决 2 名敌人。\n（5）获得 30% 攻击力和法术强度，可处决 3 名敌人。\n（7）获得 35% 攻击力和法术强度，可处决 4 名敌人。首名阵亡敌人改为召唤铁娘子。棱彩任务要求光明使者完成 55 次击杀，并升到 10 级。",
+        "description": "成员获得攻击力和法术强度。前几名低于 10% 生命值的敌人会被处决，并在原地召唤友军食尸鬼。\n（3）获得 15% 攻击力和法术强度，可处决 2 名敌人。\n（5）获得 35% 攻击力和法术强度，可处决 3 名敌人。\n（7）获得 40% 攻击力和法术强度，可处决 4 名敌人。首名阵亡敌人改为召唤铁娘子。棱彩任务要求光明使者完成 55 次击杀，并升到 10 级。",
         "image": "/assets/trait-pentakill.svg",
         "dynamic": false,
         "provisional": true,
@@ -41274,7 +41274,7 @@
         "thresholds": [
           1
         ],
-        "description": "(1) 达到某个生命值阈值时，获得一个临时护盾，护盾值相当于本场战斗中获得的治疗与护盾量的一部分。",
+        "description": "（1）盖伦降到 35% 生命值时，获得持续 4 秒的护盾。护盾值等于他本场战斗已获得治疗量与护盾量之和的 40%。",
         "image": "/assets/trait-synthwave.svg",
         "dynamic": false,
         "provisional": true,
