@@ -7,6 +7,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 WINDOW_KEYS = {"queue", "patch", "b_patch", "days", "rank"}
 RANKS = set("IRON BRONZE SILVER GOLD PLATINUM EMERALD DIAMOND MASTER GRANDMASTER CHALLENGER".split())
 ITEM_GROUP_KEY = re.compile(r"sf\[0\]\[(!?or|and)\]\[(\d+)\]\[unit_item_unique\]")
+LOADOUT_GROUP_KEYS = ("sf[0][or][0][unit_item_unique]", "sf[1][!or][0][unit_item_unique]")
 # S19 ranked lookup publishes the Prodigy emblem under this placeholder API name.
 # Recheck the lookup and wearer results when switching sets.
 EXPLORER_ITEM_ALIASES = {"TFT_Emblem_CHANGEME": "天才纹章"}
@@ -15,10 +16,20 @@ ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+|"
 
 
 def equipped_item_group(pairs, allowed_units):
-    """Preserve one Explorer equipment filter group on a named holder."""
+    """Preserve Explorer equipment filters on a named holder."""
     group = [(key, value) for key, value in pairs if key.startswith("sf[")]
     if not group:
         return []
+    if len(group) == len(LOADOUT_GROUP_KEYS) and {key for key, _ in group} == set(LOADOUT_GROUP_KEYS):
+        # A comma inside a predicate is an alternative list. Keep the positive
+        # and negative lists separate so the complete condition fits one query.
+        values = [ITEM_GROUP_VALUE.fullmatch(token) for _, value in group for token in value.split(",")]
+        if (any(match is None for match in values)
+                or len({match[1] for match in values}) != 1
+                or values[0][1] not in allowed_units
+                or len({match[2] for match in values}) != len(values)):
+            raise ValueError("Invalid Explorer loadout lists on a named unit")
+        return group
     keys = [ITEM_GROUP_KEY.fullmatch(key) for key, _ in group]
     values = [ITEM_GROUP_VALUE.fullmatch(value) for _, value in group]
     if (any(match is None for match in keys + values)

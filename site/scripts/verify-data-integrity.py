@@ -10,7 +10,7 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import ITEM_GROUP_KEY, RANKS, WINDOW_KEYS, equipped_item_group, explorer_request
+from guide_stats_window import ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_item_group, explorer_request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -939,6 +939,28 @@ def check_partitioned_core_traits(row, scope, parts, placement_window, source_id
         raise ValueError("合并查询链接与分羁绊档筛选不一致")
 
 
+def check_core_carry_loadout(row, scope, query, source_ids):
+    profile = scope["carryLoadout"]
+    if (not isinstance(profile, dict) or set(profile) != {"unitId", "includeItems", "excludeItems"}
+            or row.get("systemSample") is not True or "queryParts" in row or scope.get("units")
+            or any(key in query for key in ("emblem_count", "tactician_item_count", "duplicate_unit_count"))):
+        raise ValueError("法系主C样本须用单一不限星级、装数、人口和纹章的体系查询")
+    unit_id = profile["unitId"]
+    holder = next((api_id for api_id, uid in source_ids.items() if uid == unit_id), None)
+    if holder is None or unit_id not in scope["coreRoster"]:
+        raise ValueError("法系主C须为已声明的核心棋子")
+    expected = {}
+    for key, field in zip(LOADOUT_GROUP_KEYS, ("includeItems", "excludeItems")):
+        items = profile[field]
+        if not isinstance(items, list) or not items or any(not isinstance(item, str) or not item for item in items):
+            raise ValueError("法系主C样本须声明法装和排除装备的名单")
+        expected[key] = sorted(f"{holder}-1&{item}-1" for item in items)
+    actual = {key: sorted(token for value in values for token in value.split(","))
+              for key, values in query.items() if key.startswith("sf[")}
+    if actual != expected:
+        raise ValueError("法系主C查询须与同一持有者的声明装备名单完全一致")
+
+
 def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors):
     core = set(scope["coreRoster"])
     unit_filters = {unit_id: (None, None) for unit_id in core}
@@ -966,6 +988,9 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
         errors.append(f"{path}：组合核心样本缺少可执行查询")
         return
+    if "carryLoadout" in scope and "traitPartition" in scope:
+        errors.append(f"{path}：法系主C样本须用单一查询")
+        return
     if "traitPartition" in scope:
         try:
             check_partitioned_core_traits(row, scope, parts, placement_window, source_ids, trait_tiers)
@@ -991,6 +1016,8 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             included, included_units = core_query(part["url"], *filters)
             if set(included_units) != core:
                 raise ValueError("来源查询的棋子名单与核心样本不一致")
+            if "carryLoadout" in scope:
+                check_core_carry_loadout(row, scope, included, source_ids)
             if "excludeUrl" in part:
                 excluded, excluded_units = core_query(part["excludeUrl"], *filters, allow_tighter_units=True)
                 tighter_unit = any(
@@ -1015,10 +1042,10 @@ def query_variants(record):
     return record.get("queryParts", [{"url": record.get("url")}])
 
 
-def disallow_system_equipment(url):
+def disallow_system_equipment(url, *, carry_loadout=False):
     pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     for key, value in pairs:
-        if key in {"emblem_count", "tactician_item_count"} or key.endswith("[unit_item_unique]"):
+        if key in {"emblem_count", "tactician_item_count"} or (key.endswith("[unit_item_unique]") and not carry_loadout):
             raise ValueError("体系均名须放开装备条件，另用特色样本")
         if key == "unit":
             for token in value.split(","):
@@ -1276,10 +1303,11 @@ def check_sample_bindings(placement, boards, current, errors):
             errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
         if row.get("systemSample"):
             try:
-                disallow_system_equipment(row["url"])
+                carry_loadout = "carryLoadout" in scope
+                disallow_system_equipment(row["url"], carry_loadout=carry_loadout)
                 for part in query_variants(row):
                     for url in part.values():
-                        disallow_system_equipment(url)
+                        disallow_system_equipment(url, carry_loadout=carry_loadout)
             except (ValueError, TypeError, KeyError, AttributeError) as error:
                 errors.append(f"{path}：{error}")
         units = board_units(board)

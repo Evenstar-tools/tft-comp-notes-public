@@ -222,6 +222,16 @@ test("an approved core replaces its native family once whether or not it specifi
   }
 });
 
+test("an approved hero core replaces its native rating and stays in the hero group", () => {
+  const core = {
+    systemSample: true, conditions: { kind: "core", teamId: team.id },
+    games: 7000, mean: 4.42, winRate: 0.05, topFourRate: 0.52,
+  };
+  const { comps } = build({ ...batch, rows: [row] }, [section], () => new Map([[team.id, core]]));
+  assert.deepEqual(comps.map(({ id, tier, mean, games }) => ({ id, tier, mean, games })),
+    [{ id: row.clusterId, tier: "hero-augment", mean: core.mean, games: core.games }]);
+});
+
 test("median is independent of input order", () => {
   const values = [0.4, 0.1, 0.7, 0.2];
   assert.equal(overviewMedian(values).toFixed(2), "0.30");

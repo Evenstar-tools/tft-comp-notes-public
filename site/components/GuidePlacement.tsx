@@ -90,7 +90,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   if (section.webStageStats?.[team.id] && boardLevel(section, team) !== boardPopulation(team)) return;
   const augment = heroAugmentForGuide(section);
   if ((section.category === heroAugmentCategory && !augment) || (team.publishedRosterNeedsReview && scope !== "augment")) return;
-  const augmentId = scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
+  const augmentId = systemOnly || scope === "fixed" || scope === "promotion" ? undefined : augment?.name;
   const data = section.gameData ?? season;
   const traitLevels = Object.fromEntries(traitCounts(team.pieces, data.units, data.traits, data.items).map(({ id, level }) => [id, level]));
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;
