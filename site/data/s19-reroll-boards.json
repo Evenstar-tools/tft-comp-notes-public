@@ -2667,12 +2667,35 @@
   },
   {
     "sectionId": "sample-block-0466",
-    "entryTeamId": "00000000-0000-4000-8000-000000000088",
+    "entryTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
     "stages": [
       {
         "teamId": "00000000-0000-4000-8000-000000000088",
         "name": "6级追三",
-        "notes": "六级追三星安妮，狗头来得多再一起追。两星狗头先扛，熊站他身后让安妮骑。缺熊用莉莉娅补双护卫，熊两星再接肉装。"
+        "notes": "六级追三星安妮，狗头来得多再一起追。两星狗头先扛，熊站他身后让安妮骑。缺熊用莉莉娅补双护卫，熊两星再接肉装。",
+        "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000035",
+        "name": "八级成型 · 五离子三天才",
+        "boardRole": "variant",
+        "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "notes": "格温没开，用旧五离子稳血。"
+      },
+      {
+        "teamId": "3668cf87-59d4-444c-ac9a-c3da39ea816a",
+        "name": "九级 · 补梅尔",
+        "boardRole": "stage",
+        "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "notes": "先来梅尔就补，开双法师和 R&B。"
+      },
+      {
+        "teamId": "5fbffcf8-a789-40e9-848c-7d039e389b20",
+        "name": "九级 · 补斯维因",
+        "boardRole": "stage",
+        "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "notes": "梅尔没到，先上两星斯维因开双法师。"
       }
     ],
     "edits": [

@@ -696,7 +696,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     if (isHeroList) {
       const rows = hasCurrentStats ? entry.rows.filter(({ stat, boards }) =>
         stat.heroAugment && boards.some(board => board.id === entry.team?.id)) : [];
-      return [{ ...primaryCard, rating: rows.length === 1 ? rows[0].stat : undefined }];
+      const core = entry.team && guideDirectoryCorePlacements(entry.section, entry.teams, familyStats,
+        recommendations?.reviewedRollingPatch, { systemOnly: true }).get(entry.team.id);
+      const rating = core?.mean !== undefined ? { ...core, mean: core.mean } : rows.length === 1 ? rows[0].stat : undefined;
+      return [{ ...primaryCard, rating, core }];
     }
     const cards: Card[] = [];
     for (const route of [entry, ...entry.siblings]) {
@@ -810,7 +813,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       // Keep the family ID for deduplication and trend links when the card uses a core sample.
       const families = !batch ? [] : guideFamilyRows(batch, data.id, section.id, entry.teams,
         { includeGuideOnly: false, includeTrendOnly: useOwnerOverrides });
-      const systemCores = useOwnerOverrides && !isHero
+      const systemCores = useOwnerOverrides
         ? guideDirectoryCorePlacements(section, entry.teams, familyStats, recommendations?.reviewedRollingPatch, { systemOnly: true })
         : undefined;
       const allows = (board: Team) => canShowBoard(section, board, activeRules, true) &&

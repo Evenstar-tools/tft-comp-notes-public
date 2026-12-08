@@ -10847,6 +10847,218 @@
       "mean": 1.68,
       "topFourRate": 1.0,
       "winRate": 0.5789473684210527
+    },
+    {
+      "sectionId": "sample-block-0466",
+      "conditions": {
+        "kind": "core",
+        "teamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "coreRoster": [
+          "annie"
+        ],
+        "traits": {
+          "ionic-spark": 7
+        },
+        "carryLoadout": {
+          "unitId": "annie",
+          "includeItems": [
+            "DA_ArchangelsStaff",
+            "DA_ArchangelsStaffRadiant",
+            "DA_Artifact_BlightingJewel",
+            "DA_Artifact_HorizonFocus",
+            "DA_Artifact_LichBane",
+            "DA_Artifact_Manazane",
+            "DA_BlueBuff",
+            "DA_BlueBuffRadiant",
+            "DA_HextechGunblade",
+            "DA_HextechGunbladeRadiant",
+            "DA_JeweledGauntlet",
+            "DA_JeweledGauntletRadiant",
+            "DA_Morellonomicon",
+            "DA_MorellonomiconRadiant",
+            "DA_NashorsTooth",
+            "DA_NashorsToothRadiant",
+            "DA_RabadonsDeathcap",
+            "DA_RabadonsDeathcap_Radiant",
+            "DA_SpearOfShojin",
+            "DA_SpearOfShojinRadiant",
+            "DA_VoidStaff",
+            "DA_VoidStaffRadiant"
+          ],
+          "excludeItems": [
+            "DA_AdaptiveHelm",
+            "DA_AdaptiveHelm_Radiant",
+            "DA_Artifact_DeathsDefiance",
+            "DA_Artifact_EternalPact",
+            "DA_Artifact_LightshieldCrest",
+            "DA_BrambleVest",
+            "DA_BrambleVestRadiant",
+            "DA_Crownguard",
+            "DA_CrownguardRadiant",
+            "DA_DragonsClaw",
+            "DA_DragonsClawRadiant",
+            "DA_Evenshroud",
+            "DA_EvenshroudRadiant",
+            "DA_GargoyleStoneplate",
+            "DA_GargoyleStoneplate_Radiant",
+            "DA_IonicSpark",
+            "DA_IonicSparkRadiant",
+            "DA_ProtectorsVow",
+            "DA_ProtectorsVowRadiant",
+            "DA_SpiritVisage",
+            "DA_SpiritVisage_Radiant",
+            "DA_SteadfastHeart",
+            "DA_SteadfastHeartRadiant",
+            "DA_SunfireCape",
+            "DA_SunfireCape_Radiant",
+            "DA_TitansResolve",
+            "DA_TitansResolve_Radiant",
+            "DA_WarmogsArmor",
+            "DA_WarmogsArmorRadiant"
+          ]
+        }
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "elise",
+        "gwen",
+        "k-sante",
+        "lux",
+        "shyvana",
+        "tibbers"
+      ],
+      "population": 8,
+      "sampleScope": "7 离子 · 安妮带法装、无坦装 · 不限星级、装备件数和结算人口",
+      "games": 6992,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Annie19-1%26DA_ArchangelsStaff-1%2CDA_Annie19-1%26DA_ArchangelsStaffRadiant-1%2CDA_Annie19-1%26DA_Artifact_BlightingJewel-1%2CDA_Annie19-1%26DA_Artifact_HorizonFocus-1%2CDA_Annie19-1%26DA_Artifact_LichBane-1%2CDA_Annie19-1%26DA_Artifact_Manazane-1%2CDA_Annie19-1%26DA_BlueBuff-1%2CDA_Annie19-1%26DA_BlueBuffRadiant-1%2CDA_Annie19-1%26DA_HextechGunblade-1%2CDA_Annie19-1%26DA_HextechGunbladeRadiant-1%2CDA_Annie19-1%26DA_JeweledGauntlet-1%2CDA_Annie19-1%26DA_JeweledGauntletRadiant-1%2CDA_Annie19-1%26DA_Morellonomicon-1%2CDA_Annie19-1%26DA_MorellonomiconRadiant-1%2CDA_Annie19-1%26DA_NashorsTooth-1%2CDA_Annie19-1%26DA_NashorsToothRadiant-1%2CDA_Annie19-1%26DA_RabadonsDeathcap-1%2CDA_Annie19-1%26DA_RabadonsDeathcap_Radiant-1%2CDA_Annie19-1%26DA_SpearOfShojin-1%2CDA_Annie19-1%26DA_SpearOfShojinRadiant-1%2CDA_Annie19-1%26DA_VoidStaff-1%2CDA_Annie19-1%26DA_VoidStaffRadiant-1&sf%5B1%5D%5B%21or%5D%5B0%5D%5Bunit_item_unique%5D=DA_Annie19-1%26DA_AdaptiveHelm-1%2CDA_Annie19-1%26DA_AdaptiveHelm_Radiant-1%2CDA_Annie19-1%26DA_Artifact_DeathsDefiance-1%2CDA_Annie19-1%26DA_Artifact_EternalPact-1%2CDA_Annie19-1%26DA_Artifact_LightshieldCrest-1%2CDA_Annie19-1%26DA_BrambleVest-1%2CDA_Annie19-1%26DA_BrambleVestRadiant-1%2CDA_Annie19-1%26DA_Crownguard-1%2CDA_Annie19-1%26DA_CrownguardRadiant-1%2CDA_Annie19-1%26DA_DragonsClaw-1%2CDA_Annie19-1%26DA_DragonsClawRadiant-1%2CDA_Annie19-1%26DA_Evenshroud-1%2CDA_Annie19-1%26DA_EvenshroudRadiant-1%2CDA_Annie19-1%26DA_GargoyleStoneplate-1%2CDA_Annie19-1%26DA_GargoyleStoneplate_Radiant-1%2CDA_Annie19-1%26DA_IonicSpark-1%2CDA_Annie19-1%26DA_IonicSparkRadiant-1%2CDA_Annie19-1%26DA_ProtectorsVow-1%2CDA_Annie19-1%26DA_ProtectorsVowRadiant-1%2CDA_Annie19-1%26DA_SpiritVisage-1%2CDA_Annie19-1%26DA_SpiritVisage_Radiant-1%2CDA_Annie19-1%26DA_SteadfastHeart-1%2CDA_Annie19-1%26DA_SteadfastHeartRadiant-1%2CDA_Annie19-1%26DA_SunfireCape-1%2CDA_Annie19-1%26DA_SunfireCape_Radiant-1%2CDA_Annie19-1%26DA_TitansResolve-1%2CDA_Annie19-1%26DA_TitansResolve_Radiant-1%2CDA_Annie19-1%26DA_WarmogsArmor-1%2CDA_Annie19-1%26DA_WarmogsArmorRadiant-1&trait=DA_IonicSpark19_3&unit=DA_Annie19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        375,
+        881,
+        1194,
+        1217,
+        1157,
+        1031,
+        718,
+        419
+      ],
+      "systemSample": true,
+      "sampleNote": "按七离子结算归组。安妮至少带一件法装，排除安妮实戴坦装。",
+      "observedOn": "2026-12-08",
+      "totalFinishes": 3435120,
+      "mean": 4.424485125858124,
+      "topFourRate": 0.5244565217391305,
+      "winRate": 0.05363272311212815
+    },
+    {
+      "sectionId": "sample-block-0466",
+      "conditions": {
+        "kind": "full",
+        "teamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "population": 8
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "elise",
+        "gwen",
+        "k-sante",
+        "lux",
+        "shyvana",
+        "tibbers"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 7 离子 · 不限星级与装备 · 无重复棋子",
+      "games": 1002,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&trait=DA_IonicSpark19_3&unit=DA_Annie19-1&unit=DA_Aurora19-1&unit=DA_Elise19-1&unit=DA_Gwen19-1&unit=DA_KSante19-1&unit=DA_Lux19-1&unit=DA_Shyvana19-1&unit=DA_Tibbers19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        18,
+        79,
+        191,
+        257,
+        218,
+        149,
+        71,
+        19
+      ],
+      "observedOn": "2026-12-08",
+      "mean": 4.4,
+      "topFourRate": 0.5439121756487026,
+      "winRate": 0.017964071856287425
+    },
+    {
+      "sectionId": "sample-block-0466",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3668cf87-59d4-444c-ac9a-c3da39ea816a",
+        "population": 9
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "elise",
+        "gwen",
+        "k-sante",
+        "lux",
+        "mel",
+        "shyvana",
+        "tibbers"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 7 离子 · 不限星级与装备 · 无重复棋子",
+      "games": 397,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_IonicSpark19_3&unit=DA_Annie19-1&unit=DA_Aurora19-1&unit=DA_Elise19-1&unit=DA_Gwen19-1&unit=DA_KSante19-1&unit=DA_Lux19-1&unit=DA_Mel19-1&unit=DA_Shyvana19-1&unit=DA_Tibbers19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        45,
+        121,
+        118,
+        62,
+        31,
+        14,
+        3,
+        3
+      ],
+      "observedOn": "2026-12-08",
+      "mean": 2.95,
+      "topFourRate": 0.871536523929471,
+      "winRate": 0.11335012594458438
+    },
+    {
+      "sectionId": "sample-block-0466",
+      "conditions": {
+        "kind": "full",
+        "teamId": "5fbffcf8-a789-40e9-848c-7d039e389b20",
+        "population": 9
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "elise",
+        "gwen",
+        "k-sante",
+        "lux",
+        "shyvana",
+        "swain",
+        "tibbers"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 7 离子 · 不限星级与装备 · 无重复棋子",
+      "games": 341,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_IonicSpark19_3&unit=DA_Annie19-1&unit=DA_Aurora19-1&unit=DA_Elise19-1&unit=DA_Gwen19-1&unit=DA_KSante19-1&unit=DA_Lux19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&unit=DA_Tibbers19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        37,
+        110,
+        105,
+        51,
+        24,
+        12,
+        2,
+        0
+      ],
+      "observedOn": "2026-12-08",
+      "mean": 2.88,
+      "topFourRate": 0.8885630498533724,
+      "winRate": 0.10850439882697947
     }
   ],
   "renataNasusReference": {

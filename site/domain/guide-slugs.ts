@@ -170,9 +170,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "d78a44d5-edd8-4481-8efb-35333087cd33": "lv8-ashe",
     "6e00b313-8db2-492c-b7da-b97f0f6dad44": "lv9-zac-zeri",
   } },
-  "sample-block-0466": { slug: "rider-annie", boards: {
+  "sample-block-0466": { slug: "rider-annie", searchAliases: { "lv8-seven-ionic": ["七离子安妮", "七离子骑熊", "奎桑提骑熊安妮"] }, boards: {
     "00000000-0000-4000-8000-000000000035": "lv8",
     "00000000-0000-4000-8000-000000000088": "lv6",
+    "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5": "lv8-seven-ionic",
+    "3668cf87-59d4-444c-ac9a-c3da39ea816a": "lv9-mel",
+    "5fbffcf8-a789-40e9-848c-7d039e389b20": "lv9-swain",
   } },
   "sample-block-0273": { slug: "bite-elise", boards: {
     "00000000-0000-4000-8000-000000000073": "lv5",

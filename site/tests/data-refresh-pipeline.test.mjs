@@ -162,6 +162,34 @@ test("trait partitions reject overlapping tiers, incomplete queries, and a misma
   }
 });
 
+test("an approved carry loadout uses the complete role lists and keeps other system queries equipment-free", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-placement.json");
+  const batch = readJson(file);
+  const index = batch.records.findIndex(row => row.conditions?.carryLoadout);
+  assert.ok(index >= 0);
+  const original = batch.records[index];
+  const exclusion = "sf[1][!or][0][unit_item_unique]";
+  const cases = [
+    [row => {
+      const source = new URL(row.url);
+      source.searchParams.set(exclusion, source.searchParams.get(exclusion).split(",").slice(1).join(","));
+      row.url = source.href;
+    }, /声明装备名单完全一致/],
+    [row => { delete row.conditions.carryLoadout; }, /体系均名须放开装备条件/],
+  ];
+  for (const [mutate, expected] of cases) {
+    const row = structuredClone(original);
+    mutate(row);
+    batch.records[index] = row;
+    writeFileSync(file, JSON.stringify(batch));
+    const result = run(cwd, "--verify");
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    assert.ok(JSON.parse(result.stdout).errors.some(error =>
+      error.includes(row.conditions.teamId) && expected.test(error)), result.stdout);
+  }
+});
+
 test("new regular routes require their own refreshable sample or an explicit review note", t => {
   const cwd = fixture(t, { gitRepository: true });
   const git = (...args) => {
