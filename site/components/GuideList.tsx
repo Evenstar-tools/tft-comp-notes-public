@@ -44,12 +44,11 @@ import { reorderRecommendation, type RecommendationSlot } from "./Recommendation
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
-import { GuideCardBoard, GuideQuickView } from "./GuideCardBoard";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
-import { decodeHomeGuideIndex } from "@/lib/home-guide-index";
+import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
@@ -62,6 +61,8 @@ const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => m
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
 });
 const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
+const GuideCardBoard = dynamic(() => import("./GuideCardBoard").then(module => module.GuideCardBoard));
+const GuideQuickView = dynamic(() => import("./GuideCardBoard").then(module => module.GuideQuickView));
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
@@ -135,8 +136,8 @@ const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } 
 const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
-export function GuideList({ index, season = currentSeason, initial = {}, initialSearch, overview, overviewTiers, overviewFeatures, overviewFamilies, patch, fromItem, checkedAt }: {
-  index: string; season?: Season; initial?: GuideFilters;
+export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, overview, overviewTiers, overviewFeatures, overviewFamilies, patch, fromItem, checkedAt }: {
+  index: string; template?: HomeGuideTemplate; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
   overview?: CompOverview;
   overviewTiers?: OverviewTiersByBoard;
@@ -148,7 +149,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   checkedAt: number;
 }) {
   const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
-    cardCopies, ownerHome, retainedHomeSelections } = useMemo(() => decodeHomeGuideIndex(index), [index]);
+    cardCopies, ownerHome, retainedHomeSelections } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;

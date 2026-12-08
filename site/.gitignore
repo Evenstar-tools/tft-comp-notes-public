@@ -12,6 +12,7 @@
 # Generated builds and framework state
 /dist/
 /.next/
+/.home-guides/
 /.vinext/
 /out/
 next-env.d.ts
