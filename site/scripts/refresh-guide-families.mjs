@@ -6,6 +6,7 @@ import { changeSignals, compatibleFamilyBoard, exactFamilyBoardSignature, heroAu
 import { crossCheck } from "./family-evidence.mjs";
 import { saveCompTrendBatch } from "./refresh-comp-trends.mjs";
 import { familyIsolationLimit, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
+import { refreshNativeGuideConditions } from "./native-guide-conditions.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -91,8 +92,8 @@ if (stats.filter_adjustment || stats.tft_set !== bindings.set || model.tft_set !
 }
 const groups = model.results.data.cluster_details;
 const history = await readJson(historyPath).catch(e=>{if(e.code==="ENOENT") return {}; throw e});
-async function fetchJson(url) {
-  const res = await fetch(url, {signal:AbortSignal.timeout(30000)});
+async function fetchJson(url, timeout = 30000) {
+  const res = await fetch(url, {signal:AbortSignal.timeout(timeout)});
   if (!res.ok) throw Error(url+" "+res.status);
   return res.json();
 }
@@ -240,7 +241,7 @@ await writeJson(historyPath,{latest:observation,previous:previous ?? null});
 rows.sort((a,b)=>a.mean-b.mean || b.games-a.games || a.clusterId.localeCompare(b.clusterId));
 const previousBatch = inGrace && [published, published.previous].find(batch =>
   batch?.seasonId === season.id && batch.queue === bindings.queue && Date.parse(batch.updatedAt) < patchStart);
-const { previous: _older, ...previousSnapshot } = previousBatch || {};
+const { previous: _older, conditionStats: _olderConditions, ...previousSnapshot } = previousBatch || {};
 const hiddenIds = new Set(isolatedBindings.map(row => row.clusterId));
 if (previousBatch && hiddenIds.size) {
   // The grace-period snapshot is still used for live recommendations.
@@ -253,10 +254,17 @@ const spansBuilds = Date.parse(updatedAt) - 3 * 86400000 < patchStart &&
   [prior, published, published.previous].some(batch =>
     batch?.seasonId === season.id && cohort.queueMatches(batch.queue) &&
     batch.sampleStatus !== "pending" && batch.patch === patch && (batch.build !== currentPatch.build || batch.spansBuilds));
+const conditionStats = await refreshNativeGuideConditions({
+  plans: await readJson(resolve(root, "data/native-guide-condition-queries.json")),
+  rows, priors: [prior, published], cohort, model: model.cluster_id, unitIds, seasonId: season.id, patchStart,
+  batchTime: stats.updated,
+  fetchJson: url => fetchJson(url, 12000),
+});
 const accepted={seasonId:season.id,set:bindings.set,queue:bindings.queue,patch,build:currentPatch.build,days:3,updatedAt,model:model.cluster_id,
   spansBuilds:spansBuilds || undefined,
   ...(!cohort.pbe && { rankedScope: "international" }),
-  source:"MetaTFT",sourceUrl,statsUrl,totalFinishes:total,rows,smallSamples,...isolation,previous:previousBatch ? previousSnapshot : undefined};
+  source:"MetaTFT",sourceUrl,statsUrl,totalFinishes:total,rows,smallSamples,...isolation,
+  ...(conditionStats.length && { conditionStats }), previous:previousBatch ? previousSnapshot : undefined};
 await writeJson(out,accepted);
 if (trendOutput) {
   await saveCompTrendBatch(resolve(trendOutput), accepted, { review: reviewSnapshot, patch: currentPatch, unitNames });

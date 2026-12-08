@@ -1,8 +1,8 @@
 import type { Section } from "./document";
-import type { Season, Team, Unit } from "./types";
+import type { Item, Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
 import type { GuideFeature, GuideFeatureSystem, PlacementRating } from "./guide-placement";
-import { currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import { currentFamilyConditionStats, currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "./reroll-stages.ts";
@@ -29,10 +29,12 @@ const meanFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, ma
 export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
 type Portrait = { name: string; src: string; fallback?: string };
+type OverviewItemCondition = { item: Item; unitName: string; games: number; mean: number };
 export type OverviewComp = {
   id: string; teamId: string; name: string; tier: OverviewGroup; guide: string; playstyle: "低费慢搜" | "84" | "95";
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
   features?: GuideFeature[];
+  itemConditions?: OverviewItemCondition[];
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
 };
 export type OverviewTiersByBoard = Partial<Record<string, OverviewGroup>>;
@@ -151,9 +153,16 @@ export function buildCompOverview(
       const [primary, secondary] = portraits(carryIds(stat.carryIds, section, landing, data), data.units, hasAsset);
       const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
       const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
+      const conditionStats = currentFamilyConditionStats(batch, data.id, patch, section.id, id);
+      const itemConditions = conditionStats?.items.flatMap(({ unitId, itemId, games, mean }) => {
+        const item = season.items.find(entry => entry.id === itemId) ?? data.items.find(entry => entry.id === itemId);
+        const unit = data.units.find(entry => entry.id === unitId);
+        return item && unit ? [{ item, unitName: unit.name, games, mean }] : [];
+      });
       candidates.push({
         id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds,
         features: featuresFor?.({ sectionId: section.id, teamId: team.id, clusterId: id }, stat.mean, data.id),
+        ...(itemConditions?.length ? { itemConditions } : undefined),
         guide: guideLink(section, landing.id), primary, secondary,
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
