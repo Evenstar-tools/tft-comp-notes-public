@@ -5,6 +5,32 @@ import selectionHistory from "../../data/augment-results.json" with { type: "jso
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+test("装备和纹章可以滚动剔除第六项之后的棋子", async t => {
+  await withSite(t, "wearer-exclusion-scroll", async site => {
+    const guest = await site.newPage("scroll-guest");
+    for (const path of ["/items?view=special", "/emblems"]) {
+      await goto(guest, path);
+      await guest.waitForLoadState("networkidle");
+      const input = guest.getByRole("combobox", { name: /^剔除棋子/ });
+      await input.click();
+      const list = guest.getByRole("listbox", { name: "可剔除棋子" });
+      const option = list.getByRole("option").nth(11);
+      await option.waitFor();
+      const name = (await option.innerText()).trim();
+      await list.hover();
+      await guest.mouse.wheel(0, 360);
+      await guest.waitForFunction(() => {
+        const list = document.querySelector('[aria-label="可剔除棋子"]');
+        return list && list.scrollTop > 0;
+      });
+      await option.click();
+      await input.press("Escape");
+      await guest.getByRole("button", { name: "恢复" + name, exact: true }).waitFor();
+      assert.ok(new URL(guest.url()).searchParams.get("exclude"));
+    }
+  });
+});
+
 test("游客从全部攻略的最新分栏看到编舞师阿狸拉露恩的原生体系均名", async t => {
   await withSite(t, "archive-family-mean", async site => {
     const guest = await site.newPage("archive-guest");
