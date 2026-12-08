@@ -290,9 +290,10 @@ test("Draven routes keep their boards and share a distinct all-level sample acro
 
 test("other authored branches retain independent cores and choose the best valid cluster as the default", () => {
   assert.deepEqual([3.99, 4.0, 4.34, 4.5, 4.51].map(systemMeanTone), ["strong", "middle", "middle", "middle", "weak"]);
-  const { systems: zeri } = guide(GUIDE_SECTION_IDS.edmZeri);
+  const { section: zeriSection, systems: zeri } = guide(GUIDE_SECTION_IDS.edmZeri);
   assert.deepEqual(zeri.map(system => system.teamId), ["0105", "0049", "1275"].map(id));
-  assert(zeri[0].boardIds.includes(id("0003")));
+  assert(zeri.every(system => !system.boardIds.includes(id("0003"))));
+  assert(sectionTeams(zeriSection).some(board => board.id === id("0003")));
   assert.match(zeri[1].title, /双电子.*女枪/);
   const { systems: kayle, comparison } = guide(GUIDE_SECTION_IDS.pentakillKayle);
   assert.deepEqual(kayle.map(system => system.teamId), [id("0064"), "19b143ef-e315-4b8e-8081-31e13a6ec3f0", id("0106")]);
