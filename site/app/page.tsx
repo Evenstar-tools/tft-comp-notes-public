@@ -148,7 +148,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
-            overview={showingOverview ? overview ?? undefined : undefined} overviewTiers={overview?.tierByBoard}
+            overview={filters.view === "tier-wall" ? overview ?? undefined : undefined} overviewTiers={overview?.tierByBoard}
             overviewFeatures={overview?.featuresByBoard}
             overviewFamilies={overview ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
               .map(({ id, tier, features }) => [id, { tier, features }])) : undefined}

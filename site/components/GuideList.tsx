@@ -62,7 +62,6 @@ const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => m
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
 });
 const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
-const CompBubbleChart = dynamic(() => import("./CompBubbleChart").then(module => module.CompBubbleChart));
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
@@ -1564,7 +1563,6 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
-      <CompBubbleChart model={overview} from={home} />
       {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
       {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
     </>}
