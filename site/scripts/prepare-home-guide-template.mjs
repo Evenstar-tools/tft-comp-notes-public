@@ -3,7 +3,7 @@ import { homeGuidePreview } from "../domain/home-guide-preview.ts";
 
 // Only copy fields of published repository boards used by the homepage.
 // Database content, including owner drafts, never enters the static bundle.
-export async function prepareHomeGuideTemplate() {
+async function prepareHomeGuideTemplate() {
   const publication = JSON.parse(await readFile("data/public-preview.json", "utf8"));
   const templates = Object.create(null);
   for (const section of publication.sections) {
@@ -22,3 +22,5 @@ export async function prepareHomeGuideTemplate() {
     await writeFile(file, contents, "utf8");
   }
 }
+
+await prepareHomeGuideTemplate();
