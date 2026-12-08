@@ -1,4 +1,5 @@
 import { unpackPublicPagePayload } from "./public-page-payload.ts";
+import type { CompOverview, OverviewFeaturesByBoard, OverviewTiersByBoard } from "../domain/comp-overview";
 import type { CompTrendModel } from "../domain/comp-trends";
 import type { ContentBlock, Publication, Section } from "../domain/document";
 import type { Team } from "../domain/types";
@@ -14,6 +15,10 @@ export type HomeGuideIndex = {
   cardCopies?: HomepageCardCopies;
   ownerHome?: HomeFields;
   retainedHomeSelections?: Publication["retainedHomeSelections"];
+  overview?: CompOverview;
+  overviewTiers?: OverviewTiersByBoard;
+  overviewFeatures?: OverviewFeaturesByBoard;
+  overviewFamilies?: Partial<Record<string, Pick<CompOverview["comps"][number], "tier" | "features">>>;
   trends?: CompTrendModel;
   artifactRanking?: ReturnType<typeof currentArtifactRanking>;
 };

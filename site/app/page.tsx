@@ -118,6 +118,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const heroGuides = guides.filter(section => section.category === heroAugmentCategory);
   const showingHeroAugments = filters.view === "hero-augments";
   const showingTrends = filters.view === "comp-trends";
+  const showingTiers = filters.view === "tier-wall";
   const regularGuides = guides.filter(section => section.category !== heroAugmentCategory);
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
@@ -144,13 +145,15 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               cardCopies: homepageCardCopies(live),
               ownerHome: live.ownerHome,
               retainedHomeSelections: live.retainedHomeSelections,
+              ...(showingTiers ? { overview: overview ?? undefined } : {
+                overviewTiers: overview?.tierByBoard,
+                overviewFeatures: overview?.featuresByBoard,
+              }),
+              overviewFamilies: overview ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
+                .map(({ id, tier, features }) => [id, { tier, features }])) : undefined,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
-            }), homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : "library")}
+            }), homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : showingTiers ? "tier-wall" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
-            overview={filters.view === "tier-wall" ? overview ?? undefined : undefined} overviewTiers={overview?.tierByBoard}
-            overviewFeatures={overview?.featuresByBoard}
-            overviewFamilies={overview ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
-              .map(({ id, tier, features }) => [id, { tier, features }])) : undefined}
             patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />
         </>
