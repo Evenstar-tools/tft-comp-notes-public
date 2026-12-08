@@ -1,3 +1,4 @@
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useId, useState, type ReactNode } from "react";
 import { Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
@@ -216,7 +217,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
                 {tier && !onEditTier && <RecommendationTierMark id={labelId + "-tier"} tier={tier} />}
                 <div className="home-patch-avatars" id={labelId + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
-                    <img className={"cost-" + unit.cost} src={unit.image} alt="" title={unit.name}
+                    <img className={"cost-" + unit.cost} src={smallPortrait(unit.image)} alt="" title={unit.name}
                       width={32} height={32} decoding="async" loading={priorityAvatars ? "eager" : "lazy"} fetchPriority={priorityAvatars ? "high" : undefined} />
                     {role && <small><span className="sr-only">{unit.name} </span>{role}
                       {context && <span className="home-patch-avatar-context" title={context.title}> · {context.label}</span>}

@@ -1,3 +1,4 @@
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { Fragment, useRef, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight, Lock } from "lucide-react";
 import { itemMap, season, traitMap, unitLabel } from "@/data";
@@ -106,7 +107,7 @@ export function HeroResultsTable({ stats, units, selectedId, onSelect, sort, set
               <button type="button" className={`hero-result-open cost-${unit.cost}`} aria-pressed={selected}
                 aria-label={`${unit.name}，${unit.cost}费${locked ? "，需要解锁" : ""}`} onClick={() => onSelect(unit.id)}>
                 <span className="hero-result-avatar" aria-hidden="true">
-                  <img src={unit.image} alt="" width={38} height={38} loading="lazy" decoding="async" />
+                  <img src={smallPortrait(unit.image)} alt="" width={38} height={38} loading="lazy" decoding="async" />
                   <b>{unit.cost}</b>
                 </span>
                 <span className="hero-result-name">
