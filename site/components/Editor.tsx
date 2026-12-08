@@ -1,13 +1,14 @@
 "use client";
 import { EditorArtContext } from "./GameIconImage";
 import { editorArt } from "./editor-art";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { editableTeamConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
 import { boardContentVersion } from "@/domain/published-board-layout";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import { season } from "@/data";
+import { unpackPublicPagePayload } from "@/lib/public-page-payload";
 import { readTeamStage } from "@/domain/team-stages";
 import type { Team } from "@/domain/types";
 import { EditorConditions } from "./EditorConditions";
@@ -31,12 +32,13 @@ import { EditorDossier } from "./editor/EditorDossier";
 import { EditorWorkspaceSide } from "./editor/EditorWorkspaceSide";
 import "./editor-workspace.css";
 
-export function Editor({ ownerMode = false, initialTeams, commonItems, gearSource }: {
+export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gearSource }: {
   ownerMode?: boolean;
   initialTeams?: Team[];
-  commonItems: Record<string, HeroItemSample[]>;
+  packedCommonItems: string;
   gearSource: HeroItemSource;
 }) {
+  const commonItems = useMemo(() => unpackPublicPagePayload<Record<string, HeroItemSample[]>>(packedCommonItems), [packedCommonItems]);
   const params = useSearchParams();
   const source = useEditorSource(params, ownerMode);
   const { guideBoardSource, setGuideBoardSource, guideTarget } = source;

@@ -52,7 +52,7 @@ import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-i
 import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
-import { compTiers, overviewMeanLabel, type CompOverview, type OverviewFeaturesByBoard, type OverviewTiersByBoard } from "@/domain/comp-overview";
+import { compTiers, overviewMeanLabel } from "@/domain/comp-overview";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
@@ -136,20 +136,18 @@ const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } 
 const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
-export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, overview, overviewTiers, overviewFeatures, overviewFamilies, patch, fromItem, checkedAt }: {
+export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, patch, fromItem, checkedAt }: {
   index: string; template?: HomeGuideTemplate; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
-  overview?: CompOverview;
-  overviewTiers?: OverviewTiersByBoard;
-  overviewFeatures?: OverviewFeaturesByBoard;
-  overviewFamilies?: Partial<Record<string, Pick<CompOverview["comps"][number], "tier" | "features">>>;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
     metaTftPatch: { patch: string; bPatch?: string }; tierFilter?: string | string[]; patchWindowDays?: number };
   fromItem?: string;
   checkedAt: number;
 }) {
   const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
-    cardCopies, ownerHome, retainedHomeSelections } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
+    cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies,
+    overviewTiers = overview?.tierByBoard, overviewFeatures = overview?.featuresByBoard,
+  } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
