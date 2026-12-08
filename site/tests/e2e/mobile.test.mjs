@@ -86,8 +86,16 @@ test("手机端首页、梯队、阵容趋势、攻略和发布管理无横向�
     const builds = guest.locator(".conditional-gear");
     await builds.getByRole("heading", { name: "三件套", exact: true }).waitFor();
     await builds.getByRole("cell", { name: "200", exact: true }).waitFor();
-    await builds.getByRole("combobox", { name: "星级" }).selectOption("3");
+    const singles = guest.getByRole("region", { name: "单件装备" });
+    const stars = guest.getByRole("combobox", { name: "星级" });
+    assert.equal(await stars.count(), 1);
+    await singles.getByRole("cell", { name: "+1.24", exact: true }).waitFor();
+    await stars.selectOption("3");
     await builds.getByRole("cell", { name: "300", exact: true }).waitFor();
+    await singles.getByRole("cell", { name: "−2.00", exact: true }).waitFor();
+    await stars.selectOption("1");
+    await singles.getByRole("status").filter({ hasText: "暂无达到 100 场的单件样本" }).waitFor();
+    await builds.getByRole("cell", { name: "100", exact: true }).waitFor();
     await assertNoHorizontalOverflow(guest);
 
     await goto(guest, guidePath);

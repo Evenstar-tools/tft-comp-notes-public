@@ -57,6 +57,35 @@ globalThis.fetch = async (input, init = {}) => {
       placement_count: [stars * 100, 0, 0, 0, 0, 0, 0, 0],
     }] });
   }
+  if (url.origin === "https://api-hc.metatft.com" &&
+      ["/tft-stat-api/unit_detail_overall", "/tft-stat-api/unit_detail_items"].includes(url.pathname)) {
+    const { metaTftPatch: patch, tierFilter = [], patchWindowDays = 3 } = JSON.parse(readFileSync(new URL("../../../data/current-patch.json", import.meta.url), "utf8"));
+    const filter = url.searchParams;
+    const unit = filter.get("unit");
+    const stars = Number(filter.get("tier"));
+    const overall = url.pathname.endsWith("_overall");
+    if (filter.get("queue") !== "1100" || filter.get("patch") !== patch.patch ||
+        (filter.get("b_patch") ?? "") !== (patch.bPatch ?? "") || filter.get("days") !== String(patchWindowDays) ||
+        (filter.get("rank") ?? "") !== [...tierFilter].sort().join(",") || filter.get("permit_filter_adjustment") !== "false" ||
+        (!overall && (![1, 2, 3].includes(stars) || filter.get("num_items") !== "3"))) {
+      return Response.json({ error: "wrong unit comparison cohort" }, { status: 400 });
+    }
+    const base = { unit, tft_set: "TFTSet19", queue_id: 1100 };
+    const levels = unit === "DA_Katarina19" ? [
+      { lvl_items: ["1", "3"], places: [60, 0, 0, 0, 0, 0, 0, 0] },
+      { lvl_items: ["2", "3"], places: [200, 100, 100, 200, 0, 0, 0, 0] },
+      { lvl_items: ["2", "2"], places: [0, 0, 0, 0, 0, 0, 0, 10000] },
+      { lvl_items: ["3", "3"], places: [300, 0, 400, 0, 0, 0, 0, 0] },
+    ] : [];
+    if (overall) return Response.json({ ...base, levels });
+    const wearers = {
+      1: [60, 0, 0, 0, 0, 0, 0, 0],
+      2: [50, 0, 0, 150, 0, 0, 0, 0],
+      3: [300, 0, 0, 0, 0, 0, 0, 0],
+    };
+    const items = levels.length ? [{ itemName: "DA_EdgeOfNight-1", places: wearers[stars] }] : [];
+    return Response.json({ ...base, tier: stars, num_items: 3, items });
+  }
   if (url.host === "accounts.feishu.cn" && url.pathname === "/oauth/v3/token") {
     return Response.json({ code: 0, access_token: "fake", expires_in: 7200 });
   }

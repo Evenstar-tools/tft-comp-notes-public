@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { itemMap } from "@/data";
 import itemReference from "@/data/item-reference.json";
@@ -24,6 +24,7 @@ const lockableItems = [...itemMap.values()].filter(item =>
   item.category === "completed" && item.id !== "TFT_Item_ThiefsGloves" && sourceItems[item.id]?.pbeId
 );
 const lockableIds = new Set(lockableItems.map(item => item.id));
+const comparisonHint = "同星级、同为三件装的样本中，带此装备与没带此装备的均名差，按 MetaTFT 口径做样本修正。负数表示名次靠前。";
 
 export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
   unit: Unit; items: HeroItemSample[]; gearSource: HeroItemSource; period?: string; sectionId?: string;
@@ -35,17 +36,41 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
   const lockTrigger = useRef<HTMLButtonElement>(null);
   const supportsBuilds = Boolean(gearBuildCohort() && gearBuildUnit(unit.id));
   const supportsItemLock = supportsBuilds && Boolean(gearBuildCohort(period));
-  const sampledItems = items.map(row => ({ ...row, item: itemMap.get(row.itemId) }));
+  const supportsComparison = supportsItemLock && gearBuildCohort(period)?.queue === "1100";
+  const [stars, setStars] = useState(2);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ key: string; rows: HeroItemSample[] | null }>();
+  const query = new URLSearchParams({ unit: unit.id, stars: String(stars), view: "single" });
+  if (period) query.set("stats", period);
+  const request = supportsComparison ? "/api/gear-builds?" + query : undefined;
+  const requestKey = request + "/" + attempt;
+  useEffect(() => {
+    if (!request) return;
+    const controller = new AbortController();
+    fetch(request, { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error("Item samples unavailable");
+      const { rows } = await response.json() as { rows: HeroItemSample[] };
+      if (!Array.isArray(rows)) throw new Error("Invalid item samples");
+      if (!controller.signal.aborted) setResult({ key: requestKey, rows });
+    }).catch(() => {
+      if (!controller.signal.aborted) setResult({ key: requestKey, rows: null });
+    });
+    return () => controller.abort();
+  }, [request, requestKey]);
+  const comparison = result?.key === requestKey ? result.rows : undefined;
+  const hint = supportsComparison ? comparisonHint : heroItemDeltaHint;
+  const visibleSamples = supportsComparison ? comparison ?? [] : items;
+  const sampledItems = visibleSamples.map(row => ({ ...row, item: itemMap.get(row.itemId) }));
   const hasPlacementDelta = sampledItems.some(row => row.item && row.placementDelta !== undefined);
-  const firstWithSample = sampledItems.find(row => lockableIds.has(row.itemId))?.item;
-  const defaultItem = firstWithSample ?? lockableItems[0];
+  const firstWithSample = items.find(row => lockableIds.has(row.itemId));
+  const defaultItem = (firstWithSample && itemMap.get(firstWithSample.itemId)) ?? lockableItems[0];
   const defaultIds = defaultItem ? [defaultItem.id] : [];
   const lockedIds = choice?.unitId === unit.id ? choice.itemIds : defaultIds;
   const lockedItems = lockedIds.flatMap(id => itemMap.get(id) ?? []);
   const atLimit = lockedIds.length >= maxLockedGearItems;
-  const order = new Map(sampledItems.map(({ itemId }, index) => [itemId, index]));
+  const order = new Map(items.map(({ itemId }, index) => [itemId, index]));
   const orderedItems = [...lockableItems].sort((a, b) =>
-    (order.get(a.id) ?? sampledItems.length) - (order.get(b.id) ?? sampledItems.length) ||
+    (order.get(a.id) ?? items.length) - (order.get(b.id) ?? items.length) ||
     itemName(a).localeCompare(itemName(b), "zh-CN")
   );
   const visibleItems = orderedItems.filter(item => gearMatches(item, gearQuery.trim()));
@@ -66,6 +91,12 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
   }
 
   return <div className="hero-loadout" id={sectionId} tabIndex={sectionId ? -1 : undefined}>
+    {supportsComparison && <div className="hero-loadout-scope">
+      <label>星级 <select value={stars} onChange={event => setStars(Number(event.target.value))}>
+        {[1, 2, 3].map(value => <option key={value} value={value}>{value} 星</option>)}
+      </select></label>
+      <span>三件装样本</span>
+    </div>}
     <section className="hero-loadout-items" aria-label="单件装备">
       <header>
         <h3>单件装备</h3>
@@ -74,10 +105,11 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
           <a className="hero-loadout-all text-link" href={withStatPeriod(gearHref("all", undefined, { wearer: unit.id }), period)}>查看全部装备<ArrowUpRight size={13} aria-hidden="true" /></a>
         </div>
       </header>
+      {!supportsComparison && sampledItems.length > 0 && <p className="hero-loadout-empty">全部星级 · 不限件数</p>}
       {sampledItems.length ? <table>
         <thead><tr>
           <th scope="col">装备</th><th scope="col">场数</th><th scope="col">均名</th>
-          {hasPlacementDelta && <th scope="col" title={heroItemDeltaHint}>名次差</th>}
+          {hasPlacementDelta && <th scope="col" title={hint}>名次差</th>}
           <th scope="col">携带率</th>
         </tr></thead>
         <tbody>{sampledItems.map(({ itemId, item, games, mean, rate, placementDelta }) => {
@@ -99,14 +131,20 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
             </div></th>
             <td>{formatGameCount(games)}</td>
             <td>{mean?.toFixed(2) ?? "—"}</td>
-            {hasPlacementDelta && <td>{placementDelta === undefined ? "—" : <HeroItemPlacementDelta value={placementDelta} />}</td>}
+            {hasPlacementDelta && <td>{placementDelta === undefined ? "—" : <HeroItemPlacementDelta value={placementDelta} hint={hint} />}</td>}
             <td>{typeof rate === "number" ? ratio.format(rate) : "—"}</td>
           </tr>;
         })}</tbody>
-      </table> : <p className="hero-loadout-empty">暂无达到 {gearSource.minGames} 场的单件样本。</p>}
+      </table> : supportsComparison && comparison === undefined
+        ? <p className="hero-loadout-empty" role="status">正在查单件装备…</p>
+        : supportsComparison && comparison === null
+          ? <div className="hero-loadout-empty" role="status">
+            单件装备暂不可用。<button type="button" className="conditional-gear-more" onClick={() => setAttempt(value => value + 1)}>重试</button>
+          </div>
+          : <p className="hero-loadout-empty" role="status">暂无达到 {gearSource.minGames} 场的单件样本。</p>}
     </section>
     {supportsBuilds && <div className="hero-loadout-builds" id={buildId} ref={builds}>
-      <ConditionalGear lockedItems={supportsItemLock ? lockedItems : []} wearer={unit.id} fixedWearer period={period} holdControl={supportsItemLock ?
+      <ConditionalGear lockedItems={supportsItemLock ? lockedItems : []} wearer={unit.id} fixedWearer period={period} selectedStars={supportsComparison ? stars : undefined} holdControl={supportsItemLock ?
         <Popover onOpenChange={open => { if (!open) setGearQuery(""); }}>
           <PopoverTrigger asChild>
             <button type="button" className="hero-loadout-lock" ref={lockTrigger}

@@ -12,6 +12,27 @@
   background: var(--panel);
 }
 .hero-loadout > :only-child { grid-column: 1 / -1; }
+.hero-loadout > .hero-loadout-scope {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.hero-loadout-scope label { display: inline-flex; align-items: center; gap: 6px; }
+.hero-loadout-scope select {
+  min-height: 36px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text);
+}
 .hero-loadout-builds { scroll-margin-top: calc(var(--masthead-height) + 12px); }
 .hero-loadout .conditional-gear { padding: 0; }
 .hero-loadout .conditional-gear-title h3,
@@ -170,6 +191,7 @@ button.hero-loadout-pick[aria-pressed=true] { background: var(--raised); border-
 @media (max-width: 760px) {
   .hero-loadout { gap: 10px; }
   .hero-loadout > * { padding: 12px; }
+  .hero-loadout-scope select,
   .hero-loadout-lock,
   .hero-loadout-lock-option,
   .hero-loadout-pick { min-height: 42px; }
