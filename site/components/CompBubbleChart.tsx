@@ -10,7 +10,7 @@ const quadrants = ["冷门高上限", "热门强势", "冷门低上限", "热门
 const winRateTicks = [0, 0.2, 0.4, 0.6, 0.8, 1];
 const markerSize = (topFourRate: number, compact: boolean) => compact ? 18 + 14 * topFourRate : 24 + 17 * topFourRate;
 
-export function CompBubbleChart({ model, from }: { model?: CompOverview; from: string }) {
+export function CompBubbleChart({ model, from, cohortLabel }: { model?: CompOverview; from: string; cohortLabel?: string }) {
   const [filter, setFilter] = useState<BubbleFilter>("all");
   const heroView = filter === overviewHeroGroup.id;
   const comps = useMemo(() => model?.comps.filter(comp => (comp.tier === overviewHeroGroup.id) === heroView) ?? [],
@@ -20,8 +20,8 @@ export function CompBubbleChart({ model, from }: { model?: CompOverview; from: s
   return <section className="comp-overview comp-bubble-chart" aria-labelledby="comp-bubble-title">
     <header className="comp-overview-header">
       <h2 id="comp-bubble-title">四象限强度</h2>
-      {model && plotted.length > 0 && <p>
-        {plotted.length} {sampleLabel}</p>}
+      {plotted.length > 0 ? <p>{cohortLabel && cohortLabel + " · "}{plotted.length} {sampleLabel}</p> :
+        cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
     </header>
     {model?.comps.length ? <CompBubblePlot comps={comps} filter={filter} onFilter={setFilter} from={from} /> :
       <p className="comp-overview-empty">当前版本暂无可比体系样本。</p>}

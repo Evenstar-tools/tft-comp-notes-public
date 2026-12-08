@@ -103,5 +103,5 @@ test("an early board's lineup sample cannot hide the approved system and feature
   const system = guideCorePlacement(section, boards, first.id);
   assert.equal(system?.systemSample, true);
   const features = guideFeaturesForSystem({ sectionId: section.id, teamId: system.conditions.teamId }, system.mean, season.id);
-  assert.deepEqual(features.map(feature => feature.label), ["转"]);
+  assert.deepEqual(features.map(feature => feature.label), ["有转"]);
 });

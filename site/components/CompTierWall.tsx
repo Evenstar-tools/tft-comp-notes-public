@@ -8,8 +8,9 @@ import { ItemIcon } from "./ItemIcon";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
-export function CompTierWall({ model, from, conditions, items, onEditCondition }: {
+export function CompTierWall({ model, from, conditions, items, cohortLabel, onEditCondition }: {
   model?: CompOverview; from: string; conditions?: HomeFields["tierConditions"]; items: Item[]; onEditCondition?: (teamId: string) => void;
+  cohortLabel?: string;
 }) {
   const selection = useCompOverviewSelection(true);
   const lines = model?.tierLines;
@@ -17,12 +18,12 @@ export function CompTierWall({ model, from, conditions, items, onEditCondition }
   return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title">
     <header className="comp-overview-header">
       <h2 id="comp-tier-wall-title">梯队速览</h2>
-      {!!model?.comps.length && <p>{model.comps.length} 套阵容
+      {model?.comps.length ? <p>{cohortLabel && cohortLabel + " · "}{model.comps.length} 套阵容
         {lines && <> · <span className="comp-tier-lines" title={lines.fallback ? "常规体系少于 8 套，使用固定分档线" : "按本批常规体系分布计算"}>
           <span>T0 ≤ {lines.t0.toFixed(2)}（登顶率 ≥ {new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 2 }).format(lines.winRate)}）</span>
           {" · "}<span>T1 ≤ {lines.t1.toFixed(2)}</span>{" · "}<span>陷阱 ≥ {lines.trap.toFixed(2)}</span>
         </span></>}
-      </p>}
+      </p> : cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
     </header>
     {model?.comps.length ? overviewGroups.map(tier => {
       const comps = model.comps.filter(comp => comp.tier === tier.id);
