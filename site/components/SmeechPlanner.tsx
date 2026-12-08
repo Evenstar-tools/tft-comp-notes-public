@@ -1,5 +1,6 @@
 "use client";
 
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { Select } from "@base-ui/react/select";
@@ -30,7 +31,7 @@ const medleyGroups = catalog.groups.map(({ number, unitIds }) => ({
 }));
 
 function Avatar({ unit, size }: { unit: Unit; size: number }) {
-  return <Image className="smeech-avatar" src={unit.image} alt="" width={size} height={size} unoptimized />;
+  return <Image className="smeech-avatar" src={smallPortrait(unit.image)} alt="" width={size} height={size} unoptimized />;
 }
 
 function MedleyGroupPicker({ selected, onSelect }: { selected?: number; onSelect: (number?: number) => void }) {

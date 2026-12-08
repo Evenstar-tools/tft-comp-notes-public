@@ -10,6 +10,7 @@
 !/.yarn/versions/
 
 # Generated builds and framework state
+/public/assets/datatft/*-portrait.webp
 /dist/
 /.next/
 /.vinext/

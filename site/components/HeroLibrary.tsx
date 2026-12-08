@@ -1,4 +1,5 @@
 "use client";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { itemMap, season, unitMap, traitMap } from "@/data";
@@ -68,7 +69,7 @@ function HeroUnlockList({ units, onSelect }: { units: Unit[]; onSelect: (id: str
         {units.filter(unit => unit.cost === cost).map(unit => <li key={unit.id}>
           <button type="button" onClick={() => onSelect(unit.id)}
             aria-label={unit.name} aria-describedby={`unlock-${unit.id}`}>
-            {unit.image && <img src={unit.image} alt="" width={42} height={42} loading="lazy" />}
+            {unit.image && <img src={smallPortrait(unit.image)} alt="" width={42} height={42} loading="lazy" />}
             <span><strong>{unit.name}</strong><span id={`unlock-${unit.id}`}>{unlockText(unit)}</span></span>
           </button>
         </li>)}
