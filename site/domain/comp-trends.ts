@@ -20,7 +20,7 @@ export type TrendTrack = {
 export type TrendPatch = { at: string; label: string; href?: string };
 export type TrendDiscovery = {
   id: string; name: string; at: string; kind: "新阵容" | "打法变化";
-  patch: string; reason: string; status?: string; href?: string; games?: number; mean?: number;
+  patch: string; sampleScope?: string; reason: string; status?: string; href?: string; games?: number; mean?: number;
 };
 export type CompTrendModel = {
   scope: string; note?: string; currentPatchPending?: boolean;
@@ -300,6 +300,7 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     ].filter(Boolean);
     return labels.length ? [{ at: batch.capturedAt, label: labels.join(" · ") }] : [];
   });
+  const hasRankedScopes = archive.some(batch => batchRank(batch));
   const seenEvents = new Set<string>();
   const discoveries = [...history.discoveries].sort((left, right) =>
     (batchIndex.get(right.batchId)?.index ?? -1) - (batchIndex.get(left.batchId)?.index ?? -1) ||
@@ -307,14 +308,15 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
   ).flatMap<TrendDiscovery>(event => {
     const entry = batchIndex.get(event.batchId);
     if (!entry || !["new", "change"].includes(event.kind)) return [];
-    const key = [entry.batch.model, event.clusterId ?? event.id, event.kind, event.reason].join("|");
+    const sampleScope = hasRankedScopes ? `${rankLabel(batchRank(entry.batch))} · 近 ${entry.batch.windowDays} 天` : undefined;
+    const key = [entry.batch.model, event.clusterId ?? event.id, event.kind, event.reason, sampleScope].join("|");
     if (seenEvents.has(key)) return [];
     seenEvents.add(key);
     const local = event.sectionId && guideHref(event.sectionId, event.teamId, boards);
     return [{
       id: event.id, name: displayGuideName(event.name), at: entry.batch.capturedAt,
       kind: event.kind === "change" ? "打法变化" : "新阵容",
-      patch: entry.batch.patch,
+      patch: entry.batch.patch, sampleScope,
       reason: displayTraitNames(event.reason ?? "")
         .replace("尚未关联攻略，核对是否补变阵", "未收录")
         .replace("历史攻略关联待复核", "旧攻略关联")

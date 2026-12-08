@@ -262,13 +262,15 @@ export function canRankRecommendations(stats: RecommendationStats, seasonId: str
   build: string;
   effectiveAt: string;
   tierFilter?: string | string[];
+  patchWindowDays?: number;
   metaTftPatch?: { patch: string; bPatch?: string };
 }) {
   const scope = editionScope(seasonId);
   const expected = patch.metaTftPatch;
   const end = Date.parse(stats.updatedAt ?? "");
   const start = end - stats.hours * 3600000;
-  return stats.seasonId === seasonId && stats.build === patch.build && normalizeRank(patch.tierFilter) === normalizeRank(stats.rank) &&
+  return patch.patchWindowDays === undefined && stats.seasonId === seasonId && stats.build === patch.build &&
+    normalizeRank(patch.tierFilter) === normalizeRank(stats.rank) &&
     (!scope || matchesEditionQueue(scope, stats.queue)) &&
     (!expected || stats.patch === expected.patch + (expected.bPatch ?? "")) &&
     stats.hours > 0 && start >= Date.parse(patch.effectiveAt);

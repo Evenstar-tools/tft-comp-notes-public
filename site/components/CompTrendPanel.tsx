@@ -111,7 +111,7 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
   const ranked = model.tracks;
   const discoveryGroups = new Map<string, TrendDiscovery[]>();
   for (const item of model.discoveries) {
-    const key = item.at.slice(0, 10) + "|" + item.patch;
+    const key = [item.at.slice(0, 10), item.patch, item.sampleScope].join("|");
     const items = discoveryGroups.get(key);
     if (items) items.push(item);
     else discoveryGroups.set(key, [item]);
@@ -280,9 +280,10 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
     {model.discoveries.length > 0 && <details className="comp-trend-watch">
       <summary><span>阵容线索</span><span>{model.discoveries.length} 条</span></summary>
       {[...discoveryGroups].map(([key, items]) => {
-        const { at, patch } = items[0];
+        const { at, patch, sampleScope } = items[0];
         return <section key={key} className="comp-trend-discovery-group">
-          <h3><time dateTime={at.slice(0, 10)}>{archiveDay.format(new Date(at))}</time><span>{patch}</span></h3>
+          <h3><time dateTime={at.slice(0, 10)}>{archiveDay.format(new Date(at))}</time>
+            <span>{[patch, sampleScope].filter(Boolean).join(" · ")}</span></h3>
           <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} from={from} />)}</ul>
         </section>;
       })}

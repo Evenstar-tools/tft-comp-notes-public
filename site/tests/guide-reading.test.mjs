@@ -408,6 +408,8 @@ test("recommendations compare a single patch window and use the intended roll pl
   const patch = { build: "6013636", effectiveAt: "2026-11-22T00:53:38Z" };
   const stats = { seasonId: "S19", build: patch.build, updatedAt: "2026-11-22T17:06:44Z", hours: 6 };
   assert.equal(canRankRecommendations(stats, "S19", patch), true);
+  assert.equal(canRankRecommendations({ ...stats, hours: 2, rank: "PLATINUM" }, "S19",
+    { ...patch, tierFilter: ["PLATINUM"], patchWindowDays: 30 }), false);
   assert.equal(canRankRecommendations({ ...stats, hours: 24 }, "S19", patch), false);
   assert.equal(canRankRecommendations({ ...stats, build: "prior" }, "S19", patch), false);
   assert.equal(canRankRecommendations(stats, "S18", patch), false);

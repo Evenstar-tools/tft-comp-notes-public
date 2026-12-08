@@ -291,6 +291,19 @@ test("a repeated discovery from one model is shown once with its most recent obs
   assert.deepEqual(trend.discoveries.map(event => [event.id, event.at]), [["latest-event", latest.capturedAt]]);
 });
 
+test("ranked discoveries retain their sampling scopes on the day of a cohort switch", () => {
+  const older = { ...oldBatches[0], capturedAt: "2026-12-08T04:37:00Z" };
+  const latest = { ...older, id: "platinum", capturedAt: "2026-12-08T07:23:00Z", windowDays: 1,
+    rank: "PLATINUM,EMERALD,DIAMOND,MASTER,GRANDMASTER,CHALLENGER" };
+  const discovery = { clusterId: "test-comp", name: "待核体系", kind: "new", reason: "需核定棋盘" };
+  const live = { ...season, id: "s19-live" };
+  const trend = build({ ...archive, seasonId: live.id, queue: "RANKED", scope: "international",
+    batches: [older, latest],
+    discoveries: [older, latest].map(batch => ({ ...discovery, id: batch.id, batchId: batch.id })),
+  }, live);
+  assert.deepEqual(trend.discoveries.map(event => event.sampleScope), ["白金以上 · 近 1 天", "全段位 · 近 3 天"]);
+});
+
 test("the trend chart spans the same observed dates for the ten latest-ranked comps", () => {
   const dates = ["2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25"];
   const batches = dates.map((day, i) => ({ ...archive.batches[0], capturedAt: day + "T15:00:00Z", id: String(i) }));
