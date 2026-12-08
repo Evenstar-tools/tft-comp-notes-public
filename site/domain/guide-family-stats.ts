@@ -27,6 +27,16 @@ export type GuideFamilySmallSample = Omit<GuideFamilyStat, "mean" | "winRate" | 
   topFourRate: number | null;
 };
 
+export type GuideFamilyConditionStats = {
+  sectionId: string;
+  teamId: string;
+  clusterId: string;
+  observedAt: string;
+  sourceUrl: string;
+  baseline: { games: number; mean: number };
+  items: { unitId: string; itemId: string; games: number; mean: number }[];
+};
+
 export interface GuideFamilyBatch {
   seasonId: string;
   queue: string;
@@ -39,6 +49,7 @@ export interface GuideFamilyBatch {
   rows: GuideFamilyStat[];
   smallSamples?: GuideFamilySmallSample[];
   isolatedBindings?: { clusterId: string | number }[];
+  conditionStats?: GuideFamilyConditionStats[];
 }
 
 export const guideFamilyMinGames = 100;
@@ -101,6 +112,15 @@ export function currentFamilyBatch(
   return Boolean(source && current && source[1] === current[1] &&
     (batch.build && patch.build ? batch.build === patch.build :
       !source[2] || !current[2] || source[2].toLowerCase() === current[2].toLowerCase()));
+}
+
+export function currentFamilyConditionStats(batch: GuideFamilyBatch, seasonId: string, patch: FamilyPatch | undefined,
+  sectionId: string, clusterId?: string | number) {
+  if (!patch?.build || batch.build !== patch.build || !currentFamilyBatch(batch, seasonId, patch)) return;
+  return batch.conditionStats?.find(sample => sample.sectionId === sectionId &&
+    (clusterId === undefined || sample.clusterId === String(clusterId)) &&
+    Date.parse(sample.observedAt) >= Date.parse(patch.effectiveAt) &&
+    batch.rows.some(row => row.sectionId === sectionId && row.teamId === sample.teamId && String(row.clusterId) === sample.clusterId));
 }
 
 export function currentRecommendationEvidence(
@@ -392,17 +412,19 @@ export function familyRosterMatches(stat: Pick<GuideFamilyStat, "boardSignatures
     (!team.publishedRosterChanged || stat.boardSignatures?.[team.id] === boardQuerySignature(team.pieces));
 }
 
-export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, sectionId: string, teams: Team[], { includeSmallSamples = false } = {}) {
+export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, sectionId: string, teams: Team[],
+  { includeSmallSamples = false, includeGuideOnly = true } = {}) {
   if (batch.seasonId !== seasonId || !batch.patch || !batch.updatedAt || batch.days < 1) return [];
+  const visibleTeams = includeGuideOnly ? teams : teams.filter(team => !team.guideOnly);
   const rows: GuideFamilySmallSample[] = includeSmallSamples ? [...batch.rows, ...(batch.smallSamples ?? [])] : batch.rows;
   return rows.flatMap(stat => {
     const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < guideFamilyMinGames;
     if (stat.sectionId !== sectionId || (!countOnly && recommendationTier(stat) === "review")) return [];
-    const team = stat.teamId ? teams.find(t => t.id === stat.teamId) : teams[0];
-    if (!team || !familyRosterMatches(stat, team)) return [];
+    const team = stat.teamId ? visibleTeams.find(t => t.id === stat.teamId) : teams[0];
+    if (!team || (!includeGuideOnly && team.guideOnly) || !familyRosterMatches(stat, team)) return [];
     // The collector has not checked alternate board links for count-only samples.
     const ids = new Set(countOnly ? [team.id] : familyBoardIds(stat, team.id));
-    const boards = [...ids].flatMap(id => teams.find(option => option.id === id && familyRosterMatches(stat, option)) ?? []);
+    const boards = [...ids].flatMap(id => visibleTeams.find(option => option.id === id && familyRosterMatches(stat, option)) ?? []);
     return [{ stat: stat as GuideFamilyStat, team, boards }];
   });
 }

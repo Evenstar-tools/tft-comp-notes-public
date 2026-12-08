@@ -99,7 +99,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
 }
 
 export type GuideCorePlacement = Pick<PlacementRating,
-  "games" | "mean" | "topFourRate" | "winRate" | "conditions" | "referencesAugment" |
+  "games" | "totalFinishes" | "mean" | "topFourRate" | "winRate" | "conditions" | "referencesAugment" |
   "patch" | "window" | "url" | "sampleScope" | "tone" | "systemSample" |
   "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore">;
 

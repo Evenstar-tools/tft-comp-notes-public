@@ -67,7 +67,9 @@ function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fr
 
 function homeTrends(live: Publication, guides: Section[], patch?: typeof currentPatch & { launchTransition?: boolean }) {
   if (!editionScope(live.season.id)) return;
-  const boards = new Map(guides.map(section => [section.id, new Set(sectionTeams(section).map(team => team.id))]));
+  const boards = new Map(guides.map(section => [
+    section.id, new Set(sectionTeams(section).filter(team => !team.guideOnly).map(team => team.id)),
+  ]));
   const model = buildCompTrendModel(compTrendHistory, live.season, boards, patch);
   if (isLiveLaunchTransition(patch)) return model && model.days.length >= 2 ? model : undefined;
   return model ?? {

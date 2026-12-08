@@ -45,9 +45,13 @@ export function selectionSnapshots(history: Record<string, SelectionSnapshot>): 
   return Object.values(history).sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function currentSelectionSnapshot(snapshots: SelectionSnapshot[], season: number, realm: string, patch: string) {
+export function hasSelectionResult(row: SelectionRow) {
+  return row.games !== 0 && [row.mean, row.top4, row.win].some(Number.isFinite);
+}
+
+export function currentSelectionSnapshot(snapshots: SelectionSnapshot[], season: number, realm: string, patch: string, minGames = 0) {
   return snapshots.find(snapshot => snapshot.season === season && snapshot.realm === realm && snapshot.patch === patch &&
-    snapshot.rows.some(row => row.games !== 0 && [row.mean, row.top4, row.win].some(Number.isFinite)));
+    snapshot.rows.some(row => (row.games ?? 0) >= minGames && hasSelectionResult(row)));
 }
 
 export interface CurrentAugmentEdition {
@@ -102,10 +106,12 @@ export function augmentStatsContext(snapshots: SelectionSnapshot[], edition: Cur
   const patch = scope === requestedScope && query.patch && patches.has(query.patch) ? query.patch : preferred;
   const current = active && patch === edition.patch;
   const snapshot = current
-    ? currentSelectionSnapshot(versions, Number(season), realm, patch)
-    : versions.find(entry => (entry.patch || unreportedAugmentPatch) === patch);
+    ? currentSelectionSnapshot(versions, Number(season), realm, patch, edition.launchTransition ? 100 : 0)
+    : versions.find(entry => (entry.patch || unreportedAugmentPatch) === patch && entry.rows.some(hasSelectionResult));
   return { scopes, scope, season, realm, patches, patch, current, snapshot };
 }
+
+export type AugmentStatsContext = ReturnType<typeof augmentStatsContext>;
 
 export interface AugmentGuide {
   title: string;

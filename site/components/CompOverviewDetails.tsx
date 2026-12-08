@@ -6,6 +6,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { overviewMeanLabel, type OverviewComp } from "@/domain/comp-overview";
 import { formatGameCount } from "@/lib/game-count";
 import { guideFeatureDescription } from "./GuideFeatureBadges";
+import { ItemIcon } from "./ItemIcon";
 
 export const overviewPercent = (rate: number) => (rate * 100).toFixed(1) + "%";
 
@@ -15,10 +16,10 @@ function CompPortrait({ portrait }: { portrait: NonNullable<OverviewComp["primar
     onError={() => setSrc(src === portrait.src ? portrait.fallback : undefined)} /> : <span aria-hidden="true">·</span>;
 }
 
-export function CompPortraits({ comp }: { comp: OverviewComp }) {
+export function CompPortraits({ comp, primaryOnly = false }: { comp: OverviewComp; primaryOnly?: boolean }) {
   return <span className="comp-overview-portraits" aria-hidden="true">
     <span className="comp-overview-primary">{comp.primary ? <CompPortrait key={comp.primary.src} portrait={comp.primary} /> : "·"}</span>
-    {comp.secondary && <span className="comp-overview-secondary">
+    {!primaryOnly && comp.secondary && <span className="comp-overview-secondary">
       <CompPortrait key={comp.secondary.src} portrait={comp.secondary} />
     </span>}
   </span>;
@@ -32,6 +33,7 @@ export function useCompOverviewSelection(tierWall = false) {
   const active = hover ?? focus;
   return {
     id, active, selected,
+    pick: (comp: OverviewComp) => { setHover(undefined); setFocus(undefined); setSelected(comp); },
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
     events: (comp: OverviewComp, condition?: string) => ({
@@ -66,6 +68,9 @@ export function useCompOverviewSelection(tierWall = false) {
 }
 
 function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condition?: string; tierWall?: boolean }) {
+  const conditions = comp.itemConditions;
+  const firstWearer = conditions?.[0]?.unitName;
+  const sharedWearer = firstWearer && conditions?.every(row => row.unitName === firstWearer) ? firstWearer : undefined;
   return <>
     <strong>{comp.name}</strong>
     <div className="comp-overview-tags">
@@ -77,12 +82,27 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
       {condition && <span className="comp-overview-condition">{condition}</span>}
     </div>
     <dl>
-      <div><dt>均名</dt><dd>{overviewMeanLabel(comp)}</dd></div>
+      <div><dt>{conditions?.length ? "体系均名" : "均名"}</dt><dd>{overviewMeanLabel(comp)}</dd></div>
       {comp.appearances !== null && <div><dt>局均出场</dt><dd>{comp.appearances.toFixed(3)}</dd></div>}
       <div><dt>登顶率</dt><dd>{overviewPercent(comp.winRate)}</dd></div>
       <div><dt>前四率</dt><dd>{overviewPercent(comp.topFourRate)}</dd></div>
       <div><dt>样本场次</dt><dd>{formatGameCount(comp.games)}</dd></div>
     </dl>
+    {!!conditions?.length && <table className="comp-overview-item-conditions" aria-label="装备条件战绩">
+      <thead><tr>
+        <th scope="col">{sharedWearer ? sharedWearer + "带装" : "装备条件"}</th>
+        <th scope="col">均名</th>
+        <th scope="col">场次</th>
+      </tr></thead>
+      <tbody>{conditions.map(({ item, unitName, mean, games }) => <tr key={unitName + ":" + item.id}>
+        <th scope="row"><span>
+          <ItemIcon item={item} size={19} />
+          <span>{sharedWearer ? item.name : unitName + " · " + item.name}</span>
+        </span></th>
+        <td>{overviewMeanLabel({ mean })}</td>
+        <td>{formatGameCount(games)}</td>
+      </tr>)}</tbody>
+    </table>}
     {tierWall && comp.features?.map(feature => <p className="comp-overview-feature" key={feature.label}>
       <b>{feature.label} {feature.mean.toFixed(2)}</b> · {guideFeatureDescription(feature)}
     </p>)}

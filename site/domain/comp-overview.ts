@@ -1,8 +1,8 @@
 import type { Section } from "./document";
-import type { Season, Team, Unit } from "./types";
+import type { Item, Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
 import type { GuideFeature, GuideFeatureSystem, PlacementRating } from "./guide-placement";
-import { currentRecommendationEvidence, familyMetricValue, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import { currentFamilyConditionStats, currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "./reroll-stages.ts";
@@ -29,10 +29,12 @@ const meanFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, ma
 export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
 type Portrait = { name: string; src: string; fallback?: string };
+type OverviewItemCondition = { item: Item; unitName: string; games: number; mean: number };
 export type OverviewComp = {
   id: string; teamId: string; name: string; tier: OverviewGroup; guide: string; playstyle: "低费慢搜" | "84" | "95";
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
   features?: GuideFeature[];
+  itemConditions?: OverviewItemCondition[];
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
 };
 export type OverviewTiersByBoard = Partial<Record<string, OverviewGroup>>;
@@ -42,7 +44,7 @@ export type CompOverview = {
 };
 type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[] };
 type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "games" | "mean" | "topFourRate" | "winRate" |
-  "window" | "sourcePeriod" | "detailOnly" | "referencesAugment">;
+  "window" | "sourcePeriod" | "detailOnly" | "referencesAugment" | "totalFinishes">;
 type OverviewPatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
 
 export function overviewMeanLabel(comp: Pick<OverviewComp, "mean">) {
@@ -133,7 +135,8 @@ export function buildCompOverview(
   const isolated = new Set(batch.isolatedBindings?.map(row => String(row.clusterId)));
   const claims = recommendationRouteClaims();
   const guides = sections.map(section => {
-    const teams = primaryFirst(sectionTeams(section).filter(team => !isArchivedRerollBoard(section, team.id)), section.primaryTeamId);
+    const teams = primaryFirst(sectionTeams(section)
+      .filter(team => !team.guideOnly && !isArchivedRerollBoard(section, team.id)), section.primaryTeamId);
     const data = section.gameData ?? season;
     return { section, teams, data };
   });
@@ -150,9 +153,16 @@ export function buildCompOverview(
       const [primary, secondary] = portraits(carryIds(stat.carryIds, section, landing, data), data.units, hasAsset);
       const hero = stat.heroAugment || heroAugmentBoard(section, team) || heroAugmentBoard(section, landing);
       const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
+      const conditionStats = currentFamilyConditionStats(batch, data.id, patch, section.id, id);
+      const itemConditions = conditionStats?.items.flatMap(({ unitId, itemId, games, mean }) => {
+        const item = season.items.find(entry => entry.id === itemId) ?? data.items.find(entry => entry.id === itemId);
+        const unit = data.units.find(entry => entry.id === unitId);
+        return item && unit ? [{ item, unitName: unit.name, games, mean }] : [];
+      });
       candidates.push({
         id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds,
         features: featuresFor?.({ sectionId: section.id, teamId: team.id, clusterId: id }, stat.mean, data.id),
+        ...(itemConditions?.length ? { itemConditions } : undefined),
         guide: guideLink(section, landing.id), primary, secondary,
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
@@ -179,13 +189,14 @@ export function buildCompOverview(
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
+      const pickRate = familyPickRate(games, core.totalFinishes);
       candidates.push({
         id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
         hero, boardIds, guide: guideLink(section, team.id), primary, secondary,
         features: featuresFor?.({ sectionId: section.id, teamId: team.id }, mean, data.id),
         rating: ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
-        coreWindow: core.window, mean, winRate, topFourRate, games, appearances: null,
+        coreWindow: core.window, mean, winRate, topFourRate, games, appearances: pickRate === null ? null : pickRate * 8,
       });
       claims.add(boardIds, [team.id]);
     }
@@ -203,6 +214,31 @@ export function overviewMedian(values: number[]) {
 }
 
 type Bubble = { id: string; x: number; y: number; radius: number };
+
+export function groupOverviewPoints<T extends Bubble>(points: readonly T[]): { anchor: T; members: T[] }[] {
+  const groups: { anchor: T; members: T[] }[] = [];
+  for (const point of points) {
+    const group = groups.find(({ anchor }) => {
+      const clearance = point.radius + anchor.radius + 3;
+      return Math.abs(point.x - anchor.x) <= clearance && Math.abs(point.y - anchor.y) <= clearance;
+    });
+    if (group) group.members.push(point);
+    else groups.push({ anchor: point, members: [] });
+  }
+  return groups;
+}
+
+export function overviewRepresentatives<T extends { appearances: number; winRate: number; games: number; id: string }>(
+  comps: readonly T[], medianX: number, medianY: number,
+): T[] {
+  const counts = [0, 0, 0, 0];
+  return [...comps].sort((a, b) => b.games - a.games || a.id.localeCompare(b.id)).filter(comp => {
+    const quadrant = (comp.appearances >= medianX ? 1 : 0) + (comp.winRate >= medianY ? 0 : 2);
+    if (counts[quadrant] >= 3) return false;
+    counts[quadrant]++;
+    return true;
+  });
+}
 
 export function overviewAppearanceAxis(maximum: number) {
   const maximumAppearance = Math.max(0.1, maximum);
@@ -228,12 +264,12 @@ function overlaps(a: LabelRect, b: LabelRect) {
     a.top < b.top + b.height && a.top + a.height > b.top;
 }
 
-export function placeOverviewLabels(bubbles: LabelledBubble[], width: number, height: number) {
+export function placeOverviewLabels(bubbles: LabelledBubble[], width: number, height: number, occupied: readonly Bubble[] = bubbles) {
   const labels: (LabelRect & { id: string; name: string })[] = [];
   const ordered = [...bubbles].sort((a, b) =>
     Number(b.tier === "t0") - Number(a.tier === "t0") || b.appearances - a.appearances || a.id.localeCompare(b.id));
   const limit = Math.max(5, ordered.filter(bubble => bubble.tier === "t0").length);
-  const boxes = bubbles.map(({ x, y, radius }) => ({
+  const boxes = occupied.map(({ x, y, radius }) => ({
     left: x - radius - 2, top: y - radius - 2, width: 2 * radius + 4, height: 2 * radius + 4,
   }));
   for (const { id, name, x, y, radius } of ordered) {
@@ -256,29 +292,4 @@ export function placeOverviewLabels(bubbles: LabelledBubble[], width: number, he
     }
   }
   return labels;
-}
-
-export function placeOverviewBubbles(bubbles: Bubble[], width: number, height: number, maxShift: number) {
-  const placed: (Bubble & { anchorX: number; anchorY: number })[] = [];
-  for (const bubble of bubbles) {
-    const { x: anchorX, y: anchorY, radius } = bubble;
-    let best = { x: anchorX, y: anchorY, penalty: Infinity };
-    // Search outward from the measured coordinate. Leaders preserve the true coordinate after displacement.
-    for (let distance = 0; distance <= maxShift; distance += 4) {
-      const steps = distance ? 16 : 1;
-      for (let step = 0; step < steps; step++) {
-        const angle = step * 2 * Math.PI / steps;
-        const x = anchorX + distance * Math.cos(angle);
-        const y = anchorY + distance * Math.sin(angle);
-        if (x < radius + 2 || x > width - radius - 2 || y < radius + 2 || y > height - radius - 2) continue;
-        const penalty = placed.reduce((sum, other) =>
-          sum + Math.max(0, radius + other.radius + 3 - Math.hypot(x - other.x, y - other.y)) ** 2, 0);
-        if (penalty < best.penalty) best = { x, y, penalty };
-        if (penalty === 0) break;
-      }
-      if (best.penalty === 0) break;
-    }
-    placed.push({ id: bubble.id, x: best.x, y: best.y, radius, anchorX, anchorY });
-  }
-  return placed;
 }

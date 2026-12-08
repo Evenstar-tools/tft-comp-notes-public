@@ -29,7 +29,7 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   const cwd = mkdtempSync(join(site, ".family-refresh-test-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const dir of ["data", "scripts", "domain"]) mkdirSync(join(cwd, dir));
-  for (const name of ["refresh-guide-families", "family-review", "family-evidence", "refresh-comp-trends", "refresh-cohort"]) {
+  for (const name of ["refresh-guide-families", "family-review", "family-evidence", "refresh-comp-trends", "refresh-cohort", "native-guide-conditions"]) {
     cpSync(join(site, "scripts", name + ".mjs"), join(cwd, "scripts", name + ".mjs"));
   }
   for (const name of ["team.ts", "id.ts", "smeech-links.ts", "unlocks.ts", "trait-activation.mjs"]) {
@@ -48,6 +48,7 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   })) });
   write("data/current-patch.json", patch);
   write("data/guide-family-map.json", { ...scope, model: 430, rows: mapped });
+  write("data/native-guide-condition-queries.json", []);
   const oldRows = mapped.map(row => ({ ...row, games: 100, mean: 4.1, topFourRate: 0.6, winRate: 0.15 }));
   const previous = { ...scope, seasonId, model: 430, patch: "19.1", build: "6070000", days: 3,
     source: "MetaTFT", sourceUrl: "https://www.metatft.com/comps", rankedScope: "international",

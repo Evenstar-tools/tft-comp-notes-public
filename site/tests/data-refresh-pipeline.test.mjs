@@ -369,6 +369,37 @@ test("release reconciliation rejects missing samples and stale data within the s
   assert.ok(errors.some(error => error.includes("data/hero-stats.json：采样时间倒退")));
 });
 
+test("native conditional equipment is checked against the current family and its holder baseline", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-family-stats.json");
+  const family = readJson(file);
+  const { sectionId, teamId, clusterId } = family.rows.find(row => row.carryIds.includes("ezreal") &&
+    row.sectionId === "sample-block-0254");
+  const sourceUrl = `https://api-hc.metatft.com/tft-comps-api/comp_details?comp=${clusterId}&cluster_id=${family.model}`;
+  const item = { itemId: "DA_Artifact_LudensTempest", unitId: "ezreal", games: 177, mean: 4.0847 };
+  const sample = { sectionId, teamId, clusterId, observedAt: family.updatedAt, sourceUrl,
+    baseline: { games: 8178, mean: 5.139 }, items: [item] };
+  const verify = rows => {
+    writeFileSync(file, JSON.stringify({ ...family, conditionStats: rows }));
+    return JSON.parse(run(cwd, "--verify").stdout);
+  };
+  const accepted = verify([sample]);
+  assert.equal(accepted.ok, true, accepted.errors.join("\n"));
+
+  const malformed = verify([{
+    ...sample, sourceUrl: sourceUrl + "&cluster_id=1",
+    observedAt: new Date(Date.parse(family.updatedAt) - 25 * 60 * 60 * 1000).toISOString(),
+    items: [item, item, { ...item, itemId: "DA_BlueBuffRadiant", games: 8179 },
+      { ...item, itemId: "blue-buff", unitId: "lucian", mean: 8.1 }],
+  }, sample, { ...sample, teamId: "different-board" }]);
+  assert.equal(malformed.ok, false);
+  const conditionErrors = malformed.errors.filter(error => error.includes(".conditionStats"));
+  for (const expected of [
+    "MetaTFT 详情来源", "距体系批次不超过 24 小时", "同件装备重复", "超过持有者基准",
+    "棋盘内同一持有者", "1–8 范围的均名", "条件统计重复", "同批唯一的原生体系及其公开棋盘",
+  ]) assert.ok(conditionErrors.some(error => error.includes(expected)), conditionErrors.join("\n"));
+});
+
 test("the gate rejects a bad histogram and a missing history archive", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-family-stats.json");
@@ -474,7 +505,9 @@ test("the homepage counts approved system cores with the current native cohort a
   const familyMap = readJson(mapFile);
   const writeCohort = (rows, fields = {}) => {
     const ids = new Set(rows.map(row => String(row.clusterId)));
-    writeFileSync(familyFile, JSON.stringify({ ...family, ...fields, rows, smallSamples: [], isolatedBindings: [] }));
+    writeFileSync(familyFile, JSON.stringify({
+      ...family, ...fields, rows, smallSamples: [], isolatedBindings: [], conditionStats: [],
+    }));
     writeFileSync(mapFile, JSON.stringify({
       ...familyMap,
       rows: familyMap.rows.filter(row => ids.has(String(row.clusterId))),
@@ -956,24 +989,30 @@ test("targeted system core refresh subtracts overlaps by place without refreshin
     "    def fetch(source, set_name):",
     "        params = parse_qs(urlsplit(source).query)",
     "        assert set_name == 'TFTSet19' and params['b_patch'] == ['c']",
+    "        if 'unit' not in params:",
+    "            assert params == {key: [value] for key, value in {**window, 'tab': 'units', 'set': set_name}.items()}",
+    "            fetched.append('overall')",
+    "            return buckets['overall']",
     "        unit = params['unit'][0][3:-4]",
     "        fetched.append(unit)",
     "        return buckets[unit]",
     "    mod.fetch_counts = fetch",
+    "    buckets['overall'] = [123] * 8",
     "    sys.argv = ['refresh-guide-distributions.py', '--system-cores-only']",
     "    mod.main()",
     "    saved = mod.BATCH.read_bytes()",
     "    result = json.loads(saved)",
     "    assert set(fetched) == set(buckets) and len(fetched) == len(buckets)",
     "    assert result['records'][0] == fixed and result['date'] == batch['date']",
-    "    assert result['records'][1]['games'] == 48",
+    "    assert result['records'][1]['games'] == 48 and result['records'][1]['totalFinishes'] == 984",
     "    row = result['records'][2]",
     "    assert row['placementCounts'] == list(range(5, 13)) and row['games'] == 68 and row['mean'] == 348 / 68",
+    "    assert row['totalFinishes'] == 984",
     "    assert all('b_patch=c' in source for part in row['queryParts'] for source in part.values())",
     "    fetched.clear()",
     "    sys.argv += ['--team', 'same-board']",
     "    mod.main()",
-    "    assert fetched == ['Viego'] and mod.BATCH.read_bytes() == saved",
+    "    assert sorted(fetched) == ['Viego', 'overall'] and mod.BATCH.read_bytes() == saved",
     "    sys.argv = sys.argv[:2]",
     "    buckets['Overlap'] = [2] * 8",
     "    try:",
@@ -982,6 +1021,12 @@ test("targeted system core refresh subtracts overlaps by place without refreshin
     "    except ValueError as error:",
     "        assert 'excluded sample exceeds' in str(error)",
     "    assert mod.BATCH.read_bytes() == saved",
+    "    sys.argv += ['--team', 'same-board']",
+    "    buckets['overall'] = [0] * 8",
+    "    mod.main()",
+    "    refreshed = json.loads(mod.BATCH.read_bytes())['records']",
+    "    assert refreshed[1]['games'] == 48 and 'totalFinishes' not in refreshed[1]",
+    "    assert refreshed[2]['totalFinishes'] == 984",
   ].join("\n");
   const result = spawnSync(python, [...flags, "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);

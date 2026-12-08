@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -165,6 +166,26 @@ def scoped_query_parts(record, window):
     ]
 
 
+def sample_query_urls(record, window):
+    if "queryParts" in record:
+        return [url for part in scoped_query_parts(record, window) for url in part.values()]
+    return [scoped_url(record["url"], window)]
+
+
+def is_system_core(record):
+    scope = record.get("conditions") or {}
+    return record.get("systemSample") is True and scope.get("kind") == "core" and scope.get("population") is None
+
+
+def fetch_total_finishes(set_name, window):
+    url = scoped_url(EXPLORER + "?" + urlencode({"tab": "units", "set": set_name}), window)
+    try:
+        return sum(fetch_counts(url, set_name))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"Explorer overall sample unavailable: {error}", file=sys.stderr)
+        return None
+
+
 def combined_counts(parts, snapshots):
     counts = [0] * 8
     for part in parts:
@@ -187,7 +208,7 @@ def query_result(sample, url, status, observed_on, games, **identity):
 
 
 def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=None, build=None, now_iso=None,
-                           team_scoped=False, coverage=None, precise=False):
+                           team_scoped=False, coverage=None, precise=False, total_finishes=None):
     preserved = []
     unexpected_zero_active = 0
     for r in records:
@@ -217,6 +238,10 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
         if parts:
             r["queryParts"] = parts
         r.update(placementCounts=counts, games=total, observedOn=observed)
+        if is_system_core(r) and type(total_finishes) is int and 0 < total <= total_finishes:
+            r["totalFinishes"] = total_finishes
+        else:
+            r.pop("totalFinishes", None)
         if build and (r.get("querySignature") or r.get("build")):
             r["build"] = build
         if hours is not None:
@@ -361,13 +386,16 @@ def main():
     # A native cluster has a separately replayable Explorer baseline for comparing its feature.
     feature_refs = [row["featureReference"] for row in records if "featureReference" in row]
     sample_rows = records + feature_refs
+    system_cores = [row for row in records if is_system_core(row)]
     urls = list(dict.fromkeys([
+        *(url for row in system_cores for url in sample_query_urls(row, window)),
         *([core] if core else []),
-        *(scoped_url(r["url"], window) for r in sample_rows + comparisons + formation if "queryParts" not in r),
-        *(url for row in sample_rows if "queryParts" in row for part in scoped_query_parts(row, window) for url in part.values()),
+        *(url for row in sample_rows + comparisons + formation for url in sample_query_urls(row, window)),
     ]))
     with ThreadPoolExecutor(max_workers=4) as pool:
+        overall = pool.submit(fetch_total_finishes, cohort.set_name, window) if system_cores else None
         snapshots = dict(zip(urls, pool.map(lambda url: fetch_counts(url, cohort.set_name), urls)))
+        total_finishes = overall.result() if overall else None
     anchor_games = sum(snapshots[core]) if core else 0
     empty_anchor = core is not None and anchor_games == 0
     if empty_anchor and (cohort.number != 19 or cohort.pbe or not cohort.launch_transition or
@@ -380,6 +408,7 @@ def main():
     preserved = apply_refreshed_counts(
         records, snapshots, observed,
         window=window, hours=args.hours, build=build, now_iso=now_iso, team_scoped=not full_refresh, coverage=coverage,
+        total_finishes=total_finishes,
     )
     apply_refreshed_counts(feature_refs, snapshots, observed, window=window, team_scoped=True, coverage=coverage, precise=True)
     if empty_anchor and not any(row["status"] == "refreshed" for row in coverage):
