@@ -3,7 +3,7 @@ import { refreshCohort, verifyItemWindow, loadLookup } from "./refresh-cohort.mj
 import { rankedExplorer, usesRankedExplorer } from "./ranked-gear-explorer.mjs";
 
 const api = "https://api-hc.metatft.com/tft-stat-api/item_detail";
-const days = 3;
+
 const output = new URL("../data/hero-stats.json", import.meta.url);
 const aliases = {
   "akali-kda": "DA_AkaliKDA19",
@@ -34,6 +34,7 @@ function histogramMap(result) {
 
 const current = await readFile(new URL("../data/current-patch.json", import.meta.url), "utf8").then(JSON.parse);
 const cohort = refreshCohort(current);
+const days = cohort.windowDays;
 const filters = { ...cohort.filters, days: String(days) };
 const itemName = "TFT_Item_RapidFireCannon";
 const query = new URLSearchParams({ ...filters, permit_filter_adjustment: "false", itemName });

@@ -72,7 +72,7 @@ export function GuideFormationFamilyReference({ sample }: { sample: FormationFam
       <div className="carry-sample-head"><strong>{sample.name}</strong><span>均名 <b>{result.mean.toFixed(2)}</b> · {formatGameCount(result.games)} 场</span></div>
       <p>前四 {percent.format(result.top4)} · 登顶 {percent.format(result.win)}</p>
       <div className="carry-source"><a href={sample.url} target="_blank" rel="noreferrer">
-        {period.historical && "历史 · "}{period.patch} 阵容榜 · {period.window} · {checkedDate.format(new Date(sample.checkedAt))} 北京时间 ↗
+        {period.historical && "历史 · "}{period.patch} 阵容榜 · {checkedDate.format(new Date(sample.checkedAt))} 北京时间 ↗
       </a></div>
     </li></ul>
   </div>;
@@ -119,6 +119,6 @@ export function GuideFormationStats({ evidence }: { evidence: NonNullable<Return
     </p>}
     {(!launch || rows.length > 0) && <ComparisonTable rows={rows} caption={group.condition} />}
     {!!subsetRows.length && <ComparisonTable caption={board.name + " · 同盘成型对照"} rows={subsetRows} />}
-    <small>MetaTFT · {period.patch} · {period.window} · {checkedDate.format(new Date(group.checkedAt))} 北京时间取数</small>
+    <small>MetaTFT · {period.patch} · {checkedDate.format(new Date(group.checkedAt))} 北京时间取数</small>
   </details>;
 }

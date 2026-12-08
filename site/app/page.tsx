@@ -21,6 +21,7 @@ import { buildCompTrendModel } from "@/domain/comp-trends";
 import guideFamilyStats from "@/data/guide-family-stats.json";
 import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
+import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { GuideList } from "@/components/GuideList";
 import { guideDirectoryCorePlacements, guideFeaturesForSystem } from "@/components/GuidePlacement";
@@ -39,6 +40,7 @@ type HomeQuery = Record<string, string | string[] | undefined>;
 
 function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fromItem?: string; retry?: string }) {
   const active = homeTab(filters);
+  const cohortLabel = homeCohortLabel(currentPatch);
   return <div className="home-library">
     <div className="home-guide-library">
       <HomeGuideBanner patch={currentPatch} />
@@ -46,7 +48,10 @@ function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fr
         <div className="guide-order-row">
           <nav className="guide-library-tabs home-patch-tabs" aria-label="阵容分栏">
             {homeTabs.map(tab => <a key={tab.id} aria-current={tab.id === active ? "page" : undefined}
-              href={guideNavigationHref("/", tab.filters, fromItem)}>{tab.label}</a>)}
+              href={guideNavigationHref("/", tab.filters, fromItem)} aria-label={tab.label}
+              aria-describedby={tab.id === active && cohortLabel ? "home-cohort-label" : undefined}>
+              {tab.label}{tab.id === active && cohortLabel && <small id="home-cohort-label" className="home-cohort-label">{cohortLabel}</small>}
+            </a>)}
           </nav>
         </div>
         <a href={guideNavigationHref("/find", filters.q ? { q: filters.q } : {})} className="home-first-search">搜索阵容、棋子</a>

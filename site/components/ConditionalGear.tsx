@@ -145,11 +145,11 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
       <PopoverContent className="conditional-gear-source" align="end">
         <p>{meanHint}</p>
         {global ? <>
-          <p>{global.patch} · 近 {global.windowDays} 天 · {queryDate.format(new Date(global.asOf))} 查询</p>
+          <p>{global.patch} · {queryDate.format(new Date(global.asOf))} 查询</p>
           {!fixedWearer && <p>无重复棋子 · 最多 {global.limit} 组</p>}
           <a href={global.sourceUrl} target="_blank" rel="noreferrer">原始查询</a>
         </> : scope && <>
-          <p>{conditionalGearSource.patch} · 近 {conditionalGearSource.windowDays} 天 · {conditionalGearSource.date}</p>
+          <p>{conditionalGearSource.patch} · {conditionalGearSource.date}</p>
           <a href={scope.url} target="_blank" rel="noreferrer">原始样本</a>
         </>}
       </PopoverContent>

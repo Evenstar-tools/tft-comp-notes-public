@@ -1,5 +1,5 @@
 import placements from "@/data/guide-placement.json";
-import { carryMinGames, carryPeriod, guideCarryRows, type CarrySample } from "@/domain/guide-carry-stats";
+import { carryMinGames, guideCarryRows, type CarrySample } from "@/domain/guide-carry-stats";
 import { augmentBoardSamples, type PlacementBatch } from "@/domain/guide-placement";
 import type { Team } from "@/domain/types";
 import { formatGameCount } from "@/lib/game-count";
@@ -54,6 +54,5 @@ export function GuideCarryStats({ rows, builds }: ReturnType<typeof carryEvidenc
     {builds.length > 0 && <AugmentBoardBuilds boards={builds} />}
     {!!current.length && <ul>{current.map(row => <Sample key={row.carryId} row={row}/>)}</ul>}
     {!!comparisons.length && <><h4>九张同场 · 不同携装条件</h4><ul>{comparisons.map(row => <Sample key={row.carryId} row={row}/>)}</ul></>}
-    {!!rows.length && <small>{carryPeriod}</small>}
   </div>;
 }

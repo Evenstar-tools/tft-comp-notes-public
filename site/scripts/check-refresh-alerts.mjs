@@ -7,6 +7,7 @@ import { describeIsolatedFamily, heroAugmentSourceUnits } from "./family-review.
 import { formatGithubRefreshSlot, githubRefreshHealth } from "./github-refresh-health.mjs";
 import { refreshCohort } from "./refresh-cohort.mjs";
 import { featureReviewReason } from "../domain/guide-features.mjs";
+import { normalizeRank } from "../domain/rank-scope.mjs";
 
 const site = new URL("../", import.meta.url);
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -68,7 +69,7 @@ function strongUncollected({ family, trends, batch, review }) {
 }
 
 export function summarizeRefresh({ current, trends, family, bindings, placement, recommendations, review, upstream,
-  modules = [], profile, refreshOutcome, mainSuggestions }) {
+  modules = [], profile, refreshOutcome, mainSuggestions, tierLines }) {
   const batch = freshest(trends.batches ?? []);
   const latestSample = [family.updatedAt, batch?.capturedAt].filter(value => time(value))
     .sort((a, b) => time(b) - time(a))[0] ?? null;
@@ -90,6 +91,8 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
   const model = [upstream?.model, usableReview?.model, batch?.model]
     .map(int).find(value => Number.isSafeInteger(value) && Number.isSafeInteger(knownModel) && value > knownModel);
   const alerts = [];
+  if (tierLines?.fallback) alerts.push("参与分档的常规体系少于 8 套，沿用固定分档线");
+
   const isolated = new Map([...(family.isolatedBindings ?? []),
     ...(usableReview?.model === family.model ? usableReview?.isolatedBindings ?? [] : [])]
     .map(row => [row.clusterId, row]));
@@ -187,7 +190,8 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
   ].filter(Boolean).join(" · ") || "本次未取得可比数据";
   const upstreamEvidence = upstream ? {
     patch: upstream.patch ?? null, build: upstream.build ?? null, model: upstream.model ?? null,
-    lookupPatch: upstream.lookupPatch ?? null, sampledAt: upstream.sampledAt ?? null, warnings: [...(upstream.warnings ?? [])],
+    lookupPatch: upstream.lookupPatch ?? null, sampledAt: upstream.sampledAt ?? null,
+    warnings: [...(upstream.warnings ?? [])],
   } : null;
   return { needsAttention: alerts.length > 0, alerts, warnings, modules, profile, refreshOutcome, upstream: upstreamEvidence,
     latestSample, pendingSample: time(usableReview?.updatedAt) > time(latestSample) ? usableReview.updatedAt : undefined,
@@ -244,7 +248,7 @@ export async function checkUpstream(current, family, fetcher = fetch) {
   const api = "https://api-hc.metatft.com/tft-comps-api/";
   const scoped = data => data.tft_set === cohort.set && cohort.queueMatches(data.queue_id);
   const modelQuery = new URLSearchParams({ queue: cohort.apiQueue, patch: "current" });
-  const statsQuery = new URLSearchParams({ ...Object.fromEntries(modelQuery), days: "3", permit_filter_adjustment: "true",
+  const statsQuery = new URLSearchParams({ ...Object.fromEntries(modelQuery), days: String(cohort.windowDays), permit_filter_adjustment: "true",
     ...(cohort.rank && { rank: cohort.rank }) });
   const endpoints = [
     ...(cohort.pbe ? [["lookup", cohort.lookupUrl, data => {
@@ -257,7 +261,8 @@ export async function checkUpstream(current, family, fetcher = fetch) {
       scoped(data) && Number.isSafeInteger(int(data.cluster_id)) ? { model: int(data.cluster_id) } : undefined],
     ["comps_stats", api + "comps_stats?" + statsQuery, data => {
       const resolved = data.resolved_patch;
-      if (!scoped(data) || !Number.isSafeInteger(int(data.cluster_id)) ||
+      if (!scoped(data) || (data.filter_adjustment?.rank_filter && normalizeRank(data.filter_adjustment.rank_filter) !== cohort.rank) ||
+          !Number.isSafeInteger(int(data.cluster_id)) ||
           !/^\d+\.\d+$/.test(resolved?.patch ?? "") || !/^[a-z]?$/.test(resolved?.b_patch_version ?? "")) return;
       const sampledAt = new Date(Number.isFinite(data.updated) ? data.updated : NaN);
       return {
@@ -266,6 +271,7 @@ export async function checkUpstream(current, family, fetcher = fetch) {
         sampledAt: Number.isFinite(sampledAt.valueOf()) ? sampledAt.toISOString() : null,
       };
     }],
+
   ];
   const results = await Promise.allSettled(endpoints.map(async ([source, url, extract]) => {
     const response = await fetcher(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000) });
@@ -372,12 +378,12 @@ async function main() {
     optionalJson("data/patch-recommendations.json"),
     optionalJson("outputs/family-review/review.json"),
   ]);
-  const [upstream, github, mainSuggestions] = await Promise.all([
+  const [upstream, github, guideDiagnostics] = await Promise.all([
     values["check-upstream"] ? checkUpstream(current, family) : undefined,
     values["check-github"] ? checkGithubAlerts(values.repo || defaultRepoSlug, fetch, { current, family }) : undefined,
-    values["main-suggestions"] && placement ? repositoryMainSuggestions() : undefined,
+    values["main-suggestions"] && placement ? repositoryGuideDiagnostics() : undefined,
   ]);
-  const report = summarizeRefresh({ current, trends, family, bindings, placement, recommendations, review, upstream, mainSuggestions,
+  const report = summarizeRefresh({ current, trends, family, bindings, placement, recommendations, review, upstream, ...guideDiagnostics,
     modules: changedModules(), profile: values.profile, refreshOutcome: values["refresh-outcome"] });
   if (github) {
     report.alerts.push(...github.alerts);
@@ -397,12 +403,18 @@ async function main() {
   }
 }
 
-export async function repositoryMainSuggestions() {
+async function repositoryGuideDiagnostics() {
   // The preflight runs before dependencies are installed. Only load the site when a report requests suggestions.
-  const { loadSite } = await import("./notes/site.mjs");
-  const { live, mod, data } = await loadSite();
-  return mod.mainSuggestions.guideMainSuggestions(live, data.familyStats, data.placement, data.currentPatch,
+  const { loadSite, repositoryCompOverview } = await import("./notes/site.mjs");
+  const site = await loadSite();
+  const { live, mod, data } = site;
+  const mainSuggestions = mod.mainSuggestions.guideMainSuggestions(live, data.familyStats, data.placement, data.currentPatch,
     mod.patchRecommendations.currentPatchRecommendations(live)?.reviewedRollingPatch);
+  return { mainSuggestions, tierLines: (await repositoryCompOverview(site)).tierLines };
+}
+
+export async function repositoryMainSuggestions() {
+  return (await repositoryGuideDiagnostics()).mainSuggestions;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

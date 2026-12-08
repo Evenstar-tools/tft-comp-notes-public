@@ -136,13 +136,13 @@ def fetch_counts(url, set_name):
 
 def _patch_scope(url):
     pairs = dict(parse_qsl(urlsplit(url).query, keep_blank_values=True))
-    return pairs.get("queue"), pairs.get("patch"), pairs.get("b_patch", ""), pairs.get("rank")
+    return pairs.get("queue"), pairs.get("patch"), pairs.get("b_patch", ""), pairs.get("rank"), pairs.get("days")
 
 
 def _same_patch_scope(url, window):
     if window is None:
         return True
-    return _patch_scope(url) == (window.get("queue"), window.get("patch"), window.get("b_patch", ""), window.get("rank"))
+    return _patch_scope(url) == (window.get("queue"), window.get("patch"), window.get("b_patch", ""), window.get("rank"), window.get("days"))
 
 
 def _within_preserve_window(prev_observed, observed):
@@ -415,6 +415,7 @@ def main():
         raise ValueError("The S19 launch guide samples are empty; keeping the previous snapshot")
     if full_refresh:
         batch["date"] = observed
+        batch["window"] = f"近 {window['days']} 天"
         batch.pop("sampleStatus", None)
     if core:
         batch["renataNasusReference"] = {"url": core, "observedOn": observed, "placementCounts": snapshots[core]}

@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { automaticRefreshModules } from "./run-data-refresh.mjs";
 import { archiveBatchId, familyIsolationLimit, refreshCohort } from "./refresh-cohort.mjs";
+import { rankFromUrl } from "../domain/rank-scope.mjs";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -33,6 +34,10 @@ export function preflightReason(current, family, { upstream } = {}) {
   }
   if (family.sampleStatus === "pending" || !Number.isSafeInteger(family.model)) {
     return "本地版本或赛季、队列、体系模型口径有缺项";
+  }
+  if (cohort.wholePatch && (family.patch !== cohort.version || family.days !== cohort.windowDays ||
+      rankFromUrl(family.statsUrl) !== cohort.rank)) {
+    return "已发布体系批次须先人工对齐补丁、段位及主窗口";
   }
   if (!upstream || !Array.isArray(upstream.warnings) || upstream.warnings.length ||
       !/^\d+\.\d+[a-z]?$/.test(upstream.patch ?? "") ||
@@ -74,7 +79,7 @@ export function readPublishedFamily(ref = "HEAD") {
 export function changedDataFiles(status, profile, { archiveId, boardQueries } = {}) {
   const archive = archiveId !== undefined;
   if (archive && (typeof archiveId !== "string" ||
-      !/^(?:pbe-s[1-9]\d*-\d{4}-\d{2}-\d{2}-\d+\.\d+[a-z]?(?:-\d+)?|ranked-s[1-9]\d*-\d+\.\d+[a-z]?)$/.test(archiveId))) {
+      !/^(?:pbe-s[1-9]\d*-\d{4}-\d{2}-\d{2}-\d+\.\d+[a-z]?(?:-\d+)?|ranked-s[1-9]\d*-\d+\.\d+[a-z]?(?:-(?:iron|bronze|silver|gold|platinum|emerald|diamond|master|grandmaster|challenger))*(?:-d[1-9]\d*)?)$/.test(archiveId))) {
     throw new Error("采集回执含无效归档批次");
   }
   const allowed = new Set(automaticRefreshModules(profile, { archive, boardQueries: boardQueries === true })
@@ -116,12 +121,17 @@ export function verifyAlignment(files, summary) {
   }
 }
 
-export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, checkTrends = false, familyChanged = false } = {}) {
+export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, checkTrends = false, familyChanged = false, cohort } = {}) {
   if (time(candidate.updatedAt) < time(baseline.updatedAt)) {
     throw new Error("候选体系样本早于已发布批次");
   }
   if (candidate.model !== baseline.model) {
     throw new Error("自动提交不能切换体系模型");
+  }
+  if (rankFromUrl(candidate.statsUrl) !== rankFromUrl(baseline.statsUrl) ||
+      (cohort?.wholePatch && (baseline.days !== cohort.windowDays || candidate.days !== cohort.windowDays ||
+        rankFromUrl(candidate.statsUrl) !== cohort.rank || baseline.patch !== cohort.version || candidate.patch !== cohort.version))) {
+    throw new Error("自动提交须沿用已审核的体系段位和窗口");
   }
   const presentIds = new Set([...(candidate.rows ?? []), ...(candidate.smallSamples ?? [])]
     .filter(row => row?.clusterId !== undefined && row?.clusterId !== null)
@@ -172,7 +182,12 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, c
     if (newest.model !== baseline.model) {
       throw new Error("自动提交不能切换体系模型");
     }
-    if (familyChanged && time(newest.capturedAt) !== time(candidate.updatedAt)) {
+    const separateWindow = cohort && cohort.trendWindowDays !== cohort.windowDays;
+    if (cohort?.wholePatch && (newest.windowDays !== cohort.trendWindowDays || newest.patch !== candidate.patch ||
+        (newest.rank ?? "") !== cohort.rank || rankFromUrl(newest.statsUrl) !== cohort.rank)) {
+      throw new Error("候选趋势未对齐段位、补丁和趋势窗口");
+    }
+    if (familyChanged && time(separateWindow ? newest.familyUpdatedAt : newest.capturedAt) !== time(candidate.updatedAt)) {
       throw new Error("候选趋势最新批次与体系战绩采样时间不一致");
     }
     if (familyChanged && (trend.series ?? []).some(series => (series.points ?? [])
@@ -186,7 +201,7 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, c
       .filter(row => !row.heroAugment && Number.isSafeInteger(row.games) && row.games >= 100)
       .map(row => [row.sectionId, row.teamId || row.clusterId].join(":"))
       .filter(id => !recordedSeries.has(id));
-    if (missingSeries.length) {
+    if (!separateWindow && missingSeries.length) {
       throw new Error("候选趋势批次缺少活跃体系采样点：" + missingSeries.join("、"));
     }
   }
@@ -201,6 +216,7 @@ function verifyArchive(archiveId) {
   const history = readJson(repoUrl(manifestPath));
   const entry = history.find(row => row.id === archiveId);
   if (!entry || entry.date !== heroes.date || entry.channel !== (cohort.pbe ? "pbe" : "ranked") ||
+      (entry.rank ?? "") !== cohort.rank || (cohort.wholePatch && entry.windowDays !== cohort.windowDays) ||
       entry.season !== cohort.season.toLowerCase() || (cohort.pbe &&
       (entry.build !== String(current.build) || entry.metaTft?.patch !== cohort.patch || entry.metaTft?.bPatch !== cohort.bPatch)) ||
       !isDeepStrictEqual(history.filter(row => row.id !== archiveId), base.filter(row => row.id !== archiveId))) {
@@ -233,6 +249,7 @@ export function verifyRefreshChanges(profile, receiptPath) {
   verifyFamilyContinuity(baseline, family, {
     bindings,
     trend,
+    cohort: refreshCohort(readJson(dataUrl("current-patch.json"))),
     checkTrends: files.includes("site/data/comp-trends.json"),
     familyChanged: files.includes("site/data/guide-family-stats.json"),
   });

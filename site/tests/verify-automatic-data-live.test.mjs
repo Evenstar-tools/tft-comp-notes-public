@@ -12,9 +12,9 @@ const sample = (date = family.updatedAt, label = "12/02 10:15", prefix = "数据
 const streamed = (data, commit = `<script>$RC("B:0","S:0")</script>`) =>
   `<template id="B:0"></template>${badge("6056524")}<div hidden id="S:0">${data}</div>${commit}`;
 
-async function verify(responses) {
+async function verify(responses, candidate = expected) {
   let tick = 0;
-  const observed = await verifyAutomaticDataLive(expected, {
+  const observed = await verifyAutomaticDataLive(candidate, {
     timeoutMs: 50, intervalMs: 10, clock: () => tick, sleep: async delay => { tick += delay; },
     fetcher: async (url, options) => {
       assert.equal(url.origin, "https://tftnotes.com");
@@ -41,6 +41,17 @@ test("a committed React home segment can verify the exact data batch", async () 
   assert.equal(result.state, "exact");
   assert.equal(result.attempts, 1);
   assert.equal(result.observed.sample.text, "12/02 10:15");
+});
+
+test("readback checks actual sample scope even when build and timestamp match", async () => {
+  const currentScope = { ...current, tierFilter: ["EMERALD"], patchWindowDays: 30 };
+  const invalid = { ...family, statsUrl: "https://example.test/stats?rank=EMERALD", days: 3 };
+  assert.throws(() => candidateData(currentScope, invalid), /范围|段位|窗口/);
+  const candidate = candidateData(currentScope, { ...invalid, days: 30 });
+  const withScope = (rank, days) => sample().replace("<time ", `<time data-sample-rank="${rank}" data-sample-days="${days}" `);
+  assert.equal((await verify([{ home: badge() + withScope("EMERALD", 3) }], candidate)).state, "different-scope");
+  assert.equal((await verify([{ home: badge() + withScope("", 30) }], candidate)).state, "different-scope");
+  assert.equal((await verify([{ home: badge() + withScope("EMERALD", 30) }], candidate)).state, "exact");
 });
 
 test("waits through the old build, an HTTP failure and stale cached sample, then identifies a newer same-build sample", async () => {

@@ -123,7 +123,7 @@ export function heroAugmentSearchHit(augment: HeroAugment, live: Publication | n
       ...(source ? [source.sampleScope ?? `${source.population} 级结算 · ${hero.name}实戴三件成装`] : []),
       "本版暂无可核实的强化实选战绩",
     ],
-    evidence: verifiedPick ?? (source && { ...sampleEvidence(source), href: source.url, source: `MetaTFT · ${period.patch} · ${period.window}` }),
+    evidence: verifiedPick ?? (source && { ...sampleEvidence(source), href: source.url, source: `MetaTFT · ${period.patch}` }),
     reference: reference ? { href: `https://tftable.cc/${reference}`, label: "TFTable 阵容与装备" } : undefined,
   } };
 }

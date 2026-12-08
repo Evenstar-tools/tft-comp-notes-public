@@ -110,11 +110,11 @@ export function EditorGearRecommendations({ unit, items, gearSource, onEquip, on
             </PopoverTrigger>
             <PopoverContent className="editor-gear-source" align="end" aria-label="配装数据来源"
               onEscapeKeyDown={event => event.stopPropagation()}>
-              <p><strong>常用装备</strong><br />{gearSource.source} · {gearSource.version} · {gearSource.window} · {gearSource.date}</p>
+              <p><strong>常用装备</strong><br />{gearSource.source} · {gearSource.version} · {gearSource.date}</p>
               {hasPlacementDelta && <p>{heroItemDeltaHint}</p>}
               {sample && <p><a href={sample.sourceUrl} target="_blank" rel="noreferrer">
                 三件套原始数据<ArrowUpRight size={11} aria-hidden />
-              </a><br />{sample.patch} · 近 {sample.windowDays} 天 · {sample.asOf.slice(0, 10)}<br />{sample.minGames} 场起展示，按场数排序。</p>}
+              </a><br />{sample.patch} · {sample.asOf.slice(0, 10)}<br />{sample.minGames} 场起展示，按场数排序。</p>}
             </PopoverContent>
           </Popover>
         </div>

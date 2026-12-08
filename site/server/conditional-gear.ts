@@ -6,7 +6,6 @@ import { gearBuildCohort, gearBuildUnit, type GearBuildCohort } from "@/domain/g
 
 const upstream = "https://api-hc.metatft.com/tft-explorer-api/unit_builds/";
 const explorer = "https://www.metatft.com/explorer";
-const windowDays = 3;
 const minGames = conditionalGearSource.minGames;
 const limit = 600;
 const maximumBytes = 512 * 1024;
@@ -15,10 +14,11 @@ const cacheEntries = 40;
 
 export const conditionalGearAvailable = Boolean(gearBuildCohort());
 
-function cohortFilters({ queue, patch, bPatch }: GearBuildCohort) {
+function cohortFilters({ queue, patch, bPatch, rank, windowDays }: GearBuildCohort) {
   return {
     queue, patch, days: String(windowDays), duplicate_unit_count: "0",
     ...(bPatch && { b_patch: bPatch }),
+    ...(rank && { rank }),
   };
 }
 
@@ -83,8 +83,9 @@ async function readBuildPayload(response: Response): Promise<unknown> {
 }
 
 function buildRows(payload: unknown, unitApi: string): GearBuild[] {
-  const data = (payload as { data?: unknown } | null)?.data;
-  if (!Array.isArray(data) || data.length > limit) throw new Error("Invalid MetaTFT build table");
+  const body = payload as { data?: unknown; filter_adjustment?: unknown } | null;
+  const data = body?.data;
+  if (body?.filter_adjustment || !Array.isArray(data) || data.length > limit) throw new Error("Invalid MetaTFT build table");
   const seen = new Set<string>();
   const builds: GearBuild[] = [];
   for (const row of data) {
@@ -114,7 +115,7 @@ function buildRows(payload: unknown, unitApi: string): GearBuild[] {
 }
 
 async function loadCohort(unitApi: string, stars: GearQuery["stars"], cohort: GearBuildCohort): Promise<Cohort> {
-  const key = `${cohort.queue}/${cohort.patch}/${cohort.bPatch ?? ""}/${windowDays}/${unitApi}/${stars}`;
+  const key = `${cohort.queue}/${cohort.patch}/${cohort.bPatch ?? ""}/${cohort.rank ?? ""}/${cohort.windowDays}/${unitApi}/${stars}`;
   const now = Date.now();
   const existing = cache.get(key);
   if (existing && existing.expires > now) return existing;
@@ -151,5 +152,5 @@ export async function conditionalGearBuilds({ unitApi, stars, lockedItems, cohor
     unit: `${unitApi}-1_${stars}_3`, item_holder_unit: `${unitApi}-1`,
   });
   const channel = cohort.queue === "PBE" ? "PBE" : "正式服";
-  return { rows, patch: `${channel} ${cohort.patch}${cohort.bPatch ?? ""}`, windowDays, minGames, asOf, sourceUrl: `${explorer}?${sourceQuery}`, limit };
+  return { rows, patch: `${channel} ${cohort.patch}${cohort.bPatch ?? ""}`, windowDays: cohort.windowDays, minGames, asOf, sourceUrl: `${explorer}?${sourceQuery}`, limit };
 }

@@ -4,6 +4,7 @@ import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
 import { allowsWebGuideStats, findPlacement, placementEvidenceKind, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
+import { normalizeRank, rankFromUrl } from "@/domain/rank-scope.mjs";
 import { featureReviewReason } from "@/domain/guide-features.mjs";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
 import { boardLevel, primaryFirst } from "@/domain/guide-reading";
@@ -18,6 +19,7 @@ import { formatGameCount } from "@/lib/game-count";
 
 const coreStats: RecommendationStats = coreData;
 const placementBatch = batch as PlacementBatch;
+const activeRank = normalizeRank(currentPatch.tierFilter);
 const systemSampleTeams = new Set(placementBatch.records.filter(row => row.systemSample)
   .map(row => row.conditions?.teamId));
 const featureSamples = placementBatch.records.filter(row => row.featureOf);
@@ -75,8 +77,11 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   const samples = (scope && scopedBatches.get(scope)) || placementBatch;
   if (isOfficialEdition(data.id) && sameEdition(data.id, currentPatch.seasonId) && !currentGuidePlacementBatch(data.id)) return;
   const allowWebStats = allowsWebGuideStats(section, team.id);
-  const eligibleSamples = !systemOnly && allowWebStats ? samples : {
-    ...samples, records: samples.records.filter(record => (!systemOnly || record.systemSample) && (allowWebStats || !record.webGuide)),
+  const wholePatch = isOfficialEdition(data.id) && sameEdition(data.id, currentPatch.seasonId) && currentPatch.patchWindowDays !== undefined;
+  const eligibleSamples = !wholePatch && !systemOnly && allowWebStats ? samples : {
+    ...samples, records: samples.records.filter(record => (!systemOnly || record.systemSample) && (allowWebStats || !record.webGuide) &&
+      (!wholePatch || (!record.sourcePeriod && rankFromUrl(record.url) === activeRank &&
+        (record.windowHours || new URL(record.url).searchParams.get("days") === String(currentPatch.patchWindowDays))))),
   };
   const visibleSamples = guideStatsLaunch(data.id) ? {
     ...samples,
@@ -156,7 +161,7 @@ export function recommendationBoardSample(team: Team, section: Section, scope: "
     sectionId: section.id, teamId: team.id, name: section.title, url: sample.url, games: sample.games,
     mean: sample.mean, topFourRate: sample.topFourRate, winRate: sample.winRate,
     label: scope === "core" ? "核心样本" : "固定盘",
-    sampleScope: [sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
+    sampleScope: [sample.patch, sample.sampleScope].filter(Boolean).join(" · "),
   };
 }
 
@@ -179,7 +184,7 @@ export function PlacementBadge({ rating, id }: { rating?: PlacementRating; id?: 
   const smallFixedSample = kind === "fixed" && rating.games < placementBatch.minGames;
   const label = { fixed: "棋盘均名", core: "核心均名", lineup: "名单共现均名", augment: "强化样本均名" }[kind];
   const description = rating.referencesAugment ? "按主 C 实际出装识别的棋盘样本" : limited ? "样本不足"
-    : kind !== "fixed" || rating.sampleLabel ? [rating.patch, rating.window, rating.date, rating.sampleScope].filter(Boolean).join(" · ") : undefined;
+    : kind !== "fixed" || rating.sampleLabel ? [rating.patch, rating.date, rating.sampleScope].filter(Boolean).join(" · ") : undefined;
   return <span id={id} className={"guide-placement " + rating.tone + (rating.referencesAugment ? " is-reference" : "")}
     title={description}>
     {rating.sourcePeriod && <span>历史 · </span>}
@@ -207,6 +212,6 @@ export function PlacementMethod({ rating }: { rating?: PlacementRating }) {
   return <div className="placement-method">
     <p>{scope}</p>
     <a href={rating.url} target="_blank" rel="noreferrer">MetaTFT ↗</a>
-    <span> · {rating.patch} · {rating.referencesAugment ? "按主 C 出装识别" : rating.window}{rating.date && " · " + rating.date}</span>
+    <span> · {[rating.patch, rating.referencesAugment && "按主 C 出装识别", rating.date].filter(Boolean).join(" · ")}</span>
   </div>;
 }

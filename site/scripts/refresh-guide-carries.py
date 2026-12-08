@@ -227,7 +227,7 @@ def main():
     if not args.team and not any(r["games"] >= collection_min and r["completedGames"] > 0 for r in rows):
         raise ValueError("No usable anchor sample. Keeping previous file.")
     out = {"seasonId":season["id"],"queue":cohort.queue,"patch":cohort.version,"build":cohort.build,
-           "window":f"近三天 · {cohort.version} 滚动","days":3,"minGames":min_games,
+           "window":f"近 {window['days']} 天","days":int(window["days"]),"minGames":min_games,
            "updatedAt":datetime.now(timezone.utc).isoformat(timespec="seconds"),"rows":rows}
     with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=args.out.parent, delete=False) as f:
         json.dump(out, f, ensure_ascii=False, separators=(",",":"), allow_nan=False)

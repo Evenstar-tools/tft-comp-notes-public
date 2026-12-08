@@ -19,7 +19,7 @@ const scripts = {
   "trait-stats": "refresh-trait-stats.py",
   "guide-family-stats": "refresh-guide-families.mjs",
   "guide-carry-stats": "refresh-guide-carries.py",
-  "comp-trends": "refresh-comp-trends.mjs",
+  "comp-trends": "refresh-guide-families.mjs",
   "patch-recommendations": null,
   "patch-recommendation-stats": null,
 };
@@ -125,10 +125,10 @@ async function planFor(options, verify, python) {
   if (archive && selected.size) {
     for (const id of archiveModules) selected.add(id);
   }
-  if (catalog !== undefined && !selected.has("guide-family-stats")) {
-    throw new Error("--catalog 需要选中 guide-family-stats");
+  if (catalog !== undefined && !selected.has("guide-family-stats") && !selected.has("comp-trends")) {
+    throw new Error("--catalog 需要选中 guide-family-stats 或 comp-trends");
   }
-  const catalogFile = selected.has("guide-family-stats") ? catalog ?? defaultCatalog : undefined;
+  const catalogFile = selected.has("guide-family-stats") || selected.has("comp-trends") ? catalog ?? defaultCatalog : undefined;
   const steps = [];
   for (const [id, script] of Object.entries(scripts)) {
     if (!selected.has(id)) continue;
@@ -146,7 +146,7 @@ async function planFor(options, verify, python) {
       if (profile === "fast") args.push("--board-queries-only");
     } else if (id === "comp-trends") {
       if (selected.has("guide-family-stats")) continue;
-      args.push("--patch", "data/current-patch.json");
+      args.push("--catalog", catalogFile, "--trends-only", "--trends", "data/comp-trends.json");
     }
     steps.push({ ids, command: commandFor(script, args, python) });
   }

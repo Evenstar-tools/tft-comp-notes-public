@@ -3,8 +3,15 @@ import assert from "node:assert/strict";
 import { buildCompOverview, groupOverviewPoints, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, overviewRepresentatives, placeOverviewLabels } from "../domain/comp-overview.ts";
 import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
+import { homeCohortLabel, rankedTiers } from "../domain/rank-scope.mjs";
 
 const patch = { seasonId: "s19-live", build: "6072346", label: "19.1b", effectiveAt: "2026-12-03T00:00:00Z" };
+test("the homepage cohort label is rank-only when filtered and window-only for all ranks", () => {
+  assert.equal(homeCohortLabel({ tierFilter: rankedTiers.slice(4).reverse(), patchWindowDays: 30 }), "白金以上");
+  assert.equal(homeCohortLabel({ tierFilter: rankedTiers.slice(5), patchWindowDays: 30 }), "翡翠以上");
+  assert.equal(homeCohortLabel({ tierFilter: rankedTiers, patchWindowDays: 30 }), "当前补丁");
+  assert.equal(homeCohortLabel({}), "近 3 天");
+});
 const units = [
   { id: "first", name: "主输出", image: "/assets/datatft/first-portrait.jpg" },
   { id: "second", name: "副输出", image: "/assets/datatft/second-portrait.jpg" },
@@ -44,7 +51,8 @@ test("tiers and mean labels use the same rounded thresholds", () => {
     [4.5949, 0.2, "4.59", "t2"],
     [4.595, 0.2, "4.60", "trap"],
   ];
-  const { comps, tierByBoard } = buildRanked(values.map(([mean, winRate]) => ({ mean, winRate })));
+  const { comps, tierByBoard, tierLines } = buildRanked(values.map(([mean, winRate]) => ({ mean, winRate })));
+  assert.deepEqual(tierLines, { t0: 4.10, t1: 4.28, trap: 4.60, winRate: 0.13, fallback: true });
   for (const [index, [, , label, tier]] of values.entries()) {
     const id = `board-${index}`;
     const comp = comps.find(comp => comp.teamId === id);
@@ -52,6 +60,18 @@ test("tiers and mean labels use the same rounded thresholds", () => {
     assert.equal(comp.tier, tier);
     assert.equal(tierByBoard[id], tier);
   }
+});
+
+test("the regular cohort sets unweighted quantiles from rounded means and the median win rate", () => {
+  const samples = [4.254, 4.304, 4.374, 4.443, 4.504, 4.597, 4.699, 4.818, 4.934];
+  const model = buildRanked([
+    ...samples.map((mean, i) => ({ mean, games: i === 8 ? 7900 : 100, winRate: (i === 1 ? 20 : 10 + i) / 100 })),
+    { mean: 2.23, winRate: 0.50, heroAugment: true }, { mean: 2.0, games: 99 },
+  ]);
+  assert.deepEqual(model.tierLines, { t0: 4.31, t1: 4.40, trap: 4.50, winRate: 0.15, fallback: false });
+  assert.deepEqual(model.comps.filter(comp => comp.tier === "t0").map(comp => comp.teamId), ["board-1"]);
+  assert.deepEqual(samples.map((_, i) => model.tierByBoard[`board-${i}`]),
+    ["t1", "t0", "t1", "t2", "trap", "trap", "trap", "trap", "trap"]);
 });
 
 test("T0 takes 15 percent of regular comps, rounded and limited to three through six slots", () => {

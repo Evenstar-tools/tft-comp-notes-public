@@ -58,7 +58,7 @@ export function ThirdGear({ sample, piece, items, traitName }: { sample: BuildSa
       </tbody></table> : <p role="status">暂无符合条件的三件套。</p>}
       {results.length > 3 && <button type="button" className="guide-opt-all-builds" aria-expanded={showAll}
         onClick={() => setShowAll(!showAll)}>{showAll ? "收起" : "再看 " + (results.length - 3) + " 套"}</button>}
-      <small>{sample.level}级 · {sample.tier}{traitName} · {sample.stars}星 · 常规成装 · <a href={sample.url} target="_blank" rel="noreferrer">MetaTFT ↗</a><br/>{samples.patch} · {samples.date} 近{samples.windowDays}天</small>
+      <small>{sample.level}级 · {sample.tier}{traitName} · {sample.stars}星 · 常规成装 · <a href={sample.url} target="_blank" rel="noreferrer">MetaTFT ↗</a><br/>{samples.patch} · {samples.date}</small>
     </div>
   </details>;
 }

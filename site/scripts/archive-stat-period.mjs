@@ -1,6 +1,7 @@
 import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { archiveBatchId, refreshCohort } from "./refresh-cohort.mjs";
+import { rankFromUrl, rankLabel } from "../domain/rank-scope.mjs";
 
 const dataDir = new URL("../data/", import.meta.url);
 const archiveDir = new URL("../public/stats-history/", import.meta.url);
@@ -61,7 +62,7 @@ async function archive() {
   const version = `${cohort.season} ${cohort.label} ${patch}`;
 
   const days = heroes.days;
-  requireValue(Number.isInteger(days) && days > 0, "英雄战绩缺少滚动窗口天数");
+  requireValue(days === cohort.windowDays, "英雄战绩与当前采集窗口不一致");
   const times = snapshots.map((snapshot, i) => {
     const file = files[i];
     requireValue(snapshot.source === "MetaTFT" && snapshot.version === version,
@@ -82,7 +83,13 @@ async function archive() {
   requireValue(source.origin === "https://www.metatft.com" && sourcePatch === basePatch && sourceHotfix === bPatch &&
     source.searchParams.get("set") === cohort.set && source.searchParams.get("days") === String(days) &&
     source.searchParams.get("queue") === cohort.apiQueue && source.searchParams.get("rank") === (cohort.rank || null),
-  "英雄战绩来源链接未锁定相同的赛季、补丁、队列和时间窗");
+  "英雄战绩来源链接未锁定相同的赛季、补丁、队列、段位和时间窗");
+  if (cohort.rank) {
+    for (const snapshot of [standard, special]) {
+      requireValue(Object.values(snapshot.items).every(item => rankFromUrl(item.url) === cohort.rank),
+        "装备归档来源链接未使用相同段位");
+    }
+  }
 
   const date = heroes.date;
   const lock = await open(lockFile, "wx");
@@ -95,8 +102,11 @@ async function archive() {
     const id = archiveBatchId(cohort, date, history);
     const entry = {
       id, channel, season, date,
-      label: pbe ? `${date.slice(5).replace("-", "/")} · ${patch}${id.endsWith("-" + cohort.build) ? " · " + cohort.build : ""}` : `正式服 ${patch}`,
-      description: `${date} 的${pbe ? "测试服" : "正式服排位"}${patch}快照，近 ${days} 天滚动窗口。`,
+      label: pbe ? `${date.slice(5).replace("-", "/")} · ${patch}${id.endsWith("-" + cohort.build) ? " · " + cohort.build : ""}` :
+        `正式服 ${patch}${cohort.wholePatch ? " · " + date.slice(5).replace("-", "/") : cohort.rank ? " · " + rankLabel(cohort.rank) : ""}`,
+      description: `${date} 的${pbe ? "测试服" : "正式服排位"}${patch}快照${cohort.wholePatch ? "。" : `，近 ${days} 天滚动窗口。`}`,
+      ...(cohort.rank && { rank: cohort.rank }),
+      ...(cohort.wholePatch && { windowDays: days }),
       ...(pbe && { build: cohort.build, metaTft: { patch: basePatch, bPatch } }),
     };
     const existing = history.find(row => row.id === id);

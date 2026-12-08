@@ -25,6 +25,8 @@ const t0Share = 0.15;
 const t0MinSlots = 3;
 const t0MaxSlots = 6;
 const meanFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const fallbackLines = { t0: 4.10, t1: 4.28, trap: 4.60, winRate: 0.13, fallback: true };
+const minimumTierSamples = 8;
 
 export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
@@ -41,6 +43,7 @@ export type OverviewTiersByBoard = Partial<Record<string, OverviewGroup>>;
 export type OverviewFeaturesByBoard = Partial<Record<string, GuideFeature[]>>;
 export type CompOverview = {
   comps: OverviewComp[]; tierByBoard: OverviewTiersByBoard; featuresByBoard: OverviewFeaturesByBoard; days: number; updatedAt?: string;
+  tierLines?: ReturnType<typeof overviewTierLines>;
 };
 type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[] };
 type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "games" | "mean" | "topFourRate" | "winRate" |
@@ -51,6 +54,20 @@ export function overviewMeanLabel(comp: Pick<OverviewComp, "mean">) {
   return meanFormat.format(comp.mean);
 }
 
+function quantile(sorted: number[], fraction: number) {
+  const index = (sorted.length - 1) * fraction;
+  const lower = Math.floor(index);
+  return sorted[lower] + (sorted[Math.ceil(index)] - sorted[lower]) * (index - lower);
+}
+
+export function overviewTierLines(regular: readonly Pick<OverviewComp, "mean" | "winRate">[]) {
+  if (regular.length < minimumTierSamples) return fallbackLines;
+  const means = regular.map(comp => Number(overviewMeanLabel(comp))).sort((a, b) => a - b);
+  const line = (fraction: number) => Number(overviewMeanLabel({ mean: quantile(means, fraction) }));
+  const winRates = regular.map(comp => comp.winRate).sort((a, b) => a - b);
+  return { t0: line(0.15), t1: line(0.30), trap: line(0.50), winRate: quantile(winRates, 0.50), fallback: false };
+}
+
 function rankOverviewComps(candidates: OverviewCandidate[], model: CompOverview) {
   const regular = candidates.filter(comp => !comp.hero).map(comp => ({ comp, mean: Number(overviewMeanLabel(comp)) }));
   const heroes = candidates.filter(comp => comp.hero);
@@ -58,6 +75,8 @@ function rankOverviewComps(candidates: OverviewCandidate[], model: CompOverview)
     b.comp.games - a.comp.games || a.comp.id.localeCompare(b.comp.id));
   heroes.sort((a, b) => a.mean - b.mean || b.games - a.games || a.id.localeCompare(b.id));
 
+  const lines = overviewTierLines(regular.map(({ comp }) => comp));
+  model.tierLines = lines;
   let slots = Math.min(t0MaxSlots, Math.max(t0MinSlots, Math.round(regular.length * t0Share)));
   const add = ({ boardIds, hero: _hero, ...comp }: OverviewCandidate, tier: OverviewGroup) => {
     model.comps.push({ ...comp, tier });
@@ -67,8 +86,8 @@ function rankOverviewComps(candidates: OverviewCandidate[], model: CompOverview)
     }
   };
   for (const { comp, mean } of regular) {
-    let tier: CompTier = mean >= 4.60 ? "trap" : mean <= 4.28 ? "t1" : "t2";
-    if (slots > 0 && mean <= 4.10 && comp.winRate >= 0.13) {
+    let tier: CompTier = mean <= lines.t1 ? "t1" : mean >= lines.trap ? "trap" : "t2";
+    if (slots > 0 && mean <= lines.t0 && comp.winRate >= lines.winRate) {
       tier = "t0";
       slots--;
     }

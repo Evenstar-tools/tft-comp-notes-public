@@ -13,6 +13,7 @@ const [previous, reference, source, current] = await Promise.all(
   ["item-wearers", "item-reference", "conditional-gear-unit-ids", "current-patch"].map(read),
 );
 const cohort = refreshCohort(current);
+const days = cohort.windowDays;
 if (cohort.patch !== source.patch) throw new Error("Verify the equipment source IDs against the active patch");
 // The opening ranked snapshot starts empty. Spatula and Pan are covered by the emblem collector.
 const ids = previous.sampleStatus === "pending"
@@ -23,7 +24,7 @@ const sourceIds = ids.map(id => reference.items[id]?.pbeId);
 if (sourceIds.some(id => !id) || new Set(sourceIds).size !== ids.length) {
   throw new Error("Expected a unique source ID for every ordinary equipment row");
 }
-const days = 3;
+
 const minGames = previous.minGames;
 const endpoint = "https://api-hc.metatft.com/tft-stat-api/item_detail";
 const explorer = usesRankedExplorer(cohort) ? rankedExplorer(cohort, days) : undefined;
@@ -74,7 +75,7 @@ const updated = new Date(Math.min(...rows.map(row => row.updated)));
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(updated);
 if (previous.updatedAt ? updated.toISOString() < previous.updatedAt : date < previous.date) throw new Error("Older ordinary equipment snapshot");
 const snapshot = {
-  source: "MetaTFT", version: `${cohort.season} ${cohort.label} ${cohort.version}`, window: "最近 3 天", date,
+  source: "MetaTFT", version: `${cohort.season} ${cohort.label} ${cohort.version}`, window: `最近 ${days} 天`, date,
   ...(!cohort.pbe && { queue: cohort.queue, rankedScope: "international" }),
   updatedAt: updated.toISOString(), minGames, items: Object.fromEntries(rows.map(row => [row.id, row.data])),
 };
