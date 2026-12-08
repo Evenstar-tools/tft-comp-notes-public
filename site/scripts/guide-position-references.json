@@ -331,5 +331,25 @@
         "unitId": "smeech"
       }
     ]
+  },
+  {
+    "sectionId": "juggernaut-taliyah",
+    "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
+    "positions": {
+      "braum": 0,
+      "yorick": 1,
+      "taric": 2,
+      "annie": 3,
+      "zac": 4,
+      "vi": 13,
+      "vladimir": 19,
+      "yuumi": 26,
+      "taliyah": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
   }
 ]

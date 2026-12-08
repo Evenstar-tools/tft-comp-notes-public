@@ -129,7 +129,7 @@
       "group": "fast8",
       "tier": "S-",
       "timing": "有塔莉垭回蓝装和扎克肉装就能走，悠米两星可先接法装。",
-      "upgrade": "八级成型六主宰。稳血上九补梅尔或弗拉基米尔，大触棋子和纹章到手可转四大触。",
+      "upgrade": "八级成型六主宰。稳血上九补吸血鬼，与安妮开双法。大触棋子和纹章到手可转四大触。",
       "status": "recommended",
       "override": "include",
       "launchEntry": true,
@@ -203,7 +203,7 @@
       "status": "conditional",
       "override": "include",
       "launchEntry": true,
-      "note": "高血高经济才进。八级沿用打工盘，直接上九搜两星泽丽和蒙多。"
+      "note": "高血高经济才进。保血存钱直接上九，找两星泽丽和蒙多。"
     },
     {
       "sectionId": "sample-block-0214",

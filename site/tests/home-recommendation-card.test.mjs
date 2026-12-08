@@ -63,7 +63,7 @@ test("searching a phase or an alias still selects the whole guide's eight-level 
   assert.equal(main.pieces.length, 8);
   assert.equal(reading.guidePlaystyle(guide), "84");
   const stages = guide.stageTeamIds.map(id => guide.teams.find(board => board.id === id));
-  assert.deepEqual(stages.map(board => board.name), ["九级 · 补梅尔", "九级 · 四大触", "九级 · 补弗拉基米尔"]);
+  assert.deepEqual(stages.map(board => board.name), ["九级 · 双法吸血鬼", "九级 · 四大触", "九级 · 吸血鬼后排"]);
   assert.ok(stages.every(board => board.pieces.length === 9));
 
   const choices = guide.teams.map(board => ({
@@ -71,7 +71,7 @@ test("searching a phase or an alias still selects the whole guide's eight-level 
     names: [guide.title, board.name, ...guideBoardSearchAliases(guide.id, board.id)].map(search.guideSearchKey),
   }));
   const [entry] = choices;
-  for (const query of ["", "主宰", "岩雀主宰", "岩雀 补弗拉基米尔", "四大触岩雀", "岩雀大触", "塔莉垭大触"]) {
+  for (const query of ["", "主宰", "岩雀主宰", "岩雀 双法吸血鬼", "四大触岩雀", "岩雀大触", "塔莉垭大触"]) {
     assert.deepEqual(matchingRecommendationGuides(choices, query), [entry]);
   }
 });
