@@ -16,12 +16,14 @@ test("the compressed index round-trips the public payload and invalidates with i
   };
   const index = { sections: [guide], heroSections: [], ownerHome: { intro: "已发布的首页短评" } };
   const trends = { ...index, trends: { scope: "测试服", days: [], tracks: [], patches: [], discoveries: [] } };
+  const wall = { ...index, overview: { comps: [], tierByBoard: { main: "t0" }, featuresByBoard: {} } };
   const current = { id: "published", revision: 7 };
   const template = { [guide.id]: { blocks: guide.blocks, pieces: { main: guide.teams[0].pieces } } };
   const packed = packedHomeGuideIndex(current, () => index, template);
   assert.deepEqual(decodeHomeGuideIndex(packed, template), index);
   assert.equal(packedHomeGuideIndex(current, () => assert.fail("same snapshot should reuse its payload"), template), packed);
   assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => trends, template, "trends"), template), trends);
+  assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => wall, template, "tier-wall"), template), wall);
   assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => assert.fail("library cache should stay separate"), template), template), index);
 
   const edited = { ...index, sections: [{ ...guide, title: "新版四古典乐烬",
