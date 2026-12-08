@@ -132,12 +132,16 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
   const readoutRow = rows.find(row => row.time === previewTime) ?? activeRow;
   const start = rows[0]?.time;
   const end = rows.at(-1)?.time;
-  const patchMarks = model.patches.filter(patch => {
-    const time = Date.parse(patch.at);
-    return start !== undefined && end !== undefined && time >= start && time <= end;
-  });
-  const hotfixMarks = patchMarks.map(patch => ({ day: Math.floor(Date.parse(patch.at) / 86_400_000) * 86_400_000,
-    label: trendPatchLabel(patch.label) })).filter(mark => mark.label.endsWith("热补"));
+  const plotDay = (at: string) => Math.floor(Date.parse(at) / 86_400_000) * 86_400_000;
+  const marks = [...model.patches.map(patch => ({ ...patch, label: trendPatchLabel(patch.label), hotfix: trendPatchLabel(patch.label).endsWith("热补") })),
+    ...(model.rankChanges ?? []).map(change => ({ ...change, hotfix: true }))]
+    .filter(mark => start !== undefined && end !== undefined && plotDay(mark.at) >= plotDay(new Date(start).toISOString()) &&
+      plotDay(mark.at) <= plotDay(new Date(end).toISOString()));
+  const markedDays = new Map<number, string[]>();
+  for (const mark of marks.filter(mark => mark.hotfix)) {
+    const day = plotDay(mark.at);
+    markedDays.set(day, [...(markedDays.get(day) ?? []), mark.label]);
+  }
   const pinnedPoint = pinned && readoutRow?.points.get(pinned.id);
   const pinnedHref = pinnedPoint?.board ? pinnedPoint.board.href : pinned?.href;
   const pinnedStartsHere = pinnedPoint && lines.some(line => line.trackId === pinned?.id && line.firstDay === readoutRow?.day);
@@ -156,6 +160,7 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
   return <section className="comp-trend-panel" id="comp-trends" aria-labelledby={id + "-title"}>
     <header className="comp-trend-header">
       <h2 id={id + "-title"}>阵容趋势</h2>
+      {model.windowDays === 1 && <span className="comp-trend-empty">近 1 天采样</span>}
       {(model.currentPatchPending && ranked.length > 0) && <p className="comp-trend-empty">当前补丁暂无可比样本，显示历史观测。</p>}
       {ranked.length > 0 && <label className="comp-trend-filter-label">
         <span>筛选</span>
@@ -196,17 +201,17 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
             </output>}
           </div>
           <div className="comp-trend-canvas">
-            <CompTrendChart rows={rows} lines={lines} connections={connections} hotfixMarks={hotfixMarks}
+            <CompTrendChart rows={rows} lines={lines} connections={connections} marks={[...markedDays].map(([day, labels]) => ({ day, labels }))}
               highlighted={highlighted} activeDay={previewTime === undefined && selectedTime !== undefined ? activeRow?.day : undefined}
               onSelect={setSelectedTime} onHover={setHovered}
               renderTooltip={row => <TrendTooltip row={row} tracks={visible}
                 colors={colors} focused={highlighted} onPreview={setPreviewTime} />} />
           </div>
-          {(patchMarks.length > 0 || lines.some(line => line.firstDay !== undefined)) && <div className="comp-trend-caption">
-            {patchMarks.length > 0 && <div className="comp-trend-patches" aria-label="补丁节点">
-              {patchMarks.map(patch => <span key={patch.at + patch.label}>
+          {(marks.length > 0 || lines.some(line => line.firstDay !== undefined)) && <div className="comp-trend-caption">
+            {marks.length > 0 && <div className="comp-trend-patches" aria-label="补丁与段位节点">
+              {marks.map(patch => <span key={patch.at + patch.label}>
                 <time dateTime={patch.at} title={beijingDateTime.format(new Date(patch.at)) + " 北京时间"}>{beijingDay.format(new Date(patch.at))}</time>
-                {patch.href ? <a href={patch.href}>{trendPatchLabel(patch.label)}</a> : trendPatchLabel(patch.label)}
+                {patch.href ? <a href={patch.href}>{patch.label}</a> : patch.label}
               </span>)}
             </div>}
             {lines.some(line => line.firstDay !== undefined) && <span className="comp-trend-start-key">首次收录起点</span>}

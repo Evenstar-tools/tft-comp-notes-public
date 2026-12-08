@@ -14,7 +14,9 @@ test("游客从全部攻略的最新分栏看到编舞师阿狸拉露恩的原�
     const rating = guest.locator("#guide-card-choreo-ahri-alune .guide-placement");
     await rating.getByText("体系均名", { exact: true }).waitFor();
     assert.match(await rating.textContent(), /体系均名 \d\.\d{2}\s*[\d.]+K 场/);
-    assert.match(await rating.getAttribute("title"), /游戏原生体系 · 近 \d+ 天 · 构建 \d+/);
+    const source = await rating.getAttribute("title");
+    assert.match(source, /游戏原生体系 · 构建 \d+/);
+    assert.doesNotMatch(source, /白金以上|近 \d+ 天/);
   });
 });
 

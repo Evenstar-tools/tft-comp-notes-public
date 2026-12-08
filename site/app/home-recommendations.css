@@ -1,5 +1,13 @@
 .home-guide-library .home-patch-tabs { flex: 1; flex-wrap: nowrap; }
 .home-patch-tabs a { flex: none; white-space: nowrap; }
+.home-cohort-label { margin-inline-start: 6px; color: var(--muted); font-size: .6875rem; font-weight: 400; white-space: nowrap; }
+@media (max-width: 640px) {
+  .home-patch-tabs a:has(.home-cohort-label) { flex-direction: column; justify-content: center; line-height: 1.2; }
+  .home-cohort-label { margin-inline-start: 0; }
+}
+@media (max-width: 580px) {
+  .home-guide-library[data-archive] .guide-title-row > .guide-placement { display: flex; width: auto; max-width: 7.5rem; }
+}
 .home-library:has(.home-guide-library[data-overview]) > .home-notes { display: none; }
 .home-first-search {
   display: flex; align-items: center; min-height: 40px; margin-block: 0 6px; padding-inline: 10px;

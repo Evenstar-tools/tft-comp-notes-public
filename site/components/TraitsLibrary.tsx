@@ -175,7 +175,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
               <summary>数据来源</summary>
               <div>
                 {(scopeOn && contextScope || meta.url) && <a href={scopeOn && contextScope ? contextScope.url : meta.url} target="_blank" rel="noreferrer">MetaTFT ↗</a>}
-                <span>{meta.queue === "PBE" ? "PBE" : "正式服"} {meta.patch} · 近 {meta.days} 天 · <time dateTime={meta.on} title="北京时间">{collectionDate.format(new Date(meta.on))}</time></span>
+                <span>{meta.queue === "PBE" ? "PBE" : "正式服"} {meta.patch} · <time dateTime={meta.on} title="北京时间">{collectionDate.format(new Date(meta.on))}</time></span>
               </div>
             </details> : <span>本版本战绩待更新</span>}
             <a href="/traits/medley">合奏组合</a>

@@ -8,6 +8,7 @@ import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
 import { formatGameCount } from "@/lib/game-count";
 import { overviewMeanLabel, type compTiers } from "@/domain/comp-overview";
+import { rankFromUrl } from "@/domain/rank-scope.mjs";
 import type { GuideFeature } from "@/domain/guide-placement";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
@@ -108,7 +109,7 @@ function RecommendationTierEdit({ id, title, tier, onChange }: {
 }
 
 export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
-  stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "updatedAt" | "spansBuilds">;
+  stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "statsUrl" | "updatedAt" | "spansBuilds">;
   cards: RecommendationCard[];
   home: string;
   previousBuild?: boolean;
@@ -136,7 +137,8 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
   const showMeta = showJumps || showTierFilter || Boolean(previousBuild && stats);
   const updatedSample = stats?.updatedAt && <p className="home-patch-sample">
     {previousBuild ? <>上一版参考 · {stats.queue} {stats.patch} · </> : "数据更新 "}
-    <time dateTime={stats.updatedAt} title="北京时间">{beijingDateTime.format(new Date(stats.updatedAt))}</time>
+    <time dateTime={stats.updatedAt} title="北京时间" data-sample-rank={rankFromUrl(stats.statsUrl)}
+      data-sample-days={stats.days}>{beijingDateTime.format(new Date(stats.updatedAt))}</time>
     {stats.spansBuilds && " · 采样窗口跨热补"}
   </p>;
 
@@ -193,7 +195,7 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
               const meanLabel = features?.length ? "体系均名" : coreMean ? "核心均名" : "均名";
               const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
                 formatGameCount(rating.games) + " 场",
-                !coreMean && stats && `${stats.queue} ${stats.patch} · 近 ${stats.days} 天体系样本`, rating.sampleScope,
+                !coreMean && stats && `${stats.queue} ${stats.patch} · 体系样本`, rating.sampleScope,
               ].filter(Boolean).join(" · ");
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
                 <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b><GuideFeatureBadges features={features} /></span>

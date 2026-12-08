@@ -233,12 +233,14 @@ def main():
     trait_names = {row["id"]: row["name"] for row in season["traits"]}
     with ThreadPoolExecutor(max_workers=3) as pool:
         scopes = dict(pool.map(lambda job: guide_scope(job, mapping, names, window, trait_names, cohort.set_name), jobs))
-    try:
-        comparison = crosscheck()
-    except (requests.RequestException, ValueError, KeyError, AttributeError) as exc:
-        print(f"NoxuTFT comparison unavailable: {exc}", file=sys.stderr)
-        comparison = load(opts.output).get("comparison") if opts.output.exists() else None
-    snapshot = {"season": cohort.number, "queue": cohort.queue, "patch": cohort.version, "sourcePatch": cohort.version, "days": DAYS, "asOf": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    comparison = None
+    if "rank" not in window:
+        try:
+            comparison = crosscheck()
+        except (requests.RequestException, ValueError, KeyError, AttributeError) as exc:
+            print(f"NoxuTFT comparison unavailable: {exc}", file=sys.stderr)
+            comparison = load(opts.output).get("comparison") if opts.output.exists() else None
+    snapshot = {"season": cohort.number, "queue": cohort.queue, "patch": cohort.version, "sourcePatch": cohort.version, "days": int(window["days"]), "asOf": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "metaUrl": "https://www.metatft.com/explorer?" + urlencode({"set": cohort.set_name, "tab": "traits", **window}), "sources": sources,
                 "rows": overall, "scopes": scopes, "comparison": comparison}
     with NamedTemporaryFile("w", dir=opts.output.parent, encoding="utf-8", delete=False) as file:

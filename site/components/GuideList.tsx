@@ -46,6 +46,7 @@ import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } f
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
 import { GuideCardBoard, GuideQuickView } from "./GuideCardBoard";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
+import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
 import { decodeHomeGuideIndex } from "@/lib/home-guide-index";
@@ -143,7 +144,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   overviewFeatures?: OverviewFeaturesByBoard;
   overviewFamilies?: Partial<Record<string, Pick<CompOverview["comps"][number], "tier" | "features">>>;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
-    metaTftPatch: { patch: string; bPatch?: string } };
+    metaTftPatch: { patch: string; bPatch?: string }; tierFilter?: string | string[]; patchWindowDays?: number };
   fromItem?: string;
   checkedAt: number;
 }) {
@@ -373,9 +374,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   const patchStart = patch ? Date.parse(patch.effectiveAt) : NaN;
   const familyWindowNote = launchTransition && !familyStats.spansBuilds ? undefined
     : familyDataEnd < patchStart ? "上一版快照"
-    : familyStats.spansBuilds ? `近 ${familyStats.days} 天含热补前对局`
-    : familyStats.build === patch?.build && patch?.build ? "仅当前构建"
-    : familyDataEnd - familyStats.days * 86400000 < patchStart ? `近 ${familyStats.days} 天含热补前对局` : undefined;
+    : familyStats.spansBuilds ? "含跨构建对局"
+    : undefined;
   const [expiredAt, setExpiredAt] = useState(0);
   const now = Math.max(checkedAt, expiredAt);
   const latestDeadline = !launchTransition ? previousRecommendationDeadline(homeFamilyStats, season.id, patch, now) : undefined;
@@ -877,7 +877,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         const identity = { sectionId: section.id, teamId: team.id, name };
         const rating = systemCore ? {
           ...identity, url: core.url, games: core.games, mean, topFourRate: core.topFourRate, winRate: core.winRate,
-          sampleScope: [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · "),
+          sampleScope: [core.patch, core.sampleScope].filter(Boolean).join(" · "),
         } : identity;
         routes.push({ entry, team, rating, familyId: coreAnchor ?? team.id, systemCore, ...context, override: override?.override,
           relatedFamilyIds: context.group === "featured" ? featuredFamilyIds(team) : undefined,
@@ -978,7 +978,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       : mergedAnchor && currentHomeEvidence && guideCorePlacement(section, [mergedAnchor], mergedAnchor.id, { boundOnly: true });
     const shownRating = sharedCore && sharedCore.mean !== undefined ? {
       ...rating, ...sharedCore, mean: sharedCore.mean,
-      sampleScope: [sharedCore.patch, sharedCore.window, sharedCore.sampleScope].filter(Boolean).join(" · "),
+      sampleScope: [sharedCore.patch, sharedCore.sampleScope].filter(Boolean).join(" · "),
     } : rating;
     const notes = readingNotes(section, team, data);
     const primary = entry.teams[0]?.id === team.id;
@@ -1195,9 +1195,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         : undefined;
       const coreScope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心") : undefined;
       const meanLabel = familySample || features?.length ? "体系均名" : coreScope ? coreScope + "均名" : "均名";
-      const ratingSource = familySample ? ["游戏原生体系", `近 ${familyStats.days} 天`, familyBuild && `构建 ${familyBuild}`].filter(Boolean).join(" · ")
-        : core ? [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ")
-        : familyStats.patch + " · 近 " + familyStats.days + " 天体系样本";
+      const ratingSource = familySample ? ["游戏原生体系", familyBuild && `构建 ${familyBuild}`].filter(Boolean).join(" · ")
+        : core ? [core.patch, core.sampleScope].filter(Boolean).join(" · ")
+        : familyStats.patch + " · 体系样本";
       const formation = rating && !familySample && !core && team ? formationCoreResult(team, data.id, patch?.build) : undefined;
       const sampleLabel = shownMean === undefined && familySample ? "少量样本"
         : shownMean === undefined && coreScope ? coreScope + "样本" : formation && "跨人口样本";
@@ -1459,6 +1459,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         .flatMap(row => [row.stat.name, ...(row.stat.aliases ?? [])])].map(guideSearchKey),
     }] : [];
   })) : [];
+  const cohortLabel = homeCohortLabel(patch);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
     {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
@@ -1478,7 +1479,10 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             const targetSort = tab.id === "archive" ? isHeroList || latest ? sort : archiveSort : "recommended";
             return <a key={tab.id} href={homeLink(target, nextSelections(target), targetSort)}
               aria-current={activeTab === tab.id ? "page" : undefined}
-              onClick={!isHomeOverview(target) ? event => changeView(event, target, targetSort) : undefined}>{tab.label}</a>;
+              aria-label={tab.label} aria-describedby={activeTab === tab.id && cohortLabel ? "home-cohort-label" : undefined}
+              onClick={!isHomeOverview(target) ? event => changeView(event, target, targetSort) : undefined}>
+                {tab.label}{activeTab === tab.id && cohortLabel && <small id="home-cohort-label" className="home-cohort-label">{cohortLabel}</small>}
+              </a>;
           })}
         </nav>
       </div>
@@ -1586,7 +1590,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       {ranked && (statsRows.length > 0 || coreStatsRows.length > 0) && <div className="guide-rank-meta">
         <span>{statsRows.length} 套体系{coreStatsRows.length > 0 && ` · ${coreStatsRows.length} 套核心`}{familyWindowNote && <> · {familyWindowNote}</>}</span>
         <details className="guide-rank-source"><summary>数据来源</summary>
-          <div><a href={familyStats.sourceUrl} target="_blank" rel="noreferrer">MetaTFT</a> · {familyStats.queue} {familyStats.patch} · 近 {familyStats.days} 天
+          <div><a href={familyStats.sourceUrl} target="_blank" rel="noreferrer">MetaTFT</a> · {familyStats.queue} {familyStats.patch}
             {familyStats.updatedAt && <p>更新于 <time dateTime={familyStats.updatedAt} title="北京时间">{beijingDateTime.format(new Date(familyStats.updatedAt))}</time></p>}
           </div>
         </details>

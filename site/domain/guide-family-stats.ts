@@ -1,6 +1,7 @@
 import type { Team } from "./types";
 import { boardQuerySignature } from "./owner-board-query.ts";
 import { editionScope } from "./version-updates.ts";
+import { normalizeRank, rankFromUrl } from "./rank-scope.mjs";
 
 export interface GuideFamilyStat {
   sectionId: string;
@@ -43,6 +44,7 @@ export interface GuideFamilyBatch {
   patch: string;
   days: number;
   updatedAt?: string | null;
+  statsUrl?: string;
   totalFinishes?: number;
   build?: string;
   spansBuilds?: boolean;
@@ -84,8 +86,8 @@ export function formatRecommendationMean(mean: number): string {
 }
 
 export type GuideFamilySnapshot = GuideFamilyBatch & { sourceUrl: string };
-type FamilyBatchMetadata = Pick<GuideFamilyBatch, "seasonId" | "queue" | "patch" | "days" | "updatedAt" | "build" | "spansBuilds">;
-type FamilyPatch = { seasonId?: string; build?: string; label: string; effectiveAt: string };
+type FamilyBatchMetadata = Pick<GuideFamilyBatch, "seasonId" | "queue" | "patch" | "days" | "statsUrl" | "updatedAt" | "build" | "spansBuilds">;
+type FamilyPatch = { seasonId?: string; build?: string; label: string; effectiveAt: string; tierFilter?: string | string[]; patchWindowDays?: number };
 const day = 24 * 60 * 60 * 1000;
 const recommendationGrace = day / 2;
 
@@ -98,7 +100,8 @@ function matchesFamilyScope(batch: FamilyBatchMetadata, seasonId: string, patch:
   const scope = editionScope(seasonId);
   if (!scope || (patch.seasonId && editionScope(patch.seasonId) !== scope) ||
       batch.seasonId !== seasonId || !Number.isInteger(batch.days) || batch.days < 1) return false;
-  return matchesEditionQueue(scope, batch.queue);
+  return matchesEditionQueue(scope, batch.queue) && normalizeRank(patch.tierFilter) === rankFromUrl(batch.statsUrl) &&
+    (patch.patchWindowDays === undefined || patch.patchWindowDays === batch.days);
 }
 
 export function currentFamilyBatch(
@@ -109,6 +112,7 @@ export function currentFamilyBatch(
   // MetaTFT can name the same build differently from the site's Riot patch label.
   const version = /\b(\d+\.\d+)([a-z]?)\b/i;
   const source = batch.patch?.match(version), current = patch.label.match(version);
+  if (patch.patchWindowDays !== undefined && (source?.[0] !== current?.[0] || !batch.build || batch.build !== patch.build)) return false;
   return Boolean(source && current && source[1] === current[1] &&
     (batch.build && patch.build ? batch.build === patch.build :
       !source[2] || !current[2] || source[2].toLowerCase() === current[2].toLowerCase()));
@@ -136,7 +140,7 @@ export function currentRecommendationEvidence(
 export function previousRecommendationDeadline(
   batch: FamilyBatchMetadata, seasonId: string, patch: FamilyPatch | undefined, now: number,
 ) {
-  if (!patch || !matchesFamilyScope(batch, seasonId, patch) || !batch.patch ||
+  if (!patch || patch.patchWindowDays !== undefined || !matchesFamilyScope(batch, seasonId, patch) || !batch.patch ||
       (patch.build && batch.build === patch.build)) return;
   const effectiveAt = Date.parse(patch.effectiveAt);
   const expiresAt = effectiveAt + recommendationGrace;
@@ -249,6 +253,7 @@ export type RecommendationStats = {
   patch: string;
   build: string;
   hours: number;
+  rank?: string;
   updatedAt?: string | null;
   rows: (RecommendationStat & Pick<GuideFamilyStat, "topFourRate" | "winRate">)[];
 };
@@ -256,13 +261,14 @@ export type RecommendationStats = {
 export function canRankRecommendations(stats: RecommendationStats, seasonId: string, patch: {
   build: string;
   effectiveAt: string;
+  tierFilter?: string | string[];
   metaTftPatch?: { patch: string; bPatch?: string };
 }) {
   const scope = editionScope(seasonId);
   const expected = patch.metaTftPatch;
   const end = Date.parse(stats.updatedAt ?? "");
   const start = end - stats.hours * 3600000;
-  return stats.seasonId === seasonId && stats.build === patch.build &&
+  return stats.seasonId === seasonId && stats.build === patch.build && normalizeRank(patch.tierFilter) === normalizeRank(stats.rank) &&
     (!scope || matchesEditionQueue(scope, stats.queue)) &&
     (!expected || stats.patch === expected.patch + (expected.bPatch ?? "")) &&
     stats.hours > 0 && start >= Date.parse(patch.effectiveAt);

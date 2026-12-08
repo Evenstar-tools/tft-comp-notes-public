@@ -20,7 +20,7 @@ export function CompBubbleChart({ model, from }: { model?: CompOverview; from: s
   return <section className="comp-overview comp-bubble-chart" aria-labelledby="comp-bubble-title">
     <header className="comp-overview-header">
       <h2 id="comp-bubble-title">四象限强度</h2>
-      {model && plotted.length > 0 && <p>{!plotted.some(comp => comp.coreWindow) && `近 ${model.days} 天 · `}
+      {model && plotted.length > 0 && <p>
         {plotted.length} {sampleLabel}</p>}
     </header>
     {model?.comps.length ? <CompBubblePlot comps={comps} filter={filter} onFilter={setFilter} from={from} /> :

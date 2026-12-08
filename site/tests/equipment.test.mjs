@@ -20,8 +20,12 @@ const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
 
 test("three-item builds use the active queue and never substitute the current patch for an archive", () => {
   const current = JSON.parse(readFileSync(new URL("../data/current-patch.json", import.meta.url), "utf8"));
-  assert.deepEqual(gearBuildCohort(), { ...current.metaTftPatch, queue: current.seasonId.endsWith("-live") ? "1100" : "PBE" });
-  assert.deepEqual(gearBuildCohort("pbe-s19-2026-12-02-19.2"), { queue: "PBE", patch: "19.2", bPatch: "" });
+  const rank = current.tierFilter?.slice().sort().join(",");
+  assert.deepEqual(gearBuildCohort(), {
+    ...current.metaTftPatch, queue: current.seasonId.endsWith("-live") ? "1100" : "PBE", ...(rank && { rank }),
+    windowDays: current.patchWindowDays ?? 3,
+  });
+  assert.deepEqual(gearBuildCohort("pbe-s19-2026-12-02-19.2"), { queue: "PBE", patch: "19.2", bPatch: "", windowDays: 3 });
   assert.equal(gearBuildCohort("ranked-s19-19.1"), undefined);
   assert.equal(gearBuildCohort(""), undefined);
   assert.equal(gearBuildUnit("katarina"), "DA_Katarina19");

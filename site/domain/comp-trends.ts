@@ -4,12 +4,13 @@ import { canonicalGuidePath } from "./guide-slugs.ts";
 import type { Season } from "./types";
 import { displayGuideName, displayTraitNames } from "./trait-names.mjs";
 import { versionUpdateLink } from "./version-updates.ts";
+import { normalizeRank, rankFromUrl, rankLabel } from "./rank-scope.mjs";
 
 export type TrendPoint = {
   at: string; games: number; mean: number; topFourRate: number; winRate: number;
   strength: number; winShare: number | null; top4Share: number | null;
   pickRate: number | null; totalFinishes?: number | null;
-  patch: string; build?: string; sourceUrl?: string; segment?: string; board?: { name: string; href?: string };
+  patch: string; build?: string; rank?: string; sourceUrl?: string; segment?: string; board?: { name: string; href?: string };
 };
 export type TrendMetric = keyof Pick<TrendPoint, "strength" | "mean" | "winShare" | "top4Share" | "pickRate">;
 export type TrendTrack = {
@@ -23,7 +24,9 @@ export type TrendDiscovery = {
 };
 export type CompTrendModel = {
   scope: string; note?: string; currentPatchPending?: boolean;
+  windowDays?: number;
   days: string[]; tracks: TrendTrack[]; patches: TrendPatch[]; discoveries: TrendDiscovery[];
+  rankChanges?: TrendPatch[];
 };
 
 type RankSample = Pick<TrendPoint, "games" | "mean" | "topFourRate" | "winRate">;
@@ -31,7 +34,7 @@ type HistoryBatch = {
   id: string; capturedAt: string; patch: string; build: string | null; model?: number | string;
   windowDays: number; windowStart: string | null; windowEnd: string | null; effectiveAt?: string;
   totalFinishes?: number | null;
-  patchUrl?: string; sourceUrl?: string; statsUrl?: string;
+  patchUrl?: string; sourceUrl?: string; statsUrl?: string; rank?: string;
 };
 type HistoryTrack = {
   id: string; sectionId: string; teamId?: string; name: string; carryIds: string[];
@@ -50,6 +53,7 @@ export type CompTrendHistory = {
 const dayMs = 86_400_000;
 const trendDay = (date: string) => Math.floor(Date.parse(date) / dayMs);
 const minBatchInterval = 3 * 3_600_000;
+const batchRank = (batch: HistoryBatch) => normalizeRank(batch.rank ?? rankFromUrl(batch.statsUrl));
 
 export function trendSegmentConnections(track: TrendTrack, visibleDays: ReadonlySet<string>) {
   const points = track.points.filter(point => visibleDays.has(point.at));
@@ -173,7 +177,7 @@ function impactMetrics(sample: RankSample, totals: ReturnType<typeof impactTotal
 }
 
 export function buildCompTrendModel(history: CompTrendHistory, season: Season, boards: ReadonlyMap<string, ReadonlySet<string>>,
-  active?: { build: string; effectiveAt: string; updateId: string },
+  active?: { build: string; effectiveAt: string; updateId: string; tierFilter?: string | string[]; trendWindowDays?: number },
 ): CompTrendModel | undefined {
   // An explicit edition and queue keep historical PBE lines out of the live view.
   const currentEra = era(season.id);
@@ -193,7 +197,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
   if (!batches.length) return;
   const batchIndex = new Map(archive.map((batch, index) => [batch.id, { batch, index }]));
   const latest = batches[batches.length - 1];
-  const latestIsCurrent = !!active && active.build === latest.build &&
+  const latestIsCurrent = !!active && active.build === latest.build && normalizeRank(active.tierFilter) === batchRank(latest) &&
+    (active.trendWindowDays === undefined || active.trendWindowDays === latest.windowDays) &&
     Date.parse(latest.capturedAt) >= Date.parse(active.effectiveAt);
   const unitIndex = new Map(season.units.map(unit => [unit.id, unit]));
   const seriesSamples = history.series.map(series => new Map(series.points.map(point => [point.batchId, point])));
@@ -211,7 +216,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       const sample = pointIndex.get(batch.id);
       if (!sample || !qualified(sample)) continue;
       const day = trendDay(batch.capturedAt);
-      const scope = [batch.patch, batch.build, batch.model, batch.windowDays, sample.clusterId].join("|");
+      const rank = batchRank(batch);
+      const scope = [batch.patch, batch.build, batch.model, batch.windowDays, rank, sample.clusterId].join("|");
       const adjacent = index === previousIndex + 1 && day === previousDay + 1;
       if (!adjacent || scope !== previousScope) segment += 1;
       previousIndex = index;
@@ -221,7 +227,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
         at: batch.capturedAt, games: sample.games, mean: sample.mean, topFourRate: sample.topFourRate, winRate: sample.winRate,
         ...impactMetrics(sample, totals),
         pickRate: familyPickRate(sample.games, batch.totalFinishes), totalFinishes: batch.totalFinishes,
-        patch: batch.patch, build: batch.build ?? undefined, sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment: String(segment),
+        patch: batch.patch, build: batch.build ?? undefined, rank: rank || undefined,
+        sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment: String(segment),
       });
     }
     const now = points[points.length - 1];
@@ -285,6 +292,14 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       at: batch.capturedAt, label: batch.patch + " 首批", href: batch.patchUrl,
     }],
   )].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const rankChanges = batches.slice(1).flatMap((batch, index) => {
+    const previous = batches[index];
+    const labels = [
+      batchRank(batch) !== batchRank(previous) && "改取" + rankLabel(batchRank(batch)),
+      batch.windowDays !== previous.windowDays && `近 ${batch.windowDays} 天`,
+    ].filter(Boolean);
+    return labels.length ? [{ at: batch.capturedAt, label: labels.join(" · ") }] : [];
+  });
   const seenEvents = new Set<string>();
   const discoveries = [...history.discoveries].sort((left, right) =>
     (batchIndex.get(right.batchId)?.index ?? -1) - (batchIndex.get(left.batchId)?.index ?? -1) ||
@@ -311,9 +326,9 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       href: local || event.href || entry.batch.sourceUrl || history.sourceUrl,
     }];
   });
-  const scope = [history.source, currentEra.replace("-", " ").toUpperCase(), "近 " + latest.windowDays + " 天滚动样本"].join(" · ");
+  const scope = [history.source, currentEra.replace("-", " ").toUpperCase()].join(" · ");
   return {
-    scope, days: batches.map(batch => batch.capturedAt), tracks, patches, discoveries,
+    scope, windowDays: latest.windowDays, days: batches.map(batch => batch.capturedAt), tracks, patches, rankChanges, discoveries,
     currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
     note: "每天取 UTC 最后一批，间隔不足 3 小时保留较新批。缺样日、换盘或换统计口径时断线。Top 10 按最新观测日的综合表现排序。",
   };

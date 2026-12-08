@@ -44,7 +44,7 @@ const unitOverrides = {
   "akali-true-damage": "DA_Akali_TrueDamage19",
 };
 const minGames = 100;
-const days = 3;
+
 const clean = (name) => name.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]/gu, "");
 const rounded = (value) => Number(value.toFixed(6));
 
@@ -59,6 +59,7 @@ function statistics(places) {
 }
 
 const cohort = refreshCohort(await json("../data/current-patch.json"));
+const days = cohort.windowDays;
 const [season, references, lookup] = await Promise.all([
   json("../data/season.json"), json("../data/trait-reference.json"), loadLookup(cohort, recordsFor),
 ]);
@@ -119,6 +120,7 @@ if (captured.some(([, , timestamp]) => !Number.isFinite(timestamp) || timestamp 
   throw new Error("Invalid source refresh time");
 const snapshot = {
   source: "MetaTFT", set: cohort.season, mode: cohort.queue, patch: cohort.version, days, minGames,
+  ...(cohort.rank && { rank: cohort.rank }),
   updatedAt: new Date(Math.min(...captured.map(([, ,timestamp]) => timestamp))).toISOString(),
   emblems: Object.fromEntries(captured.map(([id,data]) => [id,data])),
 };

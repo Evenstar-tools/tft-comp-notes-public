@@ -24,7 +24,7 @@ function DistributionChart({ sample, recentGames, showCaption, ceiling }: { samp
         <div className="distribution-track" aria-hidden="true"><b>{percent.format(n/games)}</b><i style={{height:(n/games/ceiling*58)+"px"}} /></div>
         <span aria-hidden="true">第{i+1}名</span>
       </li>)}</ol>
-    <a className="distribution-source" href={url} target="_blank" rel="noreferrer">MetaTFT · {sample.patch ?? stats.patch} · {recentGames ? "按主 C 出装识别" : (sample.window ?? stats.window)}{date && " · " + date}</a>
+    <a className="distribution-source" href={url} target="_blank" rel="noreferrer">{["MetaTFT", sample.patch ?? stats.patch, recentGames && "按主 C 出装识别", date].filter(Boolean).join(" · ")}</a>
   </>;
 }
 

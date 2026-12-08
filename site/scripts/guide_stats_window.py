@@ -111,7 +111,10 @@ def current_cohort(data):
     queues = {"PBE"} if pbe else {"RANKED", "RANKED_TFT", "1100"}
     if "queue" in active and str(active["queue"]).upper() not in queues:
         raise ValueError("current-patch.json season and queue differ")
-    window = {"queue": "PBE" if pbe else "1100", "patch": version, "b_patch": subpatch, "days": "3"}
+    days = active.get("patchWindowDays", 3)
+    if type(days) is not int or days < 1:
+        raise ValueError("patchWindowDays must be a positive integer")
+    window = {"queue": "PBE" if pbe else "1100", "patch": version, "b_patch": subpatch, "days": str(days)}
     if "tierFilter" in active:
         tiers = active["tierFilter"]
         ranks = {str(tier).strip().upper() for tier in (tiers if isinstance(tiers, list) else str(tiers).split(","))}
