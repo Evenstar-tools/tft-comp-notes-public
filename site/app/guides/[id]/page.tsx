@@ -5,6 +5,7 @@ import { packPublicPagePayload } from "@/server/public-page-payload";
 import { OwnerGate } from "@/components/OwnerGate";
 import { familyVariants, groupGuides } from "@/domain/guide-families";
 import { guideCorePlacement, teamPlacement } from "@/components/GuidePlacement";
+import { isApprovedSystemSample } from "@/domain/guide-placement";
 import { sectionTeams } from "@/domain/document-flow";
 import { approvedGuideSystemCore, guideSystems, selectGuideSystem } from "@/domain/guide-variant-strip";
 import { canonicalGuidePath } from "@/domain/guide-slugs";
@@ -64,9 +65,10 @@ export default async function Guide({
     const teams = sectionTeams(candidate);
     return guideSystems(candidate, familyStats, (candidate.gameData ?? live.season).id, currentPatch,
       placementBatch.minGames, recommendations?.reviewedRollingPatch).map(system => {
-      if (system.stat) return system;
       const boards = teams.filter(board => system.boardIds.includes(board.id));
       const sample = guideCorePlacement(candidate, boards, system.teamId, { boundOnly: true, systemOnly: true });
+      if (sample && isApprovedSystemSample(sample)) return { ...system, preferredCore: sample };
+      if (system.stat) return system;
       const boundBoard = sample?.conditions?.teamId;
       const approvedCore = boundBoard && approvedGuideSystemCore(sample, boundBoard, currentPatch.build);
       return approvedCore ? { ...system, approvedCore } : system;

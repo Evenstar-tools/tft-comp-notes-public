@@ -160,6 +160,10 @@ test("a board-bound core sample wins for guide reading and stays off other board
   assert.equal(findPlacement(batch, roster, 2, { ...board, preferBoundCore: true })?.url, "core");
   assert.equal(findPlacement({ ...batch, records: [core] }, roster, 2, { ...board, teamId: "variant" }), undefined);
   assert.equal(findPlacement({ ...batch, records: [core] }, roster, 2, { ...board, pieces: [{ ...pieces[0], stars: 2 }, pieces[1]] }), undefined);
+  const approved = { ...core, systemSample: true, winRate: 0.18, topFourRate: 0.6 };
+  const ordinary = { ...approved, systemSample: undefined, url: "ordinary", conditions: { ...core.conditions, units: undefined } };
+  assert.equal(findPlacement({ ...batch, records: [ordinary, approved] }, roster, 2,
+    { ...board, preferBoundCore: true })?.url, "core");
 });
 
 test("a verified hero augment stays separate from exact equipment evidence", () => {
