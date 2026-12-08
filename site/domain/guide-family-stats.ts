@@ -15,6 +15,7 @@ export interface GuideFamilyStat {
   aliases?: string[];
   carryIds: string[];
   heroAugment?: boolean;
+  trendOnly?: boolean;
   games: number;
   mean: number;
   winRate: number;
@@ -124,7 +125,7 @@ export function currentFamilyConditionStats(batch: GuideFamilyBatch, seasonId: s
   return batch.conditionStats?.find(sample => sample.sectionId === sectionId &&
     (clusterId === undefined || sample.clusterId === String(clusterId)) &&
     Date.parse(sample.observedAt) >= Date.parse(patch.effectiveAt) &&
-    batch.rows.some(row => row.sectionId === sectionId && row.teamId === sample.teamId && String(row.clusterId) === sample.clusterId));
+    batch.rows.some(row => !row.trendOnly && row.sectionId === sectionId && row.teamId === sample.teamId && String(row.clusterId) === sample.clusterId));
 }
 
 export function currentRecommendationEvidence(
@@ -421,13 +422,14 @@ export function familyRosterMatches(stat: Pick<GuideFamilyStat, "boardSignatures
 }
 
 export function guideFamilyRows(batch: GuideFamilyBatch, seasonId: string, sectionId: string, teams: Team[],
-  { includeSmallSamples = false, includeGuideOnly = true } = {}) {
+  { includeSmallSamples = false, includeGuideOnly = true, includeTrendOnly = false } = {}) {
   if (batch.seasonId !== seasonId || !batch.patch || !batch.updatedAt || batch.days < 1) return [];
   const visibleTeams = includeGuideOnly ? teams : teams.filter(team => !team.guideOnly);
   const rows: GuideFamilySmallSample[] = includeSmallSamples ? [...batch.rows, ...(batch.smallSamples ?? [])] : batch.rows;
   return rows.flatMap(stat => {
     const countOnly = includeSmallSamples && Number.isSafeInteger(stat.games) && stat.games > 0 && stat.games < guideFamilyMinGames;
-    if (stat.sectionId !== sectionId || (!countOnly && recommendationTier(stat) === "review")) return [];
+    if (stat.sectionId !== sectionId || (stat.trendOnly && !includeTrendOnly) ||
+      (!countOnly && recommendationTier(stat) === "review")) return [];
     const team = stat.teamId ? visibleTeams.find(t => t.id === stat.teamId) : teams[0];
     if (!team || (!includeGuideOnly && team.guideOnly) || !familyRosterMatches(stat, team)) return [];
     // The collector has not checked alternate board links for count-only samples.

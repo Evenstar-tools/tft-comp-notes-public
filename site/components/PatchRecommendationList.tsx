@@ -26,7 +26,7 @@ export type RecommendationCard = {
   team: Team;
   title: string;
   opening: string;
-  coreMean?: boolean;
+  coreMean?: boolean | "approved";
   timing?: string;
   upgrade?: string;
   avatars: { unit: Unit; role?: "主C" | "主坦" | "副C"; context?: { label: string; title: string } }[];
@@ -195,7 +195,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
               const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
               const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
                 rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
-              const meanLabel = features?.length ? "体系均名" : coreMean ? "核心均名" : "均名";
+              const meanLabel = features?.length || coreMean === "approved" ? "体系均名" : coreMean ? "核心均名" : "均名";
               const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
                 formatGameCount(rating.games) + " 场",
                 !coreMean && stats && `${stats.queue} ${stats.patch} · 体系样本`, rating.sampleScope,

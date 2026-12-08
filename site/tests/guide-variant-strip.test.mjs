@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading.ts";
+import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { guideArchivePlacements, guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards,
   guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
 import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
@@ -86,11 +87,29 @@ test("archive cards show the current native family on the bound board and its au
   assert.deepEqual(ratings.get(ahriLatest.id), { family: ahriStat });
 });
 
-test("archive cards select only the native family when a core sample is also available", () => {
+test("archive cards prefer an approved whole-population core and otherwise use the native family", () => {
   const core = { games: 3200, mean: 3.97 };
   const cores = new Map([[ahriLatest.id, core]]);
   assert.deepEqual(archiveRatings(ahriFamily, cores).get(ahriLatest.id), { family: ahriStat });
   assert.deepEqual(archiveRatings(ahriFamily, cores, false).get(ahriLatest.id), { core });
+  const approvedCore = { ...core, systemSample: true, winRate: 0.19, topFourRate: 0.65,
+    conditions: { kind: "core", teamId: ahriMain.id } };
+  const approvedRatings = archiveRatings(ahriFamily, new Map([[ahriMain.id, approvedCore], [ahriLatest.id, approvedCore]]));
+  assert.deepEqual(approvedRatings.get(ahriMain.id), { core: approvedCore });
+  assert.deepEqual(approvedRatings.get(ahriLatest.id), { core: approvedCore });
+});
+
+test("a trend-only native binding preserves board membership and supplies no comparison stats", () => {
+  const trendOnly = { ...ahriStat, trendOnly: true };
+  const batch = { ...ahriFamily, rows: [trendOnly] };
+  assert.deepEqual(guideFamilyRows(batch, season.id, ahriSection.id, ahriBoards), []);
+  const [native] = guideFamilyRows(batch, season.id, ahriSection.id, ahriBoards, { includeTrendOnly: true });
+  assert.equal(native.stat, trendOnly);
+  const systems = guideSystems(ahriSection, batch, season.id, archivePatch, placement.minGames);
+  const system = systems.find(row => row.boardIds.includes(ahriMain.id));
+  assert.ok(system.boardIds.includes(ahriLatest.id));
+  assert.equal(system.stat, undefined);
+  assert.deepEqual([...archiveRatings(batch)], []);
 });
 
 test("archive cards omit isolated native families and never use a small sample's mean", () => {

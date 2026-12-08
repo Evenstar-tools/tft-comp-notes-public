@@ -3,7 +3,7 @@ import coreData from "@/data/patch-recommendation-stats.json";
 import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
-import { allowsWebGuideStats, findPlacement, placementEvidenceKind, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
+import { allowsWebGuideStats, findPlacement, isApprovedSystemSample, placementEvidenceKind, placementRating, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating, type PlacementRecord } from "@/domain/guide-placement";
 import { normalizeRank, rankFromUrl } from "@/domain/rank-scope.mjs";
 import { featureReviewReason } from "@/domain/guide-features.mjs";
 import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
@@ -22,6 +22,9 @@ const placementBatch = batch as PlacementBatch;
 const activeRank = normalizeRank(currentPatch.tierFilter);
 const systemSampleTeams = new Set(placementBatch.records.filter(row => row.systemSample)
   .map(row => row.conditions?.teamId));
+const detailCoreSamples = placementBatch.records.filter(row => row.detailOnly && row.sampleLabel &&
+  row.conditions?.kind === "core" && row.conditions.population === undefined && !row.conditions.augmentId &&
+  !row.promotionCore && !row.referencesAugment && !row.featureOf && !row.windowHours);
 const featureSamples = placementBatch.records.filter(row => row.featureOf);
 const metaTftPatch: { patch: string; bPatch?: string } = currentPatch.metaTftPatch;
 const placementScopes = ["fixed", "core", "lineup", "augment", "promotion"] as const;
@@ -54,6 +57,21 @@ export function currentGuidePlacementBatch(edition: string) {
     placementBatch.patch === "Ranked " + metaTftPatch.patch + (metaTftPatch.bPatch ?? "");
 }
 
+function matchesActivePlacementWindow(record: PlacementRecord) {
+  return !record.sourcePeriod && rankFromUrl(record.url) === activeRank &&
+    (record.windowHours || new URL(record.url).searchParams.get("days") === String(currentPatch.patchWindowDays));
+}
+
+export function guideDetailCorePlacements(section: Section, team: Team, edition: string) {
+  if (!currentGuidePlacementBatch(edition) || team.publishedRosterNeedsReview || !allowsWebGuideStats(section, team.id)) return [];
+  const roster = new Set(team.pieces.map(piece => piece.unitId));
+  return detailCoreSamples.filter(record => record.sectionId === section.id && record.games > 0 &&
+    record.conditions?.teamId === team.id &&
+    (!record.build || record.build === currentPatch.build) &&
+    (currentPatch.patchWindowDays === undefined ? !record.sourcePeriod : matchesActivePlacementWindow(record)) &&
+    record.conditions.coreRoster?.every(id => roster.has(id))).map(record => placementRating(placementBatch, record));
+}
+
 export function guideFeaturesForSystem(system: GuideFeatureSystem, mean: number, edition: string): GuideFeature[] {
   if (!sameEdition(edition, currentPatch.seasonId) || placementBatch.build !== currentPatch.build ||
       !placementBatch.edition || !edition.startsWith(placementBatch.edition + ".")) return [];
@@ -80,8 +98,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
   const wholePatch = isOfficialEdition(data.id) && sameEdition(data.id, currentPatch.seasonId) && currentPatch.patchWindowDays !== undefined;
   const eligibleSamples = !wholePatch && !systemOnly && allowWebStats ? samples : {
     ...samples, records: samples.records.filter(record => (!systemOnly || record.systemSample) && (allowWebStats || !record.webGuide) &&
-      (!wholePatch || (!record.sourcePeriod && rankFromUrl(record.url) === activeRank &&
-        (record.windowHours || new URL(record.url).searchParams.get("days") === String(currentPatch.patchWindowDays))))),
+      (!wholePatch || matchesActivePlacementWindow(record))),
   };
   const visibleSamples = guideStatsLaunch(data.id) ? {
     ...samples,
@@ -106,7 +123,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
 export type GuideCorePlacement = Pick<PlacementRating,
   "games" | "totalFinishes" | "mean" | "topFourRate" | "winRate" | "conditions" | "referencesAugment" |
   "patch" | "window" | "url" | "sampleScope" | "tone" | "systemSample" |
-  "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore">;
+  "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore" | "windowHours">;
 
 export function guideCorePlacement(section: Section, boards: Team[], entryId: string | undefined,
   { boundOnly = false, systemOnly = false } = {}): GuideCorePlacement | undefined {
@@ -115,6 +132,7 @@ export function guideCorePlacement(section: Section, boards: Team[], entryId: st
     const select = (approved: boolean) => guideHeaderCoreSample(ordered, board => {
       const sample = approved ? teamPlacement(board, section, "core", { systemOnly: true }) :
         teamPlacement(board, section, "core") ?? teamPlacement(board, section, "lineup");
+      if (approved && !isApprovedSystemSample(sample)) return;
       return !boundOnly || sample?.conditions?.teamId === board.id ? sample : undefined;
     }, placementBatch.minGames);
     const system = ordered.some(team => systemSampleTeams.has(team.id)) ? select(true) : undefined;
@@ -137,17 +155,18 @@ export function guideCorePlacement(section: Section, boards: Team[], entryId: st
 export function guideDirectoryCorePlacements(section: Section, teams: Team[], data: GuideFamilyBatch, reviewedRollingPatch?: string,
   { systemOnly = false } = {}) {
   const ratings = new Map<string, GuideCorePlacement>();
-  if (systemOnly && !teams.some(team => systemSampleTeams.has(team.id))) return ratings;
+  const hasSystemCore = teams.some(team => systemSampleTeams.has(team.id));
+  if (systemOnly && !hasSystemCore) return ratings;
   const systems = guideSystems(section, data, (section.gameData ?? season).id, currentPatch, placementBatch.minGames, reviewedRollingPatch);
   const teamsById = new Map(teams.map(team => [team.id, team]));
   for (const { stat, boardIds, teamId } of systems) {
-    if (stat) continue;
+    if (stat && !hasSystemCore) continue;
     const boards = boardIds.flatMap(id => {
       const board = teamsById.get(id);
       return board ? [board] : [];
     });
-    const core = guideCorePlacement(section, boards, teamId, { systemOnly });
-    if (core) for (const id of boardIds) ratings.set(id, core);
+    const core = guideCorePlacement(section, boards, teamId, { systemOnly: systemOnly || !!stat });
+    if (core && (!stat || isApprovedSystemSample(core))) for (const id of boardIds) ratings.set(id, core);
   }
   return ratings;
 }

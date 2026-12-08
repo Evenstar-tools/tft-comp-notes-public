@@ -201,7 +201,7 @@ test("featured guides pass on the combined public boards and retain roles, route
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 66, errors: 0, warnings: 0, waived: 15 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 66, errors: 0, warnings: 0, waived: 16 });
   const catalog = buildFamilyCatalog(preview);
   const selected = new Map();
   const roleOrder = ["主C", "主坦", "副C"];
@@ -235,7 +235,7 @@ test("featured guides pass on the combined public boards and retain roles, route
   const board = (section, team) => selected.get(`${section}/${team}`);
   const alternates = team => team.pieces.flatMap(piece => piece.alternate ? [[piece.unitId, piece.alternate.unitId]] : []);
   assert.deepEqual(new Map(alternates(board("0307", "0007"))), new Map([["jinx", "lucian"], ["gwen", "lux"]]));
-  assert.deepEqual(new Map(alternates(board("0051", "0059"))), new Map([["jhin", "samira"], ["vladimir", "renata-glasc"]]));
+  assert.deepEqual(new Map(alternates(board("0051", "0059"))), new Map([["jhin", "samira"], ["vladimir", "katarina"]]));
   assert.deepEqual(alternates(board("1110", "1252")), [["mel", "lux"]]);
   assert.deepEqual(alternates(board("0338", "1283")), []);
   assert.ok(board("0338", "0078").pieces.some(piece => piece.unitId === "pyke" && piece.position === 7));

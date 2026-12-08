@@ -19,6 +19,7 @@ type SampleBoard = {
 };
 
 export interface PlacementRecord {
+  sectionId?: string;
   population: number;
   roster: string[];
   querySignature?: string;
@@ -94,6 +95,19 @@ export interface PlacementBatch {
     samples: { label: string; scope: string; url: string; observedOn: string; placementCounts: number[] }[];
   }[];
   formationComparisons?: FormationComparison[];
+}
+
+export function isApprovedSystemSample(sample?: Pick<PlacementRecord,
+  "systemSample" | "conditions" | "games" | "mean" | "winRate" | "topFourRate" | "detailOnly" | "promotionCore" |
+  "sourcePeriod" | "windowHours" | "referencesAugment">) {
+  return sample?.systemSample === true && sample.conditions?.kind === "core" &&
+    sample.conditions.population === undefined && !sample.conditions.augmentId &&
+    !sample.detailOnly && !sample.promotionCore && !sample.sourcePeriod && !sample.windowHours && !sample.referencesAugment &&
+    Number.isSafeInteger(sample.games) && sample.games >= 100 && sample.mean !== undefined &&
+    Number.isFinite(sample.mean) && sample.mean >= 1 && sample.mean <= 8 &&
+    sample.winRate !== undefined && sample.topFourRate !== undefined &&
+    Number.isFinite(sample.winRate) && Number.isFinite(sample.topFourRate) &&
+    sample.winRate >= 0 && sample.winRate <= sample.topFourRate && sample.topFourRate <= 1;
 }
 
 type FormationSample = { url: string; placementCounts: number[] };
@@ -282,22 +296,30 @@ export function findPlacement(batch: PlacementBatch, roster: string[], populatio
       (rule.completedItems === undefined || piece.items.filter(id => board.completedItems?.has(id)).length === rule.completedItems) &&
       (rule.itemIds ?? []).every(id => piece.items.includes(id))));
   }
-  const threshold = (entry: PlacementRecord) => entry.conditions?.augmentId || entry.referencesAugment ? 1 : batch.minGames;
-  const hasMean = (entry: PlacementRecord) => entry.games >= threshold(entry) &&
-    entry.mean !== undefined && Number.isFinite(entry.mean) && entry.mean >= 1 && entry.mean <= 8;
+  const hasMean = (entry: PlacementRecord) => usablePlacementMean(batch, entry) !== undefined;
   const preferredCore = (entry: PlacementRecord) => Number(Boolean(
     board?.preferBoundCore && entry.conditions?.kind === "core" && entry.conditions.teamId,
   ));
   const candidates = batch.records.filter(matches).sort((a, b) =>
     Number(!!a.referencesAugment) - Number(!!b.referencesAugment) ||
     preferredCore(b) - preferredCore(a) ||
+    (board?.preferBoundCore ? Number(isApprovedSystemSample(b)) - Number(isApprovedSystemSample(a)) : 0) ||
     Number(a.conditions?.kind === "core") - Number(b.conditions?.kind === "core"));
   const fresh = candidates.filter(entry => !entry.sourcePeriod);
   const period = fresh.length ? fresh : candidates;
   const record = period.find(hasMean) ?? period.find(entry => entry.games > 0) ??
     (board?.includeEmpty ? period.find(entry => entry.games === 0) : undefined);
-  if (!record) return;
-  const mean = hasMean(record) ? record.mean : undefined;
+  return record && placementRating(batch, record);
+}
+
+function usablePlacementMean(batch: PlacementBatch, record: PlacementRecord) {
+  const threshold = record.conditions?.augmentId || record.referencesAugment ? 1 : batch.minGames;
+  return record.games >= threshold && record.mean !== undefined &&
+    Number.isFinite(record.mean) && record.mean >= 1 && record.mean <= 8 ? record.mean : undefined;
+}
+
+export function placementRating(batch: PlacementBatch, record: PlacementRecord): PlacementRating {
+  const mean = usablePlacementMean(batch, record);
   const tone = mean === undefined || record.games < batch.minGames || record.referencesAugment || record.sourcePeriod ? "limited"
     : mean <= batch.greenThrough ? "strong" : mean >= batch.redFrom ? "weak" : "middle";
   const { patch, window } = record.sourcePeriod ?? {

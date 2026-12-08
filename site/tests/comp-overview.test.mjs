@@ -171,7 +171,7 @@ test("tier cards retain the route playstyle at its higher-level landing board", 
   assert.equal(playstyle("2费慢搜"), "低费慢搜");
 });
 
-test("approved current cores can reach T2 or trap, and fill only routes without a native row", () => {
+test("approved cores can reach T2 or trap and leave the hero augment group intact", () => {
   const core = (teamId, extra = {}) => ({
     systemSample: true, conditions: { kind: "core", teamId }, games: 100,
     mean: 4.4, winRate: 0.16, topFourRate: 0.6, window: "近三天", ...extra,
@@ -200,6 +200,26 @@ test("approved current cores can reach T2 or trap, and fill only routes without 
   assert.deepEqual(withoutNative.map(comp => comp.id), coreIds);
   assert.deepEqual(withoutNative.map(comp => comp.appearances), [null, 0.4, null]);
   assert.deepEqual(build({ ...batch, isolatedBindings: [{ clusterId: row.clusterId }] }).comps, []);
+});
+
+test("an approved core replaces its native family once whether or not it specifies stars", () => {
+  const native = { ...row, heroAugment: false };
+  const source = { ...batch, rows: [native] };
+  const conditions = { kind: "core", teamId: "landing" };
+  const core = { systemSample: true, conditions, games: 51000, mean: 3.25, winRate: 0.20, topFourRate: 0.75, totalFinishes: 3000000 };
+  const overview = (sample) => build(source, [section], () => new Map([[team.id, sample], ["landing", sample]]));
+  for (const units of [undefined, [{ unitId: "first", stars: 3 }], [{ unitId: "first", stars: [2, 3] }]]) {
+    const { comps, tierByBoard } = overview({ ...core, conditions: { ...conditions, units } });
+    assert.deepEqual(comps.map(({ id, mean, games }) => ({ id, mean, games })),
+      [{ id: native.clusterId, mean: 3.25, games: 51000 }]);
+    assert.deepEqual(tierByBoard, { [team.id]: "t0", landing: "t0" });
+  }
+  for (const alternative of [
+    { systemSample: undefined }, { detailOnly: true }, { windowHours: 2 }, { games: 99 },
+  ]) {
+    assert.deepEqual(overview({ ...core, ...alternative }).comps.map(({ id, mean, games }) => ({ id, mean, games })),
+      [{ id: native.clusterId, mean: native.mean, games: native.games }]);
+  }
 });
 
 test("median is independent of input order", () => {

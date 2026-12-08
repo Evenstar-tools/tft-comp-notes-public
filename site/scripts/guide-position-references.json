@@ -310,5 +310,26 @@
       "pyke": 8
     },
     "checks": []
+  },
+  {
+    "sectionId": "sample-block-0051",
+    "teamId": "00000000-0000-4000-8000-000000001138",
+    "positions": {
+      "thresh": 3,
+      "galio": 13,
+      "k-sante": 14,
+      "vladimir": 17,
+      "nasus": 18,
+      "jhin": 21,
+      "smeech": 22,
+      "mel": 24,
+      "lucian": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
   }
 ]

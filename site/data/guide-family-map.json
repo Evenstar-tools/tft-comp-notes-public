@@ -790,6 +790,78 @@
         "DA_Yorick19",
         "DA_Zac19"
       ]
+    },
+    {
+      "clusterId": "430037",
+      "sourceName": "Renegade Qiyana",
+      "name": "非主流奇亚娜伊芙琳",
+      "sectionId": "renegade-qiyana-evelynn",
+      "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
+      "landingTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+      "carryIds": [
+        "qiyana",
+        "evelynn"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Renegade19-DA_Qiyana19",
+      "representativeUnits": [
+        "DA_Ekko19",
+        "DA_Evelynn19",
+        "DA_Gragas19",
+        "DA_Graves19",
+        "DA_KSante19",
+        "DA_Kennen19",
+        "DA_Qiyana19"
+      ]
+    },
+    {
+      "clusterId": "430008",
+      "sourceName": "Swiftstriker Kayle",
+      "name": "三爵士凯尔 · 九级洛克",
+      "sectionId": "sample-block-0275",
+      "teamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
+      "landingTeamId": "00000000-0000-4000-8000-000000000014",
+      "carryIds": [
+        "kayle",
+        "locke"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Pentakill19-DA_Kayle19-DA_Mel19",
+      "representativeUnits": [
+        "DA_Bard19",
+        "DA_Galio19",
+        "DA_Kayle19",
+        "DA_Locke19",
+        "DA_Mel19",
+        "DA_Olaf19",
+        "DA_Smeech19",
+        "DA_Swain19",
+        "DA_Yorick19"
+      ]
+    },
+    {
+      "clusterId": "430012",
+      "trendOnly": true,
+      "sourceName": "Hyperpop Kobuko",
+      "name": "高能流行芬妮&炸弹",
+      "sectionId": "sample-block-0420",
+      "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
+      "sharedTeamIds": [
+        "00000000-0000-4000-8000-000000000042"
+      ],
+      "carryIds": [
+        "ziggs",
+        "teemo"
+      ],
+      "url": "https://www.metatft.com/comps#DA_GlitterBomb19-DA_Kobuko19",
+      "representativeUnits": [
+        "DA_Garen19",
+        "DA_Kobuko19",
+        "DA_Lulu19",
+        "DA_Seraphine19_Indie",
+        "DA_Swain19",
+        "DA_Teemo19",
+        "DA_Tristana19",
+        "DA_Ziggs19"
+      ]
     }
   ]
 }

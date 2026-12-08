@@ -33,6 +33,7 @@ import { displayGuideName } from "@/domain/trait-names.mjs";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { isLiveLaunchTransition, isVersionUpdate, sameEdition } from "@/domain/version-updates";
 import { guideDirectoryCorePlacements } from "@/components/GuidePlacement";
+import { isApprovedSystemSample } from "@/domain/guide-placement";
 import { boardSearchEvidence, currentSearchPlacements, fixedSearchSample } from "./board-search-evidence";
 import { heroAugmentSearchHit } from "./hero-augment-search";
 import { currentPatchRecommendations } from "./patch-recommendations";
@@ -105,7 +106,7 @@ function buildSearchGuideIndex(live: Publication) {
       const rows = familiesByBoard.get(board.id) ?? [];
       const status = decisions.get(id)?.status;
       const core = cores?.get(board.id);
-      const tiers = new Set(rows.length ? rows.map(row => guideDirectoryTier(row.stat, status)) :
+      const tiers = new Set(rows.length && !isApprovedSystemSample(core) ? rows.map(row => guideDirectoryTier(row.stat, status)) :
         [guideDirectoryTier(core?.mean === undefined ? undefined : { ...core, mean: core.mean }, status)]);
       const [tier] = tiers;
       const label = hero ? "英雄强化" : duringLaunch ? status ? patchRecommendationLabels[status] : "全部攻略"
