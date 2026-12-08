@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import { overviewMeanLabel, type OverviewComp } from "@/domain/comp-overview";
 import { formatGameCount } from "@/lib/game-count";
-import { guideFeatureDescription } from "./GuideFeatureBadges";
+import { guideFeatureText } from "./GuideFeatureBadges";
 import { ItemIcon } from "./ItemIcon";
 
 export const overviewPercent = (rate: number) => (rate * 100).toFixed(1) + "%";
@@ -103,9 +103,10 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
         <td>{formatGameCount(games)}</td>
       </tr>)}</tbody>
     </table>}
-    {tierWall && comp.features?.map(feature => <p className="comp-overview-feature" key={feature.label}>
-      <b>{feature.label} {feature.mean.toFixed(2)}</b> · {guideFeatureDescription(feature)}
-    </p>)}
+    {comp.features?.map(feature => {
+      const { label, description } = guideFeatureText(feature);
+      return <p className="comp-overview-feature" key={description}><b>{label}</b> · {description}</p>;
+    })}
   </>;
 }
 
