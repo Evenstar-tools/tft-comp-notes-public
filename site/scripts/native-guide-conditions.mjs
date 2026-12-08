@@ -41,7 +41,8 @@ function readDetails(response, { cohort, model, clusterId, sourceUnitId, unitId,
 
 export async function refreshNativeGuideConditions({ plans, rows, priors, cohort, model, unitIds, seasonId,
   patchStart, fetchJson, now = Date.now(), batchTime = now, warn = console.warn }) {
-  if (cohort.pbe) return [];
+  // comp_details serves its own fixed sample even if the request includes rank.
+  if (cohort.pbe || cohort.rank) return [];
   const minTime = Math.max(patchStart, now - day, batchTime - day);
   const maxTime = Math.min(now + 5 * 60 * 1000, batchTime + day);
   const previous = priors.filter(batch => batch?.seasonId === seasonId && batch.set === cohort.set &&

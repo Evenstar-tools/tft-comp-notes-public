@@ -1,6 +1,7 @@
 import type { Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
 import { isLiveLaunchTransition, isOfficialEdition, sameEdition, type ActivePatchVersion } from "./version-updates.ts";
+import { normalizeRank } from "./rank-scope.mjs";
 
 export interface AugmentEntry {
   id: string;
@@ -28,6 +29,8 @@ export interface SelectionRow {
   win?: number;
 }
 export interface SelectionSnapshot {
+  rank?: string;
+  windowDays?: number;
   roundBasis?: "stage" | "pick-order";
   season: number;
   realm: string;
@@ -55,6 +58,7 @@ export function currentSelectionSnapshot(snapshots: SelectionSnapshot[], season:
 }
 
 export interface CurrentAugmentEdition {
+  rankedScope?: { rank: string; windowDays: number };
   season: number;
   realm: "live" | "pbe";
   patch: string;
@@ -62,12 +66,15 @@ export interface CurrentAugmentEdition {
 }
 
 export function currentAugmentEdition(current: Pick<ActivePatchVersion, "seasonId" | "metaTftPatch"> &
-  { launchTransition?: boolean }): CurrentAugmentEdition {
+  { launchTransition?: boolean; tierFilter?: string | string[]; patchWindowDays?: number }): CurrentAugmentEdition {
   return {
     season: Number(/^s(\d+)-/.exec(current.seasonId)?.[1] ?? 19),
     realm: isOfficialEdition(current.seasonId) ? "live" : "pbe",
     patch: current.metaTftPatch.patch + (current.metaTftPatch.bPatch ?? ""),
     launchTransition: isLiveLaunchTransition(current),
+    ...(current.patchWindowDays !== undefined && { rankedScope: {
+      rank: normalizeRank(current.tierFilter), windowDays: current.patchWindowDays,
+    } }),
   };
 }
 
@@ -105,8 +112,10 @@ export function augmentStatsContext(snapshots: SelectionSnapshot[], edition: Cur
   const preferred = active ? edition.patch : versions[0]?.patch || unreportedAugmentPatch;
   const patch = scope === requestedScope && query.patch && patches.has(query.patch) ? query.patch : preferred;
   const current = active && patch === edition.patch;
+  const aligned = edition.rankedScope ? versions.filter(entry =>
+    normalizeRank(entry.rank) === edition.rankedScope?.rank && entry.windowDays === edition.rankedScope.windowDays) : versions;
   const snapshot = current
-    ? currentSelectionSnapshot(versions, Number(season), realm, patch, edition.launchTransition ? 100 : 0)
+    ? currentSelectionSnapshot(aligned, Number(season), realm, patch, edition.launchTransition ? 100 : 0)
     : versions.find(entry => (entry.patch || unreportedAugmentPatch) === patch && entry.rows.some(hasSelectionResult));
   return { scopes, scope, season, realm, patches, patch, current, snapshot };
 }

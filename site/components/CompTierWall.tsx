@@ -12,11 +12,17 @@ export function CompTierWall({ model, from, conditions, items, onEditCondition }
   model?: CompOverview; from: string; conditions?: HomeFields["tierConditions"]; items: Item[]; onEditCondition?: (teamId: string) => void;
 }) {
   const selection = useCompOverviewSelection(true);
+  const lines = model?.tierLines;
   const conditionFor = (teamId: string) => tierConditionForBoard(teamId, conditions);
   return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title">
     <header className="comp-overview-header">
       <h2 id="comp-tier-wall-title">梯队速览</h2>
-      {!!model?.comps.length && <p>{!model.comps.some(comp => comp.coreWindow) && `近 ${model.days} 天 · `}{model.comps.length} 套阵容</p>}
+      {!!model?.comps.length && <p>{model.comps.length} 套阵容
+        {lines && <> · <span className="comp-tier-lines" title={lines.fallback ? "常规体系少于 8 套，使用固定分档线" : "按本批常规体系分布计算"}>
+          <span>T0 ≤ {lines.t0.toFixed(2)}（登顶率 ≥ {new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 2 }).format(lines.winRate)}）</span>
+          {" · "}<span>T1 ≤ {lines.t1.toFixed(2)}</span>{" · "}<span>陷阱 ≥ {lines.trap.toFixed(2)}</span>
+        </span></>}
+      </p>}
     </header>
     {model?.comps.length ? overviewGroups.map(tier => {
       const comps = model.comps.filter(comp => comp.tier === tier.id);

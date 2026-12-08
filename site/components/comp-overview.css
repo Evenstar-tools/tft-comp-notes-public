@@ -30,6 +30,7 @@
 .comp-overview-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
 .comp-overview-header h2 { margin: 0; font-size: 21px; font-weight: 700; }
 .comp-overview-header p, .comp-overview-empty { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.comp-tier-lines > span { white-space: nowrap; }
 .comp-overview-empty { padding-block: 20px; border-top: 1px solid var(--line); }
 
 .comp-tier-row {

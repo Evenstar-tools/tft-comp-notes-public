@@ -7,6 +7,8 @@ export type StatPeriod = {
   channel: "pbe" | "ranked";
   season: string;
   date: string;
+  rank?: string;
+  windowDays?: number;
   metaTft?: { patch: string; bPatch: string };
 };
 

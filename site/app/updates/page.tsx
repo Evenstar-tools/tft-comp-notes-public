@@ -101,7 +101,7 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
     </a>
     {sameBuild && familyStats.spansBuilds && familyStats.build === currentPatch.build && sameEdition(familyStats.seasonId, season.id) &&
       (!duringLaunch || familyStats.rows.some(row => row.games >= 100)) &&
-      <span>近 {familyStats.days} 天战绩跨构建</span>}
+      <span>战绩跨构建</span>}
   </div>;
   const renderEdition = (version: (typeof versions)[number]) => <PatchReadingLink key={version.id}
     href={versionUpdateLink(version.id, { query: q, category })}
@@ -177,7 +177,7 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
     </table>,
     samples: !!sampledBoards.length && <section className="patch-board-observation" id="eight-board-samples">
       <h3>八级棋盘实测</h3>
-      <p>MetaTFT · {placementBatch.patch} {placementBatch.window} · <span title="固定八人，排除纹章和冠冕">固定八人无纹章<span className="sr-only">、无冠冕</span></span></p>
+      <p>MetaTFT · {placementBatch.patch} · <span title="固定八人，排除纹章和冠冕">固定八人无纹章<span className="sr-only">、无冠冕</span></span></p>
       <ul>{sampledBoards.map(({ row, note, mean }) => {
         const tone = mean <= placementBatch.greenThrough ? "strong" : mean >= placementBatch.redFrom ? "weak" : "middle";
         const guide = note.guide && new URL(note.guide, "https://site.invalid");

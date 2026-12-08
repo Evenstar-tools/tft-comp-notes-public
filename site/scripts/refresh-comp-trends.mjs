@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { heroAugmentSourceUnits } from "./family-review.mjs";
+import { rankFromUrl } from "../domain/rank-scope.mjs";
 
 const root = new URL("../", import.meta.url);
 const defaultFile = fileURLToPath(new URL("data/comp-trends.json", root));
@@ -83,7 +84,8 @@ export function appendCompTrendBatch(history, input, { review, patch, unitNames,
     sourceUrl: input.sourceUrl, batches: [], series: [], discoveries: [],
   };
   delete output.sampleStatus;
-  const id = [input.model, input.patch, input.days, capturedAt].join("|");
+  const rank = rankFromUrl(input.statsUrl);
+  const id = [input.model, input.patch, input.days, capturedAt, ...(rank ? [rank] : [])].join("|");
   const effectiveAt = iso(patch?.effectiveAt);
   const verifiedPatch = input.build && patch?.build === input.build && effectiveAt &&
     edition(patch.seasonId) === edition(input.seasonId) && effectiveAt <= capturedAt;
@@ -91,9 +93,11 @@ export function appendCompTrendBatch(history, input, { review, patch, unitNames,
   const exact = start && end && start < end && end <= capturedAt;
   const total = input.totalFinishes;
   const batch = { id, capturedAt, patch: input.patch, build: input.build ?? null, model: input.model,
+    familyUpdatedAt: iso(input.familyUpdatedAt) ?? undefined,
     windowDays: input.days, windowStart: exact ? start : null, windowEnd: exact ? end : null,
     totalFinishes: Number.isSafeInteger(total) && total > 0 ? total : null,
     statsUrl: https(input.statsUrl) ? input.statsUrl : undefined,
+    rank: rank || undefined,
     effectiveAt: verifiedPatch ? effectiveAt : undefined,
     patchUrl: verifiedPatch && https(patch.sourceUrl) ? patch.sourceUrl : undefined,
   };

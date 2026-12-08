@@ -32,7 +32,7 @@ function FamilyStats({ rows, rare }: {
     {family.spansBuilds && <small>采样窗口跨构建</small>}
     {!!rows.length && <ul>{rows.map(({ stat }) => <li key={stat.clusterId}>
       <div className="guide-family-result-head"><strong>{displayGuideName(stat.name)}</strong>
-        <a href={stat.url} target="_blank" rel="noreferrer" title={stat.sourceName}>MetaTFT · {family.patch} · 近 {family.days} 天 ↗</a>
+        <a href={stat.url} target="_blank" rel="noreferrer" title={stat.sourceName}>MetaTFT · {family.patch} ↗</a>
       </div>
       <dl className="guide-family-metrics">
         <div><dt>均名</dt><dd>{stat.mean.toFixed(2)}</dd></div>
@@ -72,9 +72,7 @@ export function GuideFixedMatchSummary({ rating, team, sectionId, edition, showP
   const topFour = mean !== undefined ? detail.topFourRate : undefined;
   const winRate = detail.mean !== undefined ? detail.winRate : undefined;
   const smallSample = detail.games < placements.minGames;
-  const patch = detail.patch.replace(/^(?:PBE|Ranked)\s+/, "");
-  const windowLabel = detail.window.split(" · ").filter(part => part !== `${patch} 滚动`).join(" · ");
-  const period = [detail.sourcePeriod && "历史", detail.patch, windowLabel].filter(Boolean).join(" · ");
+  const period = [detail.sourcePeriod && "历史", detail.patch].filter(Boolean).join(" · ");
   return <div className="guide-fixed-match-data">
     <dl className="guide-overview-metrics" data-full={mean !== undefined || undefined}>
       {mean !== undefined && <div><dt>均名</dt><dd>{mean.toFixed(2)}</dd></div>}

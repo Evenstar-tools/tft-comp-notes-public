@@ -33,10 +33,10 @@ function plotScale(rows: Observation[]): { domain: [number, number]; ticks: numb
   return { domain, ticks };
 }
 
-export function CompTrendChart({ rows, lines, connections, hotfixMarks, highlighted, activeDay, onSelect, onHover, renderTooltip }: {
+export function CompTrendChart({ rows, lines, connections, marks, highlighted, activeDay, onSelect, onHover, renderTooltip }: {
   rows: Observation[]; lines: PlotLine[];
   connections: (ReturnType<typeof trendSegmentConnections>[number] & { color: string })[];
-  hotfixMarks: { day: number; label: string }[];
+  marks: { day: number; labels: string[] }[];
   highlighted?: string; activeDay?: number;
   onSelect: (time: number) => void;
   onHover: (trackId: string | undefined) => void;
@@ -49,7 +49,7 @@ export function CompTrendChart({ rows, lines, connections, hotfixMarks, highligh
     ...lines.filter(line => line.trackId === highlighted)] : lines;
 
   return <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 320 }}>
-    <LineChart data={rows} margin={{ top: 12, right: 10, bottom: 10, left: 0 }} accessibilityLayer
+    <LineChart data={rows} margin={{ top: marks.some(mark => mark.labels.length > 1) ? 32 : 16, right: 10, bottom: 10, left: 0 }} accessibilityLayer
       onClick={({ activeLabel }) => {
         const row = rows.find(entry => entry.day === Number(activeLabel));
         if (row) onSelect(row.time);
@@ -64,8 +64,16 @@ export function CompTrendChart({ rows, lines, connections, hotfixMarks, highligh
         tickLine={false} axisLine={false}
         tick={{ fontSize: 12, fill: "var(--muted)" }} />
       {activeDay !== undefined && <ReferenceLine x={activeDay} stroke="var(--line)" />}
-      {hotfixMarks.map(mark => <ReferenceLine key={mark.label + mark.day} x={mark.day} stroke="var(--muted)" strokeOpacity={0.45}
-        strokeDasharray="3 4" pointerEvents="none" label={{ value: mark.label, position: "insideTopRight", fill: "var(--muted)", fontSize: 11 }} />)}
+      {marks.map(mark => <ReferenceLine key={mark.day} x={mark.day} stroke="var(--muted)" strokeOpacity={0.45}
+        strokeDasharray="3 4" pointerEvents="none" label={({ viewBox }) => {
+          if (!viewBox || !("x" in viewBox) || viewBox.x === undefined || viewBox.y === undefined) return null;
+          const onRight = mark.day > (timing[0] + timing[1]) / 2;
+          const x = viewBox.x + (onRight ? -5 : 5);
+          return <text x={x} y={viewBox.y - 5 - 13 * (mark.labels.length - 1)} textAnchor={onRight ? "end" : "start"}
+            fill="var(--muted)" fontSize={11}>
+            {mark.labels.map((label, i) => <tspan key={label} x={x} dy={i ? 13 : 0}>{label}</tspan>)}
+          </text>;
+        }} />)}
       {connections.map(({ key, trackId, segment, color }) => <ReferenceLine key={key} className="comp-trend-bridge"
         segment={segment} stroke={color} strokeDasharray="5 5" strokeWidth={2} pointerEvents="none" aria-hidden="true"
         strokeOpacity={highlighted && highlighted !== trackId ? 0.12 : 0.76} />)}

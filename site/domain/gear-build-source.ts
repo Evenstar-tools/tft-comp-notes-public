@@ -1,8 +1,9 @@
 import lookup from "../data/conditional-gear-unit-ids.json" with { type: "json" };
 import currentPatch from "../data/current-patch.json" with { type: "json" };
 import { getStatPeriod } from "./stat-periods.ts";
+import { cohortWindowDays, normalizeRank } from "./rank-scope.mjs";
 
-export type GearBuildCohort = { queue: "PBE" | "1100"; patch: string; bPatch?: string };
+export type GearBuildCohort = { queue: "PBE" | "1100"; patch: string; bPatch?: string; rank?: string; windowDays: number };
 
 const lookupSeason = lookup.set.replace(/^TFTSet(\d+)$/, "s$1");
 const unitIds: Readonly<Record<string, string>> = lookup.units;
@@ -15,10 +16,13 @@ export function gearBuildCohort(period?: string): GearBuildCohort | undefined {
   if (period !== undefined) {
     const entry = getStatPeriod(period);
     if (entry?.season !== lookupSeason || !entry.metaTft) return;
-    return { ...entry.metaTft, queue: entry.channel === "pbe" ? "PBE" : "1100" };
+    return { ...entry.metaTft, queue: entry.channel === "pbe" ? "PBE" : "1100", ...(entry.rank && { rank: entry.rank }),
+      windowDays: entry.windowDays ?? cohortWindowDays({}) };
   }
 
   const queue = currentPatch.seasonId === `${lookupSeason}-live` ? "1100"
     : currentPatch.seasonId === `${lookupSeason}-pbe` ? "PBE" : undefined;
-  if (queue && currentPatch.metaTftPatch) return { ...currentPatch.metaTftPatch, queue };
+  const rank = queue === "1100" ? normalizeRank((currentPatch as { tierFilter?: string | string[] }).tierFilter) : "";
+  if (queue && currentPatch.metaTftPatch) return { ...currentPatch.metaTftPatch, queue, ...(rank && { rank }),
+    windowDays: cohortWindowDays(currentPatch) };
 }

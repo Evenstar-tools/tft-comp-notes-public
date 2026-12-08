@@ -3,6 +3,9 @@
   "build": "6072346",
   "label": "19.1b",
   "queue": "1100",
+  "tierFilter": ["PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"],
+  "patchWindowDays": 30,
+  "trendWindowDays": 1,
   "metaTftPatch": {
     "patch": "19.1",
     "bPatch": "b"

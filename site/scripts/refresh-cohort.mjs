@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
+import { cohortWindowDays, normalizeRank, rankedTiers } from "../domain/rank-scope.mjs";
 
 const rankedQueues = new Set(["RANKED", "RANKED_TFT", "1100"]);
-const ranks = /^(?:IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)$/;
 const queueKey = value => String(value ?? "").toUpperCase();
 
 export function familyIsolationLimit(bindingCount) {
@@ -22,17 +22,22 @@ export function refreshCohort(current) {
   const tiers = current.tierFilter === undefined ? [] : Array.isArray(current.tierFilter)
     ? current.tierFilter : String(current.tierFilter).split(",");
   const normalized = tiers.map(value => String(value).trim().toUpperCase());
-  if (current.tierFilter !== undefined && (pbe || !normalized.length || normalized.some(rank => !ranks.test(rank)))) {
+  if (current.tierFilter !== undefined && (pbe || !normalized.length || normalized.some(rank => !rankedTiers.includes(rank)))) {
     throw new Error("tierFilter 须为正式服有效段位列表");
   }
-  const rank = [...new Set(normalized)].sort().join(",");
+  const rank = normalizeRank(normalized);
+  const windowDays = cohortWindowDays(current);
+  const trendWindowDays = current.trendWindowDays ?? windowDays;
+  if (![windowDays, trendWindowDays].every(days => Number.isSafeInteger(days) && days > 0) || trendWindowDays > windowDays) {
+    throw new Error("采集与趋势窗口须为有效天数，趋势不得长于主窗口");
+  }
   const set = "TFTSet" + number;
   const apiQueue = pbe ? "PBE" : "1100";
   return {
     pbe, set, queue, queueMatches, apiQueue, patch, bPatch, version: patch + bPatch, build: String(current.build ?? ""),
     season: "S" + number, edition: current.seasonId + "-" + patch,
-    label: pbe ? "PBE" : "Ranked", rank,
-    filters: { queue: apiQueue, patch, b_patch: bPatch, ...(rank && { rank }) },
+    label: pbe ? "PBE" : "Ranked", rank, windowDays, trendWindowDays, wholePatch: current.patchWindowDays !== undefined,
+    filters: { queue: apiQueue, patch, b_patch: bPatch, days: String(windowDays), ...(rank && { rank }) },
     lookupUrl: `https://data.metatft.com/lookups/${set}_${pbe ? "pbe" : "latest"}_en_us.json`,
     compsUrl: `https://www.metatft.com/${pbe ? "pbe-comps" : "comps"}`,
   };
@@ -83,7 +88,11 @@ export function verifyItemWindow(data, cohort, itemId) {
 export function archiveBatchId(cohort, date, history) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) throw new Error("无效的归档数据日");
   const season = cohort.season.toLowerCase();
-  if (!cohort.pbe) return `ranked-${season}-${cohort.version}`;
+  if (!cohort.pbe) {
+    const tiers = new Set(cohort.rank?.split(","));
+    const suffix = rankedTiers.filter(tier => tiers.has(tier)).join("-").toLowerCase();
+    return `ranked-${season}-${cohort.version}${suffix ? "-" + suffix : ""}${cohort.wholePatch ? "-d" + cohort.windowDays : ""}`;
+  }
   if (!/^\d+$/.test(cohort.build)) throw new Error("缺少已核验的 PBE 构建号");
   const id = `pbe-${season}-${date}-${cohort.version}`;
   const legacy = history.find(entry => entry.id === id);

@@ -380,6 +380,46 @@ test("S19 ranked preflight verifies season, patch, model and freshness without q
   assert.match(preflightReason(live, ranked, { upstream: wrongSource }), /完整/);
 });
 
+test("scheduled ranked refresh accepts the published rank and separate trend window", async () => {
+  const current = { seasonId: "s19-live", queue: "1100", tierFilter: ["PLATINUM", "EMERALD"],
+    patchWindowDays: 30, trendWindowDays: 1, build: "6072346",
+    metaTftPatch: { patch: "19.1", bPatch: "b" }, effectiveAt: "2026-12-03T04:00:00Z" };
+  const statsUrl = "https://api-hc.metatft.com/tft-comps-api/comps_stats?rank=EMERALD,PLATINUM&days=30";
+  const family = { set: "TFTSet19", queue: "1100", model: 430, patch: "19.1b", days: 30,
+    statsUrl, updatedAt: "2026-12-08T04:00:00Z" };
+  const body = { tft_set: family.set, queue_id: 1100, cluster_id: family.model,
+    updated: Date.parse("2026-12-08T06:00:00Z"), resolved_patch: { patch: "19.1", b_patch_version: "b" } };
+  const calls = [];
+  const upstream = await checkUpstream(current, family, async raw => {
+    const url = new URL(raw);
+    calls.push(url.pathname);
+    assert.equal(url.searchParams.get("patch"), "current");
+    if (url.pathname.endsWith("/comps_stats")) {
+      assert.equal(url.searchParams.get("rank"), "EMERALD,PLATINUM");
+      assert.equal(url.searchParams.get("days"), "30");
+    }
+    return Response.json(body);
+  });
+  assert.equal(calls.length, 2);
+  assert.equal(preflightReason(current, family, { upstream }), null);
+  assert.match(preflightReason(current, { ...family, days: 3 }, { upstream }), /人工对齐/);
+  assert.match(preflightReason(current, { ...family, statsUrl: statsUrl.replace("EMERALD,PLATINUM", "EMERALD") }, { upstream }), /人工对齐/);
+  const cohort = refreshCohort(current);
+  const candidate = { ...family, updatedAt: "2026-12-08T06:00:00Z" };
+  const batch = { model: 430, patch: "19.1b", windowDays: 1, rank: cohort.rank, statsUrl: statsUrl.replace("days=30", "days=1"),
+    capturedAt: "2026-12-08T05:59:30Z", familyUpdatedAt: candidate.updatedAt };
+  const context = { cohort, familyChanged: true, trend: { batches: [batch] } };
+  assert.doesNotThrow(() => verifyFamilyContinuity(family, candidate, context));
+  assert.throws(() => verifyFamilyContinuity(family, { ...candidate, days: 3 }, context), /段位和窗口/);
+  assert.throws(() => verifyFamilyContinuity(family, candidate, { ...context,
+    trend: { batches: [{ ...batch, windowDays: 30 }] } }), /趋势窗口/);
+  const archiveId = "ranked-s19-19.1b-platinum-emerald-d30";
+  const archive = `site/public/stats-history/${archiveId}/heroes.json`;
+  assert.deepEqual(changedDataFiles(`?? ${archive}\0`, "daily", { archiveId }), [archive]);
+  const report = summarizeRefresh({ current, family, trends: {}, upstream, tierLines: { fallback: true } });
+  assert.ok(report.alerts.some(alert => alert.includes("少于 8 套")));
+});
+
 test("scheduled refresh can proceed only with the confirmed patch, build, model and fresh sample", () => {
   const check = overrides => preflightReason(current, family, { upstream: { ...upstream, ...overrides } });
   assert.equal(check({}), null);
@@ -403,6 +443,8 @@ test("the second preflight compares against the committed batch after collection
     const preflight = () => execFileSync(process.execPath, [script, "preflight", "--report", report], { encoding: "utf8" });
     mkdirSync(join(site, "scripts"), { recursive: true });
     mkdirSync(join(site, "data"));
+    mkdirSync(join(site, "domain"));
+    copyFileSync(new URL("../domain/rank-scope.mjs", import.meta.url), join(site, "domain", "rank-scope.mjs"));
     copyFileSync(new URL("../scripts/check-auto-refresh.mjs", import.meta.url), script);
     copyFileSync(new URL("../scripts/run-data-refresh.mjs", import.meta.url), join(site, "scripts", "run-data-refresh.mjs"));
     copyFileSync(new URL("../scripts/refresh-cohort.mjs", import.meta.url), join(site, "scripts", "refresh-cohort.mjs"));
@@ -475,6 +517,8 @@ test("the release guard verifies newly archived content and rejects edits to oth
   const receipt = join(repo, ".git", "test-receipt.json");
   mkdirSync(join(site, "scripts"), { recursive: true });
   mkdirSync(join(site, "data"));
+  mkdirSync(join(site, "domain"));
+  copyFileSync(new URL("../domain/rank-scope.mjs", import.meta.url), join(site, "domain", "rank-scope.mjs"));
   const writeData = (id, value) => writeFileSync(join(site, "data", id + ".json"), JSON.stringify(value));
   for (const name of ["check-auto-refresh.mjs", "refresh-cohort.mjs"]) {
     copyFileSync(new URL("../scripts/" + name, import.meta.url), join(site, "scripts", name));

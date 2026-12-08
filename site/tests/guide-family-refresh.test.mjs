@@ -32,7 +32,7 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   for (const name of ["refresh-guide-families", "family-review", "family-evidence", "refresh-comp-trends", "refresh-cohort", "native-guide-conditions"]) {
     cpSync(join(site, "scripts", name + ".mjs"), join(cwd, "scripts", name + ".mjs"));
   }
-  for (const name of ["team.ts", "id.ts", "smeech-links.ts", "unlocks.ts", "trait-activation.mjs"]) {
+  for (const name of ["team.ts", "id.ts", "smeech-links.ts", "unlocks.ts", "trait-activation.mjs", "rank-scope.mjs"]) {
     cpSync(join(site, "domain", name), join(cwd, "domain", name));
   }
   const write = (name, value) => writeFileSync(join(cwd, name), JSON.stringify(value));

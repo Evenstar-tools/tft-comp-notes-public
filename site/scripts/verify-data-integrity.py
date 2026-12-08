@@ -10,7 +10,7 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import WINDOW_KEYS, equipped_item_group, explorer_request
+from guide_stats_window import RANKS, WINDOW_KEYS, equipped_item_group, explorer_request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -143,6 +143,19 @@ def current_patch(errors):
         allowed = {"PBE"} if scope.endswith("-pbe") else RANKED_QUEUES
         if "queue" in current and str(current["queue"]).upper() not in allowed:
             problems.append("queue")
+    tiers = current.get("tierFilter")
+    rank = ""
+    if "tierFilter" in current:
+        tiers = tiers if isinstance(tiers, list) else str(tiers).split(",")
+        normalized = {str(tier).strip().upper() for tier in tiers}
+        if not scope or not scope.endswith("-live") or not normalized or not normalized <= RANKS:
+            problems.append("tierFilter")
+        else:
+            rank = ",".join(sorted(normalized))
+    window_days = current.get("patchWindowDays", 3)
+    trend_days = current.get("trendWindowDays", window_days)
+    if type(window_days) is not int or type(trend_days) is not int or not 1 <= trend_days <= window_days:
+        problems.append("patchWindowDays / trendWindowDays")
     launch = current.get("launchTransition", False)
     if type(launch) is not bool or (launch and (not scope or not scope.endswith("-live") or suffix != "")):
         problems.append("launchTransition")
@@ -150,7 +163,8 @@ def current_patch(errors):
         errors.append(f"{name}：字段无效（{', '.join(problems)}）")
     return {
         "seasonId": season, "build": build, "label": label,
-        "patch": patch, "effectiveAt": current.get("effectiveAt"),
+        "patch": patch, "effectiveAt": current.get("effectiveAt"), "rank": rank,
+        "windowDays": window_days, "trendWindowDays": trend_days, "wholePatch": "patchWindowDays" in current,
         **({"launchTransition": True} if launch is True else {}),
     }, effective, not problems
 
@@ -302,6 +316,76 @@ def check_pending_module(module, data, current, valid_patch, errors):
     }
 
 
+def check_ranked_module(module, data, metadata, current, errors):
+    expected = current.get("rank")
+    if not expected and not current.get("wholePatch"):
+        return
+    version = re.fullmatch(r"(\d+\.\d+)([a-z]?)", current["patch"])
+    days = current["trendWindowDays"] if module == "comp-trends" else current["windowDays"]
+    expected_queue = "PBE" if current["seasonId"].endswith("-pbe") else "1100"
+    query_window = {"queue": [expected_queue], "patch": [version[1]], "b_patch": [version[2]],
+                    "days": [str(days)], "rank": [expected] if expected else None}
+    if "days" in data and data["days"] != days:
+        errors.append(f"data/{module}.json：批次窗口须为 {days} 天")
+
+    def scope_url(url, path):
+        query = parse_qs(urlsplit(url or "").query, keep_blank_values=True)
+        if any(query.get(key) != value for key, value in query_window.items()):
+            errors.append(f"{path}：来源链接须使用当前补丁、段位和窗口")
+
+    def scope_sample(sample, path):
+        scope_url(sample.get("url"), path)
+        for part in sample.get("queryParts") or []:
+            for key, url in part.items():
+                scope_url(url, f"{path}.queryParts.{key}")
+
+    name = f"data/{module}.json"
+    if module == "guide-placement":
+        for index, row in enumerate(data.get("records") or []):
+            if not any(row.get(key) for key in ("sourcePeriod", "boardObservation", "windowHours", "referencesAugment")) and not row.get("conditions", {}).get("augmentId"):
+                path = f"{name}.records[{index}]"
+                scope_sample(row, path)
+                if row.get("featureReference"):
+                    scope_sample(row["featureReference"], path + ".featureReference")
+        anchor = data.get("renataNasusReference")
+        if anchor:
+            scope_sample(anchor, name + ".renataNasusReference")
+        for index, group in enumerate(data.get("boardComparisons") or []):
+            for sample in group.get("samples") or []:
+                scope_sample(sample, f"{name}.boardComparisons[{index}]")
+        for index, group in enumerate(data.get("formationComparisons") or []):
+            if group.get("patch") == data.get("patch") and not group.get("coreSummary"):
+                for board in group.get("boards") or []:
+                    for sample in (board.get("sample"), (board.get("subset") or {}).get("sample")):
+                        if sample:
+                            scope_sample(sample, f"{name}.formationComparisons[{index}]")
+    elif module in {"hero-stats", "guide-family-stats", "comp-trends", "trait-stats"}:
+        if module == "comp-trends":
+            if (metadata.get("rank") or "") != expected or metadata.get("windowDays") != days:
+                errors.append(f"{name}：最新趋势批次与当前段位或趋势窗口不一致")
+        key = {"hero-stats": "sourceUrl", "guide-family-stats": "statsUrl", "comp-trends": "statsUrl", "trait-stats": "metaUrl"}[module]
+        scope_url(metadata.get(key), f"{name}.{key}")
+        if module == "trait-stats":
+            for scope in (data.get("scopes") or {}).values():
+                scope_url(scope.get("url"), name + ".scopes")
+    elif module in {"item-wearers", "special-item-wearers"}:
+        for key, item in (data.get("items") or {}).items():
+            scope_sample(item, f"{name}.{key}")
+    elif module == "guide-carry-stats":
+        for index, row in enumerate(data.get("rows") or []):
+            scope_sample(row, f"{name}.rows[{index}]")
+    elif module == "patch-recommendation-stats":
+        if (data.get("rank") or "") != expected or not isinstance(data.get("hours"), (int, float)) or data["hours"] <= 0:
+            errors.append(f"{name}：短窗快照须登记当前段位及采样时长")
+            return
+        query_window["days"] = [str(data["hours"] / 24)]
+        for index, row in enumerate(data.get("rows") or []):
+            scope_sample(row, f"{name}.rows[{index}]")
+            scope_url(row.get("queryUrl"), f"{name}.rows[{index}].queryUrl")
+    elif module == "emblem-stats" and (data.get("rank") or "") != expected:
+        errors.append(f"{name}：纹章快照与当前段位不一致")
+
+
 def check_module(module, data, current, effective, aligned_check, warnings, errors):
     if data.get("sampleStatus") == "pending":
         return check_pending_module(module, data, current, aligned_check, errors)
@@ -354,6 +438,7 @@ def check_module(module, data, current, effective, aligned_check, warnings, erro
         build_matches = build is None or build == current["build"]
         if same_scope and patch_matches and build_matches and not older:
             alignment = "aligned"
+            check_ranked_module(module, data, metadata, current, errors)
         elif same_scope and (
             module == "emblem-stats" and patch_order(patch) < patch_order(current["patch"])
             or module in {"patch-recommendations", "patch-recommendation-stats"}

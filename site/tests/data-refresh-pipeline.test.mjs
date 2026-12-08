@@ -30,6 +30,8 @@ function fixture(t, { gitRepository = false } = {}) {
   for (const name of ["run-data-refresh.mjs", "verify-data-integrity.py", "guide_stats_window.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
     cpSync(join(site, "scripts", name), join(cwd, "scripts", name));
   }
+  mkdirSync(join(cwd, "domain"));
+  cpSync(join(site, "domain", "rank-scope.mjs"), join(cwd, "domain", "rank-scope.mjs"));
   for (const name of ["data", "public/stats-history"]) {
     // Keep the JS copy path for Windows workspaces with non-ASCII directory names.
     // A real refresh may hold its lock while this isolated fixture runs.
@@ -340,7 +342,10 @@ test("release reconciliation rejects missing samples and stale data within the s
   query.searchParams.set("days", String(Number(query.searchParams.get("days")) + 1));
   changeSample({ ...target, url: query.href, observedOn: staleDay });
   const changedScope = verify();
-  assert.equal(changedScope.ok, true, changedScope.errors.join("\n"));
+  assert.ok(!changedScope.errors.some(error => error.includes("同口径采样时间倒退")));
+  if (query.searchParams.has("rank")) {
+    assert.ok(changedScope.errors.some(error => error.includes("来源链接须使用当前补丁、段位和窗口")));
+  }
 
   const empty = { ...target, games: 0, placementCounts: Array(8).fill(0) };
   delete empty.mean;
@@ -398,6 +403,48 @@ test("native conditional equipment is checked against the current family and its
     "MetaTFT 详情来源", "距体系批次不超过 24 小时", "同件装备重复", "超过持有者基准",
     "棋盘内同一持有者", "1–8 范围的均名", "条件统计重复", "同批唯一的原生体系及其公开棋盘",
   ]) assert.ok(conditionErrors.some(error => error.includes(expected)), conditionErrors.join("\n"));
+});
+
+test("ranked snapshots reject a missing rank in every active collection path", t => {
+  const current = readJson(join(site, "data", "current-patch.json"));
+  if (!current.tierFilter) return t.skip("This edition does not configure a rank filter");
+  const cwd = fixture(t);
+  const withoutRank = url => {
+    const query = new URL(url);
+    query.searchParams.delete("rank");
+    return query.href;
+  };
+  const invalidate = (name, alter) => {
+    const path = join(cwd, "data", name + ".json");
+    const data = readJson(path);
+    alter(data);
+    writeFileSync(path, JSON.stringify(data));
+  };
+  invalidate("hero-stats", data => { data.sourceUrl = withoutRank(data.sourceUrl); });
+  for (const name of ["item-wearers", "special-item-wearers"]) invalidate(name, data => {
+    const item = Object.values(data.items)[0];
+    item.url = withoutRank(item.url);
+  });
+  invalidate("emblem-stats", data => { delete data.rank; });
+  invalidate("guide-family-stats", data => { data.statsUrl = withoutRank(data.statsUrl); });
+  invalidate("comp-trends", data => { delete data.batches.at(-1).rank; });
+  invalidate("trait-stats", data => { data.metaUrl = withoutRank(data.metaUrl); });
+  invalidate("guide-carry-stats", data => { data.rows[0].url = withoutRank(data.rows[0].url); });
+  invalidate("patch-recommendation-stats", data => { data.rows[0].queryUrl = withoutRank(data.rows[0].queryUrl); });
+  invalidate("guide-placement", data => {
+    const sample = data.records.find(row => row.queryParts && !row.sourcePeriod);
+    sample.queryParts[0].url = withoutRank(sample.queryParts[0].url);
+    data.boardComparisons[0].samples[0].url = withoutRank(data.boardComparisons[0].samples[0].url);
+  });
+  const result = run(cwd, "--verify");
+  assert.equal(result.status, 1);
+  const { errors } = JSON.parse(result.stdout);
+  for (const name of ["hero-stats", "item-wearers", "special-item-wearers", "emblem-stats", "guide-family-stats",
+    "comp-trends", "trait-stats", "guide-carry-stats", "patch-recommendation-stats", "guide-placement"]) {
+    assert.ok(errors.some(error => error.startsWith(`data/${name}.json`) && error.includes("段位")), errors.join("\n"));
+  }
+  assert.ok(errors.some(error => error.includes("queryParts.url") && error.includes("段位")));
+  assert.ok(errors.some(error => error.includes("boardComparisons") && error.includes("段位")));
 });
 
 test("the gate rejects a bad histogram and a missing history archive", t => {
@@ -1124,11 +1171,14 @@ test("the runner restores a collected file when the gate fails", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "comp-trends.json");
   const original = readFileSync(file);
-  writeFileSync(join(cwd, "scripts", "refresh-comp-trends.mjs"), [
+  const edition = readJson(join(cwd, "data", "season.json")).id;
+  writeFileSync(join(cwd, "catalog.json"), JSON.stringify({ seasonId: edition, boards: [{ edition }] }));
+  writeFileSync(join(cwd, "scripts", "refresh-guide-families.mjs"), [
     'import { writeFileSync } from "node:fs";',
+      'if (!process.argv.includes("--trends-only")) process.exit(2);',
     'writeFileSync("data/comp-trends.json", "{}");',
   ].join("\n"));
-  const result = run(cwd, "--module", "comp-trends");
+  const result = run(cwd, "--module", "comp-trends", "--catalog", "catalog.json");
   assert.equal(result.status, 1);
   assert.match(result.stdout, /comp-trends\.json.*series 缺失/);
   assert.deepEqual(readFileSync(file), original);

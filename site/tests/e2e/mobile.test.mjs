@@ -11,6 +11,8 @@ test("手机端首页、梯队与气泡、攻略和发布管理无横向溢出",
     await assertNoHorizontalOverflow(guest);
 
     await guest.getByRole("link", { name: "全部攻略", exact: true }).click();
+    await guest.locator(".guide-result").first().waitFor();
+    await assertNoHorizontalOverflow(guest);
     const archive = guest.getByRole("navigation", { name: "攻略分类" });
     await archive.getByRole("link", { name: "最新", exact: true }).click();
     const latest = guest.locator(".guide-sections .guide-result-main");

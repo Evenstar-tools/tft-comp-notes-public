@@ -5,7 +5,7 @@ import { refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 import { rankedExplorer, usesRankedExplorer } from "./ranked-gear-explorer.mjs";
 
 const api = "https://api-hc.metatft.com/tft-stat-api/item_detail";
-const days = 3;
+
 const minGames = 100;
 const itemTags = ["Artifact", "Support", "Radiant"].map(name => "Item.Equippable.Item." + name);
 const unitOverrides = {
@@ -26,6 +26,7 @@ async function getJson(url) {
 
 const current = await readFile(new URL("../data/current-patch.json", import.meta.url), "utf8").then(JSON.parse);
 const cohort = refreshCohort(current);
+const days = cohort.windowDays;
 const [season, catalog, lookup] = await Promise.all([
   readFile(new URL("../data/season.json", import.meta.url), "utf8").then(JSON.parse),
   readFile(new URL("../data/special-equipment.json", import.meta.url), "utf8").then(JSON.parse),
@@ -88,7 +89,7 @@ const updatedAt = new Date(Math.min(...collected.map(row => row.updated)));
 if (!collected.some(row => row.data.totalGames > 0)) throw new Error("No equipment samples in this refresh");
 const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(updatedAt);
 const snapshot = {
-  source: "MetaTFT", version: `${cohort.season} ${cohort.label} ${cohort.version}`, window: "最近 3 天", date,
+  source: "MetaTFT", version: `${cohort.season} ${cohort.label} ${cohort.version}`, window: `最近 ${days} 天`, date,
   ...(!cohort.pbe && { queue: cohort.queue, rankedScope: "international" }),
   updatedAt: updatedAt.toISOString(), minGames,
   items: Object.fromEntries(collected.map(row => [row.itemId, row.data])),

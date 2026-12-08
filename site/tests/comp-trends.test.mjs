@@ -106,6 +106,32 @@ test("the Classical Jhin track keeps both samples across the 427 to 428 change a
   assert.ok(trend.patches.every(patch => patch.label !== earlier.patch + " 首批"));
 });
 
+test("a same-build rank and window switch breaks the trend and keeps one real point on either side", () => {
+  const tiers = ["PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"];
+  const first = { ...hotfix, id: "all-ranks", capturedAt: "2026-12-07T08:00:00Z", patch: "19.1b", build: "6072346" };
+  const latestAt = "2026-12-08T08:00:00.000Z";
+  const ranked = { ...archive, seasonId: "s19-live", queue: "RANKED", scope: "international",
+    batches: [first], discoveries: [], series: [{ ...classical, id: classical.sectionId + ":" + classical.teamId,
+      points: [{ ...classical.points.at(-1), batchId: first.id }] }] };
+  const input = { ...ranked, build: first.build, patch: first.patch, model: first.model, days: 1,
+    rankedScope: "international", statsUrl: "https://api-hc.metatft.com/tft-comps-api/comps_stats?rank=" + tiers.join(","),
+    updatedAt: latestAt, rows: [{ ...classical, ...classical.points.at(-1), mean: 4.38 }] };
+  const history = appendCompTrendBatch(ranked, input);
+  assert.equal(history.batches.length, 2);
+  assert.equal(history.batches.at(-1).rank, tiers.slice().sort().join(","));
+  const model = build(history, { ...season, id: ranked.seasonId }, {
+    build: first.build, effectiveAt: "2026-12-03T04:00:00Z", updateId: "ranked-19-1b", tierFilter: tiers, trendWindowDays: 1,
+  });
+  const [track] = model.tracks;
+  assert.deepEqual(track.points.map(p => p.at), [first.capturedAt, latestAt]);
+  assert.notEqual(track.points[0].segment, track.points[1].segment);
+  assert.equal(track.delta, undefined);
+  assert.equal(trendSegmentConnections(track, new Set(model.days)).length, 1);
+  assert.deepEqual(model.rankChanges, [{ at: latestAt, label: "改取白金以上 · 近 1 天" }]);
+  assert.equal(model.windowDays, 1);
+  assert.equal(track.recommended, true);
+});
+
 test("the patch debut links to its own build when subsequent builds reuse the patch label", () => {
   const debut = {
     ...hotfix, id: "initial-19.1c", patch: "19.1c", build: "6028987",
@@ -263,6 +289,19 @@ test("a repeated discovery from one model is shown once with its most recent obs
     ],
   });
   assert.deepEqual(trend.discoveries.map(event => [event.id, event.at]), [["latest-event", latest.capturedAt]]);
+});
+
+test("ranked discoveries retain their sampling scopes on the day of a cohort switch", () => {
+  const older = { ...oldBatches[0], capturedAt: "2026-12-08T04:37:00Z" };
+  const latest = { ...older, id: "platinum", capturedAt: "2026-12-08T07:23:00Z", windowDays: 1,
+    rank: "PLATINUM,EMERALD,DIAMOND,MASTER,GRANDMASTER,CHALLENGER" };
+  const discovery = { clusterId: "test-comp", name: "待核体系", kind: "new", reason: "需核定棋盘" };
+  const live = { ...season, id: "s19-live" };
+  const trend = build({ ...archive, seasonId: live.id, queue: "RANKED", scope: "international",
+    batches: [older, latest],
+    discoveries: [older, latest].map(batch => ({ ...discovery, id: batch.id, batchId: batch.id })),
+  }, live);
+  assert.deepEqual(trend.discoveries.map(event => event.sampleScope), ["白金以上 · 近 1 天", "全段位 · 近 3 天"]);
 });
 
 test("the trend chart spans the same observed dates for the ten latest-ranked comps", () => {

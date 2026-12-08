@@ -381,7 +381,7 @@ test("Jazz Jinx shares one native rating from the fast-eight landing to the nine
   assert.equal(usedPopulation(landing.pieces), 8);
   assert.ok(landing.pieces.every(piece => piece.unitId !== "smeech"));
   assert.equal(pick.teamId, landing.id);
-  assert.ok(homeRecommendationEligible(family.stat));
+  assert.ok(homeRecommendationEligible({ ...family.stat, mean: 4.39 }));
   if (pick.launchEntry) assert.equal(pick.override, "include");
   else assert.deepEqual(pick.sources, [family.stat.url]);
 

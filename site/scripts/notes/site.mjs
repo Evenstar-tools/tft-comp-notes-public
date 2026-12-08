@@ -122,3 +122,17 @@ export async function captureHomeRecommendations(site, checkedAt = Date.now()) {
   globalThis.__notesHomeCaptures = [];
   return captured ?? { cards: [] };
 }
+
+export async function repositoryCompOverview({ mod, live, data, season }) {
+  const { buildCompOverview } = await import(new URL("domain/comp-overview.ts", siteRoot).href);
+  const { readableSection, sectionTeams } = mod.documentFlow;
+  const { isVersionUpdate, sameEdition } = mod.versionUpdates;
+  const guides = live.sections.filter(section => readableSection(section) && !mod.reading.isEditorialSection(section) &&
+    !isVersionUpdate(section) && (section.kind === "guide" || sectionTeams(section).length || section.title !== section.category));
+  const patch = sameEdition(live.season.id, data.currentPatch.seasonId) ? data.currentPatch : undefined;
+  const recommendations = mod.patchRecommendations.currentPatchRecommendations(live);
+  return buildCompOverview(data.familyStats, patch, sameEdition(live.season.id, season.id) ? season : live.season,
+    guides, recommendations, () => false, (section, teams) =>
+      mod.guidePlacement.guideDirectoryCorePlacements(section, teams, data.familyStats, recommendations?.reviewedRollingPatch,
+        { systemOnly: true }));
+}

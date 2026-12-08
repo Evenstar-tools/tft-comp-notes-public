@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import htmlParser from "next/dist/compiled/node-html-parser/index.js";
 import { activePatchBadge } from "../domain/version-updates.ts";
 import { beijingDateTime } from "../lib/beijing-time.ts";
+import { normalizeRank, rankFromUrl } from "../domain/rank-scope.mjs";
 
 const defaultOrigin = "https://tftnotes.com";
 const time = value => typeof value === "string" && /^\d{4}-\d\d-\d\dT.+(?:Z|[+-]\d\d:\d\d)$/.test(value) ? Date.parse(value) : NaN;
@@ -21,7 +22,13 @@ export function candidateData(current, family) {
       !/^\d+\.\d+[a-z]?$/.test(version) || version !== family.patch) {
     throw new Error("候选的构建、赛季、补丁或体系采样时间未对齐");
   }
-  return { build, seasonId: family.seasonId, sampleAt: new Date(sampled).toISOString(), badge: activePatchBadge(current) };
+  const scope = current.patchWindowDays === undefined ? undefined :
+    { rank: normalizeRank(current.tierFilter), days: current.patchWindowDays };
+  if (scope && (scope.rank !== rankFromUrl(family.statsUrl) || scope.days !== family.days)) {
+    throw new Error("候选的体系段位或窗口未对齐");
+  }
+  return { build, seasonId: family.seasonId, sampleAt: new Date(sampled).toISOString(), badge: activePatchBadge(current),
+    ...(scope && { scope }) };
 }
 
 export function readHomeMarkers(markup) {
@@ -58,6 +65,8 @@ export function readHomeMarkers(markup) {
   const samples = home.querySelectorAll(".home-patch-sample time").flatMap(node => {
     const scope = visibleScope(node);
     return scope ? [{ scope, text: normalized(node.text), sampleAt: node.getAttribute("datetime"),
+      ...(node.hasAttribute("data-sample-days") && { days: Number(node.getAttribute("data-sample-days")),
+        rank: node.getAttribute("data-sample-rank") ?? "" }),
       current: /^数据更新(?:\s|$)/.test(normalized(node.parentNode.text)) }] : [];
   });
   return { badges, samples };
@@ -74,11 +83,14 @@ function compareObserved(expected, catalog, markers) {
   if (!matching.length) return { state: "different-marker", observed };
   const scopes = new Set(matching.map(badge => badge.scope));
   const visible = markers.samples.filter(sample => scopes.has(sample.scope));
-  const distinct = new Map(visible.map(sample => [JSON.stringify([sample.sampleAt, sample.text, sample.current]), sample]));
+  const distinct = new Map(visible.map(sample => [JSON.stringify([sample.sampleAt, sample.text, sample.current, sample.days, sample.rank]), sample]));
   if (distinct.size !== 1) return { state: distinct.size ? "ambiguous-sample" : "missing-sample", observed };
   const sample = distinct.values().next().value;
   observed.sample = sample;
   if (!sample.current) return { state: "previous-batch", observed };
+  if (expected.scope && (sample.rank !== expected.scope.rank || sample.days !== expected.scope.days)) {
+    return { state: "different-scope", observed };
+  }
   const sampled = time(sample.sampleAt);
   if (!Number.isFinite(sampled) || sample.text !== beijingDateTime.format(new Date(sampled))) {
     return { state: "invalid-sample-marker", observed };

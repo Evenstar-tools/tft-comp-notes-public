@@ -34,5 +34,5 @@ export function currentArtifactRanking(edition: string) {
       });
       return { ...entry, name: itemName(entry.item), href: gearHref("special", wins, { item: entry.item.id }), order, holders };
     });
-  return { href, data: { rows, minGames, source: [snapshot.source, snapshot.version, snapshot.window].join(" · ") } };
+  return { href, data: { rows, minGames, source: [snapshot.source, snapshot.version].join(" · ") } };
 }

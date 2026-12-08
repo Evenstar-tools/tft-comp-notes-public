@@ -40,14 +40,15 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.origin === process.env.SITE_ORIGIN) return realFetch(input, { ...init, redirect: "error" });
   const buildsPath = "/tft-explorer-api/unit_builds/";
   if (url.origin === "https://api-hc.metatft.com" && url.pathname.startsWith(buildsPath)) {
-    const { metaTftPatch: patch } = JSON.parse(readFileSync(new URL("../../../data/current-patch.json", import.meta.url), "utf8"));
+    const { metaTftPatch: patch, tierFilter = [], patchWindowDays = 3 } = JSON.parse(readFileSync(new URL("../../../data/current-patch.json", import.meta.url), "utf8"));
     const { units } = JSON.parse(readFileSync(new URL("../../../data/conditional-gear-unit-ids.json", import.meta.url), "utf8"));
     const unit = url.pathname.slice(buildsPath.length);
     const filters = url.searchParams;
     const stars = [1, 2, 3].find(star => filters.get("unit_tier_numitems_unique") === `${unit}-1_${star}_3`);
     if (!Object.values(units).includes(unit) || filters.get("queue") !== "1100" || filters.get("patch") !== patch.patch ||
         (filters.get("b_patch") ?? "") !== (patch.bPatch ?? "") || !stars ||
-        filters.get("item_holder_unit") !== `${unit}-1` || filters.get("days") !== "3") {
+        filters.get("item_holder_unit") !== `${unit}-1` || filters.get("days") !== String(patchWindowDays) ||
+        (filters.get("rank") ?? "") !== [...tierFilter].sort().join(",")) {
       return Response.json({ error: "wrong build cohort" }, { status: 400 });
     }
     if (unit !== "DA_Katarina19") return Response.json({ data: [] });

@@ -53,7 +53,7 @@ export function fixedSearchSample(section: Section, board: Team, edition: string
 export function boardSearchEvidence(section: Section, board: Team, edition: string, family?: GuideFamilySmallSample): BoardSearchCondition[] {
   const evidence: BoardSearchCondition[] = [];
   if (family && (!duringLaunch || family.games >= 100)) evidence.push({ label: "体系样本", games: family.games, mean: family.mean ?? undefined, href: family.url,
-    source: `MetaTFT · ${families.patch} · 近 ${families.days} 天${families.spansBuilds ? " · 跨热补" : ""}` });
+    source: `MetaTFT · ${families.patch}${families.spansBuilds ? " · 跨热补" : ""}` });
   if (!currentSearchPlacements(edition)) return evidence;
 
   const fixed = fixedSearchSample(section, board, edition);
@@ -64,7 +64,7 @@ export function boardSearchEvidence(section: Section, board: Team, edition: stri
     if (!sample || duringLaunch && sample.games < placement.minGames || sample.sourcePeriod || (sample.build && sample.build !== currentPatch.build)) continue;
     evidence.push({ label: kind === "core" ? "核心共现" : "名单共现", games: sample.games,
       mean: sample.games >= placement.minGames ? sample.mean : undefined, href: sample.url,
-      note: sample.sampleScope, source: `MetaTFT · ${sample.patch} · ${sample.window}` });
+      note: sample.sampleScope, source: `MetaTFT · ${sample.patch}` });
   }
   return evidence;
 }

@@ -7,11 +7,13 @@ import { crossCheck } from "./family-evidence.mjs";
 import { saveCompTrendBatch } from "./refresh-comp-trends.mjs";
 import { familyIsolationLimit, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 import { refreshNativeGuideConditions } from "./native-guide-conditions.mjs";
+import { rankFromUrl } from "../domain/rank-scope.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
 const arg = (key) => args.includes(key) ? args[args.indexOf(key) + 1] : undefined;
 const noTrends = args.includes("--no-trends");
+const trendsOnly = args.includes("--trends-only");
 const siteSnapshot = resolve(root, "data/guide-family-stats.json");
 const out = resolve(arg("--output") || siteSnapshot);
 const trendOutput = noTrends ? undefined : (arg("--trends") || (out === siteSnapshot ? resolve(root, "data/comp-trends.json") : undefined));
@@ -41,11 +43,16 @@ async function capture(cohort) {
       response("comps_data", { queue: cohort.apiQueue }),
       page.goto(cohort.compsUrl, {waitUntil:"domcontentloaded", timeout:45000}),
     ]);
-    const query = new URLSearchParams({ ...cohort.filters, days: "3", permit_filter_adjustment: "false" });
-    const statsUrl = new URL("comps_stats?" + query, modelRes.url()).href;
-    const statsRes = await page.request.get(statsUrl, { timeout: 30000 });
-    if (!statsRes.ok()) throw Error("体系战绩请求失败：" + statsRes.status());
-    return { stats:await statsRes.json(), model:await modelRes.json(), statsUrl };
+    async function sample(days) {
+      const query = new URLSearchParams({ ...cohort.filters, days: String(days), permit_filter_adjustment: "false" });
+      const url = new URL("comps_stats?" + query, modelRes.url()).href;
+      const res = await page.request.get(url, { timeout: 30000 });
+      if (!res.ok()) throw Error("体系战绩请求失败：" + res.status());
+      return { data: await res.json(), url };
+    }
+    const [main, daily, model] = await Promise.all([sample(cohort.windowDays),
+      trendOutput && cohort.trendWindowDays !== cohort.windowDays ? sample(cohort.trendWindowDays) : undefined, modelRes.json()]);
+    return { stats: main.data, statsUrl: main.url, model, daily };
   } finally {
     await browser.close();
   }
@@ -75,21 +82,25 @@ if (!/^\d+$/.test(currentPatch.build) || !Number.isFinite(patchStart) ||
   throw Error("当前赛季、补丁、构建、生效时间或体系绑定范围未对齐。");
 }
 const patch = cohort.version;
-const sourceUrl = cohort.compsUrl;
+const sourceUrl = cohort.rank ? cohort.compsUrl + "?" + new URLSearchParams({ rank: cohort.rank }) : cohort.compsUrl;
 const catalog = await readJson(catalogPath);
 if (catalog.seasonId !== season.id || !catalog.boards?.length) throw Error("缺少当前赛季公开攻略目录，保留上一批。");
 const publicBoards = catalog.boards.filter(b => b.edition === season.id);
 const publicBoardById = new Map(publicBoards.map(board => [board.teamId, board]));
 if (!publicBoards.length) throw Error("当前攻略目录与站点版本不一致。");
-const { stats, model, statsUrl } = await capture(cohort);
-if (stats.filter_adjustment || stats.tft_set !== bindings.set || model.tft_set !== bindings.set ||
+const { stats, model, statsUrl, daily } = await capture(cohort);
+function checkStats(stats) {
+  if (stats.filter_adjustment || stats.tft_set !== bindings.set || model.tft_set !== bindings.set ||
     [stats.queue_id, model.queue_id].some(queue => !cohort.queueMatches(queue)) ||
     stats.cluster_id !== model.cluster_id || model.results.data.cluster_id !== model.cluster_id ||
     (stats.resolved_patch && (stats.resolved_patch.patch !== cohort.patch ||
       (stats.resolved_patch.b_patch_version ?? "") !== cohort.bPatch)) ||
     !Number.isFinite(stats.updated) || stats.updated < patchStart) {
-  throw Error("队列、赛季、补丁或模型不一致，保留原批次。");
+    throw Error("队列、赛季、补丁或模型不一致，保留原批次。");
+  }
 }
+checkStats(stats);
+if (daily) checkStats(daily.data);
 const groups = model.results.data.cluster_details;
 const history = await readJson(historyPath).catch(e=>{if(e.code==="ENOENT") return {}; throw e});
 async function fetchJson(url, timeout = 30000) {
@@ -103,7 +114,21 @@ const unitNames = new Map(season.units.map(unit => [unit.id, unit.name]));
 const forms = {DA_Nunu19:"nunu-willump",DA_AkaliKDA19:"akali-kda",DA_Akali_TrueDamage19:"akali-true-damage"};
 const unitIds = new Map(lookup.units.filter(u=>u.apiName && (u.name || forms[u.apiName])).map(u=>[u.apiName,forms[u.apiName] ?? localUnits.get(u.name.toLowerCase().trim())]));
 const evidence = arg("--evidence") ? await readJson(arg("--evidence")) : [];
-const distributions = new Map();
+function readDistributions(sample) {
+  const distributions = new Map();
+  for (const row of sample.results.filter(r => r.cluster !== "")) {
+    const id = String(row.cluster);
+    if (distributions.has(id)) throw Error("重复组号：" + id);
+    distributions.set(id, histogram(row));
+  }
+  const total = sample.results.find(row => row.cluster === "")?.places[0];
+  if (!total || [...distributions.values()].reduce((n, row) => n + row.games, 0) !== total) {
+    throw Error("分组样本量与榜单不符。");
+  }
+  return { distributions, total };
+}
+const { distributions, total } = readDistributions(stats);
+const trendStats = daily && readDistributions(daily.data);
 const reviewed = new Set();
 const matchedBoardIds = new Set();
 const rows = [];
@@ -118,20 +143,13 @@ function isolate(binding, group, match, reason) {
   isolatedBindings.push(item);
   review.push({ ...item, id: item.clusterId, added, removed, status: "待复核" });
 }
-for (const row of stats.results.filter(r=>r.cluster!=="")) {
-  const id=String(row.cluster);
-  if(distributions.has(id)) throw Error("重复组号：" + id);
-  distributions.set(id,histogram(row));
-}
-const total = stats.results.find(r=>r.cluster==="")?.places[0];
-if (!total || [...distributions.values()].reduce((n,r)=>n+r.games,0)!==total) throw Error("分组样本量与榜单不符。");
 const updatedAt = new Date(stats.updated).toISOString();
 if ([prior, published].some(batch => Date.parse(updatedAt) < Date.parse(batch?.updatedAt))) {
   throw Error("来源批次早于当前快照。");
 }
 const modelChanged = bindings.model !== model.cluster_id;
 const comparable = prior && prior.set===bindings.set && prior.queue===bindings.queue &&
-  prior.patch===patch && prior.days===3 && prior.model===model.cluster_id;
+  prior.patch===patch && prior.days===cohort.windowDays && prior.model===model.cluster_id && rankFromUrl(prior.statsUrl) === cohort.rank;
 const priorIds = prior && new Set([...prior.rows, ...(prior.smallSamples ?? []), ...(prior.isolatedBindings ?? [])]
   .map(row => row.clusterId));
 for (const b of bindings.rows) {
@@ -218,11 +236,13 @@ const allGroups = [...distributions].filter(([id])=>id!=="-1").map(([id,m])=>({
   playersPerLobby:8*m.games/total, winRate:m.winRate, topFourRate:m.topFourRate,
 }));
 const isolation = isolatedBindings.length ? { isolatedBindings } : {};
-const observation = {set:bindings.set,queue:bindings.queue,patch,days:3,updatedAt,model:model.cluster_id,allGroups,...isolation};
+const observation = {set:bindings.set,queue:bindings.queue,patch,days:cohort.windowDays,updatedAt,model:model.cluster_id,allGroups,
+  ...(cohort.rank && { rank: cohort.rank }),...isolation};
 if (history.latest && Date.parse(updatedAt) < Date.parse(history.latest.updatedAt)) throw Error("批次早于巡检记录。");
-const sameBatch = history.latest?.updatedAt === updatedAt && history.latest?.patch === patch && history.latest?.model === model.cluster_id;
+const sameBatch = history.latest?.updatedAt === updatedAt && history.latest?.patch === patch &&
+  history.latest?.model === model.cluster_id && history.latest?.days === cohort.windowDays && (history.latest?.rank ?? "") === cohort.rank;
 const previous = previousReviewPath ? await readJson(previousReviewPath) : sameBatch ? history.previous : history.latest;
-const delta = changeSignals(previous,observation);
+const delta = changeSignals(previous?.days === cohort.windowDays && (previous?.rank ?? "") === cohort.rank ? previous : undefined, observation);
 for (const entry of evidence) if (entry.set === observation.set && entry.queue === observation.queue && entry.patch === patch && entry.model === model.cluster_id && distributions.has(String(entry.id)) && !review.some(r=>r.id===String(entry.id))) review.push({id:String(entry.id),reason:"本轮人工核对"});
 const queue = makeReviewQueue(observation,publicBoards,groups,unitIds,bindings.rows,delta.signals,review);
 for (const entry of queue.normal) entry.verification = crossCheck(evidence,entry,observation);
@@ -239,8 +259,9 @@ if (isolatedBindings.length > limit) {
 }
 await writeJson(historyPath,{latest:observation,previous:previous ?? null});
 rows.sort((a,b)=>a.mean-b.mean || b.games-a.games || a.clusterId.localeCompare(b.clusterId));
-const previousBatch = inGrace && [published, published.previous].find(batch =>
-  batch?.seasonId === season.id && batch.queue === bindings.queue && Date.parse(batch.updatedAt) < patchStart);
+const previousBatch = !cohort.wholePatch && inGrace && [published, published.previous].find(batch =>
+  batch?.seasonId === season.id && batch.queue === bindings.queue && rankFromUrl(batch.statsUrl) === cohort.rank &&
+  Date.parse(batch.updatedAt) < patchStart);
 const { previous: _older, conditionStats: _olderConditions, ...previousSnapshot } = previousBatch || {};
 const hiddenIds = new Set(isolatedBindings.map(row => row.clusterId));
 if (previousBatch && hiddenIds.size) {
@@ -250,7 +271,7 @@ if (previousBatch && hiddenIds.size) {
   }
 }
 // MetaTFT can retain a hotfix group after Riot rolls out another build.
-const spansBuilds = Date.parse(updatedAt) - 3 * 86400000 < patchStart &&
+const spansBuilds = Date.parse(updatedAt) - cohort.windowDays * 86400000 < patchStart &&
   [prior, published, published.previous].some(batch =>
     batch?.seasonId === season.id && cohort.queueMatches(batch.queue) &&
     batch.sampleStatus !== "pending" && batch.patch === patch && (batch.build !== currentPatch.build || batch.spansBuilds));
@@ -260,14 +281,26 @@ const conditionStats = await refreshNativeGuideConditions({
   batchTime: stats.updated,
   fetchJson: url => fetchJson(url, 12000),
 });
-const accepted={seasonId:season.id,set:bindings.set,queue:bindings.queue,patch,build:currentPatch.build,days:3,updatedAt,model:model.cluster_id,
+const accepted={seasonId:season.id,set:bindings.set,queue:bindings.queue,patch,build:currentPatch.build,days:cohort.windowDays,updatedAt,model:model.cluster_id,
   spansBuilds:spansBuilds || undefined,
   ...(!cohort.pbe && { rankedScope: "international" }),
   source:"MetaTFT",sourceUrl,statsUrl,totalFinishes:total,rows,smallSamples,...isolation,
   ...(conditionStats.length && { conditionStats }), previous:previousBatch ? previousSnapshot : undefined};
-await writeJson(out,accepted);
 if (trendOutput) {
-  await saveCompTrendBatch(resolve(trendOutput), accepted, { review: reviewSnapshot, patch: currentPatch, unitNames });
+  const trendBatch = !daily ? accepted : { ...accepted, days: cohort.trendWindowDays, statsUrl: daily.url,
+    familyUpdatedAt: updatedAt, updatedAt: new Date(daily.data.updated).toISOString(), totalFinishes: trendStats.total,
+    rows: rows.flatMap(row => {
+      const metric = trendStats.distributions.get(row.clusterId);
+      return metric ? [{ ...row, ...metric }] : [];
+    }) };
+  const trendReview = !daily ? reviewSnapshot : { ...reviewSnapshot,
+    days: trendBatch.days, updatedAt: trendBatch.updatedAt, statsUrl: daily.url,
+    allGroups: allGroups.flatMap(group => {
+      const metric = trendStats.distributions.get(group.id);
+      return metric ? [{ ...group, ...metric, playersPerLobby: 8 * metric.games / trendStats.total }] : [];
+    }) };
+  await saveCompTrendBatch(resolve(trendOutput), trendBatch, { review: trendReview, patch: currentPatch, unitNames });
 }
+if (!trendsOnly) await writeJson(out,accepted);
 console.log(`${patch}，${updatedAt}，${rows.length} 个体系已对应攻略，${total} 次选手结算。复核清单 ${review.length} 项。`);
 if (isolatedBindings.length) console.warn(`本批已隔离待复核体系：${isolatedBindings.map(row => `${row.clusterId} ${row.guide}`).join("、")}`);

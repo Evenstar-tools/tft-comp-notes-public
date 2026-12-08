@@ -341,7 +341,6 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const evidence = placement && placementEvidenceKind(placement);
   const scope = evidence ? sampleScopes[evidence] : "体系战绩";
   const patch = placement?.patch ?? familyStats.patch;
-  const windowLabel = placement?.window ?? "近 " + familyStats.days + " 天";
   const mean = overview ? overview.mean : undefined;
   const featureTeam = overall ? overall.teamId ?? matchingFamily[0]?.team.id : placement?.systemSample ? placement.conditions?.teamId : undefined;
   const features = featureTeam && mean !== undefined ? guideFeaturesForSystem({ sectionId: section.id, teamId: featureTeam,
@@ -357,7 +356,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     setSampleView(evidence === "core" || evidence === "lineup" ? "carry" : evidence === "fixed" ? "board" : "family");
   }
   const performance = overall && <a className="guide-family-rating" href={showMatchStats ? "#" + sampleId : overall.url}
-    onClick={() => setSampleView("family")} title={overall.sourceName + " · " + familyStats.patch + " · 近 " + familyStats.days + " 天"}>
+    onClick={() => setSampleView("family")} title={overall.sourceName + " · " + familyStats.patch}>
     <span>均名</span><strong>{overall.mean.toFixed(2)}</strong><small>{formatGameCount(overall.games)} 场</small>
   </a>;
   const routeBoardIds = new Set([...linkedPhases, ...linkedChoices].map(step => step.team?.id));
@@ -612,8 +611,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       </button>
       <GuideVariantList id={variantOptionsId} overflow={options.length > 4} currentKey={currentKey}>{options.map(({ system, board, current, change, fullChange, core }, index) => {
         const sample = guideSystemSample(system.stat ?? core);
-        const source = system.stat ? `${system.stat.sourceName} · ${familyStats.patch} · 近 ${familyStats.days} 天`
-          : core && [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · ");
+        const source = system.stat ? `${system.stat.sourceName} · ${familyStats.patch}`
+          : core && [core.patch, core.sampleScope].filter(Boolean).join(" · ");
         const scope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心均名")
           : system.stat && mixed ? "体系均名" : undefined;
         const groupStart = mixed && index > 0 && Boolean(system.stat) !== Boolean(options[index - 1].system.stat);
@@ -775,7 +774,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     {overview && mean !== undefined ? <div className="guide-title-stats">
       <a className="guide-title-mean" data-tone={tone} href={localStatsLink ? "#" + (overviewAnchor ?? sampleId) : overview.url}
         onClick={matchStats && !placement?.systemSample ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
-        rel={localStatsLink ? undefined : "noreferrer"} title={scope + " · " + patch + " · " + windowLabel}>
+        rel={localStatsLink ? undefined : "noreferrer"} title={scope + " · " + patch}>
         {meanLabel} <strong>{mean.toFixed(2)}</strong>
       </a>
       {topFour && <span>前四率 <strong>{topFour}</strong></span>}
@@ -850,7 +849,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       <div className="guide-overview-head">
         <h3>对局表现快览</h3>
         <a href={overview.url} target="_blank" rel="noreferrer"
-          title={[scope, windowLabel, placement?.systemSample && placement.sampleScope].filter(Boolean).join(" · ")}>MetaTFT · {patch} ↗</a>
+          title={[scope, placement?.systemSample && placement.sampleScope].filter(Boolean).join(" · ")}>MetaTFT · {patch} ↗</a>
       </div>
       {mean !== undefined && <dl className="guide-overview-metrics">
         <div><dt>{features.length ? "体系均名" : "平均名次"}</dt><dd data-tone={tone}>{mean.toFixed(2)} <GuideFeatureBadges features={features} /></dd></div>
@@ -858,7 +857,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}
       <p className="guide-overview-source">
-        {showPlayerBoard && "官方原盘 · "}{(preferCoreComparison || placement?.systemSample) && placement?.sampleScope ? placement.sampleScope : scope} · {windowLabel} · {formatGameCount(overview.games)} 场
+        {showPlayerBoard && "官方原盘 · "}{(preferCoreComparison || placement?.systemSample) && placement?.sampleScope ? placement.sampleScope : scope} · {formatGameCount(overview.games)} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
     </>}
