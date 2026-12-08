@@ -4,8 +4,8 @@ import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search } from "lucide-react";
 import catalog from "@/data/augment-catalog.json";
 import {
-  augmentStatsContext, augmentTableRows, compareAugmentRows, normalizeAugmentQuery, rarityClass, tierOrder, unreportedAugmentPatch,
-  type AugmentTableColumn, type AugmentTableRow, type CurrentAugmentEdition, type SelectionSnapshot,
+  augmentTableRows, compareAugmentRows, normalizeAugmentQuery, rarityClass, tierOrder, unreportedAugmentPatch,
+  type AugmentStatsContext, type AugmentTableColumn, type AugmentTableRow, type SelectionSnapshot,
 } from "@/domain/augment-library";
 import { formatGameCount } from "@/lib/game-count";
 
@@ -152,9 +152,11 @@ function SelectionTable({ snapshot, current, filters, change, limit, picker }: {
   </section>;
 }
 
-export function AugmentStats({ snapshots, edition, initial }: { snapshots: SelectionSnapshot[]; edition: CurrentAugmentEdition; initial: AugmentParams }) {
-  const { scopes, scope, season, realm, patches, patch, current, snapshot: picked } = augmentStatsContext(snapshots, edition, initial);
-  const snapshot = picked && (current && edition.launchTransition
+export function AugmentStats({ context, launchTransition, initial }: {
+  context: AugmentStatsContext; launchTransition: boolean; initial: AugmentParams;
+}) {
+  const { scopes, scope, season, realm, patches, patch, current, snapshot: picked } = context;
+  const snapshot = picked && (current && launchTransition
     ? { ...picked, rows: picked.rows.filter(row => (row.games ?? 0) >= 100) }
     : picked);
   const view = initial.view === "full" ? "full" : "stats";
@@ -173,8 +175,6 @@ export function AugmentStats({ snapshots, edition, initial }: { snapshots: Selec
       {patches.size > 1 && <label>补丁<select aria-label="战绩补丁" value={patch} onChange={event => location.assign(urlFor(season,realm,event.target.value))}>
         {Array.from(patches,option => <option key={option} value={option}>{option === unreportedAugmentPatch ? "补丁未标注" : option}</option>)}</select></label>}
     </div>;
-  return snapshot?.rows.length ? <SelectionTable key={scope + patch} snapshot={snapshot} current={current} filters={filters} change={change} limit={limit} picker={picker}/> :
-    <div className="aug-stats-context aug-stats-pending">{picker}
-      <p className="aug-unavailable" role="status">{patch !== unreportedAugmentPatch && patch ? `${patch} 暂无选取战绩` : "暂无选取战绩"}</p>
-    </div>;
+  return snapshot && <SelectionTable key={scope + patch} snapshot={snapshot} current={current}
+    filters={filters} change={change} limit={limit} picker={picker}/>;
 }

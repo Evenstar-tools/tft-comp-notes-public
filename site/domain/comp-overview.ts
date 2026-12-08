@@ -133,7 +133,8 @@ export function buildCompOverview(
   const isolated = new Set(batch.isolatedBindings?.map(row => String(row.clusterId)));
   const claims = recommendationRouteClaims();
   const guides = sections.map(section => {
-    const teams = primaryFirst(sectionTeams(section).filter(team => !isArchivedRerollBoard(section, team.id)), section.primaryTeamId);
+    const teams = primaryFirst(sectionTeams(section)
+      .filter(team => !team.guideOnly && !isArchivedRerollBoard(section, team.id)), section.primaryTeamId);
     const data = section.gameData ?? season;
     return { section, teams, data };
   });

@@ -1,5 +1,5 @@
 .aug-page { max-width: 1152px; margin: 0 auto; padding-bottom: 48px; }
-.aug-page:has(> .aug-full, > .aug-stats-pending) { max-width: 1040px; }
+.aug-page:has(> .aug-full) { max-width: 1040px; }
 .aug-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin: 2px 0 12px; border-bottom: 1px solid var(--line); }
 .aug-heading h1 { margin: 0; line-height: 1.3; font-size: clamp(1.8rem,4vw,2.15rem); font-weight: 750; }
 .aug-heading nav { display: flex; align-items: center; gap: 6px; }
@@ -173,7 +173,6 @@
 
 .aug-snapshot-picker { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; margin: 0 0 8px; }
 .aug-stats-context { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;margin-bottom:10px; }
-.aug-stats-pending { justify-content: start; }
 .aug-stats-context .aug-snapshot-picker { margin:0; }
 .aug-scope-options { display: flex; flex-wrap: wrap; gap: 4px; }
 .aug-scope-options > :is(a,span) { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 5px; padding: 0 10px; color: var(--muted); background: var(--panel); font-size: 14px; }
@@ -214,7 +213,6 @@
 .aug-pick-results ul { margin: 6px 0; padding: 0; list-style: none; }
 .aug-pick-results li { display: flex; flex-wrap: wrap; gap: 3px 10px; font-variant-numeric: tabular-nums; }
 .aug-pick-results a { font-size: 14px; }
-.aug-unavailable { color: var(--muted); margin: 0; font-size: 14px; }
 @media (max-width: 600px) {
  .aug-catalog-source { margin-inline-start: 0; }
  .aug-catalog-source > a { inset-inline: 0 auto; }
@@ -282,6 +280,5 @@
  .aug-full-compact thead button { padding-inline: 5px; gap: 3px; white-space: nowrap; }
  .aug-full-compact thead svg { flex: none; }
  .aug-full-scroll { max-height: 68svh; }
- .aug-stats-pending { display: grid; justify-content: start; row-gap: 12px; }
  .aug-stats-pending .aug-unavailable { line-height: 1.55; }
 }

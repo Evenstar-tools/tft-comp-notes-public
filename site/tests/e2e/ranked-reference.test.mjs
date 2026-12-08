@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import currentPatch from "../../data/current-patch.json" with { type: "json" };
+import selectionHistory from "../../data/augment-results.json" with { type: "json" };
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
@@ -17,7 +18,7 @@ test("游客从全部攻略的最新分栏看到编舞师阿狸拉露恩的原�
   });
 });
 
-test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩默认排位", {
+test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩只在有数据时显示", {
   skip: currentPatch.seasonId !== "s19-live",
 }, async t => {
   await withSite(t, "ranked-reference", async site => {
@@ -46,10 +47,27 @@ test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩�
     assert.notEqual(await ability.textContent(), enhancedAbility);
     await assertNoHorizontalOverflow(guest);
 
-    await goto(guest, "/augments?view=stats");
-    const scopes = guest.getByRole("navigation", { name: "赛季与服务器" });
-    await scopes.locator('[aria-current="page"]').filter({ hasText: "S19 正式服" }).waitFor();
-    await scopes.getByRole("link", { name: "S18 正式服", exact: true }).click();
+    const patch = currentPatch.metaTftPatch.patch + (currentPatch.metaTftPatch.bPatch ?? "");
+    const hasPicks = Object.values(selectionHistory).some(snapshot =>
+      snapshot.season === 19 && snapshot.realm === "live" && snapshot.patch === patch &&
+      snapshot.rows.some(row => row.games !== 0 && (!currentPatch.launchTransition || row.games >= 100) &&
+        [row.mean, row.top4, row.win].some(Number.isFinite)));
+    await goto(guest, "/augments");
+    const tabs = guest.getByRole("navigation", { name: "海克斯查询" });
+    if (hasPicks) {
+      await tabs.getByRole("link", { name: "选取战绩", exact: true }).click();
+      await guest.getByRole("navigation", { name: "赛季与服务器" })
+        .locator('[aria-current="page"]').filter({ hasText: "S19 正式服" }).waitFor();
+    } else {
+      assert.equal(await tabs.count(), 0);
+      await goto(guest, "/augments?view=stats&q=安妮");
+      await guest.getByRole("searchbox", { name: "搜索海克斯" }).waitFor();
+      assert.equal(await guest.getByRole("searchbox", { name: "搜索海克斯" }).inputValue(), "安妮");
+      assert.equal(await guest.getByText(/暂无选取战绩/).count(), 0);
+      await assertNoHorizontalOverflow(guest);
+    }
+    await goto(guest, "/augments?view=stats&season=18&realm=live");
+    await tabs.getByText("选取战绩", { exact: true }).waitFor();
     await guest.getByRole("region", { name: "强化选取数据" }).getByRole("row").nth(1).waitFor();
     await assertNoHorizontalOverflow(guest);
   });

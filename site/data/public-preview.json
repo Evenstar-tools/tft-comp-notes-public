@@ -24127,6 +24127,7 @@
           "name": "九级 · 七摇滚龙女莎弥拉",
           "category": "次选",
           "boardRole": "variant",
+          "guideOnly": true,
           "notes": "希瓦娜单顶，派克站第三排从侧翼切入。",
           "revision": 1,
           "updatedAt": "2026-11-28T14:48:37.280Z",
