@@ -24,7 +24,7 @@ export type TrendDiscovery = {
 };
 export type CompTrendModel = {
   scope: string; note?: string; currentPatchPending?: boolean;
-  windowDays?: number;
+  windowDays?: number; sampleRank?: string;
   days: string[]; tracks: TrendTrack[]; patches: TrendPatch[]; discoveries: TrendDiscovery[];
   rankChanges?: TrendPatch[];
 };
@@ -330,7 +330,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
   });
   const scope = [history.source, currentEra.replace("-", " ").toUpperCase()].join(" · ");
   return {
-    scope, windowDays: latest.windowDays, days: batches.map(batch => batch.capturedAt), tracks, patches, rankChanges, discoveries,
+    scope, windowDays: latest.windowDays, sampleRank: batchRank(latest) || undefined,
+    days: batches.map(batch => batch.capturedAt), tracks, patches, rankChanges, discoveries,
     currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
     note: "每天取 UTC 最后一批，间隔不足 3 小时保留较新批。缺样日、换盘或换统计口径时断线。Top 10 按最新观测日的综合表现排序。",
   };

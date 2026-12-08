@@ -8,7 +8,7 @@ import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
 import { formatGameCount } from "@/lib/game-count";
 import { overviewMeanLabel, type compTiers } from "@/domain/comp-overview";
-import { rankFromUrl } from "@/domain/rank-scope.mjs";
+import { homeCohortLabel, rankFromUrl } from "@/domain/rank-scope.mjs";
 import type { GuideFeature } from "@/domain/guide-placement";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
@@ -108,8 +108,9 @@ function RecommendationTierEdit({ id, title, tier, onChange }: {
   </Popover>;
 }
 
-export function PatchRecommendationList({ stats, cards, home, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
+export function PatchRecommendationList({ stats, cohort, cards, home, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
   stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "statsUrl" | "updatedAt" | "spansBuilds">;
+  cohort?: Parameters<typeof homeCohortLabel>[0];
   cards: RecommendationCard[];
   home: string;
   previousBuild?: boolean;
@@ -135,10 +136,12 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
   const showJumps = jumpGroups.length > 1 || jumpGroups[0]?.id === "featured";
   const showTierFilter = tierGroups.length > 0;
   const showMeta = showJumps || showTierFilter || Boolean(previousBuild && stats);
+  const sampleScope = stats && homeCohortLabel(cohort, stats);
   const updatedSample = stats?.updatedAt && <p className="home-patch-sample">
     {previousBuild ? <>上一版参考 · {stats.queue} {stats.patch} · </> : "数据更新 "}
     <time dateTime={stats.updatedAt} title="北京时间" data-sample-rank={rankFromUrl(stats.statsUrl)}
       data-sample-days={stats.days}>{beijingDateTime.format(new Date(stats.updatedAt))}</time>
+    {sampleScope && " · " + sampleScope}
     {stats.spansBuilds && " · 采样窗口跨热补"}
   </p>;
 
@@ -198,7 +201,8 @@ export function PatchRecommendationList({ stats, cards, home, previousBuild, onE
                 !coreMean && stats && `${stats.queue} ${stats.patch} · 体系样本`, rating.sampleScope,
               ].filter(Boolean).join(" · ");
               placement = <span id={ratingId} className={"home-patch-mean guide-placement " + tone} role="group" title={sample} aria-label={sample}>
-                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b><GuideFeatureBadges features={features} /></span>
+                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
+                <GuideFeatureBadges features={features} />
                 {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}
               </span>;
             }

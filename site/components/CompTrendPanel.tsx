@@ -7,6 +7,7 @@ import { formatGameCount } from "@/lib/game-count";
 import type { Observation, PlotLine } from "./CompTrendChart";
 import { hasTrendComparison, selectTrendWindow, trendPatchLabel, trendSegmentConnections, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
 import { overviewGuideHref } from "@/domain/comp-overview";
+import { rankLabel } from "@/domain/rank-scope.mjs";
 import { beijingDateTime } from "@/lib/beijing-time";
 import "./comp-trend-panel.css";
 
@@ -161,7 +162,9 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
     <header className="comp-trend-header">
       <div className="comp-trend-heading">
         <h2 id={id + "-title"}>阵容趋势</h2>
-        {model.windowDays === 1 && <span className="comp-trend-window">近 1 天采样</span>}
+        {model.windowDays && <span className="comp-trend-window">
+          {model.sampleRank && rankLabel(model.sampleRank) + " · "}近 {model.windowDays} 天采样
+        </span>}
       </div>
       {ranked.length > 0 && <select className="comp-trend-select comp-trend-filter" aria-label="筛选趋势阵容" value={activeFilter}
         onChange={event => { setFilter(event.target.value); showPage(0); }}>
