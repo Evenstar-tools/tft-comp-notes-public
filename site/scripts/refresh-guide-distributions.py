@@ -202,7 +202,7 @@ def query_result(sample, url, status, observed_on, games, **identity):
     return {key: value for key, value in {
         "sectionId": sample.get("sectionId"), "teamId": conditions.get("teamId"),
         "querySignature": sample.get("querySignature"), "scope": sample.get("sampleScope") or sample.get("scope"),
-        "label": sample.get("featureLabel") or sample.get("label"), **identity,
+        "label": (sample.get("feature") or {}).get("name") or sample.get("label"), **identity,
         "url": url, "status": status, "observedOn": observed_on, "games": games,
     }.items() if value is not None}
 

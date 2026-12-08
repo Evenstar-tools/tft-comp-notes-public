@@ -1737,7 +1737,11 @@
         "sectionId": "sample-block-0367",
         "teamId": "00000000-0000-4000-8000-000000000094"
       },
-      "featureLabel": "有转"
+      "feature": {
+        "kind": "emblem",
+        "name": "K/DA转",
+        "holder": "seraphine"
+      }
     },
     {
       "conditions": {
@@ -10564,7 +10568,11 @@
         "teamId": "00000000-0000-4000-8000-000000000017",
         "clusterId": "430011"
       },
-      "featureLabel": "转木木",
+      "feature": {
+        "kind": "emblem",
+        "name": "天才转",
+        "holder": "amumu"
+      },
       "sampleScope": "全人口 · 五天才与玛尔扎哈同场 · 阿木木本人携带天才纹章",
       "sampleNote": "原生体系 430011 用于梯队。特色按五天才与玛尔扎哈同场的 Explorer 基准作同口径对照。",
       "games": 11319,

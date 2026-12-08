@@ -41,6 +41,20 @@ imports.set("./GuideFeatureBadges", loadComponent("GuideFeatureBadges"));
 const { PatchRecommendationList } = loadComponent("PatchRecommendationList");
 const { reorderRecommendation } = loadComponent("RecommendationPlacement");
 
+test("feature labels and descriptions use the same format with or without a holder", () => {
+  const { guideFeatureText } = imports.get("./GuideFeatureBadges");
+  for (const [name, holderName, conditions] of [
+    ["天才转", "阿木木", "「天才转」阿木木"],
+    ["光蓝霸服", "伊泽瑞尔", "「光蓝霸服」伊泽瑞尔"],
+    ["秘银黎明", "赛娜", "「秘银黎明」赛娜"],
+    ["高级贷款", undefined, "「高级贷款」"],
+  ]) {
+    assert.deepEqual(guideFeatureText({ name, holderName, mean: 3.66, games: 36719, winRate: 0.276 }), {
+      label: `${name} 3.66`, description: `${conditions} · 36.7K 场 · 登顶 27.6%`,
+    });
+  }
+});
+
 test("searching a phase or an alias still selects the whole guide's eight-level main board", () => {
   const { matchingRecommendationGuides } = loadComponent("RecommendationGuidePicker");
   const { sections } = JSON.parse(readFileSync(new URL("../data/public-preview.json", import.meta.url), "utf8"));
@@ -107,13 +121,14 @@ test("the update line uses its own batch scope and the feature has a separate ro
   const cards = [{
     ...recommendation("reroll", "K/DA转芬妮"),
     rating: { sectionId: "guide", mean: 4.25, games: 173170, winRate: .189 },
-    features: [{ label: "有转", mean: 4.02, games: 2000 }],
+    features: [{ name: "K/DA转", holderName: "芬妮", mean: 4.02, games: 53513, winRate: .206 }],
   }];
   const url = "https://example.test/comps_stats?days=30&rank=" + tierFilter.join(",");
   const batch = { ...sampledBatch, statsUrl: url, days: 30, spansBuilds: false };
   const html = renderCards(cards, batch, { cohort });
   assert.match(html, /数据更新 <time[^>]*>11\/26 08:00<\/time> · 白金以上<\/p>/);
-  assert.match(html, /体系均名<\/span> <b>4\.25<\/b><\/span><span class="guide-feature-badge"[^>]*>有转 4\.02<\/span><span class="home-patch-win-rate">夺冠率/);
+  assert.match(html, /体系均名<\/span> <b>4\.25<\/b><\/span><span class="guide-feature-badge"[^>]*>K\/DA转 4\.02<\/span><span class="home-patch-win-rate">夺冠率/);
+  assert.match(html, /aria-label="K\/DA转 4\.02，「K\/DA转」芬妮 · 53\.5K 场 · 登顶 20\.6%"/);
   const previous = renderCards(cards, { ...sampledBatch, statsUrl: "https://example.test/comps_stats?days=3" },
     { cohort, previousBuild: true });
   assert.match(previous, /上一版参考 · PBE 19\.1c · <time[^>]*>11\/26 08:00<\/time> · 近 3 天 · 采样窗口跨热补<\/p>/);
