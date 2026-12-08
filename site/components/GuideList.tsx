@@ -389,7 +389,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
   }, [previousDeadline]);
   const hasCurrentCore = !!patch && canRankRecommendations(coreStats, season.id, patch);
   const showArchiveCore = view === "regular" && !recommended;
-  const showArchiveFamily = activeTab === "archive" && view === "regular" && sort !== "mean";
+  const showArchiveFamily = activeTab === "archive" && view === "regular" && sort !== "mean" &&
+    (patch?.patchWindowDays !== undefined || hasCurrentCore);
   const familyBuild = familyStats.build ?? patch?.build;
   const archivePlacements = useMemo(() => {
     const ratings = new Map<string, GuideArchivePlacement<GuideCorePlacement>>();
@@ -398,14 +399,14 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
       const reviewedRollingPatch = recommendations?.reviewedRollingPatch;
       const cores = guideDirectoryCorePlacements(section, teams, familyStats, reviewedRollingPatch);
       const samples = guideArchivePlacements(section, teams, familyStats, (section.gameData ?? season).id, patch, {
-        rankable: showArchiveFamily && hasCurrentCore, cores, reviewedRollingPatch,
+        rankable: showArchiveFamily, cores, reviewedRollingPatch,
       });
       for (const [id, sample] of samples) {
         ratings.set(id, sample);
       }
     }
     return ratings;
-  }, [hasCurrentCore, library.regular, patch, recommendations?.reviewedRollingPatch, season, showArchiveCore, showArchiveFamily]);
+  }, [library.regular, patch, recommendations?.reviewedRollingPatch, season, showArchiveCore, showArchiveFamily]);
   const showTiers = view === "regular" && !recommendationTab && !latest;
   const tierFilter = showTiers ? category : "";
   const homeEntries = [...library.regular, ...library["hero-augments"]];
