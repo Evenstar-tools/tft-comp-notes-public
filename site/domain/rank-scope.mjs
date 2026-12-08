@@ -27,10 +27,14 @@ export function cohortWindowDays(cohort) {
   return cohort.patchWindowDays ?? 3;
 }
 
-/** @param {{tierFilter?: string | string[], patchWindowDays?: number} | undefined} cohort */
-export function homeCohortLabel(cohort) {
-  if (!cohort) return;
-  const rank = normalizeRank(cohort.tierFilter);
+/**
+ * @param {{tierFilter?: string | string[], patchWindowDays?: number} | undefined} cohort
+ * @param {{statsUrl?: string, days: number}} [sample]
+ */
+export function homeCohortLabel(cohort, sample) {
+  if (!cohort && !sample) return;
+  const rank = sample ? rankFromUrl(sample.statsUrl ?? "") : normalizeRank(cohort?.tierFilter);
   if (rank && rank !== normalizeRank(rankedTiers)) return rankLabel(rank);
-  return cohort.patchWindowDays === undefined ? `近 ${cohortWindowDays(cohort)} 天` : "当前补丁";
+  if (cohort?.patchWindowDays !== undefined && (!sample || sample.days === cohort.patchWindowDays)) return "当前补丁";
+  return `近 ${sample?.days ?? cohortWindowDays(cohort ?? {})} 天`;
 }

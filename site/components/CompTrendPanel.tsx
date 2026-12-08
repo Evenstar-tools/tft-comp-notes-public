@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { formatGameCount } from "@/lib/game-count";
 import type { Observation, PlotLine } from "./CompTrendChart";
 import { hasTrendComparison, selectTrendWindow, trendPatchLabel, trendSegmentConnections, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
 import { overviewGuideHref } from "@/domain/comp-overview";
+import { rankLabel } from "@/domain/rank-scope.mjs";
 import { beijingDateTime } from "@/lib/beijing-time";
 import "./comp-trend-panel.css";
 
@@ -159,40 +160,27 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
 
   return <section className="comp-trend-panel" id="comp-trends" aria-labelledby={id + "-title"}>
     <header className="comp-trend-header">
-      <h2 id={id + "-title"}>阵容趋势</h2>
-      {model.windowDays === 1 && <span className="comp-trend-empty">近 1 天采样</span>}
-      {(model.currentPatchPending && ranked.length > 0) && <p className="comp-trend-empty">当前补丁暂无可比样本，显示历史观测。</p>}
-      {ranked.length > 0 && <label className="comp-trend-filter-label">
-        <span>筛选</span>
-        <select className="comp-trend-filter" aria-label="筛选趋势阵容" value={activeFilter}
-          onChange={event => { setFilter(event.target.value); showPage(0); }}>
-          <option value="top">Top 10</option>
-          {hasRecommendations && <option value="recommended">本版推荐</option>}
-          <option value="up">上升趋势</option>
-          <option value="down">下降趋势</option>
-          {costs.length > 0 && <optgroup label="主 C 费用">{costs.map(cost => <option key={cost} value={"cost:" + cost}>{cost === 5 ? "5 费及以上" : cost + " 费"}主 C</option>)}</optgroup>}
-        </select>
-      </label>}
-      <div className="comp-trend-sources">
-        <details className="comp-trend-method">
-          <summary>评分口径</summary>
-          <div>
-            <p><strong>{model.scope}</strong> · 至少 100 场 · 按 UTC 归日</p>
-            {model.note && <p>{model.note}</p>}
-            <p>质量分按均名 55%、登顶率 25%、前四率 20% 加权。均名 4.90 → 3.50、登顶率 6% → 24%、前四率 42% → 68%，各自线性映射到 0～1。</p>
-            <p>样本分 = log₁₀(max(100, 场数) ÷ 100) ÷ 3。综合表现 = 82% × 质量分 + 18% × 样本分 × 均名归一值。各项归一值、样本分和最终得分均限于 0～1。</p>
-          </div>
-        </details>
-        <a className="comp-trend-credit" href={tftableUrl} target="_blank" rel="noopener">
-          TFTable 环境趋势 <ArrowUpRight size={13} aria-hidden="true" />
-        </a>
+      <div className="comp-trend-heading">
+        <h2 id={id + "-title"}>阵容趋势</h2>
+        {model.windowDays && <span className="comp-trend-window">
+          {model.sampleRank && rankLabel(model.sampleRank) + " · "}近 {model.windowDays} 天采样
+        </span>}
       </div>
+      {ranked.length > 0 && <select className="comp-trend-select comp-trend-filter" aria-label="筛选趋势阵容" value={activeFilter}
+        onChange={event => { setFilter(event.target.value); showPage(0); }}>
+        <option value="top">前 10 套</option>
+        {hasRecommendations && <option value="recommended">本版推荐</option>}
+        <option value="up">上升趋势</option>
+        <option value="down">下降趋势</option>
+        {costs.length > 0 && <optgroup label="主 C 费用">{costs.map(cost => <option key={cost} value={"cost:" + cost}>{cost === 5 ? "5 费及以上" : cost + " 费"}主 C</option>)}</optgroup>}
+      </select>}
     </header>
+    {model.currentPatchPending && ranked.length > 0 && <p className="comp-trend-empty">当前补丁暂无可比样本，显示历史观测。</p>}
     {lines.length > 0 ?
       <div className="comp-trend-body">
         <div className="comp-trend-plot">
           <div className="comp-trend-mobile-picker">
-            <select aria-label="选择曲线阵容" value={pinned?.id ?? ""} onChange={event => setFocused(event.target.value || undefined)}>
+            <select className="comp-trend-select" aria-label="选择曲线阵容" value={pinned?.id ?? ""} onChange={event => setFocused(event.target.value || undefined)}>
               <option value="">全部曲线</option>
               {visible.map(track => <option key={track.id} value={track.id}>{track.name}</option>)}
             </select>
@@ -217,13 +205,13 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
             {lines.some(line => line.firstDay !== undefined) && <span className="comp-trend-start-key">首次收录起点</span>}
           </div>}
         </div>
-        <div className="comp-trend-legend">
+        <section className="comp-trend-legend" aria-labelledby={id + "-scores"}>
           <div className="comp-trend-legend-heading" data-preview={previewTime !== undefined || undefined}>
-            <select className="comp-trend-date" aria-label="趋势日期" value={readoutRow?.time}
+            <h3 id={id + "-scores"}>综合表现</h3>
+            <select className="comp-trend-select comp-trend-date" aria-label="趋势日期" value={readoutRow?.time}
               onChange={event => setSelectedTime(Number(event.target.value))}>
               {rows.map(row => <option key={row.time} value={row.time}>{archiveDay.format(row.day)}</option>)}
             </select>
-            <span>综合表现</span>
           </div>
           <ul className="comp-trend-readings">
             {trendReadout(visible, readoutRow).map(({ track, point }) => {
@@ -272,21 +260,37 @@ export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: s
             {pinnedHref && <a href={overviewGuideHref(pinnedHref, from)}>查看阵容 <ChevronRight size={13} aria-hidden="true" /></a>}
             {pinnedPoint?.sourceUrl && <a href={pinnedPoint.sourceUrl} target="_blank" rel="noopener">查看数据 <ArrowUpRight size={13} aria-hidden="true" /></a>}
           </div>}
-        </div>
+        </section>
       </div>
       : <p className="comp-trend-empty">{waitingForComparison ? "最新观测至少需两天同口径样本"
         : ranked.length ? "当前筛选暂无综合表现数据"
         : "暂无可比样本"}</p>}
-    {model.discoveries.length > 0 && <details className="comp-trend-watch">
-      <summary><span>阵容线索</span><span>{model.discoveries.length} 条</span></summary>
-      {[...discoveryGroups].map(([key, items]) => {
-        const { at, patch, sampleScope } = items[0];
-        return <section key={key} className="comp-trend-discovery-group">
-          <h3><time dateTime={at.slice(0, 10)}>{archiveDay.format(new Date(at))}</time>
-            <span>{[patch, sampleScope].filter(Boolean).join(" · ")}</span></h3>
-          <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} from={from} />)}</ul>
-        </section>;
-      })}
-    </details>}
+    <footer className="comp-trend-footer">
+      {model.discoveries.length > 0 && <details className="comp-trend-watch">
+        <summary><span>阵容线索</span><span>{model.discoveries.length} 条</span><ChevronDown size={14} aria-hidden="true" /></summary>
+        {[...discoveryGroups].map(([key, items]) => {
+          const { at, patch, sampleScope } = items[0];
+          return <section key={key} className="comp-trend-discovery-group">
+            <h3><time dateTime={at.slice(0, 10)}>{archiveDay.format(new Date(at))}</time>
+              <span>{[patch, sampleScope].filter(Boolean).join(" · ")}</span></h3>
+            <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} from={from} />)}</ul>
+          </section>;
+        })}
+      </details>}
+      <div className="comp-trend-sources">
+        <details className="comp-trend-method">
+          <summary>评分口径 <ChevronDown size={14} aria-hidden="true" /></summary>
+          <div>
+            <p><strong>{model.scope}</strong> · 至少 100 场 · 按 UTC 归日</p>
+            {model.note && <p>{model.note}</p>}
+            <p>质量分按均名 55%、登顶率 25%、前四率 20% 加权。均名 4.90 → 3.50、登顶率 6% → 24%、前四率 42% → 68%，各自线性映射到 0～1。</p>
+            <p>样本分 = log₁₀(max(100, 场数) ÷ 100) ÷ 3。综合表现 = 82% × 质量分 + 18% × 样本分 × 均名归一值。各项归一值、样本分和最终得分均限于 0～1。</p>
+          </div>
+        </details>
+        <a className="comp-trend-credit" href={tftableUrl} target="_blank" rel="noopener">
+          TFTable 环境趋势 <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      </div>
+    </footer>
   </section>;
 }

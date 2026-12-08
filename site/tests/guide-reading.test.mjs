@@ -26,7 +26,7 @@ const teams = [{id:"jazz",name:"备选",pieces:[{unitId:"bard"},{unitId:"ziggs"}
 
 test("homepage views and legacy hero augment deep links select the right tab", () => {
   assert.deepEqual(homeTabs.map(tab => [homeTab(parseGuideFilters(tab.filters)), tab.label]), [
-    ["recommended", "本版推荐"], ["tier-wall", "梯队速览"], ["comp-trends", "气泡与趋势"], ["archive", "全部攻略"],
+    ["recommended", "本版推荐"], ["tier-wall", "梯队速览"], ["comp-trends", "阵容趋势"], ["archive", "全部攻略"],
   ]);
   for (const query of [{ view: "hero-augments" }, { category: "英雄强化阵容" }]) {
     const filters = parseGuideFilters({ ...query, q: "安妮", cost: "2" });

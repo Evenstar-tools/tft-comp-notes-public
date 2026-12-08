@@ -302,6 +302,8 @@ test("ranked discoveries retain their sampling scopes on the day of a cohort swi
     discoveries: [older, latest].map(batch => ({ ...discovery, id: batch.id, batchId: batch.id })),
   }, live);
   assert.deepEqual(trend.discoveries.map(event => event.sampleScope), ["白金以上 · 近 1 天", "全段位 · 近 3 天"]);
+  assert.equal(trend.sampleRank, "CHALLENGER,DIAMOND,EMERALD,GRANDMASTER,MASTER,PLATINUM");
+  assert.equal(trend.windowDays, 1);
 });
 
 test("the trend chart spans the same observed dates for the ten latest-ranked comps", () => {

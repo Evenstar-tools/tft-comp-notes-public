@@ -69,7 +69,7 @@ export function CompTrendChart({ rows, lines, connections, marks, highlighted, a
           if (!viewBox || !("x" in viewBox) || viewBox.x === undefined || viewBox.y === undefined) return null;
           const onRight = mark.day > (timing[0] + timing[1]) / 2;
           const x = viewBox.x + (onRight ? -5 : 5);
-          return <text x={x} y={viewBox.y - 5 - 13 * (mark.labels.length - 1)} textAnchor={onRight ? "end" : "start"}
+          return <text className="comp-trend-mark-label" x={x} y={viewBox.y - 5 - 13 * (mark.labels.length - 1)} textAnchor={onRight ? "end" : "start"}
             fill="var(--muted)" fontSize={11}>
             {mark.labels.map((label, i) => <tspan key={label} x={x} dy={i ? 13 : 0}>{label}</tspan>)}
           </text>;

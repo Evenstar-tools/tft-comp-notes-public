@@ -1,10 +1,5 @@
 .home-guide-library .home-patch-tabs { flex: 1; flex-wrap: nowrap; }
 .home-patch-tabs a { flex: none; white-space: nowrap; }
-.home-cohort-label { margin-inline-start: 6px; color: var(--muted); font-size: .6875rem; font-weight: 400; white-space: nowrap; }
-@media (max-width: 640px) {
-  .home-patch-tabs a:has(.home-cohort-label) { flex-direction: column; justify-content: center; line-height: 1.2; }
-  .home-cohort-label { margin-inline-start: 0; }
-}
 @media (max-width: 580px) {
   .home-guide-library[data-archive] .guide-title-row > .guide-placement { display: flex; width: auto; max-width: 7.5rem; }
 }
@@ -32,7 +27,10 @@
   color: var(--accent); font-size: .875rem; font-weight: 600;
 }
 .home-patch-jumps a:is(:hover, :focus-visible) { background: var(--raised); text-decoration: underline; text-underline-offset: 3px; }
-.home-patch-sample { margin: 0; color: var(--muted); font-size: .875rem; }
+.home-patch-sample {
+  margin: 0; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--muted); font-size: .875rem;
+}
 .home-patch-sample time { font-variant-numeric: tabular-nums; }
 .home-patch-tier-filter {
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
@@ -126,6 +124,9 @@
 .home-patch-mean-label, .home-patch-win-rate { color: var(--muted); font-size: .75rem; }
 .home-patch-mean-row b { font-size: 1.25rem; }
 .home-patch-win-rate b { color: var(--text); font-weight: 650; }
+.home-guide-library .guide-title-row > .guide-placement[data-featured] {
+  display: grid; justify-items: end; gap: 3px; max-width: none;
+}
 .home-patch-card-copy p { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .home-patch-advice {
   display: grid; grid-template-columns: max-content minmax(0, 1fr);
@@ -159,7 +160,9 @@
   display: flex; align-items: stretch; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--line);
   border-radius: 7px; background: var(--panel);
 }
-.home-archive-scope { inline-size: fit-content; margin-block-end: 10px; }
+.home-archive-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-block-end: 10px;
+}
 .home-archive-switch a {
   display: inline-flex; align-items: center; min-height: 34px; padding: 4px 10px;
   border: 1px solid transparent; border-radius: 4px; font-size: .875rem; font-weight: 650; white-space: nowrap;

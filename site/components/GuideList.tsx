@@ -62,7 +62,6 @@ const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => m
   loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
 });
 const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
-const CompBubbleChart = dynamic(() => import("./CompBubbleChart").then(module => module.CompBubbleChart));
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
@@ -1300,11 +1299,15 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
               {review && <span className="guide-review-badge" id={reviewId} title={review.note}>待复核</span>}
               {!review && needle && !latest && !isHeroList && tier !== "recommended" && <span className="guide-playstyle-tag">{tierLabels[tier]}</span>}
             </div>
-            {rating && <span id={ratingId} className={"guide-placement " + tone}
+            {rating && <span id={ratingId} className={"guide-placement " + tone} data-featured={!!features?.length || undefined}
               title={[ratingSource, shownMean !== undefined && rating.topFourRate != null && ("前四 " + (100 * rating.topFourRate).toFixed(1) + "%"),
                 shownMean !== undefined && rating.winRate != null && ("吃鸡 " + (100 * rating.winRate).toFixed(1) + "%")].filter(Boolean).join(" · ")}>
-              {shownMean !== undefined && <><span>{meanLabel}</span> <strong>{overviewTier || familySample || core ? overviewMeanLabel({ mean: shownMean }) : formatRecommendationMean(shownMean)}</strong>
-                <GuideFeatureBadges features={features} /></>}
+              {shownMean !== undefined && <span><span>{meanLabel}</span> <strong>
+                {overviewTier || familySample || core ? overviewMeanLabel({ mean: shownMean }) : formatRecommendationMean(shownMean)}
+              </strong></span>}
+              <GuideFeatureBadges features={features} />
+              {!!features?.length && rating.winRate != null &&
+                <span className="home-patch-win-rate">夺冠率 <b>{(100 * rating.winRate).toFixed(1)}%</b></span>}
               <small>{formatGameCount(rating.games)} 场{sampleLabel && " · " + sampleLabel}</small>
             </span>}
           </div>
@@ -1461,6 +1464,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     }] : [];
   })) : [];
   const cohortLabel = homeCohortLabel(patch);
+  const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
     {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
@@ -1480,9 +1484,9 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
             const targetSort = tab.id === "archive" ? isHeroList || latest ? sort : archiveSort : "recommended";
             return <a key={tab.id} href={homeLink(target, nextSelections(target), targetSort)}
               aria-current={activeTab === tab.id ? "page" : undefined}
-              aria-label={tab.label} aria-describedby={activeTab === tab.id && cohortLabel ? "home-cohort-label" : undefined}
+              aria-label={tab.label}
               onClick={!isHomeOverview(target) ? event => changeView(event, target, targetSort) : undefined}>
-                {tab.label}{activeTab === tab.id && cohortLabel && <small id="home-cohort-label" className="home-cohort-label">{cohortLabel}</small>}
+                {tab.label}
               </a>;
           })}
         </nav>
@@ -1553,18 +1557,20 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
         </div>}
       </div>}
     </div>
-    {activeTab === "archive" && <nav className="home-archive-switch home-archive-scope" aria-label="攻略分类">
-      <a href={homeLink("regular", nextSelections("regular"), archiveSort)} aria-current={!isHeroList && !latest ? "true" : undefined}
-        onClick={event => changeView(event, "regular", archiveSort)}>常规阵容</a>
-      <a href={homeLink("hero-augments", nextSelections("hero-augments"), latest ? archiveSort : sort)} aria-current={isHeroList ? "true" : undefined}
-        onClick={event => changeView(event, "hero-augments", latest ? archiveSort : sort)}>英雄强化</a>
-      <a href={homeLink("regular", nextSelections("regular"), "latest", latest ? latestLimit : latestDefaultLimit)} aria-current={latest ? "true" : undefined}
-        onClick={event => changeView(event, "regular", "latest")}>最新</a>
-    </nav>}
-    {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items}
+    {activeTab === "archive" && <div className="home-archive-heading">
+      <nav className="home-archive-switch" aria-label="攻略分类">
+        <a href={homeLink("regular", nextSelections("regular"), archiveSort)} aria-current={!isHeroList && !latest ? "true" : undefined}
+          onClick={event => changeView(event, "regular", archiveSort)}>常规阵容</a>
+        <a href={homeLink("hero-augments", nextSelections("hero-augments"), latest ? archiveSort : sort)} aria-current={isHeroList ? "true" : undefined}
+          onClick={event => changeView(event, "hero-augments", latest ? archiveSort : sort)}>英雄强化</a>
+        <a href={homeLink("regular", nextSelections("regular"), "latest", latest ? latestLimit : latestDefaultLimit)} aria-current={latest ? "true" : undefined}
+          onClick={event => changeView(event, "regular", "latest")}>最新</a>
+      </nav>
+      {!showRankedSummary && cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
+    </div>}
+    {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items} cohortLabel={cohortLabel}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
-      <CompBubbleChart model={overview} from={home} />
       {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
       {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
     </>}
@@ -1575,7 +1581,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           <a key={option} href={homeLink("regular", active, option)} aria-current={sort === option ? "true" : undefined}
             onClick={event => changeView(event, "regular", option)}>{label}</a>)}
       </nav>
-      {ranked && (statsRows.length > 0 || coreStatsRows.length > 0) && <label className="home-stats-sort">
+      {showRankedSummary && <label className="home-stats-sort">
         <span className="sr-only">战绩排序</span>
         <select value={performance.metric + "-" + performance.direction} onChange={event => {
           const [metric, direction] = event.target.value.split("-");
@@ -1588,8 +1594,8 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
           )}
         </select>
       </label>}
-      {ranked && (statsRows.length > 0 || coreStatsRows.length > 0) && <div className="guide-rank-meta">
-        <span>{statsRows.length} 套体系{coreStatsRows.length > 0 && ` · ${coreStatsRows.length} 套核心`}{familyWindowNote && <> · {familyWindowNote}</>}</span>
+      {showRankedSummary && <div className="guide-rank-meta">
+        <span>{cohortLabel && cohortLabel + " · "}{statsRows.length} 套体系{coreStatsRows.length > 0 && ` · ${coreStatsRows.length} 套核心`}{familyWindowNote && <> · {familyWindowNote}</>}</span>
         <details className="guide-rank-source"><summary>数据来源</summary>
           <div><a href={familyStats.sourceUrl} target="_blank" rel="noreferrer">MetaTFT</a> · {familyStats.queue} {familyStats.patch}
             {familyStats.updatedAt && <p>更新于 <time dateTime={familyStats.updatedAt} title="北京时间">{beijingDateTime.format(new Date(familyStats.updatedAt))}</time></p>}
@@ -1642,7 +1648,7 @@ export function GuideList({ index, season = currentSeason, initial = {}, initial
     {recommended && <>
       {homeOrder[0] === "intro" && intro}
       <PatchRecommendationList stats={!launchTransition || homeSelections.some(route => hasHomeRecommendationSample(route.rating)) ? recommendationSnapshot : undefined}
-        cards={recommendationCards} home={home}
+        cards={recommendationCards} home={home} cohort={patch}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
         onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation") : undefined}
