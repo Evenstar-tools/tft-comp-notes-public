@@ -662,21 +662,22 @@
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "sampleNote": "只要求吉格斯、可酷伯三星和萨勒芬妮上场，装备和羁绊档位不限。",
       "placementCounts": [
-        180349,
-        114294,
-        103763,
-        93896,
-        87409,
-        86409,
-        85840,
-        76269
+        180522,
+        114506,
+        103945,
+        94198,
+        87676,
+        86588,
+        86243,
+        76618
       ],
-      "games": 828229,
+      "games": 830296,
       "observedOn": "2026-12-08",
-      "mean": 3.938935970607163,
-      "topFourRate": 0.5944032387177942,
-      "winRate": 0.21775257809132498,
-      "systemSample": true
+      "mean": 3.9416232283426633,
+      "topFourRate": 0.5939701022286028,
+      "winRate": 0.2174188482179849,
+      "systemSample": true,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-0420",
@@ -1662,7 +1663,7 @@
       "population": 7,
       "sampleScope": "全人口 · 二星或三星萨勒芬妮 · K/DA 任意档位 · 装备不限",
       "systemSample": true,
-      "games": 807928,
+      "games": 815663,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2%2CDA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=3",
       "queryParts": [
         {
@@ -1673,20 +1674,21 @@
         }
       ],
       "placementCounts": [
-        163459,
-        115704,
-        92402,
-        84954,
-        80699,
-        84715,
-        90726,
-        95269
+        164658,
+        116725,
+        93205,
+        85791,
+        81547,
+        85633,
+        91805,
+        96299
       ],
       "observedOn": "2026-12-08",
-      "mean": 4.11040092681526,
-      "topFourRate": 0.5650491132873227,
-      "winRate": 0.20231877097959225,
-      "sampleNote": "二星和三星分开采样后合计，K/DA 纹章佩戴人与装备件数不限。"
+      "mean": 4.113766347131107,
+      "topFourRate": 0.564423052167378,
+      "winRate": 0.2018701350925566,
+      "sampleNote": "二星和三星分开采样后合计，K/DA 纹章佩戴人与装备件数不限。",
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-0367",
@@ -1715,7 +1717,7 @@
       ],
       "population": 7,
       "sampleScope": "全人口 · 二星或三星萨勒芬妮三件装（含本人携带 K/DA 纹章）· K/DA 任意档位",
-      "games": 182382,
+      "games": 184890,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3%2CDA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "queryParts": [
         {
@@ -1726,19 +1728,19 @@
         }
       ],
       "placementCounts": [
-        39565,
-        29510,
-        22400,
-        19346,
-        17308,
-        17382,
-        18561,
-        18310
+        39907,
+        29855,
+        22624,
+        19629,
+        17603,
+        17670,
+        18934,
+        18668
       ],
       "observedOn": "2026-12-08",
-      "mean": 3.895165093046463,
-      "topFourRate": 0.6076312355385948,
-      "winRate": 0.21693478523099868,
+      "mean": 3.904602736762399,
+      "topFourRate": 0.6058467196711558,
+      "winRate": 0.21584185191194766,
       "sampleNote": "萨勒芬妮本人携带 K/DA 纹章并带满三件，二星和三星分开采样后合计。",
       "featureOf": {
         "sectionId": "sample-block-0367",
@@ -4106,22 +4108,23 @@
       "population": 9,
       "sampleScope": "全人口 · 双电子 · 泽丽同场 · 星级、装备与纹章不限",
       "systemSample": true,
-      "games": 730338,
+      "games": 730153,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_EDM19_1&unit=DA_Zeri19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        168489,
-        92456,
-        83254,
-        80356,
-        79529,
-        83021,
-        81711,
-        61522
+        168426,
+        92584,
+        83234,
+        80274,
+        79487,
+        83079,
+        81617,
+        61452
       ],
       "observedOn": "2026-12-08",
-      "mean": 3.9495562328675216,
-      "topFourRate": 0.5813130358820163,
-      "winRate": 0.2307000320399596
+      "mean": 3.948810728710284,
+      "topFourRate": 0.5814096497583383,
+      "winRate": 0.23067220157966892,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-0275",
@@ -4151,24 +4154,25 @@
       ],
       "population": 9,
       "sampleScope": "全人口 · 3 五杀、2–4 爵士 · 凯尔、梅尔、约里克同场 · 史密奇、星级、装备与纹章不限",
-      "games": 266490,
+      "games": 269195,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Pentakill19_1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        35641,
-        43687,
-        43798,
-        40705,
-        35336,
-        30101,
-        22889,
-        14333
+        36055,
+        44156,
+        44309,
+        41116,
+        35722,
+        30356,
+        23060,
+        14421
       ],
       "observedOn": "2026-12-08",
-      "mean": 3.9378663364478967,
-      "topFourRate": 0.6147735374685729,
-      "winRate": 0.1337423543097302,
+      "mean": 3.9350359404892363,
+      "topFourRate": 0.6153011757276324,
+      "winRate": 0.13393636583146046,
       "sampleNote": "八级以双爵士稳血，三爵士与史密奇成型局保留在全人口样本内。",
-      "systemSample": true
+      "systemSample": true,
+      "totalFinishes": 18204188
     },
     {
       "conditions": {
@@ -4196,24 +4200,25 @@
       ],
       "population": 8,
       "sampleScope": "全人口 · 至少 2 爵士、3 摇滚恶魔 · 阿萝拉、阿利斯塔、派克同场 · 星级、装备与纹章不限",
-      "games": 140077,
+      "games": 142094,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_DemonVision19_1%2CDA_DemonVision19_2%2CDA_DemonVision19_3%2CDA_DemonVision19_4&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Pyke19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        18835,
-        22101,
-        22295,
-        20365,
-        17321,
-        15486,
-        13012,
-        10662
+        19121,
+        22446,
+        22584,
+        20609,
+        17563,
+        15715,
+        13211,
+        10845
       ],
       "observedOn": "2026-12-08",
-      "mean": 4.049794041848412,
-      "topFourRate": 0.596786053384924,
-      "winRate": 0.13446176031753965,
+      "mean": 4.050438442158008,
+      "topFourRate": 0.5965065379255986,
+      "winRate": 0.13456585077483918,
       "sectionId": "sample-block-1090",
-      "systemSample": true
+      "systemSample": true,
+      "totalFinishes": 18204188
     },
     {
       "roster": [
@@ -6111,24 +6116,25 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、梅尔同场 · 结算等级、星级与装备不限",
-      "games": 295998,
+      "games": 292035,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        48614,
-        35667,
-        38846,
-        38698,
-        38156,
-        36570,
-        33806,
-        25641
+        47971,
+        35141,
+        38285,
+        38120,
+        37700,
+        36119,
+        33359,
+        25340
       ],
       "observedOn": "2026-12-08",
-      "mean": 4.200190541827985,
-      "topFourRate": 0.5467097750660478,
-      "winRate": 0.16423759619997433,
+      "mean": 4.201671032581711,
+      "topFourRate": 0.5462256236410019,
+      "winRate": 0.16426455733045697,
       "sectionId": "sample-block-0854",
-      "systemSample": true
+      "systemSample": true,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-1020",
@@ -7146,22 +7152,23 @@
       "population": 7,
       "sampleScope": "全人口 · 德莱文、佛耶戈、布隆同场",
       "systemSample": true,
-      "games": 110014,
+      "games": 109020,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Braum19-1&unit=DA_Viego19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        14180,
-        14224,
-        13694,
-        13647,
-        13755,
-        14126,
-        13911,
-        12477
+        14024,
+        14122,
+        13566,
+        13540,
+        13630,
+        13979,
+        13754,
+        12405
       ],
       "observedOn": "2026-12-08",
-      "mean": 4.4450888068791246,
-      "topFourRate": 0.5067082371334557,
-      "winRate": 0.12889268638536913
+      "mean": 4.44567969179967,
+      "topFourRate": 0.5068060906255732,
+      "winRate": 0.12863694734911024,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-1020",
@@ -7643,22 +7650,23 @@
       "population": 9,
       "sampleScope": "全人口 · 希瓦娜、安妮、斯维因、玛尔扎哈同场（含未上九对局）",
       "systemSample": true,
-      "games": 4570,
+      "games": 4587,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Annie19-1&unit=DA_Malzahar19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        432,
-        686,
-        828,
-        754,
-        656,
-        558,
-        409,
-        247
+        437,
+        680,
+        830,
+        757,
+        660,
+        563,
+        408,
+        252
       ],
       "observedOn": "2026-12-08",
-      "mean": 4.1074398249452955,
-      "topFourRate": 0.5908096280087527,
-      "winRate": 0.09452954048140044
+      "mean": 4.112709832134293,
+      "topFourRate": 0.5894920427294528,
+      "winRate": 0.09526923915413124,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-0229",
@@ -8029,22 +8037,23 @@
       "sampleScope": "全人口 · 艾希、贾克斯与雷克顿同场 · 装备不限",
       "sampleNote": "体系样本保留三名核心棋子同场，装备由独立对照样本分析。",
       "systemSample": true,
-      "games": 123784,
+      "games": 124326,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        11138,
-        20092,
-        21424,
-        19510,
-        16915,
-        14699,
-        11691,
-        8315
+        11170,
+        20127,
+        21549,
+        19584,
+        17018,
+        14775,
+        11756,
+        8347
       ],
       "observedOn": "2026-12-08",
-      "mean": 4.158534220900925,
-      "topFourRate": 0.5829832611646093,
-      "winRate": 0.08997931881341692
+      "mean": 4.1601515370879785,
+      "topFourRate": 0.5825812782523366,
+      "winRate": 0.0898444412270965,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-0122",
@@ -9989,17 +9998,17 @@
       ],
       "population": 6,
       "sampleScope": "全人口 · 4–6 护卫 · 贾克斯、内瑟斯、萨勒芬妮同场 · 排除烈娜塔",
-      "games": 107270,
+      "games": 111267,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_2%2CDA_Bodyguard19_3&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        24200,
-        15361,
-        12166,
-        11359,
-        10710,
-        10957,
-        11524,
-        10993
+        25044,
+        15939,
+        12636,
+        11789,
+        11144,
+        11380,
+        11952,
+        11383
       ],
       "observedOn": "2026-12-08",
       "queryParts": [
@@ -10012,11 +10021,12 @@
           "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_3&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=3"
         }
       ],
-      "mean": 3.9597277896895684,
-      "topFourRate": 0.5881047823249743,
-      "winRate": 0.22559895590565862,
+      "mean": 3.9608689009319926,
+      "topFourRate": 0.5878472503078181,
+      "winRate": 0.22508021246191592,
       "sampleNote": "纯武器芬妮体系：合并 4 护卫与 6 护卫并排除烈娜塔（剔除非护卫杂牌）",
-      "systemSample": true
+      "systemSample": true,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -10062,22 +10072,22 @@
       ],
       "population": 8,
       "sampleScope": "全人口 · 六主宰双大触与四大触两种成型",
-      "games": 11842,
+      "games": 11932,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B0%5D%5Btrait%5D=DA_Illbeats19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B1%5D%5Btrait%5D=DA_Juggernaut19_3&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B2%5D%5Btrait%5D=DA_OceanSong19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B3%5D%5Bunit_unique%5D=DA_Braum19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B4%5D%5Bunit_unique%5D=DA_Zac19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B5%5D%5Bunit_unique%5D=%21DA_Vladimir19-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Btrait%5D=DA_Illbeats19_3&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        2158,
-        2097,
-        1831,
-        1593,
-        1302,
-        1259,
-        976,
-        626
+        2169,
+        2102,
+        1846,
+        1597,
+        1316,
+        1278,
+        991,
+        633
       ],
       "observedOn": "2026-12-08",
-      "mean": 3.725806451612903,
-      "topFourRate": 0.6484546529302483,
-      "winRate": 0.1822327309576085,
+      "mean": 3.733489775393899,
+      "topFourRate": 0.6464968152866242,
+      "winRate": 0.18178008716057661,
       "sampleNote": "六主宰与四大触两种成型合计",
       "systemSample": true,
       "queryParts": [
@@ -10088,7 +10098,8 @@
         {
           "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=b&days=3"
         }
-      ]
+      ],
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
@@ -10505,21 +10516,22 @@
       "sampleScope": "全人口 · 卡莎、德莱文、布隆、古拉加斯、蕾欧娜、莉莉娅同场",
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Kaisa19-1&unit=DA_Braum19-1&unit=DA_Gragas19-1&unit=DA_Draven19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&queue=1100&patch=19.1&b_patch=b&days=3",
       "placementCounts": [
-        4938,
-        5551,
-        5092,
-        4692,
-        4456,
-        4490,
-        4435,
-        3731
+        4857,
+        5483,
+        5043,
+        4650,
+        4399,
+        4445,
+        4389,
+        3698
       ],
-      "games": 37385,
+      "games": 36964,
       "observedOn": "2026-12-08",
-      "mean": 4.285060853283403,
-      "topFourRate": 0.542276314029691,
-      "winRate": 0.1320850608532834,
-      "systemSample": true
+      "mean": 4.288605129315009,
+      "topFourRate": 0.5419597446163835,
+      "winRate": 0.13139811708689536,
+      "systemSample": true,
+      "totalFinishes": 18204188
     },
     {
       "sectionId": "sample-block-1020",
