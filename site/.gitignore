@@ -13,6 +13,7 @@
 /public/assets/datatft/*-portrait.webp
 /dist/
 /.next/
+/.home-guides/
 /.vinext/
 /out/
 next-env.d.ts

@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { publicGuidePublication } from "@/server/publication";
 import { packedHomeGuideIndex } from "@/server/home-guide-index";
+import homeGuideTemplate from "@/.home-guides/template.json";
+import type { HomeGuideTemplate } from "@/lib/home-guide-index";
 import type { Publication, Section } from "@/domain/document";
 import { season as currentSeason } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
@@ -22,7 +24,7 @@ import guideFamilyStats from "@/data/guide-family-stats.json";
 import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
-import { GuideList } from "@/components/GuideList";
+import { PublishedGuideList } from "@/components/PublishedGuideList";
 import { guideDirectoryCorePlacements, guideFeaturesForSystem } from "@/components/GuidePlacement";
 import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
@@ -134,7 +136,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
     <div className="home-library">
       {live && homeSeason && guides.length ? (
         <>
-          <GuideList index={packedHomeGuideIndex(live, () => ({
+          <PublishedGuideList index={packedHomeGuideIndex(live, () => ({
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               recommendations,
@@ -143,7 +145,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               ownerHome: live.ownerHome,
               retainedHomeSelections: live.retainedHomeSelections,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
-            }), showingTrends ? "trends" : "library")}
+            }), homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
             overview={filters.view === "tier-wall" ? overview ?? undefined : undefined} overviewTiers={overview?.tierByBoard}
             overviewFeatures={overview?.featuresByBoard}

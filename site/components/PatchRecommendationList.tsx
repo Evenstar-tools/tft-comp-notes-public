@@ -1,9 +1,10 @@
 import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useId, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, recommendationTiers, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -15,7 +16,8 @@ import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+
+const RecommendationTierEdit = dynamic(() => import("./RecommendationTierEdit").then(module => module.RecommendationTierEdit));
 
 export type RecommendationCard = {
   group: RecommendationGroup;
@@ -85,28 +87,6 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
         fill={`url(#${gradientId})`} />}
     </g>
   </svg>;
-}
-
-function RecommendationTierEdit({ id, title, tier, onChange }: {
-  id: string; title: string; tier?: RecommendationTier; onChange: (tier?: RecommendationTier) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  function select(next?: RecommendationTier) {
-    setOpen(false);
-    if (next !== tier) onChange(next);
-  }
-  return <Popover open={open} onOpenChange={setOpen}>
-    <PopoverTrigger asChild>
-      <button type="button" className="home-rating-trigger" aria-label={`编辑${title}的评级`} title={tier ? `评级 ${tier}` : "设置评级"}>
-        {tier ? <RecommendationTierMark id={id} tier={tier} /> : <Star size={16} aria-hidden />}
-      </button>
-    </PopoverTrigger>
-    <PopoverContent className="home-rating-options" align="start" collisionPadding={8} aria-label={`${title}的强度评级`}>
-      {recommendationTiers.map(option => <button type="button" key={option} data-tier={option} aria-label={option}
-        aria-pressed={tier === option} onClick={() => select(option)}>{option.replace("-", "–")}</button>)}
-      <button type="button" aria-pressed={!tier} onClick={() => select()}>无评级</button>
-    </PopoverContent>
-  </Popover>;
 }
 
 export function PatchRecommendationList({ stats, cohort, cards, home, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup }: {
@@ -238,10 +218,10 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
                 </div>
                 {placement}
               </a>
-              {onEditTier && <RecommendationTierEdit id={labelId + "-tier"} title={title} tier={tier} onChange={next => {
+              {onEditTier && <RecommendationTierEdit title={title} tier={tier} onChange={next => {
                 if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
                 onEditTier(rating.sectionId, team.id, next);
-              }} />}
+              }}>{tier ? <RecommendationTierMark id={labelId + "-tier"} tier={tier} /> : <Star size={16} aria-hidden />}</RecommendationTierEdit>}
               {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
                 onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}
