@@ -15,10 +15,10 @@ function CompPortrait({ portrait }: { portrait: NonNullable<OverviewComp["primar
     onError={() => setSrc(src === portrait.src ? portrait.fallback : undefined)} /> : <span aria-hidden="true">·</span>;
 }
 
-export function CompPortraits({ comp }: { comp: OverviewComp }) {
+export function CompPortraits({ comp, primaryOnly = false }: { comp: OverviewComp; primaryOnly?: boolean }) {
   return <span className="comp-overview-portraits" aria-hidden="true">
     <span className="comp-overview-primary">{comp.primary ? <CompPortrait key={comp.primary.src} portrait={comp.primary} /> : "·"}</span>
-    {comp.secondary && <span className="comp-overview-secondary">
+    {!primaryOnly && comp.secondary && <span className="comp-overview-secondary">
       <CompPortrait key={comp.secondary.src} portrait={comp.secondary} />
     </span>}
   </span>;
@@ -32,6 +32,7 @@ export function useCompOverviewSelection(tierWall = false) {
   const active = hover ?? focus;
   return {
     id, active, selected,
+    pick: (comp: OverviewComp) => { setHover(undefined); setFocus(undefined); setSelected(comp); },
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
     events: (comp: OverviewComp, condition?: string) => ({
