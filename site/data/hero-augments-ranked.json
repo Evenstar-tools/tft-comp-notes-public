@@ -1,6 +1,6 @@
 {
   "edition": "s19-live-19.1.0.6072346",
-  "patch": "19.1b",
+  "patch": "19.1c",
   "sources": {
     "effects": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/tft-augments.json",
     "skills": "https://www.littlebuddybot.com/en/set/#champions"

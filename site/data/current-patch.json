@@ -1,16 +1,16 @@
 {
   "seasonId": "s19-live",
-  "build": "6086653",
-  "label": "19.1b",
+  "build": "6110175",
+  "label": "19.1c",
   "queue": "1100",
   "tierFilter": ["PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"],
   "patchWindowDays": 30,
   "trendWindowDays": 1,
   "metaTftPatch": {
     "patch": "19.1",
-    "bPatch": "b"
+    "bPatch": "c"
   },
-  "effectiveAt": "2026-12-09T00:54:49Z",
-  "updateId": "ranked-19-1b-20261208",
-  "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/"
+  "effectiveAt": "2026-12-09T02:01:09Z",
+  "updateId": "ranked-19-1c",
+  "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#MID-PATCH%20UPDATES"
 }
