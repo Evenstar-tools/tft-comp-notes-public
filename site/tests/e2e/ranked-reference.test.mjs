@@ -33,12 +33,13 @@ test("装备和纹章可以滚动剔除第六项之后的棋子", async t => {
   });
 });
 
-test("游客从全部攻略的最新分栏看到编舞师阿狸拉露恩的原生体系均名", async t => {
+test("游客在最新分栏搜到编舞师阿狸拉露恩并看到原生体系均名", async t => {
   await withSite(t, "archive-family-mean", async site => {
     const guest = await site.newPage("archive-guest");
     await goto(guest, "/");
     await guest.getByRole("link", { name: "全部攻略", exact: true }).click();
     await guest.getByRole("navigation", { name: "攻略分类" }).getByRole("link", { name: "最新", exact: true }).click();
+    await guest.getByRole("searchbox", { name: "搜索阵容" }).fill("编舞师阿狸拉露恩");
     const rating = guest.locator("#guide-card-choreo-ahri-alune .guide-placement");
     await rating.getByText("体系均名", { exact: true }).waitFor();
     assert.match(await rating.textContent(), /体系均名 \d\.\d{2}\s*[\d.]+K 场/);

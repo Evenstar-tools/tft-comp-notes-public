@@ -760,6 +760,14 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "afe59dfe-e62e-4490-ad62-6f26d93e0378",
+        "parentTeamId": "00000000-0000-4000-8000-000000000091",
+        "name": "八级 · 伊芙琳芬妮 K/DA",
+        "boardRole": "variant",
+        "notes": "莉莉娅三星再转。伊芙琳先到就留牌，前排掉血时先搜两星酒桶接肉装。",
+        "ownEvidenceOnly": true
       }
     ],
     "edits": [
@@ -1014,11 +1022,18 @@
         "notes": "五级追三星奥拉夫，缺安妮先用佐伊开双法师。"
       },
       {
-        "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
-        "name": "八级 · 六主宰三海之歌",
+        "teamId": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
+        "parentTeamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "name": "九级 · 六主宰三海之歌",
         "boardRole": "stage",
-        "parentTeamId": "00000000-0000-4000-8000-000000000097",
-        "notes": "有布隆、格雷福斯就换下艾克和纳尔，开六主宰、三海之歌。塔里克带薄暮，格雷福斯带红霸符。",
+        "notes": "七级及以上战后存够 85 金解锁派克，九级补派克接余装。"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000097",
+        "parentTeamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "name": "八级六主宰",
+        "boardRole": "stage",
+        "notes": "布隆或格雷福斯没来，先用两星纳尔、艾克稳场，轻语纳尔跟奥拉夫集火。",
         "ownEvidenceOnly": true
       }
     ],
@@ -1097,10 +1112,10 @@
       },
       {
         "teamId": "e37e7094-74df-4839-a1ca-e9005bbee85f",
-        "parentTeamId": "00000000-0000-4000-8000-000000000061",
+        "parentTeamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
         "boardRole": "stage",
         "name": "九级 · 七心之钢",
-        "notes": "先留两星拉露恩开厄斐琉斯。九级上厄斐琉斯，悠米、俄洛伊换伊莉丝和蕾欧娜，奎桑提继续扛。",
+        "notes": "八级七心稳住后再升九，补伊莉丝开双泰坦。",
         "pieces": [
           {
             "unitId": "sett",
@@ -1198,6 +1213,14 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000061",
+        "parentTeamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
+        "name": "八级五心之钢",
+        "boardRole": "variant",
+        "notes": "没解锁厄斐琉斯时先用五心之钢过渡。",
+        "ownEvidenceOnly": true
       }
     ]
   },
@@ -2521,15 +2544,8 @@
   },
   {
     "sectionId": "sample-block-0171",
-    "entryTeamId": "00000000-0000-4000-8000-000000000079",
+    "entryTeamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
     "stages": [
-      {
-        "teamId": "00000000-0000-4000-8000-000000000100",
-        "parentTeamId": "00000000-0000-4000-8000-000000000002",
-        "name": "鳄鱼加芬妮",
-        "boardRole": "stage",
-        "notes": ""
-      },
       {
         "teamId": "00000000-0000-4000-8000-000000000079",
         "name": "6级追三",
@@ -2540,7 +2556,7 @@
         "boardRole": "stage",
         "name": "6级带芬妮",
         "notes": "芬妮两星可换奥拉夫，六级继续追鳄鱼、俄洛伊。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000079",
+        "parentTeamId": "00000000-0000-4000-8000-000000000100",
         "pieces": [
           {
             "unitId": "illaoi",
@@ -2696,6 +2712,14 @@
         "boardRole": "stage",
         "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
         "notes": "梅尔没到，先上两星斯维因开双法师。"
+      },
+      {
+        "teamId": "fbfc0147-bc46-4fa4-a0a2-25b10bfcdb09",
+        "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "name": "八级 · 五离子奎桑提",
+        "boardRole": "variant",
+        "notes": "八级同样带熊时，五离子样本平均名次更靠前。这份固定名单样本较少，先在斯维因、艾克两星时用。",
+        "ownEvidenceOnly": true
       }
     ],
     "edits": [
@@ -5104,17 +5128,18 @@
   },
   {
     "sectionId": "sample-block-1180",
+    "entryTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
     "stages": [
-      {
-        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
-        "parentTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
-        "name": "九级 · 史密奇吸血鬼卡牌",
-        "boardRole": "variant"
-      },
       {
         "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
         "parentTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
         "name": "十级 · 补洛",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
+        "parentTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+        "name": "八级 · 阿狸稳血",
         "boardRole": "stage"
       }
     ]

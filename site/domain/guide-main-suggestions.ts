@@ -19,8 +19,7 @@ export type GuideMainSuggestion = {
   sectionId: string; title: string;
   main: Omit<Route, "evidence"> & { sample?: Evidence };
   candidate: Omit<Route, "evidence"> & { sample: Evidence };
-  reason: "better" | "missing"; delta?: number;
-};
+} & ({ reason: "better"; delta: number } | { reason: "missing"; delta?: never });
 
 const suggestionGames = 1_000;
 const suggestionImprovement = .05;

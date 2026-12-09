@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { changedDataFiles, preflightReason, verifyAlignment, verifyCollectedModules, verifyFamilyContinuity } from "../scripts/check-auto-refresh.mjs";
 import { automaticRefreshModules } from "../scripts/run-data-refresh.mjs";
 import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
-import { checkUpstream, formatDotSummary, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
+import { checkUpstream, formatDotSummary, refreshSummaryMarkdown, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
 import { launchClockStarts, pendingLaunchWindow, planRegularSlot, readLaunchClock, regularRefreshSlot, regularSlotClaimed,
   selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
 import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
@@ -700,4 +700,24 @@ test("refresh alert probe flags missing bound clusters and homepage recommendati
   assert.ok(report.alerts.some(alert => /已绑定体系缺失战绩.*429002 六舞者佛耶戈/.test(alert)));
   assert.ok(report.alerts.some(alert => /首页推荐阵容缺少有效体系战绩.*sample-block-0243/.test(alert)));
   assert.match(formatDotSummary(report), /^● 待核对/);
+});
+
+test("refresh diagnostics distinguish stronger variants from missing comparable samples", () => {
+  const reference = { title: "当前主阵", sample: { scope: "核心均名", mean: 4.50, games: 1100 } };
+  const candidate = { title: "独立变阵", sample: { scope: "核心均名", mean: 4.25, games: 1200 } };
+  const better = { title: "同口径攻略", main: reference, candidate, reason: "better", delta: .25 };
+  const missing = { title: "待补攻略", main: reference, candidate, reason: "missing" };
+  const report = summarizeRefresh({ current, family, trends: {}, mainSuggestions: [missing, better] });
+  assert.deepEqual(report.mainSuggestions, [better]);
+  assert.deepEqual(report.missingMainSamples, [missing]);
+  const summary = formatDotSummary(report);
+  assert.match(summary, /有 1 篇攻略建议换主阵（同口径攻略）/);
+  assert.match(summary, /有 1 篇攻略待补同口径样本（待补攻略）/);
+  const sections = refreshSummaryMarkdown(report).split("### ");
+  const suggestions = sections.find(section => section.startsWith("建议换主阵"));
+  const missingSamples = sections.find(section => section.startsWith("待补同口径样本"));
+  assert.match(suggestions, /同口径攻略.*比 当前主阵 低 0\.25/);
+  assert.doesNotMatch(suggestions, /待补攻略/);
+  assert.match(missingSamples, /待补攻略.*主阵暂无同口径样本/);
+  assert.doesNotMatch(missingSamples, /同口径攻略/);
 });
