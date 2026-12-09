@@ -1,0 +1,115 @@
+{
+  "core": {
+    "sectionId": "sample-block-0367",
+    "conditions": {
+      "kind": "core",
+      "teamId": "00000000-0000-4000-8000-000000000094",
+      "coreRoster": [
+        "seraphine"
+      ],
+      "units": [
+        {
+          "unitId": "seraphine",
+          "stars": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "roster": [
+      "seraphine"
+    ],
+    "population": 7,
+    "sampleScope": "全人口 · 二星或三星萨勒芬妮 · K/DA 任意档位 · 装备不限",
+    "systemSample": true,
+    "games": 242028,
+    "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2%2CDA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+    "queryParts": [
+      {
+        "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+      },
+      {
+        "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+      }
+    ],
+    "placementCounts": [
+      46216,
+      33839,
+      26881,
+      24344,
+      23381,
+      25158,
+      28715,
+      33494
+    ],
+    "observedOn": "2026-12-09",
+    "mean": 4.250429702348488,
+    "topFourRate": 0.5424165798998463,
+    "winRate": 0.19095311286297453,
+    "sampleNote": "二星和三星分开采样后合计，K/DA 纹章佩戴人与装备件数不限。",
+    "totalFinishes": 4103424
+  },
+  "feature": {
+    "sectionId": "sample-block-0367",
+    "conditions": {
+      "kind": "core",
+      "teamId": "00000000-0000-4000-8000-000000000094",
+      "coreRoster": [
+        "seraphine"
+      ],
+      "units": [
+        {
+          "unitId": "seraphine",
+          "stars": [
+            2,
+            3
+          ],
+          "items": 3,
+          "itemIds": [
+            "emblem-k-da"
+          ]
+        }
+      ]
+    },
+    "roster": [
+      "seraphine"
+    ],
+    "population": 7,
+    "sampleScope": "全人口 · 二星或三星萨勒芬妮三件装（含本人携带 K/DA 纹章）· K/DA 任意档位",
+    "games": 73209,
+    "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3%2CDA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+    "queryParts": [
+      {
+        "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+      },
+      {
+        "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+      }
+    ],
+    "placementCounts": [
+      14860,
+      11584,
+      8849,
+      7286,
+      6657,
+      6947,
+      7941,
+      9085
+    ],
+    "observedOn": "2026-12-09",
+    "mean": 4.056236255105246,
+    "topFourRate": 0.5816088185878785,
+    "winRate": 0.20298050786105534,
+    "sampleNote": "萨勒芬妮本人携带 K/DA 纹章并带满三件，二星和三星分开采样后合计。",
+    "featureOf": {
+      "sectionId": "sample-block-0367",
+      "teamId": "00000000-0000-4000-8000-000000000094"
+    },
+    "feature": {
+      "kind": "emblem",
+      "name": "K/DA转",
+      "holder": "seraphine"
+    }
+  }
+}
