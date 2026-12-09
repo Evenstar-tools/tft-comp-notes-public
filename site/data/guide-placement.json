@@ -11515,7 +11515,7 @@
         "mordekaiser",
         "yorick"
       ],
-      "sampleScope": "5 五杀乐队 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限结算人口、星级和装备",
+      "sampleScope": "全人口 · 五杀摇滚 5 档 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限星级和装备 · 无重复棋子",
       "games": 1087,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
@@ -11555,7 +11555,7 @@
         "yorick"
       ],
       "population": 9,
-      "sampleScope": "9级固定名单 · 星级、装备不限",
+      "sampleScope": "9 级结算 · 固定名单 · 五杀摇滚 5 档 · 不限星级和装备 · 无重复棋子",
       "games": 52,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
@@ -11598,7 +11598,7 @@
         "mordekaiser",
         "yorick"
       ],
-      "sampleScope": "5 五杀乐队 · 铁男三格装备，卡尔萨斯、约里克同场 · 不限结算人口和星级",
+      "sampleScope": "全人口 · 五杀摇滚 5 档 · 莫德凯撒三格装备，卡尔萨斯、约里克同场 · 不限星级 · 无重复棋子",
       "games": 832,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
@@ -11639,22 +11639,22 @@
         "yorick"
       ],
       "population": 8,
-      "sampleScope": "8级固定名单 · 星级、装备不限",
+      "sampleScope": "8 级结算 · 固定名单 · 五杀摇滚 5 档 · 不限星级和装备 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "games": 56,
+      "games": 76,
       "placementCounts": [
         0,
         0,
         2,
-        4,
-        11,
-        13,
+        7,
+        18,
         16,
-        10
+        20,
+        13
       ],
       "observedOn": "2026-12-09",
-      "mean": 6.2,
-      "topFourRate": 0.10714285714285714,
+      "mean": 6.11,
+      "topFourRate": 0.11842105263157894,
       "winRate": 0.0
     }
   ],
@@ -12110,6 +12110,55 @@
             0,
             0,
             0
+          ],
+          "observedOn": "2026-12-09"
+        }
+      ]
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "teamId": "624ae249-b175-4512-9039-30f53e4c1aa6",
+      "label": "八级同名单五杀档位对照",
+      "coreRoster": [
+        "karthus",
+        "kayle",
+        "locke",
+        "mordekaiser",
+        "olaf",
+        "swain",
+        "viego",
+        "yorick"
+      ],
+      "samples": [
+        {
+          "label": "5 五杀摇滚",
+          "scope": "8 级结算 · 固定名单 · 五杀摇滚 5 档 · 不限星级和装备 · 无重复棋子",
+          "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+          "placementCounts": [
+            0,
+            0,
+            2,
+            7,
+            18,
+            16,
+            20,
+            13
+          ],
+          "observedOn": "2026-12-09"
+        },
+        {
+          "label": "7 五杀摇滚",
+          "scope": "8 级结算 · 固定名单 · 五杀摇滚 7 档 · 不限星级和装备 · 无重复棋子",
+          "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_3&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+          "placementCounts": [
+            11,
+            36,
+            103,
+            175,
+            279,
+            272,
+            271,
+            187
           ],
           "observedOn": "2026-12-09"
         }
