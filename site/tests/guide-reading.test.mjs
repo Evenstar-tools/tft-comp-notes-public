@@ -148,7 +148,7 @@ test("ranked hero augment comparisons use formal skills for the verified patch a
   const annie = live.find(choice => choice.unitId === "annie");
   assert.match(annie.ability, /4%.*190\/285\/475/);
   assert.equal(annie.maxMana, 30);
-  assert.match(heroAugmentForUnit("annie", pbeAugmentEdition).ability, /3%.*170\/255\/410/);
+  assert.match(heroAugmentForUnit("annie", pbeAugmentEdition).ability, /4%.*190\/285\/475 魔法伤害/);
   const next = heroAugmentForUnit("annie", "s19-live-19.2.0.9999999");
   assert.equal(next.ability, annie.effect);
   assert.equal(next.maxMana, undefined);

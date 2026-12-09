@@ -1,7 +1,7 @@
 {
   "seasonId": "s19-live",
-  "build": "6072346",
-  "reviewedAt": "2026-12-04T04:01:52Z",
+  "build": "6086653",
+  "reviewedAt": "2026-12-09T00:59:52.722Z",
   "entries": [
     {
       "sectionId": "sample-block-1020",
@@ -242,5 +242,6 @@
       "launchEntry": true,
       "note": "2-1 拿远程奥拉夫强化，反曲弓、大棒先做羊刀就进。五级追三奥拉夫，八级上扎克开六主唱。"
     }
-  ]
+  ],
+  "reviewedRollingPatch": "19.1b"
 }

@@ -279,7 +279,7 @@
       "category": "artifact",
       "image": "/assets/items/DA_Artifact_GoldCollector.webp",
       "name": "金币收集者",
-      "description": "攻击和技能会处决生命值低于最大生命值12%的目标。处决有33%几率掉落1金币。\n\n唯一 - 每个弈子仅可装备1件",
+      "description": "攻击和技能会处决生命值低于最大生命值12%的目标。处决有25%几率掉落1金币。\n\n唯一 - 每个弈子仅可装备1件",
       "stats": [
         {
           "label": "物理加成",
@@ -1649,7 +1649,7 @@
     },
     "emblem-prodigy": {
       "name": "天才纹章",
-      "description": "携带者获得【天才】羁绊。\n施放技能时，每消耗10法力值，获得1%最大生命值。",
+      "description": "携带者获得【天才】羁绊。\n施放技能时，每消耗15法力值，获得1%最大生命值。",
       "stats": [
         {
           "label": "生命值",
