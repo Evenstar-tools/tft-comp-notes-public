@@ -153,7 +153,10 @@ const family = {
     row(showoffDraven, "0029", "四酷炫德莱文", 4.63),
     row(edmZeri, "0105", "双电子泽丽", 4.85),
     row(hyperpopSeraphine, "0089", "四主唱高能炸弹", 4.18),
-    row("sample-block-0171", "0002", "救生员鳄鱼", 3.75, { heroAugment: true }),
+    row("sample-block-0171", "0002", "救生员鳄鱼", 4.78, { clusterId: "430018", heroAugment: true, trendOnly: true }),
+    row("sample-block-0171", "0011", "救生员鳄鱼 · 扎克三追", 4.24, {
+      clusterId: "430003", teamId: "d78a44d5-edd8-4481-8efb-35333087cd33", heroAugment: true,
+    }),
     row("sample-block-0064", "0012", "电能凯南", 4.38, { heroAugment: true, landingTeamId: id("0045") }),
     row(pentakillKayle, "0019", "五杀天使", 4.42, { landingTeamId: id("0064") }),
   ],
@@ -369,16 +372,11 @@ test("authored upgrades and swaps remain accessible within their route", () => {
   const baron8 = "a56a62e0-a4de-4986-9917-7acfaab6c105";
   const baron10 = "cae04fb7-8a61-4ef2-8e86-b716e0b2fd13";
   const ashe = row("sample-block-0327", "0122", "海之歌艾希", 4.45);
-  const dualCarry = row("sample-block-0171", "0011", "鳄鱼艾希", 4.1, {
-    teamId: "d78a44d5-edd8-4481-8efb-35333087cd33", heroAugment: true,
-  });
-  const batch = { ...family, rows: [...family.rows, ashe, dualCarry] };
+  const batch = { ...family, rows: [...family.rows, ashe] };
   const cases = [
     ["0254", 1, id("0052"), [id("0050"), id("1109")], [[id("1109"), id("0050")]]],
     ["0243", 1, id("0074"), [briar, id("0087")], [[id("0087"), briar]]],
     ["0464", 1, id("0053"), [id("0039"), id("0114")], [[id("0114"), id("0039")]]],
-    ["0171", 2, id("0079"), [id("0002"), id("0032"), id("0100")],
-      [[id("0032"), id("0079")], [id("0100"), id("0002")]]],
     ["0327", 1, id("0054"), [id("0020"), id("0122")], [[id("0020"), id("0054")]]],
     ["0229", 2, baron9, [baron8, baron10], []],
     ["1004", 2, id("1122"), [id("1085")], []],
@@ -392,6 +390,20 @@ test("authored upgrades and swaps remain accessible within their route", () => {
     assert.deepEqual(guideSameLevelSwaps(section, boards(system)).map(({ board, parent }) =>
       [board.id, parent.id]).sort(), swaps, section.title);
   }
+  const lifeguard = guide("sample-block-0171", batch);
+  const [main, fiveOcean, seraphine] = lifeguard.systems;
+  const zac = "d78a44d5-edd8-4481-8efb-35333087cd33";
+  const zeri = "6e00b313-8db2-492c-b7da-b97f0f6dad44";
+  assert.equal(lifeguard.systems.length, 3);
+  assert.equal(main.teamId, zac);
+  assert.equal(String(main.stat?.clusterId), "430003");
+  assert.deepEqual([...main.boardIds].sort(), [id("0079"), zeri, zac]);
+  assert.deepEqual(fiveOcean.boardIds, [id("0002")]);
+  assert.match(fiveOcean.title, /五海/);
+  assert.equal(fiveOcean.stat, undefined);
+  assert.equal(seraphine.teamId, id("0100"));
+  assert.deepEqual([...seraphine.boardIds].sort(), [id("0032"), id("0100")]);
+
   const asheSystems = guide(ashe.sectionId, batch).systems;
   assert.equal(asheSystems[0].stat, ashe);
   const zoeSystems = guide("sample-block-1004", batch).systems;

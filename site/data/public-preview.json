@@ -16286,11 +16286,11 @@
           "id": "sample-block-0171-eight",
           "type": "heading",
           "level": 3,
-          "text": "八级成型 · 五海之歌",
+          "text": "八级成型 · 五海洋",
           "elements": [
             {
               "text_run": {
-                "content": "八级成型 · 五海之歌"
+                "content": "八级成型 · 五海洋"
               }
             }
           ]
@@ -16298,11 +16298,11 @@
         {
           "id": "sample-block-0115",
           "type": "text",
-          "text": "八级男枪接余战士装，扎克接剩肉装。",
+          "text": "八级男枪接余战士装，扎克接剩肉装。白金以上很少见五海洋，高分段优先走扎克三追。",
           "elements": [
             {
               "text_run": {
-                "content": "八级男枪接余战士装，扎克接剩肉装。"
+                "content": "八级男枪接余战士装，扎克接剩肉装。白金以上很少见五海洋，高分段优先走扎克三追。"
               }
             }
           ]
@@ -16932,95 +16932,93 @@
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000100",
-        "name": "鳄鱼加芬妮",
+        "id": "d78a44d5-edd8-4481-8efb-35333087cd33",
+        "name": "八级 · 扎克三追",
         "category": "待分类",
-        "notes": "芬妮已解锁可早上，七级开扎克，八级补贾克斯。",
-        "revision": 1,
-        "updatedAt": "2026-11-20T03:43:46.322Z",
+        "notes": "拿到救生员值班中，六级先搜两星鳄鱼再卡利息追三。艾希跟追，贾克斯来牌多才追三。七级用艾希、雷克顿、佐伊、辛德拉和奥拉夫解锁扎克，肉装交给扎克。八级补蔚开双主宰。",
+        "revision": 2,
+        "updatedAt": "2026-11-30T08:14:08+00:00",
         "sectionId": "sample-block-0171",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000688",
-            "unitId": "renekton",
-            "position": 8,
-            "stars": 3,
-            "items": [
-              "TFT_Item_Bloodthirster",
-              "TFT_Item_TitansResolve",
-              "TFT_Item_SteraksGage"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000767",
-            "unitId": "illaoi",
-            "position": 2,
-            "stars": 3,
+            "instanceId": "fe594fc2-6395-419e-990b-ad249922be24",
+            "unitId": "zac",
+            "position": 3,
+            "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
+              "TFT_Item_Crownguard",
+              "TFT_Item_WarmogsArmor"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000489",
+            "instanceId": "01f8a7b7-9f35-42a9-8268-ecd624a952d3",
+            "unitId": "k-sante",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "c730aecc-5e13-45aa-aeec-7eed6ec1affc",
+            "unitId": "galio",
+            "position": 8,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "4aae1da7-8154-4284-bc20-8ea66df0442b",
+            "unitId": "renekton",
+            "position": 14,
+            "stars": 3,
+            "items": [
+              "TFT_Item_SteraksGage",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_UnstableConcoction"
+            ]
+          },
+          {
+            "instanceId": "9f0e27b8-141e-43ef-a372-678a8d2e5952",
+            "unitId": "vi",
+            "position": 16,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "e63823d1-7526-495b-9db8-3cd0882fc7b4",
             "unitId": "ashe",
             "position": 21,
-            "stars": 2,
+            "stars": 3,
             "items": [
               "TFT_Item_LastWhisper",
+              "TFT_Item_RapidFireCannon",
               "TFT_Item_GuinsoosRageblade"
-            ],
-            "alternate": {
-              "instanceId": "f558557f-e79d-4802-a955-e4a3c68e14c8",
-              "unitId": "zoe",
-              "stars": 2,
-              "items": []
-            }
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000739",
-            "unitId": "taric",
-            "position": 4,
-            "stars": 2,
-            "items": [
-              "TFT_Item_RedBuff"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000230",
+            "instanceId": "ebf5a64d-b117-48aa-b5cd-ffeb25be7b8a",
             "unitId": "jax",
-            "position": 11,
-            "stars": 2,
-            "items": []
+            "position": 22,
+            "stars": 3,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_TitansResolve",
+              "TFT_Item_Bloodthirster"
+            ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000802",
-            "unitId": "syndra",
-            "position": 25,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001060",
-            "unitId": "zac",
-            "position": 10,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000871",
-            "unitId": "seraphine",
+            "instanceId": "998b8945-f75c-482f-b172-799fdc6d081b",
+            "unitId": "bard",
             "position": 27,
             "stars": 2,
-            "items": [
-              "TFT_Item_BlueBuff",
-              "TFT_Item_Morellonomicon"
-            ]
+            "items": []
           }
-        ]
+        ],
+        "webTitle": "扎克三追",
+        "instrumentPositions": {
+          "maracas": 15
+        }
       },
-      "primaryTeamId": "00000000-0000-4000-8000-000000000002",
+      "primaryTeamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000079",
         "6e00b313-8db2-492c-b7da-b97f0f6dad44"
