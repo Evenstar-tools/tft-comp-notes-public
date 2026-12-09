@@ -74,6 +74,34 @@ test("the regular cohort sets unweighted quantiles from rounded means and the me
     ["t1", "t0", "t1", "t2", "trap", "trap", "trap", "trap", "trap"]);
 });
 
+test("low appearances are excluded before ranking native, approved core and hero augment samples", () => {
+  const totalFinishes = 800_000;
+  const native = (id, games, mean, winRate, heroAugment = false) => ({
+    ...row, sectionId: id, teamId: id, clusterId: id, landingTeamId: undefined, games, mean, winRate, heroAugment,
+  });
+  const regular = Array.from({ length: 7 }, (_, i) => native(`regular-${i}`, 1000 + i, 4.2 + i * 0.12, (10 + i) / 100));
+  const core = (teamId, games, mean, totalFinishes) => ({
+    systemSample: true, conditions: { kind: "core", teamId }, games, mean, totalFinishes, winRate: 0.20, topFourRate: 0.52,
+  });
+  const unknown = core("unknown-core", 1000, 4.10, undefined);
+  const lowCore = core("low-core", 990, 3.20, totalFinishes);
+  const feature = { name: "特色", mean: 3.1, games: 1000, winRate: 0.21 };
+  const overview = (rows, cores) => {
+    const coresByBoard = new Map(cores.map(sample => [sample.conditions.teamId, sample]));
+    const guides = [...rows.map(sample => sample.teamId), ...coresByBoard.keys()]
+      .map(id => ({ id, title: id, blocks: [], team: { ...team, id } }));
+    return buildCompOverview({ ...batch, rows, totalFinishes }, patch, season, guides, undefined, () => false,
+      () => coresByBoard, () => [feature]);
+  };
+  const baseline = overview(regular, [unknown]);
+  const model = overview([...regular, native("low-native", 990, 3.0, 0.35), native("low-hero", 990, 2.9, 0.36, true)],
+    [unknown, lowCore]);
+  assert.equal(model.comps.find(comp => comp.id === "regular-0")?.appearances, 0.01);
+  assert.equal(model.comps.find(comp => comp.id === "core:unknown-core")?.appearances, null);
+  assert.equal(model.tierLines.fallback, false);
+  assert.deepEqual(model, baseline);
+});
+
 test("T0 takes 15 percent of regular comps, rounded and limited to three through six slots", () => {
   for (const [regular, heroes, expected] of [[4, 0, 3], [33, 0, 5], [33, 26, 5], [50, 0, 6]]) {
     const { comps } = buildRanked(Array.from({ length: regular + heroes }, (_, i) => ({ heroAugment: i >= regular,

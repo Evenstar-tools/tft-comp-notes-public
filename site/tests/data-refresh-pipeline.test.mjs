@@ -141,9 +141,11 @@ test("trait partitions reject overlapping tiers, incomplete queries, and a misma
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-placement.json");
   const batch = readJson(file);
-  const index = batch.records.findIndex(row => row.conditions?.traitPartition);
+  // Live data may stop using trait partitions; keep a recorded partitioned sample to exercise the validator.
+  const original = readJson(join(site, "tests", "fixtures", "trait-partition-core-sample.json"));
+  const index = batch.records.findIndex(row => row.systemSample && row.conditions?.kind === "core" &&
+    row.conditions.teamId === original.conditions.teamId);
   assert.ok(index >= 0);
-  const original = batch.records[index];
   const cases = [
     [row => { row.queryParts[1].url = row.queryParts[0].url; }, /羁绊档位与核心样本不一致|保持各档互斥/],
     [row => { row.queryParts.pop(); }, /完整覆盖声明的互斥档位/],
