@@ -15522,19 +15522,7 @@
             },
             {
               "text_run": {
-                "content": "\n主C：莉莉娅。离子火花、正义之手、夜之锋刃。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。\n",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            },
-            {
-              "text_run": {
-                "content": "功能装：莉莉娅。离子削魔抗。",
+                "content": "\n主C：莉莉娅。大天使之杖、饮血剑、泰坦的坚决。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -15546,7 +15534,7 @@
             }
           ],
           "level": 0,
-          "text": "棋盘配装 · 八级成型 · 四保镖十星 K/DA\n主C：莉莉娅。离子火花、正义之手、夜之锋刃。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。\n功能装：莉莉娅。离子削魔抗。"
+          "text": "棋盘配装 · 八级成型 · 四保镖十星 K/DA\n主C：莉莉娅。大天使之杖、饮血剑、泰坦的坚决。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。"
         },
         {
           "id": "sample-block-0364",
@@ -15815,9 +15803,9 @@
               "position": 9,
               "stars": 3,
               "items": [
-                "TFT_Item_IonicSpark",
-                "TFT_Item_UnstableConcoction",
-                "TFT_Item_GuardianAngel"
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve"
               ]
             },
             {
@@ -16113,9 +16101,9 @@
             "position": 9,
             "stars": 3,
             "items": [
-              "TFT_Item_IonicSpark",
-              "TFT_Item_UnstableConcoction",
-              "TFT_Item_GuardianAngel"
+              "TFT_Item_ArchangelsStaff",
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_TitansResolve"
             ]
           },
           {
