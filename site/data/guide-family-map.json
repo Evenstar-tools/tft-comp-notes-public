@@ -400,20 +400,22 @@
     },
     {
       "clusterId": "430018",
+      "trendOnly": true,
       "sourceName": "Lifeguard Renekton",
       "name": "救生员鳄鱼",
       "sectionId": "sample-block-0171",
       "teamId": "00000000-0000-4000-8000-000000000002",
       "carryIds": [
-        "renekton"
+        "renekton",
+        "ashe"
       ],
       "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Frontman19",
       "representativeUnits": [
         "DA_Ashe19",
-        "DA_Graves19",
+        "DA_Galio19",
+        "DA_Illaoi19",
         "DA_Renekton19",
         "DA_Swain19",
-        "DA_Syndra19",
         "DA_Taric19",
         "DA_Zac19",
         "DA_Zoe19"
