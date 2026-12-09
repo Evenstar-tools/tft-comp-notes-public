@@ -23,10 +23,15 @@ export type HomeGuideIndex = {
   artifactRanking?: ReturnType<typeof currentArtifactRanking>;
 };
 
-export type HomeGuideTemplate = Record<string, { blocks: ContentBlock[]; pieces: Record<string, Team["pieces"]> }>;
-type PackedSection = Omit<Section, "blocks" | "teams"> & {
+export type HomeGuideTemplate = Record<string, {
+  blocks: ContentBlock[];
+  rerollJson?: string;
+  boards: Record<string, Pick<Team, "pieces" | "notes">>;
+}>;
+type PackedSection = Omit<Section, "blocks" | "teams" | "reroll"> & {
+  reroll?: Section["reroll"] | null;
   blocks: null | (ContentBlock | number)[];
-  teams?: (Omit<Team, "pieces"> & { pieces: Team["pieces"] | null })[];
+  teams?: (Omit<Team, "pieces" | "notes"> & { pieces: Team["pieces"] | null; notes: string | null })[];
 };
 export type PackedHomeGuideIndex = Omit<HomeGuideIndex, "sections" | "heroSections"> & {
   sections: PackedSection[]; heroSections: PackedSection[];
@@ -35,14 +40,18 @@ export type PackedHomeGuideIndex = Omit<HomeGuideIndex, "sections" | "heroSectio
 export function decodeHomeGuideIndex(encoded: string, template: HomeGuideTemplate = {}): HomeGuideIndex {
   const index = unpackPublicPagePayload<PackedHomeGuideIndex>(encoded);
   function restore(section: PackedSection): Section {
-    const { teams, blocks, ...details } = section;
+    const { teams, blocks, reroll, ...details } = section;
     const base = template[section.id];
     return {
       ...details,
       blocks: blocks === null ? base.blocks : blocks.map(block =>
         typeof block === "number" ? base.blocks[block] : block),
-      ...(teams && { teams: teams.map(team =>
-        ({ ...team, pieces: team.pieces ?? base.pieces[team.id] })) }),
+      ...(reroll !== undefined && { reroll: reroll === null ? JSON.parse(base.rerollJson!) : reroll }),
+      ...(teams && { teams: teams.map(team => ({
+        ...team,
+        pieces: team.pieces ?? base.boards[team.id].pieces,
+        notes: team.notes === null ? base.boards[team.id].notes : team.notes,
+      })) }),
     };
   }
   return { ...index, sections: index.sections.map(restore), heroSections: index.heroSections.map(restore) };
