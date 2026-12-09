@@ -864,6 +864,246 @@
         "DA_Tristana19",
         "DA_Ziggs19"
       ]
+    },
+    {
+      "clusterId": "430020",
+      "name": "编舞师德莱文佛耶戈",
+      "sectionId": "choreographer-draven-viego",
+      "teamId": "15ba1611-9075-4e8d-8a51-50de11fb1a1c",
+      "carryIds": [
+        "draven",
+        "viego"
+      ],
+      "trendOnly": true,
+      "sourceName": "Trickshot Draven",
+      "url": "https://www.metatft.com/comps#DA_Trickshot19-DA_Draven19",
+      "representativeUnits": [
+        "DA_Braum19",
+        "DA_Draven19",
+        "DA_Gnar19",
+        "DA_Kaisa19",
+        "DA_Viego19",
+        "DA_Yone19",
+        "DA_Yorick19"
+      ]
+    },
+    {
+      "clusterId": "430021",
+      "name": "爵士乐巴德",
+      "sectionId": "jazz-bard",
+      "teamId": "6308c680-360d-4afe-8326-bdd5b4622582",
+      "carryIds": [
+        "bard"
+      ],
+      "trendOnly": true,
+      "sourceName": "Swiftstriker Bard",
+      "url": "https://www.metatft.com/comps#DA_Swiftstriker19-DA_Bard19",
+      "representativeUnits": [
+        "DA_Amumu19",
+        "DA_Bard19",
+        "DA_Galio19",
+        "DA_Jax19",
+        "DA_KSante19",
+        "DA_Mel19",
+        "DA_Swain19"
+      ]
+    },
+    {
+      "clusterId": "430024",
+      "name": "编舞师阿狸",
+      "sectionId": "sample-block-0854",
+      "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
+      "carryIds": [
+        "ahri"
+      ],
+      "trendOnly": true,
+      "sourceName": "K/DA Ahri Bodyguard",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Bodyguard19",
+      "representativeUnits": [
+        "DA_19_Ahri",
+        "DA_Galio19",
+        "DA_Garen19",
+        "DA_KSante19",
+        "DA_Leona19",
+        "DA_Mel19",
+        "DA_Smeech19",
+        "DA_Swain19",
+        "DA_Viego19"
+      ]
+    },
+    {
+      "clusterId": "430026",
+      "name": "四主宰德莱文卡莎",
+      "sectionId": "sample-block-1020",
+      "teamId": "309fc538-9e63-43f5-a1b6-1472c320f278",
+      "carryIds": [
+        "draven",
+        "kai-sa"
+      ],
+      "sourceName": "K/DA Draven",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_Draven19",
+      "representativeUnits": [
+        "DA_Braum19",
+        "DA_Draven19",
+        "DA_Gnar19",
+        "DA_Gragas19",
+        "DA_Kaisa19",
+        "DA_Olaf19",
+        "DA_Yorick19"
+      ]
+    },
+    {
+      "clusterId": "430031",
+      "name": "四花式卡莎德莱文双追",
+      "sectionId": "sample-block-1020",
+      "teamId": "00000000-0000-4000-8000-000000001158",
+      "carryIds": [
+        "draven",
+        "kai-sa"
+      ],
+      "sourceName": "K/DA Leona",
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_Leona19",
+      "representativeUnits": [
+        "DA_Braum19",
+        "DA_Draven19",
+        "DA_Gragas19",
+        "DA_Kaisa19",
+        "DA_Leona19",
+        "DA_Lillia19",
+        "DA_Samira19"
+      ]
+    },
+    {
+      "clusterId": "430034",
+      "name": "四主宰男枪凯尔",
+      "sectionId": "juggernaut-graves",
+      "teamId": "00000000-0000-4000-8000-000000000119",
+      "carryIds": [
+        "kayle"
+      ],
+      "trendOnly": true,
+      "sourceName": "Juggernaut Zac",
+      "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Zac19",
+      "representativeUnits": [
+        "DA_Graves19",
+        "DA_Kayle19",
+        "DA_Locke19",
+        "DA_Olaf19",
+        "DA_Pyke19",
+        "DA_Taric19",
+        "DA_Yorick19",
+        "DA_Zac19"
+      ]
+    },
+    {
+      "clusterId": "430044",
+      "name": "爵士派克兔牛",
+      "sectionId": "sample-block-1090",
+      "teamId": "00000000-0000-4000-8000-000000001241",
+      "carryIds": [
+        "aurora"
+      ],
+      "trendOnly": true,
+      "sourceName": "Rock Aurora",
+      "url": "https://www.metatft.com/comps#DA_DemonVision19-DA_Aurora19",
+      "representativeUnits": [
+        "DA_Alistar19",
+        "DA_Aurora19",
+        "DA_Bard19",
+        "DA_Galio19",
+        "DA_Locke19",
+        "DA_Mel19",
+        "DA_Pyke19",
+        "DA_Swain19"
+      ]
+    },
+    {
+      "clusterId": "430046",
+      "name": "海之歌艾希",
+      "sectionId": "sample-block-0327",
+      "teamId": "00000000-0000-4000-8000-000000000054",
+      "carryIds": [
+        "ashe"
+      ],
+      "trendOnly": true,
+      "sourceName": "Beach Pop Ashe Swiftstriker",
+      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Ashe19-DA_Swiftstriker19",
+      "representativeUnits": [
+        "DA_Ashe19",
+        "DA_Bard19",
+        "DA_Galio19",
+        "DA_Jax19",
+        "DA_KSante19",
+        "DA_Renekton19",
+        "DA_Taric19"
+      ]
+    },
+    {
+      "clusterId": "430052",
+      "name": "五真伤赛娜",
+      "sectionId": "true-damage-senna",
+      "teamId": "152e1480-2d40-47d0-a9c4-293a5818bd06",
+      "carryIds": [
+        "senna"
+      ],
+      "sourceName": "True Damage Senna Ekko",
+      "url": "https://www.metatft.com/comps#DA_TrueDamage19-DA_Senna19-DA_Ekko19",
+      "representativeUnits": [
+        "DA_Akali_TrueDamage19",
+        "DA_Amumu19",
+        "DA_Ekko19",
+        "DA_Kennen19",
+        "DA_Senna19",
+        "DA_Xayah19",
+        "DA_Yasuo19",
+        "DA_Yone19"
+      ]
+    },
+    {
+      "clusterId": "430053",
+      "name": "双电子泽丽",
+      "sectionId": "sample-block-0235",
+      "teamId": "00000000-0000-4000-8000-000000000105",
+      "carryIds": [
+        "zeri"
+      ],
+      "trendOnly": true,
+      "sourceName": "Swiftstriker Leona",
+      "url": "https://www.metatft.com/comps#DA_Swiftstriker19-DA_Leona19",
+      "representativeUnits": [
+        "DA_Bard19",
+        "DA_DrMundo19",
+        "DA_Galio19",
+        "DA_Gragas19",
+        "DA_Jax19",
+        "DA_Leona19",
+        "DA_Nunu19",
+        "DA_Vi19",
+        "DA_Zeri19"
+      ]
+    },
+    {
+      "clusterId": "430058",
+      "name": "武器芬妮",
+      "sectionId": "bodyguard-jax-seraphine",
+      "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+      "carryIds": [
+        "jax"
+      ],
+      "trendOnly": true,
+      "sourceName": "Bodyguard Jax",
+      "url": "https://www.metatft.com/comps#DA_Bodyguard19-DA_Jax19",
+      "representativeUnits": [
+        "DA_DrMundo19",
+        "DA_Jax19",
+        "DA_KSante19",
+        "DA_Kennen19",
+        "DA_Leona19",
+        "DA_Lillia19",
+        "DA_Nasus19",
+        "DA_Vi19",
+        "DA_Zeri19"
+      ]
     }
   ]
 }

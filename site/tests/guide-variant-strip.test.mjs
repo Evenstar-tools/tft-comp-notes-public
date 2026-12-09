@@ -351,9 +351,14 @@ test("Hyperpop keeps one streamlined three-stage route across levels six, eight 
   const records = batch.records.filter(row => row.sectionId === section.id && row.systemSample && !row.sourcePeriod);
   assert.equal(records.length, 1);
   const pieces = threeChoreo.pieces.map(piece => piece.unitId === "ziggs" ? { ...piece, items: [] } : piece);
-  const result = findPlacement({ ...batch, records }, pieces.map(piece => piece.unitId), 9, {
-    teamId: threeChoreo.id, edition: season.id, pieces,
-  });
+  const source = { teamId: threeChoreo.id, edition: season.id, pieces };
+  const roster = pieces.map(piece => piece.unitId);
+  const current = findPlacement({ ...batch, records }, roster, 9, source);
+  assert(current?.mean !== undefined);
+  assert.deepEqual(new URL(current.url).searchParams.getAll("unit").sort(),
+    ["DA_Kobuko19-1", "DA_Seraphine19_Indie-1", "DA_Ziggs19-1"]);
+  const { hyperpopCore } = JSON.parse(readFileSync(new URL("./fixtures/core-binding-previous-samples.json", import.meta.url), "utf8"));
+  const result = findPlacement({ ...batch, records: [hyperpopCore] }, roster, 9, source);
   assert(result?.mean !== undefined);
   assert.deepEqual(result.conditions.units, [{ unitId: "ziggs", stars: 3 }, { unitId: "kobuko", stars: 3 }]);
   const query = new URL(result.url).searchParams;

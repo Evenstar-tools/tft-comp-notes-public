@@ -1,0 +1,73 @@
+{
+  "sectionId": "juggernaut-taliyah",
+  "conditions": {
+    "kind": "core",
+    "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+    "coreRoster": [
+      "taliyah",
+      "yuumi"
+    ],
+    "traitPartition": {
+      "id": "illbeats",
+      "tiers": [
+        {
+          "level": 2,
+          "traits": {
+            "juggernaut": 6,
+            "beach-pop": 3
+          },
+          "additionalUnits": [
+            "braum",
+            "zac"
+          ],
+          "excludeUnits": [
+            "vladimir"
+          ]
+        },
+        {
+          "level": 4
+        }
+      ]
+    }
+  },
+  "roster": [
+    "annie",
+    "braum",
+    "ekko",
+    "taliyah",
+    "taric",
+    "yorick",
+    "yuumi",
+    "zac"
+  ],
+  "population": 8,
+  "sampleScope": "全人口 · 六主宰双大触与四大触两种成型",
+  "games": 4305,
+  "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B0%5D%5Btrait%5D=DA_Illbeats19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B1%5D%5Btrait%5D=DA_Juggernaut19_3&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B2%5D%5Btrait%5D=DA_OceanSong19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B3%5D%5Bunit_unique%5D=DA_Braum19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B4%5D%5Bunit_unique%5D=DA_Zac19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B5%5D%5Bunit_unique%5D=%21DA_Vladimir19-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Btrait%5D=DA_Illbeats19_3&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+  "placementCounts": [
+    603,
+    675,
+    628,
+    577,
+    551,
+    563,
+    399,
+    309
+  ],
+  "observedOn": "2026-12-09",
+  "mean": 4.075029036004646,
+  "topFourRate": 0.5767711962833914,
+  "winRate": 0.14006968641114984,
+  "sampleNote": "六主宰与四大触两种成型合计",
+  "systemSample": true,
+  "queryParts": [
+    {
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_1&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&unit=DA_Braum19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_1&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&unit=DA_Braum19-1&unit=DA_Zac19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+    },
+    {
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+    }
+  ],
+  "totalFinishes": 4103424
+}

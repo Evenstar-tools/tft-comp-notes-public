@@ -631,16 +631,6 @@
           "kobuko",
           "seraphine",
           "ziggs"
-        ],
-        "units": [
-          {
-            "unitId": "ziggs",
-            "stars": 3
-          },
-          {
-            "unitId": "kobuko",
-            "stars": 3
-          }
         ]
       },
       "roster": [
@@ -655,26 +645,26 @@
         "ziggs"
       ],
       "population": 9,
-      "sampleScope": "全人口 · 吉格斯、可酷伯双三星 · 萨勒芬妮同场",
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "sampleNote": "只要求吉格斯、可酷伯三星和萨勒芬妮上场，装备和羁绊档位不限。",
+      "sampleScope": "全人口 · 吉格斯、可酷伯、萨勒芬妮同场",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ziggs19-1&unit=DA_Kobuko19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleNote": "三名核心棋子同场，星级、装备和羁绊档位不限。",
       "placementCounts": [
-        31884,
-        20554,
-        20034,
-        19474,
-        19097,
-        19661,
-        20711,
-        19783
+        33250,
+        21268,
+        20672,
+        20158,
+        19764,
+        20423,
+        21634,
+        21947
       ],
-      "games": 171198,
+      "games": 179116,
       "observedOn": "2026-12-09",
-      "mean": 4.250528627670884,
-      "topFourRate": 0.5370740312386827,
-      "winRate": 0.1862404934637087,
+      "mean": 4.281058085263181,
+      "topFourRate": 0.5323254203979544,
+      "winRate": 0.185633890886353,
       "systemSample": true,
-      "totalFinishes": 4103424
+      "totalFinishes": 4202672
     },
     {
       "sectionId": "sample-block-0420",
@@ -1638,49 +1628,32 @@
         "teamId": "00000000-0000-4000-8000-000000000094",
         "coreRoster": [
           "seraphine"
-        ],
-        "units": [
-          {
-            "unitId": "seraphine",
-            "stars": [
-              2,
-              3
-            ]
-          }
         ]
       },
       "roster": [
         "seraphine"
       ],
       "population": 7,
-      "sampleScope": "全人口 · 二星或三星萨勒芬妮 · K/DA 任意档位 · 装备不限",
+      "sampleScope": "全人口 · 萨勒芬妮同场 · K/DA 任意激活档",
       "systemSample": true,
-      "games": 242028,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2%2CDA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "queryParts": [
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        },
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        }
-      ],
+      "games": 250210,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6%2CDA_KDA19_7&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        46216,
-        33839,
-        26881,
-        24344,
-        23381,
-        25158,
-        28715,
-        33494
+        47888,
+        34814,
+        27649,
+        25015,
+        24108,
+        25941,
+        29590,
+        35205
       ],
       "observedOn": "2026-12-09",
-      "mean": 4.250429702348488,
-      "topFourRate": 0.5424165798998463,
-      "winRate": 0.19095311286297453,
-      "sampleNote": "二星和三星分开采样后合计，K/DA 纹章佩戴人与装备件数不限。",
-      "totalFinishes": 4103424
+      "mean": 4.258338995243995,
+      "topFourRate": 0.5410095519763398,
+      "winRate": 0.19139123136565286,
+      "sampleNote": "K/DA 须激活，萨勒芬妮星级、装备件数和纹章佩戴人不限。",
+      "totalFinishes": 4202672
     },
     {
       "sectionId": "sample-block-0367",
@@ -1693,10 +1666,6 @@
         "units": [
           {
             "unitId": "seraphine",
-            "stars": [
-              2,
-              3
-            ],
             "items": 3,
             "itemIds": [
               "emblem-k-da"
@@ -1708,32 +1677,24 @@
         "seraphine"
       ],
       "population": 7,
-      "sampleScope": "全人口 · 二星或三星萨勒芬妮三件装（含本人携带 K/DA 纹章）· K/DA 任意档位",
-      "games": 73209,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3%2CDA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "queryParts": [
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_2_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        },
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_3_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        }
-      ],
+      "sampleScope": "全人口 · 萨勒芬妮三件装（含本人携带 K/DA 纹章）· K/DA 任意激活档",
+      "games": 75597,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_.%2A_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6%2CDA_KDA19_7&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        14860,
-        11584,
-        8849,
-        7286,
-        6657,
-        6947,
-        7941,
-        9085
+        15588,
+        11886,
+        9097,
+        7499,
+        6833,
+        7155,
+        8151,
+        9388
       ],
       "observedOn": "2026-12-09",
-      "mean": 4.056236255105246,
-      "topFourRate": 0.5816088185878785,
-      "winRate": 0.20298050786105534,
-      "sampleNote": "萨勒芬妮本人携带 K/DA 纹章并带满三件，二星和三星分开采样后合计。",
+      "mean": 4.046496554096062,
+      "topFourRate": 0.5829596412556054,
+      "winRate": 0.20619865867693163,
+      "sampleNote": "萨勒芬妮本人携带 K/DA 纹章并带满三件，星级不限。",
       "featureOf": {
         "sectionId": "sample-block-0367",
         "teamId": "00000000-0000-4000-8000-000000000094"
@@ -10449,36 +10410,32 @@
         "seraphine"
       ],
       "population": 6,
-      "sampleScope": "全人口 · 4–6 护卫 · 贾克斯、内瑟斯、萨勒芬妮同场 · 排除烈娜塔",
-      "games": 49366,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_2%2CDA_Bodyguard19_3&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleScope": "全人口 · 贾克斯、内瑟斯、萨勒芬妮同场 · 排除烈娜塔",
+      "games": 51464,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19",
       "placementCounts": [
-        9592,
-        6509,
-        5409,
-        5229,
-        5190,
-        5402,
-        5973,
-        6062
+        9981,
+        6775,
+        5649,
+        5421,
+        5416,
+        5639,
+        6236,
+        6347
       ],
       "observedOn": "2026-12-09",
       "queryParts": [
         {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_2&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_2&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        },
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_3&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Bodyguard19_3&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
         }
       ],
-      "mean": 4.221974638415103,
-      "topFourRate": 0.5416480978811328,
-      "winRate": 0.19430377182676337,
-      "sampleNote": "纯武器芬妮体系：合并 4 护卫与 6 护卫并排除烈娜塔（剔除非护卫杂牌）",
+      "mean": 4.2263329706202395,
+      "topFourRate": 0.5406886367169284,
+      "winRate": 0.19394139592725013,
+      "sampleNote": "三名核心棋子同场，扣除烈娜塔同场的对局，护卫档位不限。",
       "systemSample": true,
-      "totalFinishes": 4103424
+      "totalFinishes": 4202672
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -10489,27 +10446,8 @@
           "taliyah",
           "yuumi"
         ],
-        "traitPartition": {
-          "id": "illbeats",
-          "tiers": [
-            {
-              "level": 2,
-              "traits": {
-                "juggernaut": 6,
-                "beach-pop": 3
-              },
-              "additionalUnits": [
-                "braum",
-                "zac"
-              ],
-              "excludeUnits": [
-                "vladimir"
-              ]
-            },
-            {
-              "level": 4
-            }
-          ]
+        "traits": {
+          "juggernaut": 6
         }
       },
       "roster": [
@@ -10523,34 +10461,25 @@
         "zac"
       ],
       "population": 8,
-      "sampleScope": "全人口 · 六主宰双大触与四大触两种成型",
-      "games": 4305,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B0%5D%5Btrait%5D=DA_Illbeats19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B1%5D%5Btrait%5D=DA_Juggernaut19_3&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B2%5D%5Btrait%5D=DA_OceanSong19_1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B3%5D%5Bunit_unique%5D=DA_Braum19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B4%5D%5Bunit_unique%5D=DA_Zac19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Band%5D%5B5%5D%5Bunit_unique%5D=%21DA_Vladimir19-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Btrait%5D=DA_Illbeats19_3&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleScope": "全人口 · 六主宰 · 塔莉垭、悠米同场 · 星级、装备与纹章不限",
+      "games": 3794,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        603,
-        675,
-        628,
-        577,
-        551,
-        563,
-        399,
-        309
+        446,
+        561,
+        534,
+        527,
+        502,
+        538,
+        384,
+        302
       ],
       "observedOn": "2026-12-09",
-      "mean": 4.075029036004646,
-      "topFourRate": 0.5767711962833914,
-      "winRate": 0.14006968641114984,
-      "sampleNote": "六主宰与四大触两种成型合计",
+      "mean": 4.248813916710596,
+      "topFourRate": 0.5450711649973643,
+      "winRate": 0.11755403268318397,
+      "sampleNote": "九级补弗拉基米尔的局计入；四大触另算，不并入体系均名。",
       "systemSample": true,
-      "queryParts": [
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_1&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&unit=DA_Braum19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_1&trait=DA_Juggernaut19_3&trait=DA_OceanSong19_1&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&unit=DA_Braum19-1&unit=DA_Zac19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        },
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Illbeats19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
-        }
-      ],
       "totalFinishes": 4103424
     },
     {

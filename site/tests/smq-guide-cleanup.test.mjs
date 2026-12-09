@@ -271,8 +271,14 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
     if (suffix === "0235") {
       assert.equal(binding, undefined);
       assert.equal(familyRow, undefined);
-      assert.ok(!bindings.rows.some(row => row.sectionId === section.id && row.teamId === team.id));
-      assert.ok(![...families.rows, ...(families.smallSamples ?? [])].some(row => row.sectionId === section.id && row.teamId === team.id));
+      const before = json("./fixtures/core-binding-previous-samples.json");
+      const matchesZeri = row => row.sectionId === section.id && row.teamId === team.id;
+      assert.ok(!before.nativeBindings.some(matchesZeri));
+      assert.ok(!before.nativeStats.some(matchesZeri));
+      const trendIdentity = ({ clusterId, trendOnly }) => [clusterId, trendOnly];
+      assert.deepEqual(bindings.rows.filter(matchesZeri).map(trendIdentity), [["430053", true]]);
+      assert.deepEqual([...families.rows, ...(families.smallSamples ?? [])].filter(matchesZeri).map(trendIdentity), [["430053", true]]);
+      assert.deepEqual(guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section)), []);
       assert.ok(archived?.points.some(point => point.clusterId === clusterId));
       assert.equal(pick.override, currentPatch.seasonId === "s19-live" ? "include" : "pin");
       const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
@@ -313,8 +319,7 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
 test("K/DA Seraphine ranks with both stars and any gear while the independent feature requires her emblem", () => {
   const team = board(guide("0367"), "0094");
   const batch = json("../data/guide-placement.json");
-  const record = batch.records.find(row => row.conditions?.teamId === team.id && row.systemSample);
-  const feature = batch.records.find(row => row.featureOf?.teamId === team.id);
+  const { core: record, feature } = json("./fixtures/partitioned-feature-core-sample.json");
   assert.deepEqual(record.conditions.units, [{ unitId: "seraphine", stars: [2, 3] }]);
   assert.deepEqual(feature.conditions.units, [{ unitId: "seraphine", stars: [2, 3], items: 3, itemIds: ["emblem-k-da"] }]);
   const sourceUnits = url => new URL(url).searchParams.get("unit");
@@ -336,6 +341,26 @@ test("K/DA Seraphine ranks with both stars and any gear while the independent fe
   assert.equal(sample(4), undefined);
   assert.equal(sample(3, 2)?.games, record.games);
   assert.equal(sample(3, 3, false)?.games, record.games);
+});
+
+test("K/DA Seraphine live core sample accepts any star while the feature keeps her emblem", () => {
+  const team = board(guide("0367"), "0094");
+  const batch = json("../data/guide-placement.json");
+  const live = row => !row.sourcePeriod && !row.windowHours;
+  const record = batch.records.find(row => live(row) && row.systemSample && row.conditions?.teamId === team.id);
+  const feature = batch.records.find(row => live(row) && row.featureOf?.teamId === team.id);
+  assert.deepEqual(record.conditions.coreRoster, ["seraphine"]);
+  assert.equal(record.conditions.units, undefined);
+  assert.deepEqual(new URL(record.url).searchParams.getAll("unit"), ["DA_Seraphine19_Indie-1"]);
+  assert.deepEqual(feature.conditions.units, [{ unitId: "seraphine", items: 3, itemIds: ["emblem-k-da"] }]);
+  assert.equal(new URL(feature.url).searchParams.get("sf[0][and][0][unit_item_unique]"), "DA_Seraphine19_Indie-1&DA_KDA19_Emblem-1");
+  const sample = stars => {
+    const pieces = team.pieces.map(piece => piece.unitId === "seraphine" ? { ...piece, stars } : piece);
+    return findPlacement({ ...batch, records: [feature, record] }, pieces.map(piece => piece.unitId), usedPopulation(pieces), {
+      edition: preview.season.id, teamId: team.id, pieces,
+    });
+  };
+  for (const stars of [1, 2, 3]) assert.equal(sample(stars)?.games, record.games);
 });
 
 test("the retired Smeech family keeps its original board queries across queues", () => {

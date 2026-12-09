@@ -27,6 +27,7 @@ const t0MaxSlots = 6;
 const meanFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 const fallbackLines = { t0: 4.10, t1: 4.28, trap: 4.60, winRate: 0.13, fallback: true };
 const minimumTierSamples = 8;
+const overviewMinAppearances = 0.01;
 
 export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
@@ -224,7 +225,7 @@ export function buildCompOverview(
       claims.add(boardIds, [team.id]);
     }
   }
-  rankOverviewComps(candidates, model);
+  rankOverviewComps(candidates.filter(comp => comp.appearances === null || comp.appearances >= overviewMinAppearances), model);
   if (current) model.updatedAt = batch.updatedAt ?? undefined;
   return model;
 }

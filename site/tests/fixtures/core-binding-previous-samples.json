@@ -1,0 +1,70 @@
+{
+  "hyperpopCore": {
+    "sectionId": "sample-block-0420",
+    "conditions": {
+      "kind": "core",
+      "teamId": "00000000-0000-4000-8000-000000000042",
+      "coreRoster": [
+        "kobuko",
+        "seraphine",
+        "ziggs"
+      ],
+      "units": [
+        {
+          "unitId": "ziggs",
+          "stars": 3
+        },
+        {
+          "unitId": "kobuko",
+          "stars": 3
+        }
+      ]
+    },
+    "roster": [
+      "garen",
+      "kobuko",
+      "lulu",
+      "nidalee",
+      "seraphine",
+      "swain",
+      "teemo",
+      "tristana",
+      "ziggs"
+    ],
+    "population": 9,
+    "sampleScope": "全人口 · 吉格斯、可酷伯双三星 · 萨勒芬妮同场",
+    "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ziggs19-1_3&unit=DA_Kobuko19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+    "sampleNote": "只要求吉格斯、可酷伯三星和萨勒芬妮上场，装备和羁绊档位不限。",
+    "placementCounts": [
+      31884,
+      20554,
+      20034,
+      19474,
+      19097,
+      19661,
+      20711,
+      19783
+    ],
+    "games": 171198,
+    "observedOn": "2026-12-09",
+    "mean": 4.250528627670884,
+    "topFourRate": 0.5370740312386827,
+    "winRate": 0.1862404934637087,
+    "systemSample": true,
+    "totalFinishes": 4103424
+  },
+  "nativeBindings": [
+    {
+      "clusterId": "430022",
+      "sectionId": "sample-block-0214",
+      "teamId": "00000000-0000-4000-8000-000000000104"
+    }
+  ],
+  "nativeStats": [
+    {
+      "clusterId": "430022",
+      "sectionId": "sample-block-0214",
+      "teamId": "00000000-0000-4000-8000-000000000104"
+    }
+  ]
+}
