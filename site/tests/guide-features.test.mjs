@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 import { featureReviewReason } from "../domain/guide-features.mjs";
 import { summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
+import featureFixture from "./fixtures/partitioned-feature-core-sample.json" with { type: "json" };
 
 test("feature badges and alerts share the exact sample and improvement boundaries", () => {
   const sample = { games: 1000, mean: 4.05, winRate: 0.2, feature: { kind: "emblem", name: "K/DA转", holder: "seraphine" },
@@ -140,19 +142,51 @@ assert any('Unrecognised query parameter' in error for error in check(use_uncoll
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test("an early board's lineup sample cannot hide the approved system and feature for its guide", async () => {
-  const { loadSite } = await import("../scripts/notes/site.mjs");
+test("an early board's lineup sample cannot hide the approved system and feature for its guide", async t => {
+  const { loadSite, readSiteJson } = await import("../scripts/notes/site.mjs");
+  const { installSiteLoader, siteRoot } = await import("../scripts/notes/site-loader.mjs");
+  const { sectionId, conditions: { teamId } } = featureFixture.core;
+  const firstId = "00000000-0000-4000-8000-000000000055";
+  const preview = readSiteJson("data/public-preview.json");
+  const roster = preview.sections.find(row => row.id === sectionId).teams.find(team => team.id === firstId)
+    .pieces.map(piece => piece.unitId);
+  const placementPath = "data/guide-placement.json";
+  const batch = readSiteJson(placementPath);
+  const core = batch.records.find(row => !row.sourcePeriod && row.sectionId === sectionId &&
+    row.conditions?.teamId === teamId && row.systemSample);
+  const feature = batch.records.find(row => !row.sourcePeriod && row.featureOf?.sectionId === sectionId && row.featureOf.teamId === teamId);
+  assert.ok(core && feature);
+
+  // Keep the current query scope and use verified counts that clear the feature threshold.
+  const withSample = (row, { games, mean, topFourRate, winRate, placementCounts }) =>
+    ({ ...row, games, mean, topFourRate, winRate, placementCounts });
+  const lineup = { sectionId, population: roster.length, roster, conditions: { kind: "full", teamId: firstId },
+    games: 1200, mean: 4.7, url: core.url };
+  const source = JSON.stringify({ ...batch, records: [lineup, withSample(core, featureFixture.core),
+    withSample(feature, featureFixture.feature)] });
+  const placementUrl = new URL(placementPath, siteRoot).href;
+  installSiteLoader();
+  const hooks = registerHooks({ load(url, context, next) {
+    return url === placementUrl ? { format: "json", source, shortCircuit: true } : next(url, context);
+  } });
+  t.after(() => hooks.deregister());
+
   const { live, mod, season } = await loadSite();
-  const section = live.sections.find(row => row.id === "sample-block-0367");
+  const section = live.sections.find(row => row.id === sectionId);
   const boards = mod.documentFlow.sectionTeams(section);
-  const first = boards.find(board => board.id.endsWith("0055"));
+  const first = boards.find(board => board.id === firstId);
   assert.ok(first);
   const { guideCorePlacement, guideFeaturesForSystem } = mod.guidePlacement;
-  assert.equal(guideCorePlacement(section, [first], first.id)?.systemSample, undefined);
+  const early = guideCorePlacement(section, [first], first.id);
+  assert.equal(early?.games, lineup.games);
+  assert.equal(mod.placement.placementEvidenceKind(early), "lineup");
   const system = guideCorePlacement(section, boards, first.id);
   assert.equal(system?.systemSample, true);
-  const features = guideFeaturesForSystem({ sectionId: section.id, teamId: system.conditions.teamId }, system.mean, season.id);
+  assert.equal(system.conditions.teamId, teamId);
+  const reference = { sectionId, teamId };
+  const features = guideFeaturesForSystem(reference, system.mean, season.id);
   assert.deepEqual(features.map(({ name, holderName }) => ({ name, holderName })), [{ name: "K/DA转", holderName: "芬妮" }]);
+  assert.deepEqual(guideFeaturesForSystem(reference, featureFixture.feature.mean, season.id), []);
 });
 
 test("feature display requires catalog names, their exact filters, and a holder only for gear", async () => {

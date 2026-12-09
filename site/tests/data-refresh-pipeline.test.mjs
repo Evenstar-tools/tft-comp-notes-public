@@ -47,6 +47,27 @@ function readJson(file) {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
+function withCurrentQueryScope(url, current, days = current.patchWindowDays) {
+  const source = new URL(url);
+  const { patch, bPatch } = current.metaTftPatch;
+  source.searchParams.set("patch", patch);
+  if (bPatch) source.searchParams.set("b_patch", bPatch);
+  else source.searchParams.delete("b_patch");
+  if (current.queue) source.searchParams.set("queue", current.queue);
+  if (days !== undefined) source.searchParams.set("days", days);
+  if (current.tierFilter) source.searchParams.set("rank", String(current.tierFilter));
+  else source.searchParams.delete("rank");
+  return source.href;
+}
+
+function applyCurrentScopeToCoreFixture(row, current) {
+  row.url = withCurrentQueryScope(row.url, current);
+  for (const part of row.queryParts) {
+    part.url = withCurrentQueryScope(part.url, current);
+    if (part.excludeUrl) part.excludeUrl = withCurrentQueryScope(part.excludeUrl, current);
+  }
+}
+
 function snapshot(directory) {
   return readdirSync(directory, { recursive: true, withFileTypes: true }).map(entry => {
     const file = join(entry.parentPath, entry.name);
@@ -109,15 +130,18 @@ test("the gate rejects an existing but wrong board and a mismatched fixed query"
 
 test("core evidence verifies the actual queries before accepting their declared roster and scope", t => {
   const cwd = fixture(t);
+  const current = readJson(join(cwd, "data", "current-patch.json"));
   const file = join(cwd, "data", "guide-placement.json");
   const batch = readJson(file);
   const vlad = batch.records.find(row => row.sectionId === "jazz-vladimir-zeri" && row.conditions?.kind === "core");
-  const draven = batch.records.find(row => row.queryParts?.some(part => part.excludeUrl) && row.conditions?.kind === "core");
+  const draven = batch.records.find(row => row.conditions?.kind === "core" &&
+    row.queryParts?.[0]?.excludeUrl?.includes("DA_Trickshot19_1"));
   const senna = batch.records.find(row => row.sectionId === "true-damage-senna" &&
     row.conditions?.trait?.id === "true-damage" && row.conditions?.units?.some(unit => unit.items === 3));
   assert.ok(vlad && draven && senna);
   vlad.url = vlad.url.replace("DA_Vladimir19-1", "DA_Jinx19-1");
   delete draven.sourcePeriod;
+  applyCurrentScopeToCoreFixture(draven, current);
   draven.queryParts[0].excludeUrl = draven.queryParts[0].excludeUrl.replace("DA_Trickshot19_1", "DA_Trickshot19_2");
   senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_3").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
   const originalSenna = senna.url;
@@ -139,10 +163,12 @@ test("core evidence verifies the actual queries before accepting their declared 
 
 test("trait partitions reject overlapping tiers, incomplete queries, and a mismatched union link", t => {
   const cwd = fixture(t);
+  const current = readJson(join(cwd, "data", "current-patch.json"));
   const file = join(cwd, "data", "guide-placement.json");
   const batch = readJson(file);
   // Live data may stop using trait partitions; keep a recorded partitioned sample to exercise the validator.
   const original = readJson(join(site, "tests", "fixtures", "trait-partition-core-sample.json"));
+  applyCurrentScopeToCoreFixture(original, current);
   const index = batch.records.findIndex(row => row.systemSample && row.conditions?.kind === "core" &&
     row.conditions.teamId === original.conditions.teamId);
   assert.ok(index >= 0);
@@ -462,8 +488,11 @@ test("ranked snapshots reject a missing rank in every active collection path", t
   invalidate("guide-carry-stats", data => { data.rows[0].url = withoutRank(data.rows[0].url); });
   invalidate("patch-recommendation-stats", data => {
     // Exercise the active gate even when the published short-window sample is historical.
+    data.seasonId = readJson(join(cwd, "data", "season.json")).id;
     data.build = current.build;
+    data.patch = current.metaTftPatch.patch + (current.metaTftPatch.bPatch ?? "");
     data.updatedAt = current.effectiveAt;
+    for (const row of data.rows) row.queryUrl = withCurrentQueryScope(row.queryUrl, current, data.hours / 24);
     data.rows[0].queryUrl = withoutRank(data.rows[0].queryUrl);
   });
   invalidate("guide-placement", data => {

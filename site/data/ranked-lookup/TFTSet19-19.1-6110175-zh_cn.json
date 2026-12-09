@@ -1,0 +1,2944 @@
+{
+  "_metadata": {
+    "set": "TFTSet19",
+    "setName": "Set 19",
+    "patch": "pbe",
+    "generated": "2026-12-01T09:41:07.660Z",
+    "coreHash": "d934355b694e30daca35ca6cd4e0d832949bbc4f",
+    "release": "rls-19.1.0.6056524.Set19.Shipping.pbe",
+    "manifest": "531D4B0E09D27E8A",
+    "tooltips": "curvetable"
+  },
+  "units": [
+    {
+      "apiName": "DA_19_Ahri",
+      "name": "阿狸",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Akali_TrueDamage19",
+      "name": "阿卡丽",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_AkaliKDA19",
+      "name": "阿卡丽",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Alistar19",
+      "name": "阿利斯塔",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Alune19",
+      "name": "拉露恩",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Amumu19",
+      "name": "阿木木",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Annie19",
+      "name": "安妮",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Aphelios19",
+      "name": "厄斐琉斯",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Ashe19",
+      "name": "艾希",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Aurora19",
+      "name": "阿萝拉",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Bard19",
+      "name": "巴德",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_BaronNashor19",
+      "name": "纳什男爵",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Braum19",
+      "name": "布隆",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Briar19",
+      "name": "贝蕾亚",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Camille19",
+      "name": "卡蜜尔",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Draven19",
+      "name": "德莱文",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_DrMundo19",
+      "name": "蒙多医生",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Ekko19",
+      "name": "艾克",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Elise19",
+      "name": "伊莉丝",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Evelynn19",
+      "name": "伊芙琳",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Ezreal19",
+      "name": "伊泽瑞尔",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Galio19",
+      "name": "加里奥",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Garen19",
+      "name": "盖伦",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Gnar19",
+      "name": "纳尔",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Gragas19",
+      "name": "古拉加斯",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Graves19",
+      "name": "格雷福斯",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Gwen19",
+      "name": "格温",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Illaoi19",
+      "name": "俄洛伊",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Janna19",
+      "name": "迦娜",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Jax19",
+      "name": "贾克斯",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Jhin19",
+      "name": "烬",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Jinx19",
+      "name": "金克丝",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Kaisa19",
+      "name": "卡莎",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Karthus19",
+      "name": "卡尔萨斯",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Katarina19",
+      "name": "卡特琳娜",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Kayle19",
+      "name": "凯尔",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Kayn19",
+      "name": "凯隐",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Kennen19",
+      "name": "凯南",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Kobuko19",
+      "name": "可酷伯",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_KSante19",
+      "name": "奎桑提",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_LeeSin19",
+      "name": "李青",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Leona19",
+      "name": "蕾欧娜",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Lillia19",
+      "name": "莉莉娅",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Locke19",
+      "name": "洛克",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Lucian19",
+      "name": "卢锡安",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Lulu19",
+      "name": "璐璐",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Lux19",
+      "name": "拉克丝",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Malzahar19",
+      "name": "玛尔扎哈",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Mel19",
+      "name": "梅尔",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_MissFortune19",
+      "name": "厄运小姐",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Mordekaiser19",
+      "name": "莫德凯撒",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Nasus19",
+      "name": "内瑟斯",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Neeko19",
+      "name": "妮蔻",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Nidalee19",
+      "name": "奈德丽",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Nunu19",
+      "name": "努努和威朗普",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Olaf19",
+      "name": "奥拉夫",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Pyke19",
+      "name": "派克",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Qiyana19",
+      "name": "奇亚娜",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Rakan19",
+      "name": "洛",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Rell19",
+      "name": "芮尔",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_RenataGlasc19",
+      "name": "烈娜塔·戈拉斯克",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Renekton19",
+      "name": "雷克顿",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Samira19",
+      "name": "莎弥拉",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Senna19",
+      "name": "赛娜",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Seraphine19_Indie",
+      "name": "萨勒芬妮",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_Sett19",
+      "name": "瑟提",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Shyvana19",
+      "name": "希瓦娜",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Smeech19",
+      "name": "史密奇",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Sona19",
+      "name": "娑娜",
+      "shopUnit": true,
+      "cost": 7
+    },
+    {
+      "apiName": "DA_Swain19",
+      "name": "斯维因",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Syndra19",
+      "name": "辛德拉",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Taliyah19",
+      "name": "塔莉垭",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Taric19",
+      "name": "塔里克",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Teemo19",
+      "name": "提莫",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Thresh19",
+      "name": "锤石",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Tibbers19",
+      "name": "提伯斯",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Tristana19",
+      "name": "崔丝塔娜",
+      "shopUnit": true,
+      "cost": 2
+    },
+    {
+      "apiName": "DA_TwistedFate19",
+      "name": "崔斯特",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Varus19",
+      "name": "韦鲁斯",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Vayne19",
+      "name": "薇恩",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Vi19",
+      "name": "蔚",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Viego19",
+      "name": "佛耶戈",
+      "shopUnit": true,
+      "cost": 3
+    },
+    {
+      "apiName": "DA_Vladimir19",
+      "name": "弗拉基米尔",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Wukong19",
+      "name": "孙悟空",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Xayah19",
+      "name": "霞",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yasuo19",
+      "name": "亚索",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yone19",
+      "name": "永恩",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yorick19",
+      "name": "约里克",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Yunara19",
+      "name": "芸阿娜",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Yuumi19",
+      "name": "悠米",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Zac19",
+      "name": "扎克",
+      "shopUnit": true,
+      "cost": 4
+    },
+    {
+      "apiName": "DA_Zeri19",
+      "name": "泽丽",
+      "shopUnit": true,
+      "cost": 5
+    },
+    {
+      "apiName": "DA_Ziggs19",
+      "name": "吉格斯",
+      "shopUnit": true,
+      "cost": 1
+    },
+    {
+      "apiName": "DA_Zoe19",
+      "name": "佐伊",
+      "shopUnit": true,
+      "cost": 1
+    }
+  ],
+  "items": [
+    {
+      "apiName": "DA_AdaptiveHelm",
+      "name": "适应性头盔",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_AdaptiveHelm_Radiant",
+      "name": "光明版适应性头盔",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Arcanist19_Emblem",
+      "name": "法师纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Arcanist19"
+      ]
+    },
+    {
+      "apiName": "DA_ArchangelsStaff",
+      "name": "大天使之杖",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ArchangelsStaffRadiant",
+      "name": "光明版大天使之杖",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_AegisOfDawn",
+      "name": "黎明圣盾",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_AegisOfDusk",
+      "name": "黄昏圣盾",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_BlightingJewel",
+      "name": "枯萎珠宝",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_CappaJuice",
+      "name": "帽子饮品",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Dawncore",
+      "name": "黎明核心",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_DeathsDefiance",
+      "name": "死亡蔑视",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_EternalPact",
+      "name": "永恒契约",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Fishbones",
+      "name": "鱼骨头",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_ForbiddenIdol",
+      "name": "禁忌雕像",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Identifier.ForbiddenIdol"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_GamblersBlade",
+      "name": "投机者之刃",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.GoldGenerating"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_GoldCollector",
+      "name": "金币收集者",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.GoldGenerating"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_HellfireHatchet",
+      "name": "恶火小斧",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_HorizonFocus",
+      "name": "视界专注",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Hullcrusher",
+      "name": "碎舰者",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_InfinityForce",
+      "name": "三相之力",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_LichBane",
+      "name": "巫妖之祸",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_LightshieldCrest",
+      "name": "光盾徽章",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_LudensTempest",
+      "name": "卢登的激荡",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Manazane",
+      "name": "魔蕴",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_Mittens",
+      "name": "连指手套",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_MogulsMail",
+      "name": "大亨之铠",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Item.GoldGenerating"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_NavoriFlickerblade",
+      "name": "纳沃利烁刃",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_RapidFireCannon",
+      "name": "疾射火炮",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_SeekersArmguard",
+      "name": "探索者的护臂",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact",
+        "Item.Equippable.Item.Stacking"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_SilvermereDawn",
+      "name": "密银黎明",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_StatikkShiv",
+      "name": "斯塔缇克电刃",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_TheIndomitable",
+      "name": "顽强不屈",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_TitanicHydra",
+      "name": "巨型九头蛇",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_VoidGauntlet",
+      "name": "虚空护手",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_WitsEnd",
+      "name": "智慧末刃",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Artifact_ZhonyasParadox",
+      "name": "中娅悖论",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Bard19_UniqueItem",
+      "name": "巴德的旅者号角",
+      "tags": [
+        "Item.Equippable.Item.Set19.BardUnique",
+        "Item.Equippable.CantReforge",
+        "Item.Equippable.SlamminExclude"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Bloodthirster",
+      "name": "饮血剑",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BloodthirsterRadiant",
+      "name": "光明版饮血剑",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BlueBuff",
+      "name": "蓝霸符",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BlueBuffRadiant",
+      "name": "光明版蓝霸符",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Bodyguard19_Emblem",
+      "name": "护卫纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.WeStickTogetherBanned"
+      ],
+      "associatedTraits": [
+        "DA_Bodyguard19"
+      ]
+    },
+    {
+      "apiName": "DA_BrambleVest",
+      "name": "棘刺背心",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_BrambleVestRadiant",
+      "name": "光明版棘刺背心",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ChaliceOfPower",
+      "name": "能量圣杯",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Choreographer19_Emblem",
+      "name": "编舞师纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_Choreographer19"
+      ]
+    },
+    {
+      "apiName": "DA_Component_BFSword",
+      "name": "暴风大剑",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_ChainVest",
+      "name": "锁子甲",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_FryingPan",
+      "name": "金锅锅",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component.SpatOrPan",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_GiantsBelt",
+      "name": "巨人腰带",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_NeedlesslyLargeRod",
+      "name": "无用大棒",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_NegatronCloak",
+      "name": "负极斗篷",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_RecurveBow",
+      "name": "反曲之弓",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_SparringGloves",
+      "name": "拳套",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_Spatula",
+      "name": "金铲铲",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component.SpatOrPan",
+        "Item.Equippable.Item.Component"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Component_TearOfTheGoddess",
+      "name": "女神之泪",
+      "tags": [
+        "Component",
+        "Item.Equippable.Item.Component",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_ChampionDuplicator",
+      "name": "英雄复制器",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_GoldenItemRemover",
+      "name": "金制装备拆卸器",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_ItemRemover",
+      "name": "装备拆卸器",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Consumable_LesserChampionDuplicator",
+      "name": "次级英雄复制器",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Crownguard",
+      "name": "冕卫",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_CrownguardRadiant",
+      "name": "棱彩版冕卫",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Deathblade",
+      "name": "死亡之刃",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_DeathbladeRadiant",
+      "name": "光明版死亡之刃",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_DemonVision19_Emblem",
+      "name": "摇滚恶魔纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_DemonVision19"
+      ]
+    },
+    {
+      "apiName": "DA_DragonsClaw",
+      "name": "巨龙之爪",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_DragonsClawRadiant",
+      "name": "光明版巨龙之爪",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_EdgeOfNight",
+      "name": "夜之锋刃",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_EdgeOfNightRadiant",
+      "name": "光明版夜之锋刃",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Evenshroud",
+      "name": "薄暮法袍",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_EvenshroudRadiant",
+      "name": "光明版薄暮法袍",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Frontman19_Emblem",
+      "name": "主唱纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.WeStickTogetherBanned"
+      ],
+      "associatedTraits": [
+        "DA_Frontman19"
+      ]
+    },
+    {
+      "apiName": "DA_GargoyleStoneplate",
+      "name": "石像鬼石板甲",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GargoyleStoneplate_Radiant",
+      "name": "光明版石像鬼石板甲",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GiantSlayer",
+      "name": "巨人杀手",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GiantSlayer_Radiant",
+      "name": "光明版巨人杀手",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GlitterBomb19_Emblem",
+      "name": "高能流行纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_GlitterBomb19"
+      ]
+    },
+    {
+      "apiName": "DA_GuinsoosRageblade",
+      "name": "鬼索的狂暴之刃",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_GuinsoosRagebladeRadiant",
+      "name": "光明版鬼索的狂暴之刃",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HandOfJustice",
+      "name": "正义之手",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HandOfJusticeRadiant",
+      "name": "光明版正义之手",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Heartsteel19_Emblem",
+      "name": "心之钢纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.HeartsteelEmblem"
+      ],
+      "associatedTraits": [
+        "DA_Heartsteel19"
+      ]
+    },
+    {
+      "apiName": "DA_Heartsteel19_PrismaticQuestItem",
+      "name": "【心之钢】棱彩任务",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Heavenscale19_DangerousItem",
+      "name": "异兽绘卷",
+      "tags": [
+        "Item.Equippable.Item.Set19.Heavenscale.DangerousItem",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Heavenscale19_HeavenlyPrayer",
+      "name": "天祈绘卷",
+      "tags": [
+        "Item.Equippable.Item.Set19.Heavenscale.SafeItem",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HextechGunblade",
+      "name": "海克斯科技枪刃",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_HextechGunbladeRadiant",
+      "name": "光明版海克斯科技枪刃",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Hitmaker19_Emblem",
+      "name": "音乐制作人纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Hitmaker19"
+      ]
+    },
+    {
+      "apiName": "DA_IllBeats19_Emblem",
+      "name": "大触打击乐纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Illbeats19"
+      ]
+    },
+    {
+      "apiName": "DA_InfinityEdge",
+      "name": "无尽之刃",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_InfinityEdgeRadiant",
+      "name": "光明版无尽之刃",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark",
+      "name": "离子火花",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_Emblem",
+      "name": "离子火花纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.IonicSparkEmblem"
+      ],
+      "associatedTraits": [
+        "DA_IonicSpark19"
+      ]
+    },
+    {
+      "apiName": "DA_IonicSpark19_GreaterEncore",
+      "name": "安可应援",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeAPConsumable",
+      "name": "大型海克斯组合",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeASConsumable",
+      "name": "大型鲨鱼薯片",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeCritConsumable",
+      "name": "大型猫咪卷包",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LargeHPConsumable",
+      "name": "大型芹菜碎粒",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_LesserEncore",
+      "name": "小型安可应援",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_PrismaticQuestItem",
+      "name": "【离子火花】棱彩任务",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallADConsumable",
+      "name": "无畏护符",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallAPConsumable",
+      "name": "热情护符",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallASConsumable",
+      "name": "元气护符",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallCritConsumable",
+      "name": "幸运护符",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSpark19_SmallHPConsumable",
+      "name": "喜悦护符",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_IonicSparkRadiant",
+      "name": "光明版离子火花",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Item_Artifact_TalismanOfAscension",
+      "name": "飞升护符",
+      "tags": [
+        "Artifact",
+        "Item.Equippable.Item.Artifact"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Jazz19_Emblem",
+      "name": "爵士乐纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_Jazz19"
+      ]
+    },
+    {
+      "apiName": "DA_JeweledGauntlet",
+      "name": "珠光护手",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_JeweledGauntletRadiant",
+      "name": "光明版珠光护手",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Juggernaut19_Emblem",
+      "name": "主宰纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive",
+        "Item.Equippable.WeStickTogetherBanned"
+      ],
+      "associatedTraits": [
+        "DA_Juggernaut19"
+      ]
+    },
+    {
+      "apiName": "DA_KDA19_Emblem",
+      "name": "K/DA纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.KDAEmblem"
+      ],
+      "associatedTraits": [
+        "DA_KDA19"
+      ]
+    },
+    {
+      "apiName": "DA_KDA19_PrismaticQuestItem",
+      "name": "【KDA】棱彩任务",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_KrakensFury",
+      "name": "海妖之怒",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_KrakensFury_Radiant",
+      "name": "光明版海妖之怒",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_LastWhisper",
+      "name": "最后的轻语",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_LastWhisperRadiant",
+      "name": "光明版最后的轻语",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_LuckyItemChest",
+      "name": "幸运装备宝箱",
+      "tags": [
+        "Item.Equippable.Consumable"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Manager19_Emblem",
+      "name": "经纪人纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive"
+      ],
+      "associatedTraits": [
+        "DA_Manager19"
+      ]
+    },
+    {
+      "apiName": "DA_MasterworkUpgrade",
+      "name": "杰作升级",
+      "tags": [
+        "Item.Equippable.Consumable"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Morellonomicon",
+      "name": "莫雷洛秘典",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_MorellonomiconRadiant",
+      "name": "光明版莫雷洛秘典",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Mosher19_Emblem",
+      "name": "舞者纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Mosher19"
+      ]
+    },
+    {
+      "apiName": "DA_NashorsTooth",
+      "name": "纳什之牙",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_NashorsToothRadiant",
+      "name": "光明版纳什之牙",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Oceansong19_Emblem",
+      "name": "海之歌纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_OceanSong19"
+      ]
+    },
+    {
+      "apiName": "DA_Pentakill19_Emblem",
+      "name": "五杀乐队纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem",
+        "Item.Equippable.Item.Set19.PentakillEmblem"
+      ],
+      "associatedTraits": [
+        "DA_Pentakill19"
+      ]
+    },
+    {
+      "apiName": "DA_Pentakill19_PrismaticQuestItem",
+      "name": "【五杀乐队】棱彩任务",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ProtectorsVow",
+      "name": "圣盾使的誓约",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ProtectorsVowRadiant",
+      "name": "光明版圣盾使的誓约",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Quicksilver",
+      "name": "水银",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_QuicksilverRadiant",
+      "name": "光明版水银",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RabadonsDeathcap",
+      "name": "灭世者的死亡之帽",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RabadonsDeathcap_Radiant",
+      "name": "光明版灭世者的死亡之帽",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RadiantLuckyItemChest",
+      "name": "光明版幸运装备宝箱",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Consumable.Radiant"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RanduinsOmen",
+      "name": "兰顿之兆",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RedBuff",
+      "name": "红霸符",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_RedBuffRadiant",
+      "name": "光明版红霸符",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Reforger",
+      "name": "装备重铸器",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Renegade19_Emblem",
+      "name": "非主流纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Renegade19"
+      ]
+    },
+    {
+      "apiName": "DA_ScissorSalvager",
+      "name": "打捞术",
+      "tags": [
+        "Item.Equippable.Consumable",
+        "Item.Equippable.Item.Salvager"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpearOfShojin",
+      "name": "朔极之矛",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpearOfShojinRadiant",
+      "name": "光明版朔极之矛",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpiritVisage",
+      "name": "振奋盔甲",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.SpiritVisage",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SpiritVisage_Radiant",
+      "name": "光明版振奋盔甲",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.SpiritVisage",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteadfastHeart",
+      "name": "坚定之心",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.SteadfastHeart",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteadfastHeartRadiant",
+      "name": "光明版坚定之心",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.SteadfastHeart",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteraksGage",
+      "name": "斯特拉克的挑战护手",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SteraksGageRadiant",
+      "name": "光明版斯特拉克的挑战护手",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_StrikersFlail",
+      "name": "强袭者的链枷",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_StrikersFlailRadiant",
+      "name": "光明版强袭者的链枷",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Attack",
+        "Item.Equippable.Category.Magic"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SunfireCape",
+      "name": "日炎斗篷",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_SunfireCape_Radiant",
+      "name": "光明版日炎斗篷",
+      "tags": [
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank",
+        "Item.Equippable.Item.Burn"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Swiftstriker19_Emblem",
+      "name": "迅击鼓手纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Swiftstriker19"
+      ]
+    },
+    {
+      "apiName": "DA_TacticiansCape",
+      "name": "金锅铲冠冕",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Tacticians"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TacticiansCrown",
+      "name": "金铲铲冠冕",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Tacticians"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TacticiansShield",
+      "name": "金锅锅冠冕",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Tacticians"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ThiefsGloves",
+      "name": "窃贼手套",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.ThiefsGloves"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ThiefsGlovesRadiant",
+      "name": "光明版窃贼手套",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.ThiefsGloves"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TitansResolve",
+      "name": "泰坦的坚决",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TitansResolve_Radiant",
+      "name": "光明版泰坦的坚决",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Item.Stacking",
+        "Item.Equippable.Category.Attack"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_TrueDamage19_Emblem",
+      "name": "真实伤害纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Emblem.Elusive",
+        "Item.Equippable.Item.Set19.TrueDamageEmblem"
+      ],
+      "associatedTraits": [
+        "DA_TrueDamage19"
+      ]
+    },
+    {
+      "apiName": "DA_TrueDamage19_PrismaticQuestItem",
+      "name": "【真实伤害】棱彩任务",
+      "tags": [
+        "Item.Equippable.Item.Set19.PrismaticQuestItem",
+        "Item.Equippable.RemovedOnBench"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_Virtuosos19_Emblem",
+      "name": "古典乐纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Virtuosos19"
+      ]
+    },
+    {
+      "apiName": "DA_VoidStaff",
+      "name": "虚空之杖",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_VoidStaffRadiant",
+      "name": "光明版虚空之杖",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Magic",
+        "Item.Equippable.Provides.Resource.Mana"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_WarmogsArmor",
+      "name": "狂徒铠甲",
+      "tags": [
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_WarmogsArmorRadiant",
+      "name": "光明版狂徒铠甲",
+      "tags": [
+        "Radiant",
+        "Item.Equippable.Item.Radiant",
+        "Item.Equippable.Category.Tank"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ZZRotPortal",
+      "name": "兹若特传送门",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "DA_ZekesHerald",
+      "name": "基克的先驱",
+      "tags": [
+        "Item.Equippable.Item.Support",
+        "Item.Equippable.CantReforge"
+      ],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "TFT_Consumable_ChampionDuplicator_I",
+      "name": "微型英雄复制器",
+      "tags": [],
+      "associatedTraits": []
+    },
+    {
+      "apiName": "TFT_Emblem_CHANGEME",
+      "name": "天才纹章",
+      "tags": [
+        "Emblem",
+        "Item.Equippable.Item.Craftable",
+        "Item.Equippable.Item.Emblem"
+      ],
+      "associatedTraits": [
+        "DA_Prodigy19"
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "apiName": "DA_Akali_TrueDamage19_UniqueTrait",
+      "name": "说唱女王",
+      "en_name": "Freestyle",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Alistar19_UniqueTrait",
+      "name": "乡村音乐",
+      "en_name": "Country",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Amumu19_UniqueTrait",
+      "name": "EMO",
+      "en_name": "Emo",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Arcanist19",
+      "name": "法师",
+      "en_name": "Arcanist",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_BaronNashor19_UniqueTrait",
+      "name": "一只怪乐团",
+      "en_name": "One Monster Band",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Bodyguard19",
+      "name": "护卫",
+      "en_name": "Bodyguard",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Choreographer19",
+      "name": "编舞师",
+      "en_name": "Choreographer",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Collab19",
+      "name": "合奏",
+      "en_name": "Collab",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_DemonVision19",
+      "name": "摇滚恶魔",
+      "en_name": "Rock",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        }
+      ]
+    },
+    {
+      "apiName": "DA_DrMundo19_UniqueTrait",
+      "name": "唱片大亨",
+      "en_name": "Record Mogul",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_EDM19",
+      "name": "电子舞曲",
+      "en_name": "EDM",
+      "effects": [
+        {
+          "minUnits": 2
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Encore19",
+      "name": "安可",
+      "en_name": "Encore",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Frontman19",
+      "name": "主唱",
+      "en_name": "Frontman",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Garen19_UniqueTrait",
+      "name": "合成器浪潮",
+      "en_name": "Synthwave",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_GlitterBomb19",
+      "name": "高能流行",
+      "en_name": "Hyperpop",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Gwen19_UniqueTrait",
+      "name": "灵罗吉他",
+      "en_name": "Melodic Heart",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Heartsteel19",
+      "name": "心之钢",
+      "en_name": "Heartsteel",
+      "effects": [
+        {
+          "minUnits": 1
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 7
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Heavenscale19",
+      "name": "国风",
+      "en_name": "Gu Feng",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Hitmaker19",
+      "name": "音乐制作人",
+      "en_name": "Hitmaker",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Illbeats19",
+      "name": "大触打击乐",
+      "en_name": "Illbeats",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_IonicSpark19",
+      "name": "离子火花",
+      "en_name": "Ionic Spark",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 10
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Janna19_UniqueTrait",
+      "name": "乐风仙子",
+      "en_name": "Windblessed",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Jazz19",
+      "name": "爵士乐",
+      "en_name": "Jazz",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Juggernaut19",
+      "name": "主宰",
+      "en_name": "Juggernaut",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_KDA19",
+      "name": "K/DA",
+      "en_name": "K/DA",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 10
+        },
+        {
+          "minUnits": 13
+        },
+        {
+          "minUnits": 15
+        },
+        {
+          "minUnits": 21
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Malzahar19_UniqueTrait",
+      "name": "作曲家",
+      "en_name": "Composer",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Manager19",
+      "name": "经纪人",
+      "en_name": "Manager",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_MissFortune19_UniqueTrait",
+      "name": "8比特音乐",
+      "en_name": "8-Bit",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Mosher19",
+      "name": "舞者",
+      "en_name": "Slayer",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_MysticInstrument19",
+      "name": "神秘乐器",
+      "en_name": "Mystical Instrument",
+      "effects": [
+        {
+          "minUnits": 0
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Nidalee19_UniqueTrait",
+      "name": "马里亚奇",
+      "en_name": "Mariachi",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Nunu19_UniqueTrait",
+      "name": "迪斯科",
+      "en_name": "Disco",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_OceanSong19",
+      "name": "海之歌",
+      "en_name": "Beach Pop",
+      "effects": [
+        {
+          "minUnits": 0
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Pentakill19",
+      "name": "五杀乐队",
+      "en_name": "Pentakill",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 7
+        },
+        {
+          "minUnits": 7
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Prodigy19",
+      "name": "天才",
+      "en_name": "Prodigy",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Rakan19_UniqueTrait",
+      "name": "幻翎BOYS",
+      "en_name": "Boy Band",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Rell19_UniqueTrait",
+      "name": "节奏大师",
+      "en_name": "Beat Master",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Renegade19",
+      "name": "非主流",
+      "en_name": "Renegade",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_RnB19",
+      "name": "R&B",
+      "en_name": "R&B",
+      "effects": [
+        {
+          "minUnits": 1
+        },
+        {
+          "minUnits": 2
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Seraphine19_IndieTrait",
+      "name": "独立音乐人",
+      "en_name": "Indie",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Seraphine19_RisingStarTrait",
+      "name": "明日新星",
+      "en_name": "Rising Star",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Seraphine19_SuperstarTrait",
+      "name": "超级巨星",
+      "en_name": "Superstar",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Sona19_UniqueTrait",
+      "name": "音乐总监",
+      "en_name": "Producer",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Swiftstriker19",
+      "name": "迅击鼓手",
+      "en_name": "Swiftstriker",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Teemo19_UniqueTrait",
+      "name": "气氛大王",
+      "en_name": "Hype Man",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Trickshot19",
+      "name": "花式射手",
+      "en_name": "Trickshot",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 4
+        }
+      ]
+    },
+    {
+      "apiName": "DA_TrueDamage19",
+      "name": "真实伤害",
+      "en_name": "True Damage",
+      "effects": [
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 3
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 5
+        },
+        {
+          "minUnits": 5
+        }
+      ]
+    },
+    {
+      "apiName": "DA_TwistedFate19_UniqueTrait",
+      "name": "探戈",
+      "en_name": "Tango",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Virtuosos19",
+      "name": "古典乐",
+      "en_name": "Classical",
+      "effects": [
+        {
+          "minUnits": 2
+        },
+        {
+          "minUnits": 4
+        },
+        {
+          "minUnits": 6
+        }
+      ]
+    },
+    {
+      "apiName": "DA_Zeri19_UniqueTrait",
+      "name": "哥特",
+      "en_name": "Goth",
+      "effects": [
+        {
+          "minUnits": 1
+        }
+      ]
+    }
+  ],
+  "rankedReference": {
+    "set": "TFTSet19",
+    "patch": "19.1",
+    "build": "6110175",
+    "locale": "zh_cn"
+  },
+  "referenceSources": {
+    "release": "https://sieve.services.riotcdn.net/api/v1/products/teamfighttactics/version-sets/live-global",
+    "riotStatic": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/",
+    "rankedUnits": "https://api-hc.metatft.com/tft-stat-api/units?queue=1100&patch=19.1&b_patch=c&permit_filter_adjustment=false",
+    "rankedTraits": "https://api-hc.metatft.com/tft-explorer-api/traits?queue=1100&patch=19.1&b_patch=c&permit_filter_adjustment=false",
+    "classificationReference": "https://data.metatft.com/lookups/TFTSet19_latest_zh_cn.json"
+  }
+}
