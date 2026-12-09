@@ -270,6 +270,7 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     return Date.parse(bp.at) - Date.parse(ap.at) || ap.mean - bp.mean || bp.games - ap.games || a.id.localeCompare(b.id);
   });
   const verifiedPatches = new Map<string, TrendPatch>();
+  const rankedReferences = new Map<string, { patch: string; marker: TrendPatch }>();
   const observedLabels = new Map<string, HistoryBatch>();
   const referencesByBuild = new Map(patchReferences.filter(reference => era(reference.edition) === currentEra)
     .map(reference => [reference.build.split(".").at(-1), reference.id]));
@@ -278,16 +279,27 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     if (!observedLabels.has(batch.patch)) observedLabels.set(batch.patch, batch);
     const effectiveAt = batch.effectiveAt ?? (active?.build === batch.build ? active?.effectiveAt : undefined);
     if (!effectiveAt || !Number.isFinite(Date.parse(effectiveAt))) continue;
-    const previous = verifiedPatches.get(batch.patch);
-    if (previous && Date.parse(previous.at) <= Date.parse(effectiveAt)) continue;
-    const updateId = referencesByBuild.get(batch.build ?? undefined) ??
-      (active?.build === batch.build && !activeReference ? active.updateId : undefined);
-    verifiedPatches.set(batch.patch, {
+    const referenceId = referencesByBuild.get(batch.build ?? undefined);
+    const updateId = referenceId ?? (active?.build === batch.build && !activeReference ? active.updateId : undefined);
+    const marker = {
       at: effectiveAt, label: batch.patch + " 实装",
       href: updateId ? versionUpdateLink(updateId) : batch.patchUrl,
-    });
+    };
+    const previous = verifiedPatches.get(batch.patch);
+    if (!previous || Date.parse(marker.at) < Date.parse(previous.at)) verifiedPatches.set(batch.patch, marker);
+    if (currentEra.endsWith("-live") && referenceId) {
+      const previousReference = rankedReferences.get(referenceId);
+      if (!previousReference || Date.parse(marker.at) < Date.parse(previousReference.marker.at)) {
+        rankedReferences.set(referenceId, { patch: batch.patch, marker });
+      }
+    }
   }
-  const patches = [...verifiedPatches.values(), ...[...observedLabels.values()].flatMap(batch =>
+  // A ranked balance update can have its own verified entry under the same patch label.
+  const rankedHotfixes = [...rankedReferences.values()].flatMap(({ patch, marker }) => {
+    const first = verifiedPatches.get(patch);
+    return first && first.href !== marker.href && Date.parse(first.at) < Date.parse(marker.at) ? [marker] : [];
+  });
+  const patches = [...verifiedPatches.values(), ...rankedHotfixes, ...[...observedLabels.values()].flatMap(batch =>
     batch === archive[0] || verifiedPatches.has(batch.patch) ? [] : [{
       at: batch.capturedAt, label: batch.patch + " 首批", href: batch.patchUrl,
     }],
