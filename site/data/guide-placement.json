@@ -4273,54 +4273,6 @@
       "sectionId": "sample-block-0219",
       "conditions": {
         "teamId": "19b143ef-e315-4b8e-8081-31e13a6ec3f0",
-        "kind": "core",
-        "coreRoster": [
-          "locke"
-        ],
-        "traits": {
-          "swiftstriker": 3
-        },
-        "units": [
-          {
-            "unitId": "locke",
-            "stars": 2,
-            "items": 3
-          }
-        ]
-      },
-      "roster": [
-        "bard",
-        "galio",
-        "kayle",
-        "locke",
-        "mel",
-        "olaf",
-        "swain",
-        "yorick"
-      ],
-      "population": 8,
-      "sampleScope": "3迅击鼓手 · 洛克两星三件",
-      "games": 22739,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Swiftstriker19_2&unit=DA_Locke19-1_2_3&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "placementCounts": [
-        1974,
-        3886,
-        4204,
-        4123,
-        3421,
-        2456,
-        1729,
-        946
-      ],
-      "observedOn": "2026-12-09",
-      "mean": 3.97,
-      "topFourRate": 0.6239060644707332,
-      "winRate": 0.08681120541800431
-    },
-    {
-      "sectionId": "sample-block-0219",
-      "conditions": {
-        "teamId": "19b143ef-e315-4b8e-8081-31e13a6ec3f0",
         "kind": "fixed",
         "population": 8,
         "emblems": 0
@@ -7776,6 +7728,79 @@
         "kind": "core",
         "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
         "coreRoster": [
+          "twisted-fate",
+          "vladimir"
+        ]
+      },
+      "roster": [
+        "twisted-fate",
+        "vladimir"
+      ],
+      "sampleScope": "崔斯特、弗拉基米尔同场 · 不限结算人口、星级与装备 · 无重复棋子",
+      "systemSample": true,
+      "games": 23995,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        4397,
+        2862,
+        2625,
+        2664,
+        2826,
+        3005,
+        2939,
+        2677
+      ],
+      "observedOn": "2026-12-09",
+      "totalFinishes": 4150040,
+      "mean": 4.284267555740779,
+      "topFourRate": 0.522942279641592,
+      "winRate": 0.18324650968951864
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "conditions": {
+        "kind": "core",
+        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "coreRoster": [
+          "pyke",
+          "smeech",
+          "twisted-fate",
+          "vladimir"
+        ]
+      },
+      "roster": [
+        "pyke",
+        "smeech",
+        "twisted-fate",
+        "vladimir"
+      ],
+      "sampleScope": "崔斯特、弗拉基米尔、史密奇、派克同场 · 不限结算人口、星级与装备 · 无重复棋子",
+      "games": 6399,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        1942,
+        1158,
+        843,
+        707,
+        606,
+        527,
+        402,
+        214
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 3.1775277387091734,
+      "topFourRate": 0.7266760431317393,
+      "winRate": 0.3034849195186748,
+      "sampleNote": "四名核心棋子都已上场，用于看后期成型表现。",
+      "detailOnly": true,
+      "sampleLabel": "四卡成型对照"
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "conditions": {
+        "kind": "core",
+        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "coreRoster": [
           "pyke",
           "smeech",
           "twisted-fate",
@@ -7811,7 +7836,9 @@
       "mean": 2.87,
       "topFourRate": 0.7826978269782697,
       "winRate": 0.35096350963509637,
-      "sampleNote": "大成型核心同场（含九十级结算，勿直接当开局预期均名）"
+      "sampleNote": "只统计崔斯特带三件装备的对局，包含十级结算。",
+      "detailOnly": true,
+      "sampleLabel": "崔斯特三件对照"
     },
     {
       "sectionId": "sample-block-1180",
