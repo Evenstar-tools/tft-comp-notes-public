@@ -6344,11 +6344,7 @@
     },
     {
       "sectionId": "sample-block-0258",
-      "conditions": {
-        "kind": "full",
-        "teamId": "e37e7094-74df-4839-a1ca-e9005bbee85f",
-        "population": 9
-      },
+      "population": 9,
       "roster": [
         "alune",
         "aphelios",
@@ -6360,26 +6356,30 @@
         "sett",
         "yone"
       ],
-      "population": 9,
-      "sampleScope": "9级结算 · 固定名单 · 未限定英雄强化、星级与配装",
-      "games": 54,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Leona19-1&unit=DA_KSante19-1&unit=DA_Sett19-1&unit=DA_Elise19-1&unit=DA_Kayn19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_Alune19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "querySignature": "[9,[\"alune\",\"aphelios\",\"elise\",\"ezreal\",\"k-sante\",\"kayn\",\"leona\",\"sett\",\"yone\"]]",
       "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e37e7094-74df-4839-a1ca-e9005bbee85f",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 瑟提带指定输出装 · 强化未核实",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Leona19-1&unit=DA_KSante19-1&unit=DA_Sett19-1&unit=DA_Elise19-1&unit=DA_Kayn19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_Alune19-1&unit=DA_Yone19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_Bloodthirster-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_TitansResolve-1&sf%5B0%5D%5Bor%5D%5B2%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_SteraksGage-1&sf%5B0%5D%5Bor%5D%5B3%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_HandOfJustice-1&sf%5B0%5D%5Bor%5D%5B4%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_InfinityEdge-1&sf%5B0%5D%5Bor%5D%5B5%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_StrikersFlail-1&sf%5B0%5D%5Bor%5D%5B6%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_Deathblade-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
         4,
-        12,
-        16,
         13,
-        3,
-        3,
-        3,
+        16,
+        10,
+        0,
+        1,
+        0,
         0
       ],
+      "games": 44,
       "observedOn": "2026-12-09",
-      "mean": 3.37,
-      "topFourRate": 0.8333333333333334,
-      "winRate": 0.07407407407407407
+      "mean": 2.82,
+      "topFourRate": 0.9772727272727273,
+      "winRate": 0.09090909090909091
     },
     {
       "sectionId": "sample-block-0367",
@@ -11102,6 +11102,236 @@
       "mean": 2.84,
       "topFourRate": 0.899749373433584,
       "winRate": 0.11278195488721804
+    },
+    {
+      "sectionId": "sample-block-0258",
+      "population": 8,
+      "roster": [
+        "alune",
+        "aphelios",
+        "ezreal",
+        "k-sante",
+        "kayn",
+        "leona",
+        "sett",
+        "yone"
+      ],
+      "querySignature": "[8,[\"alune\",\"aphelios\",\"ezreal\",\"k-sante\",\"kayn\",\"leona\",\"sett\",\"yone\"]]",
+      "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 瑟提带指定输出装 · 强化未核实",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_Bloodthirster-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_TitansResolve-1&sf%5B0%5D%5Bor%5D%5B2%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_SteraksGage-1&sf%5B0%5D%5Bor%5D%5B3%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_HandOfJustice-1&sf%5B0%5D%5Bor%5D%5B4%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_InfinityEdge-1&sf%5B0%5D%5Bor%5D%5B5%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_StrikersFlail-1&sf%5B0%5D%5Bor%5D%5B6%5D%5Bunit_item_unique%5D=DA_Sett19-1%26DA_Deathblade-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        38,
+        215,
+        495,
+        547,
+        486,
+        293,
+        135,
+        41
+      ],
+      "games": 2250,
+      "observedOn": "2026-12-09",
+      "mean": 4.27,
+      "topFourRate": 0.5755555555555556,
+      "winRate": 0.016888888888888887
+    },
+    {
+      "sectionId": "sample-block-0281",
+      "population": 8,
+      "roster": [
+        "annie",
+        "braum",
+        "graves",
+        "karthus",
+        "olaf",
+        "taric",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[8,[\"annie\",\"braum\",\"graves\",\"karthus\",\"olaf\",\"taric\",\"yorick\",\"zac\"]]",
+      "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 不限强化、星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Graves19-1&unit=DA_Karthus19-1&unit=DA_Olaf19-1&unit=DA_Taric19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        64,
+        222,
+        378,
+        377,
+        345,
+        216,
+        127,
+        43
+      ],
+      "games": 1772,
+      "observedOn": "2026-12-09",
+      "mean": 4.18,
+      "topFourRate": 0.587471783295711,
+      "winRate": 0.03611738148984198
+    },
+    {
+      "sectionId": "sample-block-0281",
+      "population": 9,
+      "roster": [
+        "annie",
+        "braum",
+        "graves",
+        "karthus",
+        "olaf",
+        "pyke",
+        "taric",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[9,[\"annie\",\"braum\",\"graves\",\"karthus\",\"olaf\",\"pyke\",\"taric\",\"yorick\",\"zac\"]]",
+      "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 不限强化、星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Graves19-1&unit=DA_Karthus19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Taric19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        21,
+        41,
+        41,
+        23,
+        10,
+        4,
+        1,
+        0
+      ],
+      "games": 141,
+      "observedOn": "2026-12-09",
+      "mean": 2.83,
+      "topFourRate": 0.8936170212765957,
+      "winRate": 0.14893617021276595
+    },
+    {
+      "sectionId": "sample-block-0466",
+      "population": 8,
+      "roster": [
+        "annie",
+        "ekko",
+        "gwen",
+        "k-sante",
+        "lux",
+        "shyvana",
+        "swain",
+        "tibbers"
+      ],
+      "querySignature": "[8,[\"annie\",\"ekko\",\"gwen\",\"k-sante\",\"lux\",\"shyvana\",\"swain\",\"tibbers\"]]",
+      "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "fbfc0147-bc46-4fa4-a0a2-25b10bfcdb09",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 不限强化、星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Gwen19-1&unit=DA_KSante19-1&unit=DA_Lux19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&unit=DA_Tibbers19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        17,
+        50,
+        76,
+        54,
+        22,
+        11,
+        5,
+        3
+      ],
+      "games": 238,
+      "observedOn": "2026-12-09",
+      "mean": 3.34,
+      "topFourRate": 0.8277310924369747,
+      "winRate": 0.07142857142857142
+    },
+    {
+      "sectionId": "sample-block-0020",
+      "population": 8,
+      "roster": [
+        "akali-kda",
+        "ekko",
+        "evelynn",
+        "gragas",
+        "leona",
+        "lillia",
+        "neeko",
+        "seraphine"
+      ],
+      "querySignature": "[8,[\"akali-kda\",\"ekko\",\"evelynn\",\"gragas\",\"leona\",\"lillia\",\"neeko\",\"seraphine\"]]",
+      "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "afe59dfe-e62e-4490-ad62-6f26d93e0378",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 不限强化、星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_AkaliKDA19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Neeko19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        7296,
+        4946,
+        3773,
+        2710,
+        1733,
+        1036,
+        529,
+        215
+      ],
+      "games": 22238,
+      "observedOn": "2026-12-09",
+      "mean": 2.68,
+      "topFourRate": 0.8420271607158917,
+      "winRate": 0.32808705818868605
+    },
+    {
+      "sectionId": "sample-block-0020",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "renata-glasc",
+        "vi"
+      ],
+      "querySignature": "[9,[\"ahri\",\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"renata-glasc\",\"vi\"]]",
+      "build": "6086653",
+      "conditions": {
+        "kind": "full",
+        "teamId": "9b4479a2-b2c9-4a1a-9d33-47e628170f50",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 不限强化、星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_RenataGlasc19-1&unit=DA_Vi19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        44,
+        38,
+        23,
+        14,
+        3,
+        0,
+        0,
+        0
+      ],
+      "games": 122,
+      "observedOn": "2026-12-09",
+      "mean": 2.13,
+      "topFourRate": 0.9754098360655737,
+      "winRate": 0.36065573770491804
     }
   ],
   "renataNasusReference": {

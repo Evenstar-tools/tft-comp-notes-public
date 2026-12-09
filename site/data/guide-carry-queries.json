@@ -726,9 +726,9 @@
       "bodyguard": 4
     },
     "carryItems": [
-      "TFT_Item_IonicSpark",
-      "TFT_Item_UnstableConcoction",
-      "TFT_Item_GuardianAngel"
+      "TFT_Item_ArchangelsStaff",
+      "TFT_Item_Bloodthirster",
+      "TFT_Item_TitansResolve"
     ],
     "tankItems": [
       "TFT_Item_GargoyleStoneplate",

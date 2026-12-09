@@ -161,6 +161,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000056": "lv5-4-guardian",
     "00000000-0000-4000-8000-000000000072": "lv5",
     "00000000-0000-4000-8000-000000000091": "lv8",
+    "afe59dfe-e62e-4490-ad62-6f26d93e0378": "lv8-evelynn-seraphine",
   } },
   "sample-block-0171": { slug: "lifeguard-renekton", searchAliases: { "lv8-ashe": ["救生员鳄鱼艾希", "鳄鱼艾希双C", "扎克三追", "鳄鱼艾希贾克斯"] }, boards: {
     "00000000-0000-4000-8000-000000000002": "lv8",
@@ -176,6 +177,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5": "lv8-seven-ionic",
     "3668cf87-59d4-444c-ac9a-c3da39ea816a": "lv9-mel",
     "5fbffcf8-a789-40e9-848c-7d039e389b20": "lv9-swain",
+    "fbfc0147-bc46-4fa4-a0a2-25b10bfcdb09": "lv8-five-ionic-ksante",
   } },
   "sample-block-0273": { slug: "bite-elise", boards: {
     "00000000-0000-4000-8000-000000000073": "lv5",
@@ -199,6 +201,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000061": "lv8",
     "00000000-0000-4000-8000-000000000063": "lv5",
     "e37e7094-74df-4839-a1ca-e9005bbee85f": "lv9-heartsteel",
+    "fa42ec77-c55b-45ac-89ca-822d172ae052": "lv8-seven-heartsteel",
   } },
   "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温"] }, boards: {
     "00000000-0000-4000-8000-000000000007": "lv8",
