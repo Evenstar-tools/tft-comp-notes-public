@@ -22,8 +22,16 @@ export function packedHomeGuideIndex(publication: Publication, build: () => Home
     return {
       ...section,
       blocks: blocks.length === base.blocks.length && blocks.every((ref, i) => ref === i) ? null : blocks,
-      ...(section.teams && { teams: section.teams.map(team =>
-        JSON.stringify(team.pieces) === JSON.stringify(base.pieces[team.id]) ? { ...team, pieces: null } : team) }),
+      ...(section.reroll && JSON.stringify(section.reroll) === base.rerollJson && { reroll: null }),
+      ...(section.teams && { teams: section.teams.map(team => {
+        if (!Object.hasOwn(base.boards, team.id)) return team;
+        const board = base.boards[team.id];
+        return {
+          ...team,
+          pieces: JSON.stringify(team.pieces) === JSON.stringify(board.pieces) ? null : team.pieces,
+          notes: team.notes === board.notes ? null : team.notes,
+        };
+      }) }),
     };
   }
   const packed = packPublicPagePayload({ ...index, sections: index.sections.map(reference), heroSections: index.heroSections.map(reference) });
