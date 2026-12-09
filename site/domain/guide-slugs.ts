@@ -205,6 +205,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000031": "lv9",
     "c8b89ed3-59c9-407e-8991-26889b30a106": "lv9-five-ionic-gwen",
   } },
+  "pentakill-mordekaiser": { slug: "pentakill-mordekaiser", searchAliases: {
+    "lv9": ["五杀铁男", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],
+  }, boards: {
+    "09c6f57b-7de3-4a88-a5ad-487a47204fc9": "lv9",
+    "624ae249-b175-4512-9039-30f53e4c1aa6": "lv8",
+  } },
   "sample-block-0219": { slug: "pentakill-kayle", searchAliases: {
     "lv8-locke": ["三迅击鼓手三摇滚恶魔洛克", "三迅击洛克", "摇滚洛克", "洛克天使"],
     "lv9-locke": ["洛克补芮尔", "九级洛克"],
@@ -215,6 +221,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000120": "lv8-jugg-zeri",
     "19b143ef-e315-4b8e-8081-31e13a6ec3f0": "lv8-locke",
     "7f18bb65-1662-403f-b1e2-fff9634c755f": "lv9-locke",
+    "09c6f57b-7de3-4a88-a5ad-487a47204fc9": "lv9-mordekaiser",
   } },
   "sample-block-0051": { slug: "classical-jhin", searchAliases: { "lv10-jazz-mf": ["三爵士女枪", "三爵士厄运小姐", "十级女枪"] }, boards: {
     "00000000-0000-4000-8000-000000000006": "lv8-6-classical",

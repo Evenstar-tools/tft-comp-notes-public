@@ -38191,6 +38191,380 @@
         "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d"
       ],
       "summaryBlockId": "bodyguard-jax-seraphine-intro"
+    },
+    {
+      "id": "pentakill-mordekaiser",
+      "title": "五杀铁男",
+      "category": "次选成熟阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "pentakill-mordekaiser-summary",
+          "type": "text",
+          "text": "有连胜经济上九，羊刀和战士装齐，五杀牌来得顺时可以玩。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "有连胜经济上九，羊刀和战士装齐，五杀牌来得顺时可以玩。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv8-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 凯尔过渡",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 凯尔过渡"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv8-plan",
+          "type": "text",
+          "text": "先找两星凯尔拿羊刀、两星约里克接肉装。让不同的五杀棋子合计达到 9 星，解锁莫德凯撒。铁男一星先挂羁绊，凯尔和约里克能稳血就存钱上九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先找两星凯尔拿羊刀、两星约里克接肉装。让不同的五杀棋子合计达到 9 星，解锁莫德凯撒。铁男一星先挂羁绊，凯尔和约里克能稳血就存钱上九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 五杀铁男",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 五杀铁男"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-plan-unlock",
+          "type": "text",
+          "text": "不同的五杀棋子合计达到 9 星即可解锁莫德凯撒，同名棋子只计一次。九级搜两星莫德凯撒，再把凯尔的羊刀交给他，补上饮血和夜刃。盖伦没两星时，约里克继续扛前排。肉装优先保住前排，再补梅尔的破魔抗和重伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "不同的五杀棋子合计达到 9 星即可解锁莫德凯撒，同名棋子只计一次。九级搜两星莫德凯撒，再把凯尔的羊刀交给他，补上饮血和夜刃。盖伦没两星时，约里克继续扛前排。肉装优先保住前排，再补梅尔的破魔抗和重伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-loadouts",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv8-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 凯尔过渡\n主C：凯尔。鬼索的狂暴之刃、强袭者的链枷、珠光护手。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 凯尔过渡\n主C：凯尔。鬼索的狂暴之刃、强袭者的链枷、珠光护手。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五杀铁男\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：梅尔。虚空之杖、莫雷洛秘典、珠光护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五杀铁男\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：梅尔。虚空之杖、莫雷洛秘典、珠光护手。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+          "name": "九级 · 五杀铁男",
+          "category": "高费阵容",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:40:37.180Z",
+          "sectionId": "pentakill-mordekaiser",
+          "pieces": [
+            {
+              "instanceId": "c1979233-d282-440d-9e2f-7c6c20c30ded",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "dcad4f41-4290-4b70-a202-b3d62af10b70",
+              "unitId": "rell",
+              "position": 2,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "3596deb5-86b7-48e3-aaac-a3e27d8155cb",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "872193b5-30e9-4d46-81b1-bea442326489",
+              "unitId": "viego",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a688a788-443e-4d97-a5ce-d9057dcccfe3",
+              "unitId": "olaf",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e5f5211c-8b88-4d3f-be47-e209649200d1",
+              "unitId": "mordekaiser",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "279636de-897c-4334-9513-847066dcfaa1",
+              "unitId": "mel",
+              "position": 21,
+              "stars": 1,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "b6fa6d3f-ddd1-4079-b0ee-f5e8e87aa383",
+              "unitId": "karthus",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8eff4f4d-4a32-47d3-97b5-6a2fdd719064",
+              "unitId": "nidalee",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "624ae249-b175-4512-9039-30f53e4c1aa6",
+          "name": "八级 · 凯尔过渡",
+          "category": "高费阵容",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-09T06:41:26.079Z",
+          "sectionId": "pentakill-mordekaiser",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "40cdc8b9-f662-4650-ace8-563c74ff8f49",
+              "unitId": "locke",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "60568597-3428-4484-91ae-c4cad9def9fb",
+              "unitId": "swain",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e4ad495a-b32d-4a53-b7d2-44f7e8823fb9",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "e24d9fe9-abac-461d-8dca-9c80f5a206e8",
+              "unitId": "viego",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "77114337-f5e3-4d53-b95e-869204a872f7",
+              "unitId": "olaf",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "04233c3f-8501-44f5-8a4f-911d7db84da2",
+              "unitId": "mordekaiser",
+              "position": 7,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "481ac9a3-5c73-4c11-915c-f1f252991218",
+              "unitId": "karthus",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "822d6f17-3617-453c-bc04-87aeb89810b6",
+              "unitId": "kayle",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_PowerGauntlet",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "name": "九级 · 五杀铁男",
+        "category": "高费阵容",
+        "notes": "",
+        "revision": 1,
+        "updatedAt": "2026-12-09T05:40:37.180Z",
+        "sectionId": "pentakill-mordekaiser",
+        "pieces": [
+          {
+            "instanceId": "c1979233-d282-440d-9e2f-7c6c20c30ded",
+            "unitId": "garen",
+            "position": 1,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SteraksGage",
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Crownguard"
+            ]
+          },
+          {
+            "instanceId": "dcad4f41-4290-4b70-a202-b3d62af10b70",
+            "unitId": "rell",
+            "position": 2,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "3596deb5-86b7-48e3-aaac-a3e27d8155cb",
+            "unitId": "yorick",
+            "position": 3,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "872193b5-30e9-4d46-81b1-bea442326489",
+            "unitId": "viego",
+            "position": 5,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "a688a788-443e-4d97-a5ce-d9057dcccfe3",
+            "unitId": "olaf",
+            "position": 6,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "e5f5211c-8b88-4d3f-be47-e209649200d1",
+            "unitId": "mordekaiser",
+            "position": 7,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_GuardianAngel"
+            ]
+          },
+          {
+            "instanceId": "279636de-897c-4334-9513-847066dcfaa1",
+            "unitId": "mel",
+            "position": 21,
+            "stars": 1,
+            "items": [
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          },
+          {
+            "instanceId": "b6fa6d3f-ddd1-4079-b0ee-f5e8e87aa383",
+            "unitId": "karthus",
+            "position": 24,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "8eff4f4d-4a32-47d3-97b5-6a2fdd719064",
+            "unitId": "nidalee",
+            "position": 27,
+            "stars": 1,
+            "items": []
+          }
+        ]
+      },
+      "summaryBlockId": "pentakill-mordekaiser-summary",
+      "primaryTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+      "stageTeamIds": [
+        "624ae249-b175-4512-9039-30f53e4c1aa6"
+      ]
     }
   ],
   "season": {

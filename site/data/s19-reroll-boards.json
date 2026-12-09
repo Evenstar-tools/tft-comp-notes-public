@@ -5123,5 +5123,27 @@
         "boardRole": "stage"
       }
     ]
+  },
+  {
+    "sectionId": "pentakill-mordekaiser",
+    "stages": [
+      {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "name": "九级 · 五杀铁男",
+        "boardRole": "variant",
+        "notes": "",
+        "reference": {
+          "name": "DataTFT · 五杀乐队莫德凯撒",
+          "url": "https://jcc.datatft.com/team-builder/BVi3BbBwBmCeGDVfFYaGUCHVe3BeBaBZVjU3BfBoBpYUebVYs19"
+        }
+      },
+      {
+        "teamId": "624ae249-b175-4512-9039-30f53e4c1aa6",
+        "name": "八级 · 凯尔过渡",
+        "parentTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "boardRole": "stage",
+        "notes": ""
+      }
+    ]
   }
 ]

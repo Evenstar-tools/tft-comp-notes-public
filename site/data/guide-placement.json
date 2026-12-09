@@ -11102,6 +11102,167 @@
       "mean": 2.84,
       "topFourRate": 0.899749373433584,
       "winRate": 0.11278195488721804
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "kind": "core",
+        "traits": {
+          "pentakill": 5
+        },
+        "coreRoster": [
+          "mordekaiser",
+          "karthus",
+          "yorick"
+        ]
+      },
+      "roster": [
+        "karthus",
+        "mordekaiser",
+        "yorick"
+      ],
+      "sampleScope": "5 五杀乐队 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限结算人口、星级和装备",
+      "games": 4355,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        313,
+        474,
+        562,
+        622,
+        650,
+        694,
+        610,
+        430
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 4.72,
+      "topFourRate": 0.4525832376578645,
+      "winRate": 0.07187141216991963
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "kind": "fixed",
+        "traits": {
+          "pentakill": 5
+        },
+        "population": 9
+      },
+      "roster": [
+        "garen",
+        "karthus",
+        "mel",
+        "mordekaiser",
+        "nidalee",
+        "olaf",
+        "rell",
+        "viego",
+        "yorick"
+      ],
+      "population": 9,
+      "sampleScope": "9级固定名单 · 星级、装备不限",
+      "games": 145,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        15,
+        29,
+        32,
+        29,
+        18,
+        12,
+        6,
+        4
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 3.59,
+      "topFourRate": 0.7241379310344828,
+      "winRate": 0.10344827586206896
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "kind": "core",
+        "traits": {
+          "pentakill": 5
+        },
+        "coreRoster": [
+          "mordekaiser",
+          "karthus",
+          "yorick"
+        ],
+        "units": [
+          {
+            "unitId": "mordekaiser",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "karthus",
+        "mordekaiser",
+        "yorick"
+      ],
+      "sampleScope": "5 五杀乐队 · 铁男三格装备，卡尔萨斯、约里克同场 · 不限结算人口和星级",
+      "games": 2875,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        227,
+        357,
+        389,
+        419,
+        434,
+        437,
+        375,
+        237
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 4.56,
+      "topFourRate": 0.4841739130434783,
+      "winRate": 0.07895652173913044,
+      "detailOnly": true,
+      "sampleLabel": "铁男三件装"
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "624ae249-b175-4512-9039-30f53e4c1aa6",
+        "kind": "fixed",
+        "traits": {
+          "pentakill": 5
+        },
+        "population": 8
+      },
+      "roster": [
+        "karthus",
+        "kayle",
+        "locke",
+        "mordekaiser",
+        "olaf",
+        "swain",
+        "viego",
+        "yorick"
+      ],
+      "population": 8,
+      "sampleScope": "8级固定名单 · 星级、装备不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "games": 388,
+      "placementCounts": [
+        0,
+        2,
+        6,
+        39,
+        46,
+        94,
+        120,
+        81
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 6.34,
+      "topFourRate": 0.1211340206185567,
+      "winRate": 0.0
     }
   ],
   "renataNasusReference": {
