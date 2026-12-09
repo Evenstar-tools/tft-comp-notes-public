@@ -7500,5 +7500,40 @@
         ]
       }
     ]
+  },
+  "sample-block-1180": {
+    "summaryId": "tango-smeech-opening",
+    "groups": [
+      {
+        "afterImage": null,
+        "blocks": [
+          {
+            "id": "tango-jazz-variant-heading",
+            "type": "heading",
+            "level": 3,
+            "text": "九级 · 探戈爵士卡牌成型",
+            "elements": [
+              {
+                "text_run": {
+                  "content": "九级 · 探戈爵士卡牌成型"
+                }
+              }
+            ]
+          },
+          {
+            "id": "tango-jazz-variant-decision",
+            "type": "text",
+            "text": "白金以上更常见的是史密奇吸血鬼路线，九级先凑齐爵士牌时可留这盘。",
+            "elements": [
+              {
+                "text_run": {
+                  "content": "白金以上更常见的是史密奇吸血鬼路线，九级先凑齐爵士牌时可留这盘。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

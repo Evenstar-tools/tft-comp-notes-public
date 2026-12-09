@@ -28624,13 +28624,13 @@
       "category": "高费阵容",
       "blocks": [
         {
-          "id": "sample-block-1185",
+          "id": "tango-smeech-opening",
           "type": "text",
-          "text": "高经济羊刀法装局才进，八级跳过一星崔斯特直接存钱上九；卡牌上场后每回合至少刷一次商店领被动奖励。",
+          "text": "羊刀能早做、前期能连胜且有望存够 85 金开派克，再走史密奇吸血鬼卡牌。",
           "elements": [
             {
               "text_run": {
-                "content": "高经济羊刀法装局才进，八级跳过一星崔斯特直接存钱上九；卡牌上场后每回合至少刷一次商店领被动奖励。"
+                "content": "羊刀能早做、前期能连胜且有望存够 85 金开派克，再走史密奇吸血鬼卡牌。"
               }
             }
           ]
@@ -28643,31 +28643,6 @@
             {
               "text_run": {
                 "content": "打法：95"
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-1189",
-          "type": "heading",
-          "level": 3,
-          "text": "八级 · 阿狸稳血",
-          "elements": [
-            {
-              "text_run": {
-                "content": "八级 · 阿狸稳血"
-              }
-            }
-          ]
-        },
-        {
-          "id": "sample-block-1190",
-          "type": "text",
-          "text": "阿狸带卡牌装，希瓦娜带蒙多装。八级双两星稳血后上九，先找两星崔斯特。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "阿狸带卡牌装，希瓦娜带蒙多装。八级双两星稳血后上九，先找两星崔斯特。"
               }
             }
           ]
@@ -28688,11 +28663,11 @@
         {
           "id": "cba87570-8664-4067-9f73-10be6919d39e",
           "type": "text",
-          "text": "高经济强化、开局能走连胜且有羊刀散件、中期有望存出派克 85 金才进。早来卡蜜尔可走摇滚恶魔配主宰，也可用芸阿娜过渡；只有开局质量够打四连胜才提前拉 4，凯隐提前留一张作九级凑羁绊。",
+          "text": "早来卡蜜尔就用摇滚恶魔配主宰，薇恩或芸阿娜带羊刀过渡，剩余物理装留给史密奇或派克。",
           "elements": [
             {
               "text_run": {
-                "content": "高经济强化、开局能走连胜且有羊刀散件、中期有望存出派克 85 金才进。早来卡蜜尔可走摇滚恶魔配主宰，也可用芸阿娜过渡；只有开局质量够打四连胜才提前拉 4，凯隐提前留一张作九级凑羁绊。"
+                "content": "早来卡蜜尔就用摇滚恶魔配主宰，薇恩或芸阿娜带羊刀过渡，剩余物理装留给史密奇或派克。"
               }
             }
           ]
@@ -28700,11 +28675,11 @@
         {
           "id": "542cdc92-7869-44ce-bc64-20f09ebb6e45",
           "type": "text",
-          "text": "羊刀必备，薇恩接低费打工装，法装最后转崔斯特，余下物理装给史密奇或派克。七八级用薇恩锁血、七级加里奥主坦，差一张薇恩两星可小搜，稳得住就存钱上九；派克看战斗结束时能否留满 85 金，上八后可临时让前两排只站一人解锁弗拉基米尔。",
+          "text": "七八级靠薇恩和加里奥稳血，稳得住就存钱上九；回合结束留满 85 金开派克，八级前两排只站一人开弗拉基米尔。",
           "elements": [
             {
               "text_run": {
-                "content": "羊刀必备，薇恩接低费打工装，法装最后转崔斯特，余下物理装给史密奇或派克。七八级用薇恩锁血、七级加里奥主坦，差一张薇恩两星可小搜，稳得住就存钱上九；派克看战斗结束时能否留满 85 金，上八后可临时让前两排只站一人解锁弗拉基米尔。"
+                "content": "七八级靠薇恩和加里奥稳血，稳得住就存钱上九；回合结束留满 85 金开派克，八级前两排只站一人开弗拉基米尔。"
               }
             }
           ]
@@ -28712,11 +28687,11 @@
         {
           "id": "eb75ece5-1bcf-4b2a-b17d-493b0b0e7a0c",
           "type": "text",
-          "text": "上九用凯隐和临时爵士乐／R&B 等补到 9 个非唯一羁绊，开出史密奇后再同格换回终局牌；崔斯特上场后每回合刷商店领被动，和弗拉基米尔靠着站吃探戈攻速。缺减抗可用虚空之杖换科技枪，史密奇有条件再考虑夜之锋刃。",
+          "text": "九级用凯隐和临时羁绊补足 9 个非唯一羁绊开史密奇，再换回终盘；崔斯特贴弗拉基米尔吃探戈攻速，每回合刷一次商店。",
           "elements": [
             {
               "text_run": {
-                "content": "上九用凯隐和临时爵士乐／R&B 等补到 9 个非唯一羁绊，开出史密奇后再同格换回终局牌；崔斯特上场后每回合刷商店领被动，和弗拉基米尔靠着站吃探戈攻速。缺减抗可用虚空之杖换科技枪，史密奇有条件再考虑夜之锋刃。"
+                "content": "九级用凯隐和临时羁绊补足 9 个非唯一羁绊开史密奇，再换回终盘；崔斯特贴弗拉基米尔吃探戈攻速，每回合刷一次商店。"
               }
             }
           ]
@@ -28742,6 +28717,68 @@
             {
               "text_run": {
                 "content": "九级两星崔斯特和芮尔稳住、洛已解锁再升十；洛开不出别硬等，留九补质量或用巴德、薇恩、梅尔等补位。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-jazz-variant-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 探戈爵士卡牌成型",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 探戈爵士卡牌成型"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1185",
+          "type": "text",
+          "text": "高经济羊刀法装局才进，八级跳过一星崔斯特直接存钱上九；卡牌上场后每回合至少刷一次商店领被动奖励。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "高经济羊刀法装局才进，八级跳过一星崔斯特直接存钱上九；卡牌上场后每回合至少刷一次商店领被动奖励。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tango-jazz-variant-decision",
+          "type": "text",
+          "text": "白金以上更常见的是史密奇吸血鬼路线，九级先凑齐爵士牌时可留这盘。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "白金以上更常见的是史密奇吸血鬼路线，九级先凑齐爵士牌时可留这盘。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1189",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 阿狸稳血",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 阿狸稳血"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1190",
+          "type": "text",
+          "text": "阿狸带卡牌装，希瓦娜带蒙多装。八级双两星稳血后上九，先找两星崔斯特。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阿狸带卡牌装，希瓦娜带蒙多装。八级双两星稳血后上九，先找两星崔斯特。"
               }
             }
           ]
@@ -28811,174 +28848,12 @@
       "kind": "guide",
       "teams": [
         {
-          "id": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
-          "name": "九级 · 探戈爵士卡牌成型",
-          "category": "待分类",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-26T08:24:44Z",
-          "sectionId": "sample-block-1180",
-          "pieces": [
-            {
-              "instanceId": "b4ce3007-c7f7-4197-ae63-626429cfd26b",
-              "unitId": "dr-mundo",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Crownguard"
-              ]
-            },
-            {
-              "instanceId": "cbc739a2-90fd-48fb-8233-b9049218dab4",
-              "unitId": "nunu-willump",
-              "position": 1,
-              "stars": 2,
-              "items": [
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "51407f03-4e2c-41f9-b185-7bed8d24bffa",
-              "unitId": "galio",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "fb4d4640-196f-4f11-ac54-06c1561b1f24",
-              "unitId": "leona",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "bb254d93-7cc1-4be8-ac1b-206dab787773",
-              "unitId": "rell",
-              "position": 11,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "e6f11f1e-ac77-4909-a001-13a3f63263c2",
-              "unitId": "twisted-fate",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_StatikkShiv"
-              ]
-            },
-            {
-              "instanceId": "7ae62541-c15d-4275-9b2d-cec627ce5a52",
-              "unitId": "miss-fortune",
-              "position": 22,
-              "stars": 2,
-              "items": [
-                "TFT_Item_InfinityEdge"
-              ]
-            },
-            {
-              "instanceId": "b1082c3e-7253-4c7b-9f7d-08d71ccd98c3",
-              "unitId": "lucian",
-              "position": 24,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "dc253227-be95-4c6c-a52e-8f9b5fbc836d",
-              "unitId": "bard",
-              "position": 27,
-              "stars": 2,
-              "items": []
-            }
-          ]
-        },
-        {
-          "id": "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
-          "name": "八级 · 阿狸稳血",
-          "category": "待分类",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-26T08:24:44Z",
-          "sectionId": "sample-block-1180",
-          "pieces": [
-            {
-              "instanceId": "03d2fe24-9495-469d-af45-e982fe1e944a",
-              "unitId": "shyvana",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Crownguard"
-              ]
-            },
-            {
-              "instanceId": "6a294472-c3c5-487b-a32b-1c0e52fc938b",
-              "unitId": "k-sante",
-              "position": 1,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "88224797-f4a2-42bd-99f7-10517487e7a2",
-              "unitId": "leona",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "3e8a6173-829f-4385-a722-95409c34661e",
-              "unitId": "galio",
-              "position": 5,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "f1b0a16e-0420-4e4e-b2bd-686dca0ae6f4",
-              "unitId": "ahri",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_StatikkShiv"
-              ]
-            },
-            {
-              "instanceId": "4fe11ead-ce3c-41da-8192-fd60d67de6ce",
-              "unitId": "senna",
-              "position": 22,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "01ad515c-ea9d-4134-b1c9-6db9c9475eb0",
-              "unitId": "lucian",
-              "position": 24,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "2857cc4a-75a0-4d7e-9d2d-42e3ac7909f6",
-              "unitId": "bard",
-              "position": 27,
-              "stars": 2,
-              "items": []
-            }
-          ]
-        },
-        {
           "id": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
           "name": "九级 · 史密奇吸血鬼卡牌",
           "category": "待分类",
           "revision": 1,
           "updatedAt": "2026-12-06T09:40:00Z",
           "sectionId": "sample-block-1180",
-          "boardRole": "variant",
           "pieces": [
             {
               "instanceId": "3e0c880c-4280-418b-894b-3669bb612a6e",
@@ -29177,99 +29052,278 @@
             }
           ],
           "notes": "九级两星崔斯特与芮尔稳住且已解锁洛再拉十；洛开不出就留九补质量，或按来牌用巴德、薇恩、梅尔补位。"
+        },
+        {
+          "id": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+          "name": "九级 · 探戈爵士卡牌成型",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-11-26T08:24:44Z",
+          "sectionId": "sample-block-1180",
+          "pieces": [
+            {
+              "instanceId": "b4ce3007-c7f7-4197-ae63-626429cfd26b",
+              "unitId": "dr-mundo",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "cbc739a2-90fd-48fb-8233-b9049218dab4",
+              "unitId": "nunu-willump",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "51407f03-4e2c-41f9-b185-7bed8d24bffa",
+              "unitId": "galio",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fb4d4640-196f-4f11-ac54-06c1561b1f24",
+              "unitId": "leona",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "bb254d93-7cc1-4be8-ac1b-206dab787773",
+              "unitId": "rell",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e6f11f1e-ac77-4909-a001-13a3f63263c2",
+              "unitId": "twisted-fate",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "7ae62541-c15d-4275-9b2d-cec627ce5a52",
+              "unitId": "miss-fortune",
+              "position": 22,
+              "stars": 2,
+              "items": [
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "b1082c3e-7253-4c7b-9f7d-08d71ccd98c3",
+              "unitId": "lucian",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dc253227-be95-4c6c-a52e-8f9b5fbc836d",
+              "unitId": "bard",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "variant"
+        },
+        {
+          "id": "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
+          "name": "八级 · 阿狸稳血",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-11-26T08:24:44Z",
+          "sectionId": "sample-block-1180",
+          "pieces": [
+            {
+              "instanceId": "03d2fe24-9495-469d-af45-e982fe1e944a",
+              "unitId": "shyvana",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "6a294472-c3c5-487b-a32b-1c0e52fc938b",
+              "unitId": "k-sante",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "88224797-f4a2-42bd-99f7-10517487e7a2",
+              "unitId": "leona",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3e8a6173-829f-4385-a722-95409c34661e",
+              "unitId": "galio",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f1b0a16e-0420-4e4e-b2bd-686dca0ae6f4",
+              "unitId": "ahri",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "4fe11ead-ce3c-41da-8192-fd60d67de6ce",
+              "unitId": "senna",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "01ad515c-ea9d-4134-b1c9-6db9c9475eb0",
+              "unitId": "lucian",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2857cc4a-75a0-4d7e-9d2d-42e3ac7909f6",
+              "unitId": "bard",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
         }
       ],
       "team": {
-        "id": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
-        "name": "九级 · 探戈爵士卡牌成型",
+        "id": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "name": "九级 · 史密奇吸血鬼卡牌",
         "category": "待分类",
-        "notes": "",
         "revision": 1,
-        "updatedAt": "2026-11-26T08:24:44Z",
+        "updatedAt": "2026-12-06T09:40:00Z",
         "sectionId": "sample-block-1180",
         "pieces": [
           {
-            "instanceId": "b4ce3007-c7f7-4197-ae63-626429cfd26b",
-            "unitId": "dr-mundo",
-            "position": 3,
+            "instanceId": "3e0c880c-4280-418b-894b-3669bb612a6e",
+            "unitId": "rell",
+            "position": 4,
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Crownguard"
+              "TFT_Item_Redemption",
+              "TFT_Item_WarmogsArmor"
             ]
           },
           {
-            "instanceId": "cbc739a2-90fd-48fb-8233-b9049218dab4",
-            "unitId": "nunu-willump",
-            "position": 1,
+            "instanceId": "4e3d63ac-c683-422c-875e-42f9df08debc",
+            "unitId": "swain",
+            "position": 6,
             "stars": 2,
             "items": [
-              "TFT_Item_Redemption"
+              "TFT_Item_IonicSpark"
             ]
           },
           {
-            "instanceId": "51407f03-4e2c-41f9-b185-7bed8d24bffa",
+            "instanceId": "db06260c-dc16-4908-bfea-7f71fb471184",
             "unitId": "galio",
-            "position": 5,
+            "position": 10,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "fb4d4640-196f-4f11-ac54-06c1561b1f24",
-            "unitId": "leona",
+            "instanceId": "b9dc2d25-a8fc-4bb9-85bf-14ded2b85c08",
+            "unitId": "camille",
             "position": 9,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "bb254d93-7cc1-4be8-ac1b-206dab787773",
-            "unitId": "rell",
-            "position": 11,
+            "instanceId": "9ead4527-fad5-4cd5-b70f-71d15e1170fc",
+            "unitId": "pyke",
+            "position": 7,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_LastWhisper"
+            ]
+          },
+          {
+            "instanceId": "5fcc0dcd-79db-46cb-8e63-491a121b2a8f",
+            "unitId": "smeech",
+            "position": 13,
+            "stars": 1,
+            "items": [
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_SteraksGage",
+              "TFT_Item_TitansResolve"
+            ],
+            "alternate": {
+              "instanceId": "ea0f438e-02c7-4392-8d59-5957e33a2ca1",
+              "unitId": "kayn",
+              "stars": 1,
+              "items": []
+            }
+          },
+          {
+            "instanceId": "b086ed5d-a907-4e8d-88a6-3724e2ba54ec",
+            "unitId": "samira",
+            "position": 21,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "e6f11f1e-ac77-4909-a001-13a3f63263c2",
+            "instanceId": "51ba220f-a480-4acc-ab85-01726ab5b428",
+            "unitId": "vladimir",
+            "position": 26,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_AdaptiveHelm",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          },
+          {
+            "instanceId": "98359a03-45e8-4efb-93ab-a87fa23aaf74",
             "unitId": "twisted-fate",
-            "position": 21,
+            "position": 27,
             "stars": 2,
             "items": [
               "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_JeweledGauntlet",
-              "TFT_Item_StatikkShiv"
+              "TFT_Item_HextechGunblade",
+              "TFT_Item_RabadonsDeathcap"
             ]
-          },
-          {
-            "instanceId": "7ae62541-c15d-4275-9b2d-cec627ce5a52",
-            "unitId": "miss-fortune",
-            "position": 22,
-            "stars": 2,
-            "items": [
-              "TFT_Item_InfinityEdge"
-            ]
-          },
-          {
-            "instanceId": "b1082c3e-7253-4c7b-9f7d-08d71ccd98c3",
-            "unitId": "lucian",
-            "position": 24,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "dc253227-be95-4c6c-a52e-8f9b5fbc836d",
-            "unitId": "bard",
-            "position": 27,
-            "stars": 2,
-            "items": []
           }
-        ]
+        ],
+        "notes": "七八级薇恩打工锁血，留满 85 金开派克、前两排单站解锁弗拉基米尔；上九凯隐补 9 非唯一羁绊开史密奇后换回终局，卡牌邻弗拉基米尔吃探戈攻速。"
       },
-      "primaryTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+      "primaryTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
       "stageTeamIds": [
-        "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
         "74823877-3731-4b5b-8271-3d48df5ea911"
-      ]
+      ],
+      "summaryBlockId": "tango-smeech-opening"
     },
     {
       "id": "sample-block-1181",

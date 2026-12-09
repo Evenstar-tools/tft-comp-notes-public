@@ -27,6 +27,7 @@ interface State {
   jobs: { id: string; kind: string; status: string; updated_at: string }[];
   webDrafts: WebEditEntry[];
   mainSuggestions: GuideMainSuggestion[];
+  missingMainSamples: GuideMainSuggestion[];
   liveSource?: "repository" | "snapshot";
 }
 function PreviewChoices({ section, busy, save }: { section: Section; busy: boolean; save: (teamId: string, blockId: string, stages: string[]) => void }) {
@@ -222,9 +223,12 @@ export function PublicationManager() {
         <button type="button" aria-pressed={tab === "account"} onClick={() => setTab("account")}>我的账号</button>
       </div>
       {tab === "guides" && <>
-        {!!state?.mainSuggestions?.length && <section className="web-draft-list main-route-suggestions" aria-labelledby="main-route-suggestions">
-          <h2 id="main-route-suggestions">建议换主阵 <span>{state.mainSuggestions.length}</span></h2>
-          {state.mainSuggestions.map(suggestion => {
+        {[
+          { id: "main-route-suggestions", title: "建议换主阵", entries: state?.mainSuggestions },
+          { id: "missing-main-samples", title: "待补同口径样本", entries: state?.missingMainSamples },
+        ].map(({ id, title, entries }) => !!entries?.length && <section key={id} className="web-draft-list main-route-suggestions" aria-labelledby={id}>
+          <h2 id={id}>{title} <span>{entries.length}</span></h2>
+          {entries.map(suggestion => {
             const { candidate, main, reason, delta } = suggestion;
             const { sample } = candidate;
             const href = candidate.href + (candidate.href.includes("?") ? "&" : "?") + "ownerEdit=1";
@@ -232,13 +236,13 @@ export function PublicationManager() {
               <div>
                 <strong>{suggestion.title} · {candidate.title}</strong>
                 <small>{sample.scope} {sample.mean.toFixed(2)} · {sample.games.toLocaleString("zh-CN")} 场
-                  {reason === "better" ? ` · 均名低 ${delta?.toFixed(2)}` : " · 主阵暂无同口径样本"}</small>
+                  {reason === "better" ? ` · 均名低 ${delta.toFixed(2)}` : " · 主阵暂无同口径样本"}</small>
                 {main.sample && <small>主阵 · {main.title} · {main.sample.scope} {main.sample.mean.toFixed(2)} · {main.sample.games.toLocaleString("zh-CN")} 场</small>}
               </div>
               <a className="button" href={canPublish ? href : candidate.href} aria-label={`查看变种 ${suggestion.title} ${candidate.title}`}>查看变种</a>
             </div>;
           })}
-        </section>}
+        </section>)}
         <WebGuidePanel />
       </>}
       {tab === "members" && canManage && <MembersPanel />}

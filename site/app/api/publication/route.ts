@@ -64,6 +64,8 @@ export async function GET(request: Request) {
       )
       .all();
     const publicGuides = await publicGuidePublication();
+    const mainReviews = publicGuides ? guideMainSuggestions(publicGuides, familyStats, placement as unknown as PlacementBatch,
+      currentPatch, currentPatchRecommendations(publicGuides)?.reviewedRollingPatch) : [];
     return Response.json(
       {
         draft: await draftDocument(),
@@ -72,8 +74,8 @@ export async function GET(request: Request) {
         history: history.results,
         jobs: jobs.results,
         webDrafts: await listWebEdits(await ownerContentBasePublication(), "drafts"),
-        mainSuggestions: publicGuides ? guideMainSuggestions(publicGuides, familyStats, placement as unknown as PlacementBatch, currentPatch,
-          currentPatchRecommendations(publicGuides)?.reviewedRollingPatch) : [],
+        mainSuggestions: mainReviews.filter(review => review.reason === "better"),
+        missingMainSamples: mainReviews.filter(review => review.reason === "missing"),
       },
       { headers },
     );
