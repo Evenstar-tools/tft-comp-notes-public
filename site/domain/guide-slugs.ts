@@ -360,9 +360,16 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",
     "6308c680-360d-4afe-8326-bdd5b4622582": "lv8",
   } },
-  "ionic-prodigy-lux": { slug: "ionic-prodigy-lux", searchAliases: { "lv6": ["离子拉克丝"] }, boards: {
+  "ionic-prodigy-lux": { slug: "ionic-prodigy-lux", searchAliases: {
+    "lv6": ["离子拉克丝"],
+    "lv8-prodigy": ["五天才拉克丝", "天才拉克丝", "拉克丝蚂蚱", "拉克斯"],
+  }, boards: {
     "a281cc9a-3387-42fb-b9e6-0146139e1069": "lv6",
     "7ca75194-155a-4f65-9d18-c27d7c8738dd": "lv8",
+    "6000df27-f54e-47fe-a167-9eb09f0de970": "lv6-reroll",
+    "832d93f7-e5c2-4079-8fd3-12758ff8332c": "lv7-prodigy",
+    "2075556c-cb1f-48d5-8428-2ad3f262910b": "lv8-prodigy",
+    "f1a251a5-b72c-40e2-b597-6f64a943790b": "lv9-mundo",
   } },
   "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七", "Sona Max Cap"] }, boards: {
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",

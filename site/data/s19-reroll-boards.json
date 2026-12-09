@@ -5154,5 +5154,141 @@
         "boardRole": "stage"
       }
     ]
+  },
+  {
+    "sectionId": "ionic-prodigy-lux",
+    "entryTeamId": "6000df27-f54e-47fe-a167-9eb09f0de970",
+    "stages": [
+      {
+        "teamId": "6000df27-f54e-47fe-a167-9eb09f0de970",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "6级 · 拉克丝追三",
+        "boardRole": "stage",
+        "notes": "3-2 上六先开三离子，拉克丝接近三星再留六。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "7级 · 五天才追玛尔扎哈",
+        "boardRole": "stage",
+        "notes": "先开出拉露恩，再把伊莉丝换下，卡利息追玛尔扎哈。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "8级 · 五天才三离子",
+        "boardRole": "stage",
+        "notes": "补两星希瓦娜分担第一波伤害，拉克丝和玛尔扎哈同侧打减魔抗的目标。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ],
+        "reference": {
+          "name": "LUM.GG「拉克丝天才」 · 八级名单",
+          "url": "https://lum.gg/zh-cn/tft/team/lux-prodigy"
+        }
+      },
+      {
+        "teamId": "f1a251a5-b72c-40e2-b597-6f64a943790b",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "9级 · 蒙多开经纪人",
+        "boardRole": "stage",
+        "notes": "五天才三离子稳住后再上九，给玛尔扎哈聚光灯。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ],
+        "ownEvidenceOnly": true
+      },
+      {
+        "teamId": "7ca75194-155a-4f65-9d18-c27d7c8738dd",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "八级 · 四主宰双法师补齐",
+        "boardRole": "variant",
+        "notes": "八级下玛尔扎哈转四主宰与双法师，约里克两星可替换艾克接主坦装。",
+        "ownEvidenceOnly": true
+      },
+      {
+        "teamId": "a281cc9a-3387-42fb-b9e6-0146139e1069",
+        "parentTeamId": "7ca75194-155a-4f65-9d18-c27d7c8738dd",
+        "name": "六级 · 离子天才拉克丝",
+        "boardRole": "stage",
+        "notes": "六级卡 50 金同追三星拉克丝与三星安妮，开三离子火花、三天才与双主宰。",
+        "entry": true,
+        "ownEvidenceOnly": true
+      }
+    ]
   }
 ]

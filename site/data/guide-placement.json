@@ -5777,6 +5777,303 @@
       "observedOn": "2026-12-09"
     },
     {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "full",
+        "teamId": "6000df27-f54e-47fe-a167-9eb09f0de970",
+        "population": 6
+      },
+      "roster": [
+        "annie",
+        "ekko",
+        "elise",
+        "lux",
+        "malzahar",
+        "swain"
+      ],
+      "population": 6,
+      "sampleScope": "6级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 18,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Elise19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        6,
+        6
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 6.78,
+      "topFourRate": 0.05555555555555555,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "full",
+        "teamId": "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+        "population": 7
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "swain"
+      ],
+      "population": 7,
+      "sampleScope": "7级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 26,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        1,
+        1,
+        4,
+        4,
+        5,
+        6,
+        3,
+        2
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 4.96,
+      "topFourRate": 0.38461538461538464,
+      "winRate": 0.038461538461538464
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "population": 8
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 163,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        13,
+        22,
+        41,
+        36,
+        29,
+        8,
+        10,
+        4
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 3.8,
+      "topFourRate": 0.6871165644171779,
+      "winRate": 0.07975460122699386
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "full",
+        "teamId": "f1a251a5-b72c-40e2-b597-6f64a943790b",
+        "population": 9
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "dr-mundo",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 34,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Annie19-1&unit=DA_DrMundo19-1&unit=DA_Ekko19-1&unit=DA_Lux19-1&unit=DA_Malzahar19-1&unit=DA_Neeko19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        4,
+        13,
+        9,
+        3,
+        4,
+        1,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 2.79,
+      "topFourRate": 0.8529411764705882,
+      "winRate": 0.11764705882352941
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "core",
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "coreRoster": [
+          "lux",
+          "malzahar"
+        ],
+        "traits": {
+          "prodigy": 5
+        },
+        "units": [
+          {
+            "unitId": "lux",
+            "stars": 3
+          }
+        ]
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 5 天才 · 三星拉克丝与玛尔扎哈同场",
+      "systemSample": true,
+      "games": 2960,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1_3&unit=DA_Malzahar19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        451,
+        536,
+        492,
+        450,
+        396,
+        298,
+        221,
+        116
+      ],
+      "observedOn": "2026-12-09",
+      "totalFinishes": 4199840,
+      "mean": 3.7304054054054054,
+      "topFourRate": 0.6516891891891892,
+      "winRate": 0.15236486486486486
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "core",
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "coreRoster": [
+          "lux",
+          "malzahar"
+        ],
+        "traits": {
+          "prodigy": 5
+        },
+        "units": [
+          {
+            "unitId": "lux",
+            "stars": 3,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 5 天才 · 三星三件拉克丝与玛尔扎哈同场",
+      "sampleLabel": "拉克丝三星三件",
+      "detailOnly": true,
+      "games": 1962,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1_3_3&unit=DA_Malzahar19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        289,
+        384,
+        365,
+        305,
+        267,
+        177,
+        115,
+        60
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 3.6,
+      "topFourRate": 0.6845056065239552,
+      "winRate": 0.1472986748216106
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "core",
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "coreRoster": [
+          "lux",
+          "malzahar"
+        ],
+        "traits": {
+          "prodigy": 5
+        },
+        "units": [
+          {
+            "unitId": "lux",
+            "stars": 3
+          },
+          {
+            "unitId": "malzahar",
+            "stars": 3
+          }
+        ]
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 5 天才 · 拉克丝与玛尔扎哈均三星",
+      "sampleLabel": "拉克丝与玛尔扎哈双三星",
+      "detailOnly": true,
+      "games": 1607,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1_3&unit=DA_Malzahar19-1_3&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        367,
+        343,
+        267,
+        237,
+        166,
+        124,
+        78,
+        25
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 3.19,
+      "topFourRate": 0.7554449284380834,
+      "winRate": 0.2283758556316117
+    },
+    {
       "sectionId": "renegade-qiyana-samira",
       "conditions": {
         "kind": "full",
