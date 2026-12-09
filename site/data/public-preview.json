@@ -33250,17 +33250,17 @@
     },
     {
       "id": "ionic-prodigy-lux",
-      "title": "离子天才拉克丝",
+      "title": "五天才拉克丝",
       "category": "慢搜阵容",
       "blocks": [
         {
           "id": "ionic-prodigy-lux-start",
           "type": "text",
-          "text": "胡牌再进：二阶段已有 3 张以上拉克丝或安妮且大棒水滴足才玩，六级尽早追双三稳血。",
+          "text": "二阶段拉克丝来得多，法爆或帽子有着落，可以走五天才。拉克丝少、玛尔扎哈先两星时，直接准备上七。",
           "elements": [
             {
               "text_run": {
-                "content": "胡牌再进：二阶段已有 3 张以上拉克丝或安妮且大棒水滴足才玩，六级尽早追双三稳血。"
+                "content": "二阶段拉克丝来得多，法爆或帽子有着落，可以走五天才。拉克丝少、玛尔扎哈先两星时，直接准备上七。"
               }
             }
           ]
@@ -33278,13 +33278,148 @@
           ]
         },
         {
-          "id": "ionic-prodigy-lux-roll",
+          "id": "ionic-prodigy-lux-baron",
           "type": "text",
-          "text": "3-2 拉六卡 50 金追三星拉克丝与安妮（艾克多顺带留），最晚 4-5 追出双三锁血。",
+          "text": "双追会耽误升人口。玛尔扎哈先两星、已拿到几件乐器且经济好，可以改走天才蚂蚱大龙。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2 拉六卡 50 金追三星拉克丝与安妮（艾克多顺带留），最晚 4-5 追出双三锁血。"
+                "content": "双追会耽误升人口。玛尔扎哈先两星、已拿到几件乐器且经济好，可以改走"
+              }
+            },
+            {
+              "text_run": {
+                "content": "天才蚂蚱大龙",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tft.example.com/guides/prodigy-baron?team=95-lv9"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-collab",
+          "type": "text",
+          "text": "合奏第 24 组可用拉克丝、布隆、韦鲁斯过渡，帮拉克丝追三。第 8 组用伊莉丝、玛尔扎哈加卡尔萨斯凑三；开出五天才后缺位置就下合奏。OP.GG 合奏统计汇总各组的整组对局样本。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "合奏第 "
+              }
+            },
+            {
+              "text_run": {
+                "content": "24 组",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tft.example.com/traits/medley?group=24"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "可用拉克丝、布隆、韦鲁斯过渡，帮拉克丝追三。第 "
+              }
+            },
+            {
+              "text_run": {
+                "content": "8 组",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tft.example.com/traits/medley?group=8"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "用伊莉丝、玛尔扎哈加卡尔萨斯凑三；开出五天才后缺位置就下合奏。"
+              }
+            },
+            {
+              "text_run": {
+                "content": "OP.GG 合奏统计",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://op.gg/zh-cn/tft/collab"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "汇总各组的整组对局样本。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-six",
+          "type": "heading",
+          "level": 3,
+          "text": "6级 · 拉克丝追三",
+          "elements": [
+            {
+              "text_run": {
+                "content": "6级 · 拉克丝追三"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-roll",
+          "type": "text",
+          "text": "3-2 升六先找两星拉克丝和艾克。法装先给两星妮蔻，肉装先给两星安妮，拉克丝和艾克到两星再接。拉克丝差一两张才留六追，前排扛不住先补两星斯维因。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "3-2 升六先找两星拉克丝和艾克。法装先给两星妮蔻，肉装先给两星安妮，拉克丝和艾克到两星再接。拉克丝差一两张才留六追，前排扛不住先补两星斯维因。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-seven",
+          "type": "heading",
+          "level": 3,
+          "text": "7级 · 五天才追玛尔扎哈",
+          "elements": [
+            {
+              "text_run": {
+                "content": "7级 · 五天才追玛尔扎哈"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-unlock",
+          "type": "text",
+          "text": "七级临时上妮蔻，和拉克丝、艾克、玛尔扎哈凑四名天才，刷新后买拉露恩。两星玛尔扎哈能稳血就留七追三；艾克来得密一起追，否则攒钱上八找两星希瓦娜。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级临时上妮蔻，和拉克丝、艾克、玛尔扎哈凑四名天才，刷新后买拉露恩。两星玛尔扎哈能稳血就留七追三；艾克来得密一起追，否则攒钱上八找两星希瓦娜。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-eight",
+          "type": "heading",
+          "level": 3,
+          "text": "8级 · 五天才三离子",
+          "elements": [
+            {
+              "text_run": {
+                "content": "8级 · 五天才三离子"
               }
             }
           ]
@@ -33292,11 +33427,86 @@
         {
           "id": "ionic-prodigy-lux-cap",
           "type": "text",
-          "text": "拉克丝青龙刀换蓝霸符或大天使；双三后上八转四主宰双法，艾克未三先用两星约里克接肉；拿到骑熊专属直接转骑熊安妮。",
+          "text": "拉克丝和玛尔扎哈放同边，优先打穿玛尔扎哈减过魔抗的前排。五天才已补回蓝，拉克丝缺链枷可换巨杀；别为了做第二件减抗拆掉输出装。两星希瓦娜带多余肉装，先让艾克接第一波。",
           "elements": [
             {
               "text_run": {
-                "content": "拉克丝青龙刀换蓝霸符或大天使；双三后上八转四主宰双法，艾克未三先用两星约里克接肉；拿到骑熊专属直接转骑熊安妮。"
+                "content": "拉克丝和玛尔扎哈放同边，优先打穿玛尔扎哈减过魔抗的前排。五天才已补回蓝，拉克丝缺链枷可换巨杀；别为了做第二件减抗拆掉输出装。两星希瓦娜带多余肉装，先让艾克接第一波。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-nine",
+          "type": "heading",
+          "level": 3,
+          "text": "9级 · 蒙多开经纪人",
+          "elements": [
+            {
+              "text_run": {
+                "content": "9级 · 蒙多开经纪人"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-mundo",
+          "type": "text",
+          "text": "八级已稳血、玛尔扎哈或艾克追到三星再考虑升九。蒙多开双经纪人，玛尔扎哈站聚光灯；蒙多没来先上两星蕾欧娜，位置和聚光灯不变。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级已稳血、玛尔扎哈或艾克追到三星再考虑升九。蒙多开双经纪人，玛尔扎哈站聚光灯；蒙多没来先上两星蕾欧娜，位置和聚光灯不变。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-six",
+          "type": "heading",
+          "level": 3,
+          "text": "六级 · 离子天才拉克丝",
+          "elements": [
+            {
+              "text_run": {
+                "content": "六级 · 离子天才拉克丝"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-six-note",
+          "type": "text",
+          "text": "安妮比玛尔扎哈来得顺，可以留六追拉克丝和安妮；前排肉装给三星安妮，希瓦娜来得早可补三离子。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮比玛尔扎哈来得顺，可以留六追拉克丝和安妮；前排肉装给三星安妮，希瓦娜来得早可补三离子。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-eight",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 四主宰双法师补齐",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四主宰双法师补齐"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-eight-note",
+          "type": "text",
+          "text": "安妮和拉克丝双三稳住再升八。卡尔萨斯接剩下的法装；艾克离三星远，先让两星扎克扛第二波。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮和拉克丝双三稳住再升八。卡尔萨斯接剩下的法装；艾克离三星远，先让两星扎克扛第二波。"
               }
             }
           ]
@@ -33310,6 +33520,54 @@
             {
               "text_run": {
                 "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv6-reroll",
+          "type": "text",
+          "text": "棋盘配装 · 6级 · 拉克丝追三\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 6级 · 拉克丝追三\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv7-prodigy",
+          "type": "text",
+          "text": "棋盘配装 · 7级 · 五天才追玛尔扎哈\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 7级 · 五天才追玛尔扎哈\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv8-prodigy",
+          "type": "text",
+          "text": "棋盘配装 · 8级 · 五天才三离子\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 8级 · 五天才三离子\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv9-mundo",
+          "type": "text",
+          "text": "棋盘配装 · 9级 · 蒙多开经纪人\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 9级 · 蒙多开经纪人\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
               }
             }
           ]
@@ -33341,6 +33599,308 @@
       ],
       "kind": "guide",
       "teams": [
+        {
+          "id": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+          "name": "8级 · 五天才三离子",
+          "category": "待分类",
+          "notes": "补两星希瓦娜分担第一波伤害，拉克丝和玛尔扎哈同侧打减魔抗的目标。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "7a3e8bf2-a051-4f16-9001-106544e348cc",
+              "unitId": "ekko",
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "983ec2e5-dfff-40f9-8cc4-389d024a65ea",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "021e659e-c3d4-441a-a322-aab65eac989b",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "7c5fdc15-b92c-4413-bbb6-850c9787beb3",
+              "unitId": "malzahar",
+              "stars": 3,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "15306cc5-7275-4aab-b8a4-5ed861b292a7",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "63f1ec48-a45c-48a5-8006-dd3b835f89e5",
+              "unitId": "neeko",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "dd52e01e-6790-4556-9f34-e038bd35ba5a",
+              "unitId": "alune",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            },
+            {
+              "instanceId": "a18c0d3d-ba0c-4d8e-9cb3-7ee430cc899e",
+              "unitId": "shyvana",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            }
+          ]
+        },
+        {
+          "id": "6000df27-f54e-47fe-a167-9eb09f0de970",
+          "name": "6级 · 拉克丝追三",
+          "category": "待分类",
+          "notes": "3-2 上六先开三离子，拉克丝接近三星再留六。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "356ebd78-7978-4965-8d0f-b52dca8b226f",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "79aee7d1-9154-49ea-bfa2-f26b9489ddce",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "6a3688ea-8cf2-4b6d-a012-8638a99a627a",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "f1e00e85-34de-445d-bfce-6d7904de69c9",
+              "unitId": "malzahar",
+              "stars": 2,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "c8f3ad8b-e90b-4721-96d7-43adaba0bd93",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "9a86e40f-9b80-458f-b185-27852689aa56",
+              "unitId": "elise",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            }
+          ]
+        },
+        {
+          "id": "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+          "name": "7级 · 五天才追玛尔扎哈",
+          "category": "待分类",
+          "notes": "先开出拉露恩，再把伊莉丝换下，卡利息追玛尔扎哈。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "4a576838-1b5c-42ab-8c19-9e9896405878",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "3bbe9873-b551-4809-ba58-4fb4efc2d084",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "d51156d1-7f41-40f6-a732-89c37961a25e",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "cdb37e77-c807-4be7-8031-b2b966a9402a",
+              "unitId": "malzahar",
+              "stars": 3,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "9c4d6c2b-fc6a-416a-acbf-0e02f79986ea",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "37b6cf5b-a861-404b-84aa-b8d501113c8a",
+              "unitId": "neeko",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "1eba1792-7d0c-4e6f-a26b-4c449294a6ff",
+              "unitId": "alune",
+              "stars": 1,
+              "items": [],
+              "position": 21
+            }
+          ]
+        },
+        {
+          "id": "f1a251a5-b72c-40e2-b597-6f64a943790b",
+          "name": "9级 · 蒙多开经纪人",
+          "category": "待分类",
+          "notes": "五天才三离子稳住后再上九，给玛尔扎哈聚光灯。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "458330cf-7ce5-4d9b-bb85-4980dfb3e963",
+              "unitId": "ekko",
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "47cc9331-c25e-4860-9bd0-6a88fb75a4f2",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "982800c0-da96-4280-acaa-7264ac7f6e57",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "b3c8d7f7-0a4e-4c02-b4c2-9db26a91ea60",
+              "unitId": "malzahar",
+              "stars": 3,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "675044eb-01fc-405c-9e6a-f5f4cfe2547f",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "10a85d01-b89c-417a-9d22-cdbdc397654e",
+              "unitId": "neeko",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "7c5e4bb3-c671-4705-9baa-4ce967eed848",
+              "unitId": "alune",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            },
+            {
+              "instanceId": "9200ca5a-4afb-44d5-a5ef-1109e5b83041",
+              "unitId": "shyvana",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "2083183b-4377-4bf5-90ee-d4f93e871ff3",
+              "unitId": "dr-mundo",
+              "stars": 2,
+              "items": [],
+              "position": 12
+            }
+          ]
+        },
         {
           "id": "a281cc9a-3387-42fb-b9e6-0146139e1069",
           "name": "六级 · 离子天才拉克丝",
@@ -33493,69 +34053,90 @@
         }
       ],
       "team": {
-        "id": "a281cc9a-3387-42fb-b9e6-0146139e1069",
-        "name": "六级 · 离子天才拉克丝",
+        "id": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "8级 · 五天才三离子",
         "category": "待分类",
-        "notes": "六级卡 50 金同追三星拉克丝与三星安妮，开三离子火花、三天才与双主宰。",
+        "notes": "补两星希瓦娜分担第一波伤害，拉克丝和玛尔扎哈同侧打减魔抗的目标。",
         "revision": 1,
-        "updatedAt": "2026-11-27T15:17:47.000Z",
+        "updatedAt": "2026-12-09T05:50:06Z",
         "sectionId": "ionic-prodigy-lux",
         "pieces": [
           {
-            "instanceId": "7cc4dab6-6df5-4131-97d5-0b5473064b24",
-            "unitId": "annie",
-            "position": 3,
+            "instanceId": "7a3e8bf2-a051-4f16-9001-106544e348cc",
+            "unitId": "ekko",
             "stars": 3,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Crownguard",
               "TFT_Item_Redemption"
-            ]
+            ],
+            "position": 3
           },
           {
-            "instanceId": "0e909918-1a04-4dc0-9b1c-60a1aae393f7",
-            "unitId": "ekko",
-            "position": 9,
+            "instanceId": "983ec2e5-dfff-40f9-8cc4-389d024a65ea",
+            "unitId": "swain",
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 5
           },
           {
-            "instanceId": "3fd9be26-8c26-47d7-bc6f-0f44309b0718",
-            "unitId": "braum",
-            "position": 10,
+            "instanceId": "021e659e-c3d4-441a-a322-aab65eac989b",
+            "unitId": "annie",
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 10
           },
           {
-            "instanceId": "0e22643d-db41-4b78-a2e3-34024c2c9557",
-            "unitId": "shyvana",
-            "position": 11,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "d093ae35-5736-4401-902e-6d6cf49ad7e8",
+            "instanceId": "7c5fdc15-b92c-4413-bbb6-850c9787beb3",
             "unitId": "malzahar",
-            "position": 21,
-            "stars": 2,
-            "items": []
+            "stars": 3,
+            "items": [
+              "TFT_Item_HextechGunblade",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_PowerGauntlet"
+            ],
+            "position": 25
           },
           {
-            "instanceId": "9969c477-2fae-4376-89b8-8797f7a07745",
+            "instanceId": "15306cc5-7275-4aab-b8a4-5ed861b292a7",
             "unitId": "lux",
-            "position": 27,
             "stars": 3,
             "items": [
               "TFT_Item_JeweledGauntlet",
-              "TFT_Item_StatikkShiv",
-              "TFT_Item_SpearOfShojin"
-            ]
+              "TFT_Item_RabadonsDeathcap",
+              "TFT_Item_PowerGauntlet"
+            ],
+            "position": 27
+          },
+          {
+            "instanceId": "63f1ec48-a45c-48a5-8006-dd3b835f89e5",
+            "unitId": "neeko",
+            "stars": 2,
+            "items": [],
+            "position": 8
+          },
+          {
+            "instanceId": "dd52e01e-6790-4556-9f34-e038bd35ba5a",
+            "unitId": "alune",
+            "stars": 2,
+            "items": [],
+            "position": 21
+          },
+          {
+            "instanceId": "a18c0d3d-ba0c-4d8e-9cb3-7ee430cc899e",
+            "unitId": "shyvana",
+            "stars": 2,
+            "items": [],
+            "position": 1
           }
         ]
       },
-      "primaryTeamId": "a281cc9a-3387-42fb-b9e6-0146139e1069",
+      "primaryTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
       "stageTeamIds": [
-        "7ca75194-155a-4f65-9d18-c27d7c8738dd"
+        "6000df27-f54e-47fe-a167-9eb09f0de970",
+        "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+        "f1a251a5-b72c-40e2-b597-6f64a943790b",
+        "a281cc9a-3387-42fb-b9e6-0146139e1069"
       ],
       "summaryBlockId": "ionic-prodigy-lux-start"
     },
