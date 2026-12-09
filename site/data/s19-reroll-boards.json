@@ -760,6 +760,14 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "afe59dfe-e62e-4490-ad62-6f26d93e0378",
+        "parentTeamId": "00000000-0000-4000-8000-000000000091",
+        "name": "八级 · 伊芙琳芬妮 K/DA",
+        "boardRole": "variant",
+        "notes": "莉莉娅三星再转。伊芙琳先到就留牌，前排掉血时先搜两星酒桶接肉装。",
+        "ownEvidenceOnly": true
       }
     ],
     "edits": [
@@ -1014,11 +1022,18 @@
         "notes": "五级追三星奥拉夫，缺安妮先用佐伊开双法师。"
       },
       {
-        "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
-        "name": "八级 · 六主宰三海之歌",
+        "teamId": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
+        "parentTeamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "name": "九级 · 六主宰三海之歌",
         "boardRole": "stage",
-        "parentTeamId": "00000000-0000-4000-8000-000000000097",
-        "notes": "有布隆、格雷福斯就换下艾克和纳尔，开六主宰、三海之歌。塔里克带薄暮，格雷福斯带红霸符。",
+        "notes": "七级及以上战后存够 85 金解锁派克，九级补派克接余装。"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000097",
+        "parentTeamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "name": "八级六主宰",
+        "boardRole": "stage",
+        "notes": "布隆或格雷福斯没来，先用两星纳尔、艾克稳场，轻语纳尔跟奥拉夫集火。",
         "ownEvidenceOnly": true
       }
     ],
@@ -1097,10 +1112,10 @@
       },
       {
         "teamId": "e37e7094-74df-4839-a1ca-e9005bbee85f",
-        "parentTeamId": "00000000-0000-4000-8000-000000000061",
+        "parentTeamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
         "boardRole": "stage",
         "name": "九级 · 七心之钢",
-        "notes": "先留两星拉露恩开厄斐琉斯。九级上厄斐琉斯，悠米、俄洛伊换伊莉丝和蕾欧娜，奎桑提继续扛。",
+        "notes": "八级七心稳住后再升九，补伊莉丝开双泰坦。",
         "pieces": [
           {
             "unitId": "sett",
@@ -1198,6 +1213,14 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000061",
+        "parentTeamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
+        "name": "八级五心之钢",
+        "boardRole": "variant",
+        "notes": "没解锁厄斐琉斯时先用五心之钢过渡。",
+        "ownEvidenceOnly": true
       }
     ]
   },
@@ -2689,6 +2712,14 @@
         "boardRole": "stage",
         "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
         "notes": "梅尔没到，先上两星斯维因开双法师。"
+      },
+      {
+        "teamId": "fbfc0147-bc46-4fa4-a0a2-25b10bfcdb09",
+        "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
+        "name": "八级 · 五离子奎桑提",
+        "boardRole": "variant",
+        "notes": "八级同样带熊时，五离子样本平均名次更靠前。这份固定名单样本较少，先在斯维因、艾克两星时用。",
+        "ownEvidenceOnly": true
       }
     ],
     "edits": [
@@ -5121,6 +5152,164 @@
         "parentTeamId": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
         "name": "9级 · 开合奏解史密奇",
         "boardRole": "stage"
+      }
+    ]
+  },
+  {
+    "sectionId": "ionic-prodigy-lux",
+    "entryTeamId": "6000df27-f54e-47fe-a167-9eb09f0de970",
+    "stages": [
+      {
+        "teamId": "6000df27-f54e-47fe-a167-9eb09f0de970",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "6级 · 拉克丝追三",
+        "boardRole": "stage",
+        "notes": "3-2 上六先开三离子，拉克丝接近三星再留六。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "7级 · 五天才追玛尔扎哈",
+        "boardRole": "stage",
+        "notes": "先开出拉露恩，再把伊莉丝换下，卡利息追玛尔扎哈。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "8级 · 五天才三离子",
+        "boardRole": "stage",
+        "notes": "补两星希瓦娜分担第一波伤害，拉克丝和玛尔扎哈同侧打减魔抗的目标。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ],
+        "reference": {
+          "name": "LUM.GG「拉克丝天才」 · 八级名单",
+          "url": "https://lum.gg/zh-cn/tft/team/lux-prodigy"
+        }
+      },
+      {
+        "teamId": "f1a251a5-b72c-40e2-b597-6f64a943790b",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "9级 · 蒙多开经纪人",
+        "boardRole": "stage",
+        "notes": "五天才三离子稳住后再上九，给玛尔扎哈聚光灯。",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "lux"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "ekko"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "malzahar"
+            ]
+          }
+        ],
+        "ownEvidenceOnly": true
+      },
+      {
+        "teamId": "7ca75194-155a-4f65-9d18-c27d7c8738dd",
+        "parentTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "八级 · 四主宰双法师补齐",
+        "boardRole": "variant",
+        "notes": "八级下玛尔扎哈转四主宰与双法师，约里克两星可替换艾克接主坦装。",
+        "ownEvidenceOnly": true
+      },
+      {
+        "teamId": "a281cc9a-3387-42fb-b9e6-0146139e1069",
+        "parentTeamId": "7ca75194-155a-4f65-9d18-c27d7c8738dd",
+        "name": "六级 · 离子天才拉克丝",
+        "boardRole": "stage",
+        "notes": "六级卡 50 金同追三星拉克丝与三星安妮，开三离子火花、三天才与双主宰。",
+        "entry": true,
+        "ownEvidenceOnly": true
+      }
+    ]
+  },
+  {
+    "sectionId": "pentakill-mordekaiser",
+    "stages": [
+      {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "name": "九级 · 五杀铁男",
+        "boardRole": "variant",
+        "notes": "",
+        "reference": {
+          "name": "DataTFT · 五杀乐队莫德凯撒",
+          "url": "https://jcc.datatft.com/team-builder/BVi3BbBwBmCeGDVfFYaGUCHVe3BeBaBZVjU3BfBoBpYUebVYs19"
+        }
+      },
+      {
+        "teamId": "624ae249-b175-4512-9039-30f53e4c1aa6",
+        "name": "八级 · 凯尔过渡",
+        "parentTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "boardRole": "stage",
+        "notes": ""
       }
     ]
   }

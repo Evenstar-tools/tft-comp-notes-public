@@ -161,6 +161,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000056": "lv5-4-guardian",
     "00000000-0000-4000-8000-000000000072": "lv5",
     "00000000-0000-4000-8000-000000000091": "lv8",
+    "afe59dfe-e62e-4490-ad62-6f26d93e0378": "lv8-evelynn-seraphine",
   } },
   "sample-block-0171": { slug: "lifeguard-renekton", searchAliases: { "lv8-ashe": ["救生员鳄鱼艾希", "鳄鱼艾希双C", "扎克三追", "鳄鱼艾希贾克斯"] }, boards: {
     "00000000-0000-4000-8000-000000000002": "lv8",
@@ -176,6 +177,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5": "lv8-seven-ionic",
     "3668cf87-59d4-444c-ac9a-c3da39ea816a": "lv9-mel",
     "5fbffcf8-a789-40e9-848c-7d039e389b20": "lv9-swain",
+    "fbfc0147-bc46-4fa4-a0a2-25b10bfcdb09": "lv8-five-ionic-ksante",
   } },
   "sample-block-0273": { slug: "bite-elise", boards: {
     "00000000-0000-4000-8000-000000000073": "lv5",
@@ -199,11 +201,18 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000061": "lv8",
     "00000000-0000-4000-8000-000000000063": "lv5",
     "e37e7094-74df-4839-a1ca-e9005bbee85f": "lv9-heartsteel",
+    "fa42ec77-c55b-45ac-89ca-822d172ae052": "lv8-seven-heartsteel",
   } },
   "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温"] }, boards: {
     "00000000-0000-4000-8000-000000000007": "lv8",
     "00000000-0000-4000-8000-000000000031": "lv9",
     "c8b89ed3-59c9-407e-8991-26889b30a106": "lv9-five-ionic-gwen",
+  } },
+  "pentakill-mordekaiser": { slug: "pentakill-mordekaiser", searchAliases: {
+    "lv9": ["五杀铁男", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],
+  }, boards: {
+    "09c6f57b-7de3-4a88-a5ad-487a47204fc9": "lv9",
+    "624ae249-b175-4512-9039-30f53e4c1aa6": "lv8",
   } },
   "sample-block-0219": { slug: "pentakill-kayle", searchAliases: {
     "lv8-locke": ["三迅击鼓手三摇滚恶魔洛克", "三迅击洛克", "摇滚洛克", "洛克天使"],
@@ -215,6 +224,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000120": "lv8-jugg-zeri",
     "19b143ef-e315-4b8e-8081-31e13a6ec3f0": "lv8-locke",
     "7f18bb65-1662-403f-b1e2-fff9634c755f": "lv9-locke",
+    "09c6f57b-7de3-4a88-a5ad-487a47204fc9": "lv9-mordekaiser",
   } },
   "sample-block-0051": { slug: "classical-jhin", searchAliases: { "lv10-jazz-mf": ["三爵士女枪", "三爵士厄运小姐", "十级女枪"] }, boards: {
     "00000000-0000-4000-8000-000000000006": "lv8-6-classical",
@@ -357,9 +367,16 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "adc7fda0-b310-467b-98dd-3bd0134610cf": "lv7",
     "6308c680-360d-4afe-8326-bdd5b4622582": "lv8",
   } },
-  "ionic-prodigy-lux": { slug: "ionic-prodigy-lux", searchAliases: { "lv6": ["离子拉克丝"] }, boards: {
+  "ionic-prodigy-lux": { slug: "ionic-prodigy-lux", searchAliases: {
+    "lv6": ["离子拉克丝"],
+    "lv8-prodigy": ["五天才拉克丝", "天才拉克丝", "拉克丝蚂蚱", "拉克斯"],
+  }, boards: {
     "a281cc9a-3387-42fb-b9e6-0146139e1069": "lv6",
     "7ca75194-155a-4f65-9d18-c27d7c8738dd": "lv8",
+    "6000df27-f54e-47fe-a167-9eb09f0de970": "lv6-reroll",
+    "832d93f7-e5c2-4079-8fd3-12758ff8332c": "lv7-prodigy",
+    "2075556c-cb1f-48d5-8428-2ad3f262910b": "lv8-prodigy",
+    "f1a251a5-b72c-40e2-b597-6f64a943790b": "lv9-mundo",
   } },
   "medley-sona": { slug: "medley-sona", searchAliases: { "lv10": ["107", "107琴女", "合奏琴女", "琴女", "娑娜", "合奏十七", "Sona Max Cap"] }, boards: {
     "5837173d-ab45-4aa7-a0d0-12958d68ff52": "lv9",

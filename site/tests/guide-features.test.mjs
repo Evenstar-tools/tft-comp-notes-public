@@ -43,6 +43,14 @@ verify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verify)
 read = lambda name: json.loads(pathlib.Path('data', name+'.json').read_bytes())
 batch = read('guide-placement')
+# Keep exercising the archived star-partition checks after the live sample was widened.
+fixture = json.loads(pathlib.Path('tests', 'fixtures', 'partitioned-feature-core-sample.json').read_bytes())
+for key, recorded in fixture.items():
+    current = next(row for row in batch['records'] if row.get('sectionId') == recorded['sectionId']
+                   and row.get('conditions', {}).get('teamId') == recorded['conditions']['teamId']
+                   and not row.get('sourcePeriod')
+                   and (row.get('systemSample') if key == 'core' else row.get('featureOf')))
+    batch['records'][batch['records'].index(current)] = recorded
 families = read('guide-family-map')
 def check(change=None):
     data = copy.deepcopy(batch)

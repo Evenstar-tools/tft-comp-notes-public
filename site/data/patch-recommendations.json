@@ -233,14 +233,14 @@
     },
     {
       "sectionId": "sample-block-0281",
-      "teamId": "00000000-0000-4000-8000-000000000097",
+      "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
       "group": "heroAugment",
       "timing": "2-1 拿远程奥拉夫强化，反曲弓、大棒先做羊刀。",
-      "upgrade": "五级追三奥拉夫，八级上扎克开六主唱。",
+      "upgrade": "五级追奥拉夫三星，八级上扎克，布隆和格雷福斯到齐开三海之歌。",
       "status": "recommended",
       "override": "exclude",
       "launchEntry": true,
-      "note": "2-1 拿远程奥拉夫强化，反曲弓、大棒先做羊刀就进。五级追三奥拉夫，八级上扎克开六主唱。"
+      "note": "2-1 拿远程奥拉夫强化，反曲弓、大棒先做羊刀。八级优先补布隆和格雷福斯，少一张就先留纳尔、艾克。"
     }
   ],
   "reviewedRollingPatch": "19.1b"

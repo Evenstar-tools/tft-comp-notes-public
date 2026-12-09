@@ -351,5 +351,25 @@
         "rule": "crowded-frontline"
       }
     ]
+  },
+  {
+    "sectionId": "pentakill-mordekaiser",
+    "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+    "positions": {
+      "garen": 1,
+      "rell": 2,
+      "yorick": 3,
+      "viego": 5,
+      "olaf": 6,
+      "mordekaiser": 7,
+      "mel": 21,
+      "karthus": 24,
+      "nidalee": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
   }
 ]

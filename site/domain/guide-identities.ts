@@ -53,6 +53,11 @@ export const AD_GRAVES_BOARD_IDS = [
 
 export const guideBoardMoves = [
   {
+    from: GUIDE_SECTION_IDS.pentakillKayle,
+    to: "pentakill-mordekaiser",
+    teamIds: ["09c6f57b-7de3-4a88-a5ad-487a47204fc9"],
+  },
+  {
     from: GUIDE_SECTION_IDS.oceanGraves,
     to: "juggernaut-graves",
     teamIds: [...AD_GRAVES_BOARD_IDS, "00000000-0000-4000-8000-000000000119"],

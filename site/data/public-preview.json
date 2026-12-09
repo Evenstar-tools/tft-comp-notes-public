@@ -15145,7 +15145,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "2-1 拿莉莉娅专属，有离子或正义散件可进。",
+                "content": "2-1 拿到莉莉娅专属，有大棒、水滴或能先合续航装时适合玩。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -15157,7 +15157,7 @@
             }
           ],
           "level": 0,
-          "text": "2-1 拿莉莉娅专属，有离子或正义散件可进。"
+          "text": "2-1 拿到莉莉娅专属，有大棒、水滴或能先合续航装时适合玩。"
         },
         {
           "id": "sample-block-0249",
@@ -15522,19 +15522,7 @@
             },
             {
               "text_run": {
-                "content": "\n主C：莉莉娅。离子火花、正义之手、夜之锋刃。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。\n",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            },
-            {
-              "text_run": {
-                "content": "功能装：莉莉娅。离子削魔抗。",
+                "content": "\n主C：莉莉娅。大天使之杖、饮血剑、泰坦的坚决。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -15546,7 +15534,7 @@
             }
           ],
           "level": 0,
-          "text": "棋盘配装 · 八级成型 · 四保镖十星 K/DA\n主C：莉莉娅。离子火花、正义之手、夜之锋刃。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。\n功能装：莉莉娅。离子削魔抗。"
+          "text": "棋盘配装 · 八级成型 · 四保镖十星 K/DA\n主C：莉莉娅。大天使之杖、饮血剑、泰坦的坚决。\n主坦：凯南。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：阿狸。朔极之矛、珠光护手。\n功能装：凯南。日炎挂重伤。"
         },
         {
           "id": "sample-block-0364",
@@ -15702,6 +15690,22 @@
               }
             }
           ]
+        },
+        {
+          "id": "kda-lillia-evelynn-seraphine-heading",
+          "type": "heading",
+          "text": "八级 · 伊芙琳芬妮 K/DA",
+          "level": 4
+        },
+        {
+          "id": "kda-lillia-evelynn-seraphine-copy",
+          "type": "text",
+          "text": "阿卡丽未到先留两星阿狸，换下阿狸后把余下的回蓝和法装给萨勒芬妮。"
+        },
+        {
+          "id": "kda-lillia-evelynn-seraphine-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 伊芙琳芬妮 K/DA\n主C：莉莉娅。大天使之杖、饮血剑、泰坦的坚决。\n主坦：古拉加斯。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：萨勒芬妮。朔极之矛、珠光护手。"
         }
       ],
       "kind": "guide",
@@ -15799,9 +15803,9 @@
               "position": 9,
               "stars": 3,
               "items": [
-                "TFT_Item_IonicSpark",
-                "TFT_Item_UnstableConcoction",
-                "TFT_Item_GuardianAngel"
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve"
               ]
             },
             {
@@ -16001,81 +16005,160 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "afe59dfe-e62e-4490-ad62-6f26d93e0378",
+          "name": "八级 · 伊芙琳芬妮 K/DA",
+          "category": "待分类",
+          "pieces": [
+            {
+              "instanceId": "1079d61b-29c6-45ee-8aa5-670d86f5cd6a",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 3,
+              "items": [
+                "TFT_Item_ArchangelsStaff",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve"
+              ]
+            },
+            {
+              "instanceId": "f982f045-5003-4ffd-b8bd-321626254f27",
+              "unitId": "evelynn",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6b66cffb-59fe-4ae5-b816-732e8ae96eea",
+              "unitId": "akali-kda",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "26ab15d1-1bc0-4f3f-a0c9-bb4b7c17819b",
+              "unitId": "gragas",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "a2e663b3-58c8-4611-a05b-161446ea072c",
+              "unitId": "leona",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ca3a3399-803e-4dbc-97ca-5f1f838fc233",
+              "unitId": "seraphine",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "e2a3b4f4-af20-4346-a461-79e6de581307",
+              "unitId": "ekko",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0b0dd0bc-533e-4f7d-91cd-98fe92e57bf1",
+              "unitId": "neeko",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "notes": "莉莉娅三星再转。伊芙琳先到就留牌，前排掉血时先搜两星酒桶接肉装。",
+          "revision": 0,
+          "updatedAt": "2026-12-09T04:09:52.765Z",
+          "sectionId": "sample-block-0020",
+          "boardRole": "variant"
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000038",
-        "name": "六保镖莉莉娅",
+        "id": "00000000-0000-4000-8000-000000000091",
+        "name": "八级成型 · 四保镖十星 K/DA",
         "category": "待分类",
-        "notes": "五级四保镖双古典追莉莉娅，七级开六保镖，八级阿狸补双编舞。狗头先顶，莉莉娅从第二排进场。",
-        "revision": 3,
-        "updatedAt": "2026-11-20T03:47:26.293Z",
+        "notes": "莉莉娅三星，其余 K/DA 棋子二星，共十一颗星，触发十星档。三星凯南带主坦装。",
+        "revision": 1,
+        "updatedAt": "2026-11-19T16:04:50.106Z",
         "sectionId": "sample-block-0020",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000161",
+            "instanceId": "00000000-0000-4000-8000-000000000606",
             "unitId": "lillia",
             "position": 9,
             "stars": 3,
             "items": [
-              "TFT_Item_IonicSpark",
-              "TFT_Item_UnstableConcoction",
-              "TFT_Item_GuardianAngel"
+              "TFT_Item_ArchangelsStaff",
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_TitansResolve"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000468",
+            "instanceId": "00000000-0000-4000-8000-000000000486",
             "unitId": "kennen",
+            "position": 2,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_RedBuff"
+            ]
+          },
+          {
+            "instanceId": "00000000-0000-4000-8000-000000000860",
+            "unitId": "ahri",
+            "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          },
+          {
+            "instanceId": "00000000-0000-4000-8000-000000000275",
+            "unitId": "gragas",
             "position": 3,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000297",
-            "unitId": "nasus",
-            "position": 2,
-            "stars": 2,
-            "items": [
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000796",
-            "unitId": "jax",
-            "position": 1,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000908",
-            "unitId": "k-sante",
+            "instanceId": "00000000-0000-4000-8000-000000000553",
+            "unitId": "leona",
             "position": 4,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000566",
-            "unitId": "leona",
+            "instanceId": "00000000-0000-4000-8000-000000000554",
+            "unitId": "nasus",
             "position": 5,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000848",
-            "unitId": "renata-glasc",
-            "position": 23,
+            "instanceId": "00000000-0000-4000-8000-000000000939",
+            "unitId": "ekko",
+            "position": 11,
             "stars": 2,
-            "items": [
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_Morellonomicon"
-            ]
+            "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000197",
-            "unitId": "ahri",
-            "position": 25,
+            "instanceId": "00000000-0000-4000-8000-000000000867",
+            "unitId": "neeko",
+            "position": 22,
             "stars": 2,
             "items": []
           }
@@ -16085,7 +16168,8 @@
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000072",
         "9b4479a2-b2c9-4a1a-9d33-47e628170f50"
-      ]
+      ],
+      "summaryBlockId": "sample-block-0209"
     },
     {
       "id": "sample-block-0171",
@@ -17115,23 +17199,29 @@
         {
           "id": "sample-block-0438",
           "type": "text",
-          "text": "前排用伊莉丝挂离子减魔抗，格温到手后接剩下的回蓝和法装。",
+          "text": "攒满 250 次欢呼解锁格温，留剩下的回蓝和法装给她。",
           "elements": [
             {
               "text_run": {
-                "content": "前排用伊莉丝挂离子减魔抗，格温到手后接剩下的回蓝和法装。"
+                "content": "攒满 250 次欢呼解锁格温，留剩下的回蓝和法装给她。"
               }
             }
           ]
         },
         {
+          "id": "annie-seven-main-heading",
+          "type": "heading",
+          "level": 4,
+          "text": "八级 · 七离子奎桑提"
+        },
+        {
           "id": "sample-block-0321",
           "type": "text",
-          "text": "五离子先打，累计 250 次欢呼解锁格温，八级补齐七离子。奎桑提和提伯斯开双护卫。",
+          "text": "阿萝拉来齐再补七离子，伊莉丝站熊进场同侧先挂离子。奎桑提两星帮熊分担第一轮伤害。",
           "elements": [
             {
               "text_run": {
-                "content": "五离子先打，累计 250 次欢呼解锁格温，八级补齐七离子。奎桑提和提伯斯开双护卫。"
+                "content": "阿萝拉来齐再补七离子，伊莉丝站熊进场同侧先挂离子。奎桑提两星帮熊分担第一轮伤害。"
               }
             }
           ]
@@ -17293,6 +17383,17 @@
           ]
         },
         {
+          "id": "annie-five-ionic-ksante-heading",
+          "type": "heading",
+          "text": "八级 · 五离子奎桑提",
+          "level": 4
+        },
+        {
+          "id": "annie-five-ionic-ksante-copy",
+          "type": "text",
+          "text": "安妮三星、提伯斯两星，斯维因和艾克来得早就留五离子。阿萝拉未到时先用这套保住格温和奎桑提。"
+        },
+        {
           "id": "sample-block-0538",
           "type": "heading",
           "elements": [
@@ -17435,6 +17536,11 @@
               }
             }
           ]
+        },
+        {
+          "id": "annie-five-ionic-ksante-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 五离子奎桑提\n主C：安妮。珠光护手、朔极之矛、强袭者的链枷。\n主坦：提伯斯。冕卫、狂徒铠甲、振奋盔甲。\n副C：格温。蓝霸符、珠光护手。\n功能装：斯维因。离子火花。"
         }
       ],
       "kind": "guide",
@@ -17836,6 +17942,87 @@
           "updatedAt": "2026-12-08T13:13:41.383Z",
           "sectionId": "sample-block-0466",
           "boardRole": "stage"
+        },
+        {
+          "id": "fbfc0147-bc46-4fa4-a0a2-25b10bfcdb09",
+          "name": "八级 · 五离子奎桑提",
+          "category": "待分类",
+          "pieces": [
+            {
+              "instanceId": "3248d88c-aa2b-4d76-b74f-6b8f16980e37",
+              "unitId": "annie",
+              "position": 17,
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "793a024d-630a-435c-8c55-5e5b657e4277",
+              "unitId": "tibbers",
+              "position": 9,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "c9514903-a54b-49bf-b631-51917cbf16a9",
+              "unitId": "swain",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "08a81aef-8376-42b6-acfa-712bcee20a8a",
+              "unitId": "k-sante",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "945e5c1d-3b65-41e5-aab1-c1c9432c078f",
+              "unitId": "shyvana",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "358920b5-895f-4dcd-ae34-43d75805e4a6",
+              "unitId": "gwen",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "0c2cb101-495f-4fe3-9c57-a2ae213b4490",
+              "unitId": "ekko",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8849adf6-bc9b-48b1-a719-a0a6af43ce25",
+              "unitId": "lux",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "notes": "八级同样带熊时，五离子样本平均名次更靠前。这份固定名单样本较少，先在斯维因、艾克两星时用。",
+          "revision": 0,
+          "updatedAt": "2026-12-09T04:09:52.765Z",
+          "sectionId": "sample-block-0466",
+          "boardRole": "variant"
         }
       ],
       "team": {
@@ -19625,11 +19812,11 @@
         {
           "id": "sample-block-0048",
           "type": "text",
-          "text": "2-1 拿到远程奥拉夫就留牌，有反曲弓先合羊刀。",
+          "text": "2-1 拿远程奥拉夫强化，有反曲弓先做羊刀。五级追奥拉夫三星，八级优先用布隆、格雷福斯开三海之歌。",
           "elements": [
             {
               "text_run": {
-                "content": "2-1 拿到远程奥拉夫就留牌，有反曲弓先合羊刀。"
+                "content": "2-1 拿远程奥拉夫强化，有反曲弓先做羊刀。五级追奥拉夫三星，八级优先用布隆、格雷福斯开三海之歌。"
               }
             }
           ]
@@ -19714,11 +19901,11 @@
         {
           "id": "sample-block-0281-step-3",
           "type": "bullet",
-          "text": "七级上五名不同海之歌或主宰开扎克，八级补六主宰。布隆和男枪到齐可转三海，七级战后留 85 金开派克作为九级上限。",
+          "text": "七级上五名不同的海之歌或主宰弈子解锁扎克。",
           "elements": [
             {
               "text_run": {
-                "content": "七级上五名不同海之歌或主宰开扎克，八级补六主宰。布隆和男枪到齐可转三海，七级战后留 85 金开派克作为九级上限。"
+                "content": "七级上五名不同的海之歌或主宰弈子解锁扎克。"
               }
             }
           ]
@@ -19726,14 +19913,47 @@
         {
           "id": "sample-block-0281-adjustment",
           "type": "text",
-          "text": "纳尔带轻语跟奥拉夫同侧集火，安妮能覆盖重伤就省红霸符。",
+          "text": "安妮技能能覆盖重伤时，先把余法装给卡尔萨斯。",
           "elements": [
             {
               "text_run": {
-                "content": "纳尔带轻语跟奥拉夫同侧集火，安妮能覆盖重伤就省红霸符。"
+                "content": "安妮技能能覆盖重伤时，先把余法装给卡尔萨斯。"
               }
             }
           ]
+        },
+        {
+          "id": "ranged-olaf-eight-heading",
+          "type": "heading",
+          "text": "八级 · 六主宰三海之歌",
+          "level": 4
+        },
+        {
+          "id": "ranged-olaf-eight-copy",
+          "type": "text",
+          "text": "八级扎克到手就开六主宰，布隆和格雷福斯到齐换下艾克、纳尔。前排薄暮和奥拉夫同侧集火。"
+        },
+        {
+          "id": "ranged-olaf-nine-heading",
+          "type": "heading",
+          "text": "九级 · 六主宰三海之歌",
+          "level": 4
+        },
+        {
+          "id": "ranged-olaf-nine-copy",
+          "type": "text",
+          "text": "奥拉夫三星、塔里克能稳住前排再升九。七级及以上战后留够 85 金解锁派克，九级有余战士装再交给派克。"
+        },
+        {
+          "id": "ranged-olaf-gnar-heading",
+          "type": "heading",
+          "text": "八级六主宰",
+          "level": 4
+        },
+        {
+          "id": "ranged-olaf-gnar-copy",
+          "type": "text",
+          "text": "先留两星艾克和纳尔稳血，男枪、布隆到齐再换三海之歌。"
         },
         {
           "id": "sample-block-0656",
@@ -19793,160 +20013,10 @@
       "kind": "guide",
       "teams": [
         {
-          "id": "00000000-0000-4000-8000-000000000097",
-          "name": "八级六主宰",
-          "category": "待分类",
-          "notes": "八级补扎克开六主宰。塔里克没追到三星，约里克两星后可接肉装。",
-          "revision": 1,
-          "updatedAt": "2026-11-19T16:08:24.733Z",
-          "sectionId": "sample-block-0281",
-          "pieces": [
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000313",
-              "unitId": "olaf",
-              "position": 21,
-              "stars": 3,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
-                "TFT_Item_InfinityEdge"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000958",
-              "unitId": "taric",
-              "position": 2,
-              "stars": 3,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_NightHarvester",
-                "TFT_Item_WarmogsArmor"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000590",
-              "unitId": "yorick",
-              "position": 5,
-              "stars": 2,
-              "items": [
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000763",
-              "unitId": "zac",
-              "position": 8,
-              "stars": 1,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000335",
-              "unitId": "ekko",
-              "position": 11,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000439",
-              "unitId": "annie",
-              "position": 16,
-              "stars": 2,
-              "items": [],
-              "alternate": {
-                "instanceId": "deecdd49-fdb7-4052-95ff-7e3d77f56ffb",
-                "unitId": "zoe",
-                "stars": 2,
-                "items": []
-              }
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001029",
-              "unitId": "karthus",
-              "position": 27,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000907",
-              "unitId": "gnar",
-              "position": 22,
-              "stars": 2,
-              "items": [
-                "TFT_Item_LastWhisper",
-                "TFT_Item_RapidFireCannon"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "00000000-0000-4000-8000-000000000051",
-          "name": "五级慢 D",
-          "category": "待分类",
-          "notes": "五级追三星奥拉夫，缺安妮先用佐伊开双法师。",
-          "revision": 1,
-          "updatedAt": "2026-11-19T16:08:11.363Z",
-          "sectionId": "sample-block-0281",
-          "pieces": [
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000405",
-              "unitId": "olaf",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
-                "TFT_Item_InfinityEdge"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000708",
-              "unitId": "taric",
-              "position": 2,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_NightHarvester",
-                "TFT_Item_WarmogsArmor"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000264",
-              "unitId": "annie",
-              "position": 9,
-              "stars": 2,
-              "items": [],
-              "alternate": {
-                "instanceId": "d53b9e6e-9058-4d6d-8f4d-d90a2f06e136",
-                "unitId": "zoe",
-                "stars": 2,
-                "items": []
-              }
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000851",
-              "unitId": "gnar",
-              "position": 22,
-              "stars": 2,
-              "items": [
-                "TFT_Item_LastWhisper"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000879",
-              "unitId": "karthus",
-              "position": 27,
-              "stars": 2,
-              "items": []
-            }
-          ]
-        },
-        {
           "id": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
           "name": "八级 · 六主宰三海之歌",
           "category": "待分类",
-          "notes": "有布隆、格雷福斯就换下艾克和纳尔，开六主宰、三海之歌。塔里克带薄暮，格雷福斯带红霸符。",
+          "notes": "布隆和格雷福斯到齐就凑三海之歌，塔里克用薄暮帮奥拉夫减甲。",
           "revision": 1,
           "updatedAt": "2026-11-29T06:02:33.269Z",
           "sectionId": "sample-block-0281",
@@ -20028,14 +20098,164 @@
           ],
           "instrumentPositions": {
             "maracas": 9
-          },
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000097",
+          "name": "八级六主宰",
+          "category": "待分类",
+          "notes": "布隆或格雷福斯没来，先用两星纳尔、艾克稳场，轻语纳尔跟奥拉夫集火。",
+          "revision": 1,
+          "updatedAt": "2026-11-19T16:08:24.733Z",
+          "sectionId": "sample-block-0281",
+          "pieces": [
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000313",
+              "unitId": "olaf",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000958",
+              "unitId": "taric",
+              "position": 2,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_NightHarvester",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000590",
+              "unitId": "yorick",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000763",
+              "unitId": "zac",
+              "position": 8,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000335",
+              "unitId": "ekko",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000439",
+              "unitId": "annie",
+              "position": 16,
+              "stars": 2,
+              "items": [],
+              "alternate": {
+                "instanceId": "deecdd49-fdb7-4052-95ff-7e3d77f56ffb",
+                "unitId": "zoe",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000001029",
+              "unitId": "karthus",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000907",
+              "unitId": "gnar",
+              "position": 22,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_RapidFireCannon"
+              ]
+            }
+          ],
           "boardRole": "stage"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000051",
+          "name": "五级慢 D",
+          "category": "待分类",
+          "notes": "五级追三星奥拉夫，缺安妮先用佐伊开双法师。",
+          "revision": 1,
+          "updatedAt": "2026-11-19T16:08:11.363Z",
+          "sectionId": "sample-block-0281",
+          "pieces": [
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000405",
+              "unitId": "olaf",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_RunaansHurricane",
+                "TFT_Item_InfinityEdge"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000708",
+              "unitId": "taric",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_NightHarvester",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000264",
+              "unitId": "annie",
+              "position": 9,
+              "stars": 2,
+              "items": [],
+              "alternate": {
+                "instanceId": "d53b9e6e-9058-4d6d-8f4d-d90a2f06e136",
+                "unitId": "zoe",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000851",
+              "unitId": "gnar",
+              "position": 22,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000879",
+              "unitId": "karthus",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ]
         },
         {
           "id": "8408938c-f54a-44ab-948a-49ec8f8c00c1",
           "name": "九级 · 六主宰三海之歌",
           "category": "待分类",
-          "notes": "下艾克、纳尔，上布隆、格雷福斯、派克。格雷福斯接轻语和红霸符，跟奥拉夫同侧。派克要在七级或以上结算时存够 85 金解锁。派克没到先用艾希开三海之歌。",
+          "notes": "七级及以上战后存够 85 金解锁派克，九级补派克接余装。",
           "revision": 1,
           "updatedAt": "2026-11-28T16:30:42.846Z",
           "sectionId": "sample-block-0281",
@@ -20127,42 +20347,32 @@
           ],
           "instrumentPositions": {
             "maracas": 9
-          }
+          },
+          "boardRole": "stage"
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000097",
-        "name": "八级六主宰",
+        "id": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+        "name": "八级 · 六主宰三海之歌",
         "category": "待分类",
-        "notes": "八级补扎克开六主宰。塔里克没追到三星，约里克两星后可接肉装。",
+        "notes": "布隆和格雷福斯到齐就凑三海之歌，塔里克用薄暮帮奥拉夫减甲。",
         "revision": 1,
-        "updatedAt": "2026-11-19T16:08:24.733Z",
+        "updatedAt": "2026-11-29T06:02:33.269Z",
         "sectionId": "sample-block-0281",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000313",
-            "unitId": "olaf",
-            "position": 21,
-            "stars": 3,
-            "items": [
-              "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_RunaansHurricane",
-              "TFT_Item_InfinityEdge"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000958",
+            "instanceId": "62065de5-360d-42b4-b4d1-e985dd10fffe",
             "unitId": "taric",
             "position": 2,
             "stars": 3,
             "items": [
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_NightHarvester",
-              "TFT_Item_WarmogsArmor"
+              "TFT_Item_Crownguard",
+              "TFT_Item_SpectralGauntlet",
+              "TFT_Item_FrozenHeart"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000590",
+            "instanceId": "de7aeefb-0bba-4a7e-8148-f88f43229516",
             "unitId": "yorick",
             "position": 5,
             "stars": 2,
@@ -20173,57 +20383,68 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000763",
+            "instanceId": "09b64211-c99d-44a6-b679-2581f0327c0d",
             "unitId": "zac",
             "position": 8,
             "stars": 1,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000335",
-            "unitId": "ekko",
-            "position": 11,
+            "instanceId": "31341338-b762-4f81-bb4b-41aad3d05c87",
+            "unitId": "braum",
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 11
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000439",
+            "instanceId": "454eba82-2188-47ce-9017-9e22ce71f4e1",
             "unitId": "annie",
             "position": 16,
             "stars": 2,
-            "items": [],
-            "alternate": {
-              "instanceId": "deecdd49-fdb7-4052-95ff-7e3d77f56ffb",
-              "unitId": "zoe",
-              "stars": 2,
-              "items": []
-            }
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001029",
-            "unitId": "karthus",
-            "position": 27,
-            "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000907",
-            "unitId": "gnar",
-            "position": 22,
+            "instanceId": "1a01342e-d08d-4240-b0af-98ecfced4470",
+            "unitId": "olaf",
+            "position": 21,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_RunaansHurricane",
+              "TFT_Item_InfinityEdge"
+            ]
+          },
+          {
+            "instanceId": "29f8f668-2408-4fd8-9001-de89e7f10599",
+            "unitId": "graves",
             "stars": 2,
             "items": [
-              "TFT_Item_LastWhisper",
               "TFT_Item_RapidFireCannon"
+            ],
+            "position": 22
+          },
+          {
+            "instanceId": "e207be65-1b3a-4cf1-bb63-c176fbb338aa",
+            "unitId": "karthus",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
             ]
           }
-        ]
+        ],
+        "instrumentPositions": {
+          "maracas": 9
+        }
       },
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000051",
-        "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
-        "8408938c-f54a-44ab-948a-49ec8f8c00c1"
+        "8408938c-f54a-44ab-948a-49ec8f8c00c1",
+        "00000000-0000-4000-8000-000000000097"
       ],
-      "primaryTeamId": "00000000-0000-4000-8000-000000000097",
+      "primaryTeamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
       "summaryBlockId": "sample-block-0048"
     },
     {
@@ -20237,7 +20458,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "2-1 拿瑟提专属，有饮血或泰坦散件再进。",
+                "content": "2-1 拿飞拳强化，有饮血或泰坦散件可以定阵。五级追瑟提三星，八级优先开七心之钢。阵容稳住再升九补伊莉丝。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -20249,7 +20470,7 @@
             }
           ],
           "level": 0,
-          "text": "2-1 拿瑟提专属，有饮血或泰坦散件再进。"
+          "text": "2-1 拿飞拳强化，有饮血或泰坦散件可以定阵。五级追瑟提三星，八级优先开七心之钢。阵容稳住再升九补伊莉丝。"
         },
         {
           "id": "sample-block-0013",
@@ -20397,7 +20618,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "八级奎桑提两星再接伊莉丝的肉装。",
+                "content": "伊莉丝先带日炎，帮助瑟提尽快压低同侧目标血线。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -20409,7 +20630,7 @@
             }
           ],
           "level": 0,
-          "text": "八级奎桑提两星再接伊莉丝的肉装。"
+          "text": "伊莉丝先带日炎，帮助瑟提尽快压低同侧目标血线。"
         },
         {
           "id": "sample-block-0693",
@@ -20417,7 +20638,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "升七、升八",
+                "content": "八级 · 七心之钢",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -20429,7 +20650,7 @@
             }
           ],
           "level": 3,
-          "text": "升七、升八"
+          "text": "八级 · 七心之钢"
         },
         {
           "id": "sample-block-0252",
@@ -20437,7 +20658,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "七级上四个不同的心之钢或天才开拉露恩，八级再补。上场两星拉露恩或永恩可开厄斐琉斯。",
+                "content": "七级上四个不同的心之钢或天才解锁拉露恩。两星拉露恩或永恩上场后解锁厄斐琉斯，买到就开七心之钢。奎桑提两星再接伊莉丝的肉装。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -20449,7 +20670,7 @@
             }
           ],
           "level": 0,
-          "text": "七级上四个不同的心之钢或天才开拉露恩，八级再补。上场两星拉露恩或永恩可开厄斐琉斯。"
+          "text": "七级上四个不同的心之钢或天才解锁拉露恩。两星拉露恩或永恩上场后解锁厄斐琉斯，买到就开七心之钢。奎桑提两星再接伊莉丝的肉装。"
         },
         {
           "id": "sample-block-0218",
@@ -20530,11 +20751,11 @@
         {
           "id": "haymaker-sett-nine-notes",
           "type": "text",
-          "text": "保留两星拉露恩或永恩开厄斐琉斯，买到后再升九冲七心之钢。奎桑提两星继续主坦，余物理装留给厄斐琉斯。",
+          "text": "奎桑提两星、七心之钢能稳住血量时再上九。补伊莉丝开双泰坦，剩余物理装留给厄斐琉斯。",
           "elements": [
             {
               "text_run": {
-                "content": "保留两星拉露恩或永恩开厄斐琉斯，买到后再升九冲七心之钢。奎桑提两星继续主坦，余物理装留给厄斐琉斯。"
+                "content": "奎桑提两星、七心之钢能稳住血量时再上九。补伊莉丝开双泰坦，剩余物理装留给厄斐琉斯。"
               }
             }
           ]
@@ -20700,15 +20921,101 @@
           ],
           "level": 0,
           "text": "棋盘配装 · 八级五心之钢\n主C：瑟提。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、坚定之心。\n副C：永恩。死亡之刃。\n功能装：伊泽瑞尔。轻语减甲，跟瑟提集火。\n功能装：俄洛伊。日炎给近侧前排挂重伤。"
+        },
+        {
+          "id": "haymaker-sett-eight-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 七心之钢\n主C：瑟提。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、坚定之心。\n副C：永恩。死亡之刃。\n功能装：伊泽瑞尔。最后的轻语。\n功能装：蕾欧娜。日炎斗篷。"
         }
       ],
       "kind": "guide",
       "teams": [
         {
+          "id": "fa42ec77-c55b-45ac-89ca-822d172ae052",
+          "name": "八级 · 七心之钢",
+          "category": "待分类",
+          "pieces": [
+            {
+              "instanceId": "0ff5f9e9-b16b-4e97-90ba-915dc2a1c406",
+              "unitId": "sett",
+              "stars": 3,
+              "position": 10,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "08ea915d-2883-4cb3-b33a-2cfc8f74f0f3",
+              "unitId": "k-sante",
+              "stars": 2,
+              "position": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_NightHarvester"
+              ]
+            },
+            {
+              "instanceId": "d0f4e8a6-427e-45c1-be26-2a475378671b",
+              "unitId": "leona",
+              "stars": 2,
+              "position": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "ea238fbb-e303-425c-a3c8-16a71ffa3ebf",
+              "unitId": "yone",
+              "stars": 2,
+              "position": 12,
+              "items": [
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "63584e18-c106-41e4-926b-3ce4dca01239",
+              "unitId": "kayn",
+              "stars": 2,
+              "position": 8,
+              "items": []
+            },
+            {
+              "instanceId": "8184a1fc-e03b-41bd-8213-394d13210a1f",
+              "unitId": "ezreal",
+              "stars": 2,
+              "position": 23,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "8dc80b18-95a3-4f4a-855d-adfa1fbc89f8",
+              "unitId": "alune",
+              "stars": 2,
+              "position": 25,
+              "items": []
+            },
+            {
+              "instanceId": "36f74a20-c7df-4c7e-8af6-73a3f1501e7b",
+              "unitId": "aphelios",
+              "stars": 2,
+              "position": 26,
+              "items": []
+            }
+          ],
+          "notes": "厄斐琉斯到手就在八级开七心，奎桑提两星再接肉装。",
+          "revision": 0,
+          "updatedAt": "2026-12-09T04:09:52.765Z",
+          "sectionId": "sample-block-0258"
+        },
+        {
           "id": "00000000-0000-4000-8000-000000000061",
           "name": "八级五心之钢",
           "category": "待分类",
-          "notes": "五心之钢、双泰坦、双安可、双屠戮者、双病拍。心之钢主打选瑟提时，攻击坦克得到额外攻击力。奎桑提吃第一波火力，瑟提从后侧进场。",
+          "notes": "没解锁厄斐琉斯时先用五心之钢过渡。",
           "revision": 1,
           "updatedAt": "2026-11-19T16:08:54.281Z",
           "sectionId": "sample-block-0258",
@@ -20783,7 +21090,8 @@
               "stars": 1,
               "items": []
             }
-          ]
+          ],
+          "boardRole": "variant"
         },
         {
           "id": "00000000-0000-4000-8000-000000000063",
@@ -20843,19 +21151,15 @@
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000061",
-        "name": "八级五心之钢",
+        "id": "fa42ec77-c55b-45ac-89ca-822d172ae052",
+        "name": "八级 · 七心之钢",
         "category": "待分类",
-        "notes": "五心之钢、双泰坦、双安可、双屠戮者、双病拍。心之钢主打选瑟提时，攻击坦克得到额外攻击力。奎桑提吃第一波火力，瑟提从后侧进场。",
-        "revision": 1,
-        "updatedAt": "2026-11-19T16:08:54.281Z",
-        "sectionId": "sample-block-0258",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000646",
+            "instanceId": "0ff5f9e9-b16b-4e97-90ba-915dc2a1c406",
             "unitId": "sett",
-            "position": 10,
             "stars": 3,
+            "position": 10,
             "items": [
               "TFT_Item_Bloodthirster",
               "TFT_Item_TitansResolve",
@@ -20863,10 +21167,10 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000877",
+            "instanceId": "08ea915d-2883-4cb3-b33a-2cfc8f74f0f3",
             "unitId": "k-sante",
-            "position": 3,
             "stars": 2,
+            "position": 3,
             "items": [
               "TFT_Item_GargoyleStoneplate",
               "TFT_Item_WarmogsArmor",
@@ -20874,59 +21178,65 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000662",
-            "unitId": "illaoi",
-            "position": 2,
+            "instanceId": "d0f4e8a6-427e-45c1-be26-2a475378671b",
+            "unitId": "leona",
             "stars": 2,
+            "position": 2,
             "items": [
               "TFT_Item_RedBuff"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000427",
+            "instanceId": "ea238fbb-e303-425c-a3c8-16a71ffa3ebf",
             "unitId": "yone",
-            "position": 12,
             "stars": 2,
+            "position": 12,
             "items": [
               "TFT_Item_Deathblade"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000846",
+            "instanceId": "63584e18-c106-41e4-926b-3ce4dca01239",
             "unitId": "kayn",
-            "position": 8,
             "stars": 2,
+            "position": 8,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000815",
+            "instanceId": "8184a1fc-e03b-41bd-8213-394d13210a1f",
             "unitId": "ezreal",
-            "position": 23,
             "stars": 2,
+            "position": 23,
             "items": [
               "TFT_Item_LastWhisper"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000699",
+            "instanceId": "8dc80b18-95a3-4f4a-855d-adfa1fbc89f8",
             "unitId": "alune",
+            "stars": 2,
             "position": 25,
-            "stars": 1,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000563",
-            "unitId": "yuumi",
+            "instanceId": "36f74a20-c7df-4c7e-8af6-73a3f1501e7b",
+            "unitId": "aphelios",
+            "stars": 2,
             "position": 26,
-            "stars": 1,
             "items": []
           }
-        ]
+        ],
+        "notes": "厄斐琉斯到手就在八级开七心，奎桑提两星再接肉装。",
+        "revision": 0,
+        "updatedAt": "2026-12-09T04:09:52.765Z",
+        "sectionId": "sample-block-0258"
       },
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000000063"
+        "00000000-0000-4000-8000-000000000063",
+        "e37e7094-74df-4839-a1ca-e9005bbee85f"
       ],
-      "primaryTeamId": "00000000-0000-4000-8000-000000000061"
+      "primaryTeamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
+      "summaryBlockId": "sample-block-0174"
     },
     {
       "id": "sample-block-0307",
@@ -33250,17 +33560,17 @@
     },
     {
       "id": "ionic-prodigy-lux",
-      "title": "离子天才拉克丝",
+      "title": "五天才拉克丝",
       "category": "慢搜阵容",
       "blocks": [
         {
           "id": "ionic-prodigy-lux-start",
           "type": "text",
-          "text": "胡牌再进：二阶段已有 3 张以上拉克丝或安妮且大棒水滴足才玩，六级尽早追双三稳血。",
+          "text": "二阶段拉克丝来得多，法爆或帽子有着落，可以走五天才。拉克丝少、玛尔扎哈先两星时，直接准备上七。",
           "elements": [
             {
               "text_run": {
-                "content": "胡牌再进：二阶段已有 3 张以上拉克丝或安妮且大棒水滴足才玩，六级尽早追双三稳血。"
+                "content": "二阶段拉克丝来得多，法爆或帽子有着落，可以走五天才。拉克丝少、玛尔扎哈先两星时，直接准备上七。"
               }
             }
           ]
@@ -33278,13 +33588,148 @@
           ]
         },
         {
-          "id": "ionic-prodigy-lux-roll",
+          "id": "ionic-prodigy-lux-baron",
           "type": "text",
-          "text": "3-2 拉六卡 50 金追三星拉克丝与安妮（艾克多顺带留），最晚 4-5 追出双三锁血。",
+          "text": "双追会耽误升人口。玛尔扎哈先两星、已拿到几件乐器且经济好，可以改走天才蚂蚱大龙。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2 拉六卡 50 金追三星拉克丝与安妮（艾克多顺带留），最晚 4-5 追出双三锁血。"
+                "content": "双追会耽误升人口。玛尔扎哈先两星、已拿到几件乐器且经济好，可以改走"
+              }
+            },
+            {
+              "text_run": {
+                "content": "天才蚂蚱大龙",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tft.example.com/guides/prodigy-baron?team=95-lv9"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-collab",
+          "type": "text",
+          "text": "合奏第 24 组可用拉克丝、布隆、韦鲁斯过渡，帮拉克丝追三。第 8 组用伊莉丝、玛尔扎哈加卡尔萨斯凑三；开出五天才后缺位置就下合奏。OP.GG 合奏统计汇总各组的整组对局样本。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "合奏第 "
+              }
+            },
+            {
+              "text_run": {
+                "content": "24 组",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tft.example.com/traits/medley?group=24"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "可用拉克丝、布隆、韦鲁斯过渡，帮拉克丝追三。第 "
+              }
+            },
+            {
+              "text_run": {
+                "content": "8 组",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://tft.example.com/traits/medley?group=8"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "用伊莉丝、玛尔扎哈加卡尔萨斯凑三；开出五天才后缺位置就下合奏。"
+              }
+            },
+            {
+              "text_run": {
+                "content": "OP.GG 合奏统计",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://op.gg/zh-cn/tft/collab"
+                  }
+                }
+              }
+            },
+            {
+              "text_run": {
+                "content": "汇总各组的整组对局样本。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-six",
+          "type": "heading",
+          "level": 3,
+          "text": "6级 · 拉克丝追三",
+          "elements": [
+            {
+              "text_run": {
+                "content": "6级 · 拉克丝追三"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-roll",
+          "type": "text",
+          "text": "3-2 升六先找两星拉克丝和艾克。法装先给两星妮蔻，肉装先给两星安妮，拉克丝和艾克到两星再接。拉克丝差一两张才留六追，前排扛不住先补两星斯维因。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "3-2 升六先找两星拉克丝和艾克。法装先给两星妮蔻，肉装先给两星安妮，拉克丝和艾克到两星再接。拉克丝差一两张才留六追，前排扛不住先补两星斯维因。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-seven",
+          "type": "heading",
+          "level": 3,
+          "text": "7级 · 五天才追玛尔扎哈",
+          "elements": [
+            {
+              "text_run": {
+                "content": "7级 · 五天才追玛尔扎哈"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-unlock",
+          "type": "text",
+          "text": "七级临时上妮蔻，和拉克丝、艾克、玛尔扎哈凑四名天才，刷新后买拉露恩。两星玛尔扎哈能稳血就留七追三；艾克来得密一起追，否则攒钱上八找两星希瓦娜。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级临时上妮蔻，和拉克丝、艾克、玛尔扎哈凑四名天才，刷新后买拉露恩。两星玛尔扎哈能稳血就留七追三；艾克来得密一起追，否则攒钱上八找两星希瓦娜。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-eight",
+          "type": "heading",
+          "level": 3,
+          "text": "8级 · 五天才三离子",
+          "elements": [
+            {
+              "text_run": {
+                "content": "8级 · 五天才三离子"
               }
             }
           ]
@@ -33292,11 +33737,86 @@
         {
           "id": "ionic-prodigy-lux-cap",
           "type": "text",
-          "text": "拉克丝青龙刀换蓝霸符或大天使；双三后上八转四主宰双法，艾克未三先用两星约里克接肉；拿到骑熊专属直接转骑熊安妮。",
+          "text": "拉克丝和玛尔扎哈放同边，优先打穿玛尔扎哈减过魔抗的前排。五天才已补回蓝，拉克丝缺链枷可换巨杀；别为了做第二件减抗拆掉输出装。两星希瓦娜带多余肉装，先让艾克接第一波。",
           "elements": [
             {
               "text_run": {
-                "content": "拉克丝青龙刀换蓝霸符或大天使；双三后上八转四主宰双法，艾克未三先用两星约里克接肉；拿到骑熊专属直接转骑熊安妮。"
+                "content": "拉克丝和玛尔扎哈放同边，优先打穿玛尔扎哈减过魔抗的前排。五天才已补回蓝，拉克丝缺链枷可换巨杀；别为了做第二件减抗拆掉输出装。两星希瓦娜带多余肉装，先让艾克接第一波。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-nine",
+          "type": "heading",
+          "level": 3,
+          "text": "9级 · 蒙多开经纪人",
+          "elements": [
+            {
+              "text_run": {
+                "content": "9级 · 蒙多开经纪人"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-mundo",
+          "type": "text",
+          "text": "八级已稳血、玛尔扎哈或艾克追到三星再考虑升九。蒙多开双经纪人，玛尔扎哈站聚光灯；蒙多没来先上两星蕾欧娜，位置和聚光灯不变。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级已稳血、玛尔扎哈或艾克追到三星再考虑升九。蒙多开双经纪人，玛尔扎哈站聚光灯；蒙多没来先上两星蕾欧娜，位置和聚光灯不变。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-six",
+          "type": "heading",
+          "level": 3,
+          "text": "六级 · 离子天才拉克丝",
+          "elements": [
+            {
+              "text_run": {
+                "content": "六级 · 离子天才拉克丝"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-six-note",
+          "type": "text",
+          "text": "安妮比玛尔扎哈来得顺，可以留六追拉克丝和安妮；前排肉装给三星安妮，希瓦娜来得早可补三离子。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮比玛尔扎哈来得顺，可以留六追拉克丝和安妮；前排肉装给三星安妮，希瓦娜来得早可补三离子。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-eight",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 四主宰双法师补齐",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四主宰双法师补齐"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-legacy-eight-note",
+          "type": "text",
+          "text": "安妮和拉克丝双三稳住再升八。卡尔萨斯接剩下的法装；艾克离三星远，先让两星扎克扛第二波。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "安妮和拉克丝双三稳住再升八。卡尔萨斯接剩下的法装；艾克离三星远，先让两星扎克扛第二波。"
               }
             }
           ]
@@ -33310,6 +33830,54 @@
             {
               "text_run": {
                 "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv6-reroll",
+          "type": "text",
+          "text": "棋盘配装 · 6级 · 拉克丝追三\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 6级 · 拉克丝追三\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv7-prodigy",
+          "type": "text",
+          "text": "棋盘配装 · 7级 · 五天才追玛尔扎哈\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 7级 · 五天才追玛尔扎哈\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv8-prodigy",
+          "type": "text",
+          "text": "棋盘配装 · 8级 · 五天才三离子\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 8级 · 五天才三离子\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ionic-prodigy-lux-items-lv9-mundo",
+          "type": "text",
+          "text": "棋盘配装 · 9级 · 蒙多开经纪人\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 9级 · 蒙多开经纪人\n主C：拉克丝。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：艾克。石像鬼石板甲、冕卫、振奋盔甲。\n副C：玛尔扎哈。海克斯科技枪刃、珠光护手、强袭者的链枷。"
               }
             }
           ]
@@ -33341,6 +33909,308 @@
       ],
       "kind": "guide",
       "teams": [
+        {
+          "id": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+          "name": "8级 · 五天才三离子",
+          "category": "待分类",
+          "notes": "补两星希瓦娜分担第一波伤害，拉克丝和玛尔扎哈同侧打减魔抗的目标。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "7a3e8bf2-a051-4f16-9001-106544e348cc",
+              "unitId": "ekko",
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "983ec2e5-dfff-40f9-8cc4-389d024a65ea",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "021e659e-c3d4-441a-a322-aab65eac989b",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "7c5fdc15-b92c-4413-bbb6-850c9787beb3",
+              "unitId": "malzahar",
+              "stars": 3,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "15306cc5-7275-4aab-b8a4-5ed861b292a7",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "63f1ec48-a45c-48a5-8006-dd3b835f89e5",
+              "unitId": "neeko",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "dd52e01e-6790-4556-9f34-e038bd35ba5a",
+              "unitId": "alune",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            },
+            {
+              "instanceId": "a18c0d3d-ba0c-4d8e-9cb3-7ee430cc899e",
+              "unitId": "shyvana",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            }
+          ]
+        },
+        {
+          "id": "6000df27-f54e-47fe-a167-9eb09f0de970",
+          "name": "6级 · 拉克丝追三",
+          "category": "待分类",
+          "notes": "3-2 上六先开三离子，拉克丝接近三星再留六。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "356ebd78-7978-4965-8d0f-b52dca8b226f",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "79aee7d1-9154-49ea-bfa2-f26b9489ddce",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "6a3688ea-8cf2-4b6d-a012-8638a99a627a",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "f1e00e85-34de-445d-bfce-6d7904de69c9",
+              "unitId": "malzahar",
+              "stars": 2,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "c8f3ad8b-e90b-4721-96d7-43adaba0bd93",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "9a86e40f-9b80-458f-b185-27852689aa56",
+              "unitId": "elise",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            }
+          ]
+        },
+        {
+          "id": "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+          "name": "7级 · 五天才追玛尔扎哈",
+          "category": "待分类",
+          "notes": "先开出拉露恩，再把伊莉丝换下，卡利息追玛尔扎哈。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "4a576838-1b5c-42ab-8c19-9e9896405878",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "3bbe9873-b551-4809-ba58-4fb4efc2d084",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "d51156d1-7f41-40f6-a732-89c37961a25e",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "cdb37e77-c807-4be7-8031-b2b966a9402a",
+              "unitId": "malzahar",
+              "stars": 3,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "9c4d6c2b-fc6a-416a-acbf-0e02f79986ea",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "37b6cf5b-a861-404b-84aa-b8d501113c8a",
+              "unitId": "neeko",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "1eba1792-7d0c-4e6f-a26b-4c449294a6ff",
+              "unitId": "alune",
+              "stars": 1,
+              "items": [],
+              "position": 21
+            }
+          ]
+        },
+        {
+          "id": "f1a251a5-b72c-40e2-b597-6f64a943790b",
+          "name": "9级 · 蒙多开经纪人",
+          "category": "待分类",
+          "notes": "五天才三离子稳住后再上九，给玛尔扎哈聚光灯。",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:50:06Z",
+          "sectionId": "ionic-prodigy-lux",
+          "pieces": [
+            {
+              "instanceId": "458330cf-7ce5-4d9b-bb85-4980dfb3e963",
+              "unitId": "ekko",
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "47cc9331-c25e-4860-9bd0-6a88fb75a4f2",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "982800c0-da96-4280-acaa-7264ac7f6e57",
+              "unitId": "annie",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "b3c8d7f7-0a4e-4c02-b4c2-9db26a91ea60",
+              "unitId": "malzahar",
+              "stars": 3,
+              "items": [
+                "TFT_Item_HextechGunblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "675044eb-01fc-405c-9e6a-f5f4cfe2547f",
+              "unitId": "lux",
+              "stars": 3,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "10a85d01-b89c-417a-9d22-cdbdc397654e",
+              "unitId": "neeko",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "7c5e4bb3-c671-4705-9baa-4ce967eed848",
+              "unitId": "alune",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            },
+            {
+              "instanceId": "9200ca5a-4afb-44d5-a5ef-1109e5b83041",
+              "unitId": "shyvana",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "2083183b-4377-4bf5-90ee-d4f93e871ff3",
+              "unitId": "dr-mundo",
+              "stars": 2,
+              "items": [],
+              "position": 12
+            }
+          ]
+        },
         {
           "id": "a281cc9a-3387-42fb-b9e6-0146139e1069",
           "name": "六级 · 离子天才拉克丝",
@@ -33493,69 +34363,90 @@
         }
       ],
       "team": {
-        "id": "a281cc9a-3387-42fb-b9e6-0146139e1069",
-        "name": "六级 · 离子天才拉克丝",
+        "id": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "name": "8级 · 五天才三离子",
         "category": "待分类",
-        "notes": "六级卡 50 金同追三星拉克丝与三星安妮，开三离子火花、三天才与双主宰。",
+        "notes": "补两星希瓦娜分担第一波伤害，拉克丝和玛尔扎哈同侧打减魔抗的目标。",
         "revision": 1,
-        "updatedAt": "2026-11-27T15:17:47.000Z",
+        "updatedAt": "2026-12-09T05:50:06Z",
         "sectionId": "ionic-prodigy-lux",
         "pieces": [
           {
-            "instanceId": "7cc4dab6-6df5-4131-97d5-0b5473064b24",
-            "unitId": "annie",
-            "position": 3,
+            "instanceId": "7a3e8bf2-a051-4f16-9001-106544e348cc",
+            "unitId": "ekko",
             "stars": 3,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Crownguard",
               "TFT_Item_Redemption"
-            ]
+            ],
+            "position": 3
           },
           {
-            "instanceId": "0e909918-1a04-4dc0-9b1c-60a1aae393f7",
-            "unitId": "ekko",
-            "position": 9,
+            "instanceId": "983ec2e5-dfff-40f9-8cc4-389d024a65ea",
+            "unitId": "swain",
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 5
           },
           {
-            "instanceId": "3fd9be26-8c26-47d7-bc6f-0f44309b0718",
-            "unitId": "braum",
-            "position": 10,
+            "instanceId": "021e659e-c3d4-441a-a322-aab65eac989b",
+            "unitId": "annie",
             "stars": 2,
-            "items": []
+            "items": [],
+            "position": 10
           },
           {
-            "instanceId": "0e22643d-db41-4b78-a2e3-34024c2c9557",
-            "unitId": "shyvana",
-            "position": 11,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "d093ae35-5736-4401-902e-6d6cf49ad7e8",
+            "instanceId": "7c5fdc15-b92c-4413-bbb6-850c9787beb3",
             "unitId": "malzahar",
-            "position": 21,
-            "stars": 2,
-            "items": []
+            "stars": 3,
+            "items": [
+              "TFT_Item_HextechGunblade",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_PowerGauntlet"
+            ],
+            "position": 25
           },
           {
-            "instanceId": "9969c477-2fae-4376-89b8-8797f7a07745",
+            "instanceId": "15306cc5-7275-4aab-b8a4-5ed861b292a7",
             "unitId": "lux",
-            "position": 27,
             "stars": 3,
             "items": [
               "TFT_Item_JeweledGauntlet",
-              "TFT_Item_StatikkShiv",
-              "TFT_Item_SpearOfShojin"
-            ]
+              "TFT_Item_RabadonsDeathcap",
+              "TFT_Item_PowerGauntlet"
+            ],
+            "position": 27
+          },
+          {
+            "instanceId": "63f1ec48-a45c-48a5-8006-dd3b835f89e5",
+            "unitId": "neeko",
+            "stars": 2,
+            "items": [],
+            "position": 8
+          },
+          {
+            "instanceId": "dd52e01e-6790-4556-9f34-e038bd35ba5a",
+            "unitId": "alune",
+            "stars": 2,
+            "items": [],
+            "position": 21
+          },
+          {
+            "instanceId": "a18c0d3d-ba0c-4d8e-9cb3-7ee430cc899e",
+            "unitId": "shyvana",
+            "stars": 2,
+            "items": [],
+            "position": 1
           }
         ]
       },
-      "primaryTeamId": "a281cc9a-3387-42fb-b9e6-0146139e1069",
+      "primaryTeamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
       "stageTeamIds": [
-        "7ca75194-155a-4f65-9d18-c27d7c8738dd"
+        "6000df27-f54e-47fe-a167-9eb09f0de970",
+        "832d93f7-e5c2-4079-8fd3-12758ff8332c",
+        "f1a251a5-b72c-40e2-b597-6f64a943790b",
+        "a281cc9a-3387-42fb-b9e6-0146139e1069"
       ],
       "summaryBlockId": "ionic-prodigy-lux-start"
     },
@@ -38191,6 +39082,380 @@
         "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d"
       ],
       "summaryBlockId": "bodyguard-jax-seraphine-intro"
+    },
+    {
+      "id": "pentakill-mordekaiser",
+      "title": "五杀铁男",
+      "category": "次选成熟阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "pentakill-mordekaiser-summary",
+          "type": "text",
+          "text": "有连胜经济上九，羊刀和战士装齐，五杀牌来得顺时可以玩。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "有连胜经济上九，羊刀和战士装齐，五杀牌来得顺时可以玩。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv8-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 凯尔过渡",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 凯尔过渡"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv8-plan",
+          "type": "text",
+          "text": "先找两星凯尔拿羊刀、两星约里克接肉装。让不同的五杀棋子合计达到 9 星，解锁莫德凯撒。铁男一星先挂羁绊，凯尔和约里克能稳血就存钱上九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先找两星凯尔拿羊刀、两星约里克接肉装。让不同的五杀棋子合计达到 9 星，解锁莫德凯撒。铁男一星先挂羁绊，凯尔和约里克能稳血就存钱上九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 五杀铁男",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 五杀铁男"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-plan-unlock",
+          "type": "text",
+          "text": "不同的五杀棋子合计达到 9 星即可解锁莫德凯撒，同名棋子只计一次。九级搜两星莫德凯撒，再把凯尔的羊刀交给他，补上饮血和夜刃。盖伦没两星时，约里克继续扛前排。肉装优先保住前排，再补梅尔的破魔抗和重伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "不同的五杀棋子合计达到 9 星即可解锁莫德凯撒，同名棋子只计一次。九级搜两星莫德凯撒，再把凯尔的羊刀交给他，补上饮血和夜刃。盖伦没两星时，约里克继续扛前排。肉装优先保住前排，再补梅尔的破魔抗和重伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-loadouts",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv8-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 凯尔过渡\n主C：凯尔。鬼索的狂暴之刃、强袭者的链枷、珠光护手。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 凯尔过渡\n主C：凯尔。鬼索的狂暴之刃、强袭者的链枷、珠光护手。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五杀铁男\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：梅尔。虚空之杖、莫雷洛秘典、珠光护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五杀铁男\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：梅尔。虚空之杖、莫雷洛秘典、珠光护手。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+          "name": "九级 · 五杀铁男",
+          "category": "高费阵容",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-09T05:40:37.180Z",
+          "sectionId": "pentakill-mordekaiser",
+          "pieces": [
+            {
+              "instanceId": "c1979233-d282-440d-9e2f-7c6c20c30ded",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "dcad4f41-4290-4b70-a202-b3d62af10b70",
+              "unitId": "rell",
+              "position": 2,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "3596deb5-86b7-48e3-aaac-a3e27d8155cb",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "872193b5-30e9-4d46-81b1-bea442326489",
+              "unitId": "viego",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a688a788-443e-4d97-a5ce-d9057dcccfe3",
+              "unitId": "olaf",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e5f5211c-8b88-4d3f-be47-e209649200d1",
+              "unitId": "mordekaiser",
+              "position": 7,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "279636de-897c-4334-9513-847066dcfaa1",
+              "unitId": "mel",
+              "position": 21,
+              "stars": 1,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "b6fa6d3f-ddd1-4079-b0ee-f5e8e87aa383",
+              "unitId": "karthus",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8eff4f4d-4a32-47d3-97b5-6a2fdd719064",
+              "unitId": "nidalee",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "624ae249-b175-4512-9039-30f53e4c1aa6",
+          "name": "八级 · 凯尔过渡",
+          "category": "高费阵容",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-09T06:41:26.079Z",
+          "sectionId": "pentakill-mordekaiser",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "40cdc8b9-f662-4650-ace8-563c74ff8f49",
+              "unitId": "locke",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "60568597-3428-4484-91ae-c4cad9def9fb",
+              "unitId": "swain",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e4ad495a-b32d-4a53-b7d2-44f7e8823fb9",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "e24d9fe9-abac-461d-8dca-9c80f5a206e8",
+              "unitId": "viego",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "77114337-f5e3-4d53-b95e-869204a872f7",
+              "unitId": "olaf",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "04233c3f-8501-44f5-8a4f-911d7db84da2",
+              "unitId": "mordekaiser",
+              "position": 7,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "481ac9a3-5c73-4c11-915c-f1f252991218",
+              "unitId": "karthus",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "822d6f17-3617-453c-bc04-87aeb89810b6",
+              "unitId": "kayle",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_PowerGauntlet",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "name": "九级 · 五杀铁男",
+        "category": "高费阵容",
+        "notes": "",
+        "revision": 1,
+        "updatedAt": "2026-12-09T05:40:37.180Z",
+        "sectionId": "pentakill-mordekaiser",
+        "pieces": [
+          {
+            "instanceId": "c1979233-d282-440d-9e2f-7c6c20c30ded",
+            "unitId": "garen",
+            "position": 1,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SteraksGage",
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Crownguard"
+            ]
+          },
+          {
+            "instanceId": "dcad4f41-4290-4b70-a202-b3d62af10b70",
+            "unitId": "rell",
+            "position": 2,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "3596deb5-86b7-48e3-aaac-a3e27d8155cb",
+            "unitId": "yorick",
+            "position": 3,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "872193b5-30e9-4d46-81b1-bea442326489",
+            "unitId": "viego",
+            "position": 5,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "a688a788-443e-4d97-a5ce-d9057dcccfe3",
+            "unitId": "olaf",
+            "position": 6,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "e5f5211c-8b88-4d3f-be47-e209649200d1",
+            "unitId": "mordekaiser",
+            "position": 7,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_GuardianAngel"
+            ]
+          },
+          {
+            "instanceId": "279636de-897c-4334-9513-847066dcfaa1",
+            "unitId": "mel",
+            "position": 21,
+            "stars": 1,
+            "items": [
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          },
+          {
+            "instanceId": "b6fa6d3f-ddd1-4079-b0ee-f5e8e87aa383",
+            "unitId": "karthus",
+            "position": 24,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "8eff4f4d-4a32-47d3-97b5-6a2fdd719064",
+            "unitId": "nidalee",
+            "position": 27,
+            "stars": 1,
+            "items": []
+          }
+        ]
+      },
+      "summaryBlockId": "pentakill-mordekaiser-summary",
+      "primaryTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+      "stageTeamIds": [
+        "624ae249-b175-4512-9039-30f53e4c1aa6"
+      ]
     }
   ],
   "season": {
