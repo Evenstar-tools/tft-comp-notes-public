@@ -106,6 +106,22 @@ test("the Classical Jhin track keeps both samples across the 427 to 428 change a
   assert.ok(trend.patches.every(patch => patch.label !== earlier.patch + " 首批"));
 });
 
+test("ranked hotfixes keep separate verified links under the same patch label", () => {
+  const first = { ...hotfix, id: "ranked-original", build: "6072346",
+    effectiveAt: "2026-12-03T03:54:11Z", capturedAt: "2026-12-03T07:00:00Z" };
+  const technical = { ...first, id: "ranked-technical", build: "6080000",
+    effectiveAt: "2026-12-07T18:01:00Z", capturedAt: "2026-12-07T21:00:00Z" };
+  const balance = { ...first, id: "ranked-balance", build: "6086653",
+    effectiveAt: "2026-12-09T00:54:49Z", capturedAt: "2026-12-09T01:05:40.703Z" };
+  const ranked = { ...archive, seasonId: "s19-live", queue: "RANKED", scope: "international",
+    batches: [first, technical, balance], series: [], discoveries: [] };
+  const trend = build(ranked, { ...season, id: ranked.seasonId });
+  assert.deepEqual(trend.patches.map(({ at, href }) => [at, href]), [
+    [first.effectiveAt, "/updates?entry=ranked-19-1b"],
+    [balance.effectiveAt, "/updates?entry=ranked-19-1b-20261208"],
+  ]);
+});
+
 test("a same-build rank and window switch breaks the trend and keeps one real point on either side", () => {
   const tiers = ["PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"];
   const first = { ...hotfix, id: "all-ranks", capturedAt: "2026-12-07T08:00:00Z", patch: "19.1b", build: "6072346" };

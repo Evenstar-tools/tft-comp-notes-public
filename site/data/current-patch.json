@@ -1,6 +1,6 @@
 {
   "seasonId": "s19-live",
-  "build": "6072346",
+  "build": "6086653",
   "label": "19.1b",
   "queue": "1100",
   "tierFilter": ["PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"],
@@ -10,7 +10,7 @@
     "patch": "19.1",
     "bPatch": "b"
   },
-  "effectiveAt": "2026-12-03T03:54:11Z",
-  "updateId": "ranked-19-1b",
+  "effectiveAt": "2026-12-09T00:54:49Z",
+  "updateId": "ranked-19-1b-20261208",
   "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/"
 }
