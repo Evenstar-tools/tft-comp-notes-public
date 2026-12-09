@@ -84,6 +84,8 @@ test("legacy paths, UUID board queries and merged routes resolve directly to the
     ["ocean-graves", "4-jugg-graves", "juggernaut-graves", "00000000-0000-4000-8000-000000001261", "/guides/juggernaut-graves", "4-jugg-graves"],
     [graves, "00000000-0000-4000-8000-000000001262", "juggernaut-graves", "00000000-0000-4000-8000-000000001262", "/guides/juggernaut-graves", "lv9-twisted-fate"],
     ["ocean-graves", "lv8-pentakill-rock", "juggernaut-graves", "00000000-0000-4000-8000-000000000119", "/guides/juggernaut-graves", "lv8-pentakill-rock"],
+    ["pentakill-kayle", "lv9-mordekaiser", "pentakill-mordekaiser", "09c6f57b-7de3-4a88-a5ad-487a47204fc9", "/guides/pentakill-mordekaiser", "lv9"],
+    ["sample-block-0219", "09c6f57b-7de3-4a88-a5ad-487a47204fc9", "pentakill-mordekaiser", "09c6f57b-7de3-4a88-a5ad-487a47204fc9", "/guides/pentakill-mordekaiser", "lv9"],
     ["choreo-ahri", "lv8-alune", "choreo-ahri-alune", "f4ce186b-90a8-44ac-996a-ea5a7e5af056", "/guides/choreo-ahri-alune", "lv8-alune"],
     ["sample-block-0854", "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854", "choreo-ahri-alune", "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854", "/guides/choreo-ahri-alune", "lv9-alune"],
     ["showoff-draven", "lv7-viego", "choreographer-draven-viego", "00000000-0000-4000-8000-000000001177", "/guides/choreographer-draven-viego", "lv7"],

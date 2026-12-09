@@ -390,7 +390,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.41,
       "topFourRate": 0.12903225806451613,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "conditions": {
@@ -803,7 +803,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.25,
       "topFourRate": 0.125,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "roster": [
@@ -947,7 +947,7 @@
       "observedOn": "2026-12-09",
       "mean": 5.5,
       "topFourRate": 0.25,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "roster": [
@@ -971,9 +971,9 @@
         1
       ],
       "observedOn": "2026-12-09",
-      "mean": 8.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 8,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "roster": [
@@ -1059,7 +1059,7 @@
       "observedOn": "2026-12-09",
       "mean": 5.62,
       "topFourRate": 0.20833333333333334,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "roster": [
@@ -1085,8 +1085,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 7.27,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "roster": [
@@ -1199,9 +1199,9 @@
         1
       ],
       "observedOn": "2026-12-09",
-      "mean": 6.0,
+      "mean": 6,
       "topFourRate": 0.3333333333333333,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "roster": [
@@ -1353,9 +1353,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 6.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 6,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "roster": [
@@ -1469,9 +1469,9 @@
         1
       ],
       "observedOn": "2026-12-09",
-      "mean": 8.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 8,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "roster": [
@@ -1519,9 +1519,9 @@
         1
       ],
       "observedOn": "2026-12-09",
-      "mean": 8.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 8,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "roster": [
@@ -1548,7 +1548,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.13,
       "topFourRate": 0.0213903743315508,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "roster": [
@@ -1575,7 +1575,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.45,
       "topFourRate": 0.0070921985815602835,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "roster": [
@@ -1600,8 +1600,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 7.94,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "roster": [
@@ -1951,7 +1951,7 @@
       "observedOn": "2026-12-09",
       "mean": 4.2,
       "topFourRate": 0.8,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "conditions": {
@@ -2176,8 +2176,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 6.22,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -2215,8 +2215,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 6.5,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -2498,9 +2498,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 4.0,
-      "topFourRate": 1.0,
-      "winRate": 0.0
+      "mean": 4,
+      "topFourRate": 1,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -2675,8 +2675,8 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 2.0,
-      "topFourRate": 1.0,
+      "mean": 2,
+      "topFourRate": 1,
       "winRate": 0.3333333333333333
     },
     {
@@ -2861,7 +2861,7 @@
       "observedOn": "2026-12-09",
       "mean": 5.15,
       "topFourRate": 0.34146341463414637,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0051",
@@ -3038,8 +3038,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 6.97,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0051",
@@ -3074,8 +3074,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 6.67,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -3109,9 +3109,9 @@
         1
       ],
       "observedOn": "2026-12-09",
-      "mean": 8.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 8,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -3145,8 +3145,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 7.5,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -3251,7 +3251,7 @@
       "observedOn": "2026-12-09",
       "mean": 5.83,
       "topFourRate": 0.08333333333333333,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "conditions": {
@@ -3371,9 +3371,9 @@
         4
       ],
       "observedOn": "2026-12-09",
-      "mean": 6.0,
+      "mean": 6,
       "topFourRate": 0.16666666666666666,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "conditions": {
@@ -3420,8 +3420,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 6.75,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "conditions": {
@@ -4505,7 +4505,7 @@
       "observedOn": "2026-12-09",
       "mean": 4.95,
       "topFourRate": 0.43548387096774194,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "renegade-qiyana-samira",
@@ -4555,7 +4555,7 @@
         93
       ],
       "observedOn": "2026-12-09",
-      "mean": 4.0,
+      "mean": 4,
       "topFourRate": 0.6239316239316239,
       "winRate": 0.09716599190283401
     },
@@ -4630,9 +4630,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 2.0,
-      "topFourRate": 1.0,
-      "winRate": 0.0
+      "mean": 2,
+      "topFourRate": 1,
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0171",
@@ -4734,9 +4734,9 @@
         1
       ],
       "observedOn": "2026-12-09",
-      "mean": 8.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 8,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "true-damage-senna",
@@ -4938,7 +4938,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.5,
       "topFourRate": 0.11764705882352941,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "true-damage-senna",
@@ -4983,7 +4983,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.15,
       "topFourRate": 0.2222222222222222,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "true-damage-senna",
@@ -5498,9 +5498,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 5.0,
+      "mean": 5,
       "topFourRate": 0.5,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-1180",
@@ -5568,9 +5568,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 3.0,
-      "topFourRate": 1.0,
-      "winRate": 0.0
+      "mean": 3,
+      "topFourRate": 1,
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-1181",
@@ -5808,7 +5808,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.78,
       "topFourRate": 0.05555555555555555,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "ionic-prodigy-lux",
@@ -6104,8 +6104,8 @@
       ],
       "observedOn": "2026-12-09",
       "mean": 7.25,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "true-damage-akali",
@@ -6177,7 +6177,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.5,
       "topFourRate": 0.16666666666666666,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "arcanist-taliyah-vladimir",
@@ -6254,7 +6254,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.08,
       "topFourRate": 0.125,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "arcanist-taliyah-vladimir",
@@ -7210,9 +7210,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 7.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 7,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "true-damage-senna",
@@ -7367,7 +7367,7 @@
       "observedOn": "2026-12-09",
       "mean": 3.5,
       "topFourRate": 0.9,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "choreographer-draven-viego",
@@ -7615,7 +7615,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.11,
       "topFourRate": 0.01834862385321101,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "jazz-vladimir-zeri",
@@ -8447,7 +8447,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.24,
       "topFourRate": 0.02,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0122",
@@ -8916,8 +8916,8 @@
       "games": 24,
       "observedOn": "2026-12-09",
       "mean": 7.29,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0327",
@@ -8952,8 +8952,8 @@
       "games": 24,
       "observedOn": "2026-12-09",
       "mean": 7.29,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "choreo-ahri-alune",
@@ -9067,7 +9067,7 @@
       ],
       "games": 25735,
       "observedOn": "2026-12-09",
-      "mean": 3.0,
+      "mean": 3,
       "topFourRate": 0.8254128618612784,
       "winRate": 0.18748785700408005
     },
@@ -9182,7 +9182,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.37,
       "topFourRate": 0.011150234741784037,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
@@ -9477,7 +9477,7 @@
         4315
       ],
       "observedOn": "2026-12-09",
-      "mean": 4.0,
+      "mean": 4,
       "topFourRate": 0.6004816005947282,
       "winRate": 0.13917933965770804
     },
@@ -9568,7 +9568,7 @@
       "observedOn": "2026-12-09",
       "mean": 5.42,
       "topFourRate": 0.3111111111111111,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "bodyguard-tibbers",
@@ -9606,7 +9606,7 @@
       "observedOn": "2026-12-09",
       "mean": 5.65,
       "topFourRate": 0.21739130434782608,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "bodyguard-tibbers",
@@ -9643,9 +9643,9 @@
       "sampleNote": "固定名单，不限星级和装备",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Jax19-1&unit=DA_Jinx19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Tibbers19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "observedOn": "2026-12-09",
-      "mean": 4.0,
-      "topFourRate": 1.0,
-      "winRate": 0.0
+      "mean": 4,
+      "topFourRate": 1,
+      "winRate": 0
     },
     {
       "sectionId": "heartsteel-ksante",
@@ -9734,8 +9734,8 @@
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Jax19-1&unit=DA_KSante19-1_3_3&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "observedOn": "2026-12-09",
       "mean": 6.22,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "heartsteel-ksante",
@@ -9810,8 +9810,8 @@
       "sampleNote": "奎桑提三星三件，未核实一枝独秀及本命",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Jax19-1&unit=DA_KSante19-1_3_3&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "observedOn": "2026-12-09",
-      "mean": 2.0,
-      "topFourRate": 1.0,
+      "mean": 2,
+      "topFourRate": 1,
       "winRate": 0.3333333333333333
     },
     {
@@ -9868,7 +9868,7 @@
       "observedOn": "2026-12-09",
       "mean": 6.1,
       "topFourRate": 0.23809523809523808,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "heartsteel-ksante",
@@ -9982,7 +9982,7 @@
       "detailOnly": true,
       "mean": 6.76,
       "topFourRate": 0.11764705882352941,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0988",
@@ -10115,7 +10115,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.09,
       "topFourRate": 0.023255813953488372,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "sample-block-0988",
@@ -10585,7 +10585,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.3,
       "topFourRate": 0.008165019338203695,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
@@ -10751,7 +10751,7 @@
       "observedOn": "2026-12-09",
       "mean": 7.17,
       "topFourRate": 0.012345679012345678,
-      "winRate": 0.0
+      "winRate": 0
     },
     {
       "sectionId": "true-damage-senna",
@@ -10834,9 +10834,9 @@
         0
       ],
       "observedOn": "2026-12-09",
-      "mean": 5.0,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "mean": 5,
+      "topFourRate": 0,
+      "winRate": 0
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -11185,7 +11185,7 @@
       "games": 29,
       "observedOn": "2026-12-09",
       "mean": 1.52,
-      "topFourRate": 1.0,
+      "topFourRate": 1,
       "winRate": 0.6551724137931034
     },
     {
@@ -11629,6 +11629,167 @@
       "mean": 2.13,
       "topFourRate": 0.9754098360655737,
       "winRate": 0.36065573770491804
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "kind": "core",
+        "traits": {
+          "pentakill": 5
+        },
+        "coreRoster": [
+          "mordekaiser",
+          "karthus",
+          "yorick"
+        ]
+      },
+      "roster": [
+        "karthus",
+        "mordekaiser",
+        "yorick"
+      ],
+      "sampleScope": "5 五杀乐队 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限结算人口、星级和装备",
+      "games": 4355,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        313,
+        474,
+        562,
+        622,
+        650,
+        694,
+        610,
+        430
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 4.72,
+      "topFourRate": 0.4525832376578645,
+      "winRate": 0.07187141216991963
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "kind": "fixed",
+        "traits": {
+          "pentakill": 5
+        },
+        "population": 9
+      },
+      "roster": [
+        "garen",
+        "karthus",
+        "mel",
+        "mordekaiser",
+        "nidalee",
+        "olaf",
+        "rell",
+        "viego",
+        "yorick"
+      ],
+      "population": 9,
+      "sampleScope": "9级固定名单 · 星级、装备不限",
+      "games": 145,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        15,
+        29,
+        32,
+        29,
+        18,
+        12,
+        6,
+        4
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 3.59,
+      "topFourRate": 0.7241379310344828,
+      "winRate": 0.10344827586206896
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+        "kind": "core",
+        "traits": {
+          "pentakill": 5
+        },
+        "coreRoster": [
+          "mordekaiser",
+          "karthus",
+          "yorick"
+        ],
+        "units": [
+          {
+            "unitId": "mordekaiser",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "karthus",
+        "mordekaiser",
+        "yorick"
+      ],
+      "sampleScope": "5 五杀乐队 · 铁男三格装备，卡尔萨斯、约里克同场 · 不限结算人口和星级",
+      "games": 2875,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        227,
+        357,
+        389,
+        419,
+        434,
+        437,
+        375,
+        237
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 4.56,
+      "topFourRate": 0.4841739130434783,
+      "winRate": 0.07895652173913044,
+      "detailOnly": true,
+      "sampleLabel": "铁男三件装"
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
+        "teamId": "624ae249-b175-4512-9039-30f53e4c1aa6",
+        "kind": "fixed",
+        "traits": {
+          "pentakill": 5
+        },
+        "population": 8
+      },
+      "roster": [
+        "karthus",
+        "kayle",
+        "locke",
+        "mordekaiser",
+        "olaf",
+        "swain",
+        "viego",
+        "yorick"
+      ],
+      "population": 8,
+      "sampleScope": "8级固定名单 · 星级、装备不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "games": 388,
+      "placementCounts": [
+        0,
+        2,
+        6,
+        39,
+        46,
+        94,
+        120,
+        81
+      ],
+      "observedOn": "2026-12-09",
+      "mean": 6.34,
+      "topFourRate": 0.1211340206185567,
+      "winRate": 0
     }
   ],
   "renataNasusReference": {
