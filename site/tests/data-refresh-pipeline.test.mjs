@@ -458,7 +458,12 @@ test("ranked snapshots reject a missing rank in every active collection path", t
   invalidate("comp-trends", data => { delete data.batches.at(-1).rank; });
   invalidate("trait-stats", data => { data.metaUrl = withoutRank(data.metaUrl); });
   invalidate("guide-carry-stats", data => { data.rows[0].url = withoutRank(data.rows[0].url); });
-  invalidate("patch-recommendation-stats", data => { data.rows[0].queryUrl = withoutRank(data.rows[0].queryUrl); });
+  invalidate("patch-recommendation-stats", data => {
+    // Exercise the active gate even when the published short-window sample is historical.
+    data.build = current.build;
+    data.updatedAt = current.effectiveAt;
+    data.rows[0].queryUrl = withoutRank(data.rows[0].queryUrl);
+  });
   invalidate("guide-placement", data => {
     const sample = data.records.find(row => row.queryParts && !row.sourcePeriod);
     sample.queryParts[0].url = withoutRank(sample.queryParts[0].url);
