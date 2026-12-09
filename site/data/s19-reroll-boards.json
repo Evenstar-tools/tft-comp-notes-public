@@ -2521,15 +2521,8 @@
   },
   {
     "sectionId": "sample-block-0171",
-    "entryTeamId": "00000000-0000-4000-8000-000000000079",
+    "entryTeamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
     "stages": [
-      {
-        "teamId": "00000000-0000-4000-8000-000000000100",
-        "parentTeamId": "00000000-0000-4000-8000-000000000002",
-        "name": "鳄鱼加芬妮",
-        "boardRole": "stage",
-        "notes": ""
-      },
       {
         "teamId": "00000000-0000-4000-8000-000000000079",
         "name": "6级追三",
@@ -2540,7 +2533,7 @@
         "boardRole": "stage",
         "name": "6级带芬妮",
         "notes": "芬妮两星可换奥拉夫，六级继续追鳄鱼、俄洛伊。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000079",
+        "parentTeamId": "00000000-0000-4000-8000-000000000100",
         "pieces": [
           {
             "unitId": "illaoi",
@@ -5104,17 +5097,18 @@
   },
   {
     "sectionId": "sample-block-1180",
+    "entryTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
     "stages": [
-      {
-        "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
-        "parentTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
-        "name": "九级 · 史密奇吸血鬼卡牌",
-        "boardRole": "variant"
-      },
       {
         "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
         "parentTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
         "name": "十级 · 补洛",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
+        "parentTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+        "name": "八级 · 阿狸稳血",
         "boardRole": "stage"
       }
     ]

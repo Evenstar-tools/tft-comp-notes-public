@@ -5063,11 +5063,11 @@
           {
             "id": "sample-block-0193",
             "type": "text",
-            "text": "升七、升八",
+            "text": "八级成型 · 五海洋",
             "elements": [
               {
                 "text_run": {
-                  "content": "升七、升八",
+                  "content": "八级成型 · 五海洋",
                   "text_element_style": {
                     "bold": true
                   }
@@ -5079,7 +5079,7 @@
           {
             "id": "sample-block-0115",
             "type": "text",
-            "text": "八级加格雷福斯接剩余战士装，主打五海洋；扎克接副坦装备。根据本版强化、解锁和羁绊推演。"
+            "text": "八级男枪接余战士装，扎克接剩肉装。白金以上很少见五海洋，高分段优先走扎克三追。"
           },
           {
             "id": "sample-block-0225",
@@ -7493,6 +7493,41 @@
               {
                 "text_run": {
                   "content": "棋盘配装 · 九级补芮尔\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：希瓦娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sample-block-1180": {
+    "summaryId": "tango-smeech-opening",
+    "groups": [
+      {
+        "afterImage": null,
+        "blocks": [
+          {
+            "id": "tango-jazz-variant-heading",
+            "type": "heading",
+            "level": 3,
+            "text": "九级 · 探戈爵士卡牌成型",
+            "elements": [
+              {
+                "text_run": {
+                  "content": "九级 · 探戈爵士卡牌成型"
+                }
+              }
+            ]
+          },
+          {
+            "id": "tango-jazz-variant-decision",
+            "type": "text",
+            "text": "白金以上更常见的是史密奇吸血鬼路线，九级先凑齐爵士牌时可留这盘。",
+            "elements": [
+              {
+                "text_run": {
+                  "content": "白金以上更常见的是史密奇吸血鬼路线，九级先凑齐爵士牌时可留这盘。"
                 }
               }
             ]

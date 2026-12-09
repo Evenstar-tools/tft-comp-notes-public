@@ -69,7 +69,7 @@ function strongUncollected({ family, trends, batch, review }) {
 }
 
 export function summarizeRefresh({ current, trends, family, bindings, placement, recommendations, review, upstream,
-  modules = [], profile, refreshOutcome, mainSuggestions, tierLines }) {
+  modules = [], profile, refreshOutcome, mainSuggestions: mainReviews = [], tierLines }) {
   const batch = freshest(trends.batches ?? []);
   const latestSample = [family.updatedAt, batch?.capturedAt].filter(value => time(value))
     .sort((a, b) => time(b) - time(a))[0] ?? null;
@@ -176,9 +176,12 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
     }
   }
   if (clues.length) alerts.push(`有 ${clues.length} 条未收录强阵待复核（至少 100 场，均名 ≤ 4.40）`);
-  if (mainSuggestions?.length) {
-    const examples = mainSuggestions.slice(0, 3).map(suggestion => suggestion.title).join("、");
-    alerts.push(`有 ${mainSuggestions.length} 篇攻略建议换主阵（${examples}）`);
+  const mainSuggestions = mainReviews.filter(review => review.reason === "better");
+  const missingMainSamples = mainReviews.filter(review => review.reason === "missing");
+  for (const [title, entries] of [["建议换主阵", mainSuggestions], ["待补同口径样本", missingMainSamples]]) {
+    if (!entries.length) continue;
+    const examples = entries.slice(0, 3).map(entry => entry.title).join("、");
+    alerts.push(`有 ${entries.length} 篇攻略${title}（${examples}）`);
   }
   if (refreshOutcome === "failure") alerts.push("本轮采集失败，查看工作流日志和复核清单");
 
@@ -195,7 +198,7 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
   } : null;
   return { needsAttention: alerts.length > 0, alerts, warnings, modules, profile, refreshOutcome, upstream: upstreamEvidence,
     latestSample, pendingSample: time(usableReview?.updatedAt) > time(latestSample) ? usableReview.updatedAt : undefined,
-    observationDays, currentPatch, currentBuild: current.build, upstreamStatus, clues, mainSuggestions };
+    observationDays, currentPatch, currentBuild: current.build, upstreamStatus, clues, mainSuggestions, missingMainSamples };
 }
 
 const markdown = value => String(value).replace(/\s+/g, " ").replaceAll("@", "＠").replace(/[\\`*_{}\[\]<>]/g, "\\$&");
@@ -216,9 +219,10 @@ export function refreshSummaryMarkdown(report) {
   ];
   if (report.alerts.length) lines.push("", "### 待核对", ...report.alerts.map(alert => "- " + markdown(alert)));
   if (report.warnings.length) lines.push("", "### 巡检提示", ...report.warnings.map(warning => "- " + markdown(warning)));
-  if (report.mainSuggestions?.length) {
-    lines.push("", "### 建议换主阵");
-    for (const { title, main, candidate, reason, delta } of report.mainSuggestions) {
+  for (const [heading, entries] of [["建议换主阵", report.mainSuggestions], ["待补同口径样本", report.missingMainSamples]]) {
+    if (!entries?.length) continue;
+    lines.push("", "### " + heading);
+    for (const { title, main, candidate, reason, delta } of entries) {
       const { sample } = candidate;
       const comparison = reason === "better" ? `比 ${main.title} 低 ${delta.toFixed(2)}` : "主阵暂无同口径样本";
       const baseline = main.sample ? `（当前 ${main.sample.scope} ${main.sample.mean.toFixed(2)} · ${main.sample.games} 场）` : "";
