@@ -15,7 +15,8 @@ test("手机端首页、梯队、阵容趋势、攻略和发布管理无横向�
     await assertNoHorizontalOverflow(guest);
     const archive = guest.getByRole("navigation", { name: "攻略分类" });
     await archive.getByRole("link", { name: "最新", exact: true }).click();
-    const latest = guest.locator(".guide-sections .guide-result-main");
+    const latestSelector = ".guide-sections .guide-result-main";
+    const latest = guest.locator(latestSelector);
     assert.equal(await latest.count(), 10);
     await assertNoHorizontalOverflow(guest);
     await guest.getByRole("link", { name: "查看 20 套", exact: true }).click();
@@ -26,9 +27,8 @@ test("手机端首页、梯队、阵容趋势、攻略和发布管理无横向�
     await branches.first().click();
     await guest.locator(`[data-guide-team-id="${boardId}"]`).waitFor();
     await guest.getByRole("link", { name: "返回阵容列表", exact: true }).click();
-    await latest.first().waitFor();
-    assert.equal(new URL(guest.url()).searchParams.get("limit"), "20");
-    assert.equal(await latest.count(), 20);
+    await guest.waitForURL(url => url.pathname === "/" && url.searchParams.get("limit") === "20");
+    await guest.waitForFunction(selector => document.querySelectorAll(selector).length === 20, latestSelector);
     await guest.getByRole("searchbox", { name: "搜索阵容" }).fill("zzzz-nomatch");
     await guest.getByText("没有匹配的阵容", { exact: true }).waitFor();
     assert.equal(await latest.count(), 0);
