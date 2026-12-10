@@ -3888,108 +3888,6 @@
       "winRate": 0.01674641148325359
     },
     {
-      "sectionId": "sample-block-1181",
-      "conditions": {
-        "kind": "core",
-        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
-        "population": 9,
-        "coreRoster": [
-          "alune",
-          "aphelios",
-          "dr-mundo",
-          "k-sante",
-          "leona"
-        ],
-        "traits": {
-          "heartsteel": 3,
-          "manager": 3,
-          "bodyguard": 2
-        },
-        "units": [
-          {
-            "unitId": "aphelios",
-            "stars": 2,
-            "items": 3
-          }
-        ]
-      },
-      "roster": [
-        "alune",
-        "aphelios",
-        "dr-mundo",
-        "galio",
-        "k-sante",
-        "leona",
-        "lucian",
-        "nunu-willump",
-        "rell"
-      ],
-      "population": 9,
-      "sampleScope": "9级结算 · 3心之钢、3经纪人、2护卫档 · 厄斐琉斯两星三件 · 拉露恩、奎桑提、蕾欧娜、蒙多同场",
-      "games": 698,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&level=9&trait=DA_Heartsteel19_2&trait=DA_Manager19_2&trait=DA_Bodyguard19_1&unit=DA_Aphelios19-1_2_3&unit=DA_Alune19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_DrMundo19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "placementCounts": [
-        118,
-        140,
-        150,
-        116,
-        82,
-        50,
-        30,
-        12
-      ],
-      "observedOn": "2026-12-10",
-      "mean": 3.34,
-      "topFourRate": 0.7507163323782235,
-      "winRate": 0.16905444126074498
-    },
-    {
-      "sectionId": "sample-block-1181",
-      "conditions": {
-        "kind": "core",
-        "teamId": "3f5c63e5-1ea1-4310-bbc0-9871308b936d",
-        "population": 8,
-        "coreRoster": [
-          "alune",
-          "k-sante",
-          "leona"
-        ],
-        "traits": {
-          "heartsteel": 3,
-          "manager": 2,
-          "bodyguard": 2
-        }
-      },
-      "roster": [
-        "alune",
-        "ezreal",
-        "galio",
-        "k-sante",
-        "leona",
-        "lucian",
-        "neeko",
-        "senna"
-      ],
-      "population": 8,
-      "sampleScope": "8级结算 · 3心之钢、2经纪人、2护卫档 · 拉露恩、奎桑提、蕾欧娜同场",
-      "games": 32975,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&level=8&trait=DA_Heartsteel19_2&trait=DA_Manager19_1&trait=DA_Bodyguard19_1&unit=DA_Alune19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "placementCounts": [
-        595,
-        959,
-        2728,
-        4515,
-        5876,
-        6414,
-        6386,
-        5502
-      ],
-      "observedOn": "2026-12-10",
-      "mean": 5.62,
-      "topFourRate": 0.2667778620166793,
-      "winRate": 0.018043972706595905
-    },
-    {
       "sectionId": "sample-block-0235",
       "conditions": {
         "kind": "core",
@@ -5529,76 +5427,6 @@
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
       "games": 0,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Senna19-1&unit=DA_Shyvana19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "placementCounts": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-10"
-    },
-    {
-      "sectionId": "sample-block-1181",
-      "conditions": {
-        "kind": "full",
-        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
-        "population": 9
-      },
-      "roster": [
-        "alune",
-        "aphelios",
-        "dr-mundo",
-        "galio",
-        "k-sante",
-        "leona",
-        "lucian",
-        "nunu-willump",
-        "rell"
-      ],
-      "population": 9,
-      "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 2,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Nunu19-1&unit=DA_Rell19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-      "placementCounts": [
-        0,
-        0,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "observedOn": "2026-12-10",
-      "mean": 3.0,
-      "topFourRate": 1.0,
-      "winRate": 0.0
-    },
-    {
-      "sectionId": "sample-block-1181",
-      "conditions": {
-        "kind": "full",
-        "teamId": "3f5c63e5-1ea1-4310-bbc0-9871308b936d",
-        "population": 8
-      },
-      "roster": [
-        "alune",
-        "ezreal",
-        "galio",
-        "k-sante",
-        "leona",
-        "lucian",
-        "neeko",
-        "senna"
-      ],
-      "population": 8,
-      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 0,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Ezreal19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Neeko19-1&unit=DA_Senna19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
         0,
         0,
@@ -11721,33 +11549,29 @@
           "pentakill": 5
         },
         "coreRoster": [
-          "mordekaiser",
-          "karthus",
-          "yorick"
+          "mordekaiser"
         ]
       },
       "roster": [
-        "karthus",
-        "mordekaiser",
-        "yorick"
+        "mordekaiser"
       ],
-      "sampleScope": "全人口 · 5五杀 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限星级和装备 · 无重复棋子",
-      "games": 2716,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleScope": "全人口 · 5五杀 · 莫德凯撒在场 · 不限星级和装备 · 无重复棋子",
+      "games": 10219,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        248,
-        361,
-        365,
-        362,
-        414,
-        400,
-        349,
-        217
+        1093,
+        1362,
+        1409,
+        1369,
+        1426,
+        1469,
+        1220,
+        871
       ],
       "observedOn": "2026-12-10",
-      "mean": 4.48,
-      "topFourRate": 0.49189985272459497,
-      "winRate": 0.09131075110456553
+      "mean": 4.4,
+      "topFourRate": 0.5120853312457188,
+      "winRate": 0.10695762794794011
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -11772,22 +11596,22 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
-      "games": 121,
+      "games": 228,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        13,
-        18,
-        21,
         24,
-        18,
-        14,
-        9,
-        4
+        36,
+        39,
+        39,
+        40,
+        24,
+        20,
+        6
       ],
       "observedOn": "2026-12-10",
-      "mean": 3.94,
-      "topFourRate": 0.628099173553719,
-      "winRate": 0.10743801652892562
+      "mean": 3.95,
+      "topFourRate": 0.6052631578947368,
+      "winRate": 0.10526315789473684
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -11798,9 +11622,7 @@
           "pentakill": 5
         },
         "coreRoster": [
-          "mordekaiser",
-          "karthus",
-          "yorick"
+          "mordekaiser"
         ],
         "units": [
           {
@@ -11810,27 +11632,25 @@
         ]
       },
       "roster": [
-        "karthus",
-        "mordekaiser",
-        "yorick"
+        "mordekaiser"
       ],
-      "sampleScope": "全人口 · 5五杀 · 莫德凯撒三格装备，卡尔萨斯、约里克同场 · 不限星级 · 无重复棋子",
-      "games": 2038,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleScope": "全人口 · 5五杀 · 莫德凯撒三格装备 · 不限星级 · 无重复棋子",
+      "games": 7173,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        212,
-        299,
-        277,
-        276,
-        307,
-        282,
-        238,
-        147
+        866,
+        1048,
+        1022,
+        978,
+        970,
+        963,
+        762,
+        564
       ],
       "observedOn": "2026-12-10",
-      "mean": 4.32,
-      "topFourRate": 0.5220804710500491,
-      "winRate": 0.10402355250245339,
+      "mean": 4.24,
+      "topFourRate": 0.5456573260839258,
+      "winRate": 0.12073051721734282,
       "detailOnly": true,
       "sampleLabel": "铁男三件装"
     },
@@ -11872,6 +11692,296 @@
       "mean": 6.13,
       "topFourRate": 0.09895833333333333,
       "winRate": 0.005208333333333333
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "core",
+        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
+        "coreRoster": [
+          "aphelios",
+          "yone"
+        ],
+        "traits": {
+          "heartsteel": 7
+        },
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_4"
+          ]
+        }
+      },
+      "roster": [
+        "aphelios",
+        "yone"
+      ],
+      "sampleScope": "全人口 · 7心之钢 · 厄斐琉斯、永恩同场 · 不限星级和装备 · 无重复棋子",
+      "games": 24381,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        2365,
+        2932,
+        3421,
+        3824,
+        3682,
+        3482,
+        2884,
+        1791
+      ],
+      "observedOn": "2026-12-10",
+      "mean": 4.41,
+      "topFourRate": 0.5144169640293671,
+      "winRate": 0.09700176366843033
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "core",
+        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
+        "coreRoster": [
+          "aphelios",
+          "yone"
+        ],
+        "traits": {
+          "heartsteel": 7
+        },
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_4"
+          ]
+        },
+        "units": [
+          {
+            "unitId": "aphelios",
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "aphelios",
+        "yone"
+      ],
+      "sampleScope": "全人口 · 7心之钢 · 厄斐琉斯三格装备，永恩同场 · 不限星级 · 无重复棋子",
+      "games": 19052,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1_.%2A_3&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        2089,
+        2550,
+        2885,
+        3073,
+        2836,
+        2514,
+        1958,
+        1147
+      ],
+      "observedOn": "2026-12-10",
+      "detailOnly": true,
+      "sampleLabel": "厄斐琉斯三件",
+      "mean": 4.21,
+      "topFourRate": 0.5562145706487508,
+      "winRate": 0.10964728112534117
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "fixed",
+        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
+        "population": 9
+      },
+      "roster": [
+        "alune",
+        "aphelios",
+        "dr-mundo",
+        "ezreal",
+        "k-sante",
+        "kayn",
+        "leona",
+        "sett",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 4682,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        414,
+        707,
+        922,
+        927,
+        709,
+        545,
+        335,
+        123
+      ],
+      "observedOn": "2026-12-10",
+      "mean": 3.94,
+      "topFourRate": 0.6343442973088423,
+      "winRate": 0.08842375053395984
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "fixed",
+        "teamId": "3f5c63e5-1ea1-4310-bbc0-9871308b936d",
+        "population": 8
+      },
+      "roster": [
+        "alune",
+        "aphelios",
+        "ezreal",
+        "k-sante",
+        "kayn",
+        "leona",
+        "sett",
+        "yone"
+      ],
+      "population": 8,
+      "sampleScope": "8 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 4514,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        52,
+        157,
+        350,
+        613,
+        837,
+        952,
+        901,
+        652
+      ],
+      "observedOn": "2026-12-10",
+      "mean": 5.6,
+      "topFourRate": 0.25963668586619404,
+      "winRate": 0.011519716437749225
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "core",
+        "teamId": "db0d4b33-b66d-41bb-9e62-1aa357e06d0b",
+        "coreRoster": [
+          "aphelios",
+          "nunu-willump",
+          "yone"
+        ],
+        "traits": {
+          "heartsteel": 7
+        },
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_4"
+          ]
+        }
+      },
+      "roster": [
+        "aphelios",
+        "nunu-willump",
+        "yone"
+      ],
+      "sampleScope": "全人口 · 7心之钢 · 厄斐琉斯、努努和威朗普、永恩同场 · 不限星级和装备 · 无重复棋子",
+      "sampleLabel": "七钢努努同场",
+      "detailOnly": true,
+      "games": 3112,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1&unit=DA_Nunu19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        721,
+        662,
+        504,
+        465,
+        318,
+        239,
+        144,
+        59
+      ],
+      "observedOn": "2026-12-10",
+      "mean": 3.19,
+      "topFourRate": 0.7557840616966581,
+      "winRate": 0.23168380462724936
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "fixed",
+        "teamId": "db0d4b33-b66d-41bb-9e62-1aa357e06d0b",
+        "population": 9
+      },
+      "roster": [
+        "alune",
+        "aphelios",
+        "dr-mundo",
+        "k-sante",
+        "kayn",
+        "leona",
+        "nunu-willump",
+        "sett",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 536,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Nunu19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        116,
+        116,
+        99,
+        84,
+        53,
+        39,
+        22,
+        7
+      ],
+      "observedOn": "2026-12-10",
+      "mean": 3.15,
+      "topFourRate": 0.7742537313432836,
+      "winRate": 0.21641791044776118
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "core",
+        "teamId": "3f5c63e5-1ea1-4310-bbc0-9871308b936d",
+        "population": 8,
+        "coreRoster": [
+          "aphelios",
+          "yone"
+        ],
+        "traits": {
+          "heartsteel": 7
+        },
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_4"
+          ]
+        }
+      },
+      "roster": [
+        "alune",
+        "aphelios",
+        "ezreal",
+        "k-sante",
+        "kayn",
+        "leona",
+        "sett",
+        "yone"
+      ],
+      "population": 8,
+      "sampleScope": "8 级结算 · 7心之钢 · 厄斐琉斯、永恩同场 · 不限星级和装备 · 无重复棋子",
+      "games": 9303,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        86,
+        257,
+        636,
+        1171,
+        1705,
+        2015,
+        1996,
+        1437
+      ],
+      "observedOn": "2026-12-10",
+      "mean": 5.73,
+      "topFourRate": 0.2311082446522627,
+      "winRate": 0.009244329786090508
     }
   ],
   "renataNasusReference": {
