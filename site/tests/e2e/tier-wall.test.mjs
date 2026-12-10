@@ -8,6 +8,33 @@ const row = (page, tier) => page.locator(`.comp-tier-row[data-tier="${tier}"]`);
 const names = (page, tier) => row(page, tier).locator(".comp-tier-name").allInnerTexts();
 const handle = (page, name) => page.getByRole("button", { name: "拖动调整" + name + "的梯队", exact: true });
 
+test("费用速览：直链、刷新和从攻略返回都保留费用视图", async t => {
+  await withSite(t, "tier-wall-cost-link", async site => {
+    const guest = await site.newPage("guest");
+    const costPath = path + "&layout=cost";
+    await guest.addInitScript(() => {
+      window.addEventListener("guide-navigation-change", () => {
+        document.documentElement.dataset.homeNavigationReady = "true";
+      }, { once: true });
+    });
+    async function assertCostView() {
+      await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+      assert.equal(new URL(guest.url()).searchParams.get("layout"), "cost");
+      assert.equal(await guest.getByRole("button", { name: "按费用", exact: true }).getAttribute("aria-pressed"), "true");
+    }
+    await goto(guest, costPath);
+    await assertCostView();
+    await guest.reload();
+    await assertCostView();
+    await guest.locator('[data-core-cost="4"]').getByRole("link", { name: /^四主宰男枪，/ }).click();
+    await guest.getByRole("link", { name: "返回阵容列表", exact: true }).click();
+    await assertCostView();
+    await guest.getByRole("button", { name: "按梯队", exact: true }).click();
+    await guest.waitForURL("**" + path);
+    await row(guest, "t1").waitFor();
+  });
+});
+
 async function center(locator) {
   await locator.scrollIntoViewIfNeeded();
   const box = await locator.boundingBox();
