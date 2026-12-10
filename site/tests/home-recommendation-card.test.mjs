@@ -240,6 +240,22 @@ test("each optional strength tier is an unboxed SVG with an accessible label and
   assert.doesNotMatch(renderCards([recommendation("featured", "unrated")]), /home-patch-tier-mark|data-tier/);
 });
 
+test("repeated ratings share one glyph per visible list, including filtered and reordered cards", () => {
+  const cards = [recommendation("fast8", "first", "S+"), recommendation("featured", "second", "S+"),
+    recommendation("fast9", "third", "A")];
+  for (const visible of [cards, cards.toReversed()]) {
+    const list = key => createElement(PatchRecommendationList, { key, home: "/", cards: visible, initialTierGroup: "S" });
+    const html = renderToStaticMarkup(createElement("div", null, list("one"), list("two")));
+    const groups = [...html.matchAll(/<g id="([^"]+)" aria-hidden="true">/g)].map(match => match[1]);
+    const references = [...html.matchAll(/<use href="#([^"]+)"/g)].map(match => match[1]);
+    assert.equal(groups.length, 2);
+    assert.equal(new Set(groups).size, 2);
+    assert.deepEqual(references, groups);
+    assert.equal(html.match(/aria-label="强度评级 S\+"/g).length, 4);
+    assert.doesNotMatch(html, /强度评级 A/);
+  }
+});
+
 test("tier filter bar hides when no card is rated and only shows present merged tier buckets", () => {
   assert.doesNotMatch(renderCards([recommendation("fast8", "plain")]), /home-patch-tier-filter/);
   const cards = [
