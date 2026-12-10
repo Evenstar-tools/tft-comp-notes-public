@@ -10556,17 +10556,17 @@
       ],
       "population": 6,
       "sampleScope": "全人口 · 贾克斯、萨勒芬妮同场 · 排除烈娜塔",
-      "games": 50278,
+      "games": 52293,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        10186,
-        6831,
-        5425,
-        5177,
-        5200,
-        5461,
-        5995,
-        6003
+        10597,
+        7095,
+        5653,
+        5401,
+        5404,
+        5689,
+        6229,
+        6225
       ],
       "observedOn": "2026-12-10",
       "queryParts": [
@@ -10575,12 +10575,12 @@
           "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
         }
       ],
-      "mean": 4.168542901467839,
-      "topFourRate": 0.5493257488364692,
-      "winRate": 0.20259357969688532,
+      "mean": 4.167039565525022,
+      "topFourRate": 0.5497102862715851,
+      "winRate": 0.20264662574340733,
       "sampleNote": "贾克斯与萨勒芬妮同场，扣除烈娜塔同场的对局；不要求内瑟斯，避免只留下芬妮三星的对局。",
       "systemSample": true,
-      "totalFinishes": 1349252
+      "totalFinishes": 1850276
     },
     {
       "sectionId": "juggernaut-taliyah",
