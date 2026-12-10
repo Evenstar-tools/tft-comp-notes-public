@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { assertNoHorizontalOverflow, goto, guidePath, manageTabs, mobile, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
-test("手机端首页、梯队、阵容趋势、攻略和发布管理无横向溢出", async t => {
+test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢出", async t => {
   await withSite(t, "mobile", async site => {
     const guest = await site.newPage("mobile-guest", { viewport: mobile });
     await goto(guest, "/");
@@ -66,20 +66,20 @@ test("手机端首页、梯队、阵容趋势、攻略和发布管理无横向�
       assert.equal(await tierGrid.evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length), columns);
       await assertNoHorizontalOverflow(guest, width);
 
-      await guest.getByRole("link", { name: "阵容趋势", exact: true }).click();
-      const trends = guest.getByRole("region", { name: "阵容趋势", exact: true });
-      await trends.locator(".comp-trend-curve").first().waitFor();
-      assert.equal(new URL(guest.url()).searchParams.get("view"), "comp-trends");
-      assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);
+      await guest.getByRole("link", { name: "神器榜", exact: true }).click();
       await guest.locator("#artifact-trends").waitFor();
+      assert.equal(new URL(guest.url()).searchParams.get("view"), "comp-trends");
+      // The comp trend chart is paused; only the artifact ranking remains on this tab.
+      assert.equal(await guest.locator(".comp-trend-panel").count(), 0);
+      assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);
       await assertNoHorizontalOverflow(guest, width);
       const outOfBounds = await guest.locator([
-        ".comp-trend-header", ".comp-trend-canvas", ".comp-trend-legend", ".artifact-trend-header",
+        ".artifact-trend-header", ".artifact-trend-list",
       ].join(",")).evaluateAll(nodes => nodes.filter(node => {
         const rect = node.getBoundingClientRect();
         return rect.left < 0 || rect.right > document.documentElement.clientWidth || node.scrollWidth > node.clientWidth + 1;
       }).map(node => node.getAttribute("aria-label") ?? node.textContent));
-      assert.deepEqual(outOfBounds, [], width + "px 阵容趋势有内容移出视口");
+      assert.deepEqual(outOfBounds, [], width + "px 神器榜有内容移出视口");
     }
     await guest.setViewportSize(mobile);
     await goto(guest, "/heroes?unit=katarina");

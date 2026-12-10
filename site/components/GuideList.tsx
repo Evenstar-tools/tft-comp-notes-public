@@ -51,7 +51,7 @@ import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
 import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
-import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
+import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
 import { compTiers, overviewMeanLabel } from "@/domain/comp-overview";
 import { moveOverviewComp, overviewPlacement, overviewPlacementKeys, placeOverviewComps, resetOverviewPlacement,
   tierPlacementGroups, type TierPlacementGroup } from "@/domain/tier-placements";
@@ -1612,7 +1612,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       placements={tierPlacements} editing={canEditCopy} onMove={moveTier}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
-      {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
+      {!compTrendPanelPaused && (trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} />
+        : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>)}
       {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
     </>}
     {!showingOverview && <>
