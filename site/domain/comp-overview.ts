@@ -10,6 +10,7 @@ import { currentLaunchGuideFamily } from "./guide-variant-strip.ts";
 import { heroAugmentCategory } from "./hero-augments.ts";
 import { displayGuideName } from "./trait-names.mjs";
 import { isLiveLaunchTransition } from "./version-updates.ts";
+import { compareUnranked, type unrankedTierGroup } from "./tier-placements.ts";
 
 export const compTiers = [
   { id: "t0", label: "T0", description: "版本答案" },
@@ -34,19 +35,25 @@ export type OverviewGroup = typeof overviewGroups[number]["id"];
 type Portrait = { name: string; src: string; fallback?: string };
 type OverviewItemCondition = { item: Item; unitName: string; games: number; mean: number };
 export type OverviewComp = {
-  id: string; teamId: string; name: string; tier: OverviewGroup; guide: string; playstyle: "低费慢搜" | "84" | "95";
+  id: string; teamId: string; name: string; tier: OverviewGroup | typeof unrankedTierGroup.id; guide: string; playstyle: "低费慢搜" | "84" | "95";
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
   features?: GuideFeature[];
   itemConditions?: OverviewItemCondition[];
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
+  /** Listed only for the owner's unranked column: the guide has no usable sample in the current window. */
+  noSample?: true;
 };
 export type OverviewTiersByBoard = Partial<Record<string, OverviewGroup>>;
 export type OverviewFeaturesByBoard = Partial<Record<string, GuideFeature[]>>;
 export type CompOverview = {
   comps: OverviewComp[]; tierByBoard: OverviewTiersByBoard; featuresByBoard: OverviewFeaturesByBoard; days: number; updatedAt?: string;
   tierLines?: ReturnType<typeof overviewTierLines>;
+  /** Guides that reached no tier, in a fixed order; the owner can drag them into a tier. */
+  unranked?: OverviewComp[];
+  /** Server-only board lists used to retag boards after owner placements; stripped before sending to the page. */
+  boardsById?: Partial<Record<string, string[]>>;
 };
-type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[] };
+type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[]; sectionId: string };
 type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "games" | "mean" | "topFourRate" | "winRate" |
   "window" | "sourcePeriod" | "detailOnly" | "referencesAugment" | "totalFinishes">;
 type OverviewPatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
@@ -79,8 +86,9 @@ function rankOverviewComps(candidates: OverviewCandidate[], model: CompOverview)
   const lines = overviewTierLines(regular.map(({ comp }) => comp));
   model.tierLines = lines;
   let slots = Math.min(t0MaxSlots, Math.max(t0MinSlots, Math.round(regular.length * t0Share)));
-  const add = ({ boardIds, hero: _hero, ...comp }: OverviewCandidate, tier: OverviewGroup) => {
+  const add = ({ boardIds, hero: _hero, sectionId: _section, ...comp }: OverviewCandidate, tier: OverviewGroup) => {
     model.comps.push({ ...comp, tier });
+    (model.boardsById ??= {})[comp.id] = boardIds;
     for (const boardId of boardIds) {
       model.tierByBoard[boardId] = tier;
       if (comp.features?.length) model.featuresByBoard[boardId] = comp.features;
@@ -184,7 +192,7 @@ export function buildCompOverview(
         return item && unit ? [{ item, unitName: unit.name, games, mean }] : [];
       });
       candidates.push({
-        id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds,
+        id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds, sectionId: section.id,
         features: featuresFor?.({ sectionId: section.id, teamId: coreBoard ?? team.id, clusterId: core ? undefined : id }, mean, data.id),
         ...(itemConditions?.length ? { itemConditions } : undefined),
         guide: guideLink(section, landing.id), primary, secondary,
@@ -216,7 +224,7 @@ export function buildCompOverview(
       const pickRate = familyPickRate(games, core.totalFinishes);
       candidates.push({
         id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
-        hero, boardIds, guide: guideLink(section, team.id), primary, secondary,
+        hero, boardIds, sectionId: section.id, guide: guideLink(section, team.id), primary, secondary,
         features: featuresFor?.({ sectionId: section.id, teamId: team.id }, mean, data.id),
         rating: ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
@@ -225,9 +233,44 @@ export function buildCompOverview(
       claims.add(boardIds, [team.id]);
     }
   }
-  rankOverviewComps(candidates.filter(comp => comp.appearances === null || comp.appearances >= overviewMinAppearances), model);
+  const shown = (comp: OverviewCandidate) => comp.appearances === null || comp.appearances >= overviewMinAppearances;
+  rankOverviewComps(candidates.filter(shown), model);
+  addUnrankedGuides(model, guides, candidates.filter(comp => !shown(comp)), ratings, hasAsset);
   if (current) model.updatedAt = batch.updatedAt ?? undefined;
   return model;
+}
+
+function addUnrankedGuides(model: CompOverview, guides: { section: Section; teams: Team[]; data: Season }[],
+  dropped: OverviewCandidate[], ratings: ReadonlyMap<string, string | undefined>, hasAsset: (path: string) => boolean) {
+  const listed = new Set(Object.keys(model.tierByBoard));
+  const entries: OverviewComp[] = [];
+  const boardsById = model.boardsById ??= {};
+  for (const { section, teams, data } of guides) {
+    const [primary] = teams;
+    if (!primary || teams.some(team => listed.has(team.id))) continue;
+    // A sample below the tier wall's appearance floor still gives this guide a real mean.
+    const sample = dropped.filter(comp => comp.sectionId === section.id).sort((a, b) => b.games - a.games)[0];
+    if (sample) {
+      // Key the card by the guide's own board so a different representative sample after a refresh keeps the owner's placement.
+      const { boardIds, hero: _hero, sectionId: _section, ...comp } = sample;
+      entries.push({ ...comp, teamId: primary.id, tier: "unranked" });
+      boardsById[comp.id] = [...new Set([...boardIds, ...teams.map(team => team.id)])];
+      continue;
+    }
+    const { style, playstyle } = overviewStyles(section, primary, primary, data);
+    const hero = heroAugmentBoard(section, primary);
+    const name = authoredDirectoryRoute(section, primary.id)?.directoryTitle ?? section.title;
+    const [first, second] = portraits(carryIds([], section, primary, data), data.units, hasAsset);
+    const id = "guide:" + section.id;
+    entries.push({
+      id, teamId: primary.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, primary)),
+      tier: "unranked", guide: guideLink(section, primary.id), playstyle, style: hero ? overviewHeroGroup.label : style,
+      primary: first, secondary: second, rating: ratings.get(section.id + ":" + primary.id),
+      mean: 0, winRate: 0, topFourRate: 0, games: 0, appearances: null, noSample: true,
+    });
+    boardsById[id] = teams.map(team => team.id);
+  }
+  model.unranked = entries.map((comp, index) => ({ comp, index })).sort(compareUnranked).map(({ comp }) => comp);
 }
 
 function coreBoardIds(cores: ReadonlyMap<string, OverviewCore> | undefined, teamId?: string) {

@@ -37,7 +37,7 @@ import { guideCorePlacement, guideDirectoryCorePlacements, type GuideCorePlaceme
 import { formationCoreResult } from "./GuideFormationStats";
 import { PatchRecommendationList, type RecommendationCard } from "./PatchRecommendationList";
 import { useOwnerSession } from "./OwnerSession";
-import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
+import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor, type TierMove } from "./OwnerPageEditor";
 import { OwnerCardCopy } from "./OwnerCardCopy";
 import { applyOwnerHomeRecommendations, homeContentBlocks, setHomeRecommendationTier, type HomeFields } from "@/domain/owner-content";
 import { reorderRecommendation, type RecommendationSlot } from "./RecommendationPlacement";
@@ -53,6 +53,7 @@ import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/an
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
 import { compTiers, overviewMeanLabel } from "@/domain/comp-overview";
+import { moveOverviewComp, placeOverviewComps, tierPlacementGroups, type TierPlacementGroup } from "@/domain/tier-placements";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
@@ -155,6 +156,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict;
   const cardNotes = (ownerEditor.editing ? ownerEditor.working?.cardNotes : preview?.cardNotes) ?? ownerHome?.cardNotes;
   const tierConditions = (ownerEditor.editing ? ownerEditor.working?.tierConditions : preview?.tierConditions) ?? ownerHome?.tierConditions;
+  const tierPlacements = (ownerEditor.editing ? ownerEditor.working?.tierPlacements : preview?.tierPlacements) ?? ownerHome?.tierPlacements;
   const workingRows = ownerEditor.editing && ownerEditor.working?.recommendations;
   const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : undefined);
   const recommendations = patch && draftRows
@@ -1479,6 +1481,30 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     }] : [];
   })) : [];
   const cohortLabel = homeCohortLabel(patch);
+  const moveTier = canEditCopy && !ownerEditor.busy && overview
+    ? (teamId: string, group: TierPlacementGroup, index: number) => ownerEditor.change({
+      tierPlacements: moveOverviewComp(overview.comps, overview.unranked ?? [], tierPlacements, teamId, group, index),
+    }) : undefined;
+  const tierEntry = ownerEditor.active?.kind === "tierCondition" ? ownerEditor.active.entry : undefined;
+  const tierNames = overview && ownerEditor.active
+    ? Object.fromEntries([...overview.comps, ...overview.unranked ?? []].map(comp => [comp.teamId, comp.name])) : undefined;
+  let tierMove: TierMove | undefined;
+  if (overview && tierEntry && moveTier) {
+    const { comps, unranked } = placeOverviewComps(overview.comps, overview.unranked, tierPlacements);
+    const shown = [...comps, ...unranked];
+    const comp = shown.find(entry => entry.teamId === tierEntry);
+    if (comp) {
+      const others = shown.filter(entry => entry !== comp);
+      const sizes = Object.fromEntries(tierPlacementGroups.map(group => [group, others.filter(entry => entry.tier === group).length])) as TierMove["sizes"];
+      const rest = tierPlacements ? { ...tierPlacements } : {};
+      delete rest[tierEntry];
+      tierMove = {
+        group: comp.tier, position: shown.filter(entry => entry.tier === comp.tier).indexOf(comp) + 1, sizes,
+        moved: !!tierPlacements?.[tierEntry], move: (group, index) => moveTier(tierEntry, group, index),
+        reset: () => ownerEditor.change({ tierPlacements: rest }),
+      };
+    }
+  }
   const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
@@ -1488,8 +1514,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
     <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
       project={projectPlacements} onPlaced={showPlacement} tierItems={season.items}
-      tierConditionName={ownerEditor.active?.kind === "tierCondition"
-        ? overview?.comps.find(comp => comp.teamId === ownerEditor.active?.entry)?.name : undefined} />
+      tierConditionName={tierEntry ? tierNames?.[tierEntry] : undefined} tierMove={tierMove} tierNames={tierNames} />
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">
       <div className="guide-order-row">
@@ -1584,6 +1609,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       {!showRankedSummary && cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
     </div>}
     {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items} cohortLabel={cohortLabel}
+      placements={tierPlacements} editing={canEditCopy} onMove={moveTier}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
       {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}

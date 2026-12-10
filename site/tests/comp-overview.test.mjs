@@ -99,7 +99,13 @@ test("low appearances are excluded before ranking native, approved core and hero
   assert.equal(model.comps.find(comp => comp.id === "regular-0")?.appearances, 0.01);
   assert.equal(model.comps.find(comp => comp.id === "core:unknown-core")?.appearances, null);
   assert.equal(model.tierLines.fallback, false);
-  assert.deepEqual(model, baseline);
+  // Low-appearance guides stay off the wall and wait in the owner's unranked column with their real sample.
+  const { unranked, boardsById, ...ranked } = model;
+  const { unranked: _unranked, boardsById: _boards, ...expected } = baseline;
+  assert.deepEqual(ranked, expected);
+  assert.deepEqual(unranked.map(comp => [comp.id, comp.tier, comp.mean]),
+    [["low-hero", "unranked", 2.9], ["low-native", "unranked", 3.0], ["core:low-core", "unranked", 3.2]]);
+  assert.deepEqual(boardsById["low-native"], ["low-native"]);
 });
 
 test("T0 takes 15 percent of regular comps, rounded and limited to three through six slots", () => {

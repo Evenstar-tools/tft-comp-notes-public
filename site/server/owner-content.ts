@@ -15,6 +15,7 @@ import { boardPublicSlug, boardPublicSlugFor, canonicalGuidePath, guidePublicSlu
 import { exportGuideOverlays, guidePrimaryOption, readGuideOverlays, type GuideOverlays } from "@/domain/owner-guide-overlays";
 import { embeddedOwnerStageCount, exceedsOwnerStageLimit, isOwnerStageParent, ownerStageBoards, sameOwnerStage, stageSlug } from "@/domain/owner-guide-stages";
 import { can } from "@/domain/roles";
+import { tierPlacementText } from "@/domain/tier-placements";
 import type { WebEditEntry } from "@/domain/publication-review";
 import {
   announcementFieldNames, guideContentBlocks, guideOverlayIssues, homeContentBlocks,
@@ -64,7 +65,7 @@ function activeHomeFields(publication: Publication): HomeFields {
       ...(group === "featured" && { group }), ...(tier && { tier }),
       ...(position !== undefined && { position }),
     })) ?? [];
-  return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {}, tierConditions: {} };
+  return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {}, tierConditions: {}, tierPlacements: {} };
 }
 
 function guideFields(data: Publication["season"], section: Section, board: Team): GuideFields {
@@ -86,8 +87,10 @@ function targetHome(publication: Publication) {
   if (!sameEdition(publication.season.id, currentPatch.seasonId))
     throw new ApiError(409, "首页版本已更新，请刷新");
   const baseline = activeHomeFields(publication);
+  // Placements always start empty, so leaving them out keeps editors opened before they existed saving normally.
+  const { tierPlacements: _placements, ...versioned } = baseline;
   return { scope: homeScope(), target: homeTarget, draftKey: homeTarget, baseline,
-    revisionBase: homeRevisionBase(), baseVersion: JSON.stringify([currentPatch.seasonId, currentPatch.build, baseline]) };
+    revisionBase: homeRevisionBase(), baseVersion: JSON.stringify([currentPatch.seasonId, currentPatch.build, versioned]) };
 }
 
 function targetGuide(publication: Publication, target: Extract<OwnerContentTarget, { sectionId: string }>) {
@@ -438,8 +441,10 @@ export async function restoreOwnerContent(
   const context = await ownerHistoryContext(publication, target);
   const entry = await readContentRevision<OwnerContentMutation["fields"]>(context, id);
   if (!entry) throw new ApiError(404, "找不到这个历史版本");
-  // The saved entry and target share the same key, so their field types match.
-  const mutation = { target, revision, baseVersion: context.baseVersion, publish: false, fields: entry.fields } as OwnerContentMutation;
+  // The saved entry and target share the same key, so their field types match. Home versions saved before
+  // placements existed used the automatic tiers.
+  const fields = "home" in target ? { tierPlacements: {}, ...entry.fields } : entry.fields;
+  const mutation = { target, revision, baseVersion: context.baseVersion, publish: false, fields } as OwnerContentMutation;
   const saved = await saveOwnerContentMutation(publication, mutation, actor, true);
   await recordAudit(actor, "content.restore", ownerContentAuditTarget(target),
     `把${ownerContentLabel(target)}恢复成了 ${contentHistoryTime(entry.at)} 的版本`);
@@ -697,7 +702,7 @@ export async function applyPublishedOwnerContent(publication: Publication, rows?
 const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
   blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
-  tierConditions: "梯队条件",
+  tierConditions: "梯队条件", tierPlacements: "梯队排位",
   unlockExample: "解锁组别", stageBoards: "过渡盘", primaryTeamId: "主线棋盘",
 };
 function editLabels(fields: object) {
@@ -724,6 +729,12 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
       if (condition === undefined) continue;
       const label = typeof condition === "string" ? condition : condition.label;
       details.push(section.title + " / " + guideBoardName(board) + " · 条件 " + (label || "已隐藏"));
+    }
+  }
+  if ("tierPlacements" in fields && fields.tierPlacements) {
+    for (const section of sections.values()) for (const board of sectionTeams(section)) {
+      const placement = fields.tierPlacements[board.id];
+      if (placement) details.push(section.title + " / " + guideBoardName(board) + " · " + tierPlacementText(placement));
     }
   }
   if ("recommendations" in fields && fields.recommendations) {

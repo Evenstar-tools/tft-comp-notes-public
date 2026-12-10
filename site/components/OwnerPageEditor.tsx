@@ -22,6 +22,7 @@ import { changedFields, fieldNames, readRecovery, reconcilePage, storeRecovery, 
 import currentPatch from "@/data/current-patch.json";
 import { recommendationGroups } from "@/domain/guide-family-stats";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
+import { tierPlacementGroups, tierPlacementLabels, tierPlacementText, type TierPlacement, type TierPlacementGroup } from "@/domain/tier-placements";
 
 const OwnerGuideUnlockFields = lazy(() => import("./OwnerGuideUnlockFields").then(module => ({ default: module.OwnerGuideUnlockFields })));
 const OwnerGuideStageFields = lazy(() => import("./OwnerGuideStageFields").then(module => ({ default: module.OwnerGuideStageFields })));
@@ -36,7 +37,7 @@ const guideBlocks = { equipment: "核心配装", body: "节奏与解锁要点", 
 const homeBlocks = { intro: "首页介绍", recommendations: "本版推荐" } as const;
 const headings = {
   identity: "攻略名称", board: "棋盘名称", copy: "攻略文案", layout: "区块顺序",
-  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", tierCondition: "梯队条件",
+  intro: "首页介绍", recommendations: "本版推荐", addRecommendation: "添加阵容", tierCondition: "梯队设置",
   review: "确认发布", compare: "比较草稿版本", discard: "放弃此页未存修改？", history: "编辑历史",
   announcementTitle: announcementFieldNames.announcementTitle, highlights: announcementFieldNames.highlights,
   environment: announcementFieldNames.environment, lineup: announcementFieldNames.lineupIntro,
@@ -412,7 +413,22 @@ function rowDescription(row: Recommendation) {
     .filter(Boolean).join(" · ") || "自动";
 }
 
-function explainValue(name: string, value: unknown, choices: RecommendationChoice[], section?: Section) {
+export type TierMove = {
+  /** sizes counts the other comps in each group, so `sizes[group]` is the index that appends. */
+  group: TierPlacementGroup; position: number; sizes: Record<TierPlacementGroup, number>; moved: boolean;
+  move: (group: TierPlacementGroup, index: number) => void; reset: () => void;
+};
+
+function tierPlacementLines(value: object, choices: RecommendationChoice[], names?: Record<string, string>) {
+  return Object.entries(value as Record<string, TierPlacement>).map(([id, placement]) => {
+    const choice = choices.find(entry => entry.teamId === id);
+    return (names?.[id] || choice?.boardTitle || choice?.title || "阵容") + " · " + tierPlacementText(placement);
+  });
+}
+
+function explainValue(name: string, value: unknown, choices: RecommendationChoice[], section?: Section, names?: Record<string, string>) {
+  if (name === "tierPlacements" && value && typeof value === "object")
+    return tierPlacementLines(value, choices, names).join("\n") || "按数据自动分档";
   if (name === "primaryTeamId") {
     if (!value) return "按默认规则选择";
     const board = section && sectionTeams(section).find(team => team.id === value);
@@ -448,8 +464,26 @@ function explainValue(name: string, value: unknown, choices: RecommendationChoic
   return String(value ?? "") || "空白";
 }
 
-function ConflictFields({ conflicts, guide, choices, resolve, close }: {
-  conflicts: { name: string; local: unknown; cloud: unknown }[]; guide: boolean; choices: RecommendationChoice[];
+function TierMoveFields({ move }: { move: TierMove }) {
+  const { group, position, sizes } = move;
+  // A comp joining another tier can take any slot up to one past that tier's last comp.
+  const slots = group === "unranked" ? 0 : sizes[group] + 1;
+  return <div className="owner-tier-move">
+    <label>所在梯队<select value={group} onChange={event => {
+      const next = event.target.value as TierPlacementGroup;
+      move.move(next, next === "unranked" ? 0 : sizes[next]);
+    }}>
+      {tierPlacementGroups.map(id => <option key={id} value={id}>{tierPlacementLabels[id]}</option>)}
+    </select></label>
+    {group !== "unranked" && <label>排位<select value={position} onChange={event => move.move(group, Number(event.target.value) - 1)}>
+      {Array.from({ length: slots }, (_, i) => <option key={i} value={i + 1}>第 {i + 1} 位</option>)}
+    </select></label>}
+    {move.moved && <button type="button" className="owner-tier-reset" onClick={move.reset}>恢复自动分档</button>}
+  </div>;
+}
+
+function ConflictFields({ conflicts, guide, choices, names, resolve, close }: {
+  conflicts: { name: string; local: unknown; cloud: unknown }[]; guide: boolean; choices: RecommendationChoice[]; names?: Record<string, string>;
   resolve: (cloud: Set<string>) => void; close: () => void;
 }) {
   const [picks, setPicks] = useState<Record<string, string>>({});
@@ -458,7 +492,7 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
     {conflicts.map(({ name, local, cloud }) => <fieldset key={name}><legend>{fieldLabel(name, guide)}</legend>
       {([["local", "此标签页", local], ["cloud", "云端最新版", cloud]] as const).map(([id, title, value]) =>
         <label key={id}><input type="radio" name={"compare-" + name} checked={picks[name] === id}
-          onChange={() => setPicks({ ...picks, [name]: id })} /><span><strong>{title}</strong><span>{explainValue(name, value, choices)}</span></span></label>)}
+          onChange={() => setPicks({ ...picks, [name]: id })} /><span><strong>{title}</strong><span>{explainValue(name, value, choices, undefined, names)}</span></span></label>)}
     </fieldset>)}
     <div className="owner-compare-actions"><button type="button" onClick={close}>稍后处理</button>
       <button type="button" className="owner-page-primary" disabled={conflicts.some(f => !picks[f.name])}
@@ -466,9 +500,9 @@ function ConflictFields({ conflicts, guide, choices, resolve, close }: {
   </div>;
 }
 
-function PublishChanges({ published, working, scope, choices, project, tierItems, section }: {
+function PublishChanges({ published, working, scope, choices, project, tierItems, tierNames, section }: {
   published: Fields; working: Fields; scope: string; choices: RecommendationChoice[]; project?: ProjectPlacements; tierItems?: Item[];
-  section?: Section;
+  tierNames?: Record<string, string>; section?: Section;
 }) {
   const guide = "boardTitle" in working;
   const names = changedFields(published, working) as string[];
@@ -489,6 +523,14 @@ function PublishChanges({ published, working, scope, choices, project, tierItems
           const detail = after[id] === undefined ? "恢复原文" : String(after[id]) || "已隐藏";
           changes.push([board?.boardTitle || board?.title || "攻略卡片短评", detail]);
         }
+      }
+    } else if (name === "tierPlacements") {
+      const before = (published as HomeFields).tierPlacements ?? {};
+      const after = (working as HomeFields).tierPlacements ?? {};
+      for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (JSON.stringify(before[id]) === JSON.stringify(after[id])) continue;
+        const board = choices.find(choice => choice.teamId === id);
+        changes.push([tierNames?.[id] || board?.boardTitle || board?.title || "梯队排位", "排位 · " + tierPlacementText(after[id])]);
       }
     } else if (name === "recommendations") {
       const before = (published as HomeFields).recommendations ?? [];
@@ -535,7 +577,8 @@ function PublishChanges({ published, working, scope, choices, project, tierItems
 
 export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFields>; kind: "guide"; scope: string; section: Section; board: Team; data: Season } |
   { editor: Editor<HomeFields>; kind: "home"; scope: string; choices: RecommendationChoice[]; project: ProjectPlacements;
-    onPlaced: (teamId: string) => void; tierConditionName?: string; tierItems: Item[] } |
+    onPlaced: (teamId: string) => void; tierConditionName?: string; tierItems: Item[]; tierMove?: TierMove;
+    tierNames?: Record<string, string> } |
   { editor: Editor<AnnouncementFields>; kind: "announcement"; scope: string; impactLabels: Record<string, string> })) {
   const highlightForm = "owner-announcement-highlights";
   const canPublish = useCan("publish");
@@ -552,10 +595,12 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     body = <p>{editor.hasCloudDraft ? "将恢复到上次保存的云端草稿。" : "将恢复到当前公开版。"}</p>;
   } else if (panel.kind === "compare") {
     body = <ConflictFields conflicts={editor.conflicts ?? []} guide={props.kind === "guide"} choices={props.kind === "home" ? props.choices : []}
+      names={props.kind === "home" ? props.tierNames : undefined}
       resolve={editor.resolveConflict} close={editor.close} />;
   } else if (panel.kind === "review" && editor.published) {
     body = <><PublishChanges published={editor.published} working={editor.working} scope={props.scope} choices={props.kind === "home" ? props.choices : []}
       project={props.kind === "home" ? props.project : undefined} tierItems={props.kind === "home" ? props.tierItems : undefined}
+      tierNames={props.kind === "home" ? props.tierNames : undefined}
       section={props.kind === "guide" ? props.section : undefined} />
       <form id={reviewForm} onSubmit={event => {
         event.preventDefault();
@@ -619,7 +664,9 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
         else tierConditions[teamId] = next;
         change({ tierConditions });
       };
+      const move = props.tierMove;
       body = <>
+        {move && <TierMoveFields move={move} />}
         <label>条件标记<input maxLength={tierConditionMaxLength} value={condition.label}
           placeholder="如 K/DA 转，留空隐藏" onChange={event => setCondition(event.target.value, condition.itemId)} /></label>
         <label><span>装备图标{item && <ItemIcon key={item.id} item={item} size={22} />}</span>
@@ -681,7 +728,8 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
           ? announcementFieldNames[name as keyof AnnouncementFields] : fieldLabel(name, props.kind === "guide")}
         format={(name, value) => name === "lineupNotes" && props.kind === "announcement" && value && typeof value === "object"
           ? Object.entries(value).filter(([, note]) => note).map(([id, note]) => (props.impactLabels[id] ?? "阵容") + " · " + note).join("\n") || "空白"
-          : explainValue(name, value, props.kind === "home" ? props.choices : [], props.kind === "guide" ? props.section : undefined)} />}
+          : explainValue(name, value, props.kind === "home" ? props.choices : [], props.kind === "guide" ? props.section : undefined,
+            props.kind === "home" ? props.tierNames : undefined)} />}
     <Suspense fallback={<small role="status">正在载入编辑面板…</small>}>{body}</Suspense>
     {editor.error && <p className="owner-page-error" role="alert">{editor.error}</p>}
     {editor.status && panel.kind !== "review" && <small role="status">{editor.status}</small>}

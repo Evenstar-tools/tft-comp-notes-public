@@ -37,7 +37,7 @@ export function useCompOverviewSelection(tierWall = false) {
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
     events: (comp: OverviewComp, condition?: string) => ({
-      "aria-label": [comp.name, condition && "条件 " + condition, "均名 " + overviewMeanLabel(comp),
+      "aria-label": [comp.name, condition && "条件 " + condition, comp.noSample ? "暂无样本" : "均名 " + overviewMeanLabel(comp),
         !tierWall && comp.coreWindow && "核心样本", "查看攻略"].filter(Boolean).join("，"),
       "aria-describedby": (selected ?? active?.comp)?.id === comp.id ? id : undefined,
       onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
@@ -81,13 +81,13 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
       </>}
       {condition && <span className="comp-overview-condition">{condition}</span>}
     </div>
-    <dl>
+    {comp.noSample ? <p className="comp-overview-no-sample">本版暂无可用样本</p> : <dl>
       <div><dt>{conditions?.length ? "体系均名" : "均名"}</dt><dd>{overviewMeanLabel(comp)}</dd></div>
       {comp.appearances !== null && <div><dt>局均出场</dt><dd>{comp.appearances.toFixed(3)}</dd></div>}
       <div><dt>登顶率</dt><dd>{overviewPercent(comp.winRate)}</dd></div>
       <div><dt>前四率</dt><dd>{overviewPercent(comp.topFourRate)}</dd></div>
       <div><dt>样本场次</dt><dd>{formatGameCount(comp.games)}</dd></div>
-    </dl>
+    </dl>}
     {!!conditions?.length && <table className="comp-overview-item-conditions" aria-label="装备条件战绩">
       <thead><tr>
         <th scope="col">{sharedWearer ? sharedWearer + "带装" : "装备条件"}</th>

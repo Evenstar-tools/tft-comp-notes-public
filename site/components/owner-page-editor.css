@@ -73,6 +73,8 @@
 .owner-page-fields label {display: grid; gap: 5px;}
 .owner-page-fields :is(input,textarea,select) {min-width: 0; width: 100%; padding: 8px 9px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text);}
 .owner-page-fields textarea {resize: vertical;}
+.owner-tier-move {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: end;}
+.owner-tier-move .owner-tier-reset {grid-column: 1 / -1; justify-self: start;}
 .owner-recommendation-target {display: grid; gap: 7px; min-width: 0; overflow-wrap: anywhere;}
 .owner-recommendation-actions {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;}
 .owner-page-drawer button.owner-recommendation-remove {color: light-dark(#9a3837,#f2a3a6);}
