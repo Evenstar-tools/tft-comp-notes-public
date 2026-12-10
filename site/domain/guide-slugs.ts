@@ -304,9 +304,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4": "lv9-smeech-vlad",
     "74823877-3731-4b5b-8271-3d48df5ea911": "lv10-rakan",
   } },
-  "sample-block-1181": { slug: "heartsteel-aphelios", searchAliases: { "95-lv9": ["三心之钢三经纪月男 95"] }, boards: {
+  "sample-block-1181": { slug: "heartsteel-aphelios", searchAliases: {
+    "95-lv9": ["三心之钢三经纪月男 95", "三钢三经纪亚飞", "三心之钢亚飞", "经纪亚飞", "月男 95", "亚飞 95"],
+    "lv9-seven-heartsteel": ["七心之钢月男永恩", "七钢亚飞永恩", "七心之钢亚飞", "高心之钢月男永恩", "心之钢亚飞永恩", "七钢月男"],
+  }, boards: {
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
+    "db0d4b33-b66d-41bb-9e62-1aa357e06d0b": "lv9-seven-heartsteel",
+    "25b6f257-5658-4e9e-a66d-b68f6d66d9b9": "lv8-seven-heartsteel",
   } },
   "jazz-vladimir-zeri": { slug: "jazz-vladimir-zeri", searchAliases: { "lv9": ["爵士吸血鬼", "爵士弗拉基米尔", "吸血鬼泽丽", "Vlad Romance"], "lv8": ["爵士吸血鬼八级"] }, boards: {
     "4de5a5f1-f428-4fa0-a6dd-f50bc407f265": "lv9",

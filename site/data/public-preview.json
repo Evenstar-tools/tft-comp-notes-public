@@ -29641,11 +29641,11 @@
         {
           "id": "sample-block-1193",
           "type": "text",
-          "text": "高经济局才进：七级上四名不同心之钢或天才开拉露恩，八级找两星拉露恩开厄斐琉斯，不硬凑高心之钢。",
+          "text": "高经济或早出高心之钢的局适合玩：七级上四名不同心之钢或天才解锁拉露恩，八级找到两星拉露恩再解锁厄斐琉斯，九级补蒙多成型。",
           "elements": [
             {
               "text_run": {
-                "content": "高经济局才进：七级上四名不同心之钢或天才开拉露恩，八级找两星拉露恩开厄斐琉斯，不硬凑高心之钢。"
+                "content": "高经济或早出高心之钢的局适合玩：七级上四名不同心之钢或天才解锁拉露恩，八级找到两星拉露恩再解锁厄斐琉斯，九级补蒙多成型。"
               }
             }
           ]
@@ -29665,11 +29665,11 @@
         {
           "id": "sample-block-1196",
           "type": "text",
-          "text": "三心之钢选月男做本命带五把飞轮刃站聚光灯，上九补五费前排。",
+          "text": "高经济走三心之钢三经纪，九级补阿狸、盖伦、玛尔扎哈与奈德丽，心之钢本命选厄斐琉斯，上限最高。",
           "elements": [
             {
               "text_run": {
-                "content": "三心之钢选月男做本命带五把飞轮刃站聚光灯，上九补五费前排。"
+                "content": "高经济走三心之钢三经纪，九级补阿狸、盖伦、玛尔扎哈与奈德丽，心之钢本命选厄斐琉斯，上限最高。"
               }
             }
           ]
@@ -29677,7 +29677,6 @@
         {
           "id": "sample-block-1197",
           "type": "heading",
-          "level": 3,
           "text": "八级 · 拉露恩开锁",
           "elements": [
             {
@@ -29685,16 +29684,42 @@
                 "content": "八级 · 拉露恩开锁"
               }
             }
-          ]
+          ],
+          "level": 3
         },
         {
           "id": "sample-block-1198",
           "type": "text",
-          "text": "赛娜带月男装、奎桑提带蒙多装，拉露恩两星上场后存钱升九。",
+          "text": "赛娜带物理装、奎桑提带蒙多肉装，搜出两星拉露恩解锁厄斐琉斯后立刻存钱升九。",
           "elements": [
             {
               "text_run": {
-                "content": "赛娜带月男装、奎桑提带蒙多装，拉露恩两星上场后存钱升九。"
+                "content": "赛娜带物理装、奎桑提带蒙多肉装，搜出两星拉露恩解锁厄斐琉斯后立刻存钱升九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1181-7hs-heading",
+          "type": "heading",
+          "text": "九级 · 七心之钢月男永恩",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 七心之钢月男永恩"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "sample-block-1181-7hs-text",
+          "type": "text",
+          "text": "有永恩战士装且早开高心之钢时转七心之钢变阵，永恩走边路切入、厄斐琉斯底角收割。八级停牌强度低，必须上九补蒙多医生。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "有永恩战士装且早开高心之钢时转七心之钢变阵，永恩走边路切入、厄斐琉斯底角收割。八级停牌强度低，必须上九补蒙多医生。"
               }
             }
           ]
@@ -29702,11 +29727,11 @@
         {
           "id": "sample-block-1199",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 三心之钢三经纪月男\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手。",
+          "text": "棋盘配装 · 九级 · 三心之钢三经纪月男\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 三心之钢三经纪月男\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手。"
+                "content": "棋盘配装 · 九级 · 三心之钢三经纪月男\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手、莫雷洛秘典。"
               }
             }
           ]
@@ -29714,11 +29739,35 @@
         {
           "id": "sample-block-1200",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 拉露恩开锁\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手。",
+          "text": "棋盘配装 · 八级 · 拉露恩开锁\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 拉露恩开锁\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手。"
+                "content": "棋盘配装 · 八级 · 拉露恩开锁\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：拉露恩。朔极之矛、珠光护手、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1181-7hs-lv9-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 七心之钢月男永恩\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：永恩。饮血剑、泰坦的坚决、夜之锋刃。\n功能：拉露恩。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 七心之钢月男永恩\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：永恩。饮血剑、泰坦的坚决、夜之锋刃。\n功能：拉露恩。莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1181-7hs-lv8-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 七心之钢过渡\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：永恩。饮血剑、泰坦的坚决、夜之锋刃。\n功能：拉露恩。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 七心之钢过渡\n主C：厄斐琉斯。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：奎桑提。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：永恩。饮血剑、泰坦的坚决、夜之锋刃。\n功能：拉露恩。莫雷洛秘典。"
               }
             }
           ]
@@ -29731,26 +29780,19 @@
           "name": "九级 · 三心之钢三经纪月男",
           "category": "待分类",
           "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-26T08:24:44Z",
+          "revision": 2,
+          "updatedAt": "2026-12-10T11:55:00Z",
           "sectionId": "sample-block-1181",
           "pieces": [
             {
-              "instanceId": "a119e67d-0d6e-41bf-8d68-658b367f816c",
-              "unitId": "k-sante",
+              "instanceId": "35b539e5-ec58-46d1-9c66-4ae78b50e904",
+              "unitId": "garen",
               "position": 1,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "3f00017c-91ec-4fd2-a459-63e3a2b8fd2a",
-              "unitId": "leona",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "902fe426-233d-4243-83fd-01e0bc6fa2b7",
+              "instanceId": "be7a3dc1-002a-4a65-a8c4-e13dbf341baa",
               "unitId": "dr-mundo",
               "position": 3,
               "stars": 2,
@@ -29761,55 +29803,61 @@
               ]
             },
             {
-              "instanceId": "712955da-8e7c-4933-b338-99c40d2c2ec0",
-              "unitId": "rell",
-              "position": 11,
+              "instanceId": "fad1b0e6-4dfe-4785-9d76-2402b983b989",
+              "unitId": "leona",
+              "position": 5,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "fe8bfa4d-1703-4e0b-92df-baee054f500c",
-              "unitId": "nunu-willump",
-              "position": 5,
+              "instanceId": "28db098f-13b5-4489-bc4d-13fd0c1dd25c",
+              "unitId": "k-sante",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f80209c8-d3a5-4ea7-862f-752834200d09",
+              "unitId": "nidalee",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "d2c7950e-82b0-495b-9afb-c8315ccf0c97",
+              "unitId": "alune",
+              "position": 21,
               "stars": 2,
               "items": [
-                "TFT_Item_Redemption"
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_Morellonomicon"
               ]
             },
             {
-              "instanceId": "687d64b4-0780-4ece-b43b-e8e40343cb9c",
-              "unitId": "galio",
-              "position": 13,
+              "instanceId": "2943650e-82f7-48d9-abd4-4c65f9370047",
+              "unitId": "malzahar",
+              "position": 23,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "0c6ef6cc-0953-44f3-a927-14ce40ad9169",
+              "instanceId": "f0e09836-f1f0-4d63-b6e4-8a8f9241a2fd",
+              "unitId": "ahri",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8446571e-87b3-4e9e-a43b-7bc349743de9",
               "unitId": "aphelios",
-              "position": 24,
+              "position": 27,
               "stars": 2,
               "items": [
                 "TFT_Item_GuinsoosRageblade",
                 "TFT_Item_InfinityEdge",
                 "TFT_Item_LastWhisper"
               ]
-            },
-            {
-              "instanceId": "3d0c7c7b-864f-4dc2-894c-36e6ee1b5854",
-              "unitId": "alune",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet"
-              ]
-            },
-            {
-              "instanceId": "e4fe463b-790b-4acd-a2bf-dd52afb9a2dd",
-              "unitId": "lucian",
-              "position": 27,
-              "stars": 2,
-              "items": []
             }
           ]
         },
@@ -29818,12 +29866,19 @@
           "name": "八级 · 拉露恩开锁",
           "category": "待分类",
           "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-26T08:24:44Z",
+          "revision": 2,
+          "updatedAt": "2026-12-10T11:55:00Z",
           "sectionId": "sample-block-1181",
           "pieces": [
             {
-              "instanceId": "9ccdb1eb-6a26-41e2-bf12-549e38ad7401",
+              "instanceId": "c2d17a16-1ec1-42ea-82f7-8b20fdcd88be",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "62a38ac6-1268-485d-8f75-b7a46f6c4f7f",
               "unitId": "k-sante",
               "position": 3,
               "stars": 2,
@@ -29834,60 +29889,225 @@
               ]
             },
             {
-              "instanceId": "d937331e-bcba-4817-909c-359ca7b9eb18",
+              "instanceId": "631c20b1-8b20-4b32-83ef-47b643b97bc0",
               "unitId": "leona",
-              "position": 2,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "2e30af17-808f-4dbb-a4d4-1357358fe592",
-              "unitId": "galio",
               "position": 5,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "99c22553-425d-4eaa-be64-d1e75c6ee714",
-              "unitId": "neeko",
-              "position": 15,
+              "instanceId": "829be7fa-8dd5-4127-8504-7a6b5c9192c8",
+              "unitId": "alune",
+              "position": 21,
               "stars": 2,
-              "items": []
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_Morellonomicon"
+              ]
             },
             {
-              "instanceId": "f9eb6398-5c8a-449a-81d9-156528477c27",
-              "unitId": "ezreal",
+              "instanceId": "d1c65210-18ad-4901-a8b3-cce7291de460",
+              "unitId": "malzahar",
               "position": 23,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "9e201c97-a09a-4c15-9777-0919d37abc68",
-              "unitId": "senna",
+              "instanceId": "cda325dc-2581-4ee8-bb01-5d4591828387",
+              "unitId": "ezreal",
               "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "61feb134-7edd-44c0-a35c-0ba0a018882c",
+              "unitId": "ahri",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "89e42c7f-b4ef-43be-97ff-73c38fb777dd",
+              "unitId": "senna",
+              "position": 27,
               "stars": 2,
               "items": [
                 "TFT_Item_GuinsoosRageblade",
                 "TFT_Item_InfinityEdge",
                 "TFT_Item_LastWhisper"
               ]
+            }
+          ]
+        },
+        {
+          "id": "db0d4b33-b66d-41bb-9e62-1aa357e06d0b",
+          "name": "九级 · 七心之钢月男永恩",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-10T11:55:00Z",
+          "sectionId": "sample-block-1181",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "adc5f4eb-5d69-467a-a84b-2d1356d21b7e",
+              "unitId": "sett",
+              "position": 1,
+              "stars": 2,
+              "items": []
             },
             {
-              "instanceId": "34505bcf-5eda-454a-a2bb-0025d7212da1",
+              "instanceId": "67eb6c3c-9bdb-40f7-ae2c-f6c2535768cd",
+              "unitId": "dr-mundo",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "18e70305-646c-442e-9d0e-583d5911f642",
+              "unitId": "leona",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9c2c748f-0663-4b49-b5cc-34452ee31677",
+              "unitId": "k-sante",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4b2c7637-5580-4690-b96c-ba7c860566a7",
+              "unitId": "kayn",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "32a7679e-20a5-426a-8dcb-3c12db3a3d03",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "a55bd063-fa16-4ee8-a6e8-61cf677fa02a",
               "unitId": "alune",
               "position": 21,
               "stars": 2,
               "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet"
+                "TFT_Item_Morellonomicon"
               ]
             },
             {
-              "instanceId": "b43b088b-6e56-404d-b45a-86e997fc419c",
-              "unitId": "lucian",
-              "position": 27,
+              "instanceId": "528b58d3-e03b-4047-9d13-dc6e2139ef80",
+              "unitId": "ezreal",
+              "position": 23,
               "stars": 2,
               "items": []
+            },
+            {
+              "instanceId": "b08518b0-08ee-4e50-bcc7-764993d449cf",
+              "unitId": "aphelios",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "25b6f257-5658-4e9e-a66d-b68f6d66d9b9",
+          "name": "八级 · 七心之钢过渡",
+          "category": "待分类",
+          "notes": "",
+          "revision": 1,
+          "updatedAt": "2026-12-10T11:55:00Z",
+          "sectionId": "sample-block-1181",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "485e14c8-8b08-4383-870a-a01e7176ff1b",
+              "unitId": "sett",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "31b5b5a1-4689-4d43-b17a-60e055576010",
+              "unitId": "k-sante",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "5c45d705-edf0-4b3e-939c-d313d1193950",
+              "unitId": "leona",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "bce26bb4-5da4-43dd-a3f9-33a47e191d10",
+              "unitId": "kayn",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "38db243b-e1c5-4cf5-a54a-a04b650b2752",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "e1297c48-983a-45f9-9d27-0ec3fa742606",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "b2313806-6f84-498b-8eeb-5b311e4efe2a",
+              "unitId": "ezreal",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1e57452d-1e78-4160-abe5-9910459b7593",
+              "unitId": "aphelios",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
             }
           ]
         }
@@ -29897,26 +30117,19 @@
         "name": "九级 · 三心之钢三经纪月男",
         "category": "待分类",
         "notes": "",
-        "revision": 1,
-        "updatedAt": "2026-11-26T08:24:44Z",
+        "revision": 2,
+        "updatedAt": "2026-12-10T11:55:00Z",
         "sectionId": "sample-block-1181",
         "pieces": [
           {
-            "instanceId": "a119e67d-0d6e-41bf-8d68-658b367f816c",
-            "unitId": "k-sante",
+            "instanceId": "35b539e5-ec58-46d1-9c66-4ae78b50e904",
+            "unitId": "garen",
             "position": 1,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "3f00017c-91ec-4fd2-a459-63e3a2b8fd2a",
-            "unitId": "leona",
-            "position": 9,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "902fe426-233d-4243-83fd-01e0bc6fa2b7",
+            "instanceId": "be7a3dc1-002a-4a65-a8c4-e13dbf341baa",
             "unitId": "dr-mundo",
             "position": 3,
             "stars": 2,
@@ -29927,61 +30140,68 @@
             ]
           },
           {
-            "instanceId": "712955da-8e7c-4933-b338-99c40d2c2ec0",
-            "unitId": "rell",
-            "position": 11,
+            "instanceId": "fad1b0e6-4dfe-4785-9d76-2402b983b989",
+            "unitId": "leona",
+            "position": 5,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "fe8bfa4d-1703-4e0b-92df-baee054f500c",
-            "unitId": "nunu-willump",
-            "position": 5,
+            "instanceId": "28db098f-13b5-4489-bc4d-13fd0c1dd25c",
+            "unitId": "k-sante",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "f80209c8-d3a5-4ea7-862f-752834200d09",
+            "unitId": "nidalee",
+            "position": 12,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "d2c7950e-82b0-495b-9afb-c8315ccf0c97",
+            "unitId": "alune",
+            "position": 21,
             "stars": 2,
             "items": [
-              "TFT_Item_Redemption"
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_Morellonomicon"
             ]
           },
           {
-            "instanceId": "687d64b4-0780-4ece-b43b-e8e40343cb9c",
-            "unitId": "galio",
-            "position": 13,
+            "instanceId": "2943650e-82f7-48d9-abd4-4c65f9370047",
+            "unitId": "malzahar",
+            "position": 23,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "0c6ef6cc-0953-44f3-a927-14ce40ad9169",
+            "instanceId": "f0e09836-f1f0-4d63-b6e4-8a8f9241a2fd",
+            "unitId": "ahri",
+            "position": 25,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "8446571e-87b3-4e9e-a43b-7bc349743de9",
             "unitId": "aphelios",
-            "position": 24,
+            "position": 27,
             "stars": 2,
             "items": [
               "TFT_Item_GuinsoosRageblade",
               "TFT_Item_InfinityEdge",
               "TFT_Item_LastWhisper"
             ]
-          },
-          {
-            "instanceId": "3d0c7c7b-864f-4dc2-894c-36e6ee1b5854",
-            "unitId": "alune",
-            "position": 21,
-            "stars": 2,
-            "items": [
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_JeweledGauntlet"
-            ]
-          },
-          {
-            "instanceId": "e4fe463b-790b-4acd-a2bf-dd52afb9a2dd",
-            "unitId": "lucian",
-            "position": 27,
-            "stars": 2,
-            "items": []
           }
         ]
       },
       "primaryTeamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
       "stageTeamIds": [
-        "3f5c63e5-1ea1-4310-bbc0-9871308b936d"
+        "3f5c63e5-1ea1-4310-bbc0-9871308b936d",
+        "25b6f257-5658-4e9e-a66d-b68f6d66d9b9"
       ]
     },
     {
@@ -39167,11 +39387,11 @@
         {
           "id": "pentakill-mordekaiser-lv9-plan-unlock",
           "type": "text",
-          "text": "铁男两星再接羊刀，凯尔手里的法爆和链枷留给补来的法系输出。盖伦一星时让两星约里克继续带肉装。遇到控制多的前排，铁男用水银替夜刃。梅尔先做减抗和重伤，能提前施法时再考虑法强。有五杀纹章且凯尔已经两星，可以保留八级骨架，补奈德丽走七五杀。",
+          "text": "铁男两星再接羊刀，凯尔手里的法爆和链枷留给补来的法系输出。盖伦一星时让两星约里克继续带肉装。遇到控制多的前排，铁男用水银替夜刃。梅尔先做减抗和重伤，能提前施法时再考虑法强。有五杀纹章且凯尔已经两星，可以保留八级骨架，补奈德丽走七五杀。没有五杀纹章不硬凑七五杀，优先留五五杀搭三编舞。",
           "elements": [
             {
               "text_run": {
-                "content": "铁男两星再接羊刀，凯尔手里的法爆和链枷留给补来的法系输出。盖伦一星时让两星约里克继续带肉装。遇到控制多的前排，铁男用水银替夜刃。梅尔先做减抗和重伤，能提前施法时再考虑法强。有五杀纹章且凯尔已经两星，可以保留八级骨架，补奈德丽走七五杀。"
+                "content": "铁男两星再接羊刀，凯尔手里的法爆和链枷留给补来的法系输出。盖伦一星时让两星约里克继续带肉装。遇到控制多的前排，铁男用水银替夜刃。梅尔先做减抗和重伤，能提前施法时再考虑法强。有五杀纹章且凯尔已经两星，可以保留八级骨架，补奈德丽走七五杀。没有五杀纹章不硬凑七五杀，优先留五五杀搭三编舞。"
               }
             }
           ]
