@@ -707,20 +707,18 @@ def check_recommendation_entries(recommendations, family, placement, boards, pri
                 featured_boards.update(keys)
     manual_routes = {(section_id, group) for (section_id, team_id), (group, _) in manual.items()
                      if (section_id, team_id) not in featured_boards}
-    eligible_samples = [row for row in families if not row.get("trendOnly")] if current_family else []
+    system_cores = {}
     scoped, _, version = module_scope("guide-placement", placement, placement)
     if (scoped == current["seasonId"] and version == current["patch"] and placement.get("build") == current["build"]
             and placement.get("sampleStatus") != "pending"):
-        native_sections = {row["sectionId"] for row in eligible_samples}
         for row in placement.get("records") or []:
-            if not isinstance(row, dict) or row.get("systemSample") is not True or row.get("sourcePeriod"):
+            if not isinstance(row, dict) or not approved_home_core(row, current["build"]):
                 continue
-            section_id, scope = row.get("sectionId"), row.get("conditions")
-            if (isinstance(section_id, str) and section_id in sections_by_id and section_id not in native_sections
-                    and isinstance(scope, dict) and isinstance(scope.get("teamId"), str)):
-                eligible_samples.append({**row, "teamId": scope["teamId"]})
-    candidates = set(qualified_home_guides(eligible_samples, primaries, boards, decisions, excluded,
-                                           sections_by_id, featured))
+            section_id, team_id = row.get("sectionId"), row["conditions"].get("teamId")
+            if isinstance(section_id, str) and isinstance(team_id, str) and (section_id, team_id) in boards:
+                system_cores.setdefault((section_id, team_id), row)
+    candidates = set(qualified_home_guides(families if current_family else [], system_cores, primaries,
+                                            boards, decisions, excluded, sections_by_id, featured))
     manual_only = manual_routes - candidates
     # The reader infers the group from the guide when editorial metadata is absent.
     classified = {section_id for section_id, group in candidates if group is not None}
@@ -743,18 +741,47 @@ def board_population(board):
     return filled + (len(flex) if isinstance(flex, list) else 0)
 
 
-def qualified_home_guides(families, primaries, boards, decisions, excluded, sections_by_id, featured):
-    comparable = [row for row in families if type(row.get("games")) is int and row["games"] >= HOME_MIN_GAMES
-                  and type(row.get("mean")) in (int, float) and 1 <= row["mean"] <= 8]
-    linked = [(row, dict.fromkeys(recommendation_board_ids(row, primaries.get(row["sectionId"]))))
-              for row in comparable]
-    counts = Counter((row["sectionId"], board) for row, keys in linked for board in keys)
-    for row, keys in linked:
+def comparable_home_sample(row):
+    return (type(row.get("games")) is int and row["games"] >= HOME_MIN_GAMES
+            and type(row.get("mean")) in (int, float) and 1 <= row["mean"] <= 8)
+
+
+def approved_home_core(row, build):
+    # Keep the display eligibility in sync with isApprovedSystemSample in domain/guide-placement.ts.
+    scope = row.get("conditions")
+    win, top_four = row.get("winRate"), row.get("topFourRate")
+    return (row.get("systemSample") is True and isinstance(scope, dict) and scope.get("kind") == "core"
+            and scope.get("population") is None and not scope.get("augmentId")
+            and not any(row.get(flag) for flag in ("sourcePeriod", "detailOnly", "promotionCore",
+                                                   "windowHours", "referencesAugment", "featureOf"))
+            and row.get("build", build) == build and comparable_home_sample(row)
+            and type(win) in (int, float) and type(top_four) in (int, float) and 0 <= win <= top_four <= 1)
+
+
+def qualified_home_guides(families, system_cores, primaries, boards, decisions, excluded, sections_by_id, featured):
+    linked = []
+    native_boards = set()
+    for row in families:
+        section_id = row["sectionId"]
+        is_hero = sections_by_id[section_id].get("category") == "英雄强化阵容"
+        if not comparable_home_sample(row) or is_hero != bool(row.get("heroAugment")):
+            continue
+        keys = list(dict.fromkeys(recommendation_board_ids(row, primaries.get(section_id))))
+        route = [(section_id, board) for board in keys]
+        core = next((system_cores[key] for key in route if key in system_cores), None)
+        if core is not None or not row.get("trendOnly"):
+            linked.append((row, core if core is not None else row, keys))
+            native_boards.update(route)
+    for (section_id, team_id), core in system_cores.items():
+        if (section_id, team_id) not in native_boards:
+            linked.append(({"sectionId": section_id, "teamId": team_id}, core, [team_id]))
+    counts = Counter((row["sectionId"], board) for row, _, keys in linked for board in keys)
+    for row, sample, keys in linked:
         section_id = row["sectionId"]
         if any((section_id, board) in featured for board in keys):
             continue
         is_hero = sections_by_id[section_id].get("category") == "英雄强化阵容"
-        if is_hero != bool(row.get("heroAugment")) or row["mean"] > HOME_CUTOFF:
+        if sample["mean"] > HOME_CUTOFF:
             continue
         canonical = (row.get("teamId") or primaries.get(section_id), row.get("landingTeamId"))
         if any((section_id, board) in excluded for board in canonical if isinstance(board, str)):
@@ -772,8 +799,7 @@ def board_units(board):
                    if isinstance(piece, dict) and isinstance(piece.get("unitId"), str))
 
 
-def core_query(url, placement_window, core, unit_filters, trait_filters, population, source_ids, trait_tiers,
-               *, allow_tighter_units=False):
+def core_query(url, placement_window, core, unit_filters, population, source_ids, *, allow_tighter_units=False):
     try:
         source = urlsplit(url)
         query = parse_qs(source.query, keep_blank_values=True)
@@ -810,19 +836,43 @@ def core_query(url, placement_window, core, unit_filters, trait_filters, populat
                 raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
         elif actual != expected:
             raise ValueError("来源查询的棋子星级或装数与核心样本不一致")
-    if trait_tiers:
-        parsed_traits = {}
-        for pin in query.get("trait", []):
-            tiers = [trait_tiers.get(token) for token in pin.split(",")]
-            if not tiers[0] or any(not tier or tier[0] != tiers[0][0] for tier in tiers):
-                raise ValueError("来源查询含未知羁绊或混合了不同羁绊的档位")
-            trait = tiers[0][0]
-            if trait in parsed_traits:
-                raise ValueError("来源查询重复筛选同一羁绊")
-            parsed_traits[trait] = {tier[1] for tier in tiers}
-        if any(str(level) not in parsed_traits.get(trait, ()) for trait, level in trait_filters.items()):
-            raise ValueError("来源查询的羁绊档位与核心样本不一致")
     return query, parsed_units
+
+
+def registered_core_trait_groups(scope, trait_tiers):
+    single = scope.get("trait")
+    breakpoints = scope.get("traits", {})
+    registered = scope.get("traitTiers", {})
+    if (not isinstance(breakpoints, dict) or not isinstance(registered, dict)
+            or any(type(level) is not int for level in breakpoints.values())
+            or (single is not None and (not isinstance(single, dict) or not isinstance(single.get("id"), str)
+                                        or type(single.get("level")) is not int))):
+        raise ValueError("核心样本的羁绊声明无效")
+    if single is not None:
+        breakpoints = {**breakpoints, single["id"]: single["level"]}
+
+    groups = []
+    for trait in breakpoints.keys() | registered.keys():
+        breakpoint = (trait, str(breakpoints[trait])) if trait in breakpoints else None
+        if trait in registered:
+            tokens = registered[trait]
+            if (not isinstance(tokens, list) or not tokens
+                    or any(not isinstance(token, str) or trait_tiers.get(token, (None,))[0] != trait for token in tokens)
+                    or len(set(tokens)) != len(tokens)
+                    or (breakpoint and all(trait_tiers[token] != breakpoint for token in tokens))):
+                raise ValueError(f"核心样本的 {trait} 查询档位声明无效")
+        else:
+            tokens = [token for token, tier in trait_tiers.items() if tier == breakpoint]
+            if len(tokens) != 1:
+                raise ValueError(f"核心样本的 {trait} 断点无法确定唯一查询档位，须登记 traitTiers")
+        groups.append(tuple(sorted(tokens)))
+    return sorted(groups)
+
+
+def check_core_trait_groups(query, expected):
+    actual = sorted(tuple(sorted(pin.split(","))) for pin in query.get("trait", []))
+    if actual != expected or any(key.startswith("sf[") and key.endswith("[trait]") for key in query):
+        raise ValueError("来源查询的羁绊档位与核心样本不一致，须与登记全量匹配")
 
 
 def valid_core_stars(stars):
@@ -884,7 +934,7 @@ def check_partitioned_core_traits(row, scope, parts, placement_window, source_id
     if (not isinstance(partition, dict) or set(partition) != {"id", "tiers"}
             or not isinstance(partition["id"], str) or not partition["id"]
             or not isinstance(partition["tiers"], list) or len(partition["tiers"]) < 2
-            or any(key in scope for key in ("traits", "trait", "units", "population"))
+            or any(key in scope for key in ("traits", "trait", "traitTiers", "units", "population"))
             or not row.get("systemSample") or "queryParts" not in row):
         raise ValueError("分羁绊档样本须声明同一羁绊的各档，并作为不限结算人口的体系样本")
     tiers = partition["tiers"]
@@ -914,7 +964,7 @@ def check_partitioned_core_traits(row, scope, parts, placement_window, source_id
         traits = {trait_id: tier["level"], **traits}
         units = common_units | set(extra)
         included, parsed_units = core_query(part["url"], placement_window, units, dict.fromkeys(units, (None, None)),
-                                            traits, None, source_ids, trait_tiers)
+                                            None, source_ids)
         pins = included.get("trait", [])
         if (set(parsed_units) != units or len(pins) != len(traits)
                 or {trait_tiers.get(token) for token in pins} != {(tid, str(level)) for tid, level in traits.items()}):
@@ -974,15 +1024,6 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
         errors.append(f"{path}：核心样本的棋子星级或装数声明无效")
         return
     unit_filters.update({unit["unitId"]: (unit.get("stars"), unit.get("items")) for unit in declared})
-    trait = scope.get("trait")
-    trait_filters = scope.get("traits", {})
-    if (not isinstance(trait_filters, dict)
-            or (trait is not None and (not isinstance(trait, dict) or not isinstance(trait.get("id"), str)
-                                       or not isinstance(trait.get("level"), int)))):
-        errors.append(f"{path}：核心样本的羁绊声明无效")
-        return
-    if trait is not None:
-        trait_filters = {**trait_filters, trait["id"]: trait["level"]}
     parts = row.get("queryParts", [{"url": row.get("url")}])
     if not isinstance(parts, list) or not parts or any(
             not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
@@ -996,6 +1037,16 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             check_partitioned_core_traits(row, scope, parts, placement_window, source_ids, trait_tiers)
         except ValueError as exc:
             errors.append(f"{path}：{exc}")
+        return
+    try:
+        trait_groups = registered_core_trait_groups(scope, trait_tiers)
+        if "queryParts" in row:
+            if not isinstance(row.get("url"), str):
+                raise ValueError("组合核心样本缺少合并查询链接")
+            combined = parse_qs(urlsplit(row["url"]).query, keep_blank_values=True)
+            check_core_trait_groups(combined, trait_groups)
+    except ValueError as exc:
+        errors.append(f"{path}：{exc}")
         return
     alternatives = [(unit_id, stars, items) for unit_id, (stars, items) in unit_filters.items()
                     if isinstance(stars, list)]
@@ -1011,7 +1062,7 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             return
     for index, part in enumerate(parts, 1):
         part_unit_filters = {**unit_filters, unit_id: (part_stars[index - 1], items)} if alternatives else unit_filters
-        filters = (placement_window, core, part_unit_filters, trait_filters, scope.get("population"), source_ids, trait_tiers)
+        filters = (placement_window, core, part_unit_filters, scope.get("population"), source_ids)
         try:
             included, included_units = core_query(part["url"], *filters)
             if set(included_units) != core:
@@ -1034,6 +1085,7 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
                         or {k: v for k, v in included.items() if k != "unit"}
                         != {k: v for k, v in excluded.items() if k != "unit"}):
                     raise ValueError("组合核心样本的扣除查询必须只在对应入选范围内增加棋子约束")
+            check_core_trait_groups(included, trait_groups)
         except ValueError as exc:
             errors.append(f"{path}（查询 {index}）：{exc}")
 
@@ -1285,6 +1337,15 @@ def check_sample_bindings(placement, boards, current, errors):
             continue
         scope = row.get("conditions") or {}
         if not isinstance(scope, dict) or "teamId" not in scope:
+            path = f"data/guide-placement.json.records[{index}]"
+            if row.get("systemSample"):
+                errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
+            elif source_ids and isinstance(scope, dict) and scope.get("kind") == "core":
+                core = scope.get("coreRoster")
+                if not isinstance(core, list) or not core or any(not isinstance(unit, str) for unit in core):
+                    errors.append(f"{path}：核心样本缺少有效棋子名单")
+                else:
+                    check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors)
             continue
         team_id = scope["teamId"]
         path = f"data/guide-placement.json.records[{index}] ({team_id})"

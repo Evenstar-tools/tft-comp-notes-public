@@ -669,7 +669,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     const comparisonLabel = preferCoreComparison ? "同级换卡" : "上人口与补卡对照";
     const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label={comparisonLabel}>
       <h3>{comparisonLabel}</h3>
-      {!heroGuide && !preferCoreComparison && <p>同套棋盘停级和升人口后的结算名次，仅用于比较补卡。</p>}
+      {!heroGuide && !preferCoreComparison && <p>名次按结算人口分组，能升到高人口的局本身更强，不能用来估计升人口的收益，仅用于比较同级补卡。</p>}
       {promotionRows.some(row => row.mixed) && <p>同级样本暂不可比，按棋盘顺序展示。</p>}
       <ul role="list">{promotionRows.map(({ board, level, label, stat, scope, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;

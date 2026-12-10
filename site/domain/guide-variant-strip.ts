@@ -431,7 +431,7 @@ export function guidePromotionRows(
       const sampleType = sample?.referencesAugment ? "同装" : sample?.conditions?.augmentId ? "实选强化" : undefined;
       const basis = sample?.referencesAugment ? "同装样本" : sample?.promotionCore ? "核心分层" : "固定结算";
       const scope = [sample?.sourcePeriod && "历史", sampleType ?? (sample && mixed ? basis : undefined)].filter(Boolean).join(" · ") || undefined;
-      return { board, level, stop, label: stop ? `停在${level}级` : `${level}级补卡`,
+      return { board, level, stop, label: `${level}级结算`,
         stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
         mean, games: sample?.games, sampleUrl: sample?.url,
         source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),

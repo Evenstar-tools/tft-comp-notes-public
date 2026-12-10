@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildCompOverview, overviewGroups } from "../domain/comp-overview.ts";
-import { moveOverviewComp, placeOverviewComps, placedTierByBoard, tierPlacementGroups, tierPlacementLabels, tierPlacementText,
+import { moveOverviewComp, overviewPlacement, placeOverviewComps, placedTierByBoard, resetOverviewPlacement,
+  tierPlacementGroups, tierPlacementLabels, tierPlacementText,
   unrankedTierGroup } from "../domain/tier-placements.ts";
 
 const comp = (id, tier, mean = 4, extra = {}) => ({
@@ -118,11 +119,46 @@ test("the overview lists guides that reached no tier, without samples last", () 
     [{ id: "guide:silent", teamId: "board-silent", name: "无样本阵容", tier: "unranked", noSample: true, games: 0 }]);
   assert.deepEqual(model.boardsById["guide:silent"], ["board-silent", "variant-silent"]);
   assert.match(model.unranked[0].guide, /^\/guides\/silent\b/);
-  // A low-appearance sample from either board keeps the card on the guide's own board, so placements survive a refresh.
+  // A low-appearance sample from either board keeps the card's condition editor on the guide's primary board.
   const low = teamId => ({ ...row, sectionId: "silent", teamId, clusterId: "low-" + teamId, games: 200, mean: 4.3 });
   for (const sampled of [build([low("variant-silent")]), build([low("board-silent"), low("variant-silent")])]) {
     assert.deepEqual(sampled.unranked.map(({ teamId, noSample, mean }) => ({ teamId, noSample, mean })),
       [{ teamId: "board-silent", noSample: undefined, mean: 4.3 }]);
     assert.deepEqual(new Set(sampled.boardsById[sampled.unranked[0].id]), new Set(["board-silent", "variant-silent"]));
   }
+
+  guides[1].teams.push(board("landing-silent"), board("second-silent"));
+  const sameFamily = { ...low("variant-silent"), landingTeamId: "landing-silent" };
+  const below = build([sameFamily]);
+  const above = build([{ ...sameFamily, games: 2_000 }]);
+  const promoted = above.comps.find(comp => comp.id === sameFamily.clusterId);
+  assert.equal(promoted.teamId, "landing-silent");
+  assert.match(promoted.guide, /team=landing-silent/);
+  const pin = { tier: "t0", position: 1 };
+  const placed = moveOverviewComp(below.comps, below.unranked, undefined, "board-silent", "t0", 0);
+  assert.deepEqual(placed, { "variant-silent": pin }, "new moves save the binding, not the current card board");
+  const fromNoSample = moveOverviewComp(model.comps, model.unranked, undefined, "board-silent", "t0", 0);
+  assert.deepEqual(fromNoSample, { "board-silent": pin });
+  for (const saved of [placed, fromNoSample, { "landing-silent": pin }]) {
+    for (const snapshot of [above, below]) {
+      const replayed = placeOverviewComps(snapshot.comps, snapshot.unranked, saved);
+      assert.equal(replayed.comps[0].id, sameFamily.clusterId, "same system keeps its manual rank on both sides of the threshold");
+      assert.equal(replayed.comps[0].tier, "t0");
+      assert.equal(placedTierByBoard(snapshot.tierByBoard, replayed, snapshot.boardsById, saved)["landing-silent"], "t0");
+    }
+  }
+  assert.deepEqual(resetOverviewPlacement(promoted, { ...fromNoSample, ...placed, "landing-silent": pin, unrelated: pin }),
+    { unrelated: pin }, "reset removes all placement keys uniquely associated with this card");
+
+  const both = build([{ ...sameFamily, games: 2_000 }, { ...low("second-silent"), games: 2_200 }]);
+  const first = both.comps.find(comp => comp.id === sameFamily.clusterId);
+  const second = both.comps.find(comp => comp.teamId === "second-silent");
+  const secondPin = { tier: "t1", position: 1 };
+  const shared = { "board-silent": pin, "landing-silent": pin, "second-silent": secondPin };
+  assert.equal(overviewPlacement(first, fromNoSample), undefined, "an ambiguous primary key does not transfer to the first system");
+  assert.equal(overviewPlacement(second, fromNoSample), undefined, "or to the second system");
+  const independent = placeOverviewComps(both.comps, both.unranked, shared).comps;
+  assert.equal(independent.find(comp => comp.id === first.id).tier, "t0");
+  assert.equal(independent.find(comp => comp.id === second.id).tier, "t1");
+  assert.deepEqual(resetOverviewPlacement(first, shared), { "board-silent": pin, "second-silent": secondPin });
 });

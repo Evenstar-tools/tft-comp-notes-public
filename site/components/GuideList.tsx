@@ -53,7 +53,8 @@ import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/an
 import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
 import { compTiers, overviewMeanLabel } from "@/domain/comp-overview";
-import { moveOverviewComp, placeOverviewComps, tierPlacementGroups, type TierPlacementGroup } from "@/domain/tier-placements";
+import { moveOverviewComp, overviewPlacement, overviewPlacementKeys, placeOverviewComps, resetOverviewPlacement,
+  tierPlacementGroups, type TierPlacementGroup } from "@/domain/tier-placements";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
@@ -1487,7 +1488,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     }) : undefined;
   const tierEntry = ownerEditor.active?.kind === "tierCondition" ? ownerEditor.active.entry : undefined;
   const tierNames = overview && ownerEditor.active
-    ? Object.fromEntries([...overview.comps, ...overview.unranked ?? []].map(comp => [comp.teamId, comp.name])) : undefined;
+    ? Object.fromEntries([...overview.comps, ...overview.unranked ?? []].flatMap(comp =>
+      [...overviewPlacementKeys(comp), comp.teamId].map(id => [id, comp.name]))) : undefined;
   let tierMove: TierMove | undefined;
   if (overview && tierEntry && moveTier) {
     const { comps, unranked } = placeOverviewComps(overview.comps, overview.unranked, tierPlacements);
@@ -1496,12 +1498,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     if (comp) {
       const others = shown.filter(entry => entry !== comp);
       const sizes = Object.fromEntries(tierPlacementGroups.map(group => [group, others.filter(entry => entry.tier === group).length])) as TierMove["sizes"];
-      const rest = tierPlacements ? { ...tierPlacements } : {};
-      delete rest[tierEntry];
       tierMove = {
         group: comp.tier, position: shown.filter(entry => entry.tier === comp.tier).indexOf(comp) + 1, sizes,
-        moved: !!tierPlacements?.[tierEntry], move: (group, index) => moveTier(tierEntry, group, index),
-        reset: () => ownerEditor.change({ tierPlacements: rest }),
+        moved: !!overviewPlacement(comp, tierPlacements), move: (group, index) => moveTier(tierEntry, group, index),
+        reset: () => ownerEditor.change({ tierPlacements: resetOverviewPlacement(comp, tierPlacements) }),
       };
     }
   }

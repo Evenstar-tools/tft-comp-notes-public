@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { basename, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { homeRecommendationEligible } from "../domain/guide-family-stats.ts";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
 const archivedFiles = ["hero-stats.json", "item-wearers.json", "special-item-wearers.json"];
@@ -45,6 +46,18 @@ function fixture(t, { gitRepository = false } = {}) {
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, "utf8"));
+}
+
+function runIntegrityProbe(script, input) {
+  const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
+  const result = spawnSync(python, [...flags, "-B", "-c", `
+import importlib, json, sys
+sys.path.insert(0, 'scripts')
+verify = importlib.import_module('verify-data-integrity')
+${script}
+`], { cwd: site, input: JSON.stringify(input), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  return JSON.parse(result.stdout);
 }
 
 function withCurrentQueryScope(url, current, days = current.patchWindowDays) {
@@ -159,6 +172,54 @@ test("core evidence verifies the actual queries before accepting their declared 
   assert.equal(updated.status, 1, updated.stdout || updated.stderr);
   assert.ok(JSON.parse(updated.stdout).errors.some(error => error.includes(senna.conditions.teamId) &&
     error.includes("羁绊档位与核心样本不一致")));
+});
+
+test("the Jazz core query must match all registered trait tiers and no others", () => {
+  const placement = readJson(join(site, "data", "guide-placement.json"));
+  const row = placement.records.find(row => row.sectionId === "sample-block-0275" && row.systemSample && !row.sourcePeriod);
+  assert.ok(row);
+  const jazz = "DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3";
+  assert.ok(row.url.includes(jazz));
+  const results = runIntegrityProbe(`
+from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
+read = lambda name: json.loads(Path('data', name + '.json').read_bytes())
+units = {source: uid for uid, source in read('conditional-gear-unit-ids')['units'].items()}
+tiers = {source: (trait, level) for trait, levels in read('trait-stats')['sources'].items()
+         for level, sources in levels.items() for source in sources}
+placement = read('guide-placement')
+window = verify.module_scope('guide-placement', placement, placement)
+results = []
+rows = json.load(sys.stdin)
+for row in rows:
+    errors = []
+    verify.check_core_query(row, row['conditions'], window, units, tiers, 'Jazz core', errors)
+    results.append(errors)
+refresh = importlib.import_module('refresh-guide-distributions')
+original = rows[0]
+filters = {key: value for key, value in parse_qsl(urlsplit(original['url']).query, keep_blank_values=True)
+           if key in refresh.WINDOW_KEYS}
+filters['days'] = str(int(filters['days']) + 1)
+scoped = refresh.scoped_url(original['url'], filters)
+assert scoped != original['url']
+registered = json.dumps(original['conditions']['traitTiers'])
+refresh.apply_refreshed_counts([original], {scoped: [20] * 8}, '2026-12-10', window=filters)
+assert original['url'] == scoped and json.dumps(original['conditions']['traitTiers']) == registered
+errors = []
+verify.check_core_query(original, original['conditions'], window, units, tiers, 'Refreshed Jazz core', errors)
+results.append(errors)
+print(json.dumps(results))
+`, [
+    row,
+    { ...row, url: row.url.replace(jazz, "DA_Jazz19_2") },
+    { ...row, url: row.url + "&trait=DA_Bodyguard19_1" },
+    { ...row, url: row.url.replace("DA_Pentakill19_1", "DA_Pentakill19_1%2CDA_Pentakill19_2") },
+    { ...row, url: row.url + "&sf%5B0%5D%5Band%5D%5B0%5D%5Btrait%5D=DA_Bodyguard19_1" },
+  ]);
+  assert.deepEqual(results[0], []);
+  for (const errors of results.slice(1, 4)) assert.match(errors.join("\n"), /羁绊档位与核心样本不一致/);
+  assert.match(results[4].join("\n"), /羁绊档位与核心样本不一致|Invalid Explorer item group/);
+  assert.deepEqual(results[5], []);
 });
 
 test("trait partitions reject overlapping tiers, incomplete queries, and a mismatched union link", t => {
@@ -603,6 +664,45 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
 
   writeFileSync(file, JSON.stringify({ ...original, entries: [] }));
   assert.equal(run(cwd, "--verify").status, 0);
+});
+
+test("homepage counting applies the 4.40 cutoff after choosing the approved Qiyana and Annie cores", () => {
+  const sections = ["renegade-qiyana-evelynn", "sample-block-0466"];
+  const family = readJson(join(site, "data", "guide-family-stats.json"));
+  const placement = readJson(join(site, "data", "guide-placement.json"));
+  // Pin the means across the 4.40 line so the case does not drift with each data refresh.
+  const native = sections.map(id => family.rows.find(row => row.sectionId === id));
+  const cores = sections.map(id => placement.records.find(row => row.sectionId === id && row.systemSample && !row.sourcePeriod));
+  assert.ok(native.every(Boolean) && cores.every(Boolean));
+  native.forEach((row, index) => { native[index] = { ...row, mean: 4.45 }; });
+  cores.forEach((row, index) => { cores[index] = { ...row, mean: 4.3 }; });
+  assert.deepEqual(native.map(homeRecommendationEligible), [false, false]);
+  assert.deepEqual(cores.map(homeRecommendationEligible), [true, true]);
+  assert.equal(cores[0].conditions.teamId, native[0].landingTeamId);
+  assert.equal(cores[1].conditions.teamId, native[1].teamId);
+
+  const results = runIntegrityProbe(`
+from pathlib import Path
+current, effective, ready = verify.current_patch([])
+preview = json.loads(Path('data/public-preview.json').read_bytes())
+boards, primaries, sections = verify.collect_public_boards(preview['sections'], preview, [])
+family, placement, cohorts = json.load(sys.stdin)
+results = []
+for rows, records in cohorts:
+    warnings, errors = [], []
+    verify.check_recommendation_entries({'entries': []}, {**family, 'rows': rows},
+        {**placement, 'records': records}, boards, primaries, sections,
+        current, effective, ready, True, set(), warnings, errors)
+    assert not errors, errors
+    results.append(warnings)
+print(json.dumps(results))
+`, [family, { ...placement, records: [] }, [
+    [native, cores],
+    [native, cores.map(row => ({ ...row, sourcePeriod: { patch: "previous" } }))],
+    [[{ ...native[0], mean: 4.39 }, native[1]], [{ ...cores[0], mean: 4.41 }, cores[1]]],
+    [[{ ...native[0], mean: 4.39 }, native[1]], [{ ...cores[0], games: 99 }, cores[1]]],
+  ]]);
+  assert.deepEqual(results.map(warnings => Number(warnings[0]?.match(/仅 (\d+) 套/)?.[1])), [2, 0, 1, 2]);
 });
 
 test("the homepage counts approved system cores with the current native cohort and valid overrides", t => {
