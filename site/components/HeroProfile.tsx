@@ -6,6 +6,7 @@ import { season, traitMap, unitLabel } from "@/data";
 import type { HeroGuideIndex } from "@/domain/hero-guides";
 import type { Unit } from "@/domain/types";
 import { heroAugmentForUnit } from "@/domain/hero-augments";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { TraitBadge } from "./Glyphs";
 import { HeroBoardContext } from "./HeroBoardContext";
 import { HeroAugmentGear } from "./HeroAugmentDetails";
@@ -49,7 +50,7 @@ export function HeroProfile({ unit, guides, statsContent, returnHref, backLabel,
       <header className={`hero-profile-banner cost-${unit.cost}${unit.splashImage ? " has-splash" : ""}`}>
         <HeroArtwork unit={unit} className="hero-profile-splash" eager size="splash" />
         <div className="hero-profile-title">
-          <img className="hero-profile-portrait" src={unit.image} alt="" width={80} height={80} />
+          <img className="hero-profile-portrait" src={smallPortrait(unit.image)} alt="" width={80} height={80} />
           <div className="hero-profile-labels">
             <span className="hero-profile-cost">{unit.cost} 费</span>
             <h1 tabIndex={-1}>{base} {form && <small>{form}</small>}</h1>
