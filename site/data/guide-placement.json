@@ -1613,7 +1613,18 @@
         "teamId": "00000000-0000-4000-8000-000000000094",
         "coreRoster": [
           "seraphine"
-        ]
+        ],
+        "traitTiers": {
+          "k-da": [
+            "DA_KDA19_1",
+            "DA_KDA19_2",
+            "DA_KDA19_3",
+            "DA_KDA19_4",
+            "DA_KDA19_5",
+            "DA_KDA19_6",
+            "DA_KDA19_7"
+          ]
+        }
       },
       "roster": [
         "seraphine"
@@ -1656,7 +1667,18 @@
               "emblem-k-da"
             ]
           }
-        ]
+        ],
+        "traitTiers": {
+          "k-da": [
+            "DA_KDA19_1",
+            "DA_KDA19_2",
+            "DA_KDA19_3",
+            "DA_KDA19_4",
+            "DA_KDA19_5",
+            "DA_KDA19_6",
+            "DA_KDA19_7"
+          ]
+        }
       },
       "roster": [
         "seraphine"
@@ -4066,6 +4088,13 @@
         "traits": {
           "jazz": 3,
           "pentakill": 3
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
         }
       },
       "roster": [
@@ -4113,6 +4142,19 @@
         "traits": {
           "jazz": 2,
           "rock": 3
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ],
+          "rock": [
+            "DA_DemonVision19_1",
+            "DA_DemonVision19_2",
+            "DA_DemonVision19_3",
+            "DA_DemonVision19_4"
+          ]
         }
       },
       "roster": [
@@ -4694,7 +4736,12 @@
             "unitId": "ekko",
             "items": 3
           }
-        ]
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_2"
+          ]
+        }
       },
       "roster": [
         "akali-true-damage",
@@ -4746,7 +4793,12 @@
             "unitId": "ekko",
             "items": 3
           }
-        ]
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_2"
+          ]
+        }
       },
       "roster": [
         "akali-true-damage",
@@ -4798,7 +4850,12 @@
             "unitId": "ekko",
             "items": 3
           }
-        ]
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_2"
+          ]
+        }
       },
       "roster": [
         "akali-true-damage",
@@ -5078,7 +5135,17 @@
             "unitId": "ekko",
             "items": 3
           }
-        ]
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_1"
+          ],
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
+        }
       },
       "roster": [
         "annie",
@@ -5130,7 +5197,12 @@
             "unitId": "ekko",
             "items": 3
           }
-        ]
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_2"
+          ]
+        }
       },
       "roster": [
         "akali-true-damage",
@@ -6955,6 +7027,13 @@
         "traits": {
           "pentakill": 3,
           "jazz": 2
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
         }
       },
       "roster": [
@@ -7202,6 +7281,11 @@
         "traits": {
           "true-damage": 3,
           "heartsteel": 3
+        },
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_1"
+          ]
         }
       },
       "roster": [
@@ -7519,6 +7603,13 @@
         "traits": {
           "classical": 2,
           "jazz": 3
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
         }
       },
       "roster": [
@@ -7642,6 +7733,13 @@
         "traits": {
           "classical": 2,
           "jazz": 2
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
         }
       },
       "roster": [
@@ -7691,6 +7789,13 @@
         "traits": {
           "classical": 2,
           "jazz": 3
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
         }
       },
       "roster": [
@@ -8273,7 +8378,12 @@
         "coreRoster": [
           "sona",
           "smeech"
-        ]
+        ],
+        "traitTiers": {
+          "collab": [
+            "DA_Collab19_1"
+          ]
+        }
       },
       "roster": [
         "smeech",
@@ -9639,6 +9749,19 @@
         "traits": {
           "heartsteel": 3,
           "manager": 2
+        },
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_2",
+            "DA_Heartsteel19_3",
+            "DA_Heartsteel19_4",
+            "DA_Heartsteel19_5"
+          ],
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
         }
       },
       "roster": [
@@ -9867,6 +9990,19 @@
         "traits": {
           "heartsteel": 3,
           "manager": 2
+        },
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_2",
+            "DA_Heartsteel19_3",
+            "DA_Heartsteel19_4",
+            "DA_Heartsteel19_5"
+          ],
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
         }
       },
       "roster": [
@@ -10627,7 +10763,15 @@
             "unitId": "yasuo",
             "items": 3
           }
-        ]
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_3",
+            "DA_TrueDamage19_4",
+            "DA_TrueDamage19_5",
+            "DA_TrueDamage19_6"
+          ]
+        }
       },
       "roster": [
         "amumu",
@@ -11589,7 +11733,7 @@
         "mordekaiser",
         "yorick"
       ],
-      "sampleScope": "全人口 · 五杀摇滚 5 档 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限星级和装备 · 无重复棋子",
+      "sampleScope": "全人口 · 5五杀 · 莫德凯撒、卡尔萨斯、约里克同场 · 不限星级和装备 · 无重复棋子",
       "games": 2716,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
@@ -11629,7 +11773,7 @@
         "yorick"
       ],
       "population": 9,
-      "sampleScope": "9 级结算 · 固定名单 · 五杀摇滚 5 档 · 不限星级和装备 · 无重复棋子",
+      "sampleScope": "9 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
       "games": 121,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
@@ -11672,7 +11816,7 @@
         "mordekaiser",
         "yorick"
       ],
-      "sampleScope": "全人口 · 五杀摇滚 5 档 · 莫德凯撒三格装备，卡尔萨斯、约里克同场 · 不限星级 · 无重复棋子",
+      "sampleScope": "全人口 · 5五杀 · 莫德凯撒三格装备，卡尔萨斯、约里克同场 · 不限星级 · 无重复棋子",
       "games": 2038,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&unit=DA_Karthus19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
@@ -11713,7 +11857,7 @@
         "yorick"
       ],
       "population": 8,
-      "sampleScope": "8 级结算 · 固定名单 · 五杀摇滚 5 档 · 不限星级和装备 · 无重复棋子",
+      "sampleScope": "8 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "games": 192,
       "placementCounts": [
@@ -12206,7 +12350,7 @@
       "samples": [
         {
           "label": "5 五杀摇滚",
-          "scope": "8 级结算 · 固定名单 · 五杀摇滚 5 档 · 不限星级和装备 · 无重复棋子",
+          "scope": "8 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
           "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
           "placementCounts": [
             1,
@@ -12222,7 +12366,7 @@
         },
         {
           "label": "7 五杀摇滚",
-          "scope": "8 级结算 · 固定名单 · 五杀摇滚 7 档 · 不限星级和装备 · 无重复棋子",
+          "scope": "8 级结算 · 固定名单 · 7五杀 · 不限星级和装备 · 无重复棋子",
           "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_3&duplicate_unit_count=0&level=8&unit=DA_Karthus19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mordekaiser19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
           "placementCounts": [
             34,
