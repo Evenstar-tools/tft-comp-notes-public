@@ -11879,6 +11879,8 @@
         "yone"
       ],
       "sampleScope": "全人口 · 7心之钢 · 厄斐琉斯、努努和威朗普、永恩同场 · 不限星级和装备 · 无重复棋子",
+      "sampleLabel": "七钢努努同场",
+      "detailOnly": true,
       "games": 3112,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1&unit=DA_Nunu19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
