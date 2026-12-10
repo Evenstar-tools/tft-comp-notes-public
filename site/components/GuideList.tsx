@@ -1609,7 +1609,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       {!showRankedSummary && cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
     </div>}
     {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items} cohortLabel={cohortLabel}
-      placements={tierPlacements} onMove={moveTier}
+      placements={tierPlacements} editing={canEditCopy} onMove={moveTier}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
       {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}

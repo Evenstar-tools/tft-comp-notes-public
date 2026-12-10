@@ -251,9 +251,10 @@ function addUnrankedGuides(model: CompOverview, guides: { section: Section; team
     // A sample below the tier wall's appearance floor still gives this guide a real mean.
     const sample = dropped.filter(comp => comp.sectionId === section.id).sort((a, b) => b.games - a.games)[0];
     if (sample) {
+      // Key the card by the guide's own board so a different representative sample after a refresh keeps the owner's placement.
       const { boardIds, hero: _hero, sectionId: _section, ...comp } = sample;
-      entries.push({ ...comp, tier: "unranked" });
-      boardsById[comp.id] = boardIds;
+      entries.push({ ...comp, teamId: primary.id, tier: "unranked" });
+      boardsById[comp.id] = [...new Set([...boardIds, ...teams.map(team => team.id)])];
       continue;
     }
     const { style, playstyle } = overviewStyles(section, primary, primary, data);

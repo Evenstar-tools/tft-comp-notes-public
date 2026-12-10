@@ -109,12 +109,20 @@ test("the overview lists guides that reached no tier, without samples last", () 
   const guides = ["ranked", "silent"].map(id => ({ id, title: id === "silent" ? "无样本阵容" : "上榜阵容", blocks: [],
     team: board("board-" + id), teams: [board("board-" + id), board("variant-" + id)] }));
   const row = { sectionId: "ranked", teamId: "board-ranked", clusterId: "family", name: "上榜阵容", carryIds: ["first"],
-    heroAugment: false, games: 500, mean: 4.1, winRate: 0.15, topFourRate: 0.55 };
-  const model = buildCompOverview({ seasonId: season.id, build: patch.build, queue: "RANKED", patch: "19.1b", days: 3,
-    updatedAt: "2026-12-04T00:00:00Z", totalFinishes: 8000, rows: [row] }, patch, season, guides, undefined, () => false);
+    heroAugment: false, games: 5000, mean: 4.1, winRate: 0.15, topFourRate: 0.55 };
+  const build = rows => buildCompOverview({ seasonId: season.id, build: patch.build, queue: "RANKED", patch: "19.1b", days: 3,
+    updatedAt: "2026-12-04T00:00:00Z", totalFinishes: 800_000, rows: [row, ...rows] }, patch, season, guides, undefined, () => false);
+  const model = build([]);
   assert.deepEqual(model.comps.map(entry => entry.teamId), ["board-ranked"]);
   assert.deepEqual(model.unranked.map(({ id, teamId, name, tier, noSample, games }) => ({ id, teamId, name, tier, noSample, games })),
     [{ id: "guide:silent", teamId: "board-silent", name: "无样本阵容", tier: "unranked", noSample: true, games: 0 }]);
   assert.deepEqual(model.boardsById["guide:silent"], ["board-silent", "variant-silent"]);
   assert.match(model.unranked[0].guide, /^\/guides\/silent\b/);
+  // A low-appearance sample from either board keeps the card on the guide's own board, so placements survive a refresh.
+  const low = teamId => ({ ...row, sectionId: "silent", teamId, clusterId: "low-" + teamId, games: 200, mean: 4.3 });
+  for (const sampled of [build([low("variant-silent")]), build([low("board-silent"), low("variant-silent")])]) {
+    assert.deepEqual(sampled.unranked.map(({ teamId, noSample, mean }) => ({ teamId, noSample, mean })),
+      [{ teamId: "board-silent", noSample: undefined, mean: 4.3 }]);
+    assert.deepEqual(new Set(sampled.boardsById[sampled.unranked[0].id]), new Set(["board-silent", "variant-silent"]));
+  }
 });

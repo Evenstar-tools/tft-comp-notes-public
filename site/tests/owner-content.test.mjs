@@ -619,6 +619,26 @@ test("owner content isolates drafts, verifies authorization and publishes with c
         globalThis.ownerContentTestCookie = cookie;
       }
     });
+
+    await t.test("home versions saved before tier placements restore with automatic tiers", async () => {
+      globalThis.ownerContentTestPublication = original;
+      const client = await getDatabaseClient();
+      const home = await (await GET(request("?home=1"))).json();
+      assert.equal(JSON.parse(home.baseVersion)[2].tierPlacements, undefined, "placements never change the home base version");
+      const placed = { ...home.published, tierPlacements: { [boardId]: { tier: "t0", position: 1 } } };
+      const saved = await (await PUT(request("", { target: { home: true }, revision: home.revision, baseVersion: home.baseVersion,
+        fields: placed, publish: true }))).json();
+      assert.deepEqual(saved.published.tierPlacements, placed.tierPlacements);
+      const { entries } = await (await history.GET(request("/history?home=1"))).json();
+      const { tierPlacements: _placements, ...legacy } = entries[0].fields;
+      await client.execute({ sql: "UPDATE owner_content_revisions SET body=? WHERE id=?", args: [JSON.stringify(legacy), entries[0].id] });
+      const response = await history.POST(new Request("http://127.0.0.1/api/owner/content/history", {
+        method: "POST", headers: { "Content-Type": "application/json", origin: "http://127.0.0.1" },
+        body: JSON.stringify({ target: { home: true }, id: entries[0].id, revision: saved.revision }),
+      }));
+      assert.equal(response.status, 200);
+      assert.deepEqual((await response.json()).draft.tierPlacements, {});
+    });
   } finally {
     (await getDatabaseClient()).close();
     hooks.deregister();

@@ -13,8 +13,9 @@ import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
 type Drop = { group: TierPlacementGroup; index: number };
-type Drag = { comp: OverviewComp; x: number; y: number; drop?: Drop };
+type Drag = { comp: OverviewComp; pointerId: number; startX: number; startY: number; x: number; y: number; moved: boolean; drop?: Drop };
 const edgeScroll = 64;
+const dragThreshold = 6;
 
 // Index among the other comps of the hovered tier, in grid reading order.
 function dropAt(x: number, y: number, dragged: string): Drop | undefined {
@@ -34,7 +35,7 @@ function useTierDrag(onMove?: (teamId: string, group: TierPlacementGroup, index:
   const current = useRef<Drag | undefined>(undefined);
   const frame = useRef(0);
   const update = (next?: Drag) => { current.current = next; setDrag(next); };
-  const draggingId = drag?.comp.id;
+  const draggingId = drag?.moved ? drag.comp.id : undefined;
 
   useEffect(() => {
     if (!draggingId) return;
@@ -44,10 +45,9 @@ function useTierDrag(onMove?: (teamId: string, group: TierPlacementGroup, index:
       const state = current.current;
       if (!state) return;
       const step = state.y < edgeScroll ? -12 : state.y > innerHeight - edgeScroll ? 12 : 0;
-      if (step) {
-        scrollBy(0, step);
-        update({ ...state, drop: dropAt(state.x, state.y, state.comp.teamId) });
-      }
+      const before = scrollY;
+      if (step) scrollBy(0, step);
+      if (scrollY !== before) update({ ...state, drop: dropAt(state.x, state.y, state.comp.teamId) });
       frame.current = requestAnimationFrame(scroll);
     };
     frame.current = requestAnimationFrame(scroll);
@@ -55,42 +55,54 @@ function useTierDrag(onMove?: (teamId: string, group: TierPlacementGroup, index:
     return () => { cancelAnimationFrame(frame.current); removeEventListener("keydown", cancel); };
   }, [draggingId]);
 
+  // Only the pointer that pressed this grip drives the drag; a second finger or a lost capture never moves the comp.
+  const own = (comp: OverviewComp, pointerId: number) => {
+    const state = current.current;
+    return state?.comp.id === comp.id && state.pointerId === pointerId ? state : undefined;
+  };
   return {
-    drag,
+    drag: drag?.moved ? drag : undefined,
     handle: (comp: OverviewComp) => onMove && {
       onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || current.current) return;
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
-        onStart?.();
-        update({ comp, x: event.clientX, y: event.clientY, drop: dropAt(event.clientX, event.clientY, comp.teamId) });
+        const { clientX: x, clientY: y } = event;
+        update({ comp, pointerId: event.pointerId, startX: x, startY: y, x, y, moved: false });
       },
       onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => {
-        const state = current.current;
-        if (!state || state.comp.id !== comp.id) return;
-        update({ ...state, x: event.clientX, y: event.clientY, drop: dropAt(event.clientX, event.clientY, comp.teamId) });
+        const state = own(comp, event.pointerId);
+        if (!state) return;
+        const { clientX: x, clientY: y } = event;
+        const moved = state.moved || Math.hypot(x - state.startX, y - state.startY) >= dragThreshold;
+        if (moved && !state.moved) onStart?.();
+        update({ ...state, x, y, moved, drop: moved ? dropAt(x, y, comp.teamId) : undefined });
       },
-      onPointerUp: () => {
-        const state = current.current;
+      onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => {
+        const state = own(comp, event.pointerId);
+        if (!state) return;
         update(undefined);
-        if (state?.comp.id === comp.id && state.drop) onMove(comp.teamId, state.drop.group, state.drop.index);
+        const drop = state.moved && dropAt(event.clientX, event.clientY, comp.teamId);
+        if (drop) onMove(comp.teamId, drop.group, drop.index);
       },
-      onPointerCancel: () => update(undefined),
+      onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => { if (own(comp, event.pointerId)) update(undefined); },
+      onLostPointerCapture: (event: ReactPointerEvent<HTMLButtonElement>) => { if (own(comp, event.pointerId)) update(undefined); },
     },
   };
 }
 
-export function CompTierWall({ model, from, conditions, items, cohortLabel, onEditCondition, placements, onMove }: {
+export function CompTierWall({ model, from, conditions, items, cohortLabel, onEditCondition, placements, editing = false, onMove }: {
   model?: CompOverview; from: string; conditions?: HomeFields["tierConditions"]; items: Item[]; onEditCondition?: (teamId: string) => void;
   cohortLabel?: string; placements?: TierPlacements;
-  /** Owner edit mode: shows the unranked column and lets tiles be dragged between tiers. */
+  /** Owner edit mode: shows the unranked column and the drag grips. */
+  editing?: boolean;
+  /** Lets tiles be dragged between tiers; left out while a save is running so the grips stay visible but inactive. */
   onMove?: (teamId: string, group: TierPlacementGroup, index: number) => void;
 }) {
   const selection = useCompOverviewSelection(true);
   const { drag, handle } = useTierDrag(onMove, selection.reset);
   const placed = useMemo(() => model && placeOverviewComps(model.comps, model.unranked, placements), [model, placements]);
   const lines = model?.tierLines;
-  const editing = !!onMove;
   const groups = editing ? [...overviewGroups, unrankedTierGroup] : overviewGroups;
   const conditionFor = (teamId: string) => tierConditionForBoard(teamId, conditions);
   const drop = drag?.drop;
@@ -123,7 +135,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
             // Unranked keeps its fixed order, so a drop there marks the whole column instead of a slot.
             const insert = !target || unranked || dragging ? undefined
               : at === target.index ? "before" : at === others.length - 1 && target.index >= others.length ? "after" : undefined;
-            const grip = handle(comp);
+            const grip = editing && (handle(comp) ?? { disabled: true });
             return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined} data-team-id={comp.teamId}
               data-dragging={dragging || undefined} data-insert={insert}>
               <a href={overviewGuideHref(comp.guide, from)} data-selected={selected?.id === comp.id || undefined}

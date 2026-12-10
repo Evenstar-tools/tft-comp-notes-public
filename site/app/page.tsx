@@ -158,8 +158,9 @@ async function HomeContent({ publication, query, filters, fromItem }: {
                 overviewTiers: placedTiers,
                 overviewFeatures: overview?.featuresByBoard,
               }),
-              overviewFamilies: placed ? Object.fromEntries(placed.comps.filter(comp => comp.appearances !== null)
-                .map(({ id, tier, features }) => [id, { tier, features }])) : undefined,
+              // Families keep their features when the owner takes them off the wall; only the tier label follows the placement.
+              overviewFamilies: overview && placed ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
+                .map(({ id, features }) => [id, { tier: placed.comps.find(comp => comp.id === id)?.tier ?? "unranked", features }])) : undefined,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : showingTiers ? "tier-wall" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}

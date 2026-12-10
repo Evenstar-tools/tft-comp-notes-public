@@ -87,8 +87,10 @@ function targetHome(publication: Publication) {
   if (!sameEdition(publication.season.id, currentPatch.seasonId))
     throw new ApiError(409, "首页版本已更新，请刷新");
   const baseline = activeHomeFields(publication);
+  // Placements always start empty, so leaving them out keeps editors opened before they existed saving normally.
+  const { tierPlacements: _placements, ...versioned } = baseline;
   return { scope: homeScope(), target: homeTarget, draftKey: homeTarget, baseline,
-    revisionBase: homeRevisionBase(), baseVersion: JSON.stringify([currentPatch.seasonId, currentPatch.build, baseline]) };
+    revisionBase: homeRevisionBase(), baseVersion: JSON.stringify([currentPatch.seasonId, currentPatch.build, versioned]) };
 }
 
 function targetGuide(publication: Publication, target: Extract<OwnerContentTarget, { sectionId: string }>) {
@@ -439,8 +441,10 @@ export async function restoreOwnerContent(
   const context = await ownerHistoryContext(publication, target);
   const entry = await readContentRevision<OwnerContentMutation["fields"]>(context, id);
   if (!entry) throw new ApiError(404, "找不到这个历史版本");
-  // The saved entry and target share the same key, so their field types match.
-  const mutation = { target, revision, baseVersion: context.baseVersion, publish: false, fields: entry.fields } as OwnerContentMutation;
+  // The saved entry and target share the same key, so their field types match. Home versions saved before
+  // placements existed used the automatic tiers.
+  const fields = "home" in target ? { tierPlacements: {}, ...entry.fields } : entry.fields;
+  const mutation = { target, revision, baseVersion: context.baseVersion, publish: false, fields } as OwnerContentMutation;
   const saved = await saveOwnerContentMutation(publication, mutation, actor, true);
   await recordAudit(actor, "content.restore", ownerContentAuditTarget(target),
     `把${ownerContentLabel(target)}恢复成了 ${contentHistoryTime(entry.at)} 的版本`);
