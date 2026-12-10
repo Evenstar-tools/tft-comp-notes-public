@@ -11,7 +11,6 @@
 
 # Generated builds and framework state
 /public/assets/datatft/*-portrait.webp
-/public/assets/datatft/*-splash.webp
 /dist/
 /.next/
 /.home-guides/
