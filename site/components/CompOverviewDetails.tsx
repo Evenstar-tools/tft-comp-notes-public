@@ -76,7 +76,7 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
     <div className="comp-overview-tags">
       {tierWall ? <>
         <span>{comp.playstyle}</span>
-        {comp.unapprovedCore && <span title={comp.unapprovedCore}>未核定核心样本</span>}
+        {comp.unapprovedCore && <span>未核定核心样本</span>}
       </> : <>
         {comp.rating && <span>站内 {comp.rating}</span>}
         {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
@@ -91,6 +91,7 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
       <div><dt>前四率</dt><dd>{overviewPercent(comp.topFourRate)}</dd></div>
       <div><dt>样本场次</dt><dd>{formatGameCount(comp.games)}</dd></div>
     </dl>}
+    {tierWall && comp.unapprovedCore && <p className="comp-overview-feature">{comp.unapprovedCore}</p>}
     {!!conditions?.length && <table className="comp-overview-item-conditions" aria-label="装备条件战绩">
       <thead><tr>
         <th scope="col">{sharedWearer ? sharedWearer + "带装" : "装备条件"}</th>
