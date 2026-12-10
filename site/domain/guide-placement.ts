@@ -68,6 +68,8 @@ export interface PlacementRecord {
     population?: number;
     trait?: { id: string; level: number };
     traits?: Record<string, number>;
+    // Exact Explorer filters when the board breakpoint does not identify one source token.
+    traitTiers?: Record<string, string[]>;
     traitPartition?: {
       id: string;
       tiers: { level: number; traits?: Record<string, number>; additionalUnits?: string[]; excludeUnits?: string[] }[];

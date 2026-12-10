@@ -62,7 +62,7 @@ test("the Ahri main board stays below its nine-level upgrade after a ten-unit ov
   const [main, upgrade] = sectionTeams(section);
   const overridden = { ...main, pieces: [...main.pieces, upgrade.pieces[1], upgrade.pieces[0]] };
   const rows = guidePromotionRows([overridden, upgrade], () => undefined, placement, { section });
-  assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upgrade.id, "9级补卡"], [main.id, "停在8级"]]);
+  assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upgrade.id, "9级结算"], [main.id, "8级结算"]]);
 });
 
 const ahriSection = publication.sections.find(section => section.id === "choreo-ahri-alune");
@@ -129,7 +129,7 @@ test("the public nine-level rock Vayne board takes precedence over its old eight
   const upper = teams.find(team => team.id === section.primaryTeamId);
   const eight = teams.find(team => team.id === id("1283"));
   const rows = guidePromotionRows([upper, eight], () => undefined, placement, { section });
-  assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upper.id, "9级补卡"], [eight.id, "停在8级"]]);
+  assert.deepEqual(rows.map(row => [row.board.id, row.label]), [[upper.id, "9级结算"], [eight.id, "8级结算"]]);
 });
 
 const {
@@ -208,8 +208,8 @@ test("Jhin ranks three level-nine cards together and keeps Classical Jhin/Yuumi 
   assert.equal(guideSystemSample(systems[0].stat).tone, "strong");
   assert.equal(guideSystemSample({ mean: 3.9, topFourRate: .625, games: 20837 }).sample, "前四 62.5% · 20.8K场");
   assert.deepEqual(comparison(systems[0]).map(({ board, label, stat }) => [board.id, label, stat.mean]), [
-    [id("1138"), "9级补卡", "2.93"], [id("0034"), "9级补卡", "3.99"],
-    [id("0083"), "9级补卡", "3.99"], [id("0059"), "停在8级", "5.30"],
+    [id("1138"), "9级结算", "2.93"], [id("0034"), "9级结算", "3.99"],
+    [id("0083"), "9级结算", "3.99"], [id("0059"), "8级结算", "5.30"],
   ]);
   assert.equal(comparison(systems[0]).at(-1).stat.tone, "limited");
   const cap = resolveBoardTeamId(classicalJhin, "lv10-jazz-mf");
@@ -217,7 +217,7 @@ test("Jhin ranks three level-nine cards together and keeps Classical Jhin/Yuumi 
     const rows = comparison(systems[0], selected);
     assert.deepEqual(rows.filter(row => row.board.id === cap || row.board.id === id("0083"))
       .map(({ board, label, stat }) => [board.id, label, stat.mean]), [
-      [cap, "10级补卡", "1.53"], [id("0083"), "停在9级", "3.99"],
+      [cap, "10级结算", "1.53"], [id("0083"), "9级结算", "3.99"],
     ]);
   }
   assert(!comparison(systems[0], id("1138")).some(row => row.board.id === cap));
@@ -228,7 +228,7 @@ test("Jazz Jinx has one system and two level-nine additions with their own fixed
   assert.equal(systems.length, 1);
   assert.equal(systems[0].teamId, id("1252"));
   assert.deepEqual(comparison(systems[0]).map(({ board, label, stat }) => [board.id, label, stat.mean]), [
-    [id("1251"), "9级补卡", "4.04"], [id("1253"), "9级补卡", "4.40"], [id("1252"), "停在8级", "5.54"],
+    [id("1251"), "9级结算", "4.04"], [id("1253"), "9级结算", "4.40"], [id("1252"), "8级结算", "5.54"],
   ]);
 });
 
