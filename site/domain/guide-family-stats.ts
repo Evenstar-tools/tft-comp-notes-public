@@ -187,9 +187,9 @@ export const recommendationGroups = [
 
 export type RecommendationGroup = typeof recommendationGroups[number]["id"];
 
-export const recommendationTiers = ["OP", "S+", "S", "S-", "A+", "A", "A-", "B"] as const;
+export const recommendationTiers = ["OP", "S+", "S", "S-", "A+", "A", "A-", "B", "C"] as const;
 export type RecommendationStrengthTier = typeof recommendationTiers[number];
-export const recommendationTierGroups = ["OP", "S", "A", "B"] as const;
+export const recommendationTierGroups = ["OP", "S", "A", "B", "C"] as const;
 export type RecommendationTierGroup = typeof recommendationTierGroups[number];
 
 export function recommendationTierGroup(tier?: RecommendationStrengthTier): RecommendationTierGroup | undefined {
@@ -197,7 +197,7 @@ export function recommendationTierGroup(tier?: RecommendationStrengthTier): Reco
   if (tier === "OP") return "OP";
   if (tier.startsWith("S")) return "S";
   if (tier.startsWith("A")) return "A";
-  return "B";
+  return tier === "C" ? "C" : "B";
 }
 
 export function availableRecommendationTierGroups(tiers: Iterable<RecommendationStrengthTier | undefined>): RecommendationTierGroup[] {

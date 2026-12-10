@@ -183,7 +183,7 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     assert.equal((await PUT(request("", {
       target: { home: true }, revision: home.revision - 24 * 60 * 60 * 1000, baseVersion: home.baseVersion, fields: homeFields, publish: true,
     }))).status, 409);
-    for (const invalid of [{ group: "invalid" }, { group: "heroAugment", position: 2 }, { tier: "C" }, { tier: null }, { position: 10 }, { group: "fast8", position: 501 }]) {
+    for (const invalid of [{ group: "invalid" }, { group: "heroAugment", position: 2 }, { tier: "D" }, { tier: null }, { position: 10 }, { group: "fast8", position: 501 }]) {
       const fields = { ...homeFields, recommendations: [{ ...homeFields.recommendations[0], ...invalid }] };
       assert.equal((await PUT(request("", { target: { home: true }, revision: home.revision, baseVersion: home.baseVersion, fields, publish: true }))).status, 400);
     }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
-import { homeRecommendationGroupLimit, recommendationGroups, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
+import { availableRecommendationTierGroups, homeRecommendationGroupLimit, recommendationGroups, recommendationTierGroup, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
 
 // Vinext resolves these existing extensionless domain imports; use the same
 // resolution for the small dependency graph under Node's native TS test runner.
@@ -173,4 +173,10 @@ test("stale builds, bad clocks, duplicate boards and foreign or ambiguous links 
   reject([header, entry().replace("?" + "team=" + board, "")], /本站带 team 参数/);
   reject([header, entry() + " | javascript:alert(1)"], /HTTPS/);
   reject([header, header, entry()], /只保留一处/);
+});
+
+test("owner C rating has its own lowest filter group", () => {
+  assert.equal(recommendationTierGroup("C"), "C");
+  assert.equal(recommendationTierGroup("B"), "B");
+  assert.deepEqual(availableRecommendationTierGroups(["C", "S+", "B"]), ["S", "B", "C"]);
 });

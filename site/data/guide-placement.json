@@ -5863,6 +5863,50 @@
         ],
         "traits": {
           "prodigy": 5
+        }
+      },
+      "roster": [
+        "alune",
+        "annie",
+        "ekko",
+        "lux",
+        "malzahar",
+        "neeko",
+        "shyvana",
+        "swain"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 5 天才 · 拉克丝、玛尔扎哈同场 · 星级、装备与纹章不限",
+      "systemSample": true,
+      "games": 17382,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1&unit=DA_Malzahar19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        1847,
+        2140,
+        2310,
+        2457,
+        2412,
+        2442,
+        2209,
+        1565
+      ],
+      "observedOn": "2026-12-10",
+      "totalFinishes": 1300788,
+      "mean": 4.463237832240249,
+      "topFourRate": 0.5036244390749051,
+      "winRate": 0.10625934875158209
+    },
+    {
+      "sectionId": "ionic-prodigy-lux",
+      "conditions": {
+        "kind": "core",
+        "teamId": "2075556c-cb1f-48d5-8428-2ad3f262910b",
+        "coreRoster": [
+          "lux",
+          "malzahar"
+        ],
+        "traits": {
+          "prodigy": 5
         },
         "units": [
           {
@@ -5883,24 +5927,24 @@
       ],
       "population": 8,
       "sampleScope": "全人口 · 5 天才 · 三星拉克丝与玛尔扎哈同场",
-      "systemSample": true,
-      "games": 1884,
+      "sampleLabel": "拉克丝三星",
+      "detailOnly": true,
+      "games": 1951,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1_3&unit=DA_Malzahar19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        223,
-        281,
-        319,
-        310,
-        243,
-        239,
-        183,
-        86
+        233,
+        296,
+        338,
+        320,
+        249,
+        242,
+        185,
+        88
       ],
       "observedOn": "2026-12-10",
-      "totalFinishes": 1300788,
-      "mean": 4.033970276008493,
-      "topFourRate": 0.601380042462845,
-      "winRate": 0.1183651804670913
+      "mean": 4.005638134290107,
+      "topFourRate": 0.6084059456688877,
+      "winRate": 0.1194259354177345
     },
     {
       "sectionId": "ionic-prodigy-lux",
