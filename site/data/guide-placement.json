@@ -5878,23 +5878,23 @@
       "population": 8,
       "sampleScope": "全人口 · 5 天才 · 拉克丝、玛尔扎哈同场 · 星级、装备与纹章不限",
       "systemSample": true,
-      "games": 18074,
+      "games": 18255,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1&unit=DA_Malzahar19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        1919,
-        2230,
-        2397,
-        2551,
-        2537,
-        2527,
-        2296,
-        1617
+        1945,
+        2254,
+        2426,
+        2578,
+        2564,
+        2538,
+        2312,
+        1638
       ],
       "observedOn": "2026-12-10",
-      "totalFinishes": 1349252,
-      "mean": 4.461049020692708,
-      "topFourRate": 0.5033196857364169,
-      "winRate": 0.10617461546973553
+      "totalFinishes": 1410156,
+      "mean": 4.457901944672693,
+      "topFourRate": 0.5041358531909066,
+      "winRate": 0.10654615173924951
     },
     {
       "sectionId": "ionic-prodigy-lux",
