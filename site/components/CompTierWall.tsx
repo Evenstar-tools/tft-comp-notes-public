@@ -17,6 +17,31 @@ type Drop = { group: TierPlacementGroup; index: number };
 type Drag = { comp: OverviewComp; pointerId: number; startX: number; startY: number; x: number; y: number; moved: boolean; drop?: Drop };
 const edgeScroll = 64;
 const dragThreshold = 6;
+const costViewNames = new Map([
+  ["探戈爵士乐卡牌", "探戈卡牌"],
+  ["五非主流派克男枪", "非主流男枪"],
+  ["五真实伤害阿卡丽亚索", "真伤阿卡丽"],
+  ["爵士乐天使史密奇", "爵士天使"],
+  ["爵士派克兔牛", "爵士兔牛"],
+  ["四主宰花式薇恩", "花式薇恩"],
+  ["编舞师阿狸拉露恩", "拉露恩阿狸"],
+  ["七海之歌扎克男枪", "七海男枪"],
+  ["编舞师阿狸", "编舞阿狸"],
+  ["五摇滚恶魔薇恩", "五摇滚薇恩"],
+  ["爵士乐摇滚恶魔薇恩", "爵士薇恩"],
+  ["速八六舞者亚索永恩", "六舞亚索"],
+  ["六舞者佛耶戈", "六舞佛耶戈"],
+  ["四主宰德莱文卡莎", "主宰德莱文"],
+  ["五天才玛尔扎哈·男爵", "蚂蚱大龙"],
+  ["四花式卡莎德莱文双追", "花式德莱文"],
+  ["编舞师德莱文佛耶戈", "编舞德莱文"],
+  ["四大触打击乐德莱文", "大触德莱文"],
+  ["非主流奇亚娜伊芙琳", "非主流奇亚娜"],
+  ["救生员鳄鱼 · 扎克三追", "救生员鳄鱼"],
+  ["四安可伊泽瑞尔", "四安可伊泽"],
+  ["高能流行芬妮&炸弹", "高能炸弹"],
+  ["K/DA毒舞莉莉娅", "毒舞莉莉娅"],
+]);
 
 // Index among the other comps of the hovered tier, in grid reading order.
 function dropAt(x: number, y: number, dragged: string): Drop | undefined {
@@ -175,7 +200,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
                     {item ? <ItemIcon key={item.id} item={item} size={22} /> : label}
                   </span>}
                 </span>
-                <span className="comp-tier-name">{comp.name}</span>
+                <span className="comp-tier-name">{byCost ? costViewNames.get(comp.name) ?? comp.name : comp.name}</span>
                 {(!byCost || comp.noSample || comp.unapprovedCore || !!comp.features?.length) && <span className="comp-tier-metrics">
                   {(!byCost || comp.noSample) && <span className="comp-tier-mean">{comp.noSample ? "无样本" : overviewMeanLabel(comp)}</span>}
                   {comp.unapprovedCore && <span className="comp-tier-sample-kind" title={comp.unapprovedCore}>未核定</span>}
