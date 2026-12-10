@@ -8,6 +8,11 @@ const row = (page, tier) => page.locator(`.comp-tier-row[data-tier="${tier}"]`);
 const names = (page, tier) => row(page, tier).locator(".comp-tier-name").allInnerTexts();
 const handle = (page, name) => page.getByRole("button", { name: "拖动调整" + name + "的梯队", exact: true });
 
+async function openGuestWall(page) {
+  await goto(page, path);
+  await row(page, "t1").locator("li").first().waitFor();
+}
+
 async function center(locator) {
   await locator.scrollIntoViewIfNeeded();
   const box = await locator.boundingBox();
@@ -48,8 +53,7 @@ async function drag(page, name, target, { touch = false, before = true } = {}) {
 test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，编辑保存后发布，游客读回", async t => {
   await withSite(t, "tier-wall-placements", async site => {
     const guest = await site.newPage("guest");
-    await goto(guest, path);
-    await row(guest, "t1").locator("li").first().waitFor();
+    await openGuestWall(guest);
     assert.equal(await row(guest, "unranked").count(), 0);
     assert.equal(await guest.getByRole("button", { name: /^拖动调整/ }).count(), 0);
     const guestT0 = await names(guest, "t0");
@@ -93,7 +97,7 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     assert.equal(await drawer.getByLabel("所在梯队").inputValue(), "unranked");
     await drawer.getByRole("button", { name: "收起", exact: true }).click();
 
-    await goto(guest, path);
+    await openGuestWall(guest);
     assert.deepEqual(await names(guest, "t0"), guestT0);
     assert.ok(!(await names(guest, "t1")).includes(joining));
 
@@ -115,7 +119,7 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     await review.getByRole("button", { name: "发布到公开站", exact: true }).click();
     await editBar(phone).getByRole("status").filter({ hasText: "已发布" }).waitFor();
 
-    await goto(guest, path);
+    await openGuestWall(guest);
     assert.deepEqual(await names(guest, "t1"), draftT1);
     assert.equal((await names(guest, "hero-augment"))[0], staying);
     assert.ok(!(await names(guest, "t0")).includes(leaving));
