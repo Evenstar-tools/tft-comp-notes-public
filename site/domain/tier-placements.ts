@@ -19,9 +19,29 @@ export function tierPlacementText(placement?: TierPlacement) {
 type Placed = { comps: OverviewComp[]; unranked: OverviewComp[] };
 type Indexed = { comp: OverviewComp; index: number };
 
-function placementFor(comp: OverviewComp, placements?: TierPlacements) {
-  const placement = placements && Object.hasOwn(placements, comp.teamId) ? placements[comp.teamId] : undefined;
-  return placement && tierPlacementGroups.includes(placement.tier) ? placement : undefined;
+export function overviewPlacementKeys(comp: OverviewComp) {
+  return [comp.placementId ?? comp.teamId, ...comp.placementAliases ?? []];
+}
+
+export function overviewPlacement(comp: OverviewComp, placements?: TierPlacements) {
+  if (!placements) return;
+  for (const key of overviewPlacementKeys(comp)) {
+    const placement = Object.hasOwn(placements, key) ? placements[key] : undefined;
+    if (placement && tierPlacementGroups.includes(placement.tier)) return placement;
+  }
+}
+
+function writePlacement(placements: TierPlacements, comp: OverviewComp, placement?: TierPlacement) {
+  const [key, ...aliases] = overviewPlacementKeys(comp);
+  for (const alias of aliases) delete placements[alias];
+  if (placement) placements[key] = placement;
+  else delete placements[key];
+}
+
+export function resetOverviewPlacement(comp: OverviewComp, placements?: TierPlacements) {
+  const next = { ...placements };
+  writePlacement(next, comp);
+  return next;
 }
 
 // Unranked comps keep one fixed order: sampled comps by mean (lower is better), then comps without a current sample.
@@ -35,9 +55,9 @@ export function compareUnranked(a: Indexed, b: Indexed) {
 export function placeOverviewComps(comps: readonly OverviewComp[], unranked: readonly OverviewComp[] = [], placements?: TierPlacements): Placed {
   const base = [...comps, ...unranked];
   const groups = new Map<string, OverviewComp[]>(tierPlacementGroups.map(group => [group, []]));
-  for (const comp of base) if (!placementFor(comp, placements)) groups.get(comp.tier)?.push(comp);
+  for (const comp of base) if (!overviewPlacement(comp, placements)) groups.get(comp.tier)?.push(comp);
   const moved = base.flatMap((comp, index) => {
-    const placement = placementFor(comp, placements);
+    const placement = overviewPlacement(comp, placements);
     return placement ? [{ comp, index, placement }] : [];
   }).sort((a, b) => (a.placement.position ?? Infinity) - (b.placement.position ?? Infinity) || a.index - b.index);
   for (const { comp, placement: { tier, position } } of moved) {
@@ -69,20 +89,19 @@ export function moveOverviewComp(comps: readonly OverviewComp[], unranked: reado
   const others = (tier: string) => shown.filter(comp => comp.tier === tier && comp.teamId !== teamId);
   // Positions are rewritten for every owner-placed comp in the touched tiers so the saved order replays exactly.
   const renumber = (list: OverviewComp[]) => list.forEach((comp, i) => {
-    const saved = next[comp.teamId];
-    if (saved) next[comp.teamId] = { tier: saved.tier, position: i + 1 };
+    const saved = overviewPlacement(comp, next);
+    if (saved && saved.position !== i + 1) writePlacement(next, comp, { tier: saved.tier, position: i + 1 });
   });
-  if (group === "unranked") next[teamId] = { tier: group };
+  if (group === "unranked") writePlacement(next, moving, { tier: group });
   else {
     const target = others(group);
     const at = Math.min(Math.max(Math.trunc(index), 0), target.length);
     target.splice(at, 0, moving);
-    next[teamId] = { tier: group, position: at + 1 };
+    writePlacement(next, moving, { tier: group, position: at + 1 });
     renumber(target);
   }
   if (moving.tier !== group && moving.tier !== "unranked") renumber(others(moving.tier));
-  const automaticSlot: TierPlacements = { ...next };
-  delete automaticSlot[teamId];
+  const automaticSlot = resetOverviewPlacement(moving, next);
   if (sameOrder(placeOverviewComps(comps, unranked, automaticSlot), placeOverviewComps(comps, unranked, next))) return automaticSlot;
   return next;
 }
@@ -93,7 +112,7 @@ export function placedTierByBoard(tierByBoard: OverviewTiersByBoard, placed: Pla
   if (!placements || !Object.keys(placements).length) return tierByBoard;
   const result = { ...tierByBoard };
   for (const comp of [...placed.comps, ...placed.unranked]) {
-    if (!placementFor(comp, placements)) continue;
+    if (!overviewPlacement(comp, placements)) continue;
     for (const board of boardsById[comp.id] ?? [comp.teamId]) {
       if (comp.tier === "unranked") delete result[board];
       else result[board] = comp.tier;

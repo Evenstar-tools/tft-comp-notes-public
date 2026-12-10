@@ -36,6 +36,7 @@ type Portrait = { name: string; src: string; fallback?: string };
 type OverviewItemCondition = { item: Item; unitName: string; games: number; mean: number };
 export type OverviewComp = {
   id: string; teamId: string; name: string; tier: OverviewGroup | typeof unrankedTierGroup.id; guide: string; playstyle: "低费慢搜" | "84" | "95";
+  placementId?: string; placementAliases?: string[];
   primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
   features?: GuideFeature[];
   itemConditions?: OverviewItemCondition[];
@@ -192,7 +193,7 @@ export function buildCompOverview(
         return item && unit ? [{ item, unitName: unit.name, games, mean }] : [];
       });
       candidates.push({
-        id, teamId: landing.id, name: displayGuideName(stat.name), hero, boardIds, sectionId: section.id,
+        id, teamId: landing.id, placementId: team.id, name: displayGuideName(stat.name), hero, boardIds, sectionId: section.id,
         features: featuresFor?.({ sectionId: section.id, teamId: coreBoard ?? team.id, clusterId: core ? undefined : id }, mean, data.id),
         ...(itemConditions?.length ? { itemConditions } : undefined),
         guide: guideLink(section, landing.id), primary, secondary,
@@ -223,7 +224,7 @@ export function buildCompOverview(
       const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
       const pickRate = familyPickRate(games, core.totalFinishes);
       candidates.push({
-        id: "core:" + team.id, teamId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
+        id: "core:" + team.id, teamId: team.id, placementId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
         hero, boardIds, sectionId: section.id, guide: guideLink(section, team.id), primary, secondary,
         features: featuresFor?.({ sectionId: section.id, teamId: team.id }, mean, data.id),
         rating: ratings.get(section.id + ":" + team.id),
@@ -232,6 +233,18 @@ export function buildCompOverview(
       });
       claims.add(boardIds, [team.id]);
     }
+  }
+  const primaryBySection = new Map(guides.map(({ section, teams }) => [section.id, teams[0]?.id]));
+  const samplesBySection = new Map<string, number>();
+  for (const { sectionId } of candidates) samplesBySection.set(sectionId, (samplesBySection.get(sectionId) ?? 0) + 1);
+  for (const comp of candidates) {
+    // An older editor used the displayed board, or the primary board in the unranked column.
+    // The primary fallback is safe only when one system represents the guide.
+    const aliases = new Set(comp.boardIds);
+    const primary = primaryBySection.get(comp.sectionId);
+    if (primary && samplesBySection.get(comp.sectionId) === 1) aliases.add(primary);
+    aliases.delete(comp.placementId ?? comp.teamId);
+    if (aliases.size) comp.placementAliases = [...aliases];
   }
   const shown = (comp: OverviewCandidate) => comp.appearances === null || comp.appearances >= overviewMinAppearances;
   rankOverviewComps(candidates.filter(shown), model);
