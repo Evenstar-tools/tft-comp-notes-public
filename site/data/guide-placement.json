@@ -10547,40 +10547,38 @@
         "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
         "coreRoster": [
           "jax",
-          "nasus",
           "seraphine"
         ]
       },
       "roster": [
         "jax",
-        "nasus",
         "seraphine"
       ],
       "population": 6,
-      "sampleScope": "全人口 · 贾克斯、内瑟斯、萨勒芬妮同场 · 排除烈娜塔",
-      "games": 32527,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleScope": "全人口 · 贾克斯、萨勒芬妮同场 · 排除烈娜塔",
+      "games": 50278,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        6696,
-        4557,
-        3488,
-        3338,
-        3405,
-        3488,
-        3773,
-        3782
+        10186,
+        6831,
+        5425,
+        5177,
+        5200,
+        5461,
+        5995,
+        6003
       ],
       "observedOn": "2026-12-10",
       "queryParts": [
         {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
-          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
         }
       ],
-      "mean": 4.127217388630983,
-      "topFourRate": 0.5558151689365758,
-      "winRate": 0.20585974728686937,
-      "sampleNote": "三名核心棋子同场，扣除烈娜塔同场的对局，护卫档位不限。",
+      "mean": 4.168542901467839,
+      "topFourRate": 0.5493257488364692,
+      "winRate": 0.20259357969688532,
+      "sampleNote": "贾克斯与萨勒芬妮同场，扣除烈娜塔同场的对局；不要求内瑟斯，避免只留下芬妮三星的对局。",
       "systemSample": true,
       "totalFinishes": 1349252
     },
