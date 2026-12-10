@@ -4,6 +4,7 @@ import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
 import { allowsWebGuideStats, findPlacement, isApprovedSystemSample, placementEvidenceKind, placementRating, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating, type PlacementRecord } from "@/domain/guide-placement";
+import type { OverviewUnapprovedCore } from "@/domain/comp-overview";
 import { normalizeRank, rankFromUrl } from "@/domain/rank-scope.mjs";
 import { featureReviewReason } from "@/domain/guide-features.mjs";
 import { resolveGuideFeature } from "@/domain/guide-feature-condition";
@@ -170,6 +171,16 @@ export function guideDirectoryCorePlacements(section: Section, teams: Team[], da
     if (core && (!stat || isApprovedSystemSample(core))) for (const id of boardIds) ratings.set(id, core);
   }
   return ratings;
+}
+
+/** Guides without a tier sample show the same unapproved core as their guide page header. */
+export function guideUnrankedSample(section: Section, teams: Team[]): OverviewUnapprovedCore | undefined {
+  const core = guideCorePlacement(section, teams, teams[0]?.id);
+  if (!core || core.mean === undefined || core.winRate === undefined || core.topFourRate === undefined) return;
+  return {
+    games: core.games, mean: core.mean, winRate: core.winRate, topFourRate: core.topFourRate,
+    scope: [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · "),
+  };
 }
 
 export function recommendationBoardSample(team: Team, section: Section, scope: "fixed" | "core", build?: string) {
