@@ -329,3 +329,21 @@ test("chart labels prioritize T0 and stay inside the plot near edges", () => {
   assert.ok(labels.every(label => label.left >= 4 && label.left + label.width <= 796 &&
     label.top >= 4 && label.top + label.height <= 216));
 });
+
+test("an unranked guide without a tier sample shows its guide page's unapproved core before reading as empty", () => {
+  const guides = ["fallback-core", "fallback-none"].map(id => ({ id, title: "阵容", blocks: [], team: { ...team, id: id + "-board" } }));
+  const fallback = { games: 2716, mean: 4.48, winRate: 0.1, topFourRate: 0.5, scope: "全人口 · 5五杀" };
+  const model = buildCompOverview({ ...batch, rows: [] }, patch, season, guides, undefined, () => false, undefined, undefined,
+    section => section.id === "fallback-core" ? fallback : undefined);
+  assert.deepEqual(model.unranked.map(comp => [comp.id, comp.mean, comp.games, comp.unapprovedCore, comp.noSample]), [
+    ["guide:fallback-core", 4.48, 2716, "全人口 · 5五杀", undefined],
+    ["guide:fallback-none", 0, 0, undefined, true],
+  ]);
+});
+
+test("pick rate labels convert lobby appearances to the share of all finishes", async () => {
+  const { overviewPickRateLabel } = await import("../domain/comp-overview.ts");
+  assert.equal(overviewPickRateLabel(0.36), "4.5%");
+  assert.equal(overviewPickRateLabel(0.364), "4.6%");
+  assert.equal(overviewPickRateLabel(0.4), "5%");
+});

@@ -43,7 +43,10 @@ export type OverviewComp = {
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
   /** Listed only for the owner's unranked column: the guide has no usable sample in the current window. */
   noSample?: true;
+  /** Guides without a tier sample: the scope of the unapproved core the guide page header shows instead. */
+  unapprovedCore?: string;
 };
+export type OverviewUnapprovedCore = { games: number; mean: number; winRate: number; topFourRate: number; scope: string };
 export type OverviewTiersByBoard = Partial<Record<string, OverviewGroup>>;
 export type OverviewFeaturesByBoard = Partial<Record<string, GuideFeature[]>>;
 export type CompOverview = {
@@ -61,6 +64,13 @@ type OverviewPatch = NonNullable<Parameters<typeof currentRecommendationEvidence
 
 export function overviewMeanLabel(comp: Pick<OverviewComp, "mean">) {
   return meanFormat.format(comp.mean);
+}
+
+const pickRateFormat = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
+
+/** Appearances count boards per eight-player lobby; the page shows the share of all finishes instead. */
+export function overviewPickRateLabel(appearances: number) {
+  return pickRateFormat.format(appearances / 8);
 }
 
 function quantile(sorted: number[], fraction: number) {
@@ -154,6 +164,7 @@ export function buildCompOverview(
   sections: Section[], recommendations: PatchRecommendationBatch | undefined, hasAsset: (path: string) => boolean,
   systemCoresFor?: (section: Section, teams: Team[]) => ReadonlyMap<string, OverviewCore>,
   featuresFor?: (system: GuideFeatureSystem, mean: number, edition: string) => GuideFeature[],
+  unrankedSampleFor?: (section: Section, teams: Team[]) => OverviewUnapprovedCore | undefined,
 ): CompOverview {
   const model: CompOverview = { comps: [], tierByBoard: {}, featuresByBoard: {}, days: batch.days };
   if (!patch) return model;
@@ -248,13 +259,14 @@ export function buildCompOverview(
   }
   const shown = (comp: OverviewCandidate) => comp.appearances === null || comp.appearances >= overviewMinAppearances;
   rankOverviewComps(candidates.filter(shown), model);
-  addUnrankedGuides(model, guides, candidates.filter(comp => !shown(comp)), ratings, hasAsset);
+  addUnrankedGuides(model, guides, candidates.filter(comp => !shown(comp)), ratings, hasAsset, unrankedSampleFor);
   if (current) model.updatedAt = batch.updatedAt ?? undefined;
   return model;
 }
 
 function addUnrankedGuides(model: CompOverview, guides: { section: Section; teams: Team[]; data: Season }[],
-  dropped: OverviewCandidate[], ratings: ReadonlyMap<string, string | undefined>, hasAsset: (path: string) => boolean) {
+  dropped: OverviewCandidate[], ratings: ReadonlyMap<string, string | undefined>, hasAsset: (path: string) => boolean,
+  unrankedSampleFor?: (section: Section, teams: Team[]) => OverviewUnapprovedCore | undefined) {
   const listed = new Set(Object.keys(model.tierByBoard));
   const entries: OverviewComp[] = [];
   const boardsById = model.boardsById ??= {};
@@ -275,11 +287,15 @@ function addUnrankedGuides(model: CompOverview, guides: { section: Section; team
     const name = authoredDirectoryRoute(section, primary.id)?.directoryTitle ?? section.title;
     const [first, second] = portraits(carryIds([], section, primary, data), data.units, hasAsset);
     const id = "guide:" + section.id;
+    // Without a tier sample, the guide page's own unapproved core still tells the owner how the guide performs.
+    const core = unrankedSampleFor?.(section, teams);
     entries.push({
       id, teamId: primary.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, primary)),
       tier: "unranked", guide: guideLink(section, primary.id), playstyle, style: hero ? overviewHeroGroup.label : style,
-      primary: first, secondary: second, rating: ratings.get(section.id + ":" + primary.id),
-      mean: 0, winRate: 0, topFourRate: 0, games: 0, appearances: null, noSample: true,
+      primary: first, secondary: second, rating: ratings.get(section.id + ":" + primary.id), appearances: null,
+      ...(core ? {
+        mean: core.mean, winRate: core.winRate, topFourRate: core.topFourRate, games: core.games, unapprovedCore: core.scope,
+      } : { mean: 0, winRate: 0, topFourRate: 0, games: 0, noSample: true as const }),
     });
     boardsById[id] = teams.map(team => team.id);
   }

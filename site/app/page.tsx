@@ -23,10 +23,10 @@ import { buildCompTrendModel } from "@/domain/comp-trends";
 import guideFamilyStats from "@/data/guide-family-stats.json";
 import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements";
-import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
+import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { PublishedGuideList } from "@/components/PublishedGuideList";
-import { guideDirectoryCorePlacements, guideFeaturesForSystem } from "@/components/GuidePlacement";
+import { guideDirectoryCorePlacements, guideFeaturesForSystem, guideUnrankedSample } from "@/components/GuidePlacement";
 import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
 import { HomeGuideBanner } from "@/components/GuideNavigation";
@@ -129,14 +129,14 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
   const homeSeason = live && sameEdition(live.season.id, currentSeason.id) ? currentSeason : live?.season;
-  const trends = live && showingTrends ? homeTrends(live, regularGuides, patch) : undefined;
+  const trends = live && showingTrends && !compTrendPanelPaused ? homeTrends(live, regularGuides, patch) : undefined;
   const recommendations = currentPatchRecommendations(live);
   let overview = live && homeOverviews.get(live);
   if (live && homeSeason && !overview) {
     overview = buildCompOverview(guideFamilyStats, patch, homeSeason, guides, recommendations,
       path => existsSync(join(process.cwd(), "public", path.slice(1))),
       (section, teams) => guideDirectoryCorePlacements(section, teams, guideFamilyStats, recommendations?.reviewedRollingPatch,
-        { systemOnly: true }), guideFeaturesForSystem);
+        { systemOnly: true }), guideFeaturesForSystem, guideUnrankedSample);
     homeOverviews.set(live, overview);
   }
   const placements = live?.ownerHome?.tierPlacements;

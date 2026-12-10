@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { compTiers, groupOverviewPoints, overviewGroups, overviewHeroGroup, overviewAppearanceAxis, overviewGuideHref, overviewMedian, overviewRepresentatives, placeOverviewLabels, type CompOverview, type OverviewGroup } from "@/domain/comp-overview";
+import { compTiers, groupOverviewPoints, overviewGroups, overviewHeroGroup, overviewAppearanceAxis, overviewGuideHref, overviewMedian, overviewPickRateLabel, overviewRepresentatives, placeOverviewLabels, type CompOverview, type OverviewGroup } from "@/domain/comp-overview";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, overviewPercent, useCompOverviewSelection } from "./CompOverviewDetails";
 
 type BubbleFilter = OverviewGroup | "all";
@@ -103,7 +103,7 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
         <button type="button" className="chip" aria-pressed={showAll} onClick={() => { setShowAll(true); clearSelection(); }}>全部</button>
       </div>}
     </div>
-    {hasPlot && <div className="comp-bubble-frame" aria-label="局均出场与登顶率分布">
+    {hasPlot && <div className="comp-bubble-frame" aria-label="出场率与登顶率分布">
       <span className="comp-bubble-y-title">登顶率</span>
       <div className="comp-bubble-plane" ref={plane}>
         {quadrants.map((label, index) => <span key={label} className={"comp-bubble-quadrant q" + index}>{label}</span>)}
@@ -112,8 +112,8 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
           {winRateTicks.map(tick => <div className="comp-bubble-grid-line" style={{ ...plotBounds, top: y(maxY * tick) }} key={tick}>
             <span style={{ right: `calc(100% + ${inset + 3}px)` }}>{Number((maxY * tick * 100).toFixed(1))}%</span>
           </div>)}
-          {appearanceTicks.map(({ value, label }) => <span className="comp-bubble-x-tick" style={{ left: x(value) }} key={value}>
-            {label}
+          {appearanceTicks.map(({ value }) => <span className="comp-bubble-x-tick" style={{ left: x(value) }} key={value}>
+            {overviewPickRateLabel(value)}
           </span>)}
           <div className="comp-bubble-median median-x" style={{ left: x(medianX), top: y(maxY), height: y(0) - y(maxY) }} />
           <div className="comp-bubble-median median-y" style={{ ...plotBounds, top: y(medianY) }} />
@@ -143,7 +143,7 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
           </a>;
         })}
       </div>
-      <span className="comp-bubble-x-title">局均出场</span>
+      <span className="comp-bubble-x-title">出场率</span>
     </div>}
     {expanded && <section className="comp-bubble-nearby" ref={nearby} id={nearbyId} aria-label="相近阵容">
       <header>
@@ -156,8 +156,8 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
             onClick={() => selection.pick(comp)}>
             <CompPortraits comp={comp} primaryOnly />
             <span>{comp.name}</span>
-            <span className="comp-bubble-nearby-metrics" aria-label={`局均出场 ${comp.appearances.toFixed(3)}，登顶率 ${overviewPercent(comp.winRate)}`}>
-              {comp.appearances.toFixed(3)} · {overviewPercent(comp.winRate)}
+            <span className="comp-bubble-nearby-metrics" aria-label={`出场率 ${overviewPickRateLabel(comp.appearances)}，登顶率 ${overviewPercent(comp.winRate)}`}>
+              {overviewPickRateLabel(comp.appearances)} · {overviewPercent(comp.winRate)}
             </span>
           </button>
         </li>)}
@@ -165,7 +165,7 @@ function CompBubblePlot({ comps, filter, onFilter, from }: {
     </section>}
     {!visible.length && <p className="comp-overview-empty" role="status">这个梯队暂无阵容</p>}
     {missingAppearances.length > 0 && <div className="comp-bubble-core-set">
-      <p>缺同批局均出场</p>
+      <p>缺同批出场率</p>
       <ul>{missingAppearances.map(comp => <li key={comp.id} data-tier={comp.tier}>
         <a href={overviewGuideHref(comp.guide, from)} {...selection.events(comp)}
           data-selected={selected?.id === comp.id || undefined}
