@@ -177,12 +177,18 @@ test("owner content isolates drafts, verifies authorization and publishes with c
       ...home.published, introTitle: "开服说明", intro: "开服欢迎", blocks: ["recommendations", "intro"],
       cardNotes: { [boardId]: "八级先搜两个两星。" },
       tierConditions: { [boardId]: { label: "转职开局", itemId: "emblem-k-da" } },
+      tierPlacements: { [boardId]: { tier: "t1", position: 2 } },
       recommendations: [{ sectionId, teamId: boardId, override: "pin", group: "featured", tier: "OP", position: 9,
         timing: "", upgrade: "八级找前排两星。" }],
     };
     assert.equal((await PUT(request("", {
       target: { home: true }, revision: home.revision - 24 * 60 * 60 * 1000, baseVersion: home.baseVersion, fields: homeFields, publish: true,
     }))).status, 409);
+    for (const tierPlacements of [{ [boardId]: { tier: "t3" } }, { [boardId]: { tier: "t1", position: 0 } },
+      { [boardId]: { tier: "t1", extra: true } }, { "not-a-board": { tier: "t1" } }]) {
+      assert.equal((await PUT(request("", { target: { home: true }, revision: home.revision, baseVersion: home.baseVersion,
+        fields: { ...homeFields, tierPlacements }, publish: true }))).status, 400);
+    }
     for (const invalid of [{ group: "invalid" }, { group: "heroAugment", position: 2 }, { tier: "D" }, { tier: null }, { position: 10 }, { group: "fast8", position: 501 }]) {
       const fields = { ...homeFields, recommendations: [{ ...homeFields.recommendations[0], ...invalid }] };
       assert.equal((await PUT(request("", { target: { home: true }, revision: home.revision, baseVersion: home.baseVersion, fields, publish: true }))).status, 400);
@@ -199,6 +205,8 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     assert.ok(publishedHome.details.some(detail => detail.includes("独立推荐 · OP · 组内第 9 位")));
     assert.ok(publishedHome.details.some(detail => detail.includes(homeFields.cardNotes[boardId])));
     assert.ok(publishedHome.details.some(detail => detail.includes(homeFields.tierConditions[boardId].label)));
+    assert.ok(publishedHome.details.some(detail => detail.endsWith(" · T1 第 2 位")));
+    assert.deepEqual((await exportPublishedOwnerEdits(original)).home.tierPlacements, homeFields.tierPlacements);
     assert.deepEqual((await exportPublishedOwnerEdits(original)).home.cardNotes, homeFields.cardNotes);
     const savedHome = await homePublish.json();
     const homeDraft = await PUT(request("", { target: { home: true }, revision: savedHome.revision, baseVersion: savedHome.baseVersion, publish: false,
@@ -688,6 +696,7 @@ test("owner drawer can move a selected card to featured, grade it in position, a
     ["@/domain/patch-recommendations", await import("../domain/patch-recommendations.ts")],
     ["@/domain/guide-family-stats", await import("../domain/guide-family-stats.ts")],
     ["@/domain/version-updates", await import("../domain/version-updates.ts")],
+    ["@/domain/tier-placements", await import("../domain/tier-placements.ts")],
     ["@/data/current-patch.json", { default: read("current-patch") }],
     ["./owner-page-recovery", {}], ["./RecommendationPlacement", {}],
     ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],

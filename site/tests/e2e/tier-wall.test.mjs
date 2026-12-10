@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { assertNoHorizontalOverflow, editBar, goto, mobile, openPencil, signIn } from "./support/browser.mjs";
+import { withSite } from "./support/server.mjs";
+
+const path = "/?view=tier-wall";
+const row = (page, tier) => page.locator(`.comp-tier-row[data-tier="${tier}"]`);
+const names = (page, tier) => row(page, tier).locator(".comp-tier-name").allInnerTexts();
+const handle = (page, name) => page.getByRole("button", { name: "拖动调整" + name + "的梯队", exact: true });
+
+async function center(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  const box = await locator.boundingBox();
+  assert.ok(box, "目标不可见");
+  return box;
+}
+
+// Presses the grip, lets edge auto-scroll bring the target into reach, then drops on its leading edge (or centre).
+async function drag(page, name, target, { touch = false, before = true } = {}) {
+  const grip = await center(handle(page, name));
+  let x = grip.x + grip.width / 2, y = grip.y + grip.height / 2;
+  const cdp = touch ? await page.context().newCDPSession(page) : undefined;
+  const touchAt = (type, px, py) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: px, y: py, id: 1 }] });
+  const moveTo = async (nx, ny, steps = 8) => {
+    for (let step = 1; step <= steps; step++) {
+      const px = x + (nx - x) * step / steps, py = y + (ny - y) * step / steps;
+      if (touch) await touchAt("touchMove", px, py);
+      else await page.mouse.move(px, py);
+    }
+    x = nx; y = ny;
+  };
+  if (touch) await touchAt("touchStart", x, y);
+  else { await page.mouse.move(x, y); await page.mouse.down(); }
+  const { height } = page.viewportSize();
+  let box;
+  for (let attempt = 0; attempt < 300; attempt++) {
+    box = await target.boundingBox();
+    if (box && box.y >= 90 && box.y + Math.min(box.height, 60) <= height - 90) break;
+    await moveTo(x, box && box.y < 90 ? 20 : height - 20, 2);
+    await page.waitForTimeout(30);
+  }
+  assert.ok(box, "落点不可见");
+  await moveTo(before ? box.x + 4 : box.x + box.width / 2, box.y + Math.min(box.height, 60) / 2);
+  if (touch) { await touchAt("touchEnd"); await cdp.detach(); }
+  else await page.mouse.up();
+}
+
+test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，编辑保存后发布，游客读回", async t => {
+  await withSite(t, "tier-wall-placements", async site => {
+    const guest = await site.newPage("guest");
+    await goto(guest, path);
+    await row(guest, "t1").locator("li").first().waitFor();
+    assert.equal(await row(guest, "unranked").count(), 0);
+    assert.equal(await guest.getByRole("button", { name: /^拖动调整/ }).count(), 0);
+    const guestT0 = await names(guest, "t0");
+
+    const owner = await site.newPage("owner");
+    await signIn(owner);
+    await openPencil(owner, path);
+    const unranked = row(owner, "unranked");
+    await unranked.getByRole("heading", { name: /未上榜/ }).waitFor();
+    const [joining, staying] = await names(owner, "unranked");
+    assert.ok(joining && staying, "需要至少两套未上榜阵容");
+    const automaticT1 = await names(owner, "t1");
+
+    // Desktop: drag an unranked comp to the front of T1, reorder inside T1, then send a T0 comp back to unranked.
+    await drag(owner, joining, row(owner, "t1").locator("li").first());
+    assert.deepEqual(await names(owner, "t1"), [joining, ...automaticT1]);
+    assert.ok(!(await names(owner, "unranked")).includes(joining));
+    const third = automaticT1[1];
+    await drag(owner, third, row(owner, "t1").locator("li").first());
+    assert.deepEqual(await names(owner, "t1"), [third, joining, ...automaticT1.filter(name => name !== third)]);
+    const leaving = guestT0.at(-1);
+    await drag(owner, leaving, unranked.locator("h3"), { before: false });
+    assert.ok((await names(owner, "unranked")).includes(leaving));
+    assert.ok(!(await names(owner, "t0")).includes(leaving));
+
+    // The existing condition editor also moves the comp: put it third in T1 and give it a condition.
+    await owner.getByRole("button", { name: "编辑" + joining + "的条件", exact: true }).click();
+    const drawer = owner.getByRole("dialog");
+    assert.equal(await drawer.getByLabel("所在梯队").inputValue(), "t1");
+    assert.equal(await drawer.getByLabel("排位").inputValue(), "2");
+    await drawer.getByLabel("排位").selectOption("3");
+    await drawer.getByLabel("条件标记").fill("拖入测试");
+    assert.equal((await names(owner, "t1")).indexOf(joining), 2);
+    await drawer.getByRole("button", { name: "保存草稿", exact: true }).click();
+    await editBar(owner).getByRole("status").filter({ hasText: "云端草稿 · 待发布" }).waitFor();
+    await drawer.getByRole("button", { name: "收起", exact: true }).click();
+    const draftT1 = await names(owner, "t1");
+    // Keyboard users reach the same tier controls from the grip.
+    await handle(owner, staying).press("Enter");
+    await drawer.getByLabel("所在梯队").waitFor();
+    assert.equal(await drawer.getByLabel("所在梯队").inputValue(), "unranked");
+    await drawer.getByRole("button", { name: "收起", exact: true }).click();
+
+    await goto(guest, path);
+    assert.deepEqual(await names(guest, "t0"), guestT0);
+    assert.ok(!(await names(guest, "t1")).includes(joining));
+
+    // Phone: reopen the cloud draft, drag by touch, check the layout fits, then publish.
+    const phone = await site.newPage("owner-mobile", { viewport: mobile, hasTouch: true, isMobile: true });
+    await signIn(phone);
+    await openPencil(phone, path);
+    await row(phone, "unranked").locator("li").first().waitFor();
+    assert.deepEqual(await names(phone, "t1"), draftT1);
+    await assertNoHorizontalOverflow(phone);
+    const heroes = await names(phone, "hero-augment");
+    await drag(phone, staying, row(phone, "hero-augment").locator("li").first(), { touch: true });
+    assert.deepEqual(await names(phone, "hero-augment"), [staying, ...heroes]);
+    await assertNoHorizontalOverflow(phone);
+    await editBar(phone).getByRole("button", { name: "发布", exact: true }).click();
+    const review = phone.getByRole("dialog");
+    await review.getByText("排位 · T1 第 3 位", { exact: true }).waitFor();
+    await review.getByText("排位 · 移出梯队", { exact: true }).waitFor();
+    await review.getByRole("button", { name: "发布到公开站", exact: true }).click();
+    await editBar(phone).getByRole("status").filter({ hasText: "已发布" }).waitFor();
+
+    await goto(guest, path);
+    assert.deepEqual(await names(guest, "t1"), draftT1);
+    assert.equal((await names(guest, "hero-augment"))[0], staying);
+    assert.ok(!(await names(guest, "t0")).includes(leaving));
+    assert.equal(await row(guest, "unranked").count(), 0);
+    assert.equal(await guest.getByRole("button", { name: /^拖动调整/ }).count(), 0);
+    const tile = row(guest, "t1").locator("li").nth(2);
+    await tile.getByText("拖入测试").waitFor();
+    await assertNoHorizontalOverflow(phone);
+  });
+});

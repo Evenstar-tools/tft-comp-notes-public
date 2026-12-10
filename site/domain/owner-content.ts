@@ -5,6 +5,7 @@ import { KDA_SERAPHINE_LV7_BOARD_ID } from "./guide-identities.ts";
 import { checkGuideUnlock, guideUnlockExample, guideUnlockTarget, type GuideUnlockExample } from "./guide-unlock-example.ts";
 import { ownerStageIssues, ownerStageSchema, sameOwnerStage, type OwnerStage } from "./owner-guide-stages.ts";
 import { guidePrimaryOption } from "./owner-guide-overlays.ts";
+import { tierPlacementGroups } from "./tier-placements.ts";
 import type { Section } from "./document";
 import type { Season } from "./types";
 
@@ -55,6 +56,10 @@ const guideFields = z.strictObject({
 const tierConditionText = z.string().trim().max(tierConditionMaxLength);
 const tierCondition = z.strictObject({ label: tierConditionText, itemId: z.string().min(1).max(100).optional() });
 type TierCondition = z.infer<typeof tierCondition>;
+const tierPlacement = z.strictObject({
+  tier: z.enum(tierPlacementGroups),
+  position: z.number().int().min(1).max(500).optional(),
+});
 const homeFields = z.strictObject({
   introTitle: z.string().trim().max(120),
   intro: z.string().trim().max(1800),
@@ -62,6 +67,7 @@ const homeFields = z.strictObject({
   cardNotes: z.record(teamId, z.string().trim().max(240)).refine(notes => Object.keys(notes).length <= 500).optional(),
   tierConditions: z.record(teamId, z.union([tierConditionText, tierCondition]))
     .refine(conditions => Object.keys(conditions).length <= 500).optional(),
+  tierPlacements: z.record(teamId, tierPlacement).refine(placements => Object.keys(placements).length <= 500).optional(),
   recommendations: z.array(recommendation).max(500).refine(rows =>
     new Set(rows.map(row => JSON.stringify([row.sectionId, row.teamId]))).size === rows.length
   ).optional(),

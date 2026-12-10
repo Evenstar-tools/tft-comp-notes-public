@@ -15,6 +15,7 @@ import { boardPublicSlug, boardPublicSlugFor, canonicalGuidePath, guidePublicSlu
 import { exportGuideOverlays, guidePrimaryOption, readGuideOverlays, type GuideOverlays } from "@/domain/owner-guide-overlays";
 import { embeddedOwnerStageCount, exceedsOwnerStageLimit, isOwnerStageParent, ownerStageBoards, sameOwnerStage, stageSlug } from "@/domain/owner-guide-stages";
 import { can } from "@/domain/roles";
+import { tierPlacementText } from "@/domain/tier-placements";
 import type { WebEditEntry } from "@/domain/publication-review";
 import {
   announcementFieldNames, guideContentBlocks, guideOverlayIssues, homeContentBlocks,
@@ -64,7 +65,7 @@ function activeHomeFields(publication: Publication): HomeFields {
       ...(group === "featured" && { group }), ...(tier && { tier }),
       ...(position !== undefined && { position }),
     })) ?? [];
-  return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {}, tierConditions: {} };
+  return { introTitle: "", intro: "", blocks: [...homeContentBlocks], recommendations, cardNotes: {}, tierConditions: {}, tierPlacements: {} };
 }
 
 function guideFields(data: Publication["season"], section: Section, board: Team): GuideFields {
@@ -697,7 +698,7 @@ export async function applyPublishedOwnerContent(publication: Publication, rows?
 const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
   blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
-  tierConditions: "梯队条件",
+  tierConditions: "梯队条件", tierPlacements: "梯队排位",
   unlockExample: "解锁组别", stageBoards: "过渡盘", primaryTeamId: "主线棋盘",
 };
 function editLabels(fields: object) {
@@ -724,6 +725,12 @@ function publishedDetails(fields: Partial<GuideFields> | Partial<HomeFields>, se
       if (condition === undefined) continue;
       const label = typeof condition === "string" ? condition : condition.label;
       details.push(section.title + " / " + guideBoardName(board) + " · 条件 " + (label || "已隐藏"));
+    }
+  }
+  if ("tierPlacements" in fields && fields.tierPlacements) {
+    for (const section of sections.values()) for (const board of sectionTeams(section)) {
+      const placement = fields.tierPlacements[board.id];
+      if (placement) details.push(section.title + " / " + guideBoardName(board) + " · " + tierPlacementText(placement));
     }
   }
   if ("recommendations" in fields && fields.recommendations) {

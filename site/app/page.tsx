@@ -22,6 +22,7 @@ import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
 import guideFamilyStats from "@/data/guide-family-stats.json";
 import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
+import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements";
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { PublishedGuideList } from "@/components/PublishedGuideList";
@@ -36,6 +37,11 @@ import "@/components/comp-overview.css";
 export const dynamic = "force-dynamic";
 const guideDates: Record<string, GuideRecordingDates> = recordedGuideDates;
 const homeOverviews = new WeakMap<Publication, CompOverview>();
+
+// The page applies owner placements itself; only the board tags it shows elsewhere need the published result.
+function publicOverview({ boardsById: _boards, ...overview }: CompOverview, tierByBoard?: CompOverview["tierByBoard"]): CompOverview {
+  return { ...overview, tierByBoard: tierByBoard ?? overview.tierByBoard };
+}
 
 type HomeQuery = Record<string, string | string[] | undefined>;
 
@@ -133,6 +139,9 @@ async function HomeContent({ publication, query, filters, fromItem }: {
         { systemOnly: true }), guideFeaturesForSystem);
     homeOverviews.set(live, overview);
   }
+  const placements = live?.ownerHome?.tierPlacements;
+  const placed = overview ? placeOverviewComps(overview.comps, overview.unranked, placements) : undefined;
+  const placedTiers = overview && placed ? placedTierByBoard(overview.tierByBoard, placed, overview.boardsById, placements) : undefined;
   return (
     <div className="home-library">
       {live && homeSeason && guides.length ? (
@@ -145,11 +154,11 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               cardCopies: homepageCardCopies(live),
               ownerHome: live.ownerHome,
               retainedHomeSelections: live.retainedHomeSelections,
-              ...(showingTiers ? { overview: overview ?? undefined } : {
-                overviewTiers: overview?.tierByBoard,
+              ...(showingTiers ? { overview: overview ? publicOverview(overview, placedTiers) : undefined } : {
+                overviewTiers: placedTiers,
                 overviewFeatures: overview?.featuresByBoard,
               }),
-              overviewFamilies: overview ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
+              overviewFamilies: placed ? Object.fromEntries(placed.comps.filter(comp => comp.appearances !== null)
                 .map(({ id, tier, features }) => [id, { tier, features }])) : undefined,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
             }), homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : showingTiers ? "tier-wall" : "library")}
