@@ -26,7 +26,7 @@ import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements"
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { PublishedGuideList } from "@/components/PublishedGuideList";
-import { guideDirectoryCorePlacements, guideFeaturesForSystem } from "@/components/GuidePlacement";
+import { guideDirectoryCorePlacements, guideFeaturesForSystem, guideUnrankedSample } from "@/components/GuidePlacement";
 import { OwnerGate } from "@/components/OwnerGate";
 import { HomeGuidePosition } from "@/components/HomeGuidePosition";
 import { HomeGuideBanner } from "@/components/GuideNavigation";
@@ -136,7 +136,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
     overview = buildCompOverview(guideFamilyStats, patch, homeSeason, guides, recommendations,
       path => existsSync(join(process.cwd(), "public", path.slice(1))),
       (section, teams) => guideDirectoryCorePlacements(section, teams, guideFamilyStats, recommendations?.reviewedRollingPatch,
-        { systemOnly: true }), guideFeaturesForSystem);
+        { systemOnly: true }), guideFeaturesForSystem, guideUnrankedSample);
     homeOverviews.set(live, overview);
   }
   const placements = live?.ownerHome?.tierPlacements;

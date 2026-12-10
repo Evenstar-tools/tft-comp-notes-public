@@ -172,6 +172,22 @@ export function guideDirectoryCorePlacements(section: Section, teams: Team[], da
   return ratings;
 }
 
+/** The owner's unranked tier column falls back to an unapproved whole-population core, then a fixed board. */
+export function guideUnrankedSample(section: Section, teams: Team[]) {
+  for (const scope of ["core", "fixed"] as const) {
+    for (const team of teams) {
+      const sample = teamPlacement(team, section, scope);
+      if (!sample || sample.sourcePeriod || sample.detailOnly || sample.games < placementBatch.minGames ||
+        sample.mean === undefined || sample.winRate === undefined || sample.topFourRate === undefined ||
+        (scope === "core" && (placementEvidenceKind(sample) !== "core" || sample.conditions?.population !== undefined))) continue;
+      return {
+        kind: scope, games: sample.games, mean: sample.mean, winRate: sample.winRate, topFourRate: sample.topFourRate,
+        scope: [sample.patch, sample.sampleScope].filter(Boolean).join(" · "),
+      };
+    }
+  }
+}
+
 export function recommendationBoardSample(team: Team, section: Section, scope: "fixed" | "core", build?: string) {
   if (!boardSampleTeams.has(team.id) || placementBatch.build !== build) return;
   const sample = teamPlacement(team, section, scope);

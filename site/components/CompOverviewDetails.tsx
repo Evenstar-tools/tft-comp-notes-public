@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
-import { overviewMeanLabel, type OverviewComp } from "@/domain/comp-overview";
+import { overviewMeanLabel, overviewPickRateLabel, type OverviewComp } from "@/domain/comp-overview";
 import { formatGameCount } from "@/lib/game-count";
 import { guideFeatureText } from "./GuideFeatureBadges";
 import { ItemIcon } from "./ItemIcon";
@@ -74,7 +74,10 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
   return <>
     <strong>{comp.name}</strong>
     <div className="comp-overview-tags">
-      {tierWall ? <span>{comp.playstyle}</span> : <>
+      {tierWall ? <>
+        <span>{comp.playstyle}</span>
+        {comp.sampleKind && <span title={comp.sampleScope}>{comp.sampleKind === "core" ? "未核定核心样本" : "固定盘"}</span>}
+      </> : <>
         {comp.rating && <span>站内 {comp.rating}</span>}
         {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
         {comp.style && <span>{comp.style}</span>}
@@ -83,7 +86,7 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
     </div>
     {comp.noSample ? <p className="comp-overview-no-sample">本版暂无可用样本</p> : <dl>
       <div><dt>{conditions?.length ? "体系均名" : "均名"}</dt><dd>{overviewMeanLabel(comp)}</dd></div>
-      {comp.appearances !== null && <div><dt>局均出场</dt><dd>{comp.appearances.toFixed(3)}</dd></div>}
+      {comp.appearances !== null && <div><dt>出场率</dt><dd>{overviewPickRateLabel(comp.appearances)}</dd></div>}
       <div><dt>登顶率</dt><dd>{overviewPercent(comp.winRate)}</dd></div>
       <div><dt>前四率</dt><dd>{overviewPercent(comp.topFourRate)}</dd></div>
       <div><dt>样本场次</dt><dd>{formatGameCount(comp.games)}</dd></div>

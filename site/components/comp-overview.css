@@ -95,6 +95,7 @@
 .comp-tier-condition[data-item] .item-icon { border-radius: 4px; }
 .comp-tier-name { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
 .comp-tier-mean { font-size: 12px; color: var(--comp-tier-color); font-variant-numeric: tabular-nums; font-weight: 700; }
+.comp-tier-sample-kind { font-size: 11px; color: var(--muted); font-weight: 500; }
 .comp-tier-metrics { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 4px; }
 .comp-overview-feature { margin: 6px 0 4px; font-size: 12px; line-height: 1.45; }
 .comp-tier-comps > p { margin: 4px 0; color: var(--muted); font-size: 13px; }
