@@ -1,6 +1,7 @@
 "use client";
 import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
 import currentPatch from "@/data/current-patch.json";
@@ -18,7 +19,6 @@ import type { Item } from "@/domain/types";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
-import { ConditionalGear } from "./ConditionalGear";
 import { ItemIcon } from "./ItemIcon";
 import { ItemRequestsReady } from "./item-library-requests";
 import { usePageReturnView } from "./usePageReturnView";
@@ -27,6 +27,10 @@ import { GearCategoryEmpty, GearCategoryNav } from "./GearCategoryNav";
 import { GearSortButton, GearSortSelect } from "./GearSortControls";
 import { GearWearerSearch } from "./GearWearerSearch";
 import { StatPeriodSelect, useClientStatPeriod, useStatArchive } from "./StatPeriod";
+
+const ConditionalGear = dynamic(() => import("./ConditionalGear").then(module => module.ConditionalGear), {
+  loading: () => <p className="gear-empty" role="status">正在加载三件套…</p>,
+});
 
 type GuideOrigin = NonNullable<ReturnType<typeof itemGuideOrigin>>;
 type ItemBoardUse = { href: string; label: string; holders: Set<string>; unitIds: Set<string>; sectionId: string; title: string };
@@ -483,7 +487,8 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
   const sampled = stats && visibleGearSample(item.category, stats.totalGames) ? stats : undefined;
   const minGames = snapshot ? itemSampleMinimum(item, snapshot) : Infinity;
   const showBuildQuery = item.category === "completed" && item.id !== "TFT_Item_ThiefsGloves";
-  const [buildsOpen, setBuildsOpen] = useState(openBuilds);
+  const [buildsState, setBuildsState] = useState<"unopened" | "open" | "closed">(openBuilds ? "open" : "unopened");
+  const buildsOpen = buildsState === "open";
   const [buildsRevision, setBuildsRevision] = useState(0);
   const [guideUseResult, setGuideUseResult] = useState<{ itemId: string; uses?: ItemGuideUse[] }>();
   const currentGuideUses = guideUseResult?.itemId === item.id ? guideUseResult : undefined;
@@ -595,7 +600,7 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
 
   function showWearerBuilds() {
     setBuildsRevision(revision => revision + 1);
-    setBuildsOpen(true);
+    setBuildsState("open");
     requestAnimationFrame(() => {
       const mobile = window.matchMedia("(max-width: 760px)").matches;
       buildsPanel.current?.scrollIntoView({ block: mobile ? "start" : "nearest" });
@@ -636,12 +641,12 @@ function ItemReading({ item, wearer, filters, onRecipe, onWearer, wearerHref, eq
       {!!glossary.length && <details className="gear-glossary"><summary>效果术语</summary><p>{glossary.join("\n")}</p></details>}
       {!reference && <p className="gear-empty">暂无效果资料</p>}
       {showBuildQuery && (!inRanking || reverse) && <div className="gear-build-entry"><button type="button" className="gear-build-toggle" aria-expanded={buildsOpen}
-        aria-controls={buildsId} onClick={() => setBuildsOpen(!buildsOpen)}>
+        aria-controls={buildsId} onClick={() => setBuildsState(buildsOpen ? "closed" : "open")}>
         查三件套<ChevronDown size={15} aria-hidden="true" />
       </button></div>}
     </div>
     {showBuildQuery && <div className="gear-build-query" id={buildsId} ref={buildsPanel} tabIndex={-1} hidden={!buildsOpen}>
-      <ConditionalGear key={buildsRevision} lockedItems={[item]} wearer={wearer} wearerIds={sampled?.rows.filter(row => !excluded.includes(row.unitId)).map(row => row.unitId)} active={buildsOpen} period={period} />
+      {buildsState !== "unopened" && <ConditionalGear key={buildsRevision} lockedItems={[item]} wearer={wearer} wearerIds={sampled?.rows.filter(row => !excluded.includes(row.unitId)).map(row => row.unitId)} active={buildsOpen} period={period} />}
     </div>}
     {(showWearers || showBoardUses) && <div className="gear-reading-body" data-split={!!(showWearers && showBoardUses) || undefined}>
       {showWearers && <section className="gear-wearers" aria-labelledby={wearerTitle}>

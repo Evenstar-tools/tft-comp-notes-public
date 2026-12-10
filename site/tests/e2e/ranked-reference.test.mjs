@@ -7,6 +7,30 @@ import selectionHistory from "../../data/augment-results.json" with { type: "jso
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+test("装备页三件套首次展开加载，收起再开保留筛选，直链直接展开", async t => {
+  await withSite(t, "items-builds-on-demand", async site => {
+    const guest = await site.newPage("items-builds");
+    const itemUrl = "/items?item=TFT_Item_InfinityEdge&unit=katarina";
+    await goto(guest, itemUrl);
+    const button = guest.getByRole("button", { name: "查三件套", exact: true });
+    const panel = guest.locator(".conditional-gear");
+    const stars = panel.getByRole("combobox", { name: "星级" });
+    await button.waitFor();
+    assert.equal(await panel.count(), 0);
+
+    await button.click();
+    await stars.selectOption("3");
+    await button.click();
+    await panel.waitFor({ state: "hidden" });
+    await button.click();
+    assert.equal(await stars.inputValue(), "3");
+
+    await goto(guest, itemUrl + "&builds=1");
+    await panel.getByRole("combobox", { name: "英雄" }).waitFor();
+    assert.equal(await panel.getByRole("combobox", { name: "英雄" }).inputValue(), "katarina");
+  });
+});
+
 test("装备和纹章可以滚动剔除第六项之后的棋子", async t => {
   await withSite(t, "wearer-exclusion-scroll", async site => {
     const guest = await site.newPage("scroll-guest");

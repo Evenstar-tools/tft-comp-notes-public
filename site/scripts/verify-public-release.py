@@ -4,7 +4,7 @@ Verifies five invariants in one fast pass:
 1. data/public-preview.json contains no sensitive strings, raw Feishu block IDs,
    or duplicate same-season section.gameData copies.
 2. Shared code/data directories contain no leaked secrets, private URLs, or local paths.
-3. Public image assets referenced by season.json (including -card.webp thumbs) and
+3. Public image assets referenced by season.json (including hero previews) and
    domain/board-instruments.ts exist on disk.
 4. domain/guide-identities.ts contains only public sample-block aliases.
 5. No unreferenced dead components reappear under components/ui/.
@@ -107,10 +107,13 @@ def check_assets(errors: list[str]) -> dict:
                     missing.append(url)
         splash = unit.get("splashImage")
         if isinstance(splash, str) and splash.endswith("-splash.jpg"):
-            thumb = splash.replace("-splash.jpg", "-card.webp")
-            checked += 1
-            if not (public_dir / thumb.lstrip("/")).is_file():
-                missing.append(thumb)
+            previews = [splash.removesuffix("-splash.jpg") + "-card.webp"]
+            if re.fullmatch(r"/assets/datatft/[\w-]+-splash\.jpg", splash):
+                previews.append(splash.removesuffix(".jpg") + ".webp")
+            for preview in previews:
+                checked += 1
+                if not (public_dir / preview.lstrip("/")).is_file():
+                    missing.append(preview)
 
     instruments_src = (SITE_ROOT / "domain" / "board-instruments.ts").read_text(encoding="utf-8")
     for asset_url in re.findall(r'image:\s*"(/assets/[^"]+)"', instruments_src):
