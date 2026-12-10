@@ -69,6 +69,8 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       await guest.getByRole("link", { name: "神器榜", exact: true }).click();
       await guest.locator("#artifact-trends").waitFor();
       assert.equal(new URL(guest.url()).searchParams.get("view"), "comp-trends");
+      // Old #comp-trends links land on the ranking, which lists at least one artifact.
+      assert.equal(await guest.locator("#comp-trends #artifact-trends .artifact-trend-entry").count() > 0, true);
       // The comp trend chart is paused; only the artifact ranking remains on this tab.
       assert.equal(await guest.locator(".comp-trend-panel").count(), 0);
       assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);
