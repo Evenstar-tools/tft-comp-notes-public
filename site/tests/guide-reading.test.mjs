@@ -683,7 +683,7 @@ test("opening search distinguishes a two-star transition board from an equipped 
 
 test("hero nicknames match archived boards and star filters by unit ID", () => {
   const snapshot = { ...data, units: data.units.map(unit => ({ ...unit, aliases: [] })) };
-  const examples = [["岩雀", "taliyah"], ["米老鼠", "smeech"], ["瞎子", "lee-sin"], ["奥巴马", "lucian"], ["ez", "ezreal"]];
+  const examples = [["岩雀", "taliyah"], ["米老鼠", "smeech"], ["瞎子", "lee-sin"], ["奥巴马", "lucian"], ["ez", "ezreal"], ["亚飞", "aphelios"]];
   const boards = examples.map(([, unitId]) => ({ name: "成型", pieces: [{ unitId, stars: 2 }] }));
   for (const [index, [nickname, unitId]] of examples.entries()) {
     assert.deepEqual(matchGuideTeams(boards, snapshot, nickname), [boards[index]]);
