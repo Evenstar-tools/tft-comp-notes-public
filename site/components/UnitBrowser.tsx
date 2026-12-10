@@ -34,6 +34,7 @@ import { sameEdition } from "@/domain/version-updates";
 import { TraitGrid, type MatrixReading } from "./TraitGrid";
 import { MatrixTraitDetails } from "./MatrixDetails";
 import { heroAugmentForUnit } from "@/domain/hero-augments";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { HeroSkill } from "./HeroAugmentDetails";
 
 export type BrowserFilters = { query: string; cost: number; traitIds: string[]; unlock: boolean; view: "cards" | "grid" };
@@ -419,7 +420,7 @@ export function UnitDetails({
         <div className="detail-identity">
           <img
             className="detail-portrait"
-            src={unit.image}
+            src={smallPortrait(unit.image)}
             alt=""
             width={96}
             height={96}

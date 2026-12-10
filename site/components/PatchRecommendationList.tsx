@@ -40,12 +40,16 @@ export type RecommendationCard = {
   hit?: string;
 };
 
-function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: string }) {
-  const gradientId = useId();
+function RecommendationTierMark({ tier, id, glyphId, defineGlyph }: { tier: RecommendationTier; id: string; glyphId: string; defineGlyph: boolean }) {
   const isOP = tier === "OP";
   const hasSign = !isOP && tier.length === 2;
   const width = isOP ? 58 : hasSign ? 44 : 34;
   const height = 38;
+  const svgProps = { id, className: "home-patch-tier-mark", "data-tier": tier, width, height, viewBox: `0 0 ${width} ${height}`,
+    role: "img", "aria-label": "强度评级 " + tier };
+  if (!defineGlyph) return <svg {...svgProps}><use href={"#" + glyphId} /></svg>;
+
+  const gradientId = glyphId + "-fill";
   const fontSize = isOP ? 28 : 33;
   const baseY = isOP ? 30 : 32;
   const letter = hasSign ? tier[0] : tier;
@@ -61,8 +65,7 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
     paintOrder: "stroke fill" as const,
   };
 
-  return <svg id={id} className="home-patch-tier-mark" data-tier={tier} width={width} height={height} viewBox={`0 0 ${width} ${height}`}
-    role="img" aria-label={"强度评级 " + tier}>
+  return <svg {...svgProps}>
     <defs>
       {isOP ? <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="100%">
         <stop offset="0%" stopColor="var(--tier-prism-blue)" />
@@ -76,7 +79,7 @@ function RecommendationTierMark({ tier, id }: { tier: RecommendationTier; id: st
         <stop offset="100%" stopColor="var(--tier-metal-shade)" />
       </linearGradient>}
     </defs>
-    <g aria-hidden="true">
+    <g id={glyphId} aria-hidden="true">
       {!hasSign ? (
         <text x={1} y={baseY} fontSize={fontSize} letterSpacing={isOP ? -1.2 : undefined} {...fillProps}>{letter}</text>
       ) : <>
@@ -113,6 +116,10 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
   const groups = recommendationGroups.map(group => ({
     ...group, entries: visibleCards.filter(card => card.group === group.id),
   })).filter(group => group.entries.length > 0 || reorder || (group.id === "featured" && onAddFeatured && !activeTierGroup));
+  const tierSources = new Map<RecommendationTier, RecommendationCard>();
+  for (const card of visibleCards) {
+    if (card.tier && !tierSources.has(card.tier)) tierSources.set(card.tier, card);
+  }
   const jumpGroups = groups.filter(group => group.entries.length > 0);
   const showJumps = jumpGroups.length > 1 || jumpGroups[0]?.id === "featured";
   const showTierFilter = tierGroups.length > 0;
@@ -165,6 +172,8 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
             const cardId = "patch-" + rating.sectionId + "-" + team.id;
             const id = "guide-card-" + cardId;
             const labelId = `${listId}-${groupIndex}-${cardIndex}`;
+            const tierMark = tier && <RecommendationTierMark id={labelId + "-tier"} tier={tier}
+              glyphId={listId + "-" + tier} defineGlyph={tierSources.get(tier) === card} />;
             const back = homeGuideReturn(home, cardId, team.id);
             const href = guideLink(rating.sectionId, entryTeamId ?? team.id, back);
             const note = timing === "" || upgrade === "" ? "" : opening;
@@ -194,7 +203,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={labelId + "-title"} aria-describedby={[labelId + "-roles", shownStrategy && labelId + "-strategy",
                   (hasAdvice || !copyEditor && note) && labelId + "-note", ratingId, tier && labelId + "-tier"].filter(Boolean).join(" ")}>
-                {tier && !onEditTier && <RecommendationTierMark id={labelId + "-tier"} tier={tier} />}
+                {!onEditTier && tierMark}
                 <div className="home-patch-avatars" id={labelId + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
                     <img className={"cost-" + unit.cost} src={smallPortrait(unit.image)} alt="" title={unit.name}
@@ -221,7 +230,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
               {onEditTier && <RecommendationTierEdit title={title} tier={tier} onChange={next => {
                 if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
                 onEditTier(rating.sectionId, team.id, next);
-              }}>{tier ? <RecommendationTierMark id={labelId + "-tier"} tier={tier} /> : <Star size={16} aria-hidden />}</RecommendationTierEdit>}
+              }}>{tierMark ?? <Star size={16} aria-hidden />}</RecommendationTierEdit>}
               {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
                 onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}
