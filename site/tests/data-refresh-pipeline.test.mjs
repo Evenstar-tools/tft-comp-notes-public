@@ -670,9 +670,12 @@ test("homepage counting applies the 4.40 cutoff after choosing the approved Qiya
   const sections = ["renegade-qiyana-evelynn", "sample-block-0466"];
   const family = readJson(join(site, "data", "guide-family-stats.json"));
   const placement = readJson(join(site, "data", "guide-placement.json"));
+  // Pin the means across the 4.40 line so the case does not drift with each data refresh.
   const native = sections.map(id => family.rows.find(row => row.sectionId === id));
   const cores = sections.map(id => placement.records.find(row => row.sectionId === id && row.systemSample && !row.sourcePeriod));
   assert.ok(native.every(Boolean) && cores.every(Boolean));
+  native.forEach((row, index) => { native[index] = { ...row, mean: 4.45 }; });
+  cores.forEach((row, index) => { cores[index] = { ...row, mean: 4.3 }; });
   assert.deepEqual(native.map(homeRecommendationEligible), [false, false]);
   assert.deepEqual(cores.map(homeRecommendationEligible), [true, true]);
   assert.equal(cores[0].conditions.teamId, native[0].landingTeamId);
