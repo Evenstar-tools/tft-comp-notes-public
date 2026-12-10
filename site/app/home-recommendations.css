@@ -262,6 +262,7 @@
 :is(.home-guide-library, .home-rating-options) [data-tier^="S"] { --tier-metal: var(--cost-5); }
 :is(.home-guide-library, .home-rating-options) [data-tier^="A"] { --tier-metal: var(--cost-4); }
 :is(.home-guide-library, .home-rating-options) [data-tier="B"] { --tier-metal: var(--cost-3); }
+:is(.home-guide-library, .home-rating-options) [data-tier="C"] { --tier-metal: var(--cost-2); }
 .home-patch-card:is([data-tier], [data-owner-rating]) {
   --tier-space: 31px;
   --tier-top: 5px;
