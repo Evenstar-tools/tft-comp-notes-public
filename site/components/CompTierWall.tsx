@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { GripVertical } from "lucide-react";
-import { overviewGroups, overviewGuideHref, overviewMeanLabel, type CompOverview, type OverviewComp } from "@/domain/comp-overview";
+import { useSearchParams } from "next/navigation";
+import { overviewCostGroups, overviewGroups, overviewGuideHref, overviewMeanLabel, type CompOverview, type OverviewComp } from "@/domain/comp-overview";
 import { tierConditionForBoard, type HomeFields } from "@/domain/owner-content";
 import { placeOverviewComps, unrankedTierGroup, type TierPlacementGroup, type TierPlacements } from "@/domain/tier-placements";
 import type { Item } from "@/domain/types";
@@ -103,28 +104,55 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
   const { drag, handle } = useTierDrag(onMove, selection.reset);
   const placed = useMemo(() => model && placeOverviewComps(model.comps, model.unranked, placements), [model, placements]);
   const lines = model?.tierLines;
-  const groups = editing ? [...overviewGroups, unrankedTierGroup] : overviewGroups;
+  const params = useSearchParams();
+  const byCost = !editing && params.get("layout") === "cost";
+  const groups = byCost ? overviewCostGroups(placed?.comps ?? []) :
+    (editing ? [...overviewGroups, unrankedTierGroup] : overviewGroups).map(group => ({
+      ...group, tier: group.id,
+      comps: group.id === unrankedTierGroup.id ? placed?.unranked ?? [] : placed?.comps.filter(comp => comp.tier === group.id) ?? [],
+    }));
   const conditionFor = (teamId: string) => tierConditionForBoard(teamId, conditions);
   const drop = drag?.drop;
-  return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title" data-dragging={drag ? true : undefined}>
+  const returnUrl = new URL(from, "https://tft.local");
+  if (byCost) returnUrl.searchParams.set("layout", "cost");
+  const guideHref = (comp: OverviewComp) => overviewGuideHref(comp.guide, returnUrl.pathname + returnUrl.search + returnUrl.hash);
+  function changeLayout(cost: boolean) {
+    if (cost === byCost) return;
+    selection.reset();
+    const url = new URL(window.location.href);
+    if (cost) url.searchParams.set("layout", "cost");
+    else url.searchParams.delete("layout");
+    window.history.replaceState(null, "", url);
+  }
+  return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title"
+    data-layout={byCost ? "cost" : undefined} data-dragging={drag ? true : undefined}>
     <header className="comp-overview-header">
       <h2 id="comp-tier-wall-title">梯队速览</h2>
       {placed?.comps.length ? <p>{cohortLabel && cohortLabel + " · "}{placed.comps.length} 套阵容
-        {lines && <> · <span className="comp-tier-lines" title={lines.fallback ? "常规体系少于 8 套，使用固定分档线" : "按本批常规体系分布计算"}>
+        {byCost && " · 按均名排序"}
+        {!byCost && lines && <> · <span className="comp-tier-lines" title={lines.fallback ? "常规体系少于 8 套，使用固定分档线" : "按本批常规体系分布计算"}>
           <span>T0 ≤ {lines.t0.toFixed(2)}（登顶率 ≥ {new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 2 }).format(lines.winRate)}）</span>
           {" · "}<span>T1 ≤ {lines.t1.toFixed(2)}</span>{" · "}<span>陷阱 ≥ {lines.trap.toFixed(2)}</span>
         </span></>}
       </p> : cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
+      {!editing && !!placed?.comps.length && <div className="segmented comp-tier-layout" role="group" aria-label="阵容分组方式">
+        <button type="button" aria-pressed={!byCost} onClick={() => changeLayout(false)}>按梯队</button>
+        <button type="button" aria-pressed={byCost} onClick={() => changeLayout(true)}>按费用</button>
+      </div>}
     </header>
-    {placed && (placed.comps.length || editing) ? groups.map(tier => {
-      const unranked = tier.id === unrankedTierGroup.id;
-      const comps = unranked ? placed.unranked : placed.comps.filter(comp => comp.tier === tier.id);
-      const selected = selection.selected?.tier === tier.id ? selection.selected : undefined;
-      const target = drop?.group === tier.id ? drop : undefined;
+    {placed && (placed.comps.length || editing) ? groups.map(group => {
+      const tier = "tier" in group ? group.tier : undefined;
+      const cost = "cost" in group ? group.cost : undefined;
+      const unranked = tier === unrankedTierGroup.id;
+      const { comps } = group;
+      const selected = comps.find(comp => comp.id === selection.selected?.id);
+      const target = drop?.group === tier ? drop : undefined;
       const others = drag ? comps.filter(comp => comp.teamId !== drag.comp.teamId) : comps;
-      return <section key={tier.id} className="comp-tier-row" data-tier={tier.id} aria-labelledby={"comp-tier-" + tier.id}
-        data-drop-group={editing ? tier.id : undefined} data-drop-target={target ? true : undefined}>
-        <h3 id={"comp-tier-" + tier.id}><strong>{tier.label}</strong>{tier.description && <span>{tier.description}</span>}</h3>
+      const headingId = "comp-tier-" + group.id;
+      return <section key={group.id} className="comp-tier-row" data-tier={tier} data-core-cost={cost} aria-labelledby={headingId}
+        style={cost ? { "--comp-cost-color": "var(--cost-" + cost + ", var(--muted))" } as CSSProperties : undefined}
+        data-drop-group={editing ? tier : undefined} data-drop-target={target ? true : undefined}>
+        <h3 id={headingId}><strong>{group.label}</strong>{"description" in group && group.description && <span>{group.description}</span>}</h3>
         <div className="comp-tier-comps">
           <ul>{comps.map(comp => {
             const condition = conditionFor(comp.teamId);
@@ -138,20 +166,21 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
             const grip = editing && (handle(comp) ?? { disabled: true });
             return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined} data-team-id={comp.teamId}
               data-dragging={dragging || undefined} data-insert={insert}>
-              <a href={overviewGuideHref(comp.guide, from)} data-selected={selected?.id === comp.id || undefined}
+              <a href={guideHref(comp)} data-selected={selected?.id === comp.id || undefined}
                 data-core-sample={comp.coreWindow ? true : undefined} {...selection.events(comp, label)}>
                 <span className="comp-tier-portrait">
-                  <CompPortraits comp={comp} />
+                  <CompPortraits comp={comp} byCost={byCost} />
+                  {byCost && !comp.noSample && <span className="comp-tier-cost-mean" aria-hidden>{overviewMeanLabel(comp)}</span>}
                   {label && <span className="comp-tier-condition" data-item={item?.id} aria-hidden>
                     {item ? <ItemIcon key={item.id} item={item} size={22} /> : label}
                   </span>}
                 </span>
                 <span className="comp-tier-name">{comp.name}</span>
-                <span className="comp-tier-metrics">
-                  <span className="comp-tier-mean">{comp.noSample ? "无样本" : overviewMeanLabel(comp)}</span>
+                {(!byCost || comp.noSample || comp.unapprovedCore || !!comp.features?.length) && <span className="comp-tier-metrics">
+                  {(!byCost || comp.noSample) && <span className="comp-tier-mean">{comp.noSample ? "无样本" : overviewMeanLabel(comp)}</span>}
                   {comp.unapprovedCore && <span className="comp-tier-sample-kind" title={comp.unapprovedCore}>未核定</span>}
                   <GuideFeatureBadges features={comp.features} tooltip={false} />
-                </span>
+                </span>}
               </a>
               {(onEditCondition || grip) && <div className="comp-tier-edit">
                 {grip && <button type="button" className="owner-page-pencil comp-tier-handle" aria-label={"拖动调整" + comp.name + "的梯队"}
@@ -164,7 +193,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
             </li>;
           })}</ul>
           {!comps.length && <p>{unranked ? "所有阵容都已上榜" : editing ? "拖入阵容" : "暂无符合条件的体系"}</p>}
-          {selected && <CompOverviewDetailCard comp={selected} href={overviewGuideHref(selected.guide, from)}
+          {selected && <CompOverviewDetailCard comp={selected} href={guideHref(selected)}
             id={selection.id} close={selection.close} tierWall condition={conditionFor(selected.teamId).label.trim()} />}
         </div>
       </section>;

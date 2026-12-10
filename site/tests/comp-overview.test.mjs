@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCompOverview, groupOverviewPoints, overviewAppearanceAxis, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, overviewRepresentatives, placeOverviewLabels } from "../domain/comp-overview.ts";
+import { buildCompOverview, groupOverviewPoints, overviewAppearanceAxis, overviewCostGroups, overviewGroups, overviewGuideHref, overviewMeanLabel, overviewMedian, overviewRepresentatives, placeOverviewLabels } from "../domain/comp-overview.ts";
 import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { validHomeReturn } from "../lib/home-position.ts";
 import { homeCohortLabel, rankedTiers } from "../domain/rank-scope.mjs";
@@ -13,8 +13,8 @@ test("the homepage cohort label is rank-only when filtered and window-only for a
   assert.equal(homeCohortLabel({}), "近 3 天");
 });
 const units = [
-  { id: "first", name: "主输出", image: "/assets/datatft/first-portrait.jpg" },
-  { id: "second", name: "副输出", image: "/assets/datatft/second-portrait.jpg" },
+  { id: "first", name: "主输出", cost: 4, image: "/assets/datatft/first-portrait.jpg" },
+  { id: "second", name: "副输出", cost: 5, image: "/assets/datatft/second-portrait.jpg" },
 ];
 const season = { id: "s19-live-19.1.0.6072346", units };
 const team = { id: "main-board", name: "阵容", notes: "", pieces: [] };
@@ -151,7 +151,7 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(comp.rating, "A+");
   assert.equal(comp.teamId, "landing");
   assert.equal(comp.style, "英雄强化");
-  assert.deepEqual(comp.primary, { name: units[0].name, src: "/assets/unit-first.jpg", fallback: units[0].image });
+  assert.deepEqual(comp.primary, { name: units[0].name, src: "/assets/unit-first.jpg", cost: 4, fallback: units[0].image });
   assert.equal(comp.secondary.src, units[1].image);
   const from = "/?view=tier-wall&fromItem=%2Fitems";
   const url = new URL(overviewGuideHref(comp.guide, from), "https://tft.local");
@@ -161,6 +161,21 @@ test("uses comparable current samples, exact board links, and existing portrait 
   assert.equal(build({ ...batch, build: "old" }).comps.length, 0);
   assert.equal(build({ ...batch, totalFinishes: undefined }).comps.length, 0);
   assert.equal(build(batch, [{ ...section, team: { ...team, publishedRosterNeedsReview: true } }]).comps.length, 0);
+});
+
+test("cost groups prefer an authored main carry, with the sampled main carry breaking ties", () => {
+  const landing = { ...section.teams[0], pieces: units.map(unit => ({ unitId: unit.id, items: [] })) };
+  const compWithRoles = ids => build(batch, [{
+    ...section, teams: [landing], reroll: { stages: [{
+      teamId: landing.id, roles: [{ label: "主C", units: ids }],
+    }], advice: {} },
+  }]).comps[0];
+  const onlySecond = compWithRoles(["second"]);
+  const both = compWithRoles(["second", "first"]);
+  assert.equal(onlySecond.primary.cost, 4);
+  assert.equal(onlySecond.authoredCarry.cost, 5);
+  assert.deepEqual(overviewCostGroups([both, onlySecond]).map(({ cost, comps }) =>
+    [cost, (comps[0].authoredCarry ?? comps[0].primary).name]), [[5, "副输出"], [4, "主输出"]]);
 });
 
 test("a guide-only variant keeps its family sample in the guide and leaves public rankings", () => {
