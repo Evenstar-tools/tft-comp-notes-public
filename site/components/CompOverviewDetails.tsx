@@ -76,7 +76,7 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
     <div className="comp-overview-tags">
       {tierWall ? <>
         <span>{comp.playstyle}</span>
-        {comp.sampleKind && <span title={comp.sampleScope}>{comp.sampleKind === "core" ? "未核定核心样本" : "固定盘"}</span>}
+        {comp.unapprovedCore && <span title={comp.unapprovedCore}>未核定核心样本</span>}
       </> : <>
         {comp.rating && <span>站内 {comp.rating}</span>}
         {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}

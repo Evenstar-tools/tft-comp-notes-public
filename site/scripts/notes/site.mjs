@@ -134,5 +134,5 @@ export async function repositoryCompOverview({ mod, live, data, season }) {
   return buildCompOverview(data.familyStats, patch, sameEdition(live.season.id, season.id) ? season : live.season,
     guides, recommendations, () => false, (section, teams) =>
       mod.guidePlacement.guideDirectoryCorePlacements(section, teams, data.familyStats, recommendations?.reviewedRollingPatch,
-        { systemOnly: true }), undefined, mod.guidePlacement.guideUnrankedSample);
+        { systemOnly: true }));
 }

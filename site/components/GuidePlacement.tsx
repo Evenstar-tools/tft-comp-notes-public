@@ -4,6 +4,7 @@ import currentPatch from "@/data/current-patch.json";
 import { season } from "@/data";
 import { canRankRecommendations, type GuideFamilyBatch, type RecommendationStats } from "@/domain/guide-family-stats";
 import { allowsWebGuideStats, findPlacement, isApprovedSystemSample, placementEvidenceKind, placementRating, type GuideFeature, type GuideFeatureSystem, type PlacementBatch, type PlacementRating, type PlacementRecord } from "@/domain/guide-placement";
+import type { OverviewUnapprovedCore } from "@/domain/comp-overview";
 import { normalizeRank, rankFromUrl } from "@/domain/rank-scope.mjs";
 import { featureReviewReason } from "@/domain/guide-features.mjs";
 import { resolveGuideFeature } from "@/domain/guide-feature-condition";
@@ -172,20 +173,14 @@ export function guideDirectoryCorePlacements(section: Section, teams: Team[], da
   return ratings;
 }
 
-/** The owner's unranked tier column falls back to an unapproved whole-population core, then a fixed board. */
-export function guideUnrankedSample(section: Section, teams: Team[]) {
-  for (const scope of ["core", "fixed"] as const) {
-    for (const team of teams) {
-      const sample = teamPlacement(team, section, scope);
-      if (!sample || sample.sourcePeriod || sample.detailOnly || sample.games < placementBatch.minGames ||
-        sample.mean === undefined || sample.winRate === undefined || sample.topFourRate === undefined ||
-        (scope === "core" && (placementEvidenceKind(sample) !== "core" || sample.conditions?.population !== undefined))) continue;
-      return {
-        kind: scope, games: sample.games, mean: sample.mean, winRate: sample.winRate, topFourRate: sample.topFourRate,
-        scope: [sample.patch, sample.sampleScope].filter(Boolean).join(" · "),
-      };
-    }
-  }
+/** Guides without a tier sample show the same unapproved core as their guide page header. */
+export function guideUnrankedSample(section: Section, teams: Team[]): OverviewUnapprovedCore | undefined {
+  const core = guideCorePlacement(section, teams, teams[0]?.id);
+  if (!core || core.mean === undefined || core.winRate === undefined || core.topFourRate === undefined) return;
+  return {
+    games: core.games, mean: core.mean, winRate: core.winRate, topFourRate: core.topFourRate,
+    scope: [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · "),
+  };
 }
 
 export function recommendationBoardSample(team: Team, section: Section, scope: "fixed" | "core", build?: string) {

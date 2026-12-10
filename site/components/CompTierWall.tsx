@@ -149,8 +149,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
                 <span className="comp-tier-name">{comp.name}</span>
                 <span className="comp-tier-metrics">
                   <span className="comp-tier-mean">{comp.noSample ? "无样本" : overviewMeanLabel(comp)}</span>
-                  {comp.sampleKind && <span className="comp-tier-sample-kind" title={comp.sampleScope}>
-                    {comp.sampleKind === "core" ? "未核定" : "固定盘"}</span>}
+                  {comp.unapprovedCore && <span className="comp-tier-sample-kind" title={comp.unapprovedCore}>未核定</span>}
                   <GuideFeatureBadges features={comp.features} tooltip={false} />
                 </span>
               </a>
