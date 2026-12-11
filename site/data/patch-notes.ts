@@ -1,4 +1,5 @@
 import type { PatchReference } from "../domain/patch-reference";
+import { pbeDecember10 } from "./pbe-19-2-6117187.ts";
 
 // Numbers cover the star level or breakpoint named in each row.
 const december8Hotfix: PatchReference = {
@@ -150,6 +151,7 @@ export const patchReferences: PatchReference[] = [
       ],
     },
   },
+  pbeDecember10,
   {
     id: "pbe-final-balance-20261130",
     edition: "s19-pbe",
