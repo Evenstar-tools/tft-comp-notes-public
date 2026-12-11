@@ -254,7 +254,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const hash = window.location.hash;
     if (hash === "#comp-trends" && !showingTrends) return;
     const url = new URL(home, window.location.href);
-    if (new URLSearchParams(window.location.search).get("ownerEdit") === "1") url.searchParams.set("ownerEdit", "1");
+    const current = new URLSearchParams(window.location.search);
+    if (current.get("ownerEdit") === "1") url.searchParams.set("ownerEdit", "1");
+    if (url.searchParams.get("view") === "tier-wall" && current.get("layout") === "cost") url.searchParams.set("layout", "cost");
     if (homeUrl.current !== home && hash.startsWith("#guide-card-")) {
       url.hash = "";
     } else {
