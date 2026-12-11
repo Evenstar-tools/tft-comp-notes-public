@@ -4034,8 +4034,7 @@
         "teamId": "00000000-0000-4000-8000-000000001241",
         "coreRoster": [
           "alistar",
-          "aurora",
-          "pyke"
+          "aurora"
         ],
         "traits": {
           "jazz": 2,
@@ -4066,26 +4065,26 @@
         "swain"
       ],
       "population": 8,
-      "sampleScope": "全人口 · 至少 2 爵士、3 摇滚恶魔 · 阿萝拉、阿利斯塔、派克同场 · 星级、装备与纹章不限",
-      "games": 40309,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_DemonVision19_1%2CDA_DemonVision19_2%2CDA_DemonVision19_3%2CDA_DemonVision19_4&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Pyke19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "sampleScope": "全人口 · 至少 2 爵士、3 摇滚恶魔 · 阿萝拉、阿利斯塔同场 · 星级、装备与纹章不限",
+      "games": 57926,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_DemonVision19_1%2CDA_DemonVision19_2%2CDA_DemonVision19_3%2CDA_DemonVision19_4&unit=DA_Alistar19-1&unit=DA_Aurora19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        5007,
-        6467,
-        6314,
-        5658,
-        5179,
-        4320,
-        3919,
-        3445
+        7175,
+        9139,
+        8850,
+        8063,
+        7357,
+        6362,
+        5819,
+        5161
       ],
       "observedOn": "2026-12-10",
-      "mean": 4.126200104195093,
-      "topFourRate": 0.581656701977226,
-      "winRate": 0.12421543575876355,
+      "mean": 4.164502986569071,
+      "topFourRate": 0.573611159065014,
+      "winRate": 0.12386493111901391,
       "sectionId": "sample-block-1090",
       "systemSample": true,
-      "totalFinishes": 1349252
+      "totalFinishes": 1880724
     },
     {
       "roster": [
@@ -8243,9 +8242,18 @@
         "teamId": "00000000-0000-4000-8000-000000000054",
         "coreRoster": [
           "ashe",
-          "jax",
           "renekton"
-        ]
+        ],
+        "traits": {
+          "beach-pop": 3
+        },
+        "traitTiers": {
+          "beach-pop": [
+            "DA_OceanSong19_1",
+            "DA_OceanSong19_2",
+            "DA_OceanSong19_3"
+          ]
+        }
       },
       "roster": [
         "ashe",
@@ -8256,26 +8264,26 @@
         "taric"
       ],
       "population": 6,
-      "sampleScope": "全人口 · 艾希、贾克斯与雷克顿同场 · 装备不限",
-      "sampleNote": "体系样本保留三名核心棋子同场，装备由独立对照样本分析。",
+      "sampleScope": "全人口 · 至少 3 海之歌 · 艾希、雷克顿同场 · 星级与装备不限",
+      "sampleNote": "装备表现另按配装对照样本统计。",
       "systemSample": true,
-      "games": 8767,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Jax19-1&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "games": 25176,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&trait=DA_OceanSong19_1%2CDA_OceanSong19_2%2CDA_OceanSong19_3&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        553,
-        1151,
-        1419,
-        1456,
-        1324,
-        1171,
-        990,
-        703
+        1529,
+        3117,
+        3711,
+        3856,
+        3615,
+        3552,
+        3131,
+        2665
       ],
       "observedOn": "2026-12-10",
-      "mean": 4.464012775179651,
-      "topFourRate": 0.5222995323371735,
-      "winRate": 0.06307744952663397,
-      "totalFinishes": 1349252
+      "mean": 4.645058786145535,
+      "topFourRate": 0.48510486177311724,
+      "winRate": 0.06073244359707658,
+      "totalFinishes": 1880724
     },
     {
       "sectionId": "sample-block-0122",
