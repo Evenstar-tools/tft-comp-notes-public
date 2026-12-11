@@ -243,7 +243,7 @@ def main():
     snapshot = {"season": cohort.number, "queue": cohort.queue, "patch": cohort.version, "sourcePatch": cohort.version, "days": int(window["days"]), "asOf": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "metaUrl": "https://www.metatft.com/explorer?" + urlencode({"set": cohort.set_name, "tab": "traits", **window}), "sources": sources,
                 "rows": overall, "scopes": scopes, "comparison": comparison}
-    with NamedTemporaryFile("w", dir=opts.output.parent, encoding="utf-8", delete=False) as file:
+    with NamedTemporaryFile("w", dir=opts.output.parent, encoding="utf-8", newline="\n", delete=False) as file:
         json.dump(snapshot, file, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         file.write("\n")
     os.replace(file.name, opts.output)

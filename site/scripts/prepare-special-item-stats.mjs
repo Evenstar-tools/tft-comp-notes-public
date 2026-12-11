@@ -1,5 +1,4 @@
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
-import { EOL } from "node:os";
 import { fetchItemCohort, placements, rounded } from "./special-item-cohort.mjs";
 import { refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 import { rankedExplorer, usesRankedExplorer } from "./ranked-gear-explorer.mjs";
@@ -97,7 +96,7 @@ const snapshot = {
 const target = new URL("../data/special-item-wearers.json", import.meta.url);
 const staging = new URL("./special-item-wearers." + process.pid + ".tmp", target);
 try {
-  await writeFile(staging, JSON.stringify(snapshot) + EOL, "utf8");
+  await writeFile(staging, JSON.stringify(snapshot) + "\n", "utf8");
   await rename(staging, target);
 } finally {
   await rm(staging, { force: true });
