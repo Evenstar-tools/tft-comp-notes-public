@@ -194,6 +194,7 @@
     },
     {
       "clusterId": "430010",
+      "reviewHold": true,
       "sourceName": "Bodyguard Renata Glasc",
       "name": "六保镖贾克斯烈娜塔",
       "sectionId": "sample-block-0122",
@@ -325,6 +326,7 @@
     },
     {
       "clusterId": "430033",
+      "reviewHold": true,
       "sourceName": "Renegade Graves Zac",
       "name": "五非主流派克男枪",
       "sectionId": "sample-block-0251",
