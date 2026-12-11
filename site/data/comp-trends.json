@@ -7023,14 +7023,6 @@
           "topFourRate": 0.44837024135357056,
           "winRate": 0.1042547897486937,
           "games": 8038
-        },
-        {
-          "batchId": "430|19.1c|1|2026-12-11T02:57:33.491Z|CHALLENGER,DIAMOND,EMERALD,GRANDMASTER,MASTER,PLATINUM",
-          "clusterId": "430033",
-          "mean": 4.780865326020719,
-          "topFourRate": 0.44887263863497867,
-          "winRate": 0.10420475319926874,
-          "games": 8205
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000093",
