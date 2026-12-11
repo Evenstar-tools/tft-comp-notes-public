@@ -32,15 +32,25 @@ async function drag(page, name, target, { touch = false, before = true } = {}) {
   if (touch) await touchAt("touchStart", x, y);
   else { await page.mouse.move(x, y); await page.mouse.down(); }
   const { height } = page.viewportSize();
+  const reachable = box => box && box.y >= 90 && box.y + Math.min(box.height, 60) <= height - 90;
+  const dropGroup = await target.evaluate(node => node.closest("[data-drop-group]")?.getAttribute("data-drop-group"));
+  assert.ok(dropGroup, "缺少目标梯队");
   let box;
   for (let attempt = 0; attempt < 300; attempt++) {
     box = await target.boundingBox();
-    if (box && box.y >= 90 && box.y + Math.min(box.height, 60) <= height - 90) break;
+    if (reachable(box)) {
+      // Leave the edge before measuring the final drop, otherwise auto-scroll can move the next row under the pointer.
+      await moveTo(x, height / 2, 1);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      box = await target.boundingBox();
+      if (reachable(box)) break;
+    }
     await moveTo(x, box && box.y < 90 ? 20 : height - 20, 2);
     await page.waitForTimeout(30);
   }
-  assert.ok(box, "落点不可见");
+  assert.ok(reachable(box), "落点不可见");
   await moveTo(before ? box.x + 4 : box.x + box.width / 2, box.y + Math.min(box.height, 60) / 2);
+  await page.locator(`[data-drop-group="${dropGroup}"][data-drop-target="true"]`).waitFor({ timeout: 3000 });
   if (touch) { await touchAt("touchEnd"); await cdp.detach(); }
   else await page.mouse.up();
 }
