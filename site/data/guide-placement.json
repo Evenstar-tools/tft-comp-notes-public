@@ -8729,20 +8729,20 @@
       "sampleScope": "6级结算 · 固定名单 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ashe19-1&unit=DA_Lulu19-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        0,
-        15,
-        74,
-        428,
-        1000,
-        1793,
-        2275,
-        2557
+        1,
+        18,
+        84,
+        487,
+        1121,
+        2013,
+        2566,
+        2855
       ],
-      "games": 8142,
+      "games": 9145,
       "observedOn": "2026-12-11",
       "mean": 6.64,
-      "topFourRate": 0.06349791206091869,
-      "winRate": 0.0
+      "topFourRate": 0.06451612903225806,
+      "winRate": 0.00010934937124111536
     },
     {
       "sectionId": "ocean-ashe-lulu",
@@ -8766,20 +8766,20 @@
       "sampleScope": "8级结算 · 固定名单 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ashe19-1&unit=DA_Lulu19-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Vi19-1&unit=DA_Zac19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        143,
-        319,
-        321,
-        209,
-        122,
-        56,
-        22,
+        160,
+        363,
+        356,
+        240,
+        141,
+        64,
+        23,
         8
       ],
-      "games": 1200,
+      "games": 1355,
       "observedOn": "2026-12-11",
       "mean": 3.12,
-      "topFourRate": 0.8266666666666667,
-      "winRate": 0.11916666666666667
+      "topFourRate": 0.825830258302583,
+      "winRate": 0.11808118081180811
     },
     {
       "sectionId": "ocean-ashe-lulu",
@@ -8806,20 +8806,20 @@
       "sampleNote": "艾希三星三件，璐璐与安妮同场",
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3_3&unit=DA_Lulu19-1&unit=DA_Annie19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        3204,
-        7460,
-        8512,
-        7755,
-        6811,
-        5794,
-        4369,
-        2386
+        3637,
+        8506,
+        9591,
+        8834,
+        7680,
+        6509,
+        4904,
+        2684
       ],
-      "games": 46291,
+      "games": 52345,
       "observedOn": "2026-12-11",
-      "mean": 4.17,
-      "topFourRate": 0.581776155192154,
-      "winRate": 0.0692143181179927,
+      "mean": 4.16,
+      "topFourRate": 0.5839717260483331,
+      "winRate": 0.06948132581908492,
       "roster": [
         "annie",
         "ashe",
@@ -8830,6 +8830,118 @@
       ],
       "population": 6,
       "build": "6110175"
+    },
+    {
+      "sectionId": "ocean-ashe-lulu",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+        "coreRoster": [
+          "ashe",
+          "lulu",
+          "annie"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "stars": 3
+          },
+          {
+            "unitId": "lulu",
+            "stars": 3
+          }
+        ],
+        "traits": {
+          "beach-pop": 3
+        }
+      },
+      "sampleScope": "实际开3海之歌 · 艾希与璐璐三星，安妮同场 · 不限人口和装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3&unit=DA_Lulu19-1_3&unit=DA_Annie19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        3380,
+        7454,
+        7758,
+        6628,
+        5362,
+        4291,
+        2977,
+        1530
+      ],
+      "games": 39380,
+      "observedOn": "2026-12-11",
+      "mean": 3.9,
+      "topFourRate": 0.6404266124936516,
+      "winRate": 0.08583037074657186,
+      "roster": [
+        "annie",
+        "ashe",
+        "lulu",
+        "syndra",
+        "taric",
+        "ziggs"
+      ],
+      "population": 6,
+      "build": "6110175",
+      "sampleLabel": "艾希璐璐双三星",
+      "detailOnly": true
+    },
+    {
+      "sectionId": "ocean-ashe-lulu",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+        "coreRoster": [
+          "ashe",
+          "lulu",
+          "annie"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "stars": 3
+          },
+          {
+            "unitId": "lulu",
+            "stars": 3
+          },
+          {
+            "unitId": "annie",
+            "stars": 3
+          }
+        ],
+        "traits": {
+          "beach-pop": 3
+        }
+      },
+      "sampleScope": "实际开3海之歌 · 艾希、璐璐、安妮均三星 · 不限人口和装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3&unit=DA_Lulu19-1_3&unit=DA_Annie19-1_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        3270,
+        7074,
+        7144,
+        5819,
+        4341,
+        3267,
+        2024,
+        923
+      ],
+      "games": 33862,
+      "observedOn": "2026-12-11",
+      "mean": 3.69,
+      "topFourRate": 0.688293662512551,
+      "winRate": 0.09656842478294253,
+      "roster": [
+        "annie",
+        "ashe",
+        "lulu",
+        "syndra",
+        "taric",
+        "ziggs"
+      ],
+      "population": 6,
+      "build": "6110175",
+      "sampleLabel": "艾希璐璐安妮三星",
+      "detailOnly": true
     },
     {
       "sectionId": "sample-block-0327",
