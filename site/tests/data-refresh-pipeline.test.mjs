@@ -48,6 +48,22 @@ function readJson(file) {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
+// These cases create their own isolation. Give them a slot even when a live
+// refresh fixture already used the full allowance.
+function reserveFixtureIsolationSlot(cwd) {
+  const file = join(cwd, "data", "guide-family-stats.json");
+  const family = readJson(file);
+  const { rows: bindings } = readJson(join(cwd, "data", "guide-family-map.json"));
+  const limit = Math.min(3, Math.max(1, Math.floor(bindings.length / 5)));
+  if ((family.isolatedBindings?.length ?? 0) < limit) return;
+  const { clusterId } = family.isolatedBindings.pop();
+  const binding = bindings.find(row => row.clusterId === clusterId);
+  assert.ok(binding, "The isolated fixture must reference a real binding");
+  const sample = { ...binding, places: Array(8).fill(0), games: 0, mean: null, winRate: null, topFourRate: null };
+  family.smallSamples = [...(family.smallSamples ?? []), sample];
+  writeFileSync(file, JSON.stringify(family));
+}
+
 function runIntegrityProbe(script, input) {
   const [python, ...flags] = process.platform === "win32" ? ["py", "-3", "-X", "utf8"] : ["python3"];
   const result = spawnSync(python, [...flags, "-B", "-c", `
@@ -596,6 +612,7 @@ test("the gate rejects a bad histogram and a missing history archive", t => {
 
 test("the gate validates active recommendation overrides and accepts ordinary advice beyond the homepage capacity", t => {
   const cwd = fixture(t);
+  reserveFixtureIsolationSlot(cwd);
   const file = join(cwd, "data", "patch-recommendations.json");
   const sections = readJson(join(cwd, "data", "public-preview.json")).sections.filter(section => section.team?.id);
   const entry = (section, group) => ({
@@ -789,6 +806,7 @@ test("the homepage counts approved system cores with the current native cohort a
 
 test("the gate rejects dropped bound clusters and invalid family-map board references", t => {
   const cwd = fixture(t, { gitRepository: true });
+  reserveFixtureIsolationSlot(cwd);
   const git = (...args) => {
     const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 20000 });
     assert.equal(result.status, 0, result.stderr);
