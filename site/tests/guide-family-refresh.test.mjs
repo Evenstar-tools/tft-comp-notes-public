@@ -25,7 +25,7 @@ const build = name => ({ unit: apiId(name), num_items: 3, count: 100,
 const counts = [15, 15, 15, 15, 10, 10, 10, 10];
 
 function collect(t, { model = 430, missingGroup = false, mainBoardChanged = false, roleOnly = false,
-  ownerRosterChanged = false, incompatibleVariants = false, widespread = false } = {}) {
+  ownerRosterChanged = false, incompatibleVariants = false, widespread = false, reviewHold = false } = {}) {
   const cwd = mkdtempSync(join(site, ".family-refresh-test-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const dir of ["data", "scripts", "domain"]) mkdirSync(join(cwd, dir));
@@ -40,6 +40,7 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   const names = [...graves, ...vayne, "Ahri"];
   const seasonId = "s19-live-19.1.0.6072346";
   const mapped = [...bindings];
+  if (reviewHold) mapped[0] = { ...mapped[0], reviewHold: true };
   if (widespread) mapped.push(binding("430036", "另一路线", "third", vayne, "vayne"));
   if (incompatibleVariants) mapped[0] = { ...mapped[0], landingTeamId: "landing-wrong",
     sharedTeamIds: ["shared-good", "shared-wrong"] };
@@ -65,7 +66,7 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
     board("graves", "shared-good", "graves"), board("graves", "shared-wrong", "aurora"));
   write("catalog.json", { seasonId, boards });
   const groups = { "430014": { units_string: vayne.map(apiId).join(", "), builds: [build("Vayne")] } };
-  const unchangedRoster = roleOnly || mainBoardChanged || ownerRosterChanged || incompatibleVariants;
+  const unchangedRoster = reviewHold || roleOnly || mainBoardChanged || ownerRosterChanged || incompatibleVariants;
   if (!missingGroup) groups["430029"] = {
     units_string: (unchangedRoster ? graves : graves.map(name => name === "Graves" ? "Ahri" : name)).map(apiId).join(", "),
     builds: unchangedRoster && !roleOnly ? [build("Graves")] : [build("Aurora"), build("Taliyah")],
@@ -119,6 +120,21 @@ test("the collector isolates a drifting binding and keeps verified data and hist
   assert.deepEqual(isolated.sourceCarries, ["阿萝拉", "塔莉垭"]);
   assert.deepEqual(read("review.json").isolatedBindings, [isolated]);
   assert.ok(read("review.json").review.some(row => row.id === "430029" && row.status === "待复核"));
+  const trend = read("trends.json");
+  const series = trend.series.find(row => row.sectionId === "graves");
+  assert.equal(series.points.length, 1);
+  assert.equal(trend.batches.find(row => row.id === series.points[0].batchId).capturedAt, "2026-12-03T00:00:00.000Z");
+});
+
+test("an owner-held binding stays isolated when its source roster matches again", t => {
+  const { result, read } = collect(t, { reviewHold: true });
+  assert.equal(result.status, 0, result.stderr);
+  const stats = read("stats.json");
+  assert.deepEqual(stats.rows.map(row => row.clusterId), ["430014"]);
+  const [isolated] = stats.isolatedBindings;
+  assert.equal(isolated.clusterId, "430029");
+  assert.equal(isolated.reason, "站主暂缓恢复体系，待复核");
+  assert.deepEqual(isolated.roster, graves.map(apiId).sort());
   const trend = read("trends.json");
   const series = trend.series.find(row => row.sectionId === "graves");
   assert.equal(series.points.length, 1);

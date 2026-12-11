@@ -16,10 +16,11 @@ function CompPortrait({ portrait }: { portrait: NonNullable<OverviewComp["primar
     onError={() => setSrc(src === portrait.src ? portrait.fallback : undefined)} /> : <span aria-hidden="true">·</span>;
 }
 
-export function CompPortraits({ comp, primaryOnly = false }: { comp: OverviewComp; primaryOnly?: boolean }) {
+export function CompPortraits({ comp, primaryOnly = false, byCost = false }: { comp: OverviewComp; primaryOnly?: boolean; byCost?: boolean }) {
+  const primary = byCost ? comp.authoredCarry ?? comp.primary : comp.primary;
   return <span className="comp-overview-portraits" aria-hidden="true">
-    <span className="comp-overview-primary">{comp.primary ? <CompPortrait key={comp.primary.src} portrait={comp.primary} /> : "·"}</span>
-    {!primaryOnly && comp.secondary && <span className="comp-overview-secondary">
+    <span className="comp-overview-primary">{primary ? <CompPortrait key={primary.src} portrait={primary} /> : "·"}</span>
+    {!primaryOnly && !byCost && comp.secondary && <span className="comp-overview-secondary">
       <CompPortrait key={comp.secondary.src} portrait={comp.secondary} />
     </span>}
   </span>;

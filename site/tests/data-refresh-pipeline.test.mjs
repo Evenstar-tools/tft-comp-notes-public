@@ -190,6 +190,20 @@ test("core evidence verifies the actual queries before accepting their declared 
     error.includes("羁绊档位与核心样本不一致")));
 });
 
+test("Aurora and Ashe tier samples include boards without their optional unit", () => {
+  const { records } = readJson(join(site, "data", "guide-placement.json"));
+  const scopes = [
+    { section: "sample-block-1090", core: ["alistar", "aurora"], traits: { jazz: 2, rock: 3 } },
+    { section: "sample-block-0327", core: ["ashe", "renekton"], traits: { "beach-pop": 3 } },
+  ];
+  for (const { section, core, traits } of scopes) {
+    const active = records.filter(row => row.sectionId === section && row.systemSample && !row.sourcePeriod);
+    assert.equal(active.length, 1, section);
+    assert.deepEqual(active[0].conditions.coreRoster.toSorted(), core, section);
+    assert.deepEqual(active[0].conditions.traits, traits, section);
+  }
+});
+
 test("the Jazz core query must match all registered trait tiers and no others", () => {
   const placement = readJson(join(site, "data", "guide-placement.json"));
   const row = placement.records.find(row => row.sectionId === "sample-block-0275" && row.systemSample && !row.sourcePeriod);

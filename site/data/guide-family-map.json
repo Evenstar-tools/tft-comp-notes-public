@@ -194,6 +194,7 @@
     },
     {
       "clusterId": "430010",
+      "reviewHold": true,
       "sourceName": "Bodyguard Renata Glasc",
       "name": "六保镖贾克斯烈娜塔",
       "sectionId": "sample-block-0122",
@@ -325,6 +326,7 @@
     },
     {
       "clusterId": "430033",
+      "reviewHold": true,
       "sourceName": "Renegade Graves Zac",
       "name": "五非主流派克男枪",
       "sectionId": "sample-block-0251",
@@ -611,11 +613,10 @@
       "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Yone19",
       "representativeUnits": [
         "DA_Briar19",
+        "DA_Camille19",
+        "DA_Garen19",
         "DA_KSante19",
-        "DA_Katarina19",
         "DA_Kayn19",
-        "DA_Nasus19",
-        "DA_Nidalee19",
         "DA_Viego19",
         "DA_Yasuo19",
         "DA_Yone19"

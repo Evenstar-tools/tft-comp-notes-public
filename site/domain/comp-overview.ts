@@ -32,12 +32,12 @@ const overviewMinAppearances = 0.01;
 
 export type CompTier = typeof compTiers[number]["id"];
 export type OverviewGroup = typeof overviewGroups[number]["id"];
-type Portrait = { name: string; src: string; fallback?: string };
+type Portrait = { name: string; src: string; cost?: number; fallback?: string };
 type OverviewItemCondition = { item: Item; unitName: string; games: number; mean: number };
 export type OverviewComp = {
   id: string; teamId: string; name: string; tier: OverviewGroup | typeof unrankedTierGroup.id; guide: string; playstyle: "低费慢搜" | "84" | "95";
   placementId?: string; placementAliases?: string[];
-  primary?: Portrait; secondary?: Portrait; rating?: string; style?: string; coreWindow?: string;
+  primary?: Portrait; secondary?: Portrait; authoredCarry?: Portrait; rating?: string; style?: string; coreWindow?: string;
   features?: GuideFeature[];
   itemConditions?: OverviewItemCondition[];
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
@@ -128,16 +128,38 @@ function portraits(ids: string[], units: Unit[], hasAsset: (path: string) => boo
     const compact = "/assets/unit-" + id + ".jpg";
     const image = unit?.image;
     const src = hasAsset(compact) ? compact : image;
-    return src ? { name: unit?.name ?? id, src, fallback: src !== image ? image : undefined } : undefined;
+    return src ? { name: unit?.name ?? id, src, cost: unit?.cost, fallback: src !== image ? image : undefined } : undefined;
   });
 }
 
-function carryIds(sampleIds: string[], section: Section, team: Team, data: Season) {
+function overviewPortraits(sampleIds: string[], section: Section, team: Team, data: Season, hasAsset: (path: string) => boolean) {
   const roster = new Set(team.pieces.map(piece => piece.unitId));
-  const authored = readingNotes(section, team, data).roles
+  const roles = readingNotes(section, team, data).roles;
+  const authored = roles
     .filter(role => /^(主C|主输出|副C|物理输出|后期输出)$/.test(role.label))
     .flatMap(role => role.units).filter(id => roster.has(id));
-  return [...sampleIds, ...authored];
+  const [primary, secondary] = portraits([...sampleIds, ...authored], data.units, hasAsset);
+  const mainCarries = roles.filter(role => /^(主C|主输出)$/.test(role.label))
+    .flatMap(role => role.units).filter(id => roster.has(id));
+  // Some guides label two units as main carries. Keep the sampled carry when it is one of them.
+  const mainCarry = sampleIds.find(id => mainCarries.includes(id)) ?? mainCarries[0];
+  const [authoredCarry] = mainCarry ? portraits([mainCarry], data.units, hasAsset) : [];
+  return { primary, secondary, authoredCarry: authoredCarry?.src === primary?.src ? undefined : authoredCarry };
+}
+
+export function overviewCostGroups(comps: readonly OverviewComp[]) {
+  const groups = new Map<number, OverviewComp[]>();
+  for (const comp of comps) {
+    const cost = (comp.authoredCarry ?? comp.primary)?.cost ?? 0;
+    const group = groups.get(cost) ?? [];
+    group.push(comp);
+    groups.set(cost, group);
+  }
+  return [...groups].sort(([a], [b]) => b - a).map(([cost, entries]) => ({
+    id: "cost-" + cost, label: cost ? cost + " 费" : "其他", cost,
+    comps: entries.sort((a, b) => Number(!!a.noSample) - Number(!!b.noSample) ||
+      a.mean - b.mean || b.winRate - a.winRate || b.games - a.games),
+  }));
 }
 
 function heroAugmentBoard(section: Section, team: Team) {
@@ -195,7 +217,6 @@ export function buildCompOverview(
       const coreBoard = core?.conditions?.teamId;
       const boardIds = [...new Set([team.id, ...boards.map(board => board.id), ...coreBoardIds(coresByBoard, coreBoard)])];
       if (claims.has(boardIds, [id])) continue;
-      const [primary, secondary] = portraits(carryIds(stat.carryIds, section, landing, data), data.units, hasAsset);
       const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
       const conditionStats = core ? undefined : currentFamilyConditionStats(batch, data.id, patch, section.id, id);
       const itemConditions = conditionStats?.items.flatMap(({ unitId, itemId, games, mean }) => {
@@ -207,7 +228,7 @@ export function buildCompOverview(
         id, teamId: landing.id, placementId: team.id, name: displayGuideName(stat.name), hero, boardIds, sectionId: section.id,
         features: featuresFor?.({ sectionId: section.id, teamId: coreBoard ?? team.id, clusterId: core ? undefined : id }, mean, data.id),
         ...(itemConditions?.length ? { itemConditions } : undefined),
-        guide: guideLink(section, landing.id), primary, secondary,
+        guide: guideLink(section, landing.id), ...overviewPortraits(stat.carryIds, section, landing, data, hasAsset),
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
         coreWindow: core?.window, mean, appearances: pickRate === null ? null : pickRate * 8, winRate, topFourRate, games,
@@ -232,11 +253,10 @@ export function buildCompOverview(
       const hero = heroAugmentBoard(section, team);
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
-      const [primary, secondary] = portraits(carryIds([], section, team, data), data.units, hasAsset);
       const pickRate = familyPickRate(games, core.totalFinishes);
       candidates.push({
         id: "core:" + team.id, teamId: team.id, placementId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
-        hero, boardIds, sectionId: section.id, guide: guideLink(section, team.id), primary, secondary,
+        hero, boardIds, sectionId: section.id, guide: guideLink(section, team.id), ...overviewPortraits([], section, team, data, hasAsset),
         features: featuresFor?.({ sectionId: section.id, teamId: team.id }, mean, data.id),
         rating: ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,
@@ -285,14 +305,13 @@ function addUnrankedGuides(model: CompOverview, guides: { section: Section; team
     const { style, playstyle } = overviewStyles(section, primary, primary, data);
     const hero = heroAugmentBoard(section, primary);
     const name = authoredDirectoryRoute(section, primary.id)?.directoryTitle ?? section.title;
-    const [first, second] = portraits(carryIds([], section, primary, data), data.units, hasAsset);
     const id = "guide:" + section.id;
     // Without a tier sample, the guide page's own unapproved core still tells the owner how the guide performs.
     const core = unrankedSampleFor?.(section, teams);
     entries.push({
       id, teamId: primary.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, primary)),
       tier: "unranked", guide: guideLink(section, primary.id), playstyle, style: hero ? overviewHeroGroup.label : style,
-      primary: first, secondary: second, rating: ratings.get(section.id + ":" + primary.id), appearances: null,
+      ...overviewPortraits([], section, primary, data, hasAsset), rating: ratings.get(section.id + ":" + primary.id), appearances: null,
       ...(core ? {
         mean: core.mean, winRate: core.winRate, topFourRate: core.topFourRate, games: core.games, unapprovedCore: core.scope,
       } : { mean: 0, winRate: 0, topFourRate: 0, games: 0, noSample: true as const }),

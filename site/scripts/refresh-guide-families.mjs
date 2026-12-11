@@ -165,11 +165,11 @@ for (const b of bindings.rows) {
   }
   const match = matchBoundCluster(b, group, unitIds);
   const sameRoster = match.status === "exact";
-  if (!match.ok) {
-    isolate(b, group, match, match.reason);
+  const { landingRoster, reviewHold, ...info } = b;
+  if (!match.ok || reviewHold === true) {
+    isolate(b, group, match, !match.ok ? match.reason : "站主暂缓恢复体系，待复核");
     continue;
   }
-  const { landingRoster, ...info } = b;
   delete info.representativeUnits;
   delete info.boardSignatures;
   const anchor = publicBoardById.get(info.teamId);
