@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, CircleHelp, ListFilter, Search, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
-import { formatTrendMetric, publishedTrendPoint, selectTrendRows, trendPatchLabel, trendReadings, type CompTrendModel, type TrendDiscovery,
+import { formatTrendMetric, trendIsRate, publishedTrendPoint, selectTrendRows, trendPatchLabel, trendReadings, type CompTrendModel, type TrendDiscovery,
   type TrendMetric, type TrendOrder, type TrendReading } from "@/domain/comp-trends";
 import { overviewGuideHref } from "@/domain/comp-overview";
 import { rankLabel } from "@/domain/rank-scope.mjs";
@@ -12,9 +12,32 @@ import { beijingDateTime } from "@/lib/beijing-time";
 import { CompTrendChart } from "./CompTrendChart";
 import "./comp-trend-panel.css";
 
-const labels = { mean: "均名", pickRate: "出场率", topFourRate: "前四率", winRate: "登顶率" };
+const labels = { score: "表现分", mean: "均名", topFourRate: "前四率", winRate: "登顶率", pickRate: "出场率" };
 const metrics = Object.keys(labels) as TrendMetric[];
-const colors = ["#267dd4", "#d65332", "#13866f", "#8e55c6", "#c08a16", "#cb4488", "#507a97", "#73902c", "#9e6152", "#468ba3"];
+const colors = ["#176dce", "#d04a24", "#008169", "#8547c2", "#ae7400", "#c03680", "#47851b", "#5964b6", "#9d503b", "#007f9c"];
+const styles = ["低费慢搜", "84", "95"] as const;
+const trendOrders = { value: "当前", up: "上升", down: "下降" };
+
+function Portraits({ board }: { board: { image?: string; secondary?: string } }) {
+  return board.image && <span className="trend-portraits">
+    <img src={board.image} alt="" decoding="async" />
+    {board.secondary && <img src={board.secondary} alt="" decoding="async" />}
+  </span>;
+}
+
+function ScoreRule() {
+  return <details className="trend-score-rule" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+  }}>
+    <summary>100 分为全场平均 <CircleHelp size={15} /></summary>
+    <div>
+      <strong>表现分怎么算？</strong>
+      <p>每超过一人得 1 分，进前四加 2 分，登顶再加 1 分。第一名得 10 分，第四名得 6 分，第五名得 3 分。</p>
+      <p>八人平均得 4.625 分，折算成 100 分。满 500 场时，110 分代表局均得分比全场高 10%。</p>
+      <p>不足 100 场不展示。100 至 499 场只保留部分分差，例如 250 场保留一半。出场率不计分。</p>
+    </div>
+  </details>;
+}
 const timestamp = (at: string) => beijingDateTime.format(new Date(at));
 
 function formatChange(change: number | undefined, metric: TrendMetric) {
@@ -65,28 +88,59 @@ function CurvePicker({ options, selected, onApply, metric }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<string[]>([]);
+  const [group, setGroup] = useState("");
   const words = query.toLowerCase().trim().split(/\s+/);
-  const matches = options.filter(({ track }) => {
-    const names = [track.name, ...(track.searchNames ?? [])].join(" ").toLowerCase();
+  const matches = options.filter(({ track, point }) => {
+    const board = point.board ?? track;
+    if (group && board.playstyle !== group) return false;
+    const names = [board.name, track.name, ...(track.searchNames ?? [])].join(" ").toLowerCase();
     return words.every(word => names.includes(word));
   });
   return <>
     <button type="button" aria-haspopup="dialog" aria-pressed={selected.length > 0}
-      onClick={() => { setQuery(""); setDraft(selected); dialog.current?.showModal(); }}>自选阵容</button>
+      aria-label="自选阵容" onClick={() => {
+        setQuery("");
+        setGroup("");
+        setDraft(selected.filter(id => options.some(row => row.track.id === id)));
+        dialog.current?.showModal();
+        dialog.current?.querySelector("input")?.focus();
+      }}>
+      <ListFilter size={15} aria-hidden="true" />自选<span className="trend-wide">阵容</span>
+    </button>
     <dialog className="trend-picker" ref={dialog} aria-label="自选阵容"
       onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
       <div>
         <header><strong>自选阵容</strong><button aria-label="关闭自选" type="button" onClick={() => dialog.current?.close()}><X size={18} /></button></header>
-        <input type="search" aria-label="搜索对比阵容" placeholder="搜阵容、主 C 或别名" value={query} onChange={e => setQuery(e.target.value)} />
+        <div className="trend-search">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" aria-label="搜索对比阵容" placeholder="搜阵容、主 C 或别名" value={query} onChange={e => setQuery(e.target.value)} />
+        </div>
+        <div className="trend-tabs" role="group" aria-label="按打法自选">
+          {["", ...styles].map(style => <button type="button" key={style} aria-pressed={group === style} onClick={() => setGroup(style)}>
+            {style || "全部"}
+          </button>)}
+        </div>
+        {draft.length > 0 && <div className="trend-chosen">
+          {draft.map(id => {
+            const row = options.find(item => item.track.id === id);
+            if (!row) return null;
+            const board = row.point.board ?? row.track;
+            return <button type="button" key={id} aria-label={"移除" + board.name} title={board.name}
+              onClick={() => setDraft(draft.filter(key => key !== id))}>
+              {board.image ? <img src={board.image} alt="" /> : board.name}<X size={12} />
+            </button>;
+          })}
+        </div>}
         <ul>
           {matches.map(({ track, point }) => {
             const checked = draft.includes(track.id);
+            const board = point.board ?? track;
             return <li key={track.id}>
               <label>
                 <input type="checkbox" checked={checked} disabled={!checked && draft.length >= 10}
                   onChange={() => setDraft(checked ? draft.filter(id => id !== track.id) : [...draft, track.id])} />
-                {track.image && <img src={track.image} alt="" width="26" height="26" />}
-                <span>{track.name}</span>
+                <Portraits board={board} />
+                <span>{board.name}</span>
                 <small>{labels[metric]} {formatTrendMetric(point, metric)}</small>
               </label>
             </li>;
@@ -106,8 +160,8 @@ function CurvePicker({ options, selected, onApply, metric }: {
 export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrendModel; from: string; hasArtifacts: boolean }) {
   const id = useId();
   const params = useSearchParams();
-  const [column, sort, scope, date, selection] = (params.get("trend") ?? "").split(",");
-  const metric = metrics.find(key => key === column) ?? "mean";
+  const [column, sort, scope, date, selection, cost] = (params.get("trend") ?? "").split(",");
+  const metric = metrics.find(key => key === column) ?? "score";
   const order: TrendOrder = sort === "down" || sort === "up" ? sort : "value";
   const picks = selection || "5";
   const limit = picks === "10" ? 10 : 5;
@@ -119,22 +173,36 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
   const at = snapshot?.at ?? "";
   const current = at === model.days.at(-1);
   const active = model.tracks.filter(track => publishedTrendPoint(track, at));
-  const costs = [...new Set(active.flatMap(track => track.costs))].sort((a, b) => a - b);
+  const costs = [...new Set(active.flatMap(track => publishedTrendPoint(track, at)?.board?.costs ?? track.costs))].sort((a, b) => a - b);
   const recommended = current && active.some(track => track.recommended);
-  const filter = (scope === "recommended" && recommended) || costs.some(cost => scope === "cost:" + cost) ? scope : "all";
-  const rows = selectTrendRows(active, at, metric, order, filter);
+  const groups = [["all", "全部"], ...(recommended ? [["recommended", "本版推荐", "推荐"]] : []),
+    ...styles.map(style => ["style:" + style, style, style === "低费慢搜" ? "慢搜" : style])];
+  const filter = groups.find(([key]) => key === scope)?.[0] ?? "all";
+  // Older links used the single filter slot for the carry cost.
+  const fee = costs.find(value => value === Number(cost || (scope?.startsWith("cost:") && scope.slice(5))));
+  const rows = selectTrendRows(active, at, metric, order, filter, fee);
   const options = selectTrendRows(active, at, metric, "value", "all");
   const customIds = [...new Set(picks.split("~"))].filter(id => model.tracks.some(t => t.id === id)).slice(0, 10);
   const custom = customIds.length > 0;
-  const visible = custom ? customIds.flatMap(id => rows.find(row => row.track.id === id) ?? []) : rows.slice(0, limit);
-  const curves = visible.map(({ track, point }, index) => {
-    const color = colors[custom ? customIds.indexOf(track.id) : index];
+  const visible = custom
+    ? order === "value" ? customIds.flatMap(id => rows.find(row => row.track.id === id) ?? [])
+      : rows.filter(row => customIds.includes(row.track.id))
+    : rows.slice(0, limit);
+  // Keep the same colors for the leading comps across metrics, dates and filters.
+  const colorOrder = selectTrendRows(model.tracks, model.days.at(-1) ?? "", "score", "value", "all")
+    .slice(0, colors.length).map(row => row.track.id);
+  const spare = colors.filter((_, i) => !visible.some(row => row.track.id === colorOrder[i]));
+  const curves = visible.map(({ track, point }) => {
+    const color = colors[colorOrder.indexOf(track.id)] ?? spare.shift()!;
+    const board = point.board ?? track;
     return {
-      id: track.id, image: track.image, name: point.board?.name ?? track.name,
+      id: track.id, image: board.image, name: board.name, secondary: board.secondary,
       color: "light-dark(" + color + ", color-mix(in srgb, " + color + " 70%, white))",
       readings: trendReadings(track, point),
     };
   });
+  const highlighted = curves.find(curve => curve.id === (hovered ?? expanded));
+  const inspected = highlighted?.readings.find(point => point.at === (cursor ?? at));
   function toggle(id: string) {
     setCursor(undefined);
     setExpanded(current => current === id ? undefined : id);
@@ -142,8 +210,6 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
   const back = new URL(from, "https://tft.local");
   if (params.has("trend")) back.searchParams.set("trend", params.get("trend")!);
   const returnPath = back.pathname + back.search + back.hash;
-  const orders = metric === "mean" ? ["均名最佳", "进步最多", "退步最多"] :
-    metric === "pickRate" ? ["出场最多", "升温最快", "降温最快"] : [labels[metric] + "最高", "涨幅最大", "降幅最大"];
   const discoveryGroups = new Map<string, TrendDiscovery[]>();
   for (const item of model.discoveries) {
     if (item.at > at || item.patch !== snapshot?.patch) continue;
@@ -152,12 +218,11 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
     if (items) items.push(item);
     else discoveryGroups.set(key, [item]);
   }
-  function change(next: { metric?: TrendMetric; order?: string; filter?: string; date?: string; picks?: string }) {
+  function change(next: { metric?: TrendMetric; order?: string; filter?: string; date?: string; picks?: string; fee?: string }) {
     const url = new URL(window.location.href);
-    const resetPicks = custom && (next.order || next.filter);
     const selection = [next.metric ?? metric, next.order ?? order, next.filter ?? filter,
-      next.date ?? (current ? "" : at), next.picks ?? (resetPicks ? "5" : picks)];
-    url.searchParams.set("trend", selection.join(","));
+      next.date ?? (current ? "" : at), next.picks ?? picks, next.fee ?? fee ?? ""];
+    url.searchParams.set("trend", selection.join(",").replace(/,+$/, ""));
     window.history.replaceState(null, "", url);
     setExpanded(undefined);
     setHovered(undefined);
@@ -174,49 +239,60 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
         {metrics.map(key => <button key={key} type="button" aria-pressed={key === metric}
           onClick={() => change({ metric: key })}>{labels[key]}</button>)}
       </div>
-      <div className="trend-tools">
-        <select aria-label="趋势排序" value={order} onChange={event => change({ order: event.target.value })}>
-          {(["value", "up", "down"] as const).map((key, i) => <option key={key} value={key}>{orders[i]}</option>)}
-        </select>
-        <select aria-label="筛选趋势阵容" value={filter} onChange={event => change({ filter: event.target.value })}>
-          <option value="all">全部阵容</option>
-          {recommended && <option value="recommended">本版推荐</option>}
-          {costs.map(cost => <option key={cost} value={"cost:" + cost}>{cost === 5 ? "5 费及以上" : cost + " 费"}主 C</option>)}
-        </select>
-        {snapshot && <select aria-label="趋势日期" value={at}
-          onChange={event => change({ date: event.target.value, filter: filter === "recommended" ? "all" : undefined })}>
-          {snapshots.slice().reverse().map(sample => <option key={sample.at} value={sample.at}>{timestamp(sample.at)}</option>)}
-        </select>}
+      <div className="trend-context">
+        {snapshot && <>
+          <span>{snapshot.patch} · {rankLabel(snapshot.rank)}
+            <span className="trend-window">{snapshot.windowDays === 1 ? "近 24 小时" : "近 " + snapshot.windowDays + " 天"}</span>
+          </span>
+          <select aria-label="趋势日期" value={at}
+            onChange={event => change({ date: event.target.value, filter: filter === "recommended" ? "all" : undefined })}>
+            {snapshots.slice().reverse().map(sample => <option key={sample.at} value={sample.at}>{timestamp(sample.at)}</option>)}
+          </select>
+        </>}
+        {hasArtifacts && <a href="#artifact-trends">神器榜 <ArrowDown size={14} /></a>}
       </div>
     </header>
-    <div className="trend-context">
-      {snapshot && <span>{snapshot.patch} · {rankLabel(snapshot.rank)} · 近 {snapshot.windowDays} 天
-        {snapshot.previousAt && <span className="trend-baseline"> 对比 {timestamp(snapshot.previousAt)}</span>}
-      </span>}
-      {hasArtifacts && <a href="#artifact-trends">神器榜 <ArrowDown size={14} /></a>}
+    <div className="trend-tools">
+      <div className="trend-tabs" role="group" aria-label="筛选趋势阵容">
+        {groups.map(([key, label, short]) => <button type="button" key={key} aria-label={label} aria-pressed={filter === key}
+          onClick={() => change({ filter: key })}>
+          {short && short !== label ? <><span className="trend-wide">{label}</span><span className="trend-narrow">{short}</span></> : label}
+        </button>)}
+      </div>
+      <select aria-label="主 C 费用" value={fee ?? ""} onChange={e => change({ fee: e.target.value })}>
+        <option value="">主 C 费用</option>
+        {costs.map(cost => <option key={cost} value={cost}>{cost === 5 ? "5 费+" : cost + " 费"}主 C</option>)}
+      </select>
+      <div className="trend-tabs trend-order" role="group" aria-label="趋势排序">
+        {(["value", "up", "down"] as const).map(key => <button key={key} type="button" aria-pressed={order === key}
+          onClick={() => change({ order: key })}>{trendOrders[key]}</button>)}
+      </div>
+      <div className="trend-presets" role="group" aria-label="对比阵容">
+        {[5, 10].map(n => <button key={n} type="button" aria-label={"前 " + n + " 套"} aria-pressed={!custom && limit === n}
+          onClick={() => change({ picks: String(n) })}>前 {n}<span className="trend-wide"> 套</span></button>)}
+        <CurvePicker metric={metric} options={options} selected={custom ? customIds : []}
+          onApply={ids => change({ picks: ids.join("~"), order: "value", filter: "all", fee: "" })} />
+      </div>
     </div>
     {model.currentPatchPending && current && <p className="comp-trend-empty">当前补丁暂无样本，以下为历史数据。</p>}
-    {rows.length || custom ? <>
+    {curves.length > 0 ? (
       <div className="trend-comparison">
         <div className="trend-plot">
           <div className="trend-plot-header">
-            {cursor ? <time dateTime={cursor}>{timestamp(cursor)}</time>
-              : <span>{metric === "mean" ? "名次越好，线越高" : labels[metric] + "走势"}</span>}
-            <div className="trend-presets" role="group" aria-label="对比阵容">
-              {[5, 10].map(n => <button key={n} type="button" aria-pressed={!custom && limit === n}
-                onClick={() => change({ picks: String(n) })}>前 {n} 套</button>)}
-              <CurvePicker metric={metric} options={options} selected={custom ? customIds : []}
-                onApply={ids => change({ picks: ids.join("~"), order: "value", filter: "all" })} />
-            </div>
+            {cursor && <time dateTime={cursor}>{timestamp(cursor)}</time>}
+            {highlighted && <strong className={cursor && inspected ? "trend-touch-label" : undefined}
+              style={{ color: highlighted.color }}>{highlighted.name}　{formatTrendMetric(inspected, metric)}</strong>}
+            {!cursor && !highlighted && (metric === "score" ? <ScoreRule />
+              : <span>{metric === "mean" ? "名次越好，线越高" : labels[metric] + "走势"}</span>)}
+            {snapshot?.previousAt && !highlighted && <span>对比 {timestamp(snapshot.previousAt)}</span>}
           </div>
-          {curves.length > 0 ? <CompTrendChart key={metric + at + picks + filter + order} curves={curves} metric={metric}
-            focus={hovered ?? expanded} onFocus={setHovered} onToggle={toggle} cursor={cursor} setCursor={setCursor} />
-            : <p className="comp-trend-empty">本次没有选中阵容的数据，可换日期或重新选择。</p>}
+          <CompTrendChart key={metric + at + picks + filter + order + fee} curves={curves} metric={metric}
+            focus={highlighted?.id} onFocus={setHovered} onToggle={toggle} cursor={cursor} setCursor={setCursor} />
         </div>
         <div className="trend-legend">
           <div className="trend-grid trend-labels" aria-hidden="true">
-            <span>{cursor ? timestamp(cursor) : custom ? "自选阵容" : "阵容"}</span><span>{labels[metric]}</span>
-            <span>{cursor ? "场次" : metric === "mean" ? "较昨日" : "变化（百分点）"}</span>
+            <span>{custom ? "自选阵容" : "阵容"}</span><span>{labels[metric]}</span>
+            <span>{cursor ? "场次" : trendIsRate(metric) ? "变化（百分点）" : "较昨日"}</span>
           </div>
           <ol className="trend-list" data-dense={visible.length > 6}>
             {visible.map(({ track, point, change: delta, improvement }, index) => {
@@ -227,7 +303,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
                 <button type="button" className="trend-grid trend-row" aria-expanded={open}
                   aria-label={[curve.name, labels[metric], formatTrendMetric(reading, metric),
                     cursor ? (reading ? formatGameCount(reading.games) + " 场" : "暂无数据") :
-                      "变化 " + formatChange(delta, metric) + (delta && metric !== "mean" ? " 个百分点" : ""), "查看历史"].join(" ")}
+                      "变化 " + formatChange(delta, metric) + (delta && trendIsRate(metric) ? " 个百分点" : ""), "查看历史"].join(" ")}
                   aria-controls={open ? id + "-history" : undefined}
                   style={{ "--curve-color": curve.color } as React.CSSProperties}
                   data-lit={(hovered ?? expanded) === track.id}
@@ -238,7 +314,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
                   onClick={() => toggle(track.id)}>
                   <span className="trend-name">
                     <i />
-                    {track.image && <img src={track.image} width={32} height={32} decoding="async" alt="" />}
+                    <Portraits board={curve} />
                     <strong>{curve.name}</strong>
                   </span>
                   <strong className="trend-value">{formatTrendMetric(reading, metric)}</strong>
@@ -252,11 +328,15 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
               </li>;
             })}
           </ol>
-          {custom && customIds.length > visible.length && <p className="comp-trend-empty">有 {customIds.length - visible.length} 套在该时点暂无数据</p>}
+          {custom && customIds.length > visible.length && <p className="comp-trend-empty">自选 {customIds.length} 套，当前筛选显示 {visible.length} 套</p>}
         </div>
       </div>
-    </> : <p className="comp-trend-empty" role="status">{order === "value" ? "这批暂无符合条件的阵容。"
-      : !snapshot?.previousAt ? "缺少同口径的上一天样本。" : "这批没有符合变化条件的阵容。"}</p>}
+    ) : <div className="comp-trend-empty trend-no-match" role="status">
+      {order !== "value" && !snapshot?.previousAt ? "缺少同口径的上一天样本。" : "该时点没有符合筛选的阵容。"}
+      {custom && options.some(row => customIds.includes(row.track.id)) ?
+        <button type="button" onClick={() => change({ filter: "all", order: "value", fee: "" })}>恢复自选</button> :
+        <button type="button" onClick={() => change({ filter: "all", order: "value", fee: "", picks: "5" })}>查看全部</button>}
+    </div>}
     <footer className="comp-trend-footer">
       {discoveryGroups.size > 0 && <details className="comp-trend-watch">
         <summary><span>阵容线索</span><ChevronDown size={14} aria-hidden="true" /></summary>
@@ -275,7 +355,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
           <div>
             <p>{model.scope} · 常规体系满 100 场。时间按北京时间显示。</p>
             <p>均名越低越好。出场率按该体系场次占同批选手结算数计算，反映热度。比率变化用百分点表示。</p>
-            <p>{model.note} 走势只画近 7 天连续可比的数据。自选阵容按选择顺序显示。</p>
+            <p>{model.note} 走势只画近 7 天连续可比的数据。自选默认按选择顺序显示。</p>
             {[...model.patches, ...(model.rankChanges ?? [])].filter(mark => mark.at <= at).map(mark =>
               <p key={mark.at + mark.label}>{timestamp(mark.at)} {mark.href ? <a href={mark.href}>{trendPatchLabel(mark.label)}</a> : mark.label}</p>)}
           </div>

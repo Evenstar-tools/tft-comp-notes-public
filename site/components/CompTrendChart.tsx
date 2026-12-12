@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { TrendMetric, TrendReading } from "@/domain/comp-trends";
+import { formatTrendMetric, type TrendMetric, type TrendReading } from "@/domain/comp-trends";
 import { beijingDateTime } from "@/lib/beijing-time";
 
 type TrendCurve = {
@@ -9,21 +9,43 @@ type TrendCurve = {
   readings: TrendReading[];
 };
 
+// Hermite interpolation on actual timestamps. Adjacent slopes of opposite
+// sign get a horizontal tangent, so the curve cannot invent peaks or dips.
+function trendPath(readings: TrendReading[], metric: TrendMetric, x: (at: string) => number, y: (v: number) => number) {
+  const points = readings.map(row => row[metric] === null ? null : { x: x(row.at), y: y(row[metric]) });
+  const slopes = points.map((p, i) => {
+    const next = points[i + 1];
+    return p && next && next.x > p.x ? (next.y - p.y) / (next.x - p.x) : undefined;
+  });
+  const tangent = (i: number) => {
+    const a = slopes[i - 1], b = slopes[i];
+    if (a === undefined || b === undefined) return a ?? b ?? 0;
+    return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  };
+  return points.map((p, i) => {
+    if (!p) return "";
+    const prev = points[i - 1];
+    if (!prev) return "M" + p.x + " " + p.y;
+    const dx = (p.x - prev.x) / 3;
+    return ["C", prev.x + dx, prev.y + tangent(i - 1) * dx, p.x - dx, p.y - tangent(i) * dx, p.x, p.y].join(" ");
+  }).join(" ");
+}
+
 // All curves use exactly the same time and value axes. A better placement
 // is a smaller number, so only that axis runs in the opposite direction.
 function chartLayout(curves: TrendCurve[], metric: TrendMetric, width: number, height: number) {
   const times = [...new Set(curves.flatMap(curve => curve.readings.map(p => p.at)))].sort((a, b) => Date.parse(a) - Date.parse(b));
   const values = curves.flatMap(curve => curve.readings.map(p => p[metric]).filter(v => v !== null));
   const start = Date.parse(times[0]), end = Date.parse(times.at(-1)!);
-  const mean = metric === "mean";
+  const mean = metric === "mean", score = metric === "score";
   const min = Math.min(...values), max = Math.max(...values);
-  const target = Math.max((max - min) / 5, mean ? .04 : metric === "pickRate" ? .002 : .005);
+  const target = Math.max((max - min) / 5, score ? 1 : mean ? .04 : metric === "pickRate" ? .002 : .005);
   const unit = 10 ** Math.floor(Math.log10(target));
   const step = [1, 2, 2.5, 5, 10].map(n => n * unit).find(n => n >= target)!;
-  const bottom = mean ? 1 : 0, top = mean ? 8 : 1;
+  const bottom = mean ? 1 : 0, top = score ? 220 : mean ? 8 : 1;
   const low = Math.max(bottom, Math.floor((min - step * .18) / step) * step);
   const high = Math.min(top, Math.ceil((max + step * .18) / step) * step);
-  const left = mean ? 40 : 52, right = width - (width < 500 ? 49 : 69);
+  const left = mean ? 40 : score ? 43 : 54, right = width - (width < 500 ? 50 : 78);
   const yTop = 20, yEnd = height - 36;
   const x = (at: string) => start === end ? right : left + (Date.parse(at) - start) / (end - start) * (right - left);
   const y = (value: number) => yTop + (yEnd - yTop) * (mean ? value - low : high - value) / (high - low);
@@ -47,7 +69,7 @@ function chartLayout(curves: TrendCurve[], metric: TrendMetric, width: number, h
   }
   // Keep portraits apart even if several lines end at the same value.
   const ends = curves.map(curve => ({ id: curve.id, pos: y(curve.readings.at(-1)![metric]!) })).sort((a, b) => a.pos - b.pos);
-  const gap = Math.min(width < 500 ? 27 : 35, (yEnd - yTop) / Math.max(1, curves.length - 1));
+  const gap = Math.min(width < 500 ? 29 : 38, (yEnd - yTop) / Math.max(1, curves.length - 1));
   for (let i = 1; i < ends.length; i++) ends[i].pos = Math.max(ends[i].pos, ends[i - 1].pos + gap);
   for (let i = ends.length - 1; i >= 0; i--) ends[i].pos = Math.min(ends[i].pos, ends[i + 1] ? ends[i + 1].pos - gap : yEnd);
   return { times, ticks, dates, x, y, dateLabel, left, right, yTop, yEnd, gap, ends };
@@ -71,6 +93,10 @@ export function CompTrendChart({ curves, metric, focus, onFocus, onToggle, curso
   const { width, height } = size;
   const { times, ticks, dates, x, y, left, right, yTop, yEnd, gap, ends, dateLabel } = chartLayout(curves, metric, width, height);
   const active = cursor;
+  const selected = curves.find(curve => curve.id === focus);
+  const marked = selected?.readings.find(row => row.at === cursor);
+  const labelX = marked && x(marked.at);
+  const labelY = marked && marked[metric] !== null ? y(marked[metric]) : undefined;
   const sorted = focus ? [...curves.filter(c => c.id !== focus), ...curves.filter(c => c.id === focus)] : curves;
   function inspect(clientX: number) {
     const pos = clientX - frame.current!.getBoundingClientRect().left;
@@ -97,9 +123,9 @@ export function CompTrendChart({ curves, metric, focus, onFocus, onToggle, curso
         inspect(event.clientX);
       }}>
       {ticks.map(value => <g key={value}>
-        <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke="var(--line)" strokeDasharray="3 4" />
+        <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke={metric === "score" && value === 100 ? "var(--muted)" : "var(--line)"} strokeDasharray="3 4" />
         <text x={left - 8} y={y(value) + 4} textAnchor="end">
-          {metric === "mean" ? value.toFixed(2) : Number((value * 100).toFixed(2)) + "%"}
+          {metric === "score" ? value : metric === "mean" ? value.toFixed(2) : Number((value * 100).toFixed(2)) + "%"}
         </text>
       </g>)}
       {dates.map(at => <text key={at} x={x(at)} y={height - 8} textAnchor="middle">{dateLabel(at)}</text>)}
@@ -108,32 +134,37 @@ export function CompTrendChart({ curves, metric, focus, onFocus, onToggle, curso
         const last = curve.readings.at(-1)!;
         const selected = focus === curve.id;
         const date = active && curve.readings.find(p => p.at === active);
-        const path = curve.readings.map((p, i) => {
-          const value = p[metric];
-          if (value === null) return "";
-          return (i && curve.readings[i - 1][metric] !== null ? "L" : "M") + x(p.at) + " " + y(value);
-        }).join(" ");
+        const path = trendPath(curve.readings, metric, x, y);
         return <g key={curve.id} className="trend-curve" opacity={focus && !selected ? .16 : 1} color={curve.color}>
-          <path d={path} fill="none" stroke="currentColor" strokeWidth={selected ? 3.5 : 2.3} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={path} fill="none" stroke="currentColor" strokeWidth={selected ? 3.8 : 2.5} strokeLinejoin="round" strokeLinecap="round" />
           <path d={path} stroke="transparent" strokeWidth="12" fill="none" pointerEvents="stroke"
             onPointerEnter={e => { if (e.pointerType === "mouse") onFocus(curve.id); }} onPointerLeave={() => onFocus()}
-            onClick={() => { onToggle(curve.id); setCursor(undefined); }} />
+            onClick={event => {
+              if ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch") return;
+              onToggle(curve.id);
+            }} />
           <line x1={right} x2={width - 22} y1={y(last[metric]!)} y2={ends.find(end => end.id === curve.id)!.pos}
-            stroke="currentColor" strokeWidth="1.1" strokeDasharray="2 3" opacity=".8" pointerEvents="none" />
+            stroke="currentColor" strokeWidth="1.3" strokeDasharray="2 3" opacity=".85" pointerEvents="none" />
           {curve.readings.map((p, i) => p[metric] !== null && (p === last || date === p || !i || curve.readings[i - 1][metric] === null) &&
             <circle key={p.at} cx={x(p.at)} cy={y(p[metric]!)} r={date === p ? 5 : p === last ? 4.5 : 3.5}
               stroke="var(--panel)" strokeWidth={1.25} fill="currentColor" pointerEvents="none" />)}
         </g>;
       })}
     </svg>
+    {selected && marked && labelX !== undefined && labelY !== undefined && <div className="trend-inspect" aria-hidden="true"
+      style={{ color: selected.color, left: labelX, top: labelY,
+        transform: "translate(" + (labelX > width / 2 ? "calc(-100% - 12px)" : "12px") + ", " +
+          (labelY > height / 2 ? "calc(-100% - 12px)" : "12px") + ")" }}>
+      {selected.name}　{formatTrendMetric(marked, metric)}
+    </div>}
     {times.length === 1 && <span className="trend-first">仅一次采样，暂无走势</span>}
     {curves.map((curve, i) => <button type="button" key={curve.id}
       className="trend-end" aria-label={"查看" + curve.name + "走势"} title={curve.name}
-      data-dim={!!focus && focus !== curve.id}
-      style={{ top: ends.find(end => end.id === curve.id)!.pos, color: curve.color, width: gap - 3, height: gap - 3 }}
+      data-dim={!!focus && focus !== curve.id} data-lit={focus === curve.id}
+      style={{ top: ends.find(end => end.id === curve.id)!.pos, color: curve.color, height: gap }}
       onPointerEnter={event => { setCursor(undefined); if (event.pointerType === "mouse") onFocus(curve.id); }}
       onPointerLeave={() => onFocus()} onClick={() => onToggle(curve.id)}>
-      {curve.image ? <img src={curve.image} alt="" /> : i + 1}
+      <span>{curve.image ? <img src={curve.image} alt="" /> : i + 1}</span>
     </button>)}
   </div>;
 }

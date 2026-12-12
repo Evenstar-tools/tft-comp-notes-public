@@ -21,7 +21,7 @@ import currentPatch from "@/data/current-patch.json";
 import compTrendHistory from "@/data/comp-trends.json";
 import { buildCompTrendModel } from "@/domain/comp-trends";
 import guideFamilyStats from "@/data/guide-family-stats.json";
-import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
+import { buildCompOverview, overviewStyles, type CompOverview } from "@/domain/comp-overview";
 import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements";
 import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
@@ -80,7 +80,15 @@ function homeTrends(live: Publication, guides: Section[], patch?: typeof current
   const boards = new Map(guides.map(section => [
     section.id, new Set(sectionTeams(section).filter(team => !team.guideOnly).map(team => team.id)),
   ]));
-  const model = buildCompTrendModel(compTrendHistory, live.season, boards, patch);
+  const sections = new Map(guides.map(section => [section.id, section]));
+  const model = buildCompTrendModel(compTrendHistory, live.season, boards, patch, (sectionId, teamId) => {
+    const section = sections.get(sectionId);
+    if (!section) return;
+    const teams = sectionTeams(section).filter(team => !team.guideOnly);
+    const primary = teams.find(team => team.id === section.primaryTeamId) ?? teams[0];
+    const team = teamId ? teams.find(team => team.id === teamId) : primary;
+    if (team && primary) return overviewStyles(section, team, primary, section.gameData ?? live.season).playstyle;
+  });
   if (isLiveLaunchTransition(patch)) return model && model.days.length >= 2 ? model : undefined;
   return model ?? {
     scope: isOfficialEdition(live.season.id) ? "国际服排位 · 数据待更新" : "PBE · 数据待更新",

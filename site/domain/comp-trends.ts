@@ -8,18 +8,19 @@ import { versionUpdateLink } from "./version-updates.ts";
 import { normalizeRank, rankFromUrl, rankLabel } from "./rank-scope.mjs";
 
 type RankSample = { games: number; mean: number; topFourRate: number; winRate: number };
-export type TrendReading = RankSample & { at: string; pickRate: number | null };
+export type TrendReading = RankSample & { at: string; score: number; pickRate: number | null };
+export type TrendStyle = "低费慢搜" | "84" | "95";
 export type TrendPoint = TrendReading & {
   patch: string; build?: string; rank?: string; sourceUrl?: string; segment: string;
-  board?: { name: string; href?: string };
+  board?: { name: string; href?: string; playstyle?: TrendStyle; image?: string; secondary?: string; costs: number[] };
   previous?: TrendReading;
   intraday?: TrendReading[];
 };
-export type TrendMetric = "mean" | "pickRate" | "winRate" | "topFourRate";
+export type TrendMetric = "score" | "mean" | "pickRate" | "winRate" | "topFourRate";
 export type TrendOrder = "value" | "up" | "down";
 export type TrendTrack = {
   id: string; name: string; href?: string; image?: string; cost?: number; costs: number[];
-  searchNames?: string[]; recommended: boolean; recommendedKey?: string; points: TrendPoint[];
+  playstyle?: TrendStyle; secondary?: string; searchNames?: string[]; recommended: boolean; recommendedKey?: string; points: TrendPoint[];
 };
 export type TrendPatch = { at: string; label: string; href?: string };
 export type TrendDiscovery = {
@@ -64,9 +65,22 @@ export function trendPatchLabel(label: string) {
   return /^\d+\.\d+[a-z]+$/i.test(version) ? `${version} 热补` : version;
 }
 
-// Integer hundredths of a placement or tenths of a percentage point.
-// Use the same rounding on the endpoints in the table and in the delta.
+// Finishes 1–8 earn 10, 8, 7, 6, 3, 2, 1, 0. This is exactly recoverable
+// from mean placement, top-four rate and win rate, without a placement histogram.
+export function trendScore(sample: RankSample) {
+  const earned = 8 - sample.mean + 2 * sample.topFourRate + sample.winRate;
+  const lobbyAverage = 37 / 8;
+  const reliability = Math.min(sample.games / 500, 1);
+  return 100 + 100 * (earned / lobbyAverage - 1) * reliability;
+}
+
+export function trendIsRate(metric: TrendMetric) {
+  return metric !== "mean" && metric !== "score";
+}
+
+// Subtract the displayed values, never round the difference of raw readings.
 function displayUnits(value: number, metric: TrendMetric) {
+  if (metric === "score") return Math.round(value * 10);
   return metric === "mean" ? Math.round(value * 100) : Math.round(value * 1000);
 }
 
@@ -74,7 +88,8 @@ export function formatTrendMetric(reading: TrendReading | undefined, metric: Tre
   const value = reading?.[metric];
   if (value == null) return "—";
   const units = displayUnits(value, metric);
-  return metric === "mean" ? (units / 100).toFixed(2) : (units / 10).toFixed(1) + "%";
+  if (metric === "mean") return (units / 100).toFixed(2);
+  return (units / 10).toFixed(1) + (trendIsRate(metric) ? "%" : "");
 }
 
 export function trendChange(point: TrendPoint, metric: TrendMetric) {
@@ -88,13 +103,16 @@ export function publishedTrendPoint(track: TrendTrack, at: string) {
   return (point?.board ? point.board.href : track.href) ? point : undefined;
 }
 
-export function selectTrendRows(tracks: TrendTrack[], at: string, metric: TrendMetric, order: TrendOrder, filter: string) {
-  const cost = filter.startsWith("cost:") ? Number(filter.slice(5)) : undefined;
+export function selectTrendRows(tracks: TrendTrack[], at: string, metric: TrendMetric, order: TrendOrder, filter: string, fee?: number) {
+  const cost = filter.startsWith("cost:") ? Number(filter.slice(5)) : fee;
+  const style = filter.startsWith("style:") ? filter.slice(6) : undefined;
   const direction = metric === "mean" ? -1 : 1;
   const rows = tracks.flatMap(track => {
-    if ((filter === "recommended" && !track.recommended) || (cost !== undefined && !track.costs.includes(cost))) return [];
+    if (filter === "recommended" && !track.recommended) return [];
     const point = publishedTrendPoint(track, at);
-    if (!point || point[metric] === null) return [];
+    if (!point || point[metric] == null) return [];
+    const board = point.board ?? track;
+    if ((cost && !board.costs.includes(cost)) || (style && board.playstyle !== style)) return [];
     const change = trendChange(point, metric);
     const improvement = direction * (change ?? 0);
     if ((order === "up" && improvement <= 0) || (order === "down" && improvement >= 0)) return [];
@@ -128,7 +146,7 @@ function batchScope(batch: HistoryBatch) {
 
 function reading(sample: RankSample, batch: HistoryBatch): TrendReading {
   return {
-    at: batch.capturedAt, games: sample.games, mean: sample.mean, topFourRate: sample.topFourRate,
+    at: batch.capturedAt, games: sample.games, score: trendScore(sample), mean: sample.mean, topFourRate: sample.topFourRate,
     winRate: sample.winRate, pickRate: familyPickRate(sample.games, batch.totalFinishes),
   };
 }
@@ -163,6 +181,7 @@ function qualified(point: RankSample) {
 
 export function buildCompTrendModel(history: CompTrendHistory, season: Season, boards: ReadonlyMap<string, ReadonlySet<string>>,
   active?: { build: string; effectiveAt: string; updateId: string; tierFilter?: string | string[]; trendWindowDays?: number },
+  styleFor?: (sectionId: string, teamId?: string) => TrendStyle | undefined,
 ): CompTrendModel | undefined {
   // An explicit edition and queue keep historical PBE lines out of the live view.
   const currentEra = era(season.id);
@@ -237,6 +256,7 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     const costs = [...new Set(carries.map(unit => Math.min(5, unit.cost)))].sort((a, b) => a - b);
     return [{
       id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points,
+      secondary: carries[1]?.image, playstyle: styleFor?.(series.sectionId, series.teamId),
       searchNames: [...new Set([...carries.flatMap(unit => unitSearchNames(unit)),
         ...guideBoardSearchAliases(series.sectionId, series.teamId ?? "")])],
       recommended: current && latestIsCurrent,
@@ -262,7 +282,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       if (switched) segment++;
       return { ...point, segment: segment + ":" + member.id + ":" + point.segment,
         intraday: switched ? undefined : point.intraday, previous: switched ? undefined : point.previous,
-        board: { name: member.name, href: member.href } };
+        board: { name: member.name, href: member.href, playstyle: member.playstyle, costs: member.costs,
+          image: member.image, secondary: member.secondary } };
     });
     for (const member of members) tracks.splice(tracks.indexOf(member), 1);
     tracks.push({ ...current, id: family.members[0], name: family.name, points });

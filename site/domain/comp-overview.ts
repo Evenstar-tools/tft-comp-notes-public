@@ -167,7 +167,7 @@ function heroAugmentBoard(section: Section, team: Team) {
     team.category === overviewHeroGroup.label || ("special" in team && team.special === overviewHeroGroup.label);
 }
 
-function overviewStyles(section: Section, team: Team, primary: Team, data: Season): Pick<OverviewComp, "style" | "playstyle"> {
+export function overviewStyles(section: Section, team: Team, primary: Team, data: Season): Pick<OverviewComp, "style" | "playstyle"> {
   const explicit = guidePlaystyle(section, team) ?? guidePlaystyle(section);
   if (explicit) return { style: explicit, playstyle: explicit };
   const { style, costs } = guideFacets(section, team, data);

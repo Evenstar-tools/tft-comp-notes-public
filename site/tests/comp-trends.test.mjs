@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCompTrendModel, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
+import { buildCompTrendModel, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
 
@@ -402,6 +402,32 @@ test("daily observations remain available beyond the previous 20-day chart limit
   }));
   const series = [{ ...classical, points: batches.map(batch => ({ ...classical.points[0], batchId: batch.id })) }];
   assert.deepEqual(build({ ...archive, batches, series }).days, batches.map(batch => batch.capturedAt));
+});
+
+test("performance converts actual placement points, not popularity, to a lobby baseline of 100", () => {
+  const average = { games: 500, mean: 4.5, topFourRate: .5, winRate: .125 };
+  assert.equal(trendScore(average), 100);
+  const lobby = [10, 8, 7, 6, 3, 2, 1, 0];
+  lobby.forEach((earned, i) => {
+    const sample = { mean: i + 1, topFourRate: Number(i < 4), winRate: Number(i === 0), games: 500 };
+    assert.ok(Math.abs(trendScore(sample) - 100 * earned / 4.625) < 1e-9);
+  });
+  const strong = { ...average, mean: 4.1, topFourRate: .59 };
+  assert.equal(trendScore(strong), trendScore({ ...strong, games: 500000 }));
+  assert.equal(trendScore({ ...strong, games: 250 }), (100 + trendScore(strong)) / 2);
+  const point = { score: 105.43, previous: { score: 105.36 } };
+  assert.equal(formatTrendMetric(point, "score"), "105.4");
+  assert.equal(trendChange(point, "score"), 0);
+});
+
+test("trend sorting combines the selected guide style and carry cost, independent of the score", () => {
+  const model = buildCompTrendModel(archive, season, boards, undefined, () => "84");
+  const at = model.days.at(-1);
+  const rows = (scope, fee) => selectTrendRows(model.tracks, at, "score", "value", scope, fee);
+  assert.equal(rows("style:84", 4)[0].value, trendScore(classical.points.at(-1)));
+  assert.deepEqual(rows("style:84", 3), []);
+  assert.deepEqual(rows("style:95", 4), []);
+  assert.equal(rows("all")[0].value, rows("style:84", 4)[0].value);
 });
 
 test("placement improvement, rising play rate and win rate follow separate measurements", () => {
