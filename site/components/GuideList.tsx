@@ -51,8 +51,8 @@ import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
 import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
-import { extractPublicGuideIdFromHref, type GuideEntrySource } from "@/domain/analytics";
-import { rememberGuideEntry, trackGuideView, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
+import { extractPublicGuideIdFromHref } from "@/domain/analytics";
+import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview, type HomeOverviewView } from "@/domain/home-view";
 import { compTiers, overviewMeanLabel } from "@/domain/comp-overview";
 import { moveOverviewComp, overviewPlacement, overviewPlacementKeys, placeOverviewComps, resetOverviewPlacement,
@@ -66,7 +66,6 @@ const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => m
 });
 const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
 const GuideCardBoard = dynamic(() => import("./GuideCardBoard").then(module => module.GuideCardBoard));
-const GuideQuickView = dynamic(() => import("./GuideCardBoard").then(module => module.GuideQuickView));
 
 const backupCategory = "次选";
 const tierOrder: string[] = [tierLabels.recommended, tierLabels.secondary, tierLabels.review];
@@ -191,9 +190,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const [scope, setScope] = useState<GuideSearchScope>(initial.scope ?? "all");
   const [exclude, setExclude] = useState(initial.exclude);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [quickView, setQuickView] = useState<{ key: string; home: string; guideId: string; previewId: string; source: GuideEntrySource }>();
-  const quickAnchor = useRef<{ card: HTMLElement; top: number } | null>(null);
-  const reportedQuickView = useRef<string | null>(null);
   const libraryRoot = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const [homeComposing, setHomeComposing] = useState(false);
@@ -252,14 +248,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   }
   const home = homeLink(view, active, sort);
   const homeUrl = useRef(home);
-
-  useLayoutEffect(() => {
-    const anchor = quickAnchor.current;
-    quickAnchor.current = null;
-    if (!anchor?.card.isConnected) return;
-    const shift = anchor.card.getBoundingClientRect().top - anchor.top;
-    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
-  }, [quickView]);
 
   useEffect(() => {
     const hash = window.location.hash;
@@ -1138,19 +1126,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const showLookup = Boolean(lookupGroups.length || selectedGear);
   const searching = !latest && lookupNeeded && !hasGuideMatches && lookup.phase === "loading";
 
-  useEffect(() => {
-    if (!quickView) {
-      reportedQuickView.current = null;
-      return;
-    }
-    if (quickView.home !== home) return;
-    const token = `${quickView.home}\0${quickView.key}`;
-    if (reportedQuickView.current === token) return;
-    if (!document.getElementById(quickView.previewId)) return;
-    reportedQuickView.current = token;
-    trackGuideView({ guideId: quickView.guideId, mode: "quick_view", source: quickView.source });
-  }, [quickView, home]);
-
   const inlineLookupPending = Boolean(
     lookupTerm && lookupNeeded &&
     (lookup.phase === "loading" ||
@@ -1312,18 +1287,12 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       const titleId = "guide-title-" + cardId;
       const ratingId = "guide-placement-" + cardId;
       const reviewId = "guide-review-" + cardId;
-      const previewId = "guide-quick-view-" + cardId;
-      const previewKey = cardId + ":" + team?.id;
-      const expanded = quickView?.key === previewKey && quickView.home === home;
-      const fullOpening = notes && displayOpening(notes.opening.trim());
-      const quickNote = expanded && opening && fullOpening?.startsWith(opening)
-        ? homeOpening(fullOpening.slice(opening.length).trim(), title)
-        : undefined;
+      const rosterId = "guide-roster-" + cardId;
       const strategy = team && guideStrategyLabel(section, team, data, primary);
       const heroCondition = augment && curated?.rows.find(row => row.id === augment.id);
       const conditionId = heroCondition ? `${titleId}-condition` : undefined;
       const branchId = newBranch ? `${titleId}-new-branch` : undefined;
-      const detailsIds = [rating?.games ? ratingId : "", review ? reviewId : "", conditionId, branchId].filter(Boolean).join(" ") || undefined;
+      const detailsIds = [rating?.games ? ratingId : "", review ? reviewId : "", conditionId, branchId, team ? rosterId : ""].filter(Boolean).join(" ") || undefined;
       const repeatedFormation = !needle && !alternative && repeatsFormationLabel(playstyle, strategy);
       const rollStyle = !augment && strategy && /^[1-5](?:\/[1-5])?费慢搜$/.test(strategy) ? strategy : undefined;
       const styleTag = playstyle ?? rollStyle;
@@ -1358,7 +1327,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       const conditionHeading = curated?.guideWide || cardConditions.some(row => row.recipient) ? "定阵条件" : "顶级条件";
       const ownerEntry = showTiers && team && canEditCopy ? "guide:" + team.id : undefined;
       const editingCard = !!ownerEntry && inlineCopy === ownerEntry && !ownerEditor.active;
-      return <article key={cardId} className={"guide-result" + (expanded ? " is-quick-open" : "")} id={"guide-card-" + cardId}
+      return <article key={cardId} className="guide-result" id={"guide-card-" + cardId}
         data-owner-editing={!!ownerEntry || undefined}
         data-owner-selected={editingCard || undefined}>
         <a className="guide-result-main" href={link} data-home-board={team?.id} aria-labelledby={titleId} aria-describedby={detailsIds}
@@ -1398,6 +1367,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           {gearMatches.length > 0 && <small className="guide-result-meta">带 {gearMatches.map(item => item.name).join("、")}</small>}
           {!editingCard && opening && <p>{opening}</p>}
           {needle && searchDetails && <small className="guide-result-meta">{displayTraitNames(searchDetails)}</small>}
+          {team && <GuideCardBoard team={team} data={data} roles={roles} chaseTargets={chaseTargets}
+            eager={eager && index === 0} rosterId={rosterId} />}
         </a>
         {ownerEntry && !editingCard && <div className="owner-home-card-action">
           <OwnerInlineEdit label={"编辑" + title + "的卡片文案"} onClick={() => setInlineCopy(ownerEntry)} />
@@ -1412,23 +1383,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
             <GuideConditionIcon condition={condition} size={19} />{guideConditionName(condition)}
           </a>)}
         </div>}
-        {team && <>
-          <GuideCardBoard team={team} level={boardLevel(section, team)} data={data} roles={roles} chaseTargets={chaseTargets}
-            eager={eager && index === 0} title={title} controls={previewId} expanded={expanded} strategy={strategy} onToggle={() => {
-              const card = document.getElementById("guide-card-" + cardId);
-              if (card) quickAnchor.current = { card, top: card.getBoundingClientRect().top };
-              setQuickView(expanded ? undefined : {
-                key: previewKey,
-                home,
-                guideId: section.id,
-                previewId,
-                source: needle ? "site_search" : recommended ? "home_rec" : "guide_list",
-              });
-            }} />
-          {expanded && <GuideQuickView id={previewId} team={team} data={data} roles={roles}
-            note={quickNote}
-            href={guideLink(section, team.id, homeGuideReturn(home, cardId, team.id))} />}
-        </>}
         {routes && routes.length > 1 && <nav className="guide-lineup-routes" aria-label={section.title + "的棋盘"}>
           {routes.map(board => {
             const routeReview = board.id !== team?.id && reviewFor(section.id, board.id);
@@ -1447,7 +1401,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           })}
         </nav>}
         {augment && isHeroList ? variantLinks : variantLinks &&
-          <details className="guide-family-fold" data-home-fold={"family-" + cardId} key={"variants-" + query} open={needle ? true : undefined}>
+          <details className="guide-family-fold" data-home-fold={"family-" + cardId} key={"variants-" + query}>
             <summary>变阵（{variants.length}）</summary>
             {variantLinks}
           </details>}

@@ -82,7 +82,7 @@ export function SiteNav() {
 
   function isCurrent(href: string) {
     if (href === "/") return pathname === "/" || pathname.startsWith("/guides/");
-    if (href === "/traits") return onTraitPage;
+    if (href === "/traits") return pathname === href;
     if (href === "/items") return pathname === "/items" || pathname.startsWith("/items/") || pathname === "/emblems" || pathname.startsWith("/emblems/");
     return pathname === href || pathname.startsWith(href + "/");
   }
@@ -100,7 +100,7 @@ export function SiteNav() {
       }}>
         <a className="task-notes-link" href={currentGuideNavigation("/", current)} aria-current={isCurrent("/") ? "page" : undefined}>阵容笔记</a>
         {references}
-        <details className="task-menu" data-current={referenceLinks.some(([href]) => isCurrent(href)) || undefined}>
+        <details className="task-menu" data-current={onTraitPage || referenceLinks.some(([href]) => isCurrent(href)) || undefined}>
           <summary>资料<ChevronDown size={13} aria-hidden /></summary>
           <div className="task-menu-panel">
             {references}
@@ -112,6 +112,8 @@ export function SiteNav() {
             </div>}
           </div>
         </details>
+        <a className="task-desktop-tool" href="/combos" aria-current={isCurrent("/combos") ? "page" : undefined}>凑羁绊</a>
+        <a className="task-desktop-tool" href="/traits/medley" aria-current={isCurrent("/traits/medley") ? "page" : undefined}>合奏组合</a>
         {!onTraitPage && <a className="combo-tool-link" href="/combos">史密奇解锁</a>}
         <a className="task-editor-link" href={editorHref} aria-current={pathname === editorHref ? "page" : undefined}>
           {workspace ? "工作区" : "编辑器"}

@@ -11,6 +11,14 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     await page.locator(".invitation-link input").fill("https://example.invalid/invite?token=fake");
     await page.getByRole("button", { name: "打开邀请" }).click();
     await page.getByText(/链接不完整/).waitFor();
+    const nav = page.getByRole("navigation", { name: "主要导航" });
+    await nav.getByRole("link", { name: "凑羁绊" }).click();
+    await page.getByRole("searchbox", { name: "搜棋子加手牌" }).waitFor();
+    assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["凑羁绊"]);
+    await nav.getByRole("link", { name: "合奏组合" }).click();
+    await page.getByRole("heading", { name: "合奏组合", exact: true }).waitFor();
+    assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["合奏组合"]);
+
     await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
     await page.getByRole("link", { name: "查历次改动" }).click();
     await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();

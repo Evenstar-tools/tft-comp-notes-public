@@ -71,7 +71,7 @@
   scroll-margin-top: 64px; border: none; background: none; text-align: start; font: inherit; color: inherit;
   white-space: normal; overflow-wrap: anywhere;
 }
-.aug-card:hover,.aug-card:has([aria-expanded=true]) {
+.aug-card:has(button.aug-inspect:hover),.aug-card[data-selected=true] {
   background: color-mix(in srgb, var(--raised) 55%, var(--panel));
   border-color: color-mix(in srgb, var(--aug-rarity-color, var(--accent)) 45%, var(--line));
   border-inline-start-color: var(--aug-rarity-color, var(--accent));
@@ -115,7 +115,6 @@
 .aug-stat-badge.good { background: transparent; color: light-dark(#845716, #efcd90); }
 .aug-card-effect { color: var(--muted); font-size: 14px; line-height: 1.6; white-space: pre-line; }
 .aug-card-effect strong { color: var(--text); font-weight: 700; }
-.aug-effect .aug-hero-effect-mobile { display: none; }
 .aug-card-role { display: block; margin-bottom: 2px; }
 .aug-card-hero { font-size: 14px; color: var(--text); }
 .aug-chevron { color: var(--muted); flex: none; margin-top: 4px; transition: transform .15s ease; }
@@ -139,7 +138,8 @@
 .aug-effect .hero-skill-heading h3 { margin: 0; }
 .aug-effect .hero-skill .ability-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
 .aug-effect .aug-links { gap: 4px 16px; margin-top: 2px; }
-.aug-evidence { min-width: 0; border-inline-start: 1px solid var(--line); padding-inline-start: 16px; }
+.aug-evidence { min-width: 0; }
+.aug-detail-with-stats .aug-evidence { border-inline-start: 1px solid var(--line); padding-inline-start: 16px; }
 .aug-detail h3 { font-size: 15px; margin: 0 0 7px; }
 .aug-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .aug-detail-tabs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
@@ -152,12 +152,10 @@
  .aug-heading { gap: 8px 16px; }
  .aug-pair { display: flex; flex-direction: column; }
  .aug-inspect { min-height: 64px; padding: 11px 12px; }
- .aug-card-effect { display: none; }
- .aug-effect .aug-hero-effect-mobile { display: block; }
  .aug-sort-segments { flex: 1 1 100%; }
  .aug-sort-segments button { flex: 1; min-width: 0; padding-inline: 4px; }
  .aug-detail-with-stats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
- .aug-evidence { border-inline-start: 0; border-block-start: 1px solid var(--line); padding: 10px 0 0; }
+ .aug-detail-with-stats .aug-evidence { border-inline-start: 0; border-block-start: 1px solid var(--line); padding: 10px 0 0; }
 }
 @media (max-width: 580px) {
  .aug-filter-card { gap: 12px; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
@@ -197,17 +195,14 @@
 .aug-source-method summary { color:var(--accent);cursor:pointer; }
 .aug-source-method > p { background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 12px; }
 @media (min-width:761px) {
- .aug-pair > .aug-detail-panel[data-effect-only] { grid-column: 1; }
- .aug-pair > .aug-card:nth-of-type(2) + .aug-detail-panel[data-effect-only] { grid-column: 2; }
- .aug-pair:only-child > .aug-card:only-of-type + .aug-detail-panel[data-effect-only] { grid-column: 1 / -1; }
- .aug-detail-panel:not([data-effect-only]) { position: relative; }
- .aug-detail-panel:not([data-effect-only])::before {
+ .aug-detail-panel { position: relative; }
+ .aug-detail-panel::before {
    content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0;
    width: calc((100% - var(--aug-column-gap)) / 2); height: 2px; border-radius: 10px 10px 0 0;
    background: var(--accent); pointer-events: none;
  }
- .aug-card:nth-of-type(2) + .aug-detail-panel:not([data-effect-only])::before { inset-inline: auto 0; }
- .aug-pair:only-child > .aug-card:only-of-type + .aug-detail-panel:not([data-effect-only])::before { width: 100%; }
+ .aug-card:nth-of-type(2) + .aug-detail-panel::before { inset-inline: auto 0; }
+ .aug-pair:only-child > .aug-card:only-of-type + .aug-detail-panel::before { width: 100%; }
 }
 .aug-return,.aug-snapshot-meta a,.aug-stat-name a,.aug-pick-results a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .aug-stat-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }

@@ -61,7 +61,7 @@ function Icon({entry}: {entry: AugmentEntry}) {
 
 function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
   entry: AugmentEntry; cardId: string; sample?: AugmentBoard; results: SelectionRow[];
-  expanded: boolean; onClick: () => void;
+  expanded: boolean; onClick?: () => void;
 }) {
   const hero = currentHeroAugments.get(entry.apiName);
   const heroName = hero && augmentUnits.get(entry.apiName)?.name;
@@ -75,9 +75,7 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
   const roundsId = entry.rounds.length ? cardId + "-rounds" : undefined;
   const statsId = hasStats ? cardId + "-stats" : undefined;
 
-  return <button id={cardId} type="button" className="aug-inspect" aria-expanded={expanded}
-    aria-label={name + " · " + entry.rarity} aria-describedby={[roundsId, effectId, statsId].filter(Boolean).join(" ")}
-    aria-controls={expanded ? "info-" + entry.id : undefined} onClick={onClick}>
+  const body = <>
     <span className="aug-card-head">
       <span className="aug-card-identity">
         <Icon entry={entry}/>
@@ -103,14 +101,18 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
           </span>
           {boardMean != null && sample && <span className="aug-card-stat-note">{formatGameCount(sample.games)} 场</span>}
         </span>}
-        <ChevronDown className="aug-chevron" size={15} aria-hidden="true"/>
+        {onClick && <ChevronDown className="aug-chevron" size={15} aria-hidden="true"/>}
       </span>
     </span>
     <span className="aug-card-effect" id={effectId}>
       {hero && <strong className="aug-card-role">{hero.baseRole} → {hero.role}</strong>}
       <EffectText text={hero?.effect ?? entry.effect}/>
     </span>
-  </button>;
+  </>;
+  return onClick ? <button id={cardId} type="button" className="aug-inspect" aria-expanded={expanded}
+    aria-label={name + " · " + entry.rarity} aria-describedby={[roundsId, effectId, statsId].filter(Boolean).join(" ")}
+    aria-controls={expanded ? "info-" + entry.id : undefined} onClick={onClick}>{body}</button>
+    : <div id={cardId} className="aug-inspect">{body}</div>;
 }
 
 function Detail({ entry, guide, samples, results, returnTo }: {
@@ -118,7 +120,6 @@ function Detail({ entry, guide, samples, results, returnTo }: {
 }) {
   const heroAugment = currentHeroAugments.get(entry.apiName);
   const heroUnit = augmentUnits.get(entry.apiName);
-  const effect = heroAugment?.effect ?? entry.effect;
   const battleSamples = heroAugment ? samples.filter(sample => sample.games > 0) : samples;
   const [panel, setPanel] = useState<"picks" | "boards">(results.length ? "picks" : "boards");
   const hasBoards = battleSamples.length > 0;
@@ -126,22 +127,18 @@ function Detail({ entry, guide, samples, results, returnTo }: {
   const boardLinks = guide && Object.fromEntries(Object.entries(guide.boardNames).map(([teamId, label]) =>
     [teamId, { label, href: guideLink(guide.sectionId, teamId, returnTo) }],
   ));
-  return <div className={"aug-detail" + (heroAugment || hasBoards || hasResults ? " aug-detail-with-stats" : "")}>
-    <div className="aug-effect">
-      {heroAugment && effect && effect !== heroAugment.ability &&
-        <p className="aug-hero-effect-mobile"><EffectText text={effect} /></p>}
-      {heroAugment && heroUnit ? <HeroSkill unit={heroUnit} augment={heroAugment} defaultAugmented showGear={false}/> : heroAugment ? <>
-        <strong>{heroAugment.baseRole} → {heroAugment.role}</strong>
-        <p>{heroAugment.ability}</p>
-      </> : <p>{entry.effect}</p>}
-      {heroAugment && <nav className="aug-links" aria-label="相关资料">
+  return <div className={heroAugment ? "aug-detail aug-detail-with-stats" : "aug-detail"}>
+    {heroAugment && <div className="aug-effect">
+      {heroUnit ? <HeroSkill unit={heroUnit} augment={heroAugment} defaultAugmented showGear={false}/>
+        : <p>{heroAugment.ability}</p>}
+      <nav className="aug-links" aria-label="相关资料">
         <a href={heroAugmentProfileLink(heroAugment)}>对照常规技能</a>
         {heroAugment.effect && <a href={rankedHeroAugmentSources.effects} target="_blank" rel="noreferrer">正式服强化效果 ↗</a>}
         {heroAugment.effect && heroAugment.ability !== heroAugment.effect &&
           <a href={rankedHeroAugmentSources.skills} target="_blank" rel="noreferrer">技能数值来源 ↗</a>}
-      </nav>}
-    </div>
-    {(heroAugment || hasBoards || hasResults) && <div className="aug-evidence">
+      </nav>
+    </div>}
+    <div className="aug-evidence">
       {heroAugment && <HeroAugmentGear augment={heroAugment} />}
       {hasBoards && hasResults && <div className="aug-detail-tabs" role="group" aria-label="海克斯战绩口径">
         <button type="button" aria-pressed={panel === "picks"} onClick={() => setPanel("picks")}>选取战绩</button>
@@ -159,7 +156,7 @@ function Detail({ entry, guide, samples, results, returnTo }: {
         {!hasResults && <h3>主 C 出装战绩</h3>}
         <AugmentBoardBuilds boards={battleSamples} boardLinks={boardLinks}/>
       </section>}
-    </div>}
+    </div>
   </div>;
 }
 
@@ -257,17 +254,17 @@ function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">)
       </div>
       <p className={query || rarity || round || kind || sort === "board" ? "aug-result-count" : "sr-only"} role="status">{rows.length} 个强化{sort==="board" && " · 取各强化场数最多的配装"}</p>
       <div className="aug-list">{pairs.map(pair => <div className="aug-pair" key={pair[0].entry.id}>{pair.map(({ entry, gear }) => {
-        const expanded = open === entry.id;
         const boards = samples[entry.english] ?? [];
         const results = selectionById.get(entry.id) ?? [];
-        const effectOnly = !currentHeroAugments.get(entry.apiName) && !boards.length && !results.length;
+        const hasDetail = !!currentHeroAugments.get(entry.apiName) || boards.length > 0 || results.length > 0;
+        const expanded = hasDetail && open === entry.id;
         const cardId = augmentCardId(entry.id);
         const guide = guides[entry.apiName];
         const returnTo = augmentUrl({ ...filters, id: entry.id, limit: String(visibleLimit) }) + "#" + cardId;
         return <Fragment key={entry.id}>
-          <article className={"aug-card " + rarityClass(entry.rarity)}>
+          <article className={"aug-card " + rarityClass(entry.rarity)} data-selected={entry.id === open || undefined}>
             <AugmentCard entry={entry} cardId={cardId} sample={representative[entry.english]} results={results}
-              expanded={expanded} onClick={() => choose(entry.id)}/>
+              expanded={expanded} onClick={hasDetail ? () => choose(entry.id) : undefined}/>
             {(gear || guide) && <div className="aug-actions">
               {gear && <span className="aug-preset">{gear.label}
                 {gear.items.map((id, i) => {
@@ -278,7 +275,7 @@ function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">)
               {guide && <a href={guideLink(guide.sectionId, guide.primaryTeamId, returnTo)}>{guide.title}</a>}
             </div>}
           </article>
-          {expanded && <div id={"info-" + entry.id} className="aug-detail-panel" data-effect-only={effectOnly || undefined}>
+          {expanded && <div id={"info-" + entry.id} className="aug-detail-panel">
             <Detail entry={entry} guide={guide} samples={boards} results={results} returnTo={returnTo}/>
           </div>}
         </Fragment>;

@@ -120,12 +120,23 @@ body:has(.site-search-dialog[open]) {overflow:hidden}
 @media(min-width:941px){
   body:has(.guide-reader) .site-header {position:sticky;top:0;z-index:20}
 }
+@media (min-width:1101px) {
+  .task-nav > .task-desktop-tool[href="/combos"] {margin-inline-start:10px}
+  .task-nav > .task-desktop-tool[href="/combos"]::before {
+    content:"";position:absolute;inset-inline-start:-5px;height:16px;border-inline-start:1px solid var(--line);
+  }
+}
+@media (min-width:941px) and (max-width:1100px) {
+  .task-nav {gap:2px}
+  .task-nav > a {padding-inline:5px;min-width:44px;font-size:.875rem}
+  .task-nav > .task-notes-link {margin-inline-end:0}
+}
 @media(max-width:940px){
   body:has(.editor) .site-header {position:relative}
   .masthead-name {font-size:clamp(1rem,4.65vw,1.125rem)}
   .masthead-season {font-size:.6875rem}
   .masthead-inner {grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"brand search" "sections sections"}
-  .masthead-tools > :is(.theme-toggle,.studio-nav),.task-nav > .task-reference-link {display:none}
+  .masthead-tools > :is(.theme-toggle,.studio-nav),.task-nav > :is(.task-reference-link,.task-desktop-tool) {display:none}
   .task-nav {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;gap:0}
   .task-nav > :is(.task-editor-link,.combo-tool-link) {display:flex}
   .task-nav > .task-notes-link {margin:0}

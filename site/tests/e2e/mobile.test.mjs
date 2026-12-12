@@ -58,11 +58,13 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     assert.equal(await evelynn.getAttribute("data-core"), "副C");
     const evelynnItems = ["TFT_Item_UnstableConcoction", "TFT_Item_JeweledGauntlet", "TFT_Item_RabadonsDeathcap"];
     assert.deepEqual(await cardItems(evelynn), evelynnItems);
-    await rerollCard.getByRole("button", { name: /快看棋盘/ }).click();
-    const quickEvelynn = rerollCard.locator('.guide-quick-view li[data-unit-id="evelynn"]');
-    await quickEvelynn.getByText("副C · 3 星", { exact: true }).waitFor();
-    assert.deepEqual(await cardItems(quickEvelynn), evelynnItems);
+    const rerollTeam = await rerollCard.locator(".guide-result-main").getAttribute("data-home-board");
+    await evelynn.click();
+    await guest.locator(`[data-guide-team-id="${rerollTeam}"]`).waitFor();
     await assertNoHorizontalOverflow(guest);
+    await guest.goBack();
+    await evelynn.waitFor();
+    assert.equal(await guest.getByRole("searchbox", { name: "搜索阵容" }).inputValue(), "非主流奇亚娜伊芙琳");
 
     for (const [width, columns] of [[390, 4], [320, 3]]) {
       await guest.setViewportSize({ ...mobile, width });

@@ -98,7 +98,7 @@
   flex-wrap: wrap;
 }
 .medley-search {
-  flex: 1 1 320px;
+  flex: 1 1 170px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -140,31 +140,6 @@
   color: var(--muted);
 }
 .medley-clear:hover { background: var(--raised); color: var(--text); }
-
-.medley-segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--m-subtle);
-  gap: 2px;
-}
-.medley-segmented button {
-  border: 0;
-  background: transparent;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 6px;
-  font-size: .8rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.medley-segmented button:hover { color: var(--text); background: transparent; }
-.medley-segmented button[aria-pressed="true"] {
-  background: var(--panel);
-  color: var(--accent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .07);
-}
 
 .medley-toolbar-sub {
   display: flex;
@@ -728,7 +703,6 @@
   .medley-gc-top-fit strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
   .medley-toolbar-card { padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
   .medley-search { min-height: 44px; background: var(--panel); }
-  .medley-segmented button { min-height: 38px; padding-inline: 8px; font-size: .875rem; }
   .medley-toolbar-sub { font-size: .875rem; line-height: 1.55; }
   .medley-count { white-space: normal; }
   .medley-gc-unit > span { font-size: .8125rem; line-height: 1.35; text-wrap: balance; }

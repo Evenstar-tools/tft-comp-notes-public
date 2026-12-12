@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, ChevronDown, SquarePen } from "lucide-react";
+import { ArrowLeft, ChevronDown, SquarePen } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { season, traitMap, unitLabel } from "@/data";
 import type { HeroGuideIndex } from "@/domain/hero-guides";
@@ -89,8 +89,6 @@ export function HeroProfile({ unit, guides, retryGuides, boardId, selectBoard, s
             </div>
           </div>
         </div>
-        {unit.splashImage && <a className="hero-profile-art" href={unit.splashImage}
-          target="_blank" rel="noreferrer" aria-label="查看高清原画" title="查看高清原画"><ArrowUpRight size={17} aria-hidden /></a>}
       </header>
       <nav className="hero-profile-jump" aria-label="定位英雄资料" onClick={event => {
         if (!(event.target instanceof HTMLAnchorElement) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
