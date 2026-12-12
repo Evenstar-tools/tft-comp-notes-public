@@ -6,7 +6,8 @@ import { usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
 import type { WebGuideSummary } from "@/server/web-guides";
 import { detectWebGuideRoles, webGuideCategories, webGuidePlaystyles, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
-import { jsonPost, request } from "./api";
+import { contentHistoryTime, serializeContentFields } from "@/domain/content-history";
+import { jsonPost, request, RequestError } from "./api";
 import { ContentHistoryPanel } from "./ContentHistory";
 import { useCan } from "./OwnerSession";
 import { WebGuideBoardStats } from "./WebGuideBoardStats";
@@ -130,7 +131,9 @@ export function WebGuidePanel() {
         <WebGuideBoardStats boards={guide.boards} />
         <small>/guides/{guide.slug} · {guide.updatedBy} · {new Date(guide.updatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}</small>
       </div>
-      <span className={"web-guide-status " + guide.status}>{statusLabels[guide.status]}</span>
+      <span className={"web-guide-status " + guide.status}>{statusLabels[guide.status]}
+        {guide.status === "changed" && <small> · {guide.liveRevision ? "线上 v" + guide.liveRevision : "旧快照"} / 草稿 v{guide.revision}</small>}
+      </span>
       <button type="button" disabled={busy} onClick={() => open(guide.slug)} aria-label={"打开 " + guide.title}>打开</button>
     </li>)}</ul>}
   </section>;
@@ -164,7 +167,29 @@ export function WebGuidePanel() {
     setIssues(null);
   });
 
-  const pageStatus = guides?.find(guide => guide.slug === form.slug)?.status;
+  const summary = guides?.find(guide => guide.slug === form.slug);
+  const pageStatus = summary?.status;
+  const changePublication = (action: "delete" | "unpublish") => run(async () => {
+    if (!summary || revision !== summary.revision) throw new Error("草稿已更新，请返回列表重新打开。");
+    const { slug, updatedAt, publicationId } = summary;
+    try {
+      await request("/api/web-guides", jsonPost({ action, slug, revision, updatedAt, publicationId }));
+    } catch (reason) {
+      if (!(reason instanceof RequestError && reason.status === 409)) throw reason;
+      const list = await request<{ guides: WebGuideSummary[] }>("/api/web-guides");
+      const latest = list.guides.find(guide => guide.slug === slug);
+      if (!latest) throw new Error("这篇草稿已移除，当前操作已停止。");
+      const remote = (await loadDraft(slug)).draft;
+      const changed = Object.keys(historyLabels).filter(key => {
+        const field = key as keyof WebGuideDraft;
+        return serializeContentFields(savedDraft?.[field]) !== serializeContentFields(remote[field]);
+      }).map(key => historyLabels[key]);
+      throw new Error(`操作已停止。本页 v${revision}（${contentHistoryTime(updatedAt)}），${latest.updatedBy} 最新 v${latest.revision}（${contentHistoryTime(latest.updatedAt)}）。${changed.length ? "变更项：" + changed.join("、") : "发布状态或版本已变化"}。请返回列表重新打开核对。`);
+    }
+    if (action === "delete") setForm(null);
+    else setStatus("已下线，草稿仍保留。");
+    await refresh().catch(() => setError("已提交，列表暂时未更新，请重新加载核对。"));
+  });
   const textOnPage = !isNew && pageStatus !== undefined && pageStatus !== "draft";
   async function restore(id: string) {
     setBusy(true); setError(""); setStatus(""); setPublished("");
@@ -179,7 +204,7 @@ export function WebGuidePanel() {
   }
   const header = <>
     <div className="web-guide-toolbar">
-      <button type="button" className="ghost" disabled={busy} onClick={() => { setForm(null); setError(""); setStatus(""); }}>← 返回列表</button>
+      <button type="button" className="ghost" disabled={busy} onClick={() => { setForm(null); setError(""); setStatus(""); void refresh().catch(reason => setError(reason.message)); }}>← 返回列表</button>
       <h2>{isNew ? "新建攻略" : form.title}</h2>
     </div>
     {!isNew && savedDraft && <ContentHistoryPanel key={form.slug} url={"/api/web-guides?history=" + encodeURIComponent(form.slug)}
@@ -294,17 +319,9 @@ export function WebGuidePanel() {
           await refresh();
         })}>发布上线</button>}
       {guides?.some(guide => guide.slug === form.slug && (guide.status === "live" || guide.status === "changed")) &&
-        <button type="button" disabled={busy} onClick={() => window.confirm("下线后访客将看不到这篇攻略，草稿保留。确定下线？") && run(async () => {
-          await request("/api/web-guides", jsonPost({ action: "unpublish", slug: form.slug }));
-          setStatus("已下线，草稿仍保留。");
-          await refresh();
-        })}>下线</button>}
+        <button type="button" disabled={busy} onClick={() => window.confirm("下线后访客将看不到这篇攻略，草稿保留。确定下线？") && changePublication("unpublish")}>下线</button>}
       {revision !== null && !guides?.some(guide => guide.slug === form.slug && (guide.status === "live" || guide.status === "changed")) &&
-        <button type="button" className="ghost" disabled={busy} onClick={() => window.confirm("删除这篇草稿？") && run(async () => {
-          await request("/api/web-guides", jsonPost({ action: "delete", slug: form.slug }));
-          setForm(null);
-          await refresh();
-        })}>删除草稿</button>}
+        <button type="button" className="ghost" disabled={busy} onClick={() => window.confirm("删除这篇草稿？") && changePublication("delete")}>删除草稿</button>}
     </div>
   </section>;
 }

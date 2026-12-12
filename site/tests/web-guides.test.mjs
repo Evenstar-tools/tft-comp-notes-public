@@ -199,6 +199,85 @@ test("site search returns a guide nickname first and retains a title with the sa
   ]);
 });
 
+test("home and global search require the queried wearer and item on the same piece", async () => {
+  const { performSiteSearch } = await import("../server/site-search.ts");
+  const { matchHomeGuide } = await import("../domain/home-guide-search.ts");
+  const { makeItemSearchTerms } = await import("../domain/item-search.ts");
+  const itemTerms = makeItemSearchTerms(season.items, item => [item.name]);
+  const local = (section, query) => matchHomeGuide(query, {
+    section, data: section.gameData ?? season, catalog: season, teams: section.teams, itemTerms, isTransition: () => false,
+  });
+  const query = "金克丝携带羊刀";
+  const single = await performSiteSearch(query, undefined, preview);
+  const narrowed = await performSiteSearch("八级 + " + query, undefined, preview);
+  assert.deepEqual(single.groups.map(group => group.kind), ["guides", "heroes", "gear"]);
+  const allIds = new Set(single.groups[0].hits.flatMap(hit => [hit.id, ...(hit.variants ?? []).map(board => board.id)]));
+  for (const slug of ["jazz-jinx", "ionic-jinx", "bodyguard-tibbers"]) {
+    const hit = narrowed.groups[0].hits.find(board => board.href === "/guides/" + slug + "?team=lv8");
+    assert.ok(hit && allIds.has(hit.id), slug);
+    const section = structuredClone(preview.sections.find(row => row.teams?.some(team => team.id === hit.id)));
+    const board = section.teams.find(team => team.id === hit.id);
+    section.teams = [board];
+    section.team = board;
+    section.primaryTeamId = board.id;
+    assert.equal(local(section, query)[0]?.board.id, board.id);
+    const blade = "TFT_Item_GuinsoosRageblade";
+    for (const piece of board.pieces) if (piece.unitId === "jinx") piece.items = piece.items.filter(id => id !== blade);
+    board.pieces.find(piece => piece.unitId !== "jinx").items.push(blade);
+    assert.equal(local(section, query).length, 0);
+    const split = await performSiteSearch(query, undefined, { ...preview, sections: [section] });
+    assert.ok(!split.groups.some(group => group.kind === "guides"));
+  }
+});
+
+test("opening aliases link to the matching stage and retain the source sentence", async () => {
+  const { performSiteSearch } = await import("../server/site-search.ts");
+  const { matchHomeGuide } = await import("../domain/home-guide-search.ts");
+  const section = preview.sections.find(row => row.id === "bodyguard-jax-seraphine");
+  for (const query of ["免费 D", "免费刷新"]) {
+    const result = await performSiteSearch(query, undefined, preview);
+    const hit = result.groups[0].hits.find(row => row.href === "/guides/bodyguard-jax-seraphine?team=lv6");
+    assert.match(hit.advice, /免费(?:刷新|\s*d)/i);
+    const home = matchHomeGuide(query, { section, data: season, catalog: season, teams: section.teams, isTransition: () => false });
+    assert.equal(home[0].board.id, hit.id);
+    assert.match(home[0].context, /免费(?:刷新|\s*d)/i);
+  }
+  const result = await performSiteSearch("八级 + 免费D", undefined, preview);
+  assert.equal(result.groups.length, 0);
+  assert.ok(result.relaxed.some(row => row.query === "免费D" && row.count > 0));
+});
+
+test("published search keeps all boards, validates shared followups and distinguishes a source outage", async () => {
+  const { performSiteSearch } = await import("../server/site-search.ts");
+  const { readSearchContext } = await import("../server/search-request.ts");
+  const search = (query, previous) => performSiteSearch(query, undefined, preview, { previous });
+  const shared = result => readSearchContext(JSON.stringify(result.context));
+  let result = await search("八级");
+  assert.ok(result.groups[0].hits.length > 6 && result.groups[0].hits.some(hit => hit.variants?.length));
+  const terms = ["排除艾希", "排除琴女", "排除天使", "排除阿狸", "排除金克丝"];
+  for (const term of terms) result = await search("那" + term + "呢", shared(result));
+  const direct = await search(["八级", ...terms].join(" + "));
+  assert.deepEqual(shared(result), shared(direct));
+  assert.deepEqual(result.groups, direct.groups);
+  assert.deepEqual(result.context.boardLookup.terms, terms);
+  const jinx = new Set(preview.sections.flatMap(section => (section.teams ?? []).filter(team =>
+    team.pieces.some(piece => piece.unitId === "jinx")).map(team => team.id)));
+  assert.ok(result.groups[0].hits.every(hit => [hit, ...(hit.variants ?? [])].every(board => !jinx.has(board.id))));
+  const gear = await search("那八级呢", shared(await search("我合了羊刀")));
+  assert.equal(gear.context.item, "TFT_Item_GuinsoosRageblade");
+  assert.equal(gear.context.level, 8);
+  assert.equal(readSearchContext('{"level":999}'), undefined);
+  const down = await performSiteSearch("84 + 八级 + 金克丝", undefined, null);
+  assert.equal(down.unavailable, true);
+  assert.deepEqual(down.groups.map(group => group.kind), ["heroes"]);
+  assert.doesNotMatch(down.answer, /暂无|没有匹配/);
+  assert.ok((await search(down.query)).groups[0].hits.length);
+  const partial = await performSiteSearch("金克丝", undefined, null);
+  assert.equal(partial.unavailable, true);
+  assert.ok(partial.groups.some(group => group.kind === "heroes"));
+  assert.ok(!partial.groups.some(group => group.kind === "guides"));
+});
+
 test("web guide board stats use the current bound fixed-board sample and its display threshold", async () => {
   const { allowsWebGuideStats, currentFixedBoardStats } = await import("../domain/guide-placement.ts");
   const { webGuideBoardStatsText } = await import("../domain/web-guide.ts");
@@ -262,6 +341,27 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
 
     const live = await publishedSnapshotSource();
     assert.equal(live.repository, true, "the live site still follows the repository bundle");
+    await t.test("owner export keeps the text revision captured with the board when another editor publishes", async () => {
+      const { GET: readExport } = await import("../app/api/owner/export/route.ts");
+      const execute = client.execute.bind(client);
+      const hook = t.mock.method(client, "execute", async query => {
+        const result = await execute(query);
+        if (query.sql?.includes("WITH revisions AS")) {
+          await execute("INSERT INTO owner_content VALUES ('s19-live','web-ashe-lulu',2,1,'{\"title\":\"另一个版本\"}','{\"private\":true}')");
+        }
+        return result;
+      });
+      try {
+        const result = await (await readExport(new Request("http://127.0.0.1/api/owner/export"))).json();
+        assert.equal(result.publicationId, live.publication.id);
+        assert.equal(result.ownerRevision, 0);
+        assert.equal(result.content.guides.length, 0);
+        assert.equal((await execute("SELECT count(*) AS n FROM owner_content")).rows[0].n, 1);
+      } finally {
+        hook.mock.restore();
+        await execute("DELETE FROM owner_content WHERE target='web-ashe-lulu'");
+      }
+    });
     const webSection = live.publication.sections.find(section => section.id === "web-ashe-lulu");
     assert.equal(webSection.title, "网页冰露");
     assert.match(webSection.blocks.at(-1).text, /\n副C：璐璐。/);
@@ -286,11 +386,33 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
 
     await assert.rejects(publishSections("draft", ["x"], [], actor), { status: 409 });
 
-    assert.equal((await post({ action: "delete", slug: guide.slug })).status, 409, "a live guide is taken offline first");
-    assert.equal((await post({ action: "unpublish", slug: guide.slug })).status, 200);
+    const summary = async () => (await (await GET(new Request("http://127.0.0.1/api/web-guides"))).json()).guides[0];
+    const change = (action, { slug, revision, publicationId, updatedAt }) => post({ action, slug, revision, publicationId, updatedAt });
+    const before = await summary();
+    assert.equal((await change("delete", before)).status, 409, "a live guide is taken offline first");
+    assert.equal((await change("unpublish", list.guides[0])).status, 409, "old snapshot cannot take a guide offline");
+    const revisedGuide = { ...guide, title: "新版冰露", boards: [{ teamId: team.id, carry: ["ashe"], tank: ["annie"] }] };
+    assert.equal((await post({ action: "save", revision: 2, guide: revisedGuide })).status, 200);
+    assert.equal((await change("unpublish", before)).status, 409, "even an unpublished edit invalidates withdrawal");
+    assert.equal((await post({ action: "publish", slug: guide.slug, revision: 3, confirmWarnings: true })).status, 200);
+    assert.equal((await change("unpublish", before)).status, 409);
+    const newer = await summary();
+    assert.equal(newer.liveRevision, 3);
+    const { restorePublication } = await import("../server/publication.ts");
+    await restorePublication(before.publicationId, newer.publicationId);
+    const rolledBack = await summary();
+    assert.equal(rolledBack.liveRevision, 2);
+    assert.equal(rolledBack.revision, 3);
+    assert.equal(rolledBack.status, "changed");
+    assert.equal((await change("unpublish", rolledBack)).status, 200);
     assert.ok(!(await publishedSnapshotSource()).publication.sections.some(section => section.id === "web-ashe-lulu"));
-    assert.equal((await (await GET(new Request("http://127.0.0.1/api/web-guides"))).json()).guides[0].status, "offline");
-    assert.equal((await post({ action: "delete", slug: guide.slug })).status, 200);
+    const offline = await summary();
+    assert.equal(offline.status, "offline");
+    assert.equal((await post({ action: "save", revision: 3, guide: revisedGuide })).status, 200);
+    assert.equal((await change("delete", offline)).status, 409);
+    const latest = await summary();
+    assert.equal(latest.revision, 4);
+    assert.equal((await change("delete", latest)).status, 200);
 
     const variant = board("另一路线");
     await client.execute({ sql: "INSERT INTO teams (id, owner_id, body, revision, updated_at) VALUES (?,?,?,1,?)",

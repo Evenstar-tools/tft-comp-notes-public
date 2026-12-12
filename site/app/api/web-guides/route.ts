@@ -7,12 +7,14 @@ import { deleteWebGuide, freeWebGuideSlug, listWebGuides, publishWebGuide, readW
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
 const slug = z.string().min(1).max(60);
+const change = { slug, revision: z.number().int().positive(), updatedAt: z.number().int().nonnegative(),
+  publicationId: z.string().min(1).max(160) };
 const action = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("save"), revision: z.number().int().positive().nullable(), guide: webGuideInput }),
   z.strictObject({ action: z.literal("publish"), slug, revision: z.number().int().positive(), confirmWarnings: z.boolean() }),
   z.strictObject({ action: z.literal("restore"), slug, id: z.string().uuid(), revision: z.number().int().positive() }),
-  z.strictObject({ action: z.literal("unpublish"), slug }),
-  z.strictObject({ action: z.literal("delete"), slug }),
+  z.strictObject({ action: z.literal("unpublish"), ...change }),
+  z.strictObject({ action: z.literal("delete"), ...change }),
 ]);
 
 export async function GET(request: Request) {
@@ -29,7 +31,7 @@ export async function GET(request: Request) {
     if (history !== null) {
       const parsed = slug.safeParse(history);
       if (!parsed.success) throw new ApiError(400, "网址短名无效");
-      return Response.json(await readWebGuideHistory(parsed.data), { headers });
+      return Response.json(await readWebGuideHistory(parsed.data, params), { headers });
     }
     const requested = params.get("slug");
     if (requested !== null) return Response.json(await readWebGuide(requested), { headers });
@@ -53,14 +55,14 @@ export async function POST(request: Request) {
     assertCan(user, "publish");
     if (body.action === "save") return Response.json(await saveWebGuide(user, body.guide, body.revision), { headers });
     if (body.action === "delete") {
-      await deleteWebGuide(user, body.slug);
+      await deleteWebGuide(user, body);
       return Response.json({ deleted: true }, { headers });
     }
     if (body.action === "publish") {
       const section = await publishWebGuide(user, body.slug, body.revision, body.confirmWarnings);
       return Response.json({ published: section.id }, { headers });
     }
-    await unpublishWebGuide(user, body.slug);
+    await unpublishWebGuide(user, body);
     return Response.json({ unpublished: true }, { headers });
   } catch (error) {
     return apiError(error, request);

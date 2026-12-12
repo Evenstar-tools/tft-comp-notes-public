@@ -25,7 +25,7 @@ const build = name => ({ unit: apiId(name), num_items: 3, count: 100,
 const counts = [15, 15, 15, 15, 10, 10, 10, 10];
 
 function collect(t, { model = 430, missingGroup = false, mainBoardChanged = false, roleOnly = false,
-  ownerRosterChanged = false, incompatibleVariants = false, widespread = false, reviewHold = false } = {}) {
+  ownerRosterChanged = false, incompatibleVariants = false, widespread = false, reviewHold = false, isolated = 0, recovering = false } = {}) {
   const cwd = mkdtempSync(join(site, ".family-refresh-test-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const dir of ["data", "scripts", "domain"]) mkdirSync(join(cwd, dir));
@@ -40,6 +40,11 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   const names = [...graves, ...vayne, "Ahri"];
   const seasonId = "s19-live-19.1.0.6072346";
   const mapped = [...bindings];
+  if (isolated) for (let index = 0; index < 13; index++) {
+    const row = binding(String(430100 + index), "测试路线" + index, "extra-" + index, vayne, "vayne");
+    if (index < 2) row.reviewHold = true;
+    mapped.push(row);
+  }
   if (reviewHold) mapped[0] = { ...mapped[0], reviewHold: true };
   if (widespread) mapped.push(binding("430036", "另一路线", "third", vayne, "vayne"));
   if (incompatibleVariants) mapped[0] = { ...mapped[0], landingTeamId: "landing-wrong",
@@ -54,6 +59,10 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   const previous = { ...scope, seasonId, model: 430, patch: "19.1", build: "6070000", days: 3,
     source: "MetaTFT", sourceUrl: "https://www.metatft.com/comps", rankedScope: "international",
     updatedAt: "2026-12-03T00:00:00.000Z", totalFinishes: mapped.length * 100, rows: oldRows };
+  if (recovering) {
+    previous.rows = previous.rows.slice(1);
+    previous.isolatedBindings = [{ clusterId: "430029" }];
+  }
   write("data/guide-family-stats.json", previous);
   const board = (sectionId, teamId, carryId) => ({ edition: seasonId, sectionId, teamId,
     units: [carryId], roles: [{ label: "主C", units: [carryId] }] });
@@ -66,7 +75,11 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
     board("graves", "shared-good", "graves"), board("graves", "shared-wrong", "aurora"));
   write("catalog.json", { seasonId, boards });
   const groups = { "430014": { units_string: vayne.map(apiId).join(", "), builds: [build("Vayne")] } };
-  const unchangedRoster = reviewHold || roleOnly || mainBoardChanged || ownerRosterChanged || incompatibleVariants;
+  if (isolated) for (const row of mapped.slice(2)) {
+    if (isolated === 4 && row.clusterId === "430102") continue;
+    groups[row.clusterId] = groups["430014"];
+  }
+  const unchangedRoster = recovering || reviewHold || roleOnly || mainBoardChanged || ownerRosterChanged || incompatibleVariants;
   if (!missingGroup) groups["430029"] = {
     units_string: (unchangedRoster ? graves : graves.map(name => name === "Graves" ? "Ahri" : name)).map(apiId).join(", "),
     builds: unchangedRoster && !roleOnly ? [build("Graves")] : [build("Aurora"), build("Taliyah")],
@@ -184,6 +197,10 @@ test("the collector rejects widespread drift even with a verified binding left",
   assert.match(result.stderr, /待复核体系 2 项超过本批隔离上限 1/);
   assert.equal(hasStats, false);
   assert.equal(read("review.json").isolatedBindings.length, 2);
+  const diagnostic = read("diagnostics/review.json");
+  assert.equal(diagnostic.review.length, 2);
+  assert.match(diagnostic.capacity, /剩余 0.*停止发布/);
+  assert.equal("catalogPublishedAt" in diagnostic || "statsUrl" in diagnostic || "queue" in diagnostic, false);
 });
 
 test("the collector still fails the batch on a new model", t => {
@@ -193,4 +210,25 @@ test("the collector still fails the batch on a new model", t => {
   assert.equal(hasStats, false);
   assert.equal(read("review.json").model, 431);
   assert.equal(read("trends.json").batches.length, 1);
+});
+
+test("three held or drifting groups warn, a fourth stops the batch with a public review list", async t => {
+  for (const isolated of [3, 4]) await t.test(String(isolated), sub => {
+    const { read, hasStats, result } = collect(sub, { isolated });
+    const report = read("diagnostics/review.json");
+    assert.equal(report.review.length, isolated);
+    assert.equal(report.review.filter(row => row.reviewHold).length, 2);
+    assert.match(report.capacity, /剩余 0/);
+    assert.equal(result.status, isolated === 3 ? 0 : 1, result.stderr);
+    assert.equal(hasStats, isolated === 3);
+    if (isolated === 4) assert.equal(read("trends.json").batches.length, 1);
+  });
+});
+
+test("a formerly isolated representative must match the live anchor and leave restoration evidence", t => {
+  const { result, read } = collect(t, { recovering: true });
+  assert.equal(result.status, 0, result.stderr);
+  const evidence = read("review.json").review.find(entry => entry.id === "430029" && entry.match === "exact");
+  assert.equal(evidence.teamId, "graves-board");
+  assert.deepEqual(evidence.roster, graves.map(apiId).sort());
 });

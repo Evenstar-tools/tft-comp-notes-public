@@ -51,13 +51,18 @@ export async function GET(request: Request) {
         sections: snapshotChanges(current, target), webEdits: await listWebEdits(target, "published") };
       return Response.json(preview, { headers });
     }
+    const before = new URL(request.url).searchParams.get("before");
+    if (before !== null && !z.string().uuid().safeParse(before).success) throw new ApiError(400, "快照分页位置无效");
     const history = await database()
       .prepare(
         `SELECT snapshots.id, snapshots.created_at, snapshot_meta.created_by_name, snapshot_meta.note, snapshot_meta.parent_id
          FROM snapshots LEFT JOIN snapshot_meta ON snapshot_meta.id=snapshots.id
-         ORDER BY snapshots.created_at DESC, snapshots.rowid DESC LIMIT 20`,
-      )
-      .all();
+         WHERE ? IS NULL OR (snapshots.created_at,snapshots.rowid)<(SELECT created_at,rowid FROM snapshots WHERE id=?)
+         ORDER BY snapshots.created_at DESC, snapshots.rowid DESC LIMIT 21`,
+      ).bind(before, before)
+      .all<{ id: string }>();
+    const page = { history: history.results.slice(0, 20), ...(history.results.length > 20 && { before: history.results[19].id }) };
+    if (before) return Response.json(page, { headers });
     const jobs = await database()
       .prepare(
         "SELECT id,kind,status,updated_at FROM sync_jobs ORDER BY updated_at DESC LIMIT 8",
@@ -71,7 +76,7 @@ export async function GET(request: Request) {
         draft: await draftDocument(),
         live: await livePublication(),
         liveSource: (await publishedSnapshotSource()).repository ? "repository" : "snapshot",
-        history: history.results,
+        ...page,
         jobs: jobs.results,
         webDrafts: await listWebEdits(await ownerContentBasePublication(), "drafts"),
         mainSuggestions: mainReviews.filter(review => review.reason === "better"),

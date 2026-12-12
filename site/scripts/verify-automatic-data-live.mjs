@@ -1,8 +1,9 @@
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
+import { moduleReceipt } from "../domain/data-freshness.ts";
 import htmlParser from "next/dist/compiled/node-html-parser/index.js";
 import { activePatchBadge } from "../domain/version-updates.ts";
 import { beijingDateTime } from "../lib/beijing-time.ts";
@@ -67,7 +68,7 @@ export function readHomeMarkers(markup) {
     return scope ? [{ scope, text: normalized(node.text), sampleAt: node.getAttribute("datetime"),
       ...(node.hasAttribute("data-sample-days") && { days: Number(node.getAttribute("data-sample-days")),
         rank: node.getAttribute("data-sample-rank") ?? "" }),
-      current: /^数据更新(?:\s|$)/.test(normalized(node.parentNode.text)) }] : [];
+      current: /^(?:数据|体系)更新(?:\s|$)/.test(normalized(node.parentNode.text)) }] : [];
   });
   return { badges, samples };
 }
@@ -99,6 +100,24 @@ function compareObserved(expected, catalog, markers) {
   return { state: sampled === expectedTime ? "exact" : sampled > expectedTime ? "superseded" : "stale-sample", observed };
 }
 
+export function compareModuleReceipts(expected, health) {
+  const observed = Array.isArray(health?.modules) ? health.modules : [];
+  return Object.entries(expected).map(([id, candidate]) => {
+    const entries = observed.filter(row => row.id === id);
+    const live = entries.length === 1 ? entries[0] : undefined;
+    const receipt = live?.receipt;
+    let state = "missing";
+    if (receipt && live.ok === true && receipt.sampledAt === live.sampledAt) {
+      if (isDeepStrictEqual(candidate, receipt)) state = "exact";
+      else if (Date.parse(receipt.sampledAt) > Date.parse(candidate.sampledAt) &&
+          Number.isSafeInteger(receipt.records) && receipt.records > 0 && Number.isFinite(receipt.games) &&
+          typeof receipt.example?.key === "string" && Number.isFinite(receipt.example.games)) state = "superseded";
+      else state = "different";
+    } else if (live?.ok === false) state = "unhealthy";
+    return { id, state, expected: candidate, observed: receipt ?? null };
+  });
+}
+
 export async function verifyAutomaticDataLive(expected, {
   origin = defaultOrigin, timeoutMs = 180_000, intervalMs = 5_000, fetcher = fetch,
   clock = () => performance.now(), sleep = pause,
@@ -112,14 +131,30 @@ export async function verifyAutomaticDataLive(expected, {
       const response = await fetcher(new URL(path + "?rum_ignore=1", origin), {
         redirect: "error", cache: "no-store", signal: AbortSignal.timeout(budget),
       });
-      if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
+      // A module outside this profile can be stale. Evaluate requested modules separately.
+      if (!response.ok && !(path === "/api/health/data" && response.status === 503)) throw new Error(`${path} HTTP ${response.status}`);
       return response[format]();
     };
-    const [catalog, home] = await Promise.allSettled([request("/api/guides/catalog", "json"), request("/", "text")]);
+    const [catalog, home, health] = await Promise.allSettled([
+      request("/api/guides/catalog", "json"), request("/", "text"),
+      ...(expected.modules ? [request("/api/health/data", "json")] : []),
+    ]);
     if (catalog.status === "fulfilled" && home.status === "fulfilled") {
       last = compareObserved(expected, catalog.value, readHomeMarkers(home.value));
       if (["exact", "superseded"].includes(last.state)) {
-        return { ok: true, ...last, expected, attempts, elapsedMs: Math.round(clock() - start) };
+        const modules = compareModuleReceipts(expected.modules ?? {}, health?.value);
+        const family = modules.find(row => row.id === "guide-family-stats");
+        if (family?.observed && time(family.observed.sampledAt) !== time(last.observed.sample.sampleAt)) {
+          family.state = "different-home-sample";
+        }
+        const failed = modules.filter(row => !["exact", "superseded"].includes(row.state));
+        last.observed.modules = modules;
+        if (!failed.length) {
+          if (modules.some(row => row.state === "superseded")) last.state = "superseded";
+          return { ok: true, ...last, expected, attempts, elapsedMs: Math.round(clock() - start) };
+        }
+        last = { ...last, state: "partial", failedModules: failed.map(row => row.id),
+          ...(health?.status === "rejected" && { error: String(health.reason) }) };
       }
     } else {
       last = { state: "unavailable", errors: [catalog, home].filter(result => result.status === "rejected")
@@ -134,7 +169,7 @@ export async function verifyAutomaticDataLive(expected, {
 
 async function main() {
   const { values } = parseArgs({ options: {
-    candidate: { type: "string" }, origin: { type: "string", default: defaultOrigin },
+    candidate: { type: "string" }, receipt: { type: "string" }, module: { type: "string", multiple: true }, origin: { type: "string", default: defaultOrigin },
     "timeout-ms": { type: "string", default: "180000" }, "interval-ms": { type: "string", default: "5000" },
   } });
   if (!values.candidate) throw new Error("请用 --candidate 指定候选工作树根目录");
@@ -147,7 +182,22 @@ async function main() {
   }
   const load = async file => JSON.parse(await readFile(resolve(values.candidate, "site/data", file + ".json"), "utf8"));
   const [current, family] = await Promise.all([load("current-patch"), load("guide-family-stats")]);
-  const result = await verifyAutomaticDataLive(candidateData(current, family), { origin: origin.origin, timeoutMs, intervalMs });
+  const expected = candidateData(current, family);
+  if (values.receipt) {
+    const { modules } = JSON.parse(await readFile(resolve(values.receipt), "utf8"));
+    if (!Array.isArray(modules) || !modules.length || modules.some(id => !/^[a-z][a-z-]+$/.test(id))) throw new Error("采集回执缺少有效模块");
+    const requested = values.module ?? modules;
+    if (requested.some(id => !modules.includes(id))) throw new Error("重读模块未包含在本批回执内");
+    expected.modules = Object.fromEntries(await Promise.all(requested.map(async id => [id, moduleReceipt(id, await load(id))])));
+  } else if (values.module) throw new Error("定向读回需要 --receipt");
+  const result = await verifyAutomaticDataLive(expected, { origin: origin.origin, timeoutMs, intervalMs });
+  if (process.env.GITHUB_OUTPUT && result.ok) await appendFile(process.env.GITHUB_OUTPUT, "live_state=" + result.state + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const summary = ["### 正式站数据读回", "", result.state === "superseded" ? "有后继批次覆盖，详见当前在线回执" : result.state,
+      "", "| 模块 | 结果 | 候选采样 | 在线采样 |", "| --- | --- | --- | --- |",
+      ...(result.observed?.modules ?? []).map(row => `| ${row.id} | ${row.state} | ${row.expected.sampledAt} | ${row.observed?.sampledAt ?? "缺失"} |`)];
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+  }
   console.log(JSON.stringify({ origin: origin.origin, ...result }, null, 2));
   if (!result.ok) process.exitCode = 1;
 }

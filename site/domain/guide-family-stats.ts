@@ -215,6 +215,8 @@ export type RecommendationStat = Pick<GuideFamilyStat, "sectionId" | "name" | "g
   topFourRate?: number;
   winRate?: number;
   sampleScope?: string;
+  sampleNote?: string;
+  date?: string;
 };
 
 export type HomeRecommendationRating = RecommendationStat |

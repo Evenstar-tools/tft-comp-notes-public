@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { api, assertNoHorizontalOverflow, goto, mobile, signIn } from "./support/browser.mjs";
+import { api, assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
+import { preview } from "./support/boards.mjs";
 import { withSite } from "./support/server.mjs";
 
 const name = "端到端阵容";
@@ -136,6 +137,57 @@ test("编辑器：选棋、站位、配装、羁绊、快捷键、阶段与变�
   });
 });
 
+test("本机阵容：浏览器备份还原定阵条件，双标签恢复各自的阶段和站位", async t => {
+  await withSite(t, "editor-recovery", async site => {
+    const first = await site.newPage("guest");
+    const second = await first.context().newPage();
+    const boards = ["juggernaut-taliyah", "heartsteel-ksante"].map(id =>
+      preview.sections.find(section => section.id === id).teams.find(team => team.conditions?.length || team.guideConditions?.length));
+    assert.ok(boards[0].conditions && boards[1].guideConditions);
+    const open = async page => {
+      await goto(page, "/editor");
+      await page.getByRole("heading", { name: "阵容构建器" }).waitFor();
+    };
+    const importFile = async (page, file) => {
+      await page.locator('input[type=file][aria-label="本机阵容备份文件"]').setInputFiles(file);
+      await page.getByRole("status").filter({ hasText: /已导入 2 套阵容/ }).waitFor();
+    };
+    await open(first);
+    await importFile(first, { name: "阵容.json", mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ format: "tft-player-teams-v1", teams: boards })) });
+    await first.getByRole("button", { name: "我的阵容", exact: true }).click();
+    const downloading = first.waitForEvent("download");
+    await first.getByRole("button", { name: "导出备份" }).click();
+    const file = await downloading;
+    const fresh = await site.newPage("fresh");
+    await open(fresh);
+    await importFile(fresh, await file.path());
+    for (const team of boards) {
+      const saved = await fresh.evaluate(id => JSON.parse(localStorage.getItem("tft-player-team-v1:" + id)), team.id);
+      for (const field of ["pieces", "instrumentPositions", "conditions", "guideConditions", "stages"]) {
+        assert.deepEqual(saved[field], team[field], team.name + field);
+      }
+    }
+    await openSaved(first, boards[0].name);
+    await selectStage(first, "中期");
+    await shelf(first).getByRole("button", { name: /^安妮，.*加入阵容$/ }).click();
+    await expectCell(first, 0, /安妮 1星/);
+    await open(second);
+    await second.getByRole("textbox", { name: "阵容名称" }).fill("标签二");
+    await selectStage(second, "前期");
+    await shelf(second).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();
+    await expectCell(second, 0, /艾希 1星/);
+    await first.getByRole("textbox", { name: "阵容名称" }).fill("标签一");
+    await Promise.all([first.reload(), second.reload()]);
+    await expectCell(first, 0, /安妮 1星/);
+    await expectCell(second, 0, /艾希 1星/);
+    assert.equal(await first.getByRole("textbox", { name: "阵容名称" }).inputValue(), "标签一");
+    assert.equal(await second.getByRole("textbox", { name: "阵容名称" }).inputValue(), "标签二");
+    assert.equal(await stages(first).locator('[aria-pressed=true]').getAttribute("aria-label"), "中期");
+    assert.equal(await stages(second).locator('[aria-pressed=true]').getAttribute("aria-label"), "前期");
+  });
+});
+
 test("编辑器：游客工作区与站主工作区的入口和操作权限", async t => {
   await withSite(t, "editor-access", async site => {
     const page = await site.newPage("guest");
@@ -156,5 +208,111 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     }
     await shelf(page).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();
     assert.equal(await page.getByRole("button", { name: "发布成攻略", exact: true }).isEnabled(), true);
+  });
+});
+
+test("本机改盘：分享修改后的图片，取消后保留预览，复制链接在新会话打开官方原盘", async t => {
+  await withSite(t, "editor-local-poster", async site => {
+    const page = await site.newPage("local-board", { viewport: mobile });
+    // Observe the name drawn on the actual poster, independently of the guide board DOM.
+    const trackTaric = () => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const draw = proto.fillText;
+      proto.fillText = function (text, x, ...args) {
+        if (text === "塔里克" && this.textAlign === "center") window.taricX = x;
+        return draw.call(this, text, x, ...args);
+      };
+    };
+    await page.addInitScript(trackTaric);
+    await page.addInitScript(() => {
+      Object.defineProperties(navigator, {
+        clipboard: { value: { writeText: async url => { window.copiedLink = url; } } },
+        canShare: { value: () => true },
+        share: { value: async ({ files }) => {
+          window.sharedImage = files[0];
+          throw new DOMException("取消分享", "AbortError");
+        } },
+      });
+    });
+    const readBoard = p => p.locator(".read-board [data-read-board-cell]").evaluateAll(cells =>
+      cells.map(cell => JSON.parse(cell.dataset.readBoardCell)));
+    const poster = p => p.locator(".guide-poster-image");
+    const button = name => page.getByRole("button", { name, exact: true });
+    await goto(page, guidePath);
+    await button("带入编辑器").waitFor();
+    const original = await readBoard(page);
+    assert.equal(original.length, 28);
+    const moved = structuredClone(original);
+    const from = moved.findIndex(([, piece]) => piece?.[0] === "taric");
+    const to = moved.findLastIndex(([, piece, alternate, instrument], index) =>
+      Math.floor(index / 7) === Math.floor(from / 7) && !piece && !alternate && !instrument);
+    assert.ok(from >= 0 && to > from);
+    moved[to][1] = moved[from][1];
+    moved[from][1] = null;
+    await button("带入编辑器").click();
+    await expectCell(page, from, /塔里克/);
+    await cell(page, from).click();
+    await cell(page, to).click();
+    await expectCell(page, to, /塔里克/);
+    await page.keyboard.press("Control+s");
+    await page.locator(".save-state.is-saved").waitFor();
+    if (await button("棋盘来源").isVisible()) await button("棋盘来源").click();
+    await page.getByRole("link", { name: "返回原棋盘" }).click();
+    await button("查看官方原盘").waitFor();
+    assert.deepEqual(await readBoard(page), moved);
+    await button("查看官方原盘").click();
+    assert.deepEqual(await readBoard(page), original);
+    await button("切回我的站位").click();
+    assert.deepEqual(await readBoard(page), moved);
+
+    await button("阵容一图流").click();
+    await poster(page).waitFor();
+    const src = await poster(page).getAttribute("src");
+    await button("分享图片").click();
+    assert.equal(await poster(page).getAttribute("src"), src);
+    assert.equal(await page.locator(".poster-share-error").count(), 0);
+    assert.ok(await page.evaluate(async url => {
+      const preview = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      const file = new Uint8Array(await window.sharedImage.arrayBuffer());
+      return window.sharedImage.type === "image/png" && file.length > 0 &&
+        file.length === preview.length && file.every((byte, i) => byte === preview[i]);
+    }, src));
+
+    await button("复制官方原盘链接").click();
+    await page.getByText("已复制官方原盘链接").waitFor();
+    const link = new URL(await page.evaluate(() => window.copiedLink));
+    assert.equal(link.origin, site.origin);
+    const fresh = await site.newPage("fresh-visitor");
+    await fresh.addInitScript(trackTaric);
+    await goto(fresh, link.href);
+    await poster(fresh).waitFor();
+    assert.deepEqual(await readBoard(fresh), original);
+    assert.equal(await fresh.locator(".guide-player-board").count(), 0);
+    assert.ok(await page.evaluate(() => window.taricX) > await fresh.evaluate(() => window.taricX));
+    await fresh.getByRole("button", { name: "复制链接", exact: true }).waitFor();
+  });
+});
+
+test("凑羁绊：两枚相同纹章逐一落位并保留合奏组和草稿", async t => {
+  await withSite(t, "combo-emblems", async site => {
+    const guest = await site.newPage("combo-guest", { viewport: mobile, hasTouch: true });
+    await goto(guest, "/combos?hand=elise,katarina,camille,jax,lucian,nasus,jinx,locke,shyvana&medley=2&emblems=rock,rock&unlocked=jinx");
+    await guest.locator('a[href*="combo="]').first().tap();
+    const status = guest.locator(".combo-check");
+    const selectors = status.getByRole("combobox");
+    await status.getByText("已开 8 项 · 目标 9").waitFor();
+    assert.equal(await selectors.count(), 2);
+    const holder = await selectors.first().selectOption({ index: 1 });
+    await guest.getByText("已佩戴，还需分配 1 枚纹章").waitFor();
+    assert.equal(await selectors.count(), 1);
+    assert.equal(await selectors.locator("option").evaluateAll((options, value) => options.some(o => o.value === value), holder[0]), false);
+    await selectors.first().selectOption({ index: 1 });
+    await guest.getByText("纹章已全部分配").waitFor();
+    await status.getByText("已开 9 项 · 目标 9").waitFor();
+    await assertNoHorizontalOverflow(guest);
+    await guest.reload();
+    await status.getByText("已开 9 项 · 目标 9").waitFor();
+    await status.getByText("合奏第 2 组").waitFor();
+    assert.equal(await selectors.count(), 0);
   });
 });

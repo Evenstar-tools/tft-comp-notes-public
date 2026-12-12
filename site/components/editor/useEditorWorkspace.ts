@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { itemMap, season, unitLabel, unitMap } from "@/data";
+import { comboRequirements } from "@/domain/smeech-solver";
 import { conflictingForm, equippedTraitIds, relatedUnitIds, traitCounts, usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
 import type { BrowserFilters } from "../UnitBrowser";
@@ -114,8 +115,8 @@ export function useEditorWorkspace(params: Pick<URLSearchParams, "get">, team: T
     [team.pieces],
   );
   const counts = useMemo(
-    () => traitCounts(team.pieces, season.units, season.traits, season.items),
-    [team.pieces],
+    () => traitCounts(team.pieces, season.units, season.traits, season.items, comboRequirements(team.comboPlan)?.members),
+    [team.pieces, team.comboPlan],
   );
 
   const targeting: "move" | "place" | null = pieceId ? "move" : selectedId ? "place" : null;

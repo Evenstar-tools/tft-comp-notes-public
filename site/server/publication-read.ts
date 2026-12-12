@@ -14,8 +14,8 @@ type PublishedGuideRows = PublicationReadVersion & {
 // Read the version and its public rows atomically. A warm worker checks the
 // version on every request without fetching snapshots, bindings or edits again.
 // Counting rows also catches a new empty override that clears inherited content.
-export function readPublishedGuideRows(previous?: PublicationReadVersion): Promise<PublishedGuideRows> {
-  return readPublishedRows(`
+export async function readPublishedGuideRows(previous?: PublicationReadVersion, timeoutMs?: number): Promise<PublishedGuideRows> {
+  const query = readPublishedRows<PublishedGuideRows>(`
     WITH revisions AS (
       SELECT (SELECT value FROM settings WHERE key='published_id') AS board_id,
              (SELECT COALESCE(SUM(published_revision + 1), 0) FROM owner_content) AS owner_revision
@@ -46,4 +46,13 @@ export function readPublishedGuideRows(previous?: PublicationReadVersion): Promi
            ) END AS web_publications
     FROM publication
   `, [previous?.board_id ?? null, previous?.owner_revision ?? null]);
+  if (timeoutMs === undefined) return query;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([query, new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("公开攻略读取超时")), timeoutMs);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

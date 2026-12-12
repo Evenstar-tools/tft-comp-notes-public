@@ -1,5 +1,6 @@
 import { equipItem, indexRecipes } from "@/domain/equipment";
 import { itemMap, season, unitMap } from "@/data";
+import { teamConditionIssue } from "@/domain/guide-equipment-conditions";
 import { mixedForms } from "@/domain/team";
 import { boardStages, readTeamStage } from "@/domain/team-stages";
 import type { Piece, Team } from "@/domain/types";
@@ -23,6 +24,7 @@ type Toast = { kind: "ok" | "info" | "error"; text: string };
 type Section = { id: string; title: string; level: number; category?: string };
 
 function compatiblePlayerBackup(team: Team) {
+  if (teamConditionIssue(team.conditions) || teamConditionIssue(team.guideConditions)) return false;
   return boardStages.every(stage => {
     const { pieces } = readTeamStage(team, stage);
     const loadouts = pieces.flatMap(piece => piece.alternate ? [piece, piece.alternate] : [piece]);

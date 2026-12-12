@@ -3,20 +3,21 @@ import { feishuBoardIssue } from "@/domain/document-flow";
 import { guideLink } from "@/domain/guide-reading";
 import { boardContentVersion, publishedBoardContent, type BoardPublishResult } from "@/domain/published-board-layout";
 import { unitMap } from "@/data";
+import { comboRequirements } from "@/domain/smeech-solver";
 import { emptyTeam, mixedForms } from "@/domain/team";
 import { independentDraft } from "@/domain/roster-import";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
 import type { Team } from "@/domain/types";
 import { request } from "../api";
-import { clearGuideBoardTransfer, storeGuideBoardSource, type GuideBoardSource } from "../guide-board-transfer";
+import { clearGuideBoardTransfer, readGuideBoardSource, storeGuideBoardSource, type GuideBoardSource } from "../guide-board-transfer";
+import { editorDraftSession, type RecentDraft } from "../editor-draft-sessions";
+import { useOwnerSession } from "../OwnerSession";
 import { readOwnerDraft, writeOwnerDraft } from "../owner-draft-storage";
 import {
   findPlayerGuideTeam,
   isPlayerTeamStorageKey,
-  readPlayerEditorDraft,
   readPlayerTeams,
   savePlayerTeam,
-  writePlayerEditorDraft,
 } from "../player-team-storage";
 import { trackToolAction } from "@/lib/analytics";
 import { type Toast, type Section, meaningful, same } from "./editor-shared";
@@ -25,10 +26,11 @@ import type { EditorWorkspace } from "./useEditorWorkspace";
 import type { EditorSource } from "./useEditorSource";
 
 export function useEditorPersistence({
-  params, ownerMode, initialTeams, source, state, workspace,
+  params, ownerMode, initialOwnerId, initialTeams, source, state, workspace,
 }: {
   params: Pick<URLSearchParams, "get" | "has">;
   ownerMode: boolean;
+  initialOwnerId?: string;
   initialTeams?: Team[];
   source: EditorSource;
   state: EditorState;
@@ -104,52 +106,78 @@ export function useEditorPersistence({
   const known = saved?.find((entry) => entry.id === draftTeam.id);
   const dirty = known ? !same(known, draftTeam) : meaningful(draftTeam);
 
-  useEffect(() => {
-    if (!ownerMode || !saved || draftChecked) return;
-    setDraftChecked(true);
-    try {
-      const draft = readOwnerDraft(localStorage, cloudReadFailed ? null : saved);
-      setLegacyDraft(draft.legacy);
-      if (draft.resume) showDraft(draft.resume);
-      if (draft.restore) setRestore(draft.restore);
-    } catch {
-      notify({ kind: "error", text: "本地草稿无法读取；云端阵容仍可打开。" });
-    }
-  }, [saved, cloudReadFailed, draftChecked, notify, ownerMode, showDraft]);
-
-  useEffect(() => {
-    if (!ownerMode || !draftChecked || restore || (cloudReadFailed && !known && !dirty)) return;
-    try {
-      writeOwnerDraft(localStorage, known || dirty ? draftTeam : null, dirty);
-    } catch {
-      notify({
-        kind: "error",
-        text: "浏览器没能保存本地草稿，请及时保存到云端。",
-      });
-    }
-  }, [draftTeam, restore, draftChecked, cloudReadFailed, known, dirty, notify, ownerMode]);
-
+  const { session } = useOwnerSession();
+  const ownerId = ownerMode ? initialOwnerId ?? session?.user?.id : undefined;
+  const shelf = useRef<ReturnType<typeof editorDraftSession> | null>(null);
+  const pendingRestore = useRef<RecentDraft | null>(null);
+  const [recentDrafts, setRecentDrafts] = useState<RecentDraft[]>([]);
   const restorePlayerDraft = useCallback(() => {
     try {
-      const draft = readPlayerEditorDraft();
+      const draft = shelf.current?.resume();
       if (draft) showDraft(draft.team, draft.stage, draft.guideBoardSource);
     } catch {
       notify({ kind: "error", text: "无法读取本机草稿，请检查浏览器的站点存储设置。" });
     }
   }, [notify, showDraft]);
   useEffect(() => {
-    if (ownerMode || draftChecked) return;
-    if (!importKey && !params.has("team")) restorePlayerDraft();
+    if (draftChecked || (ownerMode && (!saved || !ownerId))) return;
     setDraftChecked(true);
-  }, [draftChecked, importKey, ownerMode, params, restorePlayerDraft]);
-  useEffect(() => {
-    if (ownerMode || !draftChecked || (importKey && handledImport.current !== importKey) || params.has("team")) return;
     try {
-      writePlayerEditorDraft({ team: draftTeam, stage, guideBoardSource });
+      const drafts = shelf.current ??= editorDraftSession(ownerId);
+      if (!ownerMode) {
+        if (!importKey && !params.has("team")) restorePlayerDraft();
+        return;
+      }
+      const legacy = readOwnerDraft(localStorage, cloudReadFailed ? null : saved);
+      setLegacyDraft(legacy.legacy);
+      let previous = drafts.resume();
+      if (!previous && (legacy.restore || legacy.resume)) {
+        const team = (legacy.restore ?? legacy.resume)!;
+        drafts.save({ team, stage: team.mainStage ?? "late", guideBoardSource: readGuideBoardSource(team.id) }, !!legacy.restore);
+        previous = drafts.resume();
+        if (previous) writeOwnerDraft(localStorage, null, false);
+      }
+      if (!previous) return;
+      const { team, stage, guideBoardSource } = previous;
+      const latest = saved?.find(row => row.id === team.id);
+      if (previous.dirty && (!latest || !same({ ...team, revision: latest.revision, updatedAt: latest.updatedAt }, latest))) {
+        pendingRestore.current = previous;
+        setRestore(team);
+      } else if (latest) showDraft(latest, stage, guideBoardSource);
     } catch {
-      notify({ kind: "error", text: "无法暂存本机草稿，请检查浏览器的站点存储设置。" });
+      notify({ kind: "error", text: "无法读取本机草稿。请检查浏览器存储空间或站点存储设置。" });
     }
-  }, [draftTeam, stage, guideBoardSource, draftChecked, importKey, ownerMode, params, notify]);
+  }, [ownerId, ownerMode, saved, cloudReadFailed, draftChecked, importKey, params, notify, restorePlayerDraft, showDraft]);
+  useEffect(() => {
+    if (!draftChecked || restore || (cloudReadFailed && !known && !dirty) ||
+        (!ownerMode && (params.has("team") || (importKey && handledImport.current !== importKey)))) return;
+    try {
+      shelf.current?.save({ team: draftTeam, stage, guideBoardSource }, dirty);
+    } catch (error) {
+      const full = error instanceof DOMException && error.name === "QuotaExceededError";
+      notify({ kind: "error", text: (full ? "浏览器存储空间不足，" : "") + "本机草稿未暂存，请及时保存或导出当前阵容。" });
+    }
+  }, [draftTeam, stage, guideBoardSource, draftChecked, restore, cloudReadFailed, known, dirty, importKey, ownerMode, params, notify]);
+
+  function listDrafts() {
+    try { setRecentDrafts(shelf.current?.recent() ?? []); }
+    catch { notify({ kind: "error", text: "无法读取本机草稿。" }); }
+  }
+  function discardDraft(draft = pendingRestore.current) {
+    try {
+      if (!draft || !shelf.current?.discard(draft)) throw new Error();
+      if (draft === pendingRestore.current) { setRestore(null); pendingRestore.current = null; }
+      listDrafts();
+    } catch { notify({ kind: "error", text: "草稿已变化或无法移除，请重新打开阵容库核对。" }); }
+  }
+  function recoverDraft(draft: RecentDraft) {
+    try {
+      if (!shelf.current || restore) return;
+      if (dirty) shelf.current.save({ team: draftTeam, stage, guideBoardSource }, dirty);
+      shelf.current.fork();
+      activate(draft.team, "已恢复本机草稿", draft);
+    } catch { notify({ kind: "error", text: "当前阵容无法暂存，请保存后再切换。" }); }
+  }
 
   const incomingGuideSource = pendingGuide?.source?.sourceGuide;
   const playerGuideCopy = !ownerMode && saved && incomingGuideSource
@@ -177,7 +205,7 @@ export function useEditorPersistence({
   const finishImport = useCallback((incoming: Team | null) => {
     handledImport.current = importKey;
     const url = new URL(window.location.href);
-    for (const key of ["guideBoard", "combo", "copy", "publication", "section", "conditions"]) url.searchParams.delete(key);
+    for (const key of ["guideBoard", "combo", "plan", "copy", "publication", "section", "conditions"]) url.searchParams.delete(key);
     const origin = url.searchParams.get("from");
     url.searchParams.delete("from");
     window.history.replaceState(window.history.state, "", url.pathname + url.search);
@@ -214,12 +242,17 @@ export function useEditorPersistence({
       draft.pieces.find(piece => piece.items.length === 3) : draft.pieces.find(piece => piece.stars === 2)) ?? draft.pieces[0];
     setSelectedId(focus?.unitId ?? null);
     setPieceSelection(focus ? { id: focus.instanceId } : null);
-    if (!guide) notify({ kind: "ok", text: copyQuery ? "棋盘已复制到新草稿" : "组合已带入新草稿" });
+    if (!guide && !copyQuery) {
+      const pending = comboRequirements(draft.comboPlan)?.emblems.length;
+      trackToolAction({ action: pending ? "combo_pending" : "combo_ready", surface: "editor" });
+      notify({ kind: "ok", text: pending ? "组合已带入，待分配纹章" : "组合已带入新草稿" });
+    } else if (copyQuery) notify({ kind: "ok", text: "棋盘已复制到新草稿" });
   }, [importKey, guideBoardId, pendingGuide, playerGuideCopy, copyQuery, sectionId, copyId, ownerMode, openImportedConditions, restorePlayerDraft, notify, showDraft]);
   useEffect(() => {
     if (!importKey || handledImport.current === importKey || !draftChecked || !saved) return;
     if (guideBoardId ? !pendingGuide : copyQuery && !incomingDraft) return;
     if (!incomingDraft) {
+      if (!guideBoardId && !copyQuery) trackToolAction({ action: "combo_error", surface: "editor" });
       finishImport(null);
       notify({ kind: "error", text: guideBoardId ? "棋盘没有带过来，请回到攻略重新带入。" :
         "组合链接无效或与当前赛季不符，请回到凑羁绊重新选择。" });
@@ -333,10 +366,13 @@ export function useEditorPersistence({
   const publishGuideNow = () => publishGuide();
   const confirmGuidePublish = () => guidePublishWarning && publishGuide(guidePublishWarning.boardVersion);
   const cancelGuidePublish = () => setGuidePublishWarning(undefined);
-  function activate(next: Team, message: string) {
+  function activate(next: Team, message: string, draft?: RecentDraft) {
     setPendingOpen(null);
     if (next.id === incomingTeamId) handledTeam.current = next.id;
-    showDraft(next);
+    const recovered = draft ?? (pendingRestore.current?.team === next ? pendingRestore.current : null);
+    if (recovered) showDraft(next, recovered.stage, recovered.guideBoardSource);
+    else showDraft(next);
+    pendingRestore.current = null;
     setWantedForm(null);
     setComboOrigin("");
     setSelectedId(null);
@@ -375,6 +411,7 @@ export function useEditorPersistence({
 
   return {
     incomingTeamId, incomingUnitId, handledTeam, pendingOpen, setPendingOpen, receipt, setReceipt,
+    recentDrafts, listDrafts, discardDraft, recoverDraft,
     saved, setSaved, localTeams, setLocalTeams, busy, busyRef, toast, setToast, restore, setRestore, legacyDraft, draftChecked,
     sections, sectionsError, sectionsLoading, known, dirty, playerGuideCopy, initializingPlayer, incomingTeam, pendingTeam,
     writeIssue, writableSections, finishImport, run, save, saveNow, publishGuideNow, guidePublishWarning, confirmGuidePublish,

@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
+import { searchModeSwitch } from "@/domain/guide-search";
 import { ownerEditorPath } from "@/domain/links";
 import { requiresSearchSubmit, searchQueryLimit, searchStrategies, type SiteSearchContext } from "@/domain/site-search";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
@@ -15,12 +16,15 @@ const examples = [
   { label: "救生员", query: "救生员" },
 ];
 type SearchVisit = { query: string; exclude?: string; top: number; resultTop?: number; href?: string; index?: number;
-  includeSeven?: boolean; submission?: { context?: SiteSearchContext; attempt: number } };
+  folds?: string[]; includeSeven?: boolean; submission?: { context?: SiteSearchContext; attempt: number } };
 
-export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}) {
+export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }: {
+  inlineQuery?: string; initialContext?: SiteSearchContext; initialSeven?: boolean;
+} = {}) {
   const inline = inlineQuery !== undefined;
   const [visit, setVisit] = useState<SearchVisit | undefined>(() => inline ? { query: inlineQuery, top: 0,
-    submission: requiresSearchSubmit(inlineQuery) ? { attempt: 0 } : undefined } : undefined);
+    includeSeven: initialSeven,
+    submission: initialContext || requiresSearchSubmit(inlineQuery) ? { context: initialContext, attempt: 0 } : undefined } : undefined);
   const [isComposing, setIsComposing] = useState(false);
   const open = !!visit;
   const query = visit?.query ?? "";
@@ -29,6 +33,7 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
   const search = useSiteSearch(ownerSearch ? "" : query, visit?.exclude, undefined, undefined, true,
     { pending, includeSeven: visit?.includeSeven, submission: visit?.submission });
   const priorContext = useRef<SiteSearchContext | undefined>(undefined);
+  const [undo, setUndo] = useState<{ next: string; previous: SearchVisit }>();
   const attempt = useRef(0);
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -83,6 +88,9 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
     const list = results.current;
     if (!saved || !list || search.phase !== "ready" || search.refreshing || search.result.query !== saved.query.trim()) return;
     restore.current = undefined;
+    for (const fold of list.querySelectorAll<HTMLDetailsElement>("details[data-search-fold]")) {
+      fold.open = saved.folds?.includes(fold.dataset.searchFold!) ?? false;
+    }
     if (saved.resultTop !== undefined) {
       if (inline) window.scrollTo({ top: saved.resultTop, behavior: "instant" });
       else list.scrollTop = saved.resultTop;
@@ -102,19 +110,23 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
     }
     if (isComposing || composing.current) return;
     const term = visit?.query.trim() ?? "";
-    if (!term || search.phase !== "ready" || search.refreshing || search.result.query !== term) return;
+    if (!term || (search.phase !== "error" && search.phase !== "ready") ||
+      (search.phase === "ready" && (search.refreshing || search.result.query !== term))) return;
     const queryKey = `${term}\0${visit?.exclude ?? ""}`;
     if (restoredSearchKey.current === queryKey) {
       restoredSearchKey.current = null;
       lastReportedSearchKey.current = queryKey;
       return;
     }
+    const result = search.phase === "ready" ? search.result : undefined;
+    const found = result?.groups.some(group => group.hits.length > 0);
+    const state = !result || result.unavailable ? (found ? "partial" : "unavailable")
+      : result.invalid ? "invalid" : found ? "has_results" : "no_results";
     if (lastReportedSearchKey.current === queryKey) return;
     const timer = window.setTimeout(() => {
       if (composing.current || lastReportedSearchKey.current === queryKey) return;
       lastReportedSearchKey.current = queryKey;
-      const hasResults = search.result.groups.some(group => group.hits.length > 0);
-      trackSearchResults(hasResults ? "has_results" : "no_results", inline ? "find" : "overlay");
+      trackSearchResults(state, inline ? "find" : "overlay", result?.groups[0]?.kind);
     }, 120);
     return () => window.clearTimeout(timer);
   }, [open, inline, isComposing, visit?.query, visit?.exclude, search]);
@@ -140,16 +152,23 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
     if (!visit) return;
     restore.current = undefined;
     restoredSearchKey.current = null;
-    const next = { ...visit, ...changes, resultTop: undefined, href: undefined, index: undefined };
+    const next = { ...visit, ...changes, resultTop: undefined, href: undefined, index: undefined, folds: undefined };
     const key = inline ? "findSearchVisit" : "siteSearchVisit";
-    const url = inline && (next.submission || !requiresSearchSubmit(next.query)) ? "/find" + (next.query.trim() ? "?" + new URLSearchParams({ q: next.query.trim() }) : "") : undefined;
+    let url: URL | undefined;
+    if (inline && (next.submission || !requiresSearchSubmit(next.query))) {
+      url = new URL(location.href);
+      for (const name of ["q", "seven", "ctx"]) url.searchParams.delete(name);
+      if (next.query.trim()) url.searchParams.set("q", next.query.trim());
+      if (next.includeSeven !== undefined) url.searchParams.set("seven", next.includeSeven ? "1" : "0");
+      if (next.submission?.context) url.searchParams.set("ctx", JSON.stringify(next.submission.context));
+    }
     history.replaceState({ ...history.state, [key]: next }, "", url);
     setVisit(next);
     if (results.current) results.current.scrollTop = 0;
   }
 
   function changeQuery(query: string) {
-    if (!query.trim()) priorContext.current = undefined;
+    setUndo(undefined);
     refine({ query, exclude: undefined, includeSeven: undefined, submission: undefined });
   }
 
@@ -162,6 +181,19 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
     if (query === visit?.query && (search.phase === "loading" || search.phase === "ready" && !search.refreshing)) return;
     refine({ query, exclude: undefined, includeSeven: undefined,
       submission: { context: priorContext.current, attempt: ++attempt.current } });
+  }
+
+  function retry() {
+    lastReportedSearchKey.current = null;
+    refine({ submission: { context: visit?.submission?.context, attempt: ++attempt.current } });
+  }
+
+  function applySuggestion(query: string) {
+    priorContext.current = undefined;
+    setUndo(visit && search.phase === "ready" && search.result.relaxed?.some(row => row.query === query)
+      ? { next: query, previous: visit } : undefined);
+    refine({ query, exclude: undefined, includeSeven: undefined, submission: { attempt: ++attempt.current } });
+    input.current?.focus({ preventScroll: true });
   }
 
   function rememberResult(event: MouseEvent<HTMLDivElement>) {
@@ -182,7 +214,10 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.target && link.target !== "_self") return;
     history.replaceState({ ...history.state, [inline ? "findSearchVisit" : "siteSearchVisit"]: {
-      ...visit, href: link.href, index, resultTop: inline ? window.scrollY : results.current?.scrollTop ?? 0,
+      ...visit, href: link.href, index,
+      folds: Array.from(results.current?.querySelectorAll<HTMLDetailsElement>("details[data-search-fold][open]") ?? [],
+        node => node.dataset.searchFold!),
+      resultTop: inline ? window.scrollY : results.current?.scrollTop ?? 0,
     } }, "");
   }
 
@@ -194,7 +229,8 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const links = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result]") ?? []);
+    const links = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result]") ?? [])
+      .filter(link => !link.closest("details:not([open])"));
     if (!links.length) return;
     const index = links.findIndex(link => link === event.target);
     if (event.target !== input.current && index < 0) return;
@@ -210,6 +246,7 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
   const active = search.phase === "ready" ? search.result : undefined;
   const conditions = active?.conditions ?? [];
   const currentContext = active?.context;
+  const modeSwitch = !isComposing && !ownerSearch && searchModeSwitch(query);
   const hasConditions = conditions.length > 1 || Boolean(currentContext?.boardLookup && conditions.length);
 
   function clearConditions() {
@@ -235,8 +272,17 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
       {!inline && <button type="button" aria-label="关闭搜索" title="关闭搜索" onClick={close}><X size={21} aria-hidden /></button>}
     </form>
     <div ref={results} className="site-search-dialog-results" onClickCapture={rememberResult}>
-      {hasConditions && <div className="site-search-conditions" aria-label="当前检索条件">
-        {conditions.map(condition => <span key={condition}>{condition}</span>)}
+      {(hasConditions || modeSwitch || undo?.next === query) && <div className="site-search-conditions" aria-label="当前检索条件">
+        {undo?.next === query && <button type="button" onClick={() => {
+          refine(undo.previous);
+          setUndo(undefined);
+          input.current?.focus({ preventScroll: true });
+        }}>撤销放宽</button>}
+        {modeSwitch && <><span className="search-mode">{modeSwitch.mode}</span>
+          <button type="button" onClick={() => applySuggestion(modeSwitch.query)}>{modeSwitch.label}</button></>}
+        {hasConditions && conditions.map((condition, index) => active?.invalid && conditions.length > 1
+          ? <button type="button" key={index} onClick={() => applySuggestion(conditions.filter((_, i) => i !== index).join(" + "))}>移除「{condition}」</button>
+          : <span key={index}>{condition}</span>)}
         {(conditions.length > 1 || currentContext?.boardLookup && !currentContext.boardLookup.group) &&
           <button type="button" onClick={clearConditions}>清除条件</button>}
       </div>}
@@ -247,7 +293,7 @@ export function SiteSearchOverlay({ inlineQuery }: { inlineQuery?: string } = {}
           submit(query);
           input.current?.focus({ preventScroll: true });
         }}>{label}</button>)}
-      </div> : <SiteSearchResults search={search} onToggleSeven={includeSeven => refine({ includeSeven })} />}
+      </div> : <SiteSearchResults search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })} />}
     </div>
   </div>;
 

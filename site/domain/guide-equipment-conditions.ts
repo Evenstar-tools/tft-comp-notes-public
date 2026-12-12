@@ -48,6 +48,16 @@ export function conditionKey(condition: TeamCondition) {
   return "augmentId" in condition ? condition.augmentId : `${condition.itemId}:${condition.recipientId ?? ""}`;
 }
 
+export function teamConditionIssue(conditions: Team["conditions"]) {
+  if (!conditions) return;
+  if (new Set(conditions.map(conditionKey)).size !== conditions.length) return "定阵条件重复";
+  if (conditions.some(rule => "augmentId" in rule ? !augmentById.has(rule.augmentId) :
+    !conditionItemCategory(itemMap.get(rule.itemId)) || (rule.recipientId !== undefined && !unitMap.has(rule.recipientId)) ||
+    (rule.replaces !== undefined && (!rule.recipientId || !itemMap.has(rule.replaces) || rule.replaces === rule.itemId)))) {
+    return "定阵条件中的海克斯、装备或棋子无效";
+  }
+}
+
 export function guideConditionTag(row: GuideCondition) {
   return row.kind === "required" ? (row.category === "光明装" ? "光装" : row.category) + "定阵" : undefined;
 }

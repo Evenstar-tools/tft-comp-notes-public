@@ -5,6 +5,7 @@ import { readableSection, sectionTeams } from "@/domain/document-flow";
 import { isEditorialSection, readingNotes } from "@/domain/guide-reading";
 import type { SmeechGuideBoard } from "@/domain/smeech-solver";
 import { sameEdition } from "@/domain/version-updates";
+import { GuideUnavailable } from "@/components/GuideUnavailable";
 import { publicGuidePublication } from "@/server/publication";
 import { packPublicPagePayload } from "@/server/public-page-payload";
 import "./combos.css";
@@ -13,7 +14,7 @@ export const metadata = { title: "史密奇解锁" };
 export const dynamic = "force-dynamic";
 
 export default async function CombosPage() {
-  const publication = await publicGuidePublication();
+  const publication = await publicGuidePublication().catch(() => undefined);
   const guides: SmeechGuideBoard[] = publication?.sections.flatMap(section => {
     const data = section.gameData ?? publication.season;
     if (!sameEdition(data.id, season.id) || !readableSection(section) || isEditorialSection(section)) return [];
@@ -29,6 +30,7 @@ export default async function CombosPage() {
   }) ?? [];
   return (
     <div className="combos-page">
+      {publication === undefined && <GuideUnavailable partial />}
       <Suspense fallback={<p role="status">正在求解…</p>}>
         <ComboLibrary packedGuides={packPublicPagePayload(guides)} />
       </Suspense>

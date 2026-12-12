@@ -20,6 +20,9 @@ test("reads an internally consistent published view and only sends its body when
       `INSERT INTO owner_content VALUES ('s19','home',2,1,'{"intro":"live"}','{"intro":"draft"}')`,
       `INSERT INTO owner_content VALUES ('s19','guide',2,1,'{}','{"title":"draft"}')`,
     ], "write");
+    const stalled = t.mock.method(client, "execute", () => new Promise(() => {}));
+    await assert.rejects(readPublishedGuideRows(empty, 5), /读取超时/);
+    stalled.mock.restore();
     const live = await readPublishedGuideRows(empty);
     assert.equal(live.board_id, "board-1");
     assert.equal(live.owner_revision, 4);

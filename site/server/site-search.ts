@@ -15,7 +15,7 @@ import { currentRecommendationEvidence, guideDirectoryTier, guideFamilyRows, gui
   type GuideFamilyBatch } from "@/domain/guide-family-stats";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "@/domain/reroll-stages";
 import { boardLevel, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideUnitMatch, isEditorialSection, primaryFirst, readingNotes, sourceSummary } from "@/domain/guide-reading";
-import { guideBoardBySearchAlias, guideSearchKey, guideTraitNames, guideWearerQuery, homeGuideFilter, openingSearch } from "@/domain/guide-search";
+import { guideBoardBySearchAlias, guideSearchKey, guideTraitNames, guideCondition, homeGuideFilter, openingCondition, openingSearch, splitGuideConditions } from "@/domain/guide-search";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
 import { heroAugmentSearchQuery } from "@/domain/hero-augment-search";
 import { equippedGuideRoutes, homeSearchIntent, matchHomeGuide } from "@/domain/home-guide-search";
@@ -36,7 +36,7 @@ import { guideDirectoryCorePlacements } from "@/components/GuidePlacement";
 import { isApprovedSystemSample } from "@/domain/guide-placement";
 import { boardSearchEvidence, currentSearchPlacements, fixedSearchSample } from "./board-search-evidence";
 import { heroAugmentSearchHit } from "./hero-augment-search";
-import { currentPatchRecommendations } from "./patch-recommendations";
+import { currentPatchRecommendations, homepageCardCopies } from "./patch-recommendations";
 import { publicGuidePublication } from "./publication";
 
 const limit = 6;
@@ -87,6 +87,7 @@ export function siteSearchGuideIndex(live: Publication | null) {
 
 function buildSearchGuideIndex(live: Publication) {
   const recommendations = currentPatchRecommendations(live);
+  const timings = new Map(homepageCardCopies(live)?.authored.map(row => [row.sectionId + ":" + row.teamId, row.timing]));
   const withFamilies = currentRecommendationEvidence(familyStats, live.season.id, currentPatch, recommendations?.reviewedRollingPatch);
   const decisions = new Map(recommendations?.entries.map(row => [row.sectionId + ":" + row.teamId, row]));
   return live.sections.filter(section => readableSection(section) && !isEditorialSection(section) && !isVersionUpdate(section)).map(section => {
@@ -113,7 +114,7 @@ function buildSearchGuideIndex(live: Publication) {
         : tiers.size > 1 ? "全部攻略" : guideTierLabels[tier];
       return [board.id, label] as const;
     }));
-    return { section, teams, families, familiesByBoard, boardLabels, decisions };
+    return { section, teams, families, familiesByBoard, boardLabels, decisions, timings };
   });
 }
 
@@ -132,16 +133,23 @@ function exactUnits(term: string) {
 }
 
 function boardRule(raw: string) {
-  const negative = /^(?:排除|剔除|不含|不看)\s*/.exec(raw);
-  const term = raw.slice(negative?.[0].length ?? 0).replace(/^(?:包含|含)\s*/, "");
-  const wearer = guideWearerQuery(term);
-  const ids = exactUnits(wearer?.unit ?? term);
+  const { term, wearer, excluded } = guideCondition(raw);
+  const intent = homeSearchIntent(term, "all");
+  const ids = exactUnits(wearer?.unit ?? intent.text);
+  const opening = openingCondition(term);
+  const advice = opening && ((board: Team, data: Publication["season"], guide: SearchGuide) => opening(
+    guide.decisions.get(`${guide.section.id}:${board.id}`)?.timing ?? guide.timings.get(`${guide.section.id}:${board.id}`),
+    board.id === guide.teams[0]?.id ? sourceSummary(guide.section) : undefined,
+    readingNotes(guide.section, board, data).opening,
+  ));
   const stars = openingSearch(term, season);
   const trait = homeGuideFilter(displayGuideName(term.replace(/^至少\s*|\s*羁绊$/g, ""))
     .replace(/([\d一二三四五六七八九十])离子$/, "$1离子火花"), season);
   const items = wearer ? searchRows(itemIndex, key(wearer.item)).filter(row => row.rank === 3).map(row => row.item.id) : [];
   let matches: ((board: Team, data: Publication["season"], guide: SearchGuide) => boolean) | undefined;
-  if (wearer && ids.length && items.length) {
+  if (advice) {
+    matches = (board, data, guide) => Boolean(advice(board, data, guide));
+  } else if (wearer && ids.length && items.length) {
     matches = (board, data, guide) => board.pieces.some(piece => ids.includes(piece.unitId) && piece.items.some(id => items.includes(id)) &&
       (!wearer.carry || mainCarry(guide, board, data, piece.unitId)));
   } else if (stars?.kind === "star" && stars.unitIds.length) {
@@ -150,25 +158,31 @@ function boardRule(raw: string) {
     matches = (board, data) => traitCounts(board.pieces, data.units, data.traits, data.items).some(row => row.active &&
       trait.ids.includes(row.id) && (term.startsWith("至少") ? row.level >= trait.value : row.level === trait.value));
   } else if (!wearer && ids.length) {
-    matches = board => board.pieces.some(piece => ids.includes(piece.unitId));
+    matches = (board, data, guide) => board.pieces.some(piece => ids.includes(piece.unitId) &&
+      (intent.scope !== "carry" || mainCarry(guide, board, data, piece.unitId)));
   } else if (!wearer) {
     const traits = traitIndex.filter(row => searchNameRank(key(term), row.terms) === 3);
+    const equipment = searchRows(itemIndex, key(term)).filter(row => row.rank === 3);
     if (traits.length) matches = (board, data) => traitCounts(board.pieces, data.units, data.traits, data.items)
       .some(row => row.active && traits.some(trait => trait.hit.id === row.id));
+    else if (equipment.length) matches = board => board.pieces.some(piece =>
+      equipment.some(row => piece.items.includes(row.item.id)));
   }
-  if (matches) return { matches, excluded: Boolean(negative), label: negative ? `排除 ${term}` : term };
+  if (matches) return { matches, excluded, label: excluded ? `排除 ${term}` : term, advice, wearer };
 }
 
-function boardResults(query: string, request: BoardSearchQuery, context: Context): SiteSearchResponse | undefined {
+function boardResults(query: string, request: BoardSearchQuery, context: Context, suggest = true): SiteSearchResponse | undefined {
   const terms = request.terms ?? [];
-  const rules = terms.map(boardRule);
+  const rules = request.invalid ? [] : terms.map(boardRule);
   const queryContext: SiteSearchContext = { level: request.level, boardLookup: {
     group: request.group, sectionId: request.sectionId, terms: request.terms, rollLevel: request.rollLevel,
   } };
   const conditions = [request.group && searchStrategies[request.group], request.level && `${request.level} 级`,
-    request.rollLevel && `${request.rollLevel} 级搜牌`, ...rules.map((rule, index) => rule?.label ?? terms[index])].filter(isText);
+    request.rollLevel && `${request.rollLevel} 级搜牌`, ...terms.map((term, index) => rules[index]?.label ?? term)].filter(isText);
+  if (request.invalid) return { query, intent: "browse", conditions: request.inherited ? conditions : splitGuideConditions(query),
+    groups: [], answer: request.invalid, invalid: true };
   const result = { query, intent: "browse" as const, context: queryContext, conditions, groups: [] };
-  if (rules.some(rule => !rule)) return { ...result, answer: "有条件未识别。可用英雄名、三星英雄、羁绊档位或「英雄携带装备」，用 + 连接。" };
+  if (rules.some(rule => !rule)) return { ...result, invalid: true, answer: "有条件未识别。可用英雄名、三星英雄、羁绊档位或「英雄携带装备」，用 + 连接。" };
 
   const requestedName = request.name && key(displayGuideName(request.name));
   const nameMatches = (value: string) => key(displayGuideName(value)) === requestedName;
@@ -185,7 +199,8 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
     options = options.filter(team => {
       const level = boardLevel(section, team);
       if (request.level !== undefined && level !== request.level) return false;
-      if (request.level === undefined && request.rollLevel === undefined && guideBoardKind(section, team, primary) === "过渡") return false;
+      if (request.level === undefined && request.rollLevel === undefined &&
+          !rules.some(rule => rule?.wearer || rule?.advice) && guideBoardKind(section, team, primary) === "过渡") return false;
       const facets = guideFacets(section, team, data);
       const primaryFacets = team === primary ? facets : guideFacets(section, primary, data);
       const roll = guideRollLevel(section, team) ?? guideRollLevel(section, primary);
@@ -198,16 +213,31 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
     if (!team) return [];
     const family = guide.familiesByBoard.get(team.id)?.[0]?.stat;
     const tier = isRejected(guide, team) ? 2 : { recommended: 0, secondary: 1, review: 2 }[recommendationTier(family)];
-    return [{ guide, team, data, family, tier }];
+    return [{ guide, team, options, data, family, tier }];
   }).sort((a, b) => a.tier - b.tier || (a.family?.mean ?? 9) - (b.family?.mean ?? 9));
   if (requestedName && !guideFound) return;
   if (requestedName && candidates[0]) queryContext.boardLookup!.sectionId = candidates[0].guide.section.id;
-  const hits = candidates.slice(0, limit).map(({ guide, team, data, family }) => {
-    const detail = `${boardLevel(guide.section, team)} 级 · ${guideBoardName(team)}`;
-    return { ...guideHit(guide, team, detail), evidence: boardSearchEvidence(guide.section, team, data.id, family) };
+  const hits = candidates.map(({ guide, team, options, data, family }) => {
+    function boardHit(board: Team) {
+      const worn = rules.find(rule => rule?.wearer && !rule.excluded)?.label;
+      const detail = [`${boardLevel(guide.section, board)} 级`, guideBoardName(board), worn].filter(Boolean).join(" · ");
+      const advice = rules.find(rule => rule?.advice && !rule.excluded)?.advice?.(board, data, guide);
+      return { ...guideHit(guide, board, detail), advice };
+    }
+    return { ...boardHit(team), evidence: boardSearchEvidence(guide.section, team, data.id, family),
+      variants: options.length > 1 ? options.slice(1).map(boardHit) : undefined };
   });
-  return hits.length ? { ...result, groups: [{ kind: "guides", title: request.group ? `${searchStrategies[request.group]} 阵容` : "阵容攻略", hits }] }
-    : { ...result, answer: "暂无符合这些条件的已发布棋盘。" };
+  if (hits.length) return { ...result, groups: [{ kind: "guides", title: request.group ? `${searchStrategies[request.group]} 阵容` : "阵容攻略", hits }] };
+  const relaxed = suggest && !request.name && !request.sectionId && conditions.length > 1 ? conditions.flatMap((removed, i) => {
+    const rest = conditions.filter((_, index) => index !== i);
+    const text = rest.join(" + ");
+    const parsed = boardSearchQuery(text);
+    const alternatives = parsed ? boardResults(text, parsed, context, false)
+      : searchPublication(text, undefined, context.live);
+    const count = alternatives?.groups.find(group => group.kind === "guides")?.hits.length;
+    return count ? [{ removed, query: text, count }] : [];
+  }) : [];
+  return { ...result, answer: "暂无符合这些条件的已发布棋盘。", relaxed };
 }
 
 function isText(value: unknown): value is string { return typeof value === "string" && Boolean(value); }
@@ -252,20 +282,21 @@ function namedGuides(context: Context, term: string, exactTitleOnly: boolean, ex
     });
   }).sort((a,b) => b.rank - a.rank)
     .filter((entry,i,all) => all.findIndex(other => other.sectionId === entry.sectionId) === i)
-    .slice(0,limit).map(row => row.hit);
+    .map(row => row.hit);
 }
 
 function heroGuides(context: Context, search: ReturnType<typeof homeSearchIntent>, unit?: Unit) {
   return context.guides.flatMap(guide => {
     const { section, teams, families } = guide;
-    const [match] = matchHomeGuide(search.text, {
+    const [match, ...variants] = matchHomeGuide(search.text, {
       section, data: section.gameData ?? context.live?.season ?? season, catalog: season, teams, families, scope: search.scope,
       isTransition: board => guideBoardKind(section, board, teams[0]) === "过渡",
     });
     if (!match) return [];
     const detail = match.unitLabel ?? match.context ?? guideBoardName(match.board);
-    return [{ rank: match.rank, hit: guideHit(guide, match.board, detail, unit) }];
-  }).sort((a,b) => b.rank - a.rank).slice(0, limit).map(entry => entry.hit);
+    return [{ rank: match.rank, hit: { ...guideHit(guide, match.board, detail, unit),
+      variants: variants.map(({ board }) => guideHit(guide, board, guideBoardName(board), unit)) } }];
+  }).sort((a,b) => b.rank - a.rank).map(entry => entry.hit);
 }
 
 function equippedBoards(item: Item, context: Context) {
@@ -279,7 +310,7 @@ function equippedBoards(item: Item, context: Context) {
         const label = [...new Set(wearers.map(unit => unit.name))].join("、");
         return guideHit(guide, board, `${population}级 · ${label}携带`, wearers[0]);
       });
-  }).slice(0, limit);
+  });
 }
 
 function isRejected(guide: SearchGuide, board: Team) {
@@ -438,6 +469,15 @@ const gearFollowup = new RegExp(`^(?:那(?:就|只看|再看|看)?|再看|只看
 export async function performSiteSearch(input: string, exclude?: string, publication?: Publication | null,
   { previous, includeSeven }: { previous?: SiteSearchContext; includeSeven?: boolean } = {},
 ): Promise<SiteSearchResponse> {
+  const live = publication === undefined ? await publicGuidePublication().catch(() => null) : publication;
+  const result = searchPublication(input, exclude, live, previous, includeSeven);
+  if (live || result.invalid || !result.query) return result;
+  return { ...result, unavailable: true, relaxed: undefined,
+    answer: result.groups.length ? "攻略暂时无法读取，以下仅为资料。" : "攻略暂时无法读取，请稍后重试。" };
+}
+
+function searchPublication(input: string, exclude: string | undefined, live: Publication | null,
+  previous?: SiteSearchContext, includeSeven?: boolean): SiteSearchResponse {
   const query = input.trim().slice(0, searchQueryLimit);
   const extra = siteSearchIntent(query);
   const term = key(extra.text);
@@ -452,7 +492,6 @@ export async function performSiteSearch(input: string, exclude?: string, publica
     excludeByName || (inherited ? previous?.exclude : undefined);
   const include = includeSeven ?? (inherited && previous?.includeSeven === true);
   const lowCosts = extra.lowCosts || Boolean(inherited && previous?.lowCosts);
-  const live = publication === undefined ? await publicGuidePublication().catch(() => null) : publication;
   const context: Context = {
     guides: searchGuides(live), extra: { ...extra, lowCosts }, live, exclusion, level, includeSeven: include,
   };
@@ -466,7 +505,7 @@ export async function performSiteSearch(input: string, exclude?: string, publica
     });
     if (aliasHits.length) {
       const excluded = new Set(aliasHits.map(row => row.sectionId));
-      const hits = [...aliasHits.map(row => row.hit), ...namedGuides(context, term, false, excluded)].slice(0, limit);
+      const hits = [...aliasHits.map(row => row.hit), ...namedGuides(context, term, false, excluded)];
       return { query, intent: "browse", groups: [{ kind: "guides", title: "阵容攻略", hits }] };
     }
   }
@@ -474,9 +513,22 @@ export async function performSiteSearch(input: string, exclude?: string, publica
   const standaloneFilter = homeGuideFilter(displayGuideName(extra.text), season);
   const boardQuery = boardSearchQuery(query, previous) ??
     (extra.intent === "browse" && standaloneFilter?.kind === "trait" ? { terms: [extra.text] } : undefined);
-  if (boardQuery && (boardQuery.group || boardQuery.terms?.length || boardQuery.inherited)) {
+  if (boardQuery && (boardQuery.invalid || boardQuery.group || boardQuery.terms?.length || boardQuery.inherited)) {
     const result = boardResults(query, boardQuery, context);
-    if (result) return result;
+    if (result) {
+      if (!result.invalid && (result.groups.length || !live)) {
+        const clauses = (boardQuery.terms ?? []).map(guideCondition).filter(clause => !clause.excluded && (clause.wearer || !live));
+        if (clauses.length) {
+          const units = heroIndex.filter(row => clauses.some(clause =>
+            searchNameRank(key(clause.wearer?.unit ?? clause.term), row.terms) === 3));
+          const gear = itemIndex.filter(row => clauses.some(clause =>
+            searchNameRank(key(clause.wearer?.item ?? clause.term), row.terms) === 3));
+          if (units.length) result.groups.push({ kind: "heroes", title: "棋子", hits: units.map(row => row.hit) });
+          if (gear.length) result.groups.push({ kind: "gear", title: "装备与纹章", hits: gear.map(row => row.hit) });
+        }
+      }
+      return result;
+    }
   }
 
   const requestedAugment = heroAugmentSearchQuery(query, season.units, previous);
@@ -490,7 +542,7 @@ export async function performSiteSearch(input: string, exclude?: string, publica
       groups: [{ kind: "augments", title: "英雄强化", hits: augmentHits }] };
   }
 
-  if (invalidExclusion && exclude !== "none") return { query, intent: extra.intent, groups: [], context: previous,
+  if (invalidExclusion && exclude !== "none") return { query, intent: extra.intent, groups: [], context: previous, invalid: true,
     answer: `未识别要排除的棋子「${extra.excluded}」。可以输入英雄的正式名称。` };
 
   const lookupText = extra.text.replace(gearLevel, "").trim();

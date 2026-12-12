@@ -42,7 +42,7 @@ export type EntryChannel =
 export type GuideViewMode = "detail" | "quick_view";
 export type GuideEntrySource = "home_rec" | "guide_list" | "site_search" | "direct" | "other";
 export type SearchSurface = "overlay" | "home_inline" | "find";
-export type SearchResultState = "has_results" | "no_results";
+export type SearchResultState = "has_results" | "no_results" | "unavailable" | "partial" | "invalid";
 export type SearchResultType = "guide" | "unit" | "item" | "trait" | "augment" | "other";
 export type RankBucket = "1" | "2-3" | "4-10" | "11+";
 
@@ -54,6 +54,7 @@ export type ToolActionName =
   | "poster_share"
   | "poster_copy_link"
   | "editor_import_guide"
+  | "combo_ready" | "combo_pending" | "combo_error"
   | "editor_import_combo"
   | "editor_export_image"
   | "editor_copy_text"
@@ -153,6 +154,7 @@ const TOOL_ACTIONS = new Set<string>([
   "poster_share",
   "poster_copy_link",
   "editor_import_guide",
+  "combo_ready", "combo_pending", "combo_error",
   "editor_import_combo",
   "editor_export_image",
   "editor_copy_text",
@@ -163,7 +165,7 @@ const TOOL_SURFACES = new Set<string>(["combos", "poster", "guide", "editor"]);
 const GUIDE_MODES = new Set<string>(["detail", "quick_view"]);
 const GUIDE_SOURCES = new Set<string>(["home_rec", "guide_list", "site_search", "direct", "other"]);
 const SEARCH_SURFACES = new Set<string>(["overlay", "home_inline", "find"]);
-const SEARCH_STATES = new Set<string>(["has_results", "no_results"]);
+const SEARCH_STATES = new Set<string>(["has_results", "no_results", "unavailable", "partial", "invalid"]);
 const SEARCH_TYPES = new Set<string>(["guide", "unit", "item", "trait", "augment", "other"]);
 const RANK_BUCKETS = new Set<string>(["1", "2-3", "4-10", "11+"]);
 const PAGE_CATEGORIES = new Set<string>(["home", "guide", "heroes", "items", "traits", "augments", "combos", "editor", "updates"]);
@@ -479,7 +481,7 @@ export function sanitizeAnalyticsPayload(payload: AnalyticsPayload): AnalyticsPa
     case "search_results": {
       if (!SEARCH_STATES.has(payload.ext1)) return null;
       if (!SEARCH_SURFACES.has(payload.ext2)) return null;
-      return { name: payload.name, ext1: payload.ext1, ext2: payload.ext2, ext3: "" };
+      return { name: payload.name, ext1: payload.ext1, ext2: payload.ext2, ext3: SEARCH_TYPES.has(payload.ext3) ? payload.ext3 : "" };
     }
     case "search_result_open": {
       if (!SEARCH_TYPES.has(payload.ext1)) return null;

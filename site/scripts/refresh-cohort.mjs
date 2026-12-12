@@ -8,6 +8,12 @@ export function familyIsolationLimit(bindingCount) {
   return Math.min(3, Math.max(1, Math.floor(bindingCount / 5)));
 }
 
+export function isolationCapacity(count, bindingCount) {
+  const limit = familyIsolationLimit(bindingCount);
+  return `隔离 ${count}/${limit}，剩余 ${Math.max(0, limit - count)} 个名额${count > limit ? "，停止发布" :
+    count === limit ? "，下个新增漂移将停发" : ""}。数据维护人复核，站主核定`;
+}
+
 export function refreshCohort(current) {
   const season = /^s([1-9]\d*)-(pbe|live)$/.exec(current.seasonId ?? "");
   const { patch, bPatch = season?.[2] === "live" ? "" : undefined } = current.metaTftPatch ?? {};

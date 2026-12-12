@@ -8,6 +8,7 @@ import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
 import { displayGuideName } from "./trait-names.mjs";
 import { isHomeOverview } from "./home-view.ts";
+import { searchQueryLimit } from "./guide-search.ts";
 
 export function allBlocks(blocks: ContentBlock[]): ContentBlock[] {
   return blocks.flatMap(block => [block, ...allBlocks(block.children ?? [])]);
@@ -168,16 +169,18 @@ export function sourceSummary(section: Section) {
 
 export type GuideSearchScope = "all" | "carry" | "unit";
 export type GuideSort = "recommended" | "mean" | "category" | "latest";
-export type GuideFilters = { view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
+export type GuideFilters = { rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
 
 export function parseGuideFilters(values: Record<string, string | string[] | undefined>): GuideFilters {
   const read = (key: keyof GuideFilters) => {
     const value = values[key];
     const text = Array.isArray(value) ? value.find(part => part.trim()) : value;
-    return text?.trim().slice(0, 60) || undefined;
+    const limit = key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
+    return text?.trim().slice(0, limit) || undefined;
   };
   const view = read("view"), sort = read("sort"), cost = read("cost"), scope = read("scope"), style = read("style");
   const oldCategory = read("category");
+  const rating = read("rating");
   const category = oldCategory === "次选成熟阵容" || oldCategory === "次选阵容" || oldCategory === "暂不推荐"
     ? "次选" : oldCategory;
   const archiveTier = category && ["推荐", "次选", "待复核"].includes(category) ? category : undefined;
@@ -189,6 +192,7 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const metric = read("metric"), direction = read("direction");
   const latest = sort === "latest" && !isHomeOverview(view);
   return {
+    ...(rating === "OP" || rating === "S" || rating === "A" || rating === "B" || rating === "C" ? { rating } : {}),
     view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,
     sort: latest ? "latest" : sort === "mean" || sort === "category" ? sort : oldCategory && !archiveTier && !hero ? "category" : undefined,
     ...(latest && read("limit") === "20" ? { limit: "20" } : {}),
@@ -583,6 +587,18 @@ export function guideRoster(team: Team, data: Season, roles: GuideRole[]) {
 
 export type GuideShortcut = { label: string; blockId: string };
 function sentences(text: string) { return text.match(/[^。！？]+[。！？]?/g)?.map(part => part.trim()) ?? []; }
+
+// Use complete authored sentences only. An intentionally empty edit suppresses the fallback.
+export function guideActionSummary(raw?: string, max = 72) {
+  const paragraph = raw?.trim().split("\n")[0];
+  if (!paragraph || /^(?:主C|主坦|副C|装备|棋盘配装|打法)[：: ]|https?:|\[\[/.test(paragraph)) return "";
+  let summary = "";
+  for (const sentence of sentences(paragraph)) {
+    if (summary.length + sentence.length > max) break;
+    summary += sentence;
+  }
+  return summary;
+}
 
 function parseRoles(lines: string[], team: Team, data: Season): GuideRole[] {
   const members = data.units.filter(unit => team.pieces.some(piece => piece.unitId === unit.id));

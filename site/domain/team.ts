@@ -63,6 +63,7 @@ export function traitCounts(
   units: Unit[],
   traits: Trait[],
   items: Item[],
+  medleyMembers?: ReadonlySet<string>,
 ) {
   const unitMap = new Map(units.map((unit) => [unit.id, unit]));
   const itemMap = new Map(items.map((item) => [item.id, item]));
@@ -71,6 +72,7 @@ export function traitCounts(
     const unit = unitMap.get(piece.unitId);
     if (!unit) continue;
     const ids = new Set([...unit.traits, ...equippedTraitIds(piece, itemMap)]);
+    if (medleyMembers && (medleyMembers.has(unit.id) || unit.id === "sona")) ids.add("collab");
     for (const id of ids) {
       const set = members.get(id) ?? new Map<string, number>();
       set.set(unit.nameEn, Math.max(set.get(unit.nameEn) ?? 0, piece.stars));
@@ -87,8 +89,9 @@ export function traitCounts(
               0,
             )
           : (entries?.size ?? 0);
-      const level = confirmedTraitLevel(trait, count);
-      return { ...trait, count, active: level > 0, level };
+      const resolved = medleyMembers && trait.id === "collab" ? { ...trait, dynamic: false } : trait;
+      const level = confirmedTraitLevel(resolved, count);
+      return { ...resolved, count, active: level > 0, level };
     })
     .filter((trait) => trait.count > 0)
     .sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count);

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { season } from "@/data";
 import type { TraitBoardIndex, TraitContext } from "@/domain/trait-performance";
+import { canonicalGuidePath } from "@/domain/guide-slugs";
 import { clearUrlPending } from "@/domain/url-pending";
 import { unpackPublicPagePayload } from "@/lib/public-page-payload";
 import { TraitsLibrary } from "./TraitsLibrary";
@@ -27,18 +28,22 @@ function readUrl(search: string) {
 }
 
 // The traits page is prerendered without a query. After hydration this reads
-// the URL, loads guide boards from /api/trait-guides and remounts the library
-// with the URL's selection. A board comparison (?guide=&team=) sets the
-// library's initial state, so it remounts once that context has loaded.
+// the URL immediately. Board comparisons load independently so a slow
+// request cannot hide the selected trait or reset a user's filters.
 export function TraitsLibraryFromUrl(staticProps: StaticProps) {
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const url = useMemo(() => hydrated ? readUrl(window.location.search) : undefined, [hydrated]);
   const fromBoard = Boolean(url?.guide && url.team);
   const [index, setIndex] = useState<GuideIndex | null>();
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!url) return;
     const controller = new AbortController();
     const query = fromBoard ? "?" + new URLSearchParams({ guide: url.guide, team: url.team }) : "";
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setIndex(null);
+    }, 6500);
     fetch("/api/trait-guides" + query, { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error("Trait guides unavailable");
@@ -48,10 +53,10 @@ export function TraitsLibraryFromUrl(staticProps: StaticProps) {
       })
       .catch(() => {
         if (!controller.signal.aborted) setIndex(null);
-      });
-    return () => controller.abort();
-  }, [url, fromBoard]);
-  const ready = Boolean(url) && (!fromBoard || index !== undefined);
+      }).finally(() => window.clearTimeout(timeout));
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  }, [url, fromBoard, attempt]);
+  const ready = Boolean(url);
   useEffect(() => {
     if (ready) clearUrlPending();
   }, [ready]);
@@ -59,6 +64,9 @@ export function TraitsLibraryFromUrl(staticProps: StaticProps) {
   return <div className="url-pending-scope">
     <TraitsLibrary key={ready ? "url" : "static"} {...staticProps}
       initialQuery={selection.initialQuery} initialTrait={selection.initialTrait} initialTier={selection.initialTier}
-      links={index?.links ?? noLinks} context={ready ? index?.context ?? undefined : undefined} />
+      links={index?.links ?? noLinks} context={index?.context ?? undefined}
+      boardReturn={fromBoard && url ? canonicalGuidePath(url.guide, url.team) : undefined}
+      boardStatus={index === undefined ? "loading" : index === null || (fromBoard && !index.context) ? "error" : "ready"}
+      onRetry={() => { setIndex(undefined); setAttempt(value => value + 1); }} />
   </div>;
 }

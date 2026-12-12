@@ -112,9 +112,11 @@ test("the recommendation card shows mean placement and win rate with a compact g
   assert.match(html, /<span class="home-patch-win-rate">夺冠率 <b>21\.5%<\/b><\/span>/);
   const visibleText = html.replace(/<[^>]+>/g, "");
   assert.match(visibleText, /采样窗口跨热补/);
-  assert.match(visibleText, /时机血量和经济都高再上九/);
-  assert.match(html, /<dt>升等<\/dt><dd>经济足够时升九。<\/dd>/);
-  assert.doesNotMatch(visibleText, /提档|不应显示|前四|登顶|\d+(?:\.\d+)?K?\s*场/);
+  assert.match(visibleText, /开局血量和经济都高再上九/);
+  assert.match(html, /<dt>节奏<\/dt><dd class="home-upgrade">经济足够时升九。<\/dd>/);
+  assert.match(visibleText, /1\.2K 场/);
+  assert.match(html, /<dialog class="home-sample-detail".*前四 68\.1%/);
+  assert.doesNotMatch(visibleText, /提档|不应显示/);
 });
 
 test("the update line uses its own batch scope and the feature has a separate row above win rate", () => {
@@ -128,8 +130,8 @@ test("the update line uses its own batch scope and the feature has a separate ro
   const url = "https://example.test/comps_stats?days=30&rank=" + tierFilter.join(",");
   const batch = { ...sampledBatch, statsUrl: url, days: 30, spansBuilds: false };
   const html = renderCards(cards, batch, { cohort });
-  assert.match(html, /数据更新 <time[^>]*>11\/26 08:00<\/time> · 白金以上<\/p>/);
-  assert.match(html, /体系均名<\/span> <b>4\.25<\/b><\/span><span class="guide-feature-badge"[^>]*>K\/DA转 4\.02<\/span><span class="home-patch-win-rate">夺冠率/);
+  assert.match(html, /体系更新 <time[^>]*>11\/26 08:00<\/time> · 白金以上<\/p>/);
+  assert.match(html, /体系均名<\/span> <b>4\.25<\/b>.*<dialog .*K\/DA转 4\.02<\/span> · 由芬妮携带/);
   assert.match(html, /aria-label="K\/DA转 4\.02，「K\/DA转」芬妮 · 53\.5K 场 · 登顶 20\.6%"/);
   const previous = renderCards(cards, { ...sampledBatch, statsUrl: "https://example.test/comps_stats?days=3" },
     { cohort, previousBuild: true });
@@ -162,7 +164,7 @@ test("an unsampled recommendation leaves the data slot empty; core samples keep 
   assert.match(sampledCore, /核心均名<\/span> <b>3\.90<\/b>/);
   assert.match(sampledCore, /夺冠率 <b>13\.4%<\/b>/);
   assert.match(sampledCore, /title="[^"]*1\.4K 场/);
-  assert.doesNotMatch(sampledCore.replace(/<[^>]+>/g, ""), /1\.4K 场/);
+  assert.match(sampledCore.replace(/<[^>]+>/g, ""), /1\.4K 场/);
   assert.doesNotMatch(sampledCore, /体系样本/);
 });
 

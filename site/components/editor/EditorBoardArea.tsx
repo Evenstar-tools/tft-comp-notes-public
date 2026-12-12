@@ -1,6 +1,7 @@
 import { Eraser, PanelTopClose, PanelTopOpen, ChevronDown } from "lucide-react";
 import { unlockText } from "@/domain/unlocks";
-import { unitLabel } from "@/data";
+import { comboRequirements, missingEmblems } from "@/domain/smeech-solver";
+import { traitMap, unitMap, unitLabel } from "@/data";
 import { usedPopulation } from "@/domain/team";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
 import { BoardPivots } from "../BoardPivots";
@@ -26,11 +27,13 @@ export function EditorBoardArea({
     "pieceId" | "traitFocus" | "counts" | "browserFilters" | "toggleTrait" | "targeting" | "restoreBoardToolFocus" |
     "replacementUnit" | "replacementBlocked" | "pieceUnit" | "setReplacement" | "setMobileReplace">;
   board: Pick<EditorBoard,
-    "selectStage" | "clearBoard" | "onCell" | "movePieceTo" | "moveEquipmentTo" | "switchBoardAlternate" |
+    "assignEmblem" | "selectStage" | "clearBoard" | "onCell" | "movePieceTo" | "moveEquipmentTo" | "switchBoardAlternate" |
     "splitBoardAlternate" | "moveInstrumentTo" | "selectInstrument" | "dropUnit" | "removePiece" | "replaceSelected">;
   open: EditorPersistence["open"];
 }) {
   const { team, draftTeam, stage } = state;
+  const plan = stage === (draftTeam.mainStage ?? "late") && team.comboPlan;
+  const input = plan && comboRequirements(plan);
   const {
     collapsed, setCollapsed, population, mobileReplace, replaceHint, boardToolsRoot, boardToolsButton,
     boardToolsOpen, setBoardToolsOpen, quickTrigger, quickOpen, setQuickOpen, pivotTrigger, pivotsOpen,
@@ -104,6 +107,23 @@ export function EditorBoardArea({
                 </div>
               </div>
             </header>
+            {plan && input && <div className="combo-check" aria-label="组合条件">
+              <strong>已开 {counts.filter(t => t.active && t.thresholds.some(level => level > 1)).length} 项 · 目标 {plan.target}</strong>
+              {input.crown && <span>冠冕 +1</span>}
+              {input.medleyGroup && <a href={"/traits/medley?group=" + input.medleyGroup}>合奏第 {input.medleyGroup} 组</a>}
+              {!!input.unlockedUnitIds.length && <small>已解锁 {input.unlockedUnitIds.map(id => unitMap.get(id)?.name).join("、")}</small>}
+              {missingEmblems(team.pieces, input.emblems).map((traitId, index) => {
+                const item = "emblem-" + traitId;
+                const holders = team.pieces.filter(piece => !unitMap.get(piece.unitId)?.traits.includes(traitId) &&
+                  !piece.items.includes(item) && canReceiveEquipment(item, piece));
+                return <label key={traitId + index}>{traitMap.get(traitId)?.name}纹章
+                  <select value="" disabled={!holders.length} onChange={event => board.assignEmblem(traitId, event.target.value)}>
+                    <option value="" disabled>{holders.length ? "分配给…" : "暂无合适棋子"}</option>
+                    {holders.map(piece => <option key={piece.instanceId} value={piece.instanceId}>{unitMap.get(piece.unitId)?.name}</option>)}
+                  </select>
+                </label>;
+              })}
+            </div>}
             {previousImport && previousImport.id !== team.id && <button type="button" className="btn ghost sm quick-previous"
               onClick={() => open(previousImport, "已打开上一草稿")}>打开上一草稿</button>}
             {collapsed ? (

@@ -38,7 +38,7 @@ test("a fast refresh adds placement only when the published board query plan mat
     { sectionId: "guide", teamId: "edited-board", signature: "original" },
   ], review: [] };
   const fetcher = async url => {
-    assert.equal(String(url), "https://tftnotes.com/api/guides/board-query");
+    assert.equal(String(url), "https://tftnotes.com/api/guides/board-query?rum_ignore=1");
     return Response.json(plan);
   };
   assert.deepEqual(await publishedBoardQueries(current, fetcher), plan);
@@ -98,7 +98,7 @@ test("the live catalog keeps published edits available after the targeted queue 
   const catalog = { seasonId: edition, build: current.build, boards: [{ edition, teamId: "edited-board" }] };
   const fetcher = async url => {
     if (url.pathname === "/api/guides/board-query") return Response.json({ ...current, boards: [], review: [] });
-    assert.equal(String(url), "https://tftnotes.com/api/guides/catalog");
+    assert.equal(String(url), "https://tftnotes.com/api/guides/catalog?rum_ignore=1");
     return Response.json(catalog);
   };
   assert.deepEqual((await publishedBoardQueries(current, fetcher)).boards, []);
@@ -638,6 +638,15 @@ test("auto-refresh continuity blocks dropped bindings, baseline losses, and inco
     isolatedBindings: [...isolatedViego.isolatedBindings, { clusterId: "429018" }],
   }, { bindings }), /超过上限/);
 
+  const older = { batchId: "old", clusterId: "429002" };
+  const middle = { batchId: "middle", clusterId: "429002" };
+  const historical = points => ({ ...trend, series: [{ ...trend.series[0], points }, ...trend.series.slice(1)] });
+  const compareHistorical = points => verifyFamilyContinuity(baseline, isolatedViego, {
+    bindings, publishedTrend: historical([older]), trend: historical(points), familyChanged: true,
+  });
+  assert.doesNotThrow(() => compareHistorical([older]));
+  assert.throws(() => compareHistorical([older, middle]), /429002.*middle/);
+
   // Moving to smallSamples (<100 games) is allowed without tripping missing-binding breaker
   const smallZeri = {
     ...candidate,
@@ -720,4 +729,21 @@ test("refresh diagnostics distinguish stronger variants from missing comparable 
   assert.doesNotMatch(suggestions, /待补攻略/);
   assert.match(missingSamples, /待补攻略.*主阵暂无同口径样本/);
   assert.doesNotMatch(missingSamples, /同口径攻略/);
+});
+
+test("a single interrupted installation can resume its exact slot, but never a data rejection or another recovery", async () => {
+  const request = { dispatchSlot: "2026-12-02T01:17Z", dispatchProfile: "fast", recover: true, now: Date.parse("2026-12-02T01:20:00Z") };
+  const interrupted = { name: "refresh", conclusion: "failure", steps: [claimedFastSlot,
+    { name: "Install Playwright Chromium", conclusion: "failure" }] };
+  const api = (jobs, status = "completed") => ({ repository: "example/site", token: "test", runId: "9",
+    fetcher: async url => Response.json(url.includes("/workflows/") ?
+      { workflow_runs: [{ id: 1, status }], total_count: 1 } : { jobs, total_count: jobs.length }) });
+  assert.equal((await planRegularSlot(request, api([interrupted]))).slot.key, request.dispatchSlot);
+  await assert.rejects(planRegularSlot(request, api([interrupted, interrupted])), /续跑一次/);
+  await assert.rejects(planRegularSlot(request, api([interrupted], "in_progress")), /在途/);
+  const collected = { name: "Collect verified data for local review", conclusion: "success" };
+  await assert.rejects(planRegularSlot(request, api([{ ...interrupted, steps: [...interrupted.steps, collected] }])), /回执/);
+  await assert.rejects(planRegularSlot(request, api([{ ...interrupted, steps: [claimedFastSlot,
+    { ...collected, conclusion: "failure" }] }])), /门禁失败/);
+  await assert.rejects(planRegularSlot({ ...request, dispatchSlot: "auto" }, api([interrupted])), /明确 UTC/);
 });

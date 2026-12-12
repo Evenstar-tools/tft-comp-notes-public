@@ -14,7 +14,7 @@ import {
   type SmeechBoard, type SmeechGuideBoard, type SmeechInput,
 } from "@/domain/smeech-solver";
 import type { Unit } from "@/domain/types";
-import { hasUnlockCondition } from "@/domain/unlocks";
+import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { trackToolAction } from "@/lib/analytics";
 import { ItemIcon } from "./ItemIcon";
@@ -78,7 +78,7 @@ function SmeechResult({ result, best, hand, members, from, medleyHref }: {
   const [tank] = result.tanks;
   const [carry] = result.carries;
   const roster = [tank, carry, ...result.unitIds.filter(id => id !== tank && id !== carry)].filter(Boolean);
-  const editor = "/editor?" + new URLSearchParams({ combo: result.unitIds.join("."), from });
+  const editor = "/editor?" + new URLSearchParams({ combo: result.unitIds.join("."), from, plan: "1" });
   return <article className="smeech-result" data-best={best || undefined} data-crown={roster.length === 10 || undefined}>
     <header className="smeech-result-head">
       <div className="smeech-stats">
@@ -149,6 +149,8 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   const available = candidates.filter(unit => !lockedIds.has(unit.id) || unlocks.has(unit.id));
   const needle = query.trim().toLowerCase();
   const matches = needle ? available.filter(unit => names.get(unit.id)?.some(name => name.includes(needle))).slice(0, 8) : [];
+  const lockedMatches = needle ? locked.filter(unit => !unlocks.has(unit.id) &&
+    names.get(unit.id)?.some(name => name.includes(needle))).slice(0, 4) : [];
   const heldNames = new Set(input.handUnitIds.map(id => unitMap.get(id)?.nameEn));
   const emblemCounts = new Map<string, number>();
   for (const id of input.emblems) emblemCounts.set(id, (emblemCounts.get(id) ?? 0) + 1);
@@ -189,7 +191,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
           <input ref={searchInput} type="search" aria-label="搜棋子加手牌" placeholder="搜棋子加手牌" value={query}
             onChange={event => setQuery(event.target.value)} onKeyDown={event => {
               if (event.key === "Escape") setQuery("");
-              if (event.key === "ArrowDown" && matches.length) {
+              if (event.key === "ArrowDown" && (matches.length || lockedMatches.length)) {
                 event.preventDefault();
                 searchResults.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
               }
@@ -219,7 +221,12 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
           aria-pressed={hand.has(unit.id)} disabled={cannotAdd(unit)} onClick={() => pickSearchUnit(unit)}>
           <Avatar unit={unit} size={25} />{unit.name}
         </button>)}
-        {!matches.length && <span role="status">无匹配棋子</span>}
+        {lockedMatches.map(unit => <div key={unit.id} className="smeech-locked-match">
+          <span><strong>{unit.name}</strong>　{unlockText(unit)}</span>
+          <button type="button" className="btn sm secondary" disabled={cannotAdd(unit)}
+            onClick={() => pickSearchUnit(unit)}>我已解锁，加入手牌</button>
+        </div>)}
+        {!matches.length && !lockedMatches.length && <span role="status">无匹配棋子</span>}
       </div>}
 
       {shelfOpen && <div id="smeech-shelf" className="smeech-shelf" aria-label="棋子架">
