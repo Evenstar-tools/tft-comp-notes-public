@@ -41,7 +41,7 @@ export function EditorToolbar({
   const draftCategory = draftCategoryValue(team.category);
   const ownerSave = guideBoardSource ? "存云端副本" : "保存到云端";
   const retry = publishOriginal && !!guideBoardSource?.publishError && !dirty;
-  const canOfferPublication = ownerMode && canPublish && lateBoard.pieces.length > 0;
+  const canOfferPublication = ownerMode && canPublish && state.stage === "late" && lateBoard.pieces.length > 0;
   const saveBlocked = !!busy || !team.name.trim() || mixedForms(team.pieces);
   const teamNameField = {
     "aria-label": "阵容名称",
@@ -171,12 +171,7 @@ export function EditorToolbar({
           {busy === "save" ? <LoaderCircle size={16} className="spin" aria-hidden /> : <Save size={16} aria-hidden />}
           {ownerMode ? ownerSave : "保存"}
         </button>
-        {canOfferPublication && (state.stage !== "late" ? (
-          <button type="button" className="btn secondary tb-publish-guide" disabled={!!busy}
-            title="发布前请核对后期棋盘" onClick={() => selectStage("late")}>
-            切到后期核对
-          </button>
-        ) : publishOriginal ? (
+        {canOfferPublication && (publishOriginal ? (
           <button type="button" className="btn secondary tb-publish-guide" disabled={saveBlocked}
             onClick={publishGuideNow} title={canEditShared && draftTeam.guideConditions !== undefined
               ? "保存云端副本，发布当前棋盘及整套攻略条件" : "保存云端副本，发布当前攻略的这张棋盘"}>

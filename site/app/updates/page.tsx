@@ -103,7 +103,8 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       (!duringLaunch || familyStats.rows.some(row => row.games >= 100)) &&
       <span>战绩跨构建</span>}
   </div>;
-  const showHistory = across === "live" || across === "pbe";
+  const historyQuery = typeof q === "string" ? q.trim().slice(0, 80) : "";
+  const showHistory = (across === "live" || across === "pbe") && !!historyQuery;
   const renderEdition = (version: (typeof versions)[number]) => <PatchReadingLink key={version.id}
     href={versionUpdateLink(version.id, { query: q, category })}
     aria-current={!showHistory && version === current ? "page" : undefined}>
@@ -111,18 +112,17 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
     <span>{edits.get(announcementKey(version.edition, announcementId(version)))?.announcementTitle ?? updateTitle(version.title, version.reference?.date)}</span>
   </PatchReadingLink>;
   const archive = across === "pbe";
-  const historyQuery = typeof q === "string" ? q.trim().slice(0, 80) : "";
   const index = <aside className="patch-index">
     <h1>版本更新</h1>
-    <form className="patch-all-search" action="/updates" method="get">
+    {showHistory && <form className="patch-all-search" action="/updates" method="get">
       <label htmlFor="patch-history-search">跨版本查改动</label>
       <input type="search" id="patch-history-search" name="q" defaultValue={historyQuery}
         maxLength={80} placeholder="搜英雄、羁绊或装备" required />
-      <div><select name="across" aria-label="版本范围" defaultValue={archive || (!showHistory && current && pbeArchive.includes(current)) ? "pbe" : "live"}>
+      <div><select name="across" aria-label="版本范围" defaultValue={archive ? "pbe" : "live"}>
         <option value="live">正式服</option><option value="pbe">测试服</option>
       </select>
       <button type="submit">查历次</button></div>
-    </form>
+    </form>}
     {!!officialVersions.length && <>
       <nav className="patch-editions patch-editions-desktop" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
       <details className="patch-editions-mobile">
@@ -135,7 +135,7 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       <nav className="patch-editions" aria-label="PBE 更新归档">{pbeArchive.map(renderEdition)}</nav>
     </details>}
   </aside>;
-  if (showHistory && historyQuery) {
+  if (showHistory) {
     const matches = (archive ? pbeArchive : officialVersions).flatMap(version => {
       if (!version.reference) return [];
       const rows = findPatchObjects(version.reference, "", historyQuery, unitMap);

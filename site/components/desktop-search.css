@@ -1,30 +1,9 @@
-.desktop-destinations, .desktop-search-keys, .site-search-trigger kbd, .desktop-result-types { display: none; }
+.desktop-search-keys, .site-search-trigger kbd, .desktop-result-types { display: none; }
 @media (min-width: 1000px) {
-  .site-search-dialog { width: min(950px, 85vw); }
+  .site-search-dialog { width: min(850px, 85vw); }
   .task-page .site-search-page { width: min(100%, 1100px); margin-inline: auto; }
-  .desktop-destinations { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 16px; }
-  .desktop-destinations section { min-width: 0; }
-  .desktop-destinations h3 {
-    display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0 0 4px; font-size: 15px;
-  }
-  .desktop-destinations :is(p,button), .desktop-search-keys { color: var(--muted); font-size: 14px; }
-  .desktop-destinations button {
-    display: grid; place-items: center; margin-left: auto; border: none; padding: 6px; min-width: 32px;
-    min-height: 32px; background: transparent;
-  }
-  .desktop-recent, .desktop-recent a, .desktop-links a { display: flex; gap: 10px; align-items: center; }
-  .desktop-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
-  .desktop-links a, .desktop-recent a {
-    padding: 8px 10px; min-height: 40px; border-radius: 5px; font-size: 15px;
-    text-decoration: none; color: var(--text);
-  }
-  .desktop-links a { justify-content: space-between; background: var(--raised); }
-  .desktop-recent a { min-width: 0; flex: 1; }
-  .desktop-recent a span { font-size: 14px; flex: none; color: var(--accent); min-width: 4em; }
-  .desktop-recent a b { font-weight: 500; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-  .desktop-destinations :is(a,button):is(:hover,:focus-visible) { color: var(--accent); background: var(--surface-hover); }
   .desktop-search-keys {
-    display: flex; gap: 20px; background: var(--panel); border-top: 1px solid var(--line);
+    display: flex; color: var(--muted); font-size: 14px; gap: 20px; background: var(--panel); border-top: 1px solid var(--line);
     padding: 8px 18px; border-radius: 0 0 10px 10px;
   }
   .desktop-result-types { display: flex; align-items: center; flex-wrap: wrap; padding: 10px 16px 0; gap: 6px; }

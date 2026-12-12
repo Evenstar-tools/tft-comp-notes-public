@@ -100,6 +100,23 @@ export function makeItemSearchTerms(items: readonly Item[], names: (item: Item) 
   };
 }
 
+export function componentQuery(query: string, names: ReadonlyMap<string, string>) {
+  const ids: string[] = [];
+  for (const term of query.normalize("NFKC").toLowerCase().trim().split(/[+,、\s]+/)) {
+    const id = names.get(term);
+    if (!id) return [];
+    ids.push(id);
+  }
+  return ids;
+}
+
+export function matchesRecipe(item: Item, parts: readonly string[]) {
+  if (item.components?.length !== 2) return false;
+  const [a, b] = item.components;
+  const first = parts.indexOf(a);
+  return first >= 0 && parts.includes(b, a === b ? first + 1 : 0);
+}
+
 const emblemShortNames: Record<string, string[]> = {
   "beach-pop": ["海歌", "海洋"], hyperpop: ["高能", "流行"], "true-damage": ["真伤"],
   arcanist: ["法", "黑法"], choreographer: ["编舞"], manager: ["经纪", "经理"], swiftstriker: ["迅击", "鼓手"],

@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps } from "react";
-import { season } from "@/data";
+import { season, unitMap } from "@/data";
 import type { TraitBoardIndex, TraitContext } from "@/domain/trait-performance";
 import { canonicalGuidePath } from "@/domain/guide-slugs";
 import { clearUrlPending } from "@/domain/url-pending";
 import { unpackPublicPagePayload } from "@/lib/public-page-payload";
 import { TraitsLibrary } from "./TraitsLibrary";
-import { TraitPlanner } from "./TraitPlanner";
 
 type LibraryProps = ComponentProps<typeof TraitsLibrary>;
 type StaticProps = Pick<LibraryProps, "meta" | "overall" | "comparison">;
@@ -19,9 +18,11 @@ function readUrl(search: string) {
   const params = new URLSearchParams(search);
   const trait = season.traits.find(entry => entry.id === params.get("trait"));
   const tier = Number(params.get("tier"));
+  // Earlier lineup links carry unit IDs with an optional star suffix.
+  const lineup = params.get("lineup")?.split(",", 10)
+    .map(token => unitMap.get(token.replace(/\.[123]$/, ""))?.name).filter(Boolean).join(" ");
   return {
-    plan: params.has("lineup") ? search : undefined,
-    initialQuery: params.get("q") ?? trait?.name ?? "",
+    initialQuery: params.get("q") ?? trait?.name ?? lineup ?? "",
     initialTrait: trait?.id,
     initialTier: trait?.thresholds.includes(tier) ? tier : undefined,
     guide: params.get("guide") ?? "",
@@ -39,7 +40,7 @@ export function TraitsLibraryFromUrl(staticProps: StaticProps) {
   const [index, setIndex] = useState<GuideIndex | null>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!url || url.plan) return;
+    if (!url) return;
     const controller = new AbortController();
     const query = fromBoard ? "?" + new URLSearchParams({ guide: url.guide, team: url.team }) : "";
     const timeout = window.setTimeout(() => {
@@ -62,7 +63,6 @@ export function TraitsLibraryFromUrl(staticProps: StaticProps) {
   useEffect(() => {
     if (ready) clearUrlPending();
   }, [ready]);
-  if (url?.plan) return <div className="url-pending-scope"><TraitPlanner initial={url.plan} /></div>;
   const selection = ready && url ? url : { initialQuery: "", initialTrait: undefined, initialTier: undefined };
   return <div className="url-pending-scope">
     <TraitsLibrary key={ready ? "url" : "static"} {...staticProps}

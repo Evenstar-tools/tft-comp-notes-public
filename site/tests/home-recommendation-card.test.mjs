@@ -37,9 +37,6 @@ function loadComponent(name) {
   new Function("require", "exports", outputText)(id => imports.get(id) ?? require(id), exports);
   return exports;
 }
-imports.set("./guide-compare.css", {});
-imports.set("next/dynamic", { default: require("next/dynamic") });
-imports.set("./GuideCompare", loadComponent("GuideCompare"));
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
 imports.set("./ui/popover", loadComponent("ui/popover"));
 imports.set("./GuideFeatureBadges", loadComponent("GuideFeatureBadges"));

@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, X } from "lucide-react";
+import { X } from "lucide-react";
 import { season, unitMap, itemMap } from "@/data";
-import type { Section } from "@/domain/document";
-import { comparisonBoards, comparisonChoices, compareRosters, type CompareBoard } from "@/domain/guide-compare";
+import { comparisonChoices, compareRosters, type CompareBoard } from "@/domain/guide-compare";
 import { equipmentLabel } from "@/domain/guide-equipment";
 import { sameEdition } from "@/domain/version-updates";
 import type { Piece } from "@/domain/types";
 import { Board } from "./Board";
 import { ItemIcon } from "./ItemIcon";
 
-const storageKey = "tft-board-comparison:" + season.id;
 const pieceName = (p: Piece) => unitMap.get(p.unitId)?.name ?? p.unitId;
 const names = (pieces: Piece[]) => pieces.map(pieceName).join("、") || "无";
 const cell = (p: Piece) => Math.floor(p.position / 7) + 1 + "排" + (p.position % 7 + 1) + "格";
@@ -24,48 +22,13 @@ function Gear({ piece }: { piece: Piece }) {
   }) : "无装备"}</span>;
 }
 
-function ComparisonSide({ label, board, opposite, boards, onPick }: {
-  label: string; board?: CompareBoard; opposite?: CompareBoard; boards: CompareBoard[]; onPick: (id: string) => void;
-}) {
-  const [search, setSearch] = useState("");
-  const [picking, setPicking] = useState(false);
-  const choosing = !board || picking;
-  const choices = useMemo(() => choosing ? comparisonChoices(boards, unitMap, search, opposite) : [],
-    [boards, choosing, search, opposite]);
-  function pick(id: string) {
-    onPick(id);
-    setSearch("");
-    setPicking(false);
-  }
-  return <section aria-label={label} className="gc-side">
-    <div className="gc-heading">
-      <strong>{label}</strong>
-      {board && !picking && <><h3>{board.title}</h3><button type="button" onClick={() => setPicking(true)}
-        aria-label={"更换" + label}>更换阵容</button></>}
-      {board && picking && <button type="button" onClick={() => setPicking(false)}>取消更换</button>}
-    </div>
-    {choosing ? <>
-      <input type="search" aria-label={"搜索" + label} value={search} placeholder="搜阵容或英雄，如 寒冰"
-        onChange={event => setSearch(event.target.value)} maxLength={60} />
-      {choices.length ? <ul className="gc-choices">{choices.map(({ board: candidate, shared }) =>
-        <li key={candidate.id}><button type="button" onClick={() => pick(candidate.id)}>
-          <b>{candidate.title}</b><span>{candidate.level} 人口</span>
-          {opposite && <span>共用 {shared} 人</span>}
-        </button></li>)}</ul> : <p role="status">没有匹配的棋盘，请换个关键词。</p>}
-    </> : <>
-      <div className="gc-route">
-        <select value={board.id} aria-label={label + "人口和变阵"} onChange={event => pick(event.target.value)}>
-          {boards.filter(b => b.guide === board.guide).map(b =>
-            <option key={b.id} value={b.id} disabled={b.id === opposite?.id}>{b.level} 人口 · {b.name}</option>)}
-        </select>
-        <a href={board.href} aria-label={"查看" + label + "攻略"}>查看攻略 ↗</a>
-      </div>
-      <div className="read-board"><Board data={season} pieces={board.pieces} flexSlots={board.flexSlots}
-        instrumentPositions={board.instrumentPositions} selectedId={null} targeting={null} onCell={() => {}} readOnly /></div>
-      <ul className="gc-gear">{board.pieces.filter(piece => piece.items.length > 0).map(piece =>
-        <li key={piece.instanceId}><b>{pieceName(piece)} · {piece.stars}星</b><Gear piece={piece} /></li>)}</ul>
-    </>}
-  </section>;
+function BoardView({ board }: { board: CompareBoard }) {
+  return <>
+    <div className="read-board"><Board data={season} pieces={board.pieces} flexSlots={board.flexSlots}
+      instrumentPositions={board.instrumentPositions} selectedId={null} targeting={null} onCell={() => {}} readOnly /></div>
+    <ul className="gc-gear">{board.pieces.filter(piece => piece.items.length > 0).map(piece =>
+      <li key={piece.instanceId}><b>{pieceName(piece)} · {piece.stars}星</b><Gear piece={piece} /></li>)}</ul>
+  </>;
 }
 
 function Changes({ left, right }: { left: CompareBoard; right: CompareBoard }) {
@@ -86,41 +49,53 @@ function Changes({ left, right }: { left: CompareBoard; right: CompareBoard }) {
   </section>;
 }
 
-function Comparison({ boards, start }: { boards: CompareBoard[]; start?: string }) {
-  const [pair, setPair] = useState(() => {
-    const valid = (id: string) => boards.some(board => board.id === id);
-    let saved: string[] = [];
-    try {
-      saved = (sessionStorage.getItem(storageKey) ?? "").split(",").filter(valid);
-    } catch { /* Private browsing can disable session storage. */ }
-    return start && valid(start) ? [start, ...saved.filter(id => id !== start)].slice(0, 2) : saved.slice(0, 2);
-  });
-  useEffect(() => {
-    try { sessionStorage.setItem(storageKey, pair.join(",")); } catch { /* Local comparison still works. */ }
-  }, [pair]);
-  const [left, right] = pair.map(id => boards.find(board => board.id === id));
+function Comparison({ boards, current }: { boards: CompareBoard[]; current: CompareBoard }) {
+  const [target, setTarget] = useState<CompareBoard>();
+  const [search, setSearch] = useState("");
+  const choices = useMemo(() => target ? [] : comparisonChoices(boards, unitMap, search, current),
+    [boards, current, search, target]);
+  const variants = target ? boards.filter(b => b.guide === target.guide && b.id !== current.id) : [];
+  const caption = (b: CompareBoard) => b.level + " 人口 · " + b.name;
   return <>
-    <div className="gc-tools">
-      <button type="button" disabled={!left || !right} onClick={() => setPair([right!.id, left!.id])}>
-        <ArrowRightLeft size={15} aria-hidden />交换两盘</button>
-      <button type="button" disabled={!left && !right} onClick={() => setPair([])}>清空</button>
-    </div>
-    {left && right && <Changes left={left} right={right} />}
+    {target && <Changes left={current} right={target} />}
     <div className="gc-columns">
-      <ComparisonSide key={"a-" + pair[0]} label="当前盘" board={left} opposite={right} boards={boards}
-        onPick={id => setPair(right ? [id, right.id] : [id])} />
-      <ComparisonSide key={"b-" + pair[1]} label="目标盘" board={right} opposite={left} boards={boards}
-        onPick={id => setPair([left?.id ?? "", id])} />
+      <section aria-label="当前盘" className="gc-side">
+        <div className="gc-heading"><strong>当前盘</strong><h3>{current.title}</h3></div>
+        <div className="gc-route">{caption(current)}</div>
+        <BoardView board={current} />
+      </section>
+      <section aria-label="目标盘" className="gc-side">
+        <div className="gc-heading">
+          <strong>目标盘</strong>
+          {target && <><h3>{target.title}</h3><button type="button" onClick={() => setTarget(undefined)}>更换阵容</button></>}
+        </div>
+        {target ? <>
+          <div className="gc-route">
+            {variants.length === 1 ? caption(target) :
+              <select value={target.id} aria-label="目标盘人口和变阵"
+                onChange={event => setTarget(variants.find(b => b.id === event.target.value))}>
+                {variants.map(b => <option key={b.id} value={b.id}>{caption(b)}</option>)}
+              </select>}
+            <a href={target.href}>查看攻略 ↗</a>
+          </div>
+          <BoardView board={target} />
+        </> : <>
+          <input type="search" aria-label="搜索目标盘" value={search} placeholder="搜阵容或英雄，如 寒冰"
+            onChange={event => setSearch(event.target.value)} maxLength={60} />
+          {choices.length ? <ul className="gc-choices">{choices.map(({ board, shared }) =>
+            <li key={board.id}><button type="button" onClick={() => setTarget(board)}>
+              <b>{board.title}</b><span>{board.level} 人口</span><span>共用 {shared} 人</span>
+            </button></li>)}</ul> : <p role="status">没有匹配的棋盘，请换个关键词。</p>}
+        </>}
+      </section>
     </div>
   </>;
 }
 
-export default function GuideCompareDialog({ sections, start, onClose }: {
-  sections?: Section[]; start?: string; onClose: () => void;
-}) {
+export default function GuideCompareDialog({ start, onClose }: { start: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [boards, setBoards] = useState<CompareBoard[] | null | undefined>(() =>
-    sections ? comparisonBoards(sections, season.id) : undefined);
+  const [boards, setBoards] = useState<CompareBoard[] | null>();
+  const current = boards?.find(board => board.id === start);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const panel = dialog.current!;
@@ -128,7 +103,6 @@ export default function GuideCompareDialog({ sections, start, onClose }: {
     return () => panel.close();
   }, []);
   useEffect(() => {
-    if (sections) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => { controller.abort(); setBoards(null); }, 7500);
     fetch("/api/guides/compare", { signal: controller.signal }).then(async result => {
@@ -138,7 +112,7 @@ export default function GuideCompareDialog({ sections, start, onClose }: {
       if (!controller.signal.aborted) setBoards(data.boards);
     }).catch(() => { if (!controller.signal.aborted) setBoards(null); }).finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort(); };
-  }, [sections, attempt]);
+  }, [attempt]);
   return <dialog ref={dialog} className="guide-compare-dialog" aria-label="对比阵容" onCancel={onClose}
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="gc-body">
@@ -149,7 +123,8 @@ export default function GuideCompareDialog({ sections, start, onClose }: {
         : boards === null ? <p role="alert">暂时读不到棋盘。<button type="button"
           onClick={() => { setBoards(undefined); setAttempt(n => n + 1); }}>重试</button></p>
         : boards.length < 2 ? <p>暂无可对比的公开棋盘。</p>
-        : <Comparison boards={boards} start={start} />}
+        : !current ? <p role="alert">当前棋盘已更新，请刷新攻略再对比。</p>
+        : <Comparison boards={boards} current={current} />}
     </div>
   </dialog>;
 }

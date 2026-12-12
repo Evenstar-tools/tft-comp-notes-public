@@ -1,19 +1,18 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { ChevronDown, Columns2, Hexagon, Search, X } from "lucide-react";
+import { ChevronDown, Hexagon, Search } from "lucide-react";
 import { itemMap, season, unitMap } from "@/data";
 import catalog from "@/data/augment-catalog.json";
 import { augmentArtPath } from "@/data/augment-art";
 import type { AugmentBoard } from "@/domain/guide-placement";
 import {
-  augmentCardId, augmentRelaxations, augmentSearchIndex, comparedAugments, filterAugments, hasSelectionResult,
-  isBronzeAugment, matchSelectionEntry, maxComparedAugments, rarityClass, tierOrder, validAugmentReturn,
+  augmentCardId, augmentRelaxations, augmentSearchIndex, filterAugments, hasSelectionResult,
+  isBronzeAugment, matchSelectionEntry, rarityClass, tierOrder, validAugmentReturn,
   type AugmentEntry, type AugmentGuide, type AugmentStatsContext, type CurrentAugmentEdition, type SelectionRow, type SelectionSnapshot,
 } from "@/domain/augment-library";
 import { guideLink } from "@/domain/guide-reading";
 import { ItemIcon } from "./ItemIcon";
-import { MatrixDialog } from "./MatrixDetails";
 import { heroAugmentForUnit, heroAugmentsById, heroAugmentProfileLink, rankedHeroAugmentSources } from "@/domain/hero-augments";
 
 import { formatGameCount } from "@/lib/game-count";
@@ -114,27 +113,6 @@ function AugmentCard({ entry, cardId, sample, results, expanded, onClick }: {
   </button>;
 }
 
-function AugmentComparison({ entries, remove, close }: {
-  entries: AugmentEntry[]; remove: (id: string) => void; close: () => void;
-}) {
-  return <MatrixDialog className="aug-comparison" title="海克斯对照" closeLabel="关闭对照" onClose={close}>
-    <div className="aug-compare-list">{entries.map(entry => {
-      const hero = currentHeroAugments.get(entry.apiName);
-      const name = hero?.label ?? entry.name;
-      return <section key={entry.id}>
-        <header>
-          <Icon entry={entry}/>
-          <div><h3>{name}</h3>
-            <span>{[augmentUnits.get(entry.apiName)?.name, entry.rarity, ...entry.rounds].filter(Boolean).join(" · ")}</span>
-          </div>
-          <button type="button" aria-label={"移除" + name} onClick={() => remove(entry.id)}><X size={17}/></button>
-        </header>
-        <p><EffectText text={hero?.effect ?? entry.effect}/></p>
-      </section>;
-    })}</div>
-  </MatrixDialog>;
-}
-
 function Detail({ entry, guide, samples, results, returnTo }: {
   entry: AugmentEntry; guide?: AugmentGuide; samples: AugmentBoard[]; results: SelectionRow[]; returnTo: string;
 }) {
@@ -213,14 +191,6 @@ export function AugmentLibrary({guides, samples, initial, edition, selection, st
 function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">) {
   const {filters,change,limit} = useAugmentFilters(initial);
   const {q:query="", tier:rarity="", round="", kind="", sort:chosenSort="default", id:open=""} = filters;
-  const [comparing, setComparing] = useState(false);
-  const compared = comparedAugments(filters.compare, catalog.rows);
-  const compareFull = compared.length === maxComparedAugments;
-  function setCompared(entries: AugmentEntry[]) {
-    change({ compare: entries.map(entry => entry.id).join(",") || undefined, limit: filters.limit });
-    if (!entries.length) setComparing(false);
-  }
-  function remove(id: string) { setCompared(compared.filter(entry => entry.id !== id)); }
   const index = useMemo(() => catalog.rows.map(entry => augmentSearchIndex(entry, itemMap, guides[entry.apiName],
     augmentUnits.get(entry.apiName), currentHeroAugments.get(entry.apiName))), [guides]);
   const hasBoardStats = Object.keys(samples).length > 0;
@@ -286,18 +256,6 @@ function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">)
         </div>
       </div>
       <p className={query || rarity || round || kind || sort === "board" ? "aug-result-count" : "sr-only"} role="status">{rows.length} 个强化{sort==="board" && " · 取各强化场数最多的配装"}</p>
-      {!!compared.length && <div className="aug-tray">
-        <button className="aug-show-comparison" type="button" aria-haspopup="dialog" onClick={() => setComparing(true)}>
-          <Columns2 size={16}/>查看对照 {compared.length}/{maxComparedAugments}
-        </button>
-        <div className="aug-tray-items">{compared.map(entry =>
-          <button type="button" key={entry.id} onClick={() => remove(entry.id)}
-            aria-label={"移除" + (currentHeroAugments.get(entry.apiName)?.label ?? entry.name)}>
-            <Icon entry={entry}/><X aria-hidden size={12}/>
-          </button>)}</div>
-        <button type="button" className="aug-text-button" onClick={() => setCompared([])}>清空对照</button>
-      </div>}
-      {comparing && !!compared.length && <AugmentComparison entries={compared} remove={remove} close={() => setComparing(false)}/>}
       <div className="aug-list">{pairs.map(pair => <div className="aug-pair" key={pair[0].entry.id}>{pair.map(({ entry, gear }) => {
         const expanded = open === entry.id;
         const boards = samples[entry.english] ?? [];
@@ -306,13 +264,11 @@ function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">)
         const cardId = augmentCardId(entry.id);
         const guide = guides[entry.apiName];
         const returnTo = augmentUrl({ ...filters, id: entry.id, limit: String(visibleLimit) }) + "#" + cardId;
-        const inTray = compared.includes(entry);
-        const action = inTray ? "取消对照" : "加入对照";
         return <Fragment key={entry.id}>
           <article className={"aug-card " + rarityClass(entry.rarity)}>
             <AugmentCard entry={entry} cardId={cardId} sample={representative[entry.english]} results={results}
               expanded={expanded} onClick={() => choose(entry.id)}/>
-            <div className="aug-actions">
+            {(gear || guide) && <div className="aug-actions">
               {gear && <span className="aug-preset">{gear.label}
                 {gear.items.map((id, i) => {
                   const item = itemMap.get(id);
@@ -320,12 +276,7 @@ function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">)
                 })}
               </span>}
               {guide && <a href={guideLink(guide.sectionId, guide.primaryTeamId, returnTo)}>{guide.title}</a>}
-              <button type="button" disabled={!inTray && compareFull} aria-pressed={inTray}
-                aria-label={action + " · " + (currentHeroAugments.get(entry.apiName)?.label ?? entry.name)}
-                onClick={() => inTray ? remove(entry.id) : setCompared([...compared, entry])}>
-                {compareFull && !inTray ? "对照已满" : action}
-              </button>
-            </div>
+            </div>}
           </article>
           {expanded && <div id={"info-" + entry.id} className="aug-detail-panel" data-effect-only={effectOnly || undefined}>
             <Detail entry={entry} guide={guide} samples={boards} results={results} returnTo={returnTo}/>

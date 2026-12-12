@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Link2, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { itemMap } from "@/data";
 import itemReference from "@/data/item-reference.json";
 import { maxLockedGearItems } from "@/domain/conditional-gear";
 import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { gearHref, gearMatches, itemName } from "@/domain/gear-library";
 import { sortHeroItems, type HeroItemSample, type HeroItemSource } from "@/domain/hero-insights";
-import { heroGearFilters, heroGearLink } from "@/domain/hero-library-url";
+import { heroGearFilters } from "@/domain/hero-library-url";
 import { itemLink } from "@/domain/links";
 import { withStatPeriod } from "@/domain/stat-periods";
 import type { Unit } from "@/domain/types";
@@ -34,7 +34,6 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
 }) {
   const { stars, ids, sort } = heroGearFilters(params, lockableIds, maxLockedGearItems);
   const [gearQuery, setGearQuery] = useState("");
-  const [copy, setCopy] = useState<{ path: string; fallback?: string }>();
   const buildId = useId();
   const builds = useRef<HTMLDivElement>(null);
   const lockTrigger = useRef<HTMLButtonElement>(null);
@@ -78,16 +77,6 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
     itemName(a).localeCompare(itemName(b), "zh-CN")
   );
   const visibleItems = orderedItems.filter(item => gearMatches(item, gearQuery.trim()));
-  const sharePath = heroGearLink(unit.id, stars, lockedIds, sort, period);
-  async function share() {
-    const url = new URL(sharePath, window.location.origin).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopy({ path: sharePath });
-    } catch {
-      setCopy({ path: sharePath, fallback: url });
-    }
-  }
   function lock(ids: string[]) {
     update({ gear: ids.join(",") || "none" });
   }
@@ -117,11 +106,6 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
         {[1, 2, 3].map(value => <option key={value} value={value}>{value} 星</option>)}
       </select></label>
       <span>三件装样本</span>
-      <button type="button" className="hero-loadout-share" onClick={share}>
-        <Link2 size={15} aria-hidden /><span aria-live="polite">{copy?.path === sharePath && !copy.fallback ? "链接已复制" : "复制配装链接"}</span>
-      </button>
-      {copy?.path === sharePath && copy.fallback && <input type="text" aria-label="手动复制配装链接" readOnly
-        value={copy.fallback} onFocus={event => event.currentTarget.select()} />}
     </div>}
     <section className="hero-loadout-items" aria-label="单件装备">
       <header>
@@ -206,7 +190,6 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
             onClick={() => { toggleItem(item.id); lockTrigger.current?.focus({ preventScroll: true }); }}>
             <ItemIcon item={item} size={20} />{itemName(item)}<X size={14} aria-hidden />
           </button>)}
-          {lockedItems.length > 1 && <button type="button" onClick={() => { lock([]); lockTrigger.current?.focus({ preventScroll: true }); }}>清空</button>}
         </div>}</> : null
       } />
     </div>}

@@ -56,28 +56,12 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.hero-board-roles {
-  display: flex;
-  gap: 4px 9px;
-  flex-wrap: wrap;
-}
-.hero-board-roles button, .hero-board-heading a {
+.hero-board-heading a {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
   font-size: .875rem;
   color: var(--accent);
-}
-.hero-board-roles button {
-  padding: 2px;
-  background: transparent;
-  color: var(--muted);
-}
-.hero-board-roles button[aria-pressed=true] {
-  color: var(--accent);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .hero-board-context select {
   width: 100%;
@@ -100,6 +84,6 @@
 }
 @media (max-width: 760px) {
   .hero-board-context select,
-  .hero-board-roles button, .hero-board-heading a,
+  .hero-board-heading a,
   .hero-guide-notice button { min-height: 44px; }
 }

@@ -40,8 +40,7 @@ test("账号：站主与成员登录、退出、一次性邀请及发布权限",
         const panel = member.getByRole("region", { name: "网页攻略", exact: true });
         const openGuide = panel.getByRole("button", { name: "打开 " + guideTitle, exact: true });
         await openGuide.waitFor();
-        assert.equal(await panel.getByRole("link", { name: "去编辑器新建", exact: true }).count(), 0, label);
-        assert.equal(await panel.getByRole("button", { name: "从阵容库新建多棋盘攻略", exact: true }).count(), 0, label);
+        assert.equal(await panel.getByRole("button", { name: "从阵容库新建攻略", exact: true }).count(), 0, label);
         await openGuide.click();
         await panel.getByRole("heading", { name: guideTitle, exact: true }).waitFor();
         const history = panel.getByRole("region", { name: "编辑历史" });

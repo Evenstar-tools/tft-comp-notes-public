@@ -2,9 +2,9 @@
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { ArrowRight, ArrowUpRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Columns2, ImageDown, Maximize2, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
-import { GuideCompareButton, GuideCompareScope } from "./GuideCompare";
+import "./guide-compare.css";
 import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
@@ -49,6 +49,7 @@ import { sameEdition } from "@/domain/version-updates";
 import "./guide-execution.css";
 
 const GuideBoardPositionEditor = dynamic(() => import("./GuideBoardPositionEditor").then(module => module.GuideBoardPositionEditor));
+const GuideCompareDialog = dynamic(() => import("./GuideCompareDialog"));
 const GuidePoster = dynamic(() => import("./GuidePoster").then(module => module.GuidePoster), {
   loading: () => <p className="muted" role="status">正在打开一图流…</p>,
 });
@@ -140,6 +141,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const variantTrigger = useRef<HTMLButtonElement>(null);
   const [sampleView, setSampleView] = useState<MatchStatsView>();
   const [routeNote, setRouteNote] = useState("");
+  const [comparing, setComparing] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [showPoster, setShowPoster] = useState(!!openPoster);
   const [posterShare, setPosterShare] = useState(initialPosterShare);
@@ -760,7 +762,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       <ImageDown size={16} aria-hidden /><span>一图流</span>
     </button>
     {detailView && publicationId && currentEdition && mainBoardActive && !team.guideOnly && !archived &&
-      !showFlex && !showPlayerBoard && !ownerEditor.enabled && <GuideCompareButton detail boardId={team.id} />}
+      !showFlex && !showPlayerBoard && !ownerEditor.enabled &&
+      <button className="guide-zoom-trigger guide-compare-action" type="button" aria-haspopup="dialog" onClick={() => setComparing(true)}>
+        <Columns2 size={16} aria-hidden /><span>对比当前盘</span>
+      </button>}
     {smeechHref && <a className="guide-zoom-trigger guide-smeech-link" href={smeechHref}>史密奇解锁 <ArrowUpRight size={14} aria-hidden /></a>}
   </>;
   const copyBoard = sourceGuide && currentEdition && !ownerEditor.enabled &&
@@ -768,26 +773,24 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       sourceGuide={sourceGuide} owner={!!cloudWriter} secondary={!!editOriginal}
       sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />;
   const boardActions = <div className="guide-board-actions" data-owner={cloudWriter || undefined}>
-    <GuideCompareScope>
-      {cloudWriter && detailView ? <details className="guide-owner-menu" onKeyDown={event => {
-        if (event.key === "Escape") {
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector("summary")?.focus();
+    {cloudWriter && detailView ? <details className="guide-owner-menu" onKeyDown={event => {
+      if (event.key === "Escape") {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+    }}>
+      <summary className="guide-zoom-trigger" aria-label="更多棋盘操作">棋盘工具<ChevronDown size={15} aria-hidden /></summary>
+      <div className="guide-owner-menu-panel" onClick={event => {
+        if (event.target instanceof Element && !event.target.closest(".guide-editor-action")) {
+          event.currentTarget.closest("details")?.removeAttribute("open");
         }
-      }} onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
       }}>
-        <summary className="guide-zoom-trigger" aria-label="更多棋盘操作">棋盘工具<ChevronDown size={15} aria-hidden /></summary>
-        <div className="guide-owner-menu-panel" onClick={event => {
-          if (event.target instanceof Element && !event.target.closest(".guide-editor-action")) {
-            event.currentTarget.closest("details")?.removeAttribute("open");
-          }
-        }}>
-          {readerTools}
-          {editOriginal && copyBoard}
-        </div>
-      </details> : readerTools}
-    </GuideCompareScope>
+        {readerTools}
+        {editOriginal && copyBoard}
+      </div>
+    </details> : readerTools}
     {editOriginal && <GuideEditorLink team={team} title={editorTitle} href={editOriginal.href}
       sourceGuide={editOriginal} conditionContext={conditionContext} owner
       focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId: publicationId!, sectionId: section.id, teamId: team.id }} />}
@@ -1090,6 +1093,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         </div>}
       </div>
     </div>
+    {comparing && <GuideCompareDialog start={team.id} onClose={() => setComparing(false)} />}
     {showPoster && <GuidePoster key={posterHistoryKey} section={section} team={posterBoard} playerBoard={showPlayerBoard} data={boardData} variants={posterVariants} initialShare={posterShare}
       boardLink={publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined}
       pickVariant={(v, format) => { const next = teams.find(t => t.id === v.teamId);

@@ -5,7 +5,7 @@ import { Check, Link, Search } from "lucide-react";
 import { unitMap } from "@/data";
 import { guideLink } from "@/domain/guide-reading";
 import { findPatchObjects, type PatchReference } from "@/domain/patch-reference";
-import { versionUpdateLink } from "@/domain/version-updates";
+import { isOfficialEdition, versionUpdateLink } from "@/domain/version-updates";
 
 export function PatchExplorer({ patch, guides, icons, initialQuery, initialCategory }: {
   patch: PatchReference;
@@ -53,6 +53,9 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
   return <section className="patch-explorer" id="patch-changes" aria-labelledby="patch-changes-title">
     <div className="patch-search-row">
       <h3 id="patch-changes-title">改动明细 <small aria-live="polite">{results.length} 项</small></h3>
+      {query.trim() && <a className="text-link" href={"/updates?" + new URLSearchParams({
+        q: query.trim(), across: isOfficialEdition(patch.edition) ? "live" : "pbe",
+      })}>查历次改动</a>}
       <label className="patch-search"><Search size={16} aria-hidden="true" />
         <input type="search" aria-label="搜索本版改动" placeholder="搜棋子、羁绊、海克斯或装备" value={query}
           onChange={event => filter(event.target.value, category)} /></label>

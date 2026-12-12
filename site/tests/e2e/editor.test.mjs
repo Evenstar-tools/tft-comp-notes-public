@@ -228,7 +228,7 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     assert.equal(await button("发布成攻略").isEnabled(), true);
     await selectStage(page, "中期");
     assert.equal(await button("发布成攻略").count(), 0);
-    await button("切到后期核对").click();
+    await selectStage(page, "后期");
     await button("发布成攻略").waitFor();
     await button("保存到云端").click();
     await page.getByText("已保存到云端", { exact: true }).waitFor();
@@ -261,7 +261,6 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     await button("使用已存副本").click();
     await page.getByText("已带入云端副本").waitFor();
     assert.equal(await button("存云端副本").isDisabled(), true);
-    await button("整阵操作").click();
     await button("左右镜像").click();
     await button("发布当前棋盘").waitFor();
     await page.keyboard.press("Control+z");

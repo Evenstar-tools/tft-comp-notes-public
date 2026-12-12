@@ -6,8 +6,6 @@ import type { Unit } from "@/domain/types";
 import { ItemIcon } from "./ItemIcon";
 import "./hero-board-context.css";
 
-const roleLabels = { "主C、主坦": "主力", "副C、副坦与功能装": "副手", "过渡": "过渡", "其他上阵": "其他" };
-
 export function HeroGuideNotice({ loading, retry }: { loading: boolean; retry: () => void }) {
   return <p role="status" className="hero-guide-notice">
     {loading ? "正在读取相关阵容…" : <>相关阵容暂不可用。<button type="button" onClick={retry}>重试</button></>}
@@ -42,10 +40,6 @@ export function HeroBoardContext({ unit, guides, returnHref, hideGear = false, r
           aria-label={"查看" + active.title + "攻略"}>查看攻略 ↗</a>}
       </div>
       {active ? <>
-        {groups.length > 1 && <div className="hero-board-roles" role="group" aria-label="按角色定位阵容">
-          {groups.map(({ group, rows }) => <button type="button" key={group} aria-pressed={active.group === group}
-            onClick={() => selectBoard(rows[0].boardId)}>{roleLabels[group]} {rows.length}</button>)}
-        </div>}
         {guides && guides.length > 1 ? <select aria-label="切换阵容" value={active.boardId} onChange={event => selectBoard(event.target.value)}>
           {groups.map(({ group, rows }) => <optgroup key={group} label={group}>{rows.map(guide =>
             <option key={guide.id} value={guide.boardId}>{guide.title}</option>

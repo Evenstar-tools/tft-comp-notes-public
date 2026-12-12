@@ -236,17 +236,6 @@ export function validAugmentReturn(value: unknown) {
   if (url.pathname === "/augments" && (!url.hash || /^#augment-card-[\w-]+$/.test(url.hash))) return value;
 }
 export const isBronzeAugment = (id: string) => id === "DA_BronzeForLifeI" || id === "DA_BronzeForLifeII";
-export const maxComparedAugments = 3;
-
-export function comparedAugments(ids: string | undefined, entries: readonly AugmentEntry[]) {
-  const selected: AugmentEntry[] = [];
-  for (const id of new Set(ids?.split(","))) {
-    const entry = entries.find(candidate => candidate.id === id);
-    if (entry) selected.push(entry);
-    if (selected.length === maxComparedAugments) break;
-  }
-  return selected;
-}
 
 const kindNames: Record<string, string> = { regular: "通用强化", hero: "英雄专属", trait: "羁绊强化" };
 const searchFields = (values: (string | undefined)[]) => values

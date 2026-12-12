@@ -5,7 +5,6 @@ import { season } from "@/data";
 import { traitLibraryLink } from "@/domain/library-navigation";
 import type { Trait, Unit } from "@/domain/types";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
-import { exactUnits, planHref, splitTraitSearch } from "@/domain/trait-planner";
 import { TraitBadge } from "@/components/Glyphs";
 import { MatrixTraitDetails } from "@/components/MatrixDetails";
 
@@ -52,7 +51,7 @@ const entries = season.traits.map(trait => {
 
 function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, links, comparison }: {
   trait: Trait; members: Unit[]; overall?: Record<string, number[]>; picked?: number; onPick: (tier?: number) => void;
-  memberQuery: string;
+  memberQuery: string[];
   links?: Record<string, TraitBoardLink[]>;
   comparison?: { scopeOn: boolean; board?: TraitScope; overallSource?: string; currentBoard: string };
 }) {
@@ -62,7 +61,7 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
   const lineupName = (picked ? picked + (trait.countMode === "stars" ? "星" : "") : "") + trait.name;
   const roster = members.length > 0 && <div className="trait-lookup-members">
     {members.map(unit => {
-      const matches = memberQuery && splitTraitSearch(memberQuery).some(term =>
+      const matches = memberQuery.some(term =>
         unitSearchNames(unit).some(name => name.toLowerCase().includes(term)));
       return <a key={unit.id} href={"/heroes?" + new URLSearchParams({ unit: unit.id, trait: trait.id })}
         className={"cost-" + unit.cost + (matches ? " matches-search" : "")} aria-label={unit.name} title={unit.name}>
@@ -159,9 +158,8 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
   }, [view]);
   const contextScope = initialTrait ? context?.compared[initialTrait] ?? context?.stats : context?.stats;
   const search = query.trim().toLowerCase();
-  const terms = entries.some(entry => entry.searchNames.includes(search)) ? [search] : splitTraitSearch(search);
-  const lineup = exactUnits(terms, season.units);
-  const planLink = planHref({ picks: lineup.map(unit => ({ unit, stars: 1 })), replace: "", maxCost: 7 });
+  const terms = entries.some(entry => entry.searchNames.includes(search))
+    ? [search] : search.split(/[\s,，、+＋]+/).filter(Boolean);
   const matches = linkedTrait && entries.some(entry => entry.trait.id === linkedTrait && entry.trait.name === query)
     ? entries.filter(entry => entry.trait.id === linkedTrait)
     : entries.filter(({ searchNames }) => terms.every(term => searchNames.some(name => name.includes(term))));
@@ -186,7 +184,6 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
               </div>
             </details> : <span>本版本战绩待更新</span>}
             <a href="/traits/medley">合奏组合</a>
-            <a className="trait-plan-link" href={planLink}>{lineup.length ? "带入 " + lineup.length + " 人试算补位" : "补位试算"}</a>
           </div>
         </div>
         <div className="trait-lookup-controls">
@@ -231,7 +228,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
         ].filter(Boolean).join(" · ")}</p>}
       </div>}
       {visibleCount === 0 && <div className="trait-lookup-empty">
-        <span role="status">{!matches.length ? lineup.length > 1 ? "这些英雄没有共同羁绊" : "没有匹配的羁绊或英雄"
+        <span role="status">{!matches.length ? terms.length > 1 ? "没有同时匹配的羁绊" : "没有匹配的羁绊或英雄"
           : search ? "匹配的羁绊在已隐藏的分类里" : "未选择分类"}</span>
         {!matches.length ? <button type="button" onClick={() => {
           setView({ ...view, query: "", linkedTrait: undefined });
@@ -261,7 +258,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
               </select>}
             </header>
             {group.entries.map(entry => <TraitEntry key={entry.trait.id} trait={entry.trait} members={entry.members}
-              memberQuery={entry.traitNames.includes(search) ? "" : search}
+              memberQuery={entry.traitNames.includes(search) ? [] : terms}
               overall={overall[entry.trait.id]} comparison={context ? {
                 scopeOn, board: context.compared[entry.trait.id] ?? context.stats, overallSource: meta.current ? meta.url : undefined, currentBoard: context.back,
               } : undefined} picked={view.tiers[entry.trait.id]}

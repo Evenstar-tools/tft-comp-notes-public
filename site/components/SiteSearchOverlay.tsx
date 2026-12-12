@@ -7,10 +7,11 @@ import { searchModeSwitch } from "@/domain/guide-search";
 import { ownerEditorPath } from "@/domain/links";
 import { requiresSearchSubmit, searchQueryLimit, searchStrategies, type SiteSearchContext } from "@/domain/site-search";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
-import { DesktopDestinations, desktopSearchMedia } from "./DesktopSearch";
+import "./desktop-search.css";
 import { OwnerGate } from "./OwnerGate";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 
+const desktopSearchMedia = "(min-width: 1000px)";
 const examples = [
   { label: "我合了羊刀", query: "我合了羊刀" },
   { label: "84 + 八级 + 金克丝", query: "84 + 八级 + 金克丝" },
@@ -260,7 +261,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const links = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result],a[data-jump]") ?? [])
+    const links = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result]") ?? [])
       .filter(link => link.getClientRects().length > 0 && !link.closest("details:not([open])"));
     if (!links.length) return;
     const index = links.findIndex(link => link === event.target);
@@ -326,14 +327,14 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
       </div>}
       {ownerSearch ? <OwnerGate fromSearch>
         <a className="text-link" href={ownerEditorPath}>进入站主工作区</a>
-      </OwnerGate> : search.phase === "idle" ? <>{wide && <DesktopDestinations />}<div className="site-search-examples" aria-label="搜索示例">
+      </OwnerGate> : search.phase === "idle" ? <div className="site-search-examples" aria-label="搜索示例">
         {examples.map(({ label, query }) => <button key={query} type="button" onClick={() => {
           submit(query);
           input.current?.focus({ preventScroll: true });
         }}>{label}</button>)}
-      </div></> : <SiteSearchResults filter={selected ? group => group === selected : undefined} search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })} />}
+      </div> : <SiteSearchResults filter={selected ? group => group === selected : undefined} search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })} />}
     </div>
-    {!ownerSearch && <div className="desktop-search-keys">
+    {!ownerSearch && (pending || groups.length > 0) && <div className="desktop-search-keys">
       <span>↑ ↓ 切换</span><span>Enter {pending ? "提交搜索" : "打开"}</span>
       {!inline && <span>Esc 关闭</span>}
     </div>}

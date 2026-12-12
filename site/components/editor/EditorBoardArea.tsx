@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { ArrowLeft, ArrowRight, FlipHorizontal2, Eraser, PanelTopClose, PanelTopOpen, ChevronDown } from "lucide-react";
+import { useMemo } from "react";
+import { Eraser, PanelTopClose, PanelTopOpen, ChevronDown } from "lucide-react";
 import { unlockText } from "@/domain/unlocks";
 import { comboRequirements, missingEmblems } from "@/domain/smeech-solver";
 import { boardInstruments } from "@/domain/board-instruments";
-import { arrangeRows } from "@/domain/editor-arrangement";
+import { mirrorBoard } from "@/domain/editor-arrangement";
 import { season, traitMap, unitMap, unitLabel } from "@/data";
-import type { BoardStage } from "@/domain/types";
 import { usedPopulation } from "@/domain/team";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
 import { BoardPivots } from "../BoardPivots";
@@ -17,49 +16,6 @@ import type { EditorState } from "./useEditorState";
 import type { EditorWorkspace } from "./useEditorWorkspace";
 import type { EditorPersistence } from "./useEditorPersistence";
 import type { EditorBoard } from "./useEditorBoard";
-
-const rowNumbers = [0, 1, 2, 3];
-const changes = [
-  { move: "left", icon: ArrowLeft, text: "左移" },
-  { move: "right", icon: ArrowRight, text: "右移" },
-  { move: "mirror", icon: FlipHorizontal2, text: "左右镜像" },
-] as const;
-
-function FormationTools({ state, reuse }: {
-  state: Pick<EditorState, "team" | "draftTeam" | "stage" | "commit">;
-  reuse: (from: BoardStage) => void;
-}) {
-  const { team, draftTeam, stage, commit } = state;
-  const [rows, setRows] = useState(rowNumbers);
-  const instruments = boardInstruments(team.pieces, season, team.instrumentPositions);
-  const sources = boardStages.filter(other => other !== stage && readTeamStage(draftTeam, other).pieces.length);
-  return <div className="formation-tools" id="formation-tools" role="group" aria-label="整阵操作">
-    {!!team.pieces.length && <>
-      <div className="formation-actions" role="group" aria-label="选择移动的排">
-        <button type="button" className="btn ghost sm" aria-pressed={rows.length === 4}
-          onClick={() => setRows(rowNumbers)}>全盘</button>
-        {rowNumbers.map(row => <button key={row} type="button" className="btn ghost sm" aria-pressed={rows.includes(row)}
-          onClick={() => setRows(rows.length === 4 ? [row] : rows.includes(row)
-            ? rows.length === 1 ? rowNumbers : rows.filter(id => id !== row)
-            : [...rows, row])}>第{row + 1}排</button>)}
-      </div>
-      <div className="formation-actions">
-        {changes.map(({ move, icon: Icon, text }) => {
-          const next = arrangeRows(team, instruments, rows, move);
-          return <button key={move} type="button" className="btn secondary sm" disabled={!next}
-            title={!next ? "选中的排已到边界，或没有可移动的棋子" : undefined}
-            onClick={() => commit(current => arrangeRows(current, instruments, rows, move) ?? current)}>
-            <Icon size={14} aria-hidden />{text}
-          </button>;
-        })}
-      </div>
-    </>}
-    {!!sources.length && <div className="formation-actions">{sources.map(from =>
-      <button key={from} type="button" className="btn secondary sm" onClick={() => reuse(from)}>
-        复制{stageLabels[from]}到{stageLabels[stage]}
-      </button>)}</div>}
-  </div>;
-}
 
 export function EditorBoardArea({
   ownerMode, conditionCount, state, workspace, board, open,
@@ -79,9 +35,8 @@ export function EditorBoardArea({
   open: EditorPersistence["open"];
 }) {
   const { team, draftTeam, stage } = state;
-  const [arranging, setArranging] = useState(false);
-  const canArrange = draftTeam.pieces.length > 0;
-  const toolsVisible = arranging && canArrange && !workspace.collapsed;
+  const mirrored = useMemo(() => team.pieces.length
+    ? mirrorBoard(team, boardInstruments(team.pieces, season, team.instrumentPositions)) : null, [team]);
   const plan = stage === (draftTeam.mainStage ?? "late") && team.comboPlan;
   const input = plan && comboRequirements(plan);
   const {
@@ -137,13 +92,19 @@ export function EditorBoardArea({
                   <button type="button" className="btn secondary sm editor-conditions-trigger" aria-haspopup="dialog"
                     onClick={() => { setBoardToolsOpen(false); setConditionsOpen(true); }}>定阵条件{conditionCount ? <span aria-hidden>{conditionCount}</span> : null}</button>
                   <div className="editor-stage-actions" role="group" aria-label="当前阶段操作">
-                    <button type="button" className="btn secondary sm" aria-controls="formation-tools"
-                      aria-expanded={toolsVisible} disabled={!canArrange}
+                    {mirrored && <button type="button" className="btn secondary sm"
                       onClick={() => {
                         setCollapsed(false);
                         setBoardToolsOpen(false);
-                        setArranging(!toolsVisible);
-                      }}>整阵操作</button>
+                        state.commit(() => mirrored);
+                      }}>左右镜像</button>}
+                    {boardStages.map(from => from !== stage && readTeamStage(draftTeam, from).pieces.length > 0 &&
+                      <button key={from} type="button" className="btn secondary sm"
+                        onClick={() => {
+                          setCollapsed(false);
+                          setBoardToolsOpen(false);
+                          board.reuseStage(from);
+                        }}>复制{stageLabels[from]}到{stageLabels[stage]}</button>)}
                     <button type="button" className="btn ghost sm stage-swap" disabled={!population}
                       aria-pressed={mobileReplace} onClick={() => { setBoardToolsOpen(false); toggleReplace(); }}>{mobileReplace ? "取消换人" : "换人"}</button>
                     <button type="button" className="btn ghost sm tb-stage-clear" disabled={!team.pieces.length}
@@ -164,7 +125,6 @@ export function EditorBoardArea({
                 </div>
               </div>
             </header>
-            {toolsVisible && <FormationTools key={team.id + stage} state={state} reuse={board.reuseStage} />}
             {plan && input && <div className="combo-check" aria-label="组合条件">
               <strong>已开 {counts.filter(t => t.active && t.thresholds.some(level => level > 1)).length} 项 · 目标 {plan.target}</strong>
               {input.crown && <span>冠冕 +1</span>}

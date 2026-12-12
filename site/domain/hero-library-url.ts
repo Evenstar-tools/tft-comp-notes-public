@@ -14,10 +14,3 @@ export function heroGearFilters(params: URLSearchParams, lockable: ReadonlySet<s
     ids: gear === "none" ? [] : ids.length ? ids : undefined,
   } as const;
 }
-
-export function heroGearLink(unit: string, stars: number, gear: string[], sort: string, period?: string) {
-  const query = new URLSearchParams({ unit, stars: String(stars), gear: gear.join(",") || "none" });
-  if (sort !== "games") query.set("gearSort", sort);
-  if (period) query.set("stats", period);
-  return "/heroes?" + query + "#hero-gear";
-}

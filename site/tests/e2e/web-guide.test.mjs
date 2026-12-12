@@ -98,6 +98,8 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     assert.equal(await publishGuide.count(), 0);
     assert.equal(await form.getByRole("link", { name: "编辑攻略正文 ↗" }).getAttribute("href"), path + "?ownerEdit=1");
     await form.getByRole("button", { name: /返回列表/ }).click();
+    await owner.getByRole("button", { name: "从阵容库新建攻略" }).waitFor();
+    assert.equal(await owner.getByRole("group", { name: "网页攻略状态" }).count(), 0);
     const listed = owner.getByRole("list", { name: "每张棋盘的战绩" });
     await listed.getByTitle(main.name).getByText("等待首次统计").waitFor();
     await listed.getByTitle(variant.name).getByText("未接入战绩").waitFor();

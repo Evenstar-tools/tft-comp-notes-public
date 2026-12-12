@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { itemMap, season, unitMap } from "@/data";
-import { editorLink, ownerEditorPath } from "@/domain/links";
+import { editorLink } from "@/domain/links";
 import { findLibraryStage, matchesLibraryText } from "@/domain/team-library-search";
 import { usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
@@ -180,30 +180,29 @@ export function WebGuidePanel({ query, onView }: {
     boards: form.boards.map(board => board.team.id === id ? { ...board, ...change } : board),
   });
 
-  const filtered = guides?.filter(guide =>
-    (!statusFilter || guide.status === statusFilter) &&
-    matchesLibraryText(query, [guide.title, guide.slug, guide.updatedBy,
-      ...guide.boards.flatMap(board => [board.name, board.population + "人口", board.population + "级"])]));
+  const matched = guides?.filter(guide => matchesLibraryText(query, [guide.title, guide.slug, guide.updatedBy,
+    ...guide.boards.flatMap(board => [board.name, board.population + "人口", board.population + "级"])])) ?? [];
+  const statuses = Object.entries(statusLabels).map(([key, label]) => ({
+    key, label, count: matched.filter(guide => guide.status === key).length,
+  })).filter(entry => entry.count);
+  const activeStatus = statuses.length > 1 && statuses.some(entry => entry.key === statusFilter) ? statusFilter : "";
+  const filtered = activeStatus ? matched.filter(guide => guide.status === activeStatus) : matched;
   if (!form) return <section className="web-guide-panel" aria-label="网页攻略">
-    {canPublish && <div className="web-guide-intro">
-      <a className="button primary" href={ownerEditorPath}>去编辑器新建</a>
-      <button type="button" disabled={busy} onClick={startGuide}>从阵容库新建多棋盘攻略</button>
-    </div>}
+    {canPublish && <button type="button" className="primary web-guide-create" disabled={busy}
+      onClick={startGuide}>从阵容库新建攻略</button>}
     {error && <p className="error" role="alert">{error}</p>}
     {status && <p className="notice" role="status">{status}</p>}
     {listError && <p className="error" role="alert">攻略列表读取失败。{listError}
       <button type="button" disabled={busy} onClick={() => setListAttempt(n => n + 1)}>重试列表</button></p>}
     {!guides && !listError && <p className="helper" role="status">正在读取…</p>}
     {guides && !guides.length && <p className="empty-inline">还没有网页攻略。</p>}
-    {!!guides?.length && <div className="guide-status-filter" role="group" aria-label="网页攻略状态">
-      <button type="button" aria-pressed={!statusFilter} onClick={() => setStatusFilter("")}>全部 {guides.length}</button>
-      {Object.entries(statusLabels).map(([key, label]) => <button key={key} type="button"
-        aria-pressed={key === statusFilter} onClick={() => setStatusFilter(key)}>
-        {label} {guides.filter(guide => guide.status === key).length}
-      </button>)}
+    {statuses.length > 1 && <div className="guide-status-filter" role="group" aria-label="网页攻略状态">
+      <button type="button" aria-pressed={!activeStatus} onClick={() => setStatusFilter("")}>全部 {matched.length}</button>
+      {statuses.map(({ key, label, count }) => <button key={key} type="button"
+        aria-pressed={key === activeStatus} onClick={() => setStatusFilter(key)}>{label} {count}</button>)}
     </div>}
-    {!!guides?.length && !filtered?.length && <p>没有匹配的网页攻略</p>}
-    {!!filtered?.length && <ul className="web-guide-list">{filtered.map(guide => <li key={guide.slug}>
+    {!!guides?.length && !filtered.length && <p>没有匹配的网页攻略</p>}
+    {!!filtered.length && <ul className="web-guide-list">{filtered.map(guide => <li key={guide.slug}>
       <div><strong>{guide.title}</strong>
         <WebGuideBoardStats boards={guide.boards} />
         <small>/guides/{guide.slug} · {guide.updatedBy} · {new Date(guide.updatedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}</small>
@@ -416,7 +415,9 @@ export function WebGuidePanel({ query, onView }: {
     {form.boards.length < 6 && (libraryError ? <p className="error" role="alert">
       阵容库暂时无法读取，已选棋盘仍可编辑。{libraryError}
       <button type="button" onClick={() => setLibraryAttempt(n => n + 1)}>重试阵容库</button>
-    </p> : !library ? <p className="helper" role="status">正在读取阵容库…</p> : <div className="guide-add-tools">
+    </p> : !library ? <p className="helper" role="status">正在读取阵容库…</p>
+      : !library.length ? <p className="helper">阵容库为空，请先在工作区排阵并保存到云端。</p>
+      : <div className="guide-add-tools">
       <label className="web-guide-add">搜索阵容库
         <input type="search" value={boardSearch} placeholder="阵容名、英雄或人口" onChange={event => setBoardSearch(event.target.value)} />
       </label>
@@ -429,7 +430,7 @@ export function WebGuidePanel({ query, onView }: {
           refreshTeamIds: [...(form.refreshTeamIds ?? []), team.id],
         });
       }}>
-        <option value="">{!library.length ? "阵容库是空的，先去编辑器摆好棋盘并存到云端" : available.length ? "从我的阵容库选择" : "没有匹配的可选棋盘"}</option>
+        <option value="">{available.length ? "从我的阵容库选择" : "没有匹配的可选棋盘"}</option>
         {available.map(team => <option key={team.id} value={team.id}>{team.name} · {usedPopulation(team.pieces)} 人口</option>)}
       </select></label>
     </div>)}

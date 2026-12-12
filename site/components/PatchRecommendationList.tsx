@@ -1,4 +1,3 @@
-import { GuideCompareButton } from "./GuideCompare";
 import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useId, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -262,7 +261,6 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
                 </div>
               </a>
               {placement}
-              {!edit && <GuideCompareButton boardId={team.id} title={title} />}
               {onEditTier && <RecommendationTierEdit title={title} tier={tier} onChange={next => {
                 if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
                 onEditTier(rating.sectionId, team.id, next);

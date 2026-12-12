@@ -3,7 +3,6 @@ import { itemWearers } from "@/data/item-wearers";
 import { commonHeroItems } from "@/domain/hero-insights";
 import { heroLibraryUrlKeys } from "@/domain/hero-library-url";
 import { urlPendingScript } from "@/domain/url-pending";
-import { HeroCompare } from "@/components/HeroCompare";
 import { HeroLibrary } from "@/components/HeroLibrary";
 import "./hero-library.css";
 export const metadata = { title: "英雄图鉴" };
@@ -22,6 +21,5 @@ export default function Heroes() {
     <div className="url-pending-scope">
       <HeroLibrary commonItems={commonItems} gearSource={gearSource} />
     </div>
-    <HeroCompare />
   </>;
 }

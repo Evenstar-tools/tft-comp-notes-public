@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { emptyTeam, relatedUnitIds, traitCounts, movePiece, teamFromCombo, teamText, usedPopulation, mixedForms, conflictingForm, splitAlternate, stackPiece, switchAlternate, switchForm } from "../domain/team.ts";
 import { boardLevel, boardLevelWarning, guideBoardKind, guideMainTeam } from "../domain/guide-reading.ts";
 import { createId } from "../domain/id.ts";
-import { arrangeRows, copyStageInto } from "../domain/editor-arrangement.ts";
+import { mirrorBoard, copyStageInto } from "../domain/editor-arrangement.ts";
 import { findLibraryStage } from "../domain/team-library-search.ts";
 import { readTeamStage, writeTeamStage } from "../domain/team-stages.ts";
 const season = JSON.parse(
@@ -214,7 +214,7 @@ test("createId and emptyTeam still generate RFC 4122 v4 UUIDs when crypto.random
   }
 });
 
-test("分排移动保持装备、替补与乐器；有人撞边时整组留在原位", () => {
+test("整盘镜像同步移动乐器，复制阶段保持装备和替补独立", () => {
   const backup = { instanceId: "bench", unitId: "taric", stars: 2, items: ["vest"] };
   const draft = {
     ...emptyTeam(), pieces: [
@@ -223,10 +223,9 @@ test("分排移动保持装备、替补与乐器；有人撞边时整组留在�
     ], instrumentPositions: { maracas: 13 },
   };
   const visible = new Map([[13, { id: "maracas" }], [23, { id: "rainstick" }]]);
-  assert.equal(arrangeRows(draft, visible, [0, 2], "left"), null);
-  assert.equal(arrangeRows(draft, visible, [0, 1], "right"), null);
-  const moved = arrangeRows(draft, visible, [0, 1, 3], "mirror");
-  assert.deepEqual(moved.pieces.map(piece => piece.position), [6, 15]);
+  assert.equal(mirrorBoard({ ...draft, pieces: [{ position: 3 }], instrumentPositions: undefined }, new Map()), null);
+  const moved = mirrorBoard(draft, visible);
+  assert.deepEqual(moved.pieces.map(piece => piece.position), [6, 19]);
   assert.deepEqual(moved.instrumentPositions, { maracas: 7, rainstick: 25 });
   const copy = copyStageInto(readTeamStage(moved, "mid"), moved, "late");
   assert.deepEqual(copy.instrumentPositions, moved.instrumentPositions);

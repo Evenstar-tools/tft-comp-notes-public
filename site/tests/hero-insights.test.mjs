@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { commonHeroItems, heroCostRankTone, rankHeroes, sortHeroItems } from "../domain/hero-insights.ts";
-import { heroGearFilters, heroGearLink } from "../domain/hero-library-url.ts";
+import { heroGearFilters } from "../domain/hero-library-url.ts";
 import { validHeroReturn } from "../domain/library-navigation.ts";
 import { isHeroGuideList } from "../domain/hero-guides.ts";
 
 test("hero loadout links retain star, explicit locks and archive when returning from a guide", () => {
   const known = new Set(["blade", "bow", "vest"]);
   for (const ids of [[], ["blade"], ["bow", "vest"]]) {
-    const link = new URL(heroGearLink("ashe", 3, ids, "mean", "previous"), "https://local.test");
+    const gear = ids.join("%2C") || "none";
+    const link = new URL(`https://local.test/heroes?unit=ashe&stars=3&gear=${gear}&gearSort=mean&stats=previous#hero-gear`);
     assert.equal(link.hash, "#hero-gear");
     assert.equal(link.searchParams.get("unit"), "ashe");
     assert.equal(link.searchParams.get("stats"), "previous");

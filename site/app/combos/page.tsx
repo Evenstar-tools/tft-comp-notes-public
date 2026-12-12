@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { HeroCompare } from "@/components/HeroCompare";
 import { ComboLibrary } from "@/components/ComboLibrary";
 import { season } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
@@ -29,13 +28,12 @@ export default async function CombosPage() {
       };
     });
   }) ?? [];
-  return <>
+  return (
     <div className="combos-page">
       {publication === undefined && <GuideUnavailable partial />}
       <Suspense fallback={<p role="status">正在求解…</p>}>
         <ComboLibrary packedGuides={packPublicPagePayload(guides)} />
       </Suspense>
     </div>
-    <HeroCompare />
-  </>;
+  );
 }

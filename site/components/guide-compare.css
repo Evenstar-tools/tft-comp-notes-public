@@ -1,41 +1,3 @@
-.guide-compare-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  gap: 6px;
-  padding: 6px 10px;
-  min-height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--accent);
-  background: var(--panel);
-  white-space: nowrap;
-  font-size: 14px;
-}
-.guide-compare-action:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--raised); }
-:is(.guide-result, .home-patch-card, .comp-tier-tile) > .guide-compare-action {
-  position: absolute;
-  right: 8px;
-  top: 10px;
-  padding: 6px;
-  min-width: 32px;
-  min-height: 32px;
-}
-.comp-tier-tile > .guide-compare-action { top: 0; right: 0; }
-@media (hover: hover) {
-  .comp-tier-tile:not(:hover, :focus-within) > .guide-compare-action { opacity: 0; }
-}
-@media (min-width: 1000px) {
-  .home-guide-library .guide-result:has(> .guide-compare-action) { position: relative; }
-  .home-guide-library .guide-result:has(> .guide-compare-action) > .guide-result-main { padding-right: 48px; }
-  .home-patch-card:has(> .guide-compare-action) > .home-patch-mean { right: 46px; }
-  .home-patch-card:has(> .guide-compare-action) > .home-patch-card-link { padding-inline-end: 48px; }
-  .home-patch-recommendations[data-reader] .home-patch-group-head { padding-inline-end: 48px; }
-  .home-guide-library .home-browse-controls:has(.guide-compare-action) {
-    grid-template-columns: minmax(30rem, 2fr) minmax(0, 3fr);
-  }
-}
 @media (max-width: 999px) {
   .guide-compare-action, .guide-detail-page .guide-board-actions .guide-compare-action { display: none; }
 }
@@ -55,7 +17,7 @@
 .gc-body { position: relative; padding: 16px 22px 20px; font-size: 15px; }
 .gc-body :is(h2, h3, p, ul) { margin: 0; }
 .gc-body ul { list-style: none; padding: 0; }
-.gc-body > header, .gc-body button, .gc-heading, .gc-route, .gc-change, .gc-items, .gc-item, .gc-tools, .gc-gear li {
+.gc-body > header, .gc-body button, .gc-heading, .gc-route, .gc-change, .gc-items, .gc-item, .gc-gear li {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -76,7 +38,6 @@
 .gc-body button:enabled:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--raised); }
 .gc-body a { white-space: nowrap; }
 .gc-body a:hover { text-decoration: underline; }
-.gc-tools { position: absolute; top: 16px; right: 78px; }
 .gc-roster, .gc-columns { display: grid; gap: 12px; margin-top: 12px; }
 .gc-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--raised); padding: 10px 12px; border-radius: 7px; }
 .gc-roster b { margin-right: 10px; color: var(--accent); }
@@ -94,6 +55,7 @@
 .gc-choices button { width: 100%; border: 1px solid transparent; border-bottom-color: var(--line); text-align: left; gap: 15px; padding-block: 10px; }
 .gc-choices b { margin-right: auto; color: var(--text); font-weight: 600; font-size: 15px; }
 .gc-choices span { color: var(--muted); white-space: nowrap; }
+.gc-route { min-height: 36px; }
 .gc-route select { flex: 1; }
 .gc-body .read-board { padding: 7px; margin-bottom: 8px; }
 .gc-gear li { padding-block: 5px; border-top: 1px solid var(--line); }
@@ -103,5 +65,4 @@
 @media (max-width: 800px) {
   .gc-columns, .gc-roster { grid-template-columns: minmax(0, 1fr); }
   .gc-body { padding-inline: 10px; }
-  .gc-tools { right: 60px; }
 }

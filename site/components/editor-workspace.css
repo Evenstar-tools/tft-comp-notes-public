@@ -680,27 +680,8 @@
   .editor-guide-source-toggle[aria-expanded="true"] > svg { rotate: .5turn; }
 }
 
-.editor .formation-tools, .editor .formation-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.editor .formation-tools {
-  margin-block: 6px;
-  padding: 6px 0;
-  border-block: 1px solid var(--line);
-  column-gap: 14px;
-}
-.editor .formation-actions .btn { min-height: 32px; padding-inline: 8px; }
-.editor .formation-actions .btn[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
-.editor .formation-actions .btn:disabled { opacity: .52; }
-@media (min-width: 921px) and (max-width: 1279px) {
+@media (min-width: 921px) {
   .editor .board-panel .panel-head { flex-wrap: wrap; }
-}
-@media (max-width: 920px) {
-  .editor .formation-actions { gap: 4px; }
-  .editor .formation-actions .btn { min-height: 38px; padding-inline: 6px; }
 }
 
 .editor .team-library-search {

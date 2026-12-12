@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import catalog from "../data/augment-catalog.json" with { type: "json" };
 import season from "../data/season.json" with { type: "json" };
 import { heroAugmentsById } from "../domain/hero-augments.ts";
-import { augmentRelaxations, augmentSearchIndex, comparedAugments, filterAugments } from "../domain/augment-library.ts";
+import { augmentRelaxations, augmentSearchIndex, filterAugments } from "../domain/augment-library.ts";
 import { augmentCardId, augmentStatsContext, augmentTableRows, compareAugmentRows, currentAugmentEdition, currentSelectionSnapshot,
   matchSelectionEntry, rankedAugmentBatchMatches, selectionSnapshots, validAugmentReturn } from "../domain/augment-library.ts";
 
@@ -122,10 +122,4 @@ test("equipment aliases must match one hero build, not a mix of alternate loadou
   const heroCount = matches("英雄专属").length;
   const relaxed = augmentRelaxations(index, { kind: "hero", round: "3-2" });
   assert.equal(relaxed.find(option => option.key === "round")?.count, heroCount);
-});
-
-test("augment comparisons ignore unknown IDs, deduplicate and preserve the first three choices", () => {
-  const entries = catalog.rows.slice(0, 4);
-  const keys = [2, 1, 1, 3, 0].map(i => entries[i].id);
-  assert.deepEqual(comparedAugments("retired," + keys.join(","), catalog.rows), [entries[2], entries[1], entries[3]]);
 });
