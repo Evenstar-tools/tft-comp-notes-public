@@ -112,3 +112,44 @@
   .artifact-trend-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .artifact-trend-entry { padding-inline: 8px; }
 }
+
+.artifact-compare-toggle,
+.artifact-compare-note button {
+  background: var(--panel);
+  color: var(--accent);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 10px;
+}
+.artifact-compare-toggle { margin-left: auto; }
+@media (max-width: 520px) {
+  .artifact-trend-header { column-gap: 6px; }
+  .artifact-trend-heading { column-gap: 5px; }
+  .artifact-trend-heading h2 { font-size: 1.08rem; }
+  .artifact-compare-toggle { padding-inline: 6px; }
+}
+.artifact-compare-toggle[aria-pressed="true"] { background: var(--raised); }
+.artifact-compare .gear-wearer-search { max-width: 32rem; }
+.artifact-compare-note { display: flex; align-items: center; justify-content: space-between; min-height: 46px; gap: 6px; font-size: .91rem; }
+.artifact-compare-note button { border: 0; padding-inline: 4px; }
+.artifact-choices, .artifact-picks { display: grid; list-style: none; margin: 0; padding: 0; gap: 4px 16px; }
+.artifact-picks { background: var(--raised); border-radius: 8px; padding: 4px 8px; margin-bottom: 12px; }
+.artifact-option { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.artifact-option:last-child { border: 0; }
+.artifact-choice { min-width: 0; padding: 6px 0; display: flex; align-items: center; gap: 6px; color: var(--text); background: none; border: 0; text-align: start; font: inherit; font-size: .93rem; min-height: 46px; }
+.artifact-choice svg { color: var(--accent); }
+.artifact-choice svg, .artifact-choice .item-icon { flex: none; }
+.artifact-choice:hover { color: var(--accent); }
+.artifact-option a { display: grid; text-align: end; min-height: 44px; align-content: center; flex: none; color: var(--accent); text-decoration: none; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.artifact-option small { color: var(--muted); font-size: .78rem; }
+@media (min-width: 810px) {
+  .artifact-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1160px) {
+  .artifact-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .artifact-picks .artifact-option { border: 0; }
+}

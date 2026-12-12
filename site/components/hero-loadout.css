@@ -25,6 +25,36 @@
   font-size: .8125rem;
 }
 .hero-loadout-scope label { display: inline-flex; align-items: center; gap: 6px; }
+.hero-loadout-scope input { min-width: 0; flex: 1 0 100%; }
+.hero-loadout-share, .hero-loadout-active button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 3px 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: .8125rem;
+}
+.hero-loadout-share { margin-inline-start: auto; }
+.hero-loadout .conditional-gear-title-controls { display: contents; }
+.hero-loadout .conditional-gear-title { column-gap: 6px; }
+.hero-loadout .conditional-gear-title h3 { margin-inline-end: auto; }
+.hero-loadout .conditional-gear-title .conditional-gear-source-button { margin-inline-start: 0; }
+.hero-loadout-active {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  order: 1;
+}
+.hero-loadout-active button:has(.item-icon) {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--text);
+}
+.hero-loadout-share:hover, .hero-loadout-active button:hover { text-decoration: underline; }
 .hero-loadout-scope select {
   min-height: 36px;
   padding-inline: 8px;
@@ -139,6 +169,19 @@
   white-space: nowrap;
 }
 .hero-loadout-items thead th { color: var(--muted); }
+.hero-loadout-items thead button {
+  background: transparent;
+  padding: 0;
+  min-height: 32px;
+  font: inherit;
+  color: inherit;
+}
+.hero-loadout-items th:is([aria-sort=ascending], [aria-sort=descending]) button,
+.hero-loadout-items thead button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .hero-loadout-items :is(th, td):first-child { padding-inline-start: 0; text-align: left; }
 .hero-loadout-items tr > :last-child { padding-inline-end: 0; }
 .hero-loadout-items tbody tr:last-child > * { border-bottom: 0; }
@@ -192,6 +235,7 @@ button.hero-loadout-pick[aria-pressed=true] { background: var(--raised); border-
   .hero-loadout { gap: 10px; }
   .hero-loadout > * { padding: 12px; }
   .hero-loadout-scope select,
+  .hero-loadout-share, .hero-loadout-active button, .hero-loadout-items thead button,
   .hero-loadout-lock,
   .hero-loadout-lock-option,
   .hero-loadout-pick { min-height: 42px; }

@@ -182,9 +182,7 @@
 }
 .hero-profile-performance .hero-detail-heading h3 { line-height: 1.25; }
 .hero-profile-reference .hero-board-context { gap: 6px; }
-.hero-profile-reference .hero-board-guide { padding: 0; border: 0; text-decoration: none; }
 .hero-profile-reference .hero-board-context .hero-board-position { margin-block: 0 2px; }
-.hero-profile-reference .hero-board-more { margin-top: 4px; padding-top: 4px; }
 .hero-profile-performance .hero-performance { position: relative; }
 .hero-profile-performance .hero-detail-heading { align-items: center; gap: 7px 12px; margin-bottom: 10px; }
 .hero-profile-performance .hero-metric-strip {
@@ -229,14 +227,15 @@
 .hero-profile-reference .mana { color: var(--muted); font-size: 12px; }
 .hero-profile-build-link { justify-self: start; }
 .hero-profile-jump { display: none; }
+.hero-profile :is(#hero-gear, #hero-boards) { scroll-margin-block-start: calc(var(--masthead-height) + 12px); }
 @media (max-width: 760px) {
-  .hero-profile-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-profile-jump { display: flex; flex-wrap: wrap; gap: 6px; }
   .hero-profile-jump a {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 12px;
+    display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; min-height: 44px; padding-inline: 7px;
     border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--accent);
     font-size: 14px; font-weight: 600;
   }
-  .hero-profile :is(#hero-skill, #hero-data, #hero-gear) { scroll-margin-block-start: 12px; }
+  .hero-profile :is(#hero-skill, #hero-data, #hero-gear, #hero-boards) { scroll-margin-block-start: 12px; }
 }
 @media (min-width: 941px) {
   .hero-profile-performance { padding-block: 12px; }

@@ -173,20 +173,29 @@ export function teamFromCombo(code: string, units: Unit[], traits: Trait[]): Tea
   return { ...emptyTeam(), name: smeech ? `${roster.length} 人口史密奇 · ${label}` : "八人口 · " + label, pieces };
 }
 
+export const instrumentLabels = { maracas: "砂槌", rainstick: "雨棍", infernalIdol: "地狱偶像" } as const;
+
 export function teamText(
   team: Team,
   units: Unit[],
   traits: Trait[],
   items: Item[],
 ) {
-  const lines = [
-    team.name,
-    usedPopulation(team.pieces) + " 人口",
-    ...team.pieces.map((piece) => {
-      const unit = units.find((entry) => entry.id === piece.unitId);
-      return `${unit?.name ?? piece.unitId} ${piece.stars}星 · 第${Math.floor(piece.position / 7) + 1}排第${(piece.position % 7) + 1}格${piece.items.length ? ` · ${piece.items.map((id) => items.find((item) => item.id === id)?.name ?? id).join("、")}` : ""}`;
-    }),
-  ];
+  const cell = (position: number) => `第${Math.floor(position / 7) + 1}排第${(position % 7) + 1}格`;
+  function describe(piece: PieceLoadout, position: number) {
+    const name = units.find(unit => unit.id === piece.unitId)?.name ?? piece.unitId;
+    const gear = piece.items.map(id => items.find(item => item.id === id)?.name ?? id);
+    return [name + " " + piece.stars + "星", cell(position), ...(gear.length ? [gear.join("、")] : [])].join(" · ");
+  }
+  const lines = [team.name, usedPopulation(team.pieces) + " 人口"];
+  for (const piece of team.pieces) {
+    lines.push(describe(piece, piece.position));
+    if (piece.alternate) lines.push("替补 · " + describe(piece.alternate, piece.position));
+  }
+  for (const id of Object.keys(instrumentLabels) as (keyof typeof instrumentLabels)[]) {
+    const position = team.instrumentPositions?.[id];
+    if (position !== undefined) lines.push("乐器 · " + instrumentLabels[id] + " · " + cell(position));
+  }
   const active = traitCounts(team.pieces, units, traits, items);
   for (const [label, ...entries] of traitLines(active)) lines.push(label + entries.join(" / "));
   if (team.notes) lines.push(team.notes);
