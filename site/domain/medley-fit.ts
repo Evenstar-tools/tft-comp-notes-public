@@ -57,6 +57,34 @@ export type MedleyGuideFit = FitBoard & {
   openingBoard: MedleyBoardPiece[];
 };
 
+/** The fixed champion is always eligible, but never counts until explicitly picked. */
+export function medleyHand(value: unknown, memberIds: readonly string[], fixedId: string) {
+  if (typeof value !== "string" || !value) return [];
+  const picked = new Set(value.split(","));
+  return [...new Set([...memberIds, fixedId])].filter(id => picked.has(id));
+}
+
+export function matchMedleyHand(fits: readonly MedleyGuideFit[], hand: readonly string[]) {
+  const owned = new Set(hand);
+  // Keep the catalog's fit order as the tie-breaker. The hand never changes the fit score.
+  return fits.map(fit => ({
+    fit,
+    held: fit.finalIds.filter(id => owned.has(id)),
+    missing: fit.finalIds.filter(id => !owned.has(id)),
+  })).sort((a, b) => b.held.length - a.held.length);
+}
+
+export function medleyTransition(fit: MedleyGuideFit) {
+  if (!fit.openingBoard.length) return;
+  const opening = new Set(fit.openingBoard.map(piece => piece.unitId));
+  const final = new Set(fit.finalBoard.map(piece => piece.unitId));
+  return {
+    keep: [...opening].filter(id => final.has(id)),
+    remove: [...opening].filter(id => !final.has(id)),
+    add: [...final].filter(id => !opening.has(id)),
+  };
+}
+
 export type MedleyCatalogVerification = {
   checkedOn: string;
   sources: { label: string; href: string }[];

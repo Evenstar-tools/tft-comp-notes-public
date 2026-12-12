@@ -11,7 +11,7 @@ import { specialItemWearers } from "@/data/special-item-wearers";
 import { guideLink } from "@/domain/guide-reading";
 import { rankedWearerEvidence } from "@/domain/site-search";
 import { compareGearSamples, currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
-import { compareGearWearerSamples, cookware, emblemMatches, emblemSnapshot, filterEmblems, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
+import { compareGearWearerSamples, cookware, emblemMatches, emblemSnapshot, filterEmblems, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectedParts, selectableWearers,
   type GearFilters, type GearGroup, type GearOrder, type ItemGroup, type ItemGuideUse } from "@/domain/gear-library";
 import { emblemItemId, type itemGuideOrigin } from "@/domain/links";
 import { itemAliases } from "@/domain/roster-import";
@@ -27,6 +27,7 @@ import { usePageReturnView } from "./usePageReturnView";
 import { WearerExclusion } from "./WearerExclusion";
 import { GearCategoryEmpty, GearCategoryNav } from "./GearCategoryNav";
 import { GearSortButton, GearSortSelect } from "./GearSortControls";
+import { GearCrafting } from "./GearCrafting";
 import { GearWearerSearch } from "./GearWearerSearch";
 import { StatPeriodSelect, useClientStatPeriod, useStatArchive } from "./StatPeriod";
 
@@ -134,8 +135,9 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   const itemHref = (...args: Parameters<typeof gearHref>) => periodGearHref(period?.id, ...args);
   const { query, order, excluded } = filters;
   const reverseWearer = unitMap.get(filters.wearer);
-  const reverse = isReverseView(group, filters.wearer);
-  const ranking = rankedGroup(group) || reverse;
+  const planning = !!filters.parts;
+  const reverse = !planning && isReverseView(group, filters.wearer);
+  const ranking = !planning && (rankedGroup(group) || reverse);
   const clicked = useRef<{ element: HTMLAnchorElement; top: number } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const beforeSearch = useRef<{ group: ItemGroup; selected: string; top: number } | undefined>(undefined);
@@ -195,7 +197,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
       const unit = params.get("unit") ?? "";
       const visit = history.state?.gearLibraryVisit;
       const fromUrl = gearFilters(Object.fromEntries(params));
-      const restored = visit?.url === location.href ? { ...fromUrl, ...visit.view, excluded: fromUrl.excluded, wearer: fromUrl.wearer } : fromUrl;
+      const restored = visit?.url === location.href ? { ...fromUrl, ...visit.view, excluded: fromUrl.excluded, wearer: fromUrl.wearer, parts: fromUrl.parts } : fromUrl;
       setSelected(itemMap.has(id) ? id : defaultSelection(next, restored));
       setWearer(unitMap.has(unit) ? unit : "");
       setGroup(next);
@@ -226,6 +228,15 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
     const href = itemHref(next, nextFilters, { item: id, unit: nextWearer, from: origin?.href });
     if (window.location.pathname + window.location.search !== href)
       window.history.pushState(window.history.state, "", href);
+  }
+
+  function updatePlan(next: GearFilters, toggle = false) {
+    const href = itemHref(group, next, { from: origin?.href });
+    if (toggle) window.history.pushState(window.history.state, "", href);
+    else window.history.replaceState(window.history.state, "", href);
+    setFilters({ ...next, detailFirst: false });
+    setSelected(defaultSelection(group, next));
+    setWearer("");
   }
 
   function changeFilters(next: GearFilters) {
@@ -280,6 +291,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   }
 
   function groupLink(target: GearGroup) {
+    if (planning) return itemHref(target, { ...filters, parts: undefined }, { from: origin?.href });
     if (target === "emblems") return itemHref(target, filters);
     if (target === group) return itemHref(target, filters, { item: selected, unit: wearer, from: origin?.href });
     const matches = filterGear(target, query);
@@ -289,7 +301,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   }
 
   function switchGroup(event: MouseEvent<HTMLAnchorElement>, next: GearGroup) {
-    if (next === "emblems" || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+    if (planning || next === "emblems" || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     if (next === group) return;
     setFilters(view => ({ ...view, detailFirst: false }));
@@ -354,6 +366,11 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   return <>
     <div className={"page-heading gear-heading" + (ranking ? " gear-heading-ranked" : "")} data-wearer={reverse || undefined}>
       <h1>装备图鉴</h1>
+      <button className="gear-craft-toggle" type="button" aria-pressed={planning}
+        onClick={() => updatePlan(planning ? { ...filters, parts: undefined }
+          : { ...filters, parts: selectedParts(query), query: "", wearer: filters.wearer || wearer }, true)}>
+        {planning ? "退出试合" : "散件试合"}
+      </button>
       {origin && (ranking ? !visible.some(entry => entry.id === selected) : !item) &&
         <a className="text-link gear-origin-fallback" href={origin.href}>← 返回棋盘</a>}
       <div className="gear-catalog-tabs"><GearCategoryNav {...categoryProps} radiantCount={radiantCount} /></div>
@@ -361,7 +378,12 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
         <StatPeriodSelect period={period} onChange={selectPeriod} />
       </div>
     </div>
-    {reverse && reverseWearer ? <section className="gear-rank" data-wearer id="gear-rankings" aria-label={reverseWearer.name + "的" + gearGroups[group]}>
+    {planning ? <>
+      {archiveMessage}
+      <GearCrafting filters={filters} onChange={updatePlan} snapshot={equipment?.standard}
+        detailHref={entry => itemHref(itemGroup(entry), { ...filters, parts: undefined, query: "", wearer: "" },
+          { item: entry.id, unit: filters.wearer, from: origin?.href })} />
+    </> : reverse && reverseWearer ? <section className="gear-rank" data-wearer id="gear-rankings" aria-label={reverseWearer.name + "的" + gearGroups[group]}>
       <div className="gear-rank-tools" data-reverse>{search}{rankOrders}</div>
       {archiveMessage || (reverseRows.length ? <div className="gear-reverse" data-wins={hasWins || undefined} data-rate={hasRate || undefined}>
         <div className="gear-reverse-head" role="group" aria-label="按实戴装备战绩排序">

@@ -184,3 +184,26 @@ test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩�
     await assertNoHorizontalOverflow(guest);
   });
 });
+
+test("试算换人重开仍看同一英雄的得失，合奏手牌在解锁工具间往返", async t => {
+  await withSite(t, "trait-plan-return", async site => {
+    const page = await site.newPage("trait-plan", { viewport: { width: 320, height: 740 } });
+    await goto(page, "/traits?q=" + encodeURIComponent("寒冰 宝石 俄洛伊"));
+    await page.getByRole("link", { name: "带入 3 人试算补位" }).click();
+    await page.getByRole("button", { name: "补上雷克顿" }).click();
+    await page.getByLabel("选择下场英雄").selectOption("renekton");
+    await page.getByLabel("指定补位英雄").fill("布隆");
+    const change = page.getByText("失去 3 海之歌 · 2 主唱");
+    await change.waitFor();
+    await page.reload();
+    await change.waitFor();
+    assert.equal(await page.getByLabel("指定补位英雄").inputValue(), "布隆");
+    await assertNoHorizontalOverflow(page, 320);
+
+    await goto(page, "/traits/medley?group=28&hand=gnar,taric,illaoi");
+    await page.getByRole("link", { name: /史密奇解锁/ }).first().click();
+    await page.getByRole("link", { name: /合奏详情/ }).click();
+    await page.getByText(/手牌 3 张 · 可开 3 合奏/).waitFor();
+    await assertNoHorizontalOverflow(page, 320);
+  });
+});

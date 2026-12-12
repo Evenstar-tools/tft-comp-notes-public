@@ -5,6 +5,7 @@ import { season } from "@/data";
 import { traitLibraryLink } from "@/domain/library-navigation";
 import type { Trait, Unit } from "@/domain/types";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
+import { exactUnits, planHref, splitTraitSearch } from "@/domain/trait-planner";
 import { TraitBadge } from "@/components/Glyphs";
 import { MatrixTraitDetails } from "@/components/MatrixDetails";
 
@@ -61,7 +62,8 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
   const lineupName = (picked ? picked + (trait.countMode === "stars" ? "星" : "") : "") + trait.name;
   const roster = members.length > 0 && <div className="trait-lookup-members">
     {members.map(unit => {
-      const matches = memberQuery && unitSearchNames(unit).some(name => name.toLowerCase().includes(memberQuery));
+      const matches = memberQuery && splitTraitSearch(memberQuery).some(term =>
+        unitSearchNames(unit).some(name => name.toLowerCase().includes(term)));
       return <a key={unit.id} href={"/heroes?" + new URLSearchParams({ unit: unit.id, trait: trait.id })}
         className={"cost-" + unit.cost + (matches ? " matches-search" : "")} aria-label={unit.name} title={unit.name}>
         <img src={smallPortrait(unit.image)} alt="" width={36} height={36} loading="lazy" decoding="async" />
@@ -157,9 +159,12 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
   }, [view]);
   const contextScope = initialTrait ? context?.compared[initialTrait] ?? context?.stats : context?.stats;
   const search = query.trim().toLowerCase();
+  const terms = entries.some(entry => entry.searchNames.includes(search)) ? [search] : splitTraitSearch(search);
+  const lineup = exactUnits(terms, season.units);
+  const planLink = planHref({ picks: lineup.map(unit => ({ unit, stars: 1 })), replace: "", maxCost: 7 });
   const matches = linkedTrait && entries.some(entry => entry.trait.id === linkedTrait && entry.trait.name === query)
     ? entries.filter(entry => entry.trait.id === linkedTrait)
-    : entries.filter(({ searchNames }) => !search || searchNames.some(name => name.includes(search)));
+    : entries.filter(({ searchNames }) => terms.every(term => searchNames.some(name => name.includes(term))));
   const groups = traitGroups.map(group => ({
     ...group, entries: matches.filter(({ trait }) => trait.axis === group.axis),
   }));
@@ -181,6 +186,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
               </div>
             </details> : <span>本版本战绩待更新</span>}
             <a href="/traits/medley">合奏组合</a>
+            <a className="trait-plan-link" href={planLink}>{lineup.length ? "带入 " + lineup.length + " 人试算补位" : "补位试算"}</a>
           </div>
         </div>
         <div className="trait-lookup-controls">
@@ -188,7 +194,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
             ref={searchInput}
             type="search"
             aria-label="搜索羁绊或英雄"
-            placeholder="搜羁绊或英雄"
+            placeholder="搜羁绊或英雄，如 寒冰 宝石"
             value={query}
             onChange={event => setView({ ...view, linkedTrait: undefined, query: event.target.value })}
           />
@@ -225,7 +231,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
         ].filter(Boolean).join(" · ")}</p>}
       </div>}
       {visibleCount === 0 && <div className="trait-lookup-empty">
-        <span role="status">{!matches.length ? "没有匹配的羁绊或英雄"
+        <span role="status">{!matches.length ? lineup.length > 1 ? "这些英雄没有共同羁绊" : "没有匹配的羁绊或英雄"
           : search ? "匹配的羁绊在已隐藏的分类里" : "未选择分类"}</span>
         {!matches.length ? <button type="button" onClick={() => {
           setView({ ...view, query: "", linkedTrait: undefined });

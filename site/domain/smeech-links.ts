@@ -12,6 +12,16 @@ export function smeechUnlockPath(params: { medley?: number; hand?: readonly stri
   return "/combos" + (query.size ? "?" + query : "");
 }
 
+// Only selected partners usable in both tools travel between them. A held unlockable unit
+// is already owned, unlike a unit suggested by a guide.
+export function medleyHandPath(group: { number: number; units: readonly Unit[] }, hand: readonly string[], target: "planner" | "details") {
+  const shared = group.units.filter(unit => hand.includes(unit.id) && isSmeechCandidate(unit)).map(unit => unit.id);
+  if (target === "planner") return smeechUnlockPath({ medley: group.number, hand: shared });
+  const query = new URLSearchParams({ group: String(group.number) });
+  if (shared.length) query.set("hand", shared.join(","));
+  return "/traits/medley?" + query;
+}
+
 export function smeechGuideHand(unitIds: readonly string[], units: readonly Unit[]) {
   const eligible = new Set(units.filter(unit => isSmeechCandidate(unit) && !hasUnlockCondition(unit)).map(unit => unit.id));
   return [...new Set(unitIds)].filter(id => eligible.has(id)).slice(0, 9);
