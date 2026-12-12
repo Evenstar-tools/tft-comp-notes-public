@@ -77,8 +77,26 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       assert.ok(await guest.locator("#artifact-trends .artifact-trend-entry").count());
       const panel = guest.getByRole("region", { name: "阵容趋势" });
       await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+      const plot = panel.getByRole("slider", { name: /对比阵容走势/ });
+      await plot.waitFor();
+      if (width === 390) {
+        assert.equal(await plot.locator(".trend-curve").count(), 5);
+        await panel.getByRole("button", { name: "前 10 套" }).click();
+        await plot.locator(".trend-curve").nth(9).waitFor();
+        await plot.press("ArrowLeft");
+        await panel.locator(".trend-plot-header time").waitFor();
+        await plot.press("Escape");
+        await panel.getByRole("button", { name: "自选阵容" }).click();
+        const dialog = guest.getByRole("dialog", { name: "自选阵容" });
+        await dialog.getByRole("checkbox").first().check();
+        await dialog.getByRole("checkbox").nth(1).check();
+        await dialog.getByRole("button", { name: "查看走势" }).click();
+        await plot.locator(".trend-curve").nth(2).waitFor({ state: "detached" });
+        assert.equal(await plot.locator(".trend-curve").count(), 2);
+      }
       await panel.getByRole("button", { name: "登顶率", exact: true }).click();
       await panel.getByRole("button", { name: "登顶率", pressed: true }).waitFor();
+      assert.equal(await plot.locator(".trend-curve").count(), width === 390 ? 2 : 5);
       const firstRow = panel.locator(".trend-row").first();
       await firstRow.click();
       const history = panel.locator(".trend-history");

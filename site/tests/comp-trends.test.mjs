@@ -36,7 +36,7 @@ const archive = {
     { id: "jhin-miss-fortune", batchId: "nov23-morning", clusterId: "427032", name: "烬、厄运小姐", kind: "new", reason: "尚未关联攻略，核对是否补变阵", status: "待交叉核对" },
   ],
 };
-const season = { id: archive.seasonId, units: [{ id: "jhin", cost: 4, image: "/assets/datatft/jhin-portrait.jpg" }] };
+const season = { id: archive.seasonId, units: [{ id: "jhin", name: "烬", nameEn: "Jhin", cost: 4, image: "/assets/datatft/jhin-portrait.jpg" }] };
 const boards = new Map([[classical.sectionId, new Set([classical.teamId])]]);
 const build = (history, edition = season, active) => buildCompTrendModel(history, edition, boards, active);
 
@@ -342,11 +342,16 @@ test("family changes keep the old observations without linking two different boa
 
 test("all equipped carries match their fee tiers, including seven-cost carries and ties within a tier", () => {
   const series = [{ ...classical, carryIds: ["jhin", "missing", "baron-nashor", "miss-fortune", "seraphine", "jhin"] }];
-  const units = [...season.units, { id: "baron-nashor", cost: 7 }, { id: "miss-fortune", cost: 5 }, { id: "seraphine", cost: 2 }];
+  const units = [...season.units,
+    { id: "baron-nashor", name: "纳什男爵", nameEn: "Baron Nashor", cost: 7 },
+    { id: "miss-fortune", name: "厄运小姐", nameEn: "Miss Fortune", cost: 5 },
+    { id: "seraphine", name: "萨勒芬妮", nameEn: "Seraphine", cost: 2 },
+  ];
   const { tracks, days } = build({ ...archive, series }, { ...season, units });
   assert.equal(tracks[0].cost, 4);
   assert.equal(tracks[0].image, season.units[0].image);
   assert.deepEqual(tracks[0].costs, [2, 4, 5]);
+  assert.ok(tracks[0].searchNames.includes("萨勒芬妮"));
   for (const cost of [2, 4, 5]) {
     assert.deepEqual(selectTrendRows(tracks, days.at(-1), "mean", "value", "cost:" + cost).map(row => row.track), tracks);
   }
@@ -363,12 +368,13 @@ test("nearby daily closes use the actual observation closest to 24 hours ago, ne
   assert.equal(latest.previous.at, dates[0]);
   assert.equal(latest.previous.pickRate, classical.points[0].games / batches[0].totalFinishes);
   assert.deepEqual(trendReadings(track, latest).map(p => p.at), dates);
-  assert.deepEqual(trendReadings(track, track.points[0]).map(p => p.at), [dates[1]]);
+  assert.deepEqual(trendReadings(track, track.points[0]).map(p => p.at), dates.slice(0, 2));
   assert.equal(build({ ...archive, batches: batches.slice(1) }).tracks[0].points.at(-1).previous, undefined);
   for (const middle of [undefined, { ...classical.points[1], clusterId: "other" }, { ...classical.points[1], games: 99 }]) {
     const series = [{ ...classical, points: [classical.points[0], middle, classical.points[2]].filter(Boolean) }];
     const isolated = build({ ...archive, batches, series }).tracks[0];
     assert.equal(isolated.points.at(-1).previous, undefined);
+    assert.deepEqual(trendReadings(isolated, isolated.points.at(-1)).map(p => p.at), [dates[2]]);
   }
 });
 

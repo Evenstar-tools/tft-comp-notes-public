@@ -1,6 +1,7 @@
 import { patchReferences } from "../data/patch-notes.ts";
 import { familyPickRate } from "./guide-family-stats.ts";
-import { canonicalGuidePath } from "./guide-slugs.ts";
+import { unitSearchNames } from "./unit-search.mjs";
+import { canonicalGuidePath, guideBoardSearchAliases } from "./guide-slugs.ts";
 import type { Season } from "./types";
 import { displayGuideName, displayTraitNames } from "./trait-names.mjs";
 import { versionUpdateLink } from "./version-updates.ts";
@@ -12,12 +13,13 @@ export type TrendPoint = TrendReading & {
   patch: string; build?: string; rank?: string; sourceUrl?: string; segment: string;
   board?: { name: string; href?: string };
   previous?: TrendReading;
+  intraday?: TrendReading[];
 };
 export type TrendMetric = "mean" | "pickRate" | "winRate" | "topFourRate";
 export type TrendOrder = "value" | "up" | "down";
 export type TrendTrack = {
   id: string; name: string; href?: string; image?: string; cost?: number; costs: number[];
-  recommended: boolean; recommendedKey?: string; points: TrendPoint[];
+  searchNames?: string[]; recommended: boolean; recommendedKey?: string; points: TrendPoint[];
 };
 export type TrendPatch = { at: string; label: string; href?: string };
 export type TrendDiscovery = {
@@ -136,7 +138,8 @@ function reading(sample: RankSample, batch: HistoryBatch): TrendReading {
 export function trendReadings(track: TrendTrack, point: TrendPoint): TrendReading[] {
   const end = Date.parse(point.at);
   const readings: TrendReading[] = track.points.filter(sample => sample.segment === point.segment &&
-    Date.parse(sample.at) <= end && Date.parse(sample.at) > end - 7 * dayMs);
+    Date.parse(sample.at) <= end).flatMap(sample => [...(sample.intraday ?? []), sample])
+    .filter(sample => Date.parse(sample.at) > end - 7 * dayMs);
   const prior = point.previous;
   if (prior && !readings.some(sample => sample.at === prior.at)) readings.push(prior);
   return readings.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
@@ -206,13 +209,22 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       segments.set(batch.id, String(segment));
     }
     const points: TrendPoint[] = [];
+    // Each batch belongs to exactly one selectable close. Keep the intermediate
+    // observations for the shared time axis, without repeating entire windows.
+    let from = 0;
     for (const { batch, prior } of observations) {
+      const until = batchIndex.get(batch.id)!.index;
+      const interval = archive.slice(from, until);
+      from = until + 1;
       const sample = pointIndex.get(batch.id);
       const segment = segments.get(batch.id);
       if (!sample || !segment) continue;
+      const intraday = interval.flatMap(entry => segments.get(entry.id) === segment
+        ? [reading(pointIndex.get(entry.id)!, entry)] : []);
       const before = prior && segments.get(prior.id) === segment ? pointIndex.get(prior.id) : undefined;
       points.push({
-        ...reading(sample, batch), previous: before && prior ? reading(before, prior) : undefined,
+        ...reading(sample, batch), intraday: intraday.length ? intraday : undefined,
+        previous: before && prior ? reading(before, prior) : undefined,
         patch: batch.patch, build: batch.build ?? undefined, rank: batchRank(batch) || undefined,
         sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment,
       });
@@ -225,6 +237,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     const costs = [...new Set(carries.map(unit => Math.min(5, unit.cost)))].sort((a, b) => a - b);
     return [{
       id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points,
+      searchNames: [...new Set([...carries.flatMap(unit => unitSearchNames(unit)),
+        ...guideBoardSearchAliases(series.sectionId, series.teamId ?? "")])],
       recommended: current && latestIsCurrent,
       recommendedKey: currentPoint?.clusterId === undefined ? undefined : String(currentPoint.clusterId),
     }];
@@ -247,7 +261,8 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       const switched = prior && prior.member !== member;
       if (switched) segment++;
       return { ...point, segment: segment + ":" + member.id + ":" + point.segment,
-        previous: switched ? undefined : point.previous, board: { name: member.name, href: member.href } };
+        intraday: switched ? undefined : point.intraday, previous: switched ? undefined : point.previous,
+        board: { name: member.name, href: member.href } };
     });
     for (const member of members) tracks.splice(tracks.indexOf(member), 1);
     tracks.push({ ...current, id: family.members[0], name: family.name, points });
@@ -335,6 +350,6 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       at: batch.capturedAt, patch: batch.patch, rank: batchRank(batch), windowDays: batch.windowDays, previousAt: prior?.capturedAt,
     })),
     currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
-    note: "每日保留 UTC 最后一批，间隔不足 3 小时取较新批。对比取距 24 小时前最近的一批，最多相差 3 小时。换盘、换统计口径或中间缺样时不比较。",
+    note: "日期菜单取每天 UTC 最后一批，间隔不足 3 小时取较新批。曲线保留其间的实测。对比取距 24 小时前最近的一批，最多相差 3 小时。换盘、换统计口径或中间缺样时不比较。",
   };
 }
