@@ -629,6 +629,9 @@
 .editor-local-teams {padding:6px 8px;color:var(--muted);}
 .editor-local-teams > summary {cursor:pointer;font-size:.875rem;}
 .editor-local-teams .menu-list {margin-top:6px;}
+.editor-recent-drafts li { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center; }
+.editor .editor-recent-drafts li > button { min-height:40px;padding:6px 8px; }
+.editor .editor-recent-drafts li > button:last-child { color:var(--text-2); }
 .editor-guide-source {
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin:10px 0;padding:8px 12px;border:1px solid var(--line);

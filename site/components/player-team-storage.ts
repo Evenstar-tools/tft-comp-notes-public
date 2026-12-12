@@ -1,13 +1,15 @@
 import type { BoardSetup, BoardStage, PieceLoadout, SourceGuide, Team } from "@/domain/types";
+import { teamConditionsSchema } from "../domain/team-condition-schema.ts";
 import { createId } from "../domain/id.ts";
 import { copyBoard } from "../domain/roster-import.ts";
 import { checkedGuideBoardSource, checkedSourceGuide, type GuideBoardSource } from "./guide-board-transfer.ts";
 
 const prefix = "tft-player-team-v1:";
+// v1 allows optional conditions, guideConditions and comboPlan on each team.
 const backupFormat = "tft-player-teams-v1";
-const draftKey = "tft-player-editor-draft-v1";
+export const legacyPlayerDraftKey = "tft-player-editor-draft-v1";
 
-type PlayerEditorDraft = { team: Team; stage: BoardStage; guideBoardSource: GuideBoardSource | null };
+export type PlayerEditorDraft = { team: Team; stage: BoardStage; guideBoardSource: GuideBoardSource | null };
 
 class PlayerTeamStorageError extends Error {}
 
@@ -93,8 +95,7 @@ export function readPlayerTeams(): Team[] {
   }
 }
 
-export function readPlayerEditorDraft(): PlayerEditorDraft | null {
-  const raw = window.localStorage.getItem(draftKey);
+export function readPlayerEditorDraft(raw = window.localStorage.getItem(legacyPlayerDraftKey), owner = false): PlayerEditorDraft | null {
   if (raw === null) return null;
   try {
     const value: unknown = JSON.parse(raw);
@@ -102,7 +103,7 @@ export function readPlayerEditorDraft(): PlayerEditorDraft | null {
     const team = checkedTeam(value.team);
     if (!team) return null;
     const source = checkedGuideBoardSource(value.guideBoardSource, team.id);
-    const guideBoardSource = source && {
+    const guideBoardSource = owner ? source : source && {
       draftId: source.draftId, title: source.title, href: source.href, sourceGuide: source.sourceGuide,
       officialBoard: isBoard(source.officialBoard) ? source.officialBoard : undefined,
       restoredPlayerTeam: source.restoredPlayerTeam === true,
@@ -112,10 +113,6 @@ export function readPlayerEditorDraft(): PlayerEditorDraft | null {
   } catch {
     return null;
   }
-}
-
-export function writePlayerEditorDraft(draft: PlayerEditorDraft) {
-  window.localStorage.setItem(draftKey, JSON.stringify(draft));
 }
 
 function guideView(href: string) {
@@ -191,13 +188,23 @@ export async function importPlayerTeams(
   if (!record(backup) || backup.format !== backupFormat || !Array.isArray(backup.teams) || !backup.teams.length) {
     throw new PlayerTeamStorageError("此文件不是有效的本机阵容备份。");
   }
-  const teams = backup.teams.map((value: unknown) => {
+  const incompatible: string[] = [];
+  const teams: Team[] = [];
+  for (const value of backup.teams) {
     const team = record(value) && typeof value.id === "string" && value.id
       ? checkedTeam(value, prefix + value.id) : undefined;
-    if (!team) throw new PlayerTeamStorageError("备份中有格式无效的阵容。");
-    if (!isCompatible(team)) throw new PlayerTeamStorageError(`「${team.name}」的棋盘与当前赛季不兼容。`);
-    return team;
-  });
+    if (!team) throw new PlayerTeamStorageError("备份中有格式无效的阵容，未修改本机阵容。");
+    const plan = team.comboPlan;
+    if (!teamConditionsSchema.safeParse(team.conditions).success || !teamConditionsSchema.safeParse(team.guideConditions).success ||
+        (plan !== undefined && (!plan || plan.v !== 1 || typeof plan.from !== "string" || plan.from.length > 2048 ||
+          !(plan.from === "/combos" || plan.from.startsWith("/combos?")) || /[\r\n]/.test(plan.from) ||
+          !Number.isInteger(plan.target) || plan.target < 1 || plan.target > 32)) || !isCompatible(team)) {
+      incompatible.push(team.name);
+    } else teams.push(team);
+  }
+  if (incompatible.length) {
+    throw new PlayerTeamStorageError(`未导入。以下阵容的棋盘或定阵条件与当前赛季不兼容：${incompatible.join("、")}。本机阵容未修改。`);
+  }
   try {
     return await withPlayerStorage(storage => {
       const written: { key: string; value: string }[] = [];
@@ -218,6 +225,9 @@ export async function importPlayerTeams(
           if (source.posterFormat === "full" || source.posterFormat === "quick") imported.posterFormat = source.posterFormat;
           if (typeof source.webTitle === "string") imported.webTitle = source.webTitle;
           if (source.sourceGuide) imported.sourceGuide = source.sourceGuide;
+          if (source.conditions) imported.conditions = source.conditions;
+          if (source.guideConditions) imported.guideConditions = source.guideConditions;
+          if (source.comboPlan) imported.comboPlan = { v: 1, from: source.comboPlan.from, target: source.comboPlan.target };
           const key = prefix + id;
           const value = JSON.stringify(imported);
           storage.setItem(key, value);

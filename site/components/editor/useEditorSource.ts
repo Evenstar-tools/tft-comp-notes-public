@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { season } from "@/data";
 import { emptyTeam, teamFromCombo } from "@/domain/team";
+import { comboPlanFor } from "@/domain/smeech-solver";
 import { independentDraft } from "@/domain/roster-import";
 import type { Team } from "@/domain/types";
 import { request } from "../api";
@@ -27,7 +28,15 @@ export function useEditorSource(params: Pick<URLSearchParams, "get">, ownerMode:
     return () => { cancelled = true; };
   }, [copyQuery, retryCopy]);
   const incomingCombo = params.get("combo");
-  const comboDraft = useMemo(() => incomingCombo ? teamFromCombo(incomingCombo, season.units, season.traits) : null, [incomingCombo]);
+  const from = params.get("from");
+  const plan = params.get("plan");
+  const comboDraft = useMemo(() => {
+    const team = incomingCombo ? teamFromCombo(incomingCombo, season.units, season.traits) : null;
+    if (!team || !from && !plan || team.pieces.length === 8) return team;
+    const comboPlan = comboPlanFor(team, from);
+    if (plan && (plan !== "1" || !comboPlan)) return null;
+    return comboPlan ? { ...team, comboPlan } : team;
+  }, [incomingCombo, from, plan]);
   const guideBoardId = params.get("guideBoard");
   const openImportedConditions = params.get("conditions") === "1";
   const [guideTransfer, setGuideTransfer] = useState<{
@@ -39,7 +48,7 @@ export function useEditorSource(params: Pick<URLSearchParams, "get">, ownerMode:
     setGuideTransfer({ id: guideBoardId, source: readGuideBoardTransfer(guideBoardId) });
   }, [guideBoardId]);
   const pendingGuide = guideBoardId && guideTransfer?.id === guideBoardId ? guideTransfer : undefined;
-  const importKey = guideBoardId || copyQuery || incomingCombo;
+  const importKey = guideBoardId || copyQuery || (incomingCombo && JSON.stringify([incomingCombo, from, plan]));
   const incomingDraft = guideBoardId ? pendingGuide?.source?.team : copyQuery ? (sourceCopy?.query === copyQuery ? sourceCopy.team : null) : comboDraft;
   const handledImport = useRef<string | null>(null);
   const [comboOrigin, setComboOrigin] = useState("");

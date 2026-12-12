@@ -5,9 +5,9 @@ import medley from "../data/medley-groups.json" with { type: "json" };
 import preview from "../data/public-preview.json" with { type: "json" };
 import { smeechGuideHand, smeechUnlockPath } from "../domain/smeech-links.ts";
 import {
-  defaultSmeechInput, matchSmeechGuides, parseSmeechParams, smeechPlannerPath, solveSmeech,
+  comboPlanFor, comboRequirements, missingEmblems, defaultSmeechInput, matchSmeechGuides, parseSmeechParams, smeechPlannerPath, solveSmeech,
 } from "../domain/smeech-solver.ts";
-import { teamFromCombo } from "../domain/team.ts";
+import { teamFromCombo, traitCounts } from "../domain/team.ts";
 
 const units = new Map(season.units.map(unit => [unit.id, unit]));
 const solve = overrides => solveSmeech({ ...defaultSmeechInput, ...overrides });
@@ -81,6 +81,20 @@ test("emblems contribute directly at the real threshold and retain their counts"
   assertBoards(boards, input);
   assert.deepEqual(boards[0].activeTraits.find(trait => trait.id === "rock"),
     { id: "rock", count: 4, level: 4, emblemCount: 2 });
+  const draft = teamFromCombo(boards[0].unitIds.join("."), season.units, season.traits);
+  const plan = comboPlanFor(draft, smeechPlannerPath({ ...defaultSmeechInput, ...input }));
+  assert.equal(plan.target, 9);
+  const { members, emblems } = comboRequirements(plan);
+  const items = [{ id: "emblem-rock", traitId: "rock" }];
+  const eligible = draft.pieces.filter(piece => !units.get(piece.unitId).traits.includes("rock"));
+  assert.deepEqual(missingEmblems(draft.pieces, emblems), ["rock", "rock"]);
+  eligible[0].items.push(items[0].id);
+  assert.deepEqual(missingEmblems(draft.pieces, emblems), ["rock"]);
+  eligible[1].items.push(items[0].id);
+  assert.deepEqual(missingEmblems(draft.pieces, emblems), []);
+  const opened = traitCounts(draft.pieces, season.units, season.traits, items, members)
+    .filter(t => t.active && t.thresholds.some(n => n > 1));
+  assert.deepEqual(opened.map(t => [t.id, t.level]).sort(), boards[0].activeTraits.map(t => [t.id, t.level]).sort());
   assert.deepEqual(solve({ ...input, emblems: [] }), []);
   assert.deepEqual(solve({ ...input, unlockedUnitIds: [] }), []);
 });

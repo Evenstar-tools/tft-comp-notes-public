@@ -2,20 +2,14 @@ import { z } from "zod";
 import { mixedForms } from "@/domain/team";
 import { boardStages } from "@/domain/team-stages";
 import { teamBoardSchema } from "@/domain/team-board-schema";
-import { conditionItemCategory, conditionKey } from "@/domain/guide-equipment-conditions";
+import { teamConditionsSchema } from "@/domain/team-condition-schema";
+import { teamConditionIssue } from "@/domain/guide-equipment-conditions";
 import type { BoardSetup, Team } from "@/domain/types";
 import { itemMap, season } from "@/data";
-import augmentCatalog from "@/data/augment-catalog.json";
+export { teamConditionsSchema };
 import { ApiError } from "./access";
 
 export { teamBoardSchema };
-const conditionKind = z.enum(["required", "option", "upgrade"]);
-const conditionId = z.string().min(1).max(180);
-const condition = z.union([
-  z.object({ kind: conditionKind, augmentId: conditionId }).strict(),
-  z.object({ kind: conditionKind, itemId: conditionId, recipientId: conditionId.optional(), replaces: conditionId.optional() }).strict(),
-]);
-export const teamConditionsSchema = z.array(condition).optional();
 const schema = z.object({
   id: z.string().uuid(),
   name: z.string().trim().min(1).max(80),
@@ -34,7 +28,6 @@ const schema = z.object({
 });
 const unitIds = new Set(season.units.map((unit) => unit.id));
 const itemIds = new Set(season.items.map((item) => item.id));
-const augmentIds = new Set(augmentCatalog.rows.map(augment => augment.id));
 
 export function validateBoard({ pieces }: BoardSetup) {
   const loadouts = pieces.flatMap(piece => piece.alternate ? [piece, piece.alternate] : [piece]);
@@ -55,14 +48,8 @@ export function validateBoard({ pieces }: BoardSetup) {
 }
 
 export function validateTeamConditions(conditions: Team["conditions"]) {
-  if (conditions) {
-    if (new Set(conditions.map(conditionKey)).size !== conditions.length) throw new ApiError(400, "定阵条件重复");
-    if (conditions.some(rule => "augmentId" in rule ? !augmentIds.has(rule.augmentId) :
-      !conditionItemCategory(itemMap.get(rule.itemId)) || (rule.recipientId !== undefined && !unitIds.has(rule.recipientId)) ||
-      (rule.replaces !== undefined && (!rule.recipientId || !itemIds.has(rule.replaces) || rule.replaces === rule.itemId)))) {
-      throw new ApiError(400, "定阵条件中的海克斯、装备或棋子无效");
-    }
-  }
+  const issue = teamConditionIssue(conditions);
+  if (issue) throw new ApiError(400, issue);
 }
 
 export function validateTeam(input: unknown) {

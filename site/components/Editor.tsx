@@ -32,8 +32,9 @@ import { EditorDossier } from "./editor/EditorDossier";
 import { EditorWorkspaceSide } from "./editor/EditorWorkspaceSide";
 import "./editor-workspace.css";
 
-export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gearSource }: {
+export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packedCommonItems, gearSource }: {
   ownerMode?: boolean;
+  initialOwnerId?: string;
   initialTeams?: Team[];
   packedCommonItems: string;
   gearSource: HeroItemSource;
@@ -53,7 +54,7 @@ export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gea
   const workspace = useEditorWorkspace(params, team);
   const { quickOpen, notesOpen, setNotesOpen, conditionsOpen, setConditionsOpen, matrixMode, mobileTool, mobileReplace } = workspace;
 
-  const persistence = useEditorPersistence({ params, ownerMode, initialTeams, source, state, workspace });
+  const persistence = useEditorPersistence({ params, ownerMode, initialOwnerId, initialTeams, source, state, workspace });
   const { saved, setSaved, known, busy, initializingPlayer, restore, pendingOpen, open, run, notify, save, toast, setToast } = persistence;
   const context = guideBoardSource?.conditionContext;
   const canEditShared = !!guideTarget && guideTarget.teamId === context?.source.teamId;

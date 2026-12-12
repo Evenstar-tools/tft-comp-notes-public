@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from "react";
-import { transferEquipment } from "@/domain/equipment";
+import { trackToolAction } from "@/lib/analytics";
+import { missingEmblems, comboRequirements } from "@/domain/smeech-solver";
+import { equipItem, transferEquipment } from "@/domain/equipment";
 import { moveBoardInstrument } from "@/domain/board-instruments";
 import { itemMap, season, unitMap } from "@/data";
 import { akaliForms, conflictingForm, movePiece, splitAlternate, stackPiece, switchAlternate, switchForm } from "@/domain/team";
@@ -242,6 +244,27 @@ export function useEditorBoard(
     [commit],
   );
 
+  function assignEmblem(traitId: string, holderId: string) {
+    if (busyRef.current) return;
+    const before = teamRef.current;
+    commit(current => {
+      const plan = comboRequirements(current.comboPlan);
+      if (!plan || !missingEmblems(current.pieces, plan.emblems).includes(traitId)) return current;
+      const piece = current.pieces.find(p => p.instanceId === holderId);
+      const item = itemMap.get("emblem-" + traitId);
+      if (!piece || !item || unitMap.get(piece.unitId)?.traits.includes(traitId) || piece.items.includes(item.id)) return current;
+      const choice = equipItem(piece.items, item, equipmentRecipes);
+      if (!choice) return current;
+      return { ...current, pieces: current.pieces.map(p => p === piece ? { ...p, items: choice.items } : p) };
+    });
+    const after = teamRef.current;
+    const plan = comboRequirements(after.comboPlan);
+    if (!plan || before === after) return;
+    const remaining = missingEmblems(after.pieces, plan.emblems).length;
+    notify({ kind: "ok", text: remaining ? "已佩戴，还需分配 " + remaining + " 枚纹章" : "纹章已全部分配" });
+    if (!remaining) trackToolAction({ action: "combo_ready", surface: "editor" });
+  }
+
   function clearBoard() {
     commit((current) => current.pieces.length ? { ...current, pieces: [], instrumentPositions: undefined } : current);
     setSelectedId(null);
@@ -268,7 +291,7 @@ export function useEditorBoard(
   return {
     selectStage, dropUnit, addUnit, resolveForm, selectUnit, pickFromTray, showUnlock, selectInstrument, replaceSelected,
     removePiece, movePieceTo, moveEquipmentTo, switchBoardAlternate, splitBoardAlternate, moveInstrumentTo, onCell,
-    changePiece, clearBoard, resetGuideBoard, removeSelected, confirmCraft,
+    changePiece, assignEmblem, clearBoard, resetGuideBoard, removeSelected, confirmCraft,
   };
 }
 

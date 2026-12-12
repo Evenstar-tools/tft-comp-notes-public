@@ -1,8 +1,9 @@
 import test from "node:test";
+import { editorDraftSession } from "../components/editor-draft-sessions.ts";
 import assert from "node:assert/strict";
 import {
   exportPlayerTeams, findPlayerGuideTeam, importPlayerTeams, readPlayerEditorDraft, readPlayerTeams,
-  resetPlayerGuideBoard, samePlayerBoard, savePlayerTeam, writePlayerEditorDraft,
+  resetPlayerGuideBoard, samePlayerBoard, savePlayerTeam,
 } from "../components/player-team-storage.ts";
 import { guideBoardTransferKey, readGuideBoardTransfer } from "../components/guide-board-transfer.ts";
 
@@ -19,7 +20,7 @@ function memoryStorage() {
 
 function useStorage(t) {
   const localStorage = memoryStorage();
-  globalThis.window = { localStorage, navigator: {} };
+  globalThis.window = { localStorage, sessionStorage: memoryStorage(), navigator: {} };
   globalThis.sessionStorage = memoryStorage();
   t.after(() => { delete globalThis.window; delete globalThis.sessionStorage; });
   return localStorage;
@@ -54,15 +55,54 @@ test("the guest draft restores an unsaved board, the active stage, and its guide
     draftId: draft.id, title: sourceGuide.title, href: sourceGuide.href, sourceGuide,
     officialBoard: { pieces: [piece] }, restoredPlayerTeam: true, sharedConditions: [],
   };
-  writePlayerEditorDraft({ team: draft, stage: "mid", guideBoardSource });
-  assert.deepEqual(readPlayerEditorDraft(), { team: draft, stage: "mid", guideBoardSource });
+  const old = { team: draft, stage: "mid", guideBoardSource };
+  storage.setItem("tft-player-editor-draft-v1", JSON.stringify(old));
+  const firstTab = window.sessionStorage;
+  const first = editorDraftSession();
+  assert.equal(storage.getItem("tft-player-editor-draft-v1"), null);
+  assert.deepEqual(first.resume().guideBoardSource, guideBoardSource);
+  const secondTab = window.sessionStorage = memoryStorage();
+  const second = editorDraftSession();
   const cleared = { ...draft, pieces: [] };
-  writePlayerEditorDraft({ team: cleared, stage: "late", guideBoardSource });
-  assert.deepEqual(readPlayerEditorDraft().team.pieces, []);
-  writePlayerEditorDraft({ team: { ...cleared, id: "new" }, stage: "late", guideBoardSource: null });
-  assert.equal(readPlayerEditorDraft().guideBoardSource, null);
+  second.save({ team: cleared, stage: "late", guideBoardSource }, true);
+  first.save({ ...old, stage: "early" }, true);
+  window.sessionStorage = firstTab;
+  assert.equal(editorDraftSession().resume().stage, "early");
+  window.sessionStorage = secondTab;
+  assert.deepEqual(editorDraftSession().resume().team.pieces, []);
+  assert.equal(second.recent()[0].stage, "early");
+  assert.equal(second.discard(second.resume()), true);
+  assert.deepEqual(first.resume().team, draft);
+  assert.equal(editorDraftSession("accountA").resume(), null);
+  assert.equal(editorDraftSession("accountB").resume(), null);
+  first.save({ team: { ...cleared, id: "new" }, stage: "late", guideBoardSource: null }, true);
+  assert.equal(first.resume().guideBoardSource, null);
+  assert.equal(first.recent()[0].stage, "early");
   storage.setItem("tft-player-editor-draft-v1", "{");
   assert.equal(readPlayerEditorDraft(), null);
+});
+
+test("a backup keeps conditions, verifies before importing, and rolls back partial quota writes", async t => {
+  const storage = useStorage(t);
+  const current = await savePlayerTeam({ ...team, conditions: [{ kind: "option", itemId: "emblem", recipientId: "teemo", replaces: "item" }],
+    guideConditions: [{ kind: "required", augmentId: "augment" }], comboPlan: { v: 1, from: "/combos?group=2", target: 10 } });
+  const raw = exportPlayerTeams();
+  const malformed = JSON.parse(raw);
+  malformed.teams.push({ ...current, id: "bad", conditions: [{ invalid: true }] });
+  await assert.rejects(importPlayerTeams(JSON.stringify(malformed), "", () => true), /未导入/);
+  assert.deepEqual(readPlayerTeams(), [current]);
+  await importPlayerTeams(raw, "", () => true);
+  const copy = readPlayerTeams().find(t => t.id !== current.id);
+  for (const field of ["conditions", "guideConditions", "comboPlan"]) assert.deepEqual(copy[field], current[field]);
+  const before = exportPlayerTeams();
+  const set = storage.setItem;
+  let writes = 0;
+  storage.setItem = (key, value) => {
+    if (++writes === 2) throw new DOMException("quota", "QuotaExceededError");
+    set(key, value);
+  };
+  await assert.rejects(importPlayerTeams(before, "", () => true), /不足/);
+  assert.equal(exportPlayerTeams(), before);
 });
 
 test("reimport chooses the latest matching source ahead of a legacy name and keeps its revision on reset", () => {
