@@ -3,7 +3,7 @@ import { canonicalGuideHref } from "../domain/links.ts";
 
 export const guideBoardTransferKey = "tft-guide-board-transfer-v1";
 
-export type GuideBoardTarget = { publicationId: string; sectionId: string; teamId: string; expectedBoard?: string };
+export type GuideBoardTarget = { publicationId: string; sectionId: string; teamId: string; expectedBoard?: string; boardOverrideConflict?: true };
 export type GuideConditionContext = {
   boardRows: TeamCondition[];
   guideRows: TeamCondition[];

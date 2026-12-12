@@ -39,6 +39,8 @@ function PreviewChoices({ section, busy, save }: { section: Section; busy: boole
   const [stages, setStages] = useState(section.stageTeamIds ?? []);
   if (!teams.length) return null;
   const chosen = orderPosterStages(teams, stages).filter(team => team.id !== teamId);
+  const changed = teamId !== (section.primaryTeamId ?? teams[0].id) || blockId !== (section.summaryBlockId ?? "") ||
+    chosen.map(team => team.id).join() !== (section.stageTeamIds ?? []).join();
   const choices = [...chosen, ...teams.filter(team => team.id !== teamId && !chosen.some(stage => stage.id === team.id))];
   function moveStage(id: string, direction: -1 | 1) {
     const ids = chosen.map(team => team.id);
@@ -49,6 +51,7 @@ function PreviewChoices({ section, busy, save }: { section: Section; busy: boole
     setStages(ids);
   }
   return <details className="preview-choices"><summary>主阵容与首页摘要</summary>
+    <fieldset className="preview-options" disabled={busy}>
     <label>默认阵容<select value={teamId} onChange={event => setTeam(event.target.value)}>{teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>
     {choices.length > 0 && <fieldset><legend>主线过渡棋盘</legend>{choices.map(team => {
       const index = chosen.findIndex(stage => stage.id === team.id);
@@ -65,7 +68,8 @@ function PreviewChoices({ section, busy, save }: { section: Section; busy: boole
     })}</fieldset>}
     <label>引用飞书原段落<select value={blockId} onChange={event => setBlock(event.target.value)}>
       <option value="">使用默认摘要</option>{authoredParagraphs(section).map(block => <option key={block.id} value={block.id}>{block.text?.slice(0, 90)}</option>)}</select></label>
-    <button type="button" disabled={busy} onClick={() => save(teamId, blockId, chosen.map(stage => stage.id))}>保存到本次预览</button>
+    {changed && <button type="button" onClick={() => save(teamId, blockId, chosen.map(stage => stage.id))}>保存到本次预览</button>}
+    </fieldset>
   </details>;
 }
 export function PublicationManager() {
@@ -78,6 +82,7 @@ export function PublicationManager() {
   const [guideSearch, setGuideSearch] = useState("");
   const [draftSearch, setDraftSearch] = useState("");
   const canPublish = useCan("publish");
+  const canEdit = useCan("draft:write");
   const canManage = useCan("members:manage");
   const [published, setPublished] = useState<string[]>([]);
   const [publishNote, setPublishNote] = useState("");
@@ -87,7 +92,9 @@ export function PublicationManager() {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const [pendingRead, setPendingRead] = useState("");
+  const [pendingRead, setPendingRead] = useState<{ message: string; sectionIds?: string[] } | null>(null);
+  const [readAttempt, setReadAttempt] = useState(0);
+  const [readError, setReadError] = useState("");
   const [working, setBusy] = useState(false);
   const busy = working || !!pendingRead;
   const [rollback, setRollback] = useState("");
@@ -111,13 +118,14 @@ export function PublicationManager() {
   const restorePreview = impact?.snapshotId === rollback && rollback !== liveId ? impact : null;
   useEffect(() => {
     const controller = new AbortController();
+    setReadError("");
     request<State>("/api/publication", { signal: controller.signal })
       .then(next => { if (!controller.signal.aborted) setState(next); })
-      .catch(error => { if (!controller.signal.aborted) setError(error.message); });
+      .catch(error => { if (!controller.signal.aborted) setReadError(error.message); });
     return () => controller.abort();
-  }, [historyOpen]);
-  async function action(body: unknown, message: string, readOnly = false) {
-    if (pendingRead && !readOnly) return;
+  }, [historyOpen, readAttempt]);
+  async function action(body: unknown, message: string, readOnly = false, sectionIds?: string[]) {
+    if (working || (pendingRead && !readOnly)) return;
     let submitted = readOnly;
     setBusy(true);
     setError("");
@@ -127,6 +135,7 @@ export function PublicationManager() {
       if (!readOnly) await request("/api/publication", jsonPost(body));
       submitted = true;
       const next = await request<State>("/api/publication");
+      setReadError("");
       setState(next);
       setSelected((ids) => ids.filter(id => {
         const current = next.draft?.sections.find(entry => entry.id === id && readableSection(entry) && !isEditorialSection(entry));
@@ -134,12 +143,17 @@ export function PublicationManager() {
         return current && previous && !sectionChanges(current, previous).length;
       }));
       setRemoved([]);
-      setPendingRead("");
+      setPendingRead(null);
+      if (sectionIds) {
+        setPublished(sectionIds.filter(id => next.live?.sections.some(entry => entry.id === id)));
+        setSelected([]);
+        setPublishNote("");
+      }
       if (readOnly) { setImpact(null); setRollback(""); }
       setStatus(message);
       return next;
     } catch (error) {
-      if (submitted) setPendingRead(message);
+      if (submitted) setPendingRead({ message, sectionIds });
       else setError(error instanceof Error ? error.message : "操作失败");
     } finally {
       setBusy(false);
@@ -171,6 +185,7 @@ export function PublicationManager() {
   }
   // Whole-section publishing would replace the repository-backed site with a frozen copy.
   const feishuLocked = state?.liveSource === "repository";
+  const canPublishChapters = canPublish && !readError && state?.liveSource === "snapshot";
   const sections = state?.draft?.sections.filter(entry => readableSection(entry) && !isEditorialSection(entry)) ?? [];
   const liveSections = state?.live?.sections ?? [];
   const previousById = new Map(liveSections.map(entry => [entry.id, entry]));
@@ -178,7 +193,7 @@ export function PublicationManager() {
   const changed = sections.filter(entry => differences.get(entry.id)?.length);
   const current = sections.filter(entry => !differences.get(entry.id)?.length);
   const section = sections.find(entry => entry.id === preview) ??
-    (requested ? findSection(sections, requested) : undefined) ?? changed[0];
+    (requested ? findSection(sections, requested) : undefined) ?? changed[0] ?? current[0];
   const issues = state?.draft ? reviewIssues(state.draft, liveSections) : undefined;
   function relevantIssues(id: string) {
     return (issues?.bySection.get(id) ?? []).filter(message =>
@@ -201,9 +216,9 @@ export function PublicationManager() {
     const changes = differences.get(entry.id) ?? [];
     const count = relevantIssues(entry.id).length;
     return <div className="publish-section" key={entry.id}>
-      <input type="checkbox" disabled={busy || feishuLocked} aria-label={"发布 " + chapterTitle(entry)} checked={selected.includes(entry.id)}
-        onChange={event => setSelected(values => event.target.checked ? [...values, entry.id] : values.filter(id => id !== entry.id))} />
-      <button type="button" className={section?.id === entry.id ? "active" : ""} onClick={() => {
+      {canPublishChapters && <input type="checkbox" disabled={busy} aria-label={"发布 " + chapterTitle(entry)} checked={selected.includes(entry.id)}
+        onChange={event => setSelected(values => event.target.checked ? [...values, entry.id] : values.filter(id => id !== entry.id))} />}
+      <button type="button" aria-pressed={section?.id === entry.id} className={section?.id === entry.id ? "active" : ""} onClick={() => {
         setPreview(entry.id);
         if (window.matchMedia("(max-width: 760px)").matches) document.getElementById("draft-preview")?.scrollIntoView({ block: "start" });
       }}>
@@ -235,7 +250,7 @@ export function PublicationManager() {
           网页攻略{guideView === "dirty" && <span aria-hidden="true">未保存</span>}
         </button>
         <button type="button" aria-pressed={tab === "feishu"} onClick={() => setTab("feishu")}>
-          飞书待发布章节{state?.draft && !feishuLocked && <span>{changed.length + missing.length}</span>}
+          {canPublishChapters ? "飞书待发布章节" : "飞书预览"}{state?.draft && canPublishChapters && <span>{changed.length + missing.length}</span>}
         </button>
         <button type="button" aria-pressed={tab === "history"} onClick={() => setTab("history")}>发布历史</button>
         {canManage && <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")}>成员</button>}
@@ -271,7 +286,7 @@ export function PublicationManager() {
       {tab === "members" && canManage && <MembersPanel />}
       {tab === "account" && <AccountPanel />}
       {!canPublish && ["feishu", "history"].includes(tab) && <p className="notice">当前身份可以查看，发布、同步和恢复需要「发布」身份。</p>}
-      {tab === "feishu" && canPublish && <div className="publish-toolbar">
+      {tab === "feishu" && canPublish && state && <div className="publish-toolbar">
         <button
           className="primary"
           disabled={busy}
@@ -288,6 +303,9 @@ export function PublicationManager() {
             : "尚未同步"}
         </span>
       </div>}
+      {readError && ["web", "guides", "feishu", "history"].includes(tab) && <p className="error" role="alert">
+        发布状态读取失败。{readError} <button type="button" disabled={busy} onClick={() => setReadAttempt(n => n + 1)}>重试读取</button>
+      </p>}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -295,7 +313,7 @@ export function PublicationManager() {
       )}
       {pendingRead && <div className="notice" role="status">
         已提交，等待核对。暂时无法读取最新状态。
-        <button type="button" disabled={working} onClick={() => action(null, pendingRead, true)}>重新读取</button>
+        <button type="button" disabled={working} onClick={() => action(null, pendingRead.message, true, pendingRead.sectionIds)}>重新读取</button>
       </div>}
       {status && !published.length && (
         <p role="status" className="notice">
@@ -311,38 +329,44 @@ export function PublicationManager() {
         })}
       </div>}
       {tab === "web" && <section className="web-draft-list" aria-label="网页草稿">
-        {!state && !error && <p className="helper" role="status">正在读取网页草稿…</p>}
+        {!state && !readError && <p className="helper" role="status">正在读取网页草稿…</p>}
         {state && !state.webDrafts.length && <p className="empty-inline">暂无已保存的网页草稿。</p>}
         {!!state?.webDrafts.length && <input type="search" className="publication-search" aria-label="查找网页草稿"
           value={draftSearch} placeholder="按攻略、棋盘或修改字段查找" onChange={event => setDraftSearch(event.target.value)} />}
         {!!state?.webDrafts.length && !drafts?.length && <p className="empty-inline">没有匹配的草稿</p>}
         {drafts?.map((entry, index) => <div className="web-draft-row" key={entry.href ?? index}>
           <div><strong>{entry.title}{entry.board && " / " + entry.board}</strong><small>{entry.fields.join("、")}</small></div>
-          {entry.href ? <a className="button" href={entry.href} aria-label={"继续编辑 " + entry.title + (entry.board ? " " + entry.board : "")}>继续编辑</a>
+          {entry.href ? <a className="button" href={entry.href} aria-label={(canEdit ? "继续编辑 " : "预览草稿 ") + entry.title + (entry.board ? " " + entry.board : "")}>
+            {canEdit ? "继续编辑" : "预览草稿"}</a>
             : <small>{entry.unavailable}</small>}
         </div>)}
       </section>}
-      {tab === "feishu" && <div className="publication-columns">
+      {tab === "feishu" && !state && !readError && <p className="helper" role="status">正在读取飞书草稿…</p>}
+      {tab === "feishu" && feishuLocked && <p className="notice">公开站以仓库内容为准。可在此核对飞书正文和一图流，整篇发布与下线已锁定。</p>}
+      {tab === "feishu" && state && !state.draft && <p className="empty-inline">
+        {canPublish ? "同步飞书草稿后可预览" + (canPublishChapters ? "和发布" : "") + "章节。" : "暂无飞书草稿，请联系有发布权限的成员同步。"}
+      </p>}
+      {tab === "feishu" && state?.draft && <div className="publication-columns">
         <section id="publish-selection">
           <div className="section-heading">
             <h2>章节变更</h2>
-            {!feishuLocked && <button type="button" disabled={busy || !changed.length} onClick={() => setSelected(changed.map(entry => entry.id))}>
-              全选变更
+            {canPublishChapters && changed.length > 0 && <button type="button" disabled={busy}
+              onClick={() => setSelected(changed.every(entry => selected.includes(entry.id)) ? [] : changed.map(entry => entry.id))}>
+              {changed.every(entry => selected.includes(entry.id)) ? "取消选择" : "全选变更"}
             </button>}
           </div>
           {changed.map(chapter)}
-          {state && !state.draft && <p className="empty-inline">同步飞书草稿后可预览和发布章节。</p>}
-          {state?.draft && !changed.length && !missing.length && <p className="empty-inline">暂无待发布变更</p>}
+          {!changed.length && (!canPublishChapters || !missing.length) && <p className="empty-inline">暂无章节变更</p>}
           {!!current.length && <details className="published-chapters"
-            open={current.some(entry => entry.id === requested || selected.includes(entry.id)) || undefined}>
-            <summary>已发布（{current.length}）</summary>
+            open={current.some(entry => entry.id === section?.id || selected.includes(entry.id)) || undefined}>
+            <summary>与线上一致（{current.length}）</summary>
             {current.map(chapter)}
           </details>}
-          {feishuLocked && <p className="notice">公开站现在以仓库内容为准。这里只用来预览飞书正文和核对写回的一图流，不能整篇发布或下线：整篇发布会让之后的仓库更新不再显示。新攻略请在编辑器摆好棋盘后点「发布成攻略」。</p>}
-          {!feishuLocked && missing.map((entry) => (
+          {canPublishChapters && missing.map((entry) => (
             <label key={entry.id} className="check">
               <input
                 type="checkbox"
+                disabled={busy}
                 checked={removed.includes(entry.id)}
                 onChange={(event) =>
                   setRemoved((values) =>
@@ -358,20 +382,19 @@ export function PublicationManager() {
           {!!issues?.general.length && <details className="publish-review"><summary>其他同步提醒</summary>
             <ul>{issues.general.map(message => <li key={message}>{message}</li>)}</ul>
           </details>}
-          {!!(pending.length || removed.length) && <section className="publish-review" aria-label="本次发布范围">
+          {canPublishChapters && !!(pending.length || removed.length) && <section className="publish-review" aria-label="本次发布范围">
             <h3>本次发布</h3>
             <ul>{pending.map(entry => <li key={entry.id}>{chapterTitle(entry)}</li>)}
               {missing.filter(entry => removed.includes(entry.id)).map(entry => <li key={entry.id}>下线 {chapterTitle(entry)}</li>)}</ul>
           </section>}
-          {recommendationBlocked && <p className="error" role="alert">{recommendation?.issues[0]}</p>}
-          {canPublish && !feishuLocked && <><label>发布说明（选填）
+          {canPublishChapters && recommendationBlocked && <p className="error" role="alert">{recommendation?.issues[0]}</p>}
+          {canPublishChapters && !!(pending.length || removed.length) && <><label>发布说明（选填）
             <input maxLength={80} value={publishNote} disabled={busy} onChange={event => setPublishNote(event.target.value)} />
           </label><button
             className="primary wide"
             disabled={busy || recommendationBlocked || (!selected.length && !removed.length)}
             onClick={async () => {
-              const ids = [...selected];
-              const next = await action(
+              await action(
                 {
                   action: "publish",
                   draftId: state?.draft?.id,
@@ -380,12 +403,8 @@ export function PublicationManager() {
                   note: publishNote.trim() || undefined,
                 },
                 selected.length ? removed.length ? "已发布并下线所选条目" : "已发布所选章节" : "已移除所选条目",
+                false, selected,
               );
-              if (next) {
-                setPublished(ids.filter((id) => next.live?.sections.some((entry) => entry.id === id)));
-                setSelected([]);
-                setPublishNote("");
-              }
             }}
           >
             {selected.length && removed.length ? `发布 ${selected.length} 项、下线 ${removed.length} 项` :
@@ -396,9 +415,9 @@ export function PublicationManager() {
           {section ? (
             <>
               <div className="flow-actions preview-actions">
-                <a className="preview-back" href="#publish-selection">↑ 返回发布列表</a>
-                <a href={feishuSection(section.id)} target="_blank" rel="noreferrer">编辑飞书正文 ↗</a>
-                {sectionTeams(section).map(team => <a key={team.id} href={editorLink(team.id)}>
+                <a className="preview-back" href="#publish-selection">↑ 返回章节列表</a>
+                <a href={feishuSection(section.id)} target="_blank" rel="noreferrer">打开飞书原文 ↗</a>
+                {canEdit && sectionTeams(section).map(team => <a key={team.id} href={editorLink(team.id)}>
                   {team.name === section.title ? "修改阵容" : "修改：" + team.name}
                 </a>)}
                 {state?.live?.sections.some((entry) => entry.id === section.id) && <a href={isVersionUpdate(section) ? versionUpdateLink(section.id) : guideLink(section.id)}>查看已发布版本</a>}
@@ -422,9 +441,9 @@ export function PublicationManager() {
                 <div className="publish-difference">{differences.get(section.id)?.filter(label => label !== "新增章节").map(label => <span key={label}>{label}</span>)}</div>
                 {previewIssues.length > 0 && <ul>{previewIssues.map(message => <li key={message}>{message}</li>)}</ul>}
               </section>}
-              <PreviewChoices key={state?.draft?.id + section.id} section={section} busy={busy} save={(primaryTeamId, summaryBlockId, stageTeamIds) => action({
+              {canEdit && <PreviewChoices key={state?.draft?.id + section.id} section={section} busy={busy} save={(primaryTeamId, summaryBlockId, stageTeamIds) => action({
                 action: "preview", draftId: state?.draft?.id, sectionId: section.id, primaryTeamId, stageTeamIds, summaryBlockId: summaryBlockId || undefined,
-              }, "预览已保存，发布所选章节后生效")} />
+              }, canPublishChapters ? "预览已保存，发布所选章节后生效" : "已保存到本次预览，线上内容保持不变。")} />}
               <DocumentView section={section.id === "introduction" && recommendation?.declared ? readablePatchIntroduction(section) : section}
                 gameData={section.gameData ?? state?.draft?.season} />
             </>
@@ -436,7 +455,7 @@ export function PublicationManager() {
         </section>
       </div>}
       {tab === "history" && <section className="history-panel publication-history">
-        <h2>恢复基础快照</h2>
+        <h2>{canPublish ? "恢复基础快照" : "查看基础快照"}</h2>
         <select
           aria-label="选择要恢复的基础快照"
           disabled={!state?.history.length || busy}

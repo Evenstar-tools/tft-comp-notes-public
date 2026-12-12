@@ -52,7 +52,7 @@ export function GuideEditorLink({ team, title, href, focusUnit, secondary = fals
   return <div className="guide-editor-action">
     <button type="button" className={secondary ? "guide-zoom-trigger" : "guide-zoom-trigger guide-editor-link"} onClick={openEditor} disabled={!ready}
       aria-label={label} title={help}>
-      <SquarePen size={16} aria-hidden /><span>{label}</span>
+      <SquarePen size={16} aria-hidden /><span>{owner && target ? "编辑棋盘" : label}</span>
     </button>
     {error && <span className="guide-editor-error" role="alert">{error}</span>}
   </div>;

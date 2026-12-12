@@ -3,6 +3,10 @@
 .publish-guide-form :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; }
 .publish-guide-form label.check input { width: auto; }
 .publish-guide-form { display: grid; gap: 12px; }
+.publish-guide-target { display: flex; flex-wrap: wrap; gap: 3px 12px; padding-block-end: 10px; border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+.publish-guide-target strong { width: 100%; }
+.publish-guide-target span { font-size: 14px; color: var(--text-2); }
+.publish-guide-issues > strong { display: block; margin-block-end: 6px; }
 .publish-guide-form label { display: grid; gap: 4px; font-weight: 600; }
 .publish-guide-form label.check { display: flex; align-items: center; gap: 6px; font-weight: 400; }
 .publish-guide-form small, .publish-guide-roles legend small { color: var(--muted); font-weight: 400; font-size: 12px; }

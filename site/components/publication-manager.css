@@ -62,6 +62,15 @@
   .web-draft-row { gap: 10px; }
 }
 
+.preview-choices fieldset.preview-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.preview-options select { min-width: 0; max-width: 100%; }
+.publication-columns #publish-selection { min-width: 0; overflow-wrap: anywhere; }
+.publication-columns .publish-section button { min-width: 0; }
 .publication-search {
   display: block;
   width: min(100%, 520px);

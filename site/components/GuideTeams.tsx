@@ -153,6 +153,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const pieceOrigin = useRef<{ trigger: HTMLButtonElement; top: number } | null>(null);
   const { session, error: sessionError } = useOwnerSession();
   const cloudOwner = session?.isOwner && session.databaseConfigured;
+  const cloudWriter = cloudOwner && session.permissions?.includes("draft:write");
   const currentEdition = sameEdition(data.id, season.id);
   const canReadPlayerTeams = !!publicationId && currentEdition && !cloudOwner && (!!session || !!sessionError);
   const editBoard = teams.find(entry => entry.id === (selectedTeam ?? defaultTeamId)) ?? primary;
@@ -474,7 +475,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     if (next.id === team.id) return;
     setSelectedStage(undefined); setSelectedFlex(undefined);
     setPrevious(team.id); setTeam(next.id); setPiece(""); setStage(false); setZoomed(false); setSampleView(view);
-    if (publicationId) window.history.pushState(window.history.state, "", guideLink(section, next.id, returnTo));
+    if (publicationId) window.history.pushState(window.history.state, "", canonicalGuidePath(section, next.id, {
+      from: returnTo || undefined, ownerEdit: ownerEditor.editing ? "1" : undefined,
+    }));
   }
   function selectPiece(id: string, trigger?: HTMLButtonElement) {
     if (!id) { closePiece(); return; }
@@ -728,7 +731,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       href: guideLink(section, referenceConditions.board.id, returnTo) + "#" + guideConditionsAnchor,
       rows: referenceConditions.rows.map(row => conditionFromReader(row, referenceConditions.wearer)) },
   };
-  const conditionEditor = canEditTarget && sourceGuide && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
+  const conditionEditor = canEditTarget && ownerEditor.editing && canPublishPage && sourceGuide && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
     sourceGuide={sourceGuide} owner conditions
     conditionContext={conditionContext}
     target={{ publicationId, sectionId: section.id, teamId: team.id }} />;
@@ -748,7 +751,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     ).slice(0, 3);
     smeechHref = smeechUnlockPath({ hand });
   }
-  const boardActions = <div className="guide-board-actions" data-owner={cloudOwner || undefined}>
+  const editOriginal = canPublishPage && canEditTarget && !ownerEditor.previewing && sourceGuide;
+  const readerTools = <>
     <button type="button" className="guide-zoom-trigger guide-board-zoom" aria-label="放大棋盘" title="放大棋盘" aria-haspopup="dialog" onClick={() => setZoomed(true)}>
       <Maximize2 size={16} aria-hidden />{detailView && <span>放大棋盘</span>}
     </button>
@@ -756,25 +760,44 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       <ImageDown size={16} aria-hidden /><span>一图流</span>
     </button>
     {detailView && publicationId && currentEdition && mainBoardActive && !team.guideOnly && !archived &&
-      !showFlex && !showPlayerBoard && !ownerEditor.enabled &&
-      <GuideCompareScope><GuideCompareButton detail boardId={team.id} /></GuideCompareScope>}
+      !showFlex && !showPlayerBoard && !ownerEditor.enabled && <GuideCompareButton detail boardId={team.id} />}
     {smeechHref && <a className="guide-zoom-trigger guide-smeech-link" href={smeechHref}>史密奇解锁 <ArrowUpRight size={14} aria-hidden /></a>}
-    {canEditTarget && sourceGuide && <GuideEditorLink team={team} title={editorTitle} href={sourceGuide.href}
-      sourceGuide={sourceGuide} conditionContext={conditionContext} owner
-      focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId, sectionId: section.id, teamId: team.id }} />}
-    {cloudOwner && publicationId && currentEdition && (!mainBoardActive || showFlex) &&
+  </>;
+  const copyBoard = sourceGuide && currentEdition && !ownerEditor.enabled &&
+    <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
+      sourceGuide={sourceGuide} owner={!!cloudWriter} secondary={!!editOriginal}
+      sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />;
+  const boardActions = <div className="guide-board-actions" data-owner={cloudWriter || undefined}>
+    <GuideCompareScope>
+      {cloudWriter && detailView ? <details className="guide-owner-menu" onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }} onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}>
+        <summary className="guide-zoom-trigger" aria-label="更多棋盘操作">棋盘工具<ChevronDown size={15} aria-hidden /></summary>
+        <div className="guide-owner-menu-panel" onClick={event => {
+          if (event.target instanceof Element && !event.target.closest(".guide-editor-action")) {
+            event.currentTarget.closest("details")?.removeAttribute("open");
+          }
+        }}>
+          {readerTools}
+          {editOriginal && copyBoard}
+        </div>
+      </details> : readerTools}
+    </GuideCompareScope>
+    {editOriginal && <GuideEditorLink team={team} title={editorTitle} href={editOriginal.href}
+      sourceGuide={editOriginal} conditionContext={conditionContext} owner
+      focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId: publicationId!, sectionId: section.id, teamId: team.id }} />}
+    {cloudWriter && publicationId && currentEdition && (!mainBoardActive || showFlex) &&
       <button type="button" className="guide-zoom-trigger guide-editor-link" onClick={() => { pickStage(mainStage); ownerEditor.toggle(); }}>返回原盘编辑</button>}
-    {sourceGuide && currentEdition && !ownerEditor.enabled && <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
-      sourceGuide={sourceGuide} owner={!!cloudOwner} secondary={!!cloudOwner}
-      sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />}
+    {(!editOriginal || !detailView) && copyBoard}
     {canEditPositions && <GuideBoardPositionEditor key={team.id} publicationId={publicationId!}
       sectionId={section.id} teamId={team.id} title={editorTitle} href={guideHref!} />}
-    {cloudOwner && !publicationId && mainBoardActive && !section.reroll?.added.includes(team.id) && <details className="guide-owner-menu">
-      <summary className="guide-zoom-trigger">更多</summary>
-      <div className="guide-owner-menu-panel">
-        <a href={editorLink(team.id)}>修改原阵容</a>
-      </div>
-    </details>}
+    {cloudWriter && !publicationId && mainBoardActive && !section.reroll?.added.includes(team.id) &&
+      <a className="guide-zoom-trigger" href={editorLink(team.id)}>修改原阵容</a>}
   </div>;
   const strategy = detailView && !guidePlaystyle(section, team) ? guideFacets(section, team, data) : undefined;
   const style = strategy?.styleLabel ?? strategy?.style;
@@ -808,7 +831,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       {topFour && <span>前四率 <strong>{topFour}</strong></span>}
     </div> : performance}
     {boardActions}
-    <OwnerEditFlag editor={ownerEditor} />
+    <OwnerEditFlag editor={ownerEditor} caption="编辑攻略" />
   </>;
   const stageComparison = mainBoardActive && !showFlex && comparisonFrom && !!(added.length || removed.length || changedTraits.length) &&
     <div className="guide-board-changes" role="group" aria-label={comparisonFrom + "到" + comparisonTo + "的换人和羁绊"}>
@@ -906,8 +929,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const readerBlocks = { equipment, body: tempo, conditions: hasConditions && <section className="owner-page-conditions" aria-label="定阵条件">{conditions}</section>, stats };
   return <>{renderHeader?.(team, detailView ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
     <OwnerEditBar editor={ownerEditor} />
-    <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(team)}
-      section={section} board={team} data={season} />
+    <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(editBoard)}
+      section={section} board={editBoard} data={season} />
     <section className={`guide-reader${section.reroll ? " guide-reroll" : ""}`} aria-label="阵容棋盘与运营">
     {!detailView && simpleStageControls}
     {!detailView && openingLine}
