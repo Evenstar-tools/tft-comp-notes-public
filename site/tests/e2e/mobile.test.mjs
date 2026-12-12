@@ -83,6 +83,25 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       }).map(node => node.getAttribute("aria-label") ?? node.textContent));
       assert.deepEqual(outOfBounds, [], width + "px 神器榜有内容移出视口");
     }
+    await guest.getByRole("button", { name: "神器对比", exact: true }).click();
+    const comparison = guest.getByRole("region", { name: "神器对比" });
+    const find = comparison.locator("input");
+    for (const name of ["枯萎珠宝", "巫妖之祸", "视界专注"]) {
+      await find.fill(name);
+      await comparison.getByRole("button", { name: "对比" + name, exact: true }).click();
+    }
+    const picks = comparison.getByRole("list", { name: "已选神器" });
+    assert.equal(await picks.getByRole("listitem").count(), 3);
+    await find.fill("提莫");
+    await comparison.getByRole("option", { name: /提莫/ }).click();
+    await comparison.getByText("提莫登顶率 · 已选 3/3").waitFor();
+    assert.equal(await picks.getByRole("listitem").count(), 3);
+    const wearerHref = await picks.getByRole("link", { name: /枯萎珠宝 · 提莫/ }).getAttribute("href");
+    assert.equal(new URL(wearerHref, guest.url()).searchParams.get("unit"), "teemo");
+    await assertNoHorizontalOverflow(guest, 320);
+    await comparison.getByRole("button", { name: "移除视界专注" }).click();
+    assert.equal(await picks.getByRole("listitem").count(), 2);
+
     await guest.setViewportSize(mobile);
     await goto(guest, "/heroes?unit=katarina");
     const builds = guest.locator(".conditional-gear");

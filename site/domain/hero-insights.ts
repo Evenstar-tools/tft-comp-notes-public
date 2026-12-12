@@ -4,6 +4,13 @@ export type HeroResult = { games: number; mean: number; top4Rate: number; winRat
 export type HeroItemSample = { itemId: string; games: number; mean?: number; rate?: number; placementDelta?: number };
 export type HeroItemSource = { source: string; version: string; window: string; date?: string | null; minGames: number };
 
+export function sortHeroItems(rows: HeroItemSample[], field: "games" | "mean" | "placementDelta") {
+  return [...rows].sort((a, b) => {
+    if (field === "games") return b.games - a.games;
+    return (a[field] ?? Infinity) - (b[field] ?? Infinity) || b.games - a.games;
+  });
+}
+
 export function rankHeroes(
   units: Pick<Unit, "id" | "cost">[], results: Record<string, HeroResult>, minGames: number,
 ) {

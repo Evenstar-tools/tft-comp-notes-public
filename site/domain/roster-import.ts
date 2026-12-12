@@ -1,10 +1,12 @@
-import type { Item, Piece, Team, Unit } from "./types";
+import { instrumentLabels, usedPopulation } from "./team.ts";
+import type { BoardInstrumentId, Item, Piece, Team, Unit } from "./types";
 import { createId } from "./id.ts";
+import { isSmeechFrontline } from "./smeech-links.ts";
 import { unitSearchNames } from "./unit-search.mjs";
 import { legacyEmblemNames } from "./trait-names.mjs";
 
 type Placement = Omit<Piece, "instanceId">;
-export type RosterPreview = { name: string; notes: string; pieces: Placement[]; errors: string[] };
+export type RosterPreview = { name: string; notes: string; pieces: Placement[]; instrumentPositions?: Team["instrumentPositions"]; errors: string[] };
 const normalized = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\s·'’().（）/_-]/g, "");
 const levels: Record<string, number> = { 一: 1, 二: 2, 两: 2, 三: 3 };
 export const itemAliases: Record<string, string> = {
@@ -48,63 +50,128 @@ export function parseRoster(input: string, units: Unit[], items: Item[]): Roster
     const name = (star ? token.replace(star[0], "") : token).trim();
     return { name, stars, matches: byName.get(normalized(name)) ?? [] };
   }
-  function add(token: string, slot = -1, gear: string[] = []) {
+  function add(token: string, slot = -1, gear: string[] = [], alternate = false) {
     const { name, stars, matches } = decode(token);
     if (!matches.length) { result.errors.push("未识别棋子「" + name + "」。"); return; }
     if (matches.length > 1) { result.errors.push("「" + name + "」有多种匹配，请写" + matches.map(unit => unit.name).join("或") + "。"); return; }
     if (![1,2,3].includes(stars)) { result.errors.push(name + "的星级须为 1、2 或 3。"); return; }
     const id = matches[0].id;
-    if (id.startsWith("akali-") && pending.some(piece => piece.unitId.startsWith("akali-") && piece.unitId !== id)) {
+    if (!alternate && id.startsWith("akali-") && pending.some(piece => piece.unitId.startsWith("akali-") && piece.unitId !== id)) {
       result.errors.push("同一棋盘只能使用一种阿卡丽形态。"); return;
     }
     if (slot === -1 && pending.some(piece => piece.unitId === id)) {
       result.errors.push(name + "出现两次。如需上两张，请给每张指定不同格子。"); return;
     }
-    if (slot >= 0 && occupied.has(slot)) { result.errors.push(name + "的格子已被占用。"); return; }
+    if (!alternate && slot >= 0 && occupied.has(slot)) { result.errors.push(name + "的格子已被占用。"); return; }
     if (gear.length > 3) { result.errors.push(name + "最多可带三件装备。"); return; }
     const loadout = gear.map(item => itemIds.get(normalized(item)));
     if (loadout.some(id => !id)) { result.errors.push("未识别" + name + "的装备「" + gear.filter((_,i) => !loadout[i]).join("、") + "」。"); return; }
+    const piece = { unitId: id, stars: stars as Piece["stars"], items: loadout as string[] };
+    if (alternate) {
+      const main = pending.find(entry => entry.position === slot);
+      if (!main || main.alternate) result.errors.push("替补必须对应已有棋子，每格只能有一名替补。");
+      else main.alternate = { ...piece, instanceId: createId() };
+      return;
+    }
     if (slot >= 0) occupied.add(slot);
-    pending.push({ unitId: id, position: slot, stars: stars as Piece["stars"], items: loadout as string[] });
+    pending.push({ ...piece, position: slot });
+  }
+  // Accept joined Chinese names only when the entire string has a single interpretation.
+  // Cap the search at one board and never use partial or fuzzy matches.
+  const maxName = Math.max(0, ...[...byName.keys()].map(name => name.length));
+  function joinedNames(text: string): boolean {
+    if (!/^\p{Script=Han}+$/u.test(text) || text.length > 28 * maxName) return false;
+    const paths: (string[] | null | undefined)[] = [];
+    paths[0] = [];
+    for (let i = 0; i < text.length; i++) {
+      const prefix = paths[i];
+      if (prefix === undefined || prefix?.length === 28) continue;
+      for (let j = i + 1; j <= Math.min(text.length, i + maxName); j++) {
+        const part = text.slice(i, j);
+        if (!byName.has(part)) continue;
+        paths[j] = paths[j] === undefined && prefix ? [...prefix, part] : null;
+      }
+    }
+    const names = paths[text.length];
+    if (names === null) {
+      result.errors.push("名单有多种读法，请用顿号分开「" + text + "」。");
+      return true;
+    }
+    if (!names) return false;
+    for (const name of names) add(name);
+    return true;
   }
   function namesOnly(text: string) {
     if (decode(text).matches.length) { add(text); return; }
     const words = text.replace(/([一二两三\d]+)\s+星/g, "$1星").split(/\s+/);
-    for (let i=0; i<words.length;) {
+    for (let i = 0; i < words.length;) {
       let end = Math.min(i + 5, words.length);
-      while (end > i + 1 && !decode(words.slice(i,end).join(" ")).matches.length) end--;
-      add(words.slice(i,end).join(" ")); i = end;
+      while (end > i + 1 && !decode(words.slice(i, end).join(" ")).matches.length) end--;
+      const token = words.slice(i, end).join(" ");
+      if (decode(token).matches.length || !joinedNames(token)) add(token);
+      i = end;
+    }
+  }
+  function unpositioned(row: string) {
+    // Keep the commas inside a loadout. Parentheses can also be part of a champion name.
+    const tokens = row.normalize("NFKC")
+      .replace(/\)\s+(?=[^\s,、;])/g, "),")
+      .match(/(?:[^(),、;]+|\([^()]*\)|[()])+/g) ?? [];
+    for (const raw of tokens) {
+      const text = raw.trim();
+      if (!text) continue;
+      const equipped = /^(.+?)(?:\(([^()]*)\)|:\s*(.+))$/.exec(text);
+      if (!equipped || decode(text).matches.length) { namesOnly(text); continue; }
+      const gear = (equipped[2] ?? equipped[3]).split(/[、,+\s]+/).filter(Boolean);
+      if (!gear.length) result.errors.push("请填入装备或移除空括号。");
+      else add(equipped[1], -1, gear);
     }
   }
   const notes: string[] = [];
   let afterRoster = false;
   for (const row of remaining) {
-    const positioned = /^(.+?)\s*·\s*第\s*(\d+)\s*排\s*第\s*(\d+)\s*格(?:\s*·\s*(.*))?$/.exec(row);
-    if (positioned) {
-      const r = Number(positioned[2]), c = Number(positioned[3]);
-      if (r < 1 || r > 4 || c < 1 || c > 7) result.errors.push("站位范围是第 1 至 4 排、第 1 至 7 格。");
-      else add(positioned[1], (r-1)*7+c-1, (positioned[4] ?? "").split(/[、，,+＋]/).map(item => item.trim()).filter(Boolean));
-    } else if (isExport && /^(已开常规|已开专属|未达档|动态待定)\s+\d/.test(row)) {
+    if (isExport && /^(已开常规|已开专属|未达档|动态待定)\s+\d/.test(row)) {
       afterRoster = true;
-    } else if (isExport && afterRoster) {
-      notes.push(row);
+      continue;
+    }
+    if (afterRoster) { notes.push(row); continue; }
+    const positioned = /^(.+?)\s*·\s*第\s*(\d+)\s*排\s*第\s*(\d+)\s*格(?:\s*·\s*(.*))?$/.exec(row);
+    if (!positioned) { unpositioned(row); continue; }
+    const r = Number(positioned[2]), c = Number(positioned[3]);
+    if (r < 1 || r > 4 || c < 1 || c > 7) {
+      result.errors.push("站位范围是第 1 至 4 排、第 1 至 7 格。");
+      continue;
+    }
+    const slot = (r - 1) * 7 + c - 1;
+    const token = positioned[1];
+    const gear = (positioned[4] ?? "").split(/[、，,+＋]/).map(item => item.trim()).filter(Boolean);
+    if (token.startsWith("乐器 · ")) {
+      const id = (Object.keys(instrumentLabels) as BoardInstrumentId[]).find(key => instrumentLabels[key] === token.slice(5));
+      if (!id || result.instrumentPositions?.[id] !== undefined || gear.length) result.errors.push("无法识别或重复的乐器「" + token + "」。");
+      else (result.instrumentPositions ??= {})[id] = slot;
+    } else if (token.startsWith("替补 · ")) {
+      add(token.slice(5), slot, gear, true);
     } else {
-      for (const token of row.split(/[、，,；;]+/).map(word => word.trim()).filter(Boolean)) namesOnly(token);
+      add(token, slot, gear);
     }
   }
   result.notes = notes.join("\n");
   if (pending.length > 28) result.errors.push("棋盘最多容纳 28 枚棋子。");
+  // Only place unpositioned names. Respect explicit cells and saved instruments.
+  const front = [3, 1, 5, 2, 4, 0, 6, 10, 8, 12, 9, 11, 7, 13];
+  const back = [21, 27, 23, 25, 22, 26, 24, 14, 20, 16, 18, 15, 19, 17];
   for (const piece of pending) {
     if (piece.position < 0) {
-      let slot = 0;
-      while (occupied.has(slot) && slot < 28) slot++;
-      if (slot === 28) break;
+      const unit = units.find(entry => entry.id === piece.unitId)!;
+      const cells = isSmeechFrontline(unit) ? [...front, ...back] : [...back, ...front];
+      const slot = cells.find(cell => !occupied.has(cell) && !Object.values(result.instrumentPositions ?? {}).includes(cell));
+      if (slot === undefined) { result.errors.push("棋盘没有空格。"); break; }
       piece.position = slot; occupied.add(slot);
     }
     result.pieces.push(piece);
   }
   if (isExport && !result.errors.length) {
-    const pop = result.pieces.reduce((sum,p) => sum + (p.unitId === "baron-nashor" ? 2 : 1),0);
+    const pop = usedPopulation(result.pieces);
     if (parseInt(rows[countLine],10) !== pop) result.errors.push("原文标注的人口和名单不一致，名单实际占 " + pop + " 人口。");
   }
   return result;
