@@ -31,7 +31,7 @@ test("发布管理：仓库模式锁定整篇发布，快照模式同步、发�
     const heading = "飞书阵容笔记";
     const copy = "三阶段留强势过渡，四阶段再确定最终阵容。";
     const [sectionId] = await site.appendFeishu([{ block_type: 4, content: heading }, { block_type: 2, content: copy }]);
-    const draftTab = manageTabs(owner).getByRole("button", { name: "飞书待发布章节" });
+    const draftTab = manageTabs(owner).getByRole("button", { name: "飞书预览" });
     await draftTab.click();
     const sync = owner.getByRole("button", { name: "同步飞书草稿", exact: true });
     let submitted = 0;
@@ -56,7 +56,9 @@ test("发布管理：仓库模式锁定整篇发布，快照模式同步、发�
     await site.assertFakeFeishuRead();
     const { draft, liveSource } = await api(owner, "/api/publication");
     assert.equal(liveSource, "repository");
-    assert.equal(await owner.getByRole("checkbox", { name: "发布 " + heading }).isDisabled(), true);
+    await owner.getByRole("button", { name: new RegExp(heading) }).click();
+    await owner.locator("#draft-preview").getByText(copy, { exact: true }).waitFor();
+    assert.equal(await owner.getByRole("checkbox", { name: "发布 " + heading }).count(), 0);
     assert.equal(await owner.getByRole("button", { name: /^发布到公开站/ }).count(), 0);
     const blocked = await api(owner, "/api/publication", {
       method: "POST", data: { action: "publish", draftId: draft.id, sectionIds: [sectionId] }, status: 409,

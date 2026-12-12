@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { season, unitMap } from "@/data";
+import { usedPopulation } from "@/domain/team";
 import { readTeamStage } from "@/domain/team-stages";
 import type { Team } from "@/domain/types";
 import type { WebGuideSummary } from "@/server/web-guides";
@@ -100,7 +101,19 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
     if (busy || conflicted) return;
     setBusy(true); setError(""); setSlugError("");
     let publishing = false;
+    async function publishRevision(version: number, confirmWarnings: boolean) {
+      publishing = true;
+      await request("/api/web-guides", jsonPost({ action: "publish", slug, revision: version, confirmWarnings }));
+      setPublished({ slug, title: title.trim() });
+    }
     try {
+      // Confirm only the exact draft the author reviewed. Edits clear issues
+      // and require a fresh save. Publication also checks the revision server-side.
+      if (issues !== null && revision !== null) {
+        if (errors.length || (warnings.length && !confirmed)) return;
+        await publishRevision(revision, warnings.length > 0);
+        return;
+      }
       if (updating && !draft?.boards.some(entry => entry.team.id === team.id)) {
         setConflicted(true);
         setError("这张棋盘已从攻略移除，请关掉弹窗重新打开");
@@ -128,14 +141,9 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
       const saved = await request<{ revision: number; issues: WebGuideIssue[] }>("/api/web-guides",
         jsonPost({ action: "save", revision, guide }));
       setRevision(saved.revision);
-      const found = saved.issues;
-      const blocking = found.filter(issue => issue.severity === "error");
-      const mustConfirm = found.length > 0 && !confirmed;
-      setIssues(found);
-      if (blocking.length || mustConfirm) return;
-      publishing = true;
-      await request("/api/web-guides", jsonPost({ action: "publish", slug, revision: saved.revision, confirmWarnings: found.length > 0 }));
-      setPublished({ slug: guide.slug, title: guide.title });
+      setIssues(saved.issues);
+      if (saved.issues.length) return;
+      await publishRevision(saved.revision, false);
     } catch (reason) {
       if (reason instanceof RequestError && reason.status === 409) {
         if (!publishing && revision === null) { setSlugError(reason.message); setSlugExpanded(true); }
@@ -154,10 +162,14 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
       <a className="button primary" href={"/guides/" + published.slug}>打开攻略</a>
       <button type="button" onClick={onClose}>继续编辑</button>
     </div> : <form className="publish-guide-form" onSubmit={event => { event.preventDefault(); void publish(); }}>
-      {draft && <p className="helper">这张棋盘已在攻略「{draft.title}」里，发布会更新这篇攻略。</p>}
+      <div className="publish-guide-target">
+        <strong>{draft ? "更新「" + draft.title + "」" : "新建网页攻略"}</strong>
+        <span>后期盘 · {team.name} · {usedPopulation(team.pieces)} 人口</span>
+        {draft && draft.boards.length > 1 && <span>其余 {draft.boards.length - 1} 张棋盘沿用已存版本</span>}
+      </div>
       <WebGuideBoardStats boards={boardStats} />
-      {textOnPage ? <p className="publish-guide-text">标题和正文已上线，到攻略页右上角「编辑本页」里改。
-        <a href={"/guides/" + slug} target="_blank" rel="noreferrer">去攻略页</a></p>
+      {textOnPage ? <p className="publish-guide-text">标题和正文已上线。
+        <a href={"/guides/" + slug + "?ownerEdit=1"} target="_blank" rel="noreferrer">编辑攻略正文 ↗</a></p>
         : <label>攻略标题<input disabled={busy} value={title} maxLength={40} required onChange={event => { setTitle(event.target.value); changed(); }} /></label>}
       <div className="publish-guide-row">
         <label>分类<select disabled={busy} value={category} onChange={event => { setCategory(event.target.value as WebGuideInput["category"]); changed(); }}>
@@ -196,6 +208,7 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
         {slugError && <p className="error" role="alert">{slugError}</p>}
       </details>}
       {issues && issues.length > 0 && <section className="publish-guide-issues" aria-label="发布前检查">
+        <strong role="status">已存攻略草稿，尚未发布</strong>
         {errors.length > 0 && <ul className="bad">{errors.map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>}
         {warnings.length > 0 && <>
           <ul className="warn">{warnings.map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>
@@ -208,7 +221,9 @@ export function PublishGuideDialog({ team: current, save, onClose }: {
         <button type="submit" className="primary" disabled={busy || conflicted || !slug || !title.trim() || !summary.trim() ||
           errors.length > 0 && issues !== null || (warnings.length > 0 && !errors.length && !confirmed)}>
           {busy ? "正在发布…" : updating ? "更新攻略" : "发布"}</button>
-        <span className="helper">发布前自动检查站位和装备，棋盘同时存到云端。</span>
+        <span className="helper">{errors.length ? "请先修正检查项" : warnings.length ? confirmed ? "将发布已核对的草稿" : "核对并勾选提示后可发布"
+          : !title.trim() ? "请填写攻略标题" : !summary.trim() ? "请填写进场条件和核心思路" : !slug ? "请填写网址短名"
+          : "保存到云端并检查站位和装备，检查通过后上线"}</span>
       </div>
     </form>}
   </MatrixDialog>;

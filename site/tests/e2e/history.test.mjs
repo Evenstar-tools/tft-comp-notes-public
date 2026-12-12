@@ -10,10 +10,6 @@ test("攻略文案历史：两位编辑者、差异、恢复草稿、游客隔�
   await withSite(t, "guide-copy-history", async site => {
     const owner = await site.newPage("owner");
     await signIn(owner);
-    await openPencil(owner, guidePath);
-    const button = editBar(owner).getByRole("button", { name: "历史", exact: true });
-    if (!await button.count()) return t.skip(pending);
-
     const { member } = await inviteAndJoin(site, owner, "publisher", "xiaoming", "小明", "发布");
     const guest = await site.newPage("guest");
     await goto(guest, guidePath);
@@ -26,13 +22,25 @@ test("攻略文案历史：两位编辑者、差异、恢复草稿、游客隔�
     await saveGuideCopy(member, memberCopy);
 
     await openPencil(owner, guidePath);
-    await button.click();
+    await editBar(owner).locator("summary").click();
+    await editBar(owner).getByRole("button", { name: "历史", exact: true }).click();
     const history = owner.getByRole("region", { name: "编辑历史" });
     await history.getByRole("button", { name: /小明.*草稿/ }).waitFor();
     await history.getByRole("button", { name: /站主.*草稿/ }).click();
     const diff = history.locator(".content-history-diff");
     await diff.getByText(ownerCopy, { exact: true }).waitFor();
     await diff.getByText(memberCopy, { exact: true }).waitFor();
+    // Member writes again while the owner's modal still shows the previous revision.
+    const newest = "璐璐有蓝霸符再进，六级追三，连败先搜稳。";
+    await saveGuideCopy(member, newest);
+    await site.expectHttpError(owner, "/api/owner/content/history", "POST", 409,
+      () => history.getByRole("button", { name: "恢复为草稿" }).click());
+    await owner.getByRole("dialog").getByRole("button", { name: "读取最新版并比较" }).click();
+    await editBar(owner).getByRole("status").filter({ hasText: "已读取新版" }).waitFor();
+    await editBar(owner).locator("summary").click();
+    await editBar(owner).getByRole("button", { name: "历史", exact: true }).click();
+    await history.getByRole("button", { name: /站主.*草稿/ }).click();
+    await diff.getByText(newest, { exact: true }).waitFor();
     await history.getByRole("button", { name: "恢复为草稿" }).click();
     await editBar(owner).getByRole("status").filter({ hasText: "已恢复为草稿" }).waitFor();
     if (await owner.getByRole("button", { name: "关闭编辑面板" }).isVisible()) {

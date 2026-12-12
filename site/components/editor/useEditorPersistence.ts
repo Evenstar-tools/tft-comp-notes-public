@@ -223,7 +223,7 @@ export function useEditorPersistence({
       if (ownerMode && guide.target) draft.pieces = board.pieces;
       source = {
         draftId: draft.id, title: guide.title, href: guide.href,
-        target: ownerMode && guide.target ? { ...guide.target, expectedBoard: boardContentVersion(board) } : undefined,
+        target: ownerMode && guide.target ? { ...guide.target, expectedBoard: boardContentVersion(board), boardOverrideConflict: guide.team.boardOverrideConflict } : undefined,
         conditionContext: guide.conditionContext, sharedConditions: guide.sharedConditions, sourceGuide: guide.sourceGuide,
         ...(!ownerMode && {
           officialBoard: { pieces: board.pieces, instrumentPositions: board.instrumentPositions },
@@ -355,7 +355,7 @@ export function useEditorPersistence({
     }
     function published(id: string, publishedTeam: Team) {
       const source = { ...guideBoardSource!, publishError: undefined,
-        target: { ...guideTarget!, publicationId: id, expectedBoard: boardContentVersion(publishedTeam) },
+        target: { ...guideTarget!, publicationId: id, expectedBoard: boardContentVersion(publishedTeam), boardOverrideConflict: undefined },
         published: boardContentVersion(board),
       };
       storeGuideBoardSource(source);

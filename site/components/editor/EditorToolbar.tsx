@@ -18,12 +18,13 @@ import { EditorTeamList } from "./EditorTeamList";
 import { EditorFeishuMenu } from "./EditorFeishuMenu";
 
 export function EditorToolbar({
-  ownerMode, canPublish, guideTarget, publishOriginal, canEditShared,
+  ownerMode, canPublish, guideTarget, guideBoardSource, publishOriginal, canEditShared,
   state, workspace, persistence, backupInput, setShowPoster, setPublishGuideOpen, selectStage,
 }: {
   ownerMode: boolean;
   canPublish: boolean;
   guideTarget: EditorSource["guideTarget"];
+  guideBoardSource: EditorSource["guideBoardSource"];
   publishOriginal: boolean;
   canEditShared: boolean;
   selectStage: EditorBoard["selectStage"];
@@ -38,6 +39,10 @@ export function EditorToolbar({
   const { commandRoot, commandButton, commandsOpen, setCommandsOpen } = workspace;
   const { busy, known, dirty, open, run, notify, saveNow, publishGuideNow } = persistence;
   const draftCategory = draftCategoryValue(team.category);
+  const ownerSave = guideBoardSource ? "存云端副本" : "保存到云端";
+  const retry = publishOriginal && !!guideBoardSource?.publishError && !dirty;
+  const canOfferPublication = ownerMode && canPublish && lateBoard.pieces.length > 0;
+  const saveBlocked = !!busy || !team.name.trim() || mixedForms(team.pieces);
   const teamNameField = {
     "aria-label": "阵容名称",
     value: team.name,
@@ -74,7 +79,7 @@ export function EditorToolbar({
             </select>
             <ChevronDown size={14} aria-hidden />
           </span>
-          <SaveState busy={busy === "save"} dirty={dirty} saved={!!known && !dirty} />
+          <SaveState busy={busy === "save"} dirty={dirty} saved={!!known && !dirty} copy={ownerMode && !!guideBoardSource} />
         </div>
         <div className="tb-commands" ref={commandRoot}>
         <button ref={commandButton} type="button" className="btn secondary tb-mobile-menu"
@@ -94,7 +99,7 @@ export function EditorToolbar({
         <div className="tb-group tb-menus">
           <EditorTeamList selectStage={selectStage} ownerMode={ownerMode} state={state} workspace={workspace}
             persistence={persistence} backupInput={backupInput} />
-          <Popover label="导出" icon={<ImageDown size={15} aria-hidden />}>
+          <Popover label="导出" icon={<ImageDown size={15} aria-hidden />} align={ownerMode ? "end" : "start"}>
             {(close) => (
               <div className="menu">
                 <button type="button" className="menu-item" disabled={!!busy || !draftTeam.pieces.length || mixedForms(draftTeam.pieces)}
@@ -144,10 +149,10 @@ export function EditorToolbar({
                     <strong>复制阵容文字</strong>
                   </span>
                 </button>
+                {ownerMode && canPublish && <EditorFeishuMenu state={state} persistence={persistence} />}
               </div>
             )}
           </Popover>
-          {ownerMode && canPublish && <EditorFeishuMenu state={state} persistence={persistence} />}
         </div>
         </div>
         </div>
@@ -161,27 +166,28 @@ export function EditorToolbar({
             <Redo2 size={16} aria-hidden /><span>重做</span>
           </button>
         </div>
-        {ownerMode && canPublish && !guideTarget && <button type="button" className="btn secondary tb-publish-guide"
-          disabled={!!busy || !lateBoard.name.trim() || !lateBoard.pieces.length || mixedForms(lateBoard.pieces)} onClick={() => setPublishGuideOpen(true)}
-          title="把这套棋盘写成攻略发布到网站">
-          <Send size={16} aria-hidden />发布成攻略
-        </button>}
-        <button
-          type="button"
-          className={`btn primary tb-save${publishOriginal ? " tb-publish-board" : ""}`}
-          disabled={!!busy || !team.name.trim() || mixedForms(team.pieces)}
-          onClick={publishOriginal ? publishGuideNow : saveNow}
-          aria-label={publishOriginal ? "发布当前棋盘" : undefined}
-          title={publishOriginal ? canEditShared && draftTeam.guideConditions !== undefined ? "保存云端副本，发布当前棋盘及整套攻略条件" : "保存云端副本，发布当前攻略的这张棋盘" : ownerMode ? "保存到云端（Ctrl+S）" : "保存到此浏览器（Ctrl+S）"}
-        >
-          {busy === "save" ? (
-            <LoaderCircle size={16} className="spin" aria-hidden />
-          ) : (
-            <Save size={16} aria-hidden />
-          )}
-          {publishOriginal ? <><span className="guide-save-full">发布当前棋盘</span><span className="guide-save-compact">发布棋盘</span></>
-            : ownerMode ? "存云端副本" : "保存"}
+        <button type="button" className="btn primary tb-save" disabled={saveBlocked || (ownerMode && !!known && !dirty)}
+          onClick={saveNow} title={ownerMode ? ownerSave + "（Ctrl+S）" : "保存到此浏览器（Ctrl+S）"}>
+          {busy === "save" ? <LoaderCircle size={16} className="spin" aria-hidden /> : <Save size={16} aria-hidden />}
+          {ownerMode ? ownerSave : "保存"}
         </button>
+        {canOfferPublication && (state.stage !== "late" ? (
+          <button type="button" className="btn secondary tb-publish-guide" disabled={!!busy}
+            title="发布前请核对后期棋盘" onClick={() => selectStage("late")}>
+            切到后期核对
+          </button>
+        ) : publishOriginal ? (
+          <button type="button" className="btn secondary tb-publish-guide" disabled={saveBlocked}
+            onClick={publishGuideNow} title={canEditShared && draftTeam.guideConditions !== undefined
+              ? "保存云端副本，发布当前棋盘及整套攻略条件" : "保存云端副本，发布当前攻略的这张棋盘"}>
+            <Send size={16} aria-hidden />{retry ? "重试发布" : "发布当前棋盘"}
+          </button>
+        ) : !guideTarget && (
+          <button type="button" className="btn secondary tb-publish-guide" disabled={saveBlocked}
+            onClick={() => setPublishGuideOpen(true)} title="用后期棋盘新建或更新网页攻略">
+            <Send size={16} aria-hidden />发布成攻略
+          </button>
+        ))}
       </div>
   );
 }

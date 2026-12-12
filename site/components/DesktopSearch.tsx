@@ -10,7 +10,6 @@ const storageKey = "tft:recent-pages:v1";
 const restoreKey = "tft:recent-next:v1";
 export const desktopSearchMedia = "(min-width: 1000px)";
 const destinations = [
-  ["/", "版本推荐"], ["/?sort=category", "全部攻略"], ["/editor", "排阵编辑器"],
   ["/heroes?view=grid", "羁绊网"], ["/emblems", "转职搭配"], ["/traits/medley", "合奏组合"],
   ["/combos", "史密奇解锁"], ["/updates", "版本更新"],
 ];
@@ -91,7 +90,13 @@ export function DesktopDestinations() {
     writeVisits(href ? readVisits().filter(item => item.href !== href) : []);
     setRecent(href ? recent.filter(item => item.href !== href) : []);
   }
-  const links = session?.isOwner ? [...destinations, ["/editor/owner", "工作区"], ["/manage", "发布管理"]] : destinations;
+  const workspace = session?.databaseConfigured && session.permissions?.includes("draft:write");
+  const links = [
+    ["/", "版本推荐"], ["/?sort=category", "全部攻略"],
+    ...(workspace ? [["/editor/owner", "工作区"], ["/editor", "本机编辑器"]] : [["/editor", "排阵编辑器"]]),
+    ...destinations,
+  ];
+  if (session?.isOwner) links.push(["/manage", "发布管理"]);
   return <div className="desktop-destinations">
     <section>
       <h3><History aria-hidden size={16} />最近查看

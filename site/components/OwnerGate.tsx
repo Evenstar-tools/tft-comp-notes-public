@@ -39,14 +39,14 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
     setSubmitting(true);
     setError("");
     try {
-      await request("/api/session", jsonPost(loginName ? { loginName, password: secret } : { code: secret }));
+      const login = await request<{ permissions: string[] }>("/api/session", jsonPost(loginName ? { loginName, password: secret } : { code: secret }));
       form.reset();
       if (fromSearch && pathname?.startsWith("/guides/")) {
         const state = { ...window.history.state };
         delete state.siteSearchVisit;
         window.history.replaceState(state, "");
         window.location.reload();
-      } else if (fromSearch) window.location.assign(ownerEditorPath);
+      } else if (fromSearch) window.location.assign(login.permissions.includes("draft:write") ? ownerEditorPath : "/manage");
       else await refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "登录失败");
@@ -55,6 +55,14 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
     }
   }
 
+  if (session?.isOwner && !session.permissions?.includes("draft:write") && (fromSearch || pathname === ownerEditorPath)) {
+    if (fromSearch) return <a className="text-link" href="/manage">查看网页草稿</a>;
+    return <section className="empty-state owner-login">
+      <h1>只读工作区</h1>
+      <p>当前账号可查看草稿和历史。个人排阵可以保存到本机。</p>
+      <p><a href="/manage">查看网页草稿</a>　<a href="/editor">使用本机编辑器</a></p>
+    </section>;
+  }
   if (session?.isOwner) return <>{children}</>;
   const canSignIn = session && (session.loginConfigured || session.memberLogin);
   return (

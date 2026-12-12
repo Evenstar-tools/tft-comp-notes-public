@@ -1785,7 +1785,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         cards={recommendationCards} home={home} cohort={patch} tierFilter={{ value: activeRating, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
-        onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation") : undefined}
+        onAddFeatured={canEditCopy && !ownerEditor.busy ? () => ownerEditor.open("addRecommendation") : undefined}
         onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
         onEdit={editRecommendation}
         onEditCopy={canEditCopy ? (sectionId, teamId) => setInlineCopy("recommendation:" + sectionId + ":" + teamId) : undefined}

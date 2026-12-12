@@ -57,6 +57,7 @@ export async function withSite(t, name, run) {
   const pages = [];
   const pageErrors = [];
   const consoleErrors = [];
+  const expectedHttpErrors = new WeakMap();
   const processState = {};
   let browser, child, closed;
   const stop = () => child?.kill();
@@ -115,6 +116,14 @@ export async function withSite(t, name, run) {
         page.on("pageerror", error => pageErrors.push(pageLabel + " " + page.url() + "\n" + error.stack));
         page.on("console", message => {
           if (message.type() === "error") {
+            // Chromium logs a resource failure for a deliberately conflicting write.
+            // Consume only the registered response, on its own page and endpoint.
+            const expected = expectedHttpErrors.get(page);
+            if (expected && message.location().url === expected.url &&
+              message.text().startsWith("Failed to load resource: the server responded with a status of " + expected.status + " ")) {
+              expectedHttpErrors.delete(page);
+              return;
+            }
             consoleErrors.push(pageLabel + " " + (message.location().url || page.url()) + " " + message.text());
           }
         });
@@ -123,6 +132,15 @@ export async function withSite(t, name, run) {
     };
     await run({
       origin, databaseUrl, newPage,
+      async expectHttpError(page, path, method, status, trigger) {
+        const url = new URL(path, origin).href;
+        expectedHttpErrors.set(page, { url, status });
+        const [response] = await Promise.all([
+          page.waitForResponse(r => r.url() === url && r.request().method() === method),
+          trigger(),
+        ]);
+        assert.equal(response.status(), status, method + " " + path);
+      },
       async appendFeishu(blocks) {
         const author = await readFile(stateFile + ".author", "utf8");
         const response = await fetch(author + "/append", {
