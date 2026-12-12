@@ -3,7 +3,6 @@
 import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
 import { Select } from "@base-ui/react/select";
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { itemMap, season, traitMap, unitLabel, unitMap } from "@/data";
@@ -18,7 +17,7 @@ import type { Unit } from "@/domain/types";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { trackToolAction } from "@/lib/analytics";
-import { TraitNavigation, plannerLocation } from "./TraitNavigation";
+import { TraitNavigation } from "./TraitNavigation";
 import { ItemIcon } from "./ItemIcon";
 
 const candidates = season.units.filter(isSmeechCandidate);
@@ -135,8 +134,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   const searchInput = useRef<HTMLInputElement>(null);
   const searchResults = useRef<HTMLDivElement>(null);
   const results = useMemo(() => solveSmeech(input, guides), [input, guides]);
-  const from = smeechPlannerPath(input);
-  const url = plannerLocation(from, useSearchParams().toString());
+  const url = smeechPlannerPath(input);
   useEffect(() => {
     if (window.location.pathname + window.location.search !== url) {
       window.history.replaceState(window.history.state, "", url);
@@ -186,7 +184,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   }
 
   return <>
-    <TraitNavigation current="/combos" group={group?.number} search={url.split("?")[1]} />
+    <TraitNavigation current="/combos" />
     <section className="smeech-tray" aria-label="史密奇手牌与条件">
       <div className="smeech-hand-row">
         <label className="smeech-search">
@@ -328,7 +326,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
           缺{[!results[0].tanks.length && "4 费主坦", !results[0].carries.length && "主C"].filter(Boolean).join("、")}
         </p>}
       {results.map((result, index) => <SmeechResult key={result.unitIds.join(".")} result={result}
-        best={index === 0} hand={hand} members={members} from={from} />)}
+        best={index === 0} hand={hand} members={members} from={url} />)}
     </section>
   </>;
 }

@@ -10,7 +10,7 @@ import { TraitNavigation } from "./TraitNavigation";
 import { MatrixTraitDetails } from "@/components/MatrixDetails";
 
 import { TierResults, SourceComparison } from "./TraitPerformance";
-import type { TierCounts, TraitBoardIndex, TraitBoardLink, TraitScope, TraitContext, TraitCrosscheck } from "@/domain/trait-performance";
+import type { TierCounts, TraitBoardIndex, TraitBoardLink, TraitCrosscheck } from "@/domain/trait-performance";
 import "@/app/traits/performance.css";
 
 const collectionDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Shanghai" });
@@ -32,7 +32,6 @@ const s19RewardTabs: Partial<Record<string, string>> = {
 type TraitView = {
   query: string;
   linkedTrait?: string;
-  scopeOn: boolean;
   tiers: Record<string, number | undefined>;
   comparison: string;
 };
@@ -47,11 +46,10 @@ const entries = season.traits.map(trait => {
   return { trait, members, searchNames, traitNames };
 });
 
-function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, links, comparison }: {
+function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, links }: {
   trait: Trait; members: Unit[]; overall?: Record<string, number[]>; picked?: number; onPick: (tier?: number) => void;
   memberQuery: string[];
   links?: Record<string, TraitBoardLink[]>;
-  comparison?: { scopeOn: boolean; board?: TraitScope; overallSource?: string; currentBoard: string };
 }) {
   const inlineMembers = trait.axis === "special" && members.length <= 2;
   const rewardTab = season.id.startsWith("s19-") ? s19RewardTabs[trait.id] : undefined;
@@ -91,23 +89,23 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
       </div>
       <MatrixTraitDetails trait={trait} compact showBasicActivation={false} renderTiers={effects =>
         <TierResults trait={trait} effects={effects} overall={overall} picked={picked} onPick={onPick}
-          links={links} comparison={comparison} />} />
+          links={links} />} />
     </article>
   );
 }
 
-export function TraitsLibrary({ initialSearch, initialQuery, initialTrait, initialTier, meta, overall, context, links, comparison, boardReturn, boardStatus, onRetry }: {
-  boardReturn?: string; boardStatus?: "loading" | "error" | "ready"; onRetry?: () => void;
-  initialSearch?: string; initialQuery: string; initialTrait?: string; initialTier?: number;
+export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, overall, links, comparison, boardReturn, indexError, onRetry }: {
+  boardReturn?: string; indexError: boolean; onRetry?: () => void;
+  initialQuery: string; initialTrait?: string; initialTier?: number;
   meta: { patch: string; queue: string; on: string; days: number; url?: string; current: boolean };
-  overall: TierCounts; context?: TraitContext;
+  overall: TierCounts;
   links: TraitBoardIndex; comparison: TraitCrosscheck | null;
 }) {
   const [view, setView] = useState<TraitView>({
-    query: initialQuery, linkedTrait: initialTrait, scopeOn: Boolean(context || boardReturn),
+    query: initialQuery, linkedTrait: initialTrait,
     tiers: initialTrait && initialTier ? { [initialTrait]: initialTier } : {}, comparison: "",
   });
-  const { query, linkedTrait, scopeOn } = view;
+  const { query, linkedTrait } = view;
   const searchInput = useRef<HTMLInputElement>(null);
   const [returnVisit, setReturnVisit] = useState<TraitVisit>();
   useLayoutEffect(() => {
@@ -152,7 +150,15 @@ export function TraitsLibrary({ initialSearch, initialQuery, initialTrait, initi
       window.removeEventListener("pagehide", hide);
     };
   }, [view]);
-  const contextScope = initialTrait ? context?.compared[initialTrait] ?? context?.stats : context?.stats;
+  function changeQuery(value: string) {
+    const url = new URL(location.href);
+    for (const key of ["guide", "team", "trait", "tier", "lineup", "lookup"]) url.searchParams.delete(key);
+    if (value) url.searchParams.set("q", value);
+    else url.searchParams.delete("q");
+    history.replaceState({ ...history.state, tftTraitVisit: undefined }, "", url);
+    setView({ ...view, query: value, linkedTrait: undefined, tiers: {} });
+  }
+
   const search = query.trim().toLowerCase();
   const terms = entries.some(entry => entry.searchNames.includes(search))
     ? [search] : search.split(/[\s,，、+＋]+/).filter(Boolean);
@@ -169,12 +175,13 @@ export function TraitsLibrary({ initialSearch, initialQuery, initialTrait, initi
     <>
       <div className="page-heading trait-lookup-heading">
         <div className="trait-lookup-intro">
-          <TraitNavigation current="/traits" search={initialSearch} lookup={query} />
+          <TraitNavigation current="/traits" />
           <div className="trait-data-heading trait-lookup-source">
+            {boardReturn && linkedTrait && <a href={boardReturn}>← 返回棋盘</a>}
             {meta.current ? <details className="trait-lookup-source-details">
               <summary>数据来源</summary>
               <div>
-                {(scopeOn && contextScope || meta.url) && <a href={scopeOn && contextScope ? contextScope.url : meta.url} target="_blank" rel="noreferrer">MetaTFT ↗</a>}
+                {meta.url && <a href={meta.url} target="_blank" rel="noreferrer">MetaTFT ↗</a>}
                 <span>{meta.queue === "PBE" ? "PBE" : "正式服"} {meta.patch} · <time dateTime={meta.on} title="北京时间">{collectionDate.format(new Date(meta.on))}</time></span>
               </div>
             </details> : <span>本版本战绩待更新</span>}
@@ -187,32 +194,18 @@ export function TraitsLibrary({ initialSearch, initialQuery, initialTrait, initi
             aria-label="搜索羁绊或英雄"
             placeholder="搜羁绊或英雄，如 寒冰 宝石"
             value={query}
-            onChange={event => setView({ ...view, linkedTrait: undefined, query: event.target.value })}
+            onChange={event => changeQuery(event.target.value)}
           />
         </div>
       </div>
-      {!context && (boardReturn || boardStatus === "error") && <div className="trait-guide-context">
-        {boardReturn && <a href={boardReturn}>← 返回棋盘</a>}
-        <p role="status">{boardStatus === "loading" ? "正在读取当前棋盘，暂时显示全部棋盘战绩。" :
-          boardReturn ? "当前棋盘暂不可用，以下为全部棋盘战绩。" : "关联攻略暂时无法读取。"}</p>
-        {boardStatus === "error" && <button className="text-link" type="button" onClick={onRetry}>重试</button>}
-      </div>}
-      {context && <div className="trait-guide-context">
-        <a href={context.back}>← {context.title}</a>
-        <div className="tier-buttons" role="group" aria-label="战绩范围">
-          <button type="button" onClick={() => setView({ ...view, scopeOn: true })} aria-pressed={scopeOn}>当前棋盘</button>
-          <button type="button" onClick={() => setView({ ...view, scopeOn: false })} aria-pressed={!scopeOn}>全部棋盘</button>
-        </div>
-        {scopeOn && <p>{[
-          contextScope ? contextScope.labels.join(" · ") : "暂无同条件战绩",
-          context.pins.length > 0 && "原棋盘 " + context.pins.join("、") + "，对比时放开当前档位",
-          context.heroAugment && "未筛海克斯",
-        ].filter(Boolean).join(" · ")}</p>}
+      {indexError && <div className="trait-guide-context">
+        <p role="status">关联攻略暂时无法读取。</p>
+        <button className="text-link" type="button" onClick={onRetry}>重试</button>
       </div>}
       {visibleCount === 0 && <div className="trait-lookup-empty">
         <span role="status">{terms.length > 1 ? "没有同时匹配的羁绊" : "没有匹配的羁绊或英雄"}</span>
         <button type="button" onClick={() => {
-          setView({ ...view, query: "", linkedTrait: undefined });
+          changeQuery("");
           searchInput.current?.focus();
         }}>清除搜索</button>
       </div>}
@@ -234,9 +227,7 @@ export function TraitsLibrary({ initialSearch, initialQuery, initialTrait, initi
             </header>
             {group.entries.map(entry => <TraitEntry key={entry.trait.id} trait={entry.trait} members={entry.members}
               memberQuery={entry.traitNames.includes(search) ? [] : terms}
-              overall={overall[entry.trait.id]} comparison={context ? {
-                scopeOn, board: context.compared[entry.trait.id] ?? context.stats, overallSource: meta.current ? meta.url : undefined, currentBoard: context.back,
-              } : undefined} picked={view.tiers[entry.trait.id]}
+              overall={overall[entry.trait.id]} picked={view.tiers[entry.trait.id]}
               onPick={tier => setView({ ...view, tiers: { ...view.tiers, [entry.trait.id]: tier } })} links={links[entry.trait.id]} />)}
           </section>
         ))}

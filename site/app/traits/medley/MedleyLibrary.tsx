@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Minus, Search, X } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { TraitNavigation } from "@/components/TraitNavigation";
 import { itemMap, traitMap, unitMap } from "@/data";
 import catalog from "@/data/medley-groups.json";
@@ -248,7 +247,6 @@ export function MedleyLibrary({
   initialMode: "all" | "fit" | "full";
 }) {
   const fitsByGroup = useMemo(() => unpackPublicPagePayload<Record<number, MedleyGuideFit[]>>(packedFits), [packedFits]);
-  const search = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
   const activeUrl = useRef("");
   const [query, setQuery] = useState(initialQuery);
@@ -342,7 +340,7 @@ export function MedleyLibrary({
 
   return <div className="medley-library">
     <div className="medley-page-top">
-      <TraitNavigation current="/traits/medley" group={focusedGroup?.number} search={search.toString()} />
+      <TraitNavigation current="/traits/medley" />
       <button
         type="button"
         className="medley-how-toggle"

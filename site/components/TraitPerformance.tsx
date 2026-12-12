@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
-import { tierPerformance, type TraitBoardLink, type CrossTier, type TraitCrosscheck, type TraitScope } from "@/domain/trait-performance";
+import { tierPerformance, type TraitBoardLink, type CrossTier, type TraitCrosscheck } from "@/domain/trait-performance";
 import type { Trait } from "@/domain/types";
 import { formatGameCount } from "@/lib/game-count";
 
@@ -21,36 +21,16 @@ function meanTone(mean: number, games: number) {
   return mean >= 4.6 ? "weak" : "middle";
 }
 
-function TierSample({ title, stat, labels, source }: {
-  title: string; stat?: ReturnType<typeof tierPerformance>; labels?: string[]; source?: string;
-}) {
-  const mean = stat?.mean.toFixed(2);
-  return <section className="tier-sample" aria-label={title}>
-    <div className="tier-sample-heading">
-      <strong>{title}</strong>
-      {stat && <span className="tier-mean" data-tone={meanTone(Number(mean), stat.games)}><span className="sr-only">均名 </span>{mean}</span>}
-    </div>
-    {stat
-      ? <p className="tier-sample-metrics">{formatGameCount(stat.games)} 场 <span>前四 {pct.format(stat.top4)}</span><span>登顶 {pct.format(stat.win)}</span></p>
-      : <p className="tier-sample-metrics">暂无该档样本</p>}
-    {!!labels?.length && <p className="tier-scope-note">{labels.join(" · ")}</p>}
-    {stat && source && <a href={source} target="_blank" rel="noreferrer" aria-label={title + "的 MetaTFT 查询"}>原查询 ↗</a>}
-  </section>;
-}
-
-function TierGuideLinks({ boards, currentBoard, foldKey }: {
-  boards: TraitBoardLink[]; currentBoard?: string; foldKey: string;
+function TierGuideLinks({ boards, foldKey }: {
+  boards: TraitBoardLink[]; foldKey: string;
 }) {
   const groups = new Map<string, TraitBoardLink[]>();
   for (const board of boards) {
     const guide = groups.get(board.sectionId) ?? [];
-    if (board.url === currentBoard) guide.unshift(board);
-    else guide.push(board);
+    guide.push(board);
     groups.set(board.sectionId, guide);
   }
   const guides = [...groups.values()];
-  if (currentBoard) guides.sort((first, second) =>
-    Number(second[0].url === currentBoard) - Number(first[0].url === currentBoard));
   function renderGuide([first, ...other]: TraitBoardLink[]) {
     return <li className="tier-guide" key={first.sectionId}>
       <a className="tier-guide-primary" href={first.url}>{first.title}
@@ -72,11 +52,10 @@ function TierGuideLinks({ boards, currentBoard, foldKey }: {
   </div>;
 }
 
-export function TierResults({ trait, effects, overall, picked, onPick, links, comparison }: {
+export function TierResults({ trait, effects, overall, picked, onPick, links }: {
   effects: readonly { min: number; description: string }[];
   trait: Trait; overall?: Record<string, number[]>; picked?: number; onPick: (tier?: number) => void;
   links?: Record<string, TraitBoardLink[]>;
-  comparison?: { scopeOn: boolean; board?: TraitScope; overallSource?: string; currentBoard: string };
 }) {
   const panelId = useId();
   const tierName = (n: number) => n + (trait.countMode === "stars" ? "星" : "");
@@ -90,9 +69,7 @@ export function TierResults({ trait, effects, overall, picked, onPick, links, co
     {tiers.map(tier => {
       const effect = effectByTier.get(tier);
       const hasThreshold = trait.thresholds.includes(tier);
-      const overallStat = tierPerformance(overall?.[tier]);
-      const boardStat = tierPerformance(comparison?.board?.rows[trait.id]?.[tier]);
-      const stat = comparison?.scopeOn ? boardStat : overallStat;
+      const stat = tierPerformance(overall?.[tier]);
       const mean = stat?.mean.toFixed(2);
       const tone = stat ? meanTone(Number(mean), stat.games) : undefined;
       const label = tierName(tier) + " · " + (stat && tone
@@ -113,15 +90,10 @@ export function TierResults({ trait, effects, overall, picked, onPick, links, co
         {effect && <p className="trait-tier-effect">{effect}</p>}
         <div className="tier-result" id={detailsId} hidden={!open} role="region" aria-label={trait.name + tierName(tier) + "详情"}>
           {open && <>
-            {comparison ?
-              <div className="tier-sample-pair">
-                <TierSample title="当前棋盘" stat={boardStat} labels={comparison.board?.labels} source={comparison.board?.url} />
-                <TierSample title="全部棋盘" stat={overallStat} labels={["同补丁 · 不限人口"]} source={comparison.overallSource} />
-              </div>
-            : stat
+            {stat
               ? <p className="tier-rates"><span>前四 <b>{pct.format(stat.top4)}</b></span><span>登顶 <b>{pct.format(stat.win)}</b></span></p>
               : <p>暂无该档样本</p>}
-            {guides.length > 0 && <TierGuideLinks boards={guides} currentBoard={comparison?.currentBoard} foldKey={trait.id + ":" + tier} />}
+            {guides.length > 0 && <TierGuideLinks boards={guides} foldKey={trait.id + ":" + tier} />}
           </>}
         </div>
       </div>;
