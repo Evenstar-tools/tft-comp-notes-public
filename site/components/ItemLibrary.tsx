@@ -1,8 +1,7 @@
 "use client";
-import { smallPortrait } from "@/domain/small-portrait.mjs";
+import { GameIconImage } from "./GameIconImage";
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
 import currentPatch from "@/data/current-patch.json";
 import { itemReference } from "@/data/item-reference";
@@ -11,8 +10,9 @@ import { specialItemWearers } from "@/data/special-item-wearers";
 import { guideLink } from "@/domain/guide-reading";
 import { rankedWearerEvidence } from "@/domain/site-search";
 import { compareGearSamples, currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
-import { compareGearWearerSamples, cookware, emblemMatches, emblemSnapshot, filterEmblems, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
+import { compareGearWearerSamples, cookware, emblemMatches, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
   type GearFilters, type GearGroup, type GearOrder, type ItemGroup, type ItemGuideUse } from "@/domain/gear-library";
+import { emblemSnapshot, filterEmblems } from "@/domain/emblem-library";
 import { emblemItemId, type itemGuideOrigin } from "@/domain/links";
 import { itemAliases } from "@/domain/roster-import";
 import { withStatPeriod } from "@/domain/stat-periods";
@@ -478,7 +478,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
                     aria-label={name + " · " + unit.name + "使用战绩"}
                     aria-current={open && wearer === unit.id ? "true" : undefined}
                     onClick={event => openWearer(event, entry.id, unit.id)}>
-                    <img src={smallPortrait(unit.image)} alt="" width={25} height={25} loading="lazy" />
+                    <GameIconImage compact src={unit.image} alt="" width={25} height={25} loading="lazy" />
                     <span>{unit.name}</span><small>{row.games >= minGames && row.mean !== undefined && row.mean.toFixed(2) + " · "}<span>{formatGameCount(row.games)} 场</span></small>
                   </a>;
                 }) : <small className="gear-holder-empty">暂无使用者数据</small>}
@@ -639,8 +639,8 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
       <span className="gear-board-portraits">{units.map(unit => {
         const holder = board.holders.has(unit.id);
         const label = unit.name + (holder ? "（携带者）" : "");
-        return <Image key={unit.id} className={"cost-" + unit.cost} data-holder={holder || undefined}
-          src={smallPortrait(unit.image)} alt={label} title={label} width={28} height={28} unoptimized />;
+        return <GameIconImage compact key={unit.id} className={"cost-" + unit.cost} data-holder={holder || undefined}
+          src={unit.image} alt={label} title={label} width={28} height={28} loading="lazy" />;
       })}
       </span>
       {!!otherHolders.length && <small className="gear-use-holders">其他携带者 {otherHolders.map(id => unitMap.get(id)?.name).join("、")}</small>}
@@ -724,7 +724,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
                       <a className={"gear-unit cost-" + unit.cost} href={wearerHref(unit.id)}
                         aria-label={"查看" + unit.name + "使用战绩"} aria-current={active ? "true" : undefined}
                         onClick={event => onWearer(event, unit.id)}>
-                        <img src={smallPortrait(unit.image)} alt="" width={32} height={32} loading="lazy" />
+                        <GameIconImage compact src={unit.image} alt="" width={32} height={32} loading="lazy" />
                         <span>{label.base}{label.form && <small>{label.form}</small>}</span>
                       </a>
                       <a className="gear-wearer-hero" href={withStatPeriod("/heroes?unit=" + encodeURIComponent(unit.id), period)}

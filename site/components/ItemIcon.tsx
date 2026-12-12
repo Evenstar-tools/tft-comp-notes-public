@@ -31,6 +31,7 @@ export function ItemIcon({
     </span>
   ) : (
     <GameIconImage
+      compact={size <= 36}
       className={iconClassName}
       src={source}
       alt=""

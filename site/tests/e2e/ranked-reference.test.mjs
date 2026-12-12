@@ -7,6 +7,22 @@ import selectionHistory from "../../data/augment-results.json" with { type: "jso
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+test("装备页首屏缩略图损坏时仍能显示原图", async t => {
+  await withSite(t, "gear-thumbnail-fallback", async site => {
+    const guest = await site.newPage("thumbnail");
+    const bow = "TFT_Item_RecurveBow.webp";
+    let intercepted = false;
+    await guest.route("**/assets/compact/items/" + bow, route => {
+      intercepted = true;
+      return route.fulfill({ contentType: "image/webp", body: "invalid" });
+    });
+    await goto(guest, "/items");
+    await guest.waitForFunction(src => [...document.images].some(image =>
+      image.getAttribute("src") === src && image.complete && image.naturalWidth > 0), "/assets/items/" + bow);
+    assert.ok(intercepted);
+  });
+});
+
 test("装备页三件套首次展开加载，收起再开保留筛选，直链直接展开", async t => {
   await withSite(t, "items-builds-on-demand", async site => {
     const guest = await site.newPage("items-builds");

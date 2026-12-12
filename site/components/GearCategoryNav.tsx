@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
-import { filterEmblems, filterGear, gearGroups, gearHref, type GearFilters, type GearGroup } from "@/domain/gear-library";
+import { filterGear, gearGroups, gearHref, type GearFilters, type GearGroup } from "@/domain/gear-library";
+import { filterEmblems } from "@/domain/emblem-library";
 import "./gear-category-nav.css";
 
 const categories = Object.keys(gearGroups) as GearGroup[];
