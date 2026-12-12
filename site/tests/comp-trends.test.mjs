@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCompTrendModel, selectTrendWindow, trendPatchLabel, trendSegmentConnections } from "../domain/comp-trends.ts";
+import { buildCompTrendModel, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
 
@@ -92,16 +92,10 @@ test("the Classical Jhin track keeps both samples across the 427 to 428 change a
   assert.equal(track.points.at(-2).at, earlier.capturedAt);
   assert.equal(track.points.at(-1).at, latest.capturedAt);
   assert.notEqual(track.points.at(-2).segment, track.points.at(-1).segment);
-  const [old, recent] = track.points.slice(-2);
-  const [bridge] = trendSegmentConnections(track, new Set(trend.days));
-  assert.deepEqual(bridge.segment, [old, recent].map(point => ({ x: Date.parse(point.at.slice(0, 10)), y: point.strength })));
-  assert.deepEqual(trendSegmentConnections(track, new Set([recent.at])), []);
-  const renamedBoard = { ...track, points: [{ ...old, board: { name: "原盘", href: "/guides/original" } },
-    { ...recent, board: { name: "新盘", href: "/guides/replacement" } }] };
-  assert.deepEqual(trendSegmentConnections(renamedBoard, new Set(trend.days)), []);
+  assert.deepEqual(trendReadings(track, track.points.at(-1)), [track.points.at(-1)]);
   assert.equal(trendPatchLabel("19.1b 实装"), "19.1b 热补");
   assert.equal(trendPatchLabel("19.1 实装"), "19.1");
-  assert.equal(track.delta, undefined);
+  assert.equal(track.points.at(-1).previous, undefined);
   assert.ok(trend.patches.some(patch => patch.at === latest.effectiveAt && patch.href === "/updates?entry=pbe-6018196"));
   assert.ok(trend.patches.every(patch => patch.label !== earlier.patch + " 首批"));
 });
@@ -141,8 +135,8 @@ test("a same-build rank and window switch breaks the trend and keeps one real po
   const [track] = model.tracks;
   assert.deepEqual(track.points.map(p => p.at), [first.capturedAt, latestAt]);
   assert.notEqual(track.points[0].segment, track.points[1].segment);
-  assert.equal(track.delta, undefined);
-  assert.equal(trendSegmentConnections(track, new Set(model.days)).length, 1);
+  assert.equal(track.points.at(-1).previous, undefined);
+  assert.equal(model.snapshots.at(-1).previousAt, undefined);
   assert.deepEqual(model.rankChanges, [{ at: latestAt, label: "改取白金以上 · 近 1 天" }]);
   assert.equal(model.windowDays, 1);
   assert.equal(track.recommended, true);
@@ -178,13 +172,14 @@ test("a missing sample rules out the delta until the following comparable batch"
   assert.equal(partial.name, "四大触打击乐德莱文");
   assert.deepEqual(partial.points.map(point => point.at), [batches[0].capturedAt, batches[2].capturedAt]);
   assert.notEqual(partial.points[0].segment, partial.points[1].segment);
-  assert.equal(trendSegmentConnections(partial, new Set(batches.map(batch => batch.capturedAt))).length, 1);
-  assert.equal(partial.delta, undefined);
+  assert.deepEqual(trendReadings(partial, partial.points.at(-1)), [partial.points.at(-1)]);
+  assert.equal(partial.points.at(-1).previous, undefined);
 
   const resumed = build({ ...archive, batches, series: [series] }).tracks[0];
   const [previous, current] = resumed.points.slice(-2);
   assert.equal(previous.segment, current.segment);
-  assert.equal(resumed.delta, current.mean - previous.mean);
+  assert.equal(current.previous.at, previous.at);
+  assert.equal(current.previous.mean, previous.mean);
 });
 
 test("each UTC day uses its latest batch for every track without filling back a missing sample", () => {
@@ -216,6 +211,7 @@ test("a pre-effective batch stays historical, and an unavailable board cannot li
   assert.equal(stale.tracks[0].recommended, false);
   const model = buildCompTrendModel(archive, season, new Map([[classical.sectionId, new Set()]]));
   assert.equal(model.tracks[0].href, undefined);
+  assert.deepEqual(selectTrendRows(model.tracks, model.days.at(-1), "mean", "value", "all"), []);
   assert.ok(model.tracks[0].points.length);
   const from = "/?view=comp-trends#comp-trends";
   assert.equal(validHomeReturn(from), from);
@@ -240,7 +236,7 @@ test("a skipped date or a changed cluster separates comparison segments even und
   const history = { ...archive, batches: [before, { ...after, capturedAt: "2026-11-25T01:00:00Z" }] };
   const gap = build(history).tracks[0];
   assert.notEqual(gap.points[0].segment, gap.points[1].segment);
-  assert.equal(gap.delta, undefined);
+  assert.equal(gap.points.at(-1).previous, undefined);
 
   const series = { ...classical, points: classical.points.map(point =>
     point.batchId === after.id ? { ...point, clusterId: "reassigned" } : point) };
@@ -256,7 +252,7 @@ test("a patch change retains both observed points and excludes their delta", () 
   const track = build(history).tracks[0];
   assert.deepEqual(track.points.map(point => point.at), [first.capturedAt, next.capturedAt]);
   assert.notEqual(track.points[0].segment, track.points[1].segment);
-  assert.equal(track.delta, undefined);
+  assert.equal(track.points.at(-1).previous, undefined);
 });
 
 test("a different edition or incompatible queue cannot appear as current trends", () => {
@@ -322,7 +318,7 @@ test("ranked discoveries retain their sampling scopes on the day of a cohort swi
   assert.equal(trend.windowDays, 1);
 });
 
-test("the trend chart spans the same observed dates for the ten latest-ranked comps", () => {
+test("family changes keep the old observations without linking two different boards", () => {
   const dates = ["2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25"];
   const batches = dates.map((day, i) => ({ ...archive.batches[0], capturedAt: day + "T15:00:00Z", id: String(i) }));
   const variants = ["四古典烬","三爵士史密奇"];
@@ -334,20 +330,14 @@ test("the trend chart spans the same observed dates for the ten latest-ranked co
   const allBoards = new Map([[classical.sectionId, new Set(series.map(t => t.teamId))]]);
   const history = { ...archive, batches, series, families: [{ name: "古典乐烬", members: ["1", "0"] }] };
   const trend = buildCompTrendModel(history, season, allBoards);
-  const top = selectTrendWindow(trend.tracks, "top", trend.days, "mean");
-  assert.equal(top.tracks.length, 10);
-  assert.deepEqual(top.tracks, trend.tracks.slice(0, 10));
-  assert.deepEqual(top.days, trend.days);
-  const jhin = top.tracks.find(t => t.name === "古典乐烬");
+  const jhin = trend.tracks.find(t => t.name === "古典乐烬");
+  assert.equal(jhin.points[3].previous, undefined);
+  assert.deepEqual(trendReadings(jhin, jhin.points[4]), jhin.points.slice(3));
   assert.deepEqual(jhin.points.map(p => p.at), dates.map(date => date + "T15:00:00Z"));
   assert.equal(jhin.points[0].board.name, variants[0]);
   assert.equal(jhin.points.at(-1).board.name, variants[1]);
   assert.equal(jhin.points[0].mean, series[0].points[0].mean);
   assert.equal(jhin.points.at(-1).mean, series[1].points.at(-1).mean);
-  for (const track of top.tracks) {
-    assert.ok(track.points.some(p => p.at === top.days[0]));
-    assert.equal(track.points.at(-1).at, top.days.at(-1));
-  }
 });
 
 test("all equipped carries match their fee tiers, including seven-cost carries and ties within a tier", () => {
@@ -358,70 +348,46 @@ test("all equipped carries match their fee tiers, including seven-cost carries a
   assert.equal(tracks[0].image, season.units[0].image);
   assert.deepEqual(tracks[0].costs, [2, 4, 5]);
   for (const cost of [2, 4, 5]) {
-    assert.deepEqual(selectTrendWindow(tracks, `cost:${cost}`, days, "mean"), { tracks, days });
+    assert.deepEqual(selectTrendRows(tracks, days.at(-1), "mean", "value", "cost:" + cost).map(row => row.track), tracks);
   }
-  assert.deepEqual(selectTrendWindow(tracks, "cost:1", days, "strength"), { tracks: [], days });
-  const many = Array.from({ length: 11 }, (_, i) => ({ ...tracks[0], id: `track-${i}` }));
-  assert.deepEqual(selectTrendWindow(many, "cost:5", days, "strength"), { tracks: many, days });
+  assert.deepEqual(selectTrendRows(tracks, days.at(-1), "mean", "value", "cost:1"), []);
 });
 
-test("late entries retain the six-day axis and qualify by latest strength, even with one day", () => {
-  const days = Array.from({ length: 6 }, (_, i) => `2026-11-${21 + i}T12:00:00Z`);
-  const track = (id, start, strength, end = days.length) => ({
-    id, points: days.slice(start, end).map(at => ({ at, strength })),
-  });
-  const singleton = track("singleton", 5, 0.8);
-  const recent = track("recent", 4, 0.6);
-  const historic = Array.from({ length: 9 }, (_, index) => track("historic-" + index, 0, 0.5));
-  const inactive = track("inactive", 0, 0.9, 5);
-  assert.deepEqual(selectTrendWindow([singleton, recent, inactive, ...historic], "top", days, "strength"),
-    { tracks: [singleton, recent, ...historic.slice(0, 8)], days });
-  assert.deepEqual(selectTrendWindow([singleton], "top", days, "strength"), { tracks: [singleton], days });
+test("nearby daily closes use the actual observation closest to 24 hours ago, never a later snapshot", () => {
+  const dates = ["2026-12-11T02:57:33Z", "2026-12-11T19:19:22Z", "2026-12-12T02:57:28Z"];
+  const batches = dates.map((capturedAt, i) => ({ ...oldBatches[i], capturedAt, windowDays: 1 }));
+  const { tracks: [track], snapshots } = build({ ...archive, batches });
+  assert.deepEqual(snapshots.map(sample => sample.at), dates.slice(1));
+  assert.equal(snapshots.at(-1).previousAt, dates[0]);
+  const latest = track.points.at(-1);
+  assert.equal(latest.previous.at, dates[0]);
+  assert.equal(latest.previous.pickRate, classical.points[0].games / batches[0].totalFinishes);
+  assert.deepEqual(trendReadings(track, latest).map(p => p.at), dates);
+  assert.deepEqual(trendReadings(track, track.points[0]).map(p => p.at), [dates[1]]);
+  assert.equal(build({ ...archive, batches: batches.slice(1) }).tracks[0].points.at(-1).previous, undefined);
+  for (const middle of [undefined, { ...classical.points[1], clusterId: "other" }, { ...classical.points[1], games: 99 }]) {
+    const series = [{ ...classical, points: [classical.points[0], middle, classical.points[2]].filter(Boolean) }];
+    const isolated = build({ ...archive, batches, series }).tracks[0];
+    assert.equal(isolated.points.at(-1).previous, undefined);
+  }
 });
 
-test("strength uses fixed thresholds while daily shares count identical cluster bindings once", () => {
-  const [batch] = archive.batches;
-  const point = (clusterId, games, mean, winRate, topFourRate) => ({
-    batchId: batch.id, clusterId, games, mean, winRate, topFourRate,
-  });
-  const lead = point("lead", 200, 4, .25, .5);
-  const other = point("other", 100, 4.8, .1, .4);
-  const series = [
-    { ...classical, points: [lead] },
-    { ...classical, id: "same-cluster", points: [lead] },
-    { ...classical, id: "other", points: [other] },
-    { ...classical, id: "unlinked", sectionId: "no-current-guide", points: [point("unlinked", 200, 4, .1, .5)] },
-    { ...classical, id: "small-sample", points: [point("small", 99, 1, 1, 1)] },
-  ];
-  const trend = build({ ...archive, batches: [batch], series });
-  const latest = id => trend.tracks.find(track => track.id === id)?.points[0];
-  assert.equal(latest(classical.id).winShare, 50 / 80);
-  assert.equal(latest(classical.id).top4Share, 100 / 240);
-  assert.equal(latest("same-cluster").strength, latest(classical.id).strength);
-  assert.ok(Math.abs(latest(classical.id).strength - .557001266865721) < 1e-12);
-  assert.equal(latest("other").winShare, 10 / 80);
-  assert.equal(latest("other").top4Share, 40 / 240);
-  assert.ok(Math.abs(latest("other").strength - .077769841269841) < 1e-12);
-  assert.equal(latest("small-sample"), undefined);
-  assert.equal(latest("unlinked"), undefined);
-
-  const [isolated] = build({ ...archive, batches: [batch], series: [{ ...classical, points: [lead] }] }).tracks;
-  assert.equal(isolated.points[0].strength, latest(classical.id).strength);
-  assert.equal(isolated.points[0].winShare, 1);
-});
-
-test("zero totals leave shares unavailable and strength stays bounded", () => {
-  const [batch] = archive.batches;
-  const sample = classical.points[0];
-  const series = [{ ...classical, points: [{ ...sample, games: 100, mean: 2, winRate: 0, topFourRate: 0 }] }];
-  const [point] = build({ ...archive, batches: [batch], series }).tracks[0].points;
-  assert.equal(point.winShare, null);
-  assert.equal(point.top4Share, null);
-  assert.ok(Math.abs(point.strength - .451) < 1e-12);
-  const [strong] = build({ ...archive, batches: [batch], series: [
-    { ...classical, points: [{ ...sample, games: 100_000, mean: 2, winRate: .30, topFourRate: .75 }] },
-  ] }).tracks[0].points;
-  assert.ok(strong.strength <= 1 && Math.abs(strong.strength - 1) < 1e-12);
+test("the selected date re-ranks the full cohort, including new entries and excluding stale or small samples", () => {
+  const [a, b] = oldBatches.filter(batch => batch.id.endsWith("evening"));
+  const series = Array.from({ length: 13 }, (_, i) => ({
+    ...classical, id: String(i),
+    points: [{ ...classical.points[0], mean: 3 + i / 10 }, { ...classical.points[2], mean: 5 - i / 10 }],
+  }));
+  series[0].points.pop();
+  series[12].points.shift();
+  series[2].points[1].games = 99;
+  const model = build({ ...archive, batches: [a, b], series });
+  const ids = at => selectTrendRows(model.tracks, at, "mean", "value", "all").map(row => row.track.id);
+  assert.equal(ids(a.capturedAt)[0], "0");
+  assert.equal(ids(b.capturedAt)[0], "12");
+  assert.equal(ids(b.capturedAt).length, 11);
+  assert.ok(!ids(b.capturedAt).includes("0") && !ids(b.capturedAt).includes("2"));
+  assert.ok(!ids(a.capturedAt).includes("12"));
 });
 
 test("daily observations remain available beyond the previous 20-day chart limit", () => {
@@ -432,19 +398,21 @@ test("daily observations remain available beyond the previous 20-day chart limit
   assert.deepEqual(build({ ...archive, batches, series }).days, batches.map(batch => batch.capturedAt));
 });
 
-test("strength rising and falling filters follow the four-observation delta threshold", () => {
-  const days = ["2026-11-23T12:00:00Z", "2026-11-24T12:00:00Z", "2026-11-25T12:00:00Z", "2026-11-26T12:00:00Z"];
-  const make = (id, values) => ({
-    id, points: days.map((at, i) => ({ at, strength: values[i], mean: 4.2 })),
-  });
-  const rising = make("rising", [0.50, 0.58, 0.68, 0.80]);
-  const flat = make("flat", [0.40, 0.41, 0.40, 0.41]);
-  const falling = make("falling", [0.75, 0.60, 0.45, 0.35]);
-  assert.deepEqual(selectTrendWindow([falling, flat, rising], "up", days, "strength").tracks.map(t => t.id), ["rising"]);
-  assert.deepEqual(selectTrendWindow([falling, flat, rising], "down", days, "strength").tracks.map(t => t.id), ["falling"]);
-  assert.deepEqual(selectTrendWindow([flat, falling, rising], "top", days, "strength").tracks.map(t => t.id), ["rising", "flat", "falling"]);
-  const changed = { ...rising, points: rising.points.map((point, i) => ({ ...point, segment: i < 3 ? "prior" : "latest" })) };
-  assert.deepEqual(selectTrendWindow([changed], "up", days, "strength").tracks, []);
+test("placement improvement, rising play rate and win rate follow separate measurements", () => {
+  const point = { at: "now", mean: 4.12, pickRate: .0274, winRate: .095, topFourRate: .592,
+    previous: { mean: 4.16, pickRate: .0242, winRate: .12, topFourRate: .5921 } };
+  const tracks = [{ id: "ashe", href: "/guides/ocean-ashe-lulu", points: [point], recommended: true }, { id: "new", href: "/guides/new", points: [{ ...point, previous: undefined }] }];
+  const match = (metric, order) => selectTrendRows(tracks, "now", metric, order, "all").map(row => row.track.id);
+  assert.deepEqual(match("mean", "up"), ["ashe"]);
+  assert.deepEqual(match("mean", "down"), []);
+  assert.deepEqual(match("pickRate", "up"), ["ashe"]);
+  assert.deepEqual(match("winRate", "down"), ["ashe"]);
+  assert.deepEqual(match("topFourRate", "up"), []);
+  assert.deepEqual(match("topFourRate", "down"), []);
+  assert.equal(trendChange(point, "mean"), -.04);
+  assert.equal(trendChange(point, "pickRate"), .3);
+  assert.equal(trendChange({ ...point, pickRate: null }, "pickRate"), undefined);
+  assert.equal(selectTrendRows(tracks, "now", "mean", "value", "recommended").length, 1);
 });
 
 test("appendCompTrendBatch rejects malformed >=100-game regular rows while skipping small samples", () => {

@@ -6,16 +6,18 @@ import { displayGuideName, displayTraitNames } from "./trait-names.mjs";
 import { versionUpdateLink } from "./version-updates.ts";
 import { normalizeRank, rankFromUrl, rankLabel } from "./rank-scope.mjs";
 
-export type TrendPoint = {
-  at: string; games: number; mean: number; topFourRate: number; winRate: number;
-  strength: number; winShare: number | null; top4Share: number | null;
-  pickRate: number | null; totalFinishes?: number | null;
-  patch: string; build?: string; rank?: string; sourceUrl?: string; segment?: string; board?: { name: string; href?: string };
+type RankSample = { games: number; mean: number; topFourRate: number; winRate: number };
+export type TrendReading = RankSample & { at: string; pickRate: number | null };
+export type TrendPoint = TrendReading & {
+  patch: string; build?: string; rank?: string; sourceUrl?: string; segment: string;
+  board?: { name: string; href?: string };
+  previous?: TrendReading;
 };
-export type TrendMetric = keyof Pick<TrendPoint, "strength" | "mean" | "winShare" | "top4Share" | "pickRate">;
+export type TrendMetric = "mean" | "pickRate" | "winRate" | "topFourRate";
+export type TrendOrder = "value" | "up" | "down";
 export type TrendTrack = {
   id: string; name: string; href?: string; image?: string; cost?: number; costs: number[];
-  recommended: boolean; recommendedKey?: string; delta?: number; points: TrendPoint[];
+  recommended: boolean; recommendedKey?: string; points: TrendPoint[];
 };
 export type TrendPatch = { at: string; label: string; href?: string };
 export type TrendDiscovery = {
@@ -25,11 +27,11 @@ export type TrendDiscovery = {
 export type CompTrendModel = {
   scope: string; note?: string; currentPatchPending?: boolean;
   windowDays?: number; sampleRank?: string;
+  snapshots?: { at: string; patch: string; rank: string; windowDays: number; previousAt?: string }[];
   days: string[]; tracks: TrendTrack[]; patches: TrendPatch[]; discoveries: TrendDiscovery[];
   rankChanges?: TrendPatch[];
 };
 
-type RankSample = Pick<TrendPoint, "games" | "mean" | "topFourRate" | "winRate">;
 type HistoryBatch = {
   id: string; capturedAt: string; patch: string; build: string | null; model?: number | string;
   windowDays: number; windowStart: string | null; windowEnd: string | null; effectiveAt?: string;
@@ -55,73 +57,89 @@ const trendDay = (date: string) => Math.floor(Date.parse(date) / dayMs);
 const minBatchInterval = 3 * 3_600_000;
 const batchRank = (batch: HistoryBatch) => normalizeRank(batch.rank ?? rankFromUrl(batch.statsUrl));
 
-export function trendSegmentConnections(track: TrendTrack, visibleDays: ReadonlySet<string>) {
-  const points = track.points.filter(point => visibleDays.has(point.at));
-  const board = (point: TrendPoint) => point.board?.href ?? point.board?.name;
-  return points.slice(1).flatMap((point, index) => {
-    const prior = points[index];
-    return prior.segment !== point.segment && board(prior) === board(point) ? [{
-      key: track.id + ":" + point.at, trackId: track.id,
-      segment: [
-        { x: trendDay(prior.at) * dayMs, y: prior.strength },
-        { x: trendDay(point.at) * dayMs, y: point.strength },
-      ] as const,
-    }] : [];
-  });
-}
-
 export function trendPatchLabel(label: string) {
   const version = label.split(" ")[0];
   return /^\d+\.\d+[a-z]+$/i.test(version) ? `${version} 热补` : version;
 }
 
-function recentComparablePoints(track: TrendTrack, metric: TrendMetric) {
-  const last = track.points.at(-1);
-  return track.points.slice(-4).filter(point => point[metric] !== null && point.segment === last?.segment &&
-    (metric !== "mean" || (point.board?.name === last?.board?.name && point.board?.href === last?.board?.href)));
+// Integer hundredths of a placement or tenths of a percentage point.
+// Use the same rounding on the endpoints in the table and in the delta.
+function displayUnits(value: number, metric: TrendMetric) {
+  return metric === "mean" ? Math.round(value * 100) : Math.round(value * 1000);
 }
 
-export function hasTrendComparison(track: TrendTrack, latest: string | undefined) {
-  return track.points.at(-1)?.at === latest && recentComparablePoints(track, "strength").length > 1;
+export function formatTrendMetric(reading: TrendReading | undefined, metric: TrendMetric) {
+  const value = reading?.[metric];
+  if (value == null) return "—";
+  const units = displayUnits(value, metric);
+  return metric === "mean" ? (units / 100).toFixed(2) : (units / 10).toFixed(1) + "%";
 }
 
-export function selectTrendWindow(tracks: TrendTrack[], filter: string, days: string[], metric: TrendMetric) {
-  const latest = days.at(-1);
-  const costFilter = filter.startsWith("cost:") ? Number(filter.slice(5)) : undefined;
-  const higherIsBetter = metric !== "mean";
-  const threshold = metric === "strength" ? 0.025 : 0.005;
-  const latestValue = (track: TrendTrack) => track.points.at(-1)?.[metric] ?? null;
-  const change = (track: TrendTrack) => {
-    const last = track.points.at(-1)!;
-    const recent = recentComparablePoints(track, metric);
-    if (recent.length < 2) return 0;
-    const raw = (last[metric] as number) - (recent[0][metric] as number);
-    return higherIsBetter ? raw : -raw;
-  };
-  const candidates = tracks.filter(track => {
-    const point = track.points.at(-1);
-    if (!point || point.at !== latest || point[metric] === null) return false;
-    if (filter === "up") return change(track) > threshold;
-    if (filter === "down") return change(track) < -threshold;
-    if (filter === "recommended") return track.recommended;
-    if (costFilter !== undefined) return track.costs.includes(costFilter);
-    return true;
+export function trendChange(point: TrendPoint, metric: TrendMetric) {
+  const prior = point.previous?.[metric], value = point[metric];
+  if (prior == null || value == null) return;
+  return (displayUnits(value, metric) - displayUnits(prior, metric)) / (metric === "mean" ? 100 : 10);
+}
+
+export function publishedTrendPoint(track: TrendTrack, at: string) {
+  const point = track.points.find(sample => sample.at === at);
+  return (point?.board ? point.board.href : track.href) ? point : undefined;
+}
+
+export function selectTrendRows(tracks: TrendTrack[], at: string, metric: TrendMetric, order: TrendOrder, filter: string) {
+  const cost = filter.startsWith("cost:") ? Number(filter.slice(5)) : undefined;
+  const direction = metric === "mean" ? -1 : 1;
+  const rows = tracks.flatMap(track => {
+    if ((filter === "recommended" && !track.recommended) || (cost !== undefined && !track.costs.includes(cost))) return [];
+    const point = publishedTrendPoint(track, at);
+    if (!point || point[metric] === null) return [];
+    const change = trendChange(point, metric);
+    const improvement = direction * (change ?? 0);
+    if ((order === "up" && improvement <= 0) || (order === "down" && improvement >= 0)) return [];
+    return [{ track, point, change, improvement, value: point[metric] }];
   });
-  if (filter === "up") candidates.sort((a, b) => change(b) - change(a));
-  else if (filter === "down") candidates.sort((a, b) => change(a) - change(b));
-  else if ((filter === "top" || costFilter !== undefined) && higherIsBetter) {
-    candidates.sort((a, b) => (latestValue(b) ?? -Infinity) - (latestValue(a) ?? -Infinity));
+  return rows.sort((a, b) =>
+    (order === "value" ? 0 : order === "up" ? b.improvement - a.improvement : a.improvement - b.improvement) ||
+    direction * (b.value - a.value) || b.point.games - a.point.games || a.track.id.localeCompare(b.track.id));
+}
+
+// The day picker uses UTC closes. The day-over-day baseline uses the raw
+// archive instead, since two adjacent closes can be only a few hours apart.
+function baseline(archive: HistoryBatch[], batch: HistoryBatch) {
+  const target = Date.parse(batch.capturedAt) - dayMs;
+  const scope = batchScope(batch);
+  let best: HistoryBatch | undefined;
+  let distance = minBatchInterval;
+  for (const candidate of archive) {
+    const gap = Math.abs(Date.parse(candidate.capturedAt) - target);
+    if (gap <= distance && batchScope(candidate) === scope) {
+      best = candidate;
+      distance = gap;
+    }
   }
-  const limit = filter === "recommended" ? 6 : 10;
-  if (costFilter !== undefined) return { tracks: candidates, days };
-  if (filter === "top" && metric === "strength") return { tracks: candidates.slice(0, limit), days };
-  const dates = new Set(days);
-  const multiDay: TrendTrack[] = [], singleDay: TrendTrack[] = [];
-  for (const track of candidates) {
-    const hasEarlier = track.points.some(point => point.at !== latest && dates.has(point.at) && point[metric] !== null);
-    (hasEarlier ? multiDay : singleDay).push(track);
-  }
-  return { tracks: [...multiDay, ...singleDay].slice(0, limit), days };
+  return best;
+}
+
+function batchScope(batch: HistoryBatch) {
+  return [batch.patch, batch.build, batch.model, batch.windowDays, batchRank(batch)].join("|");
+}
+
+function reading(sample: RankSample, batch: HistoryBatch): TrendReading {
+  return {
+    at: batch.capturedAt, games: sample.games, mean: sample.mean, topFourRate: sample.topFourRate,
+    winRate: sample.winRate, pickRate: familyPickRate(sample.games, batch.totalFinishes),
+  };
+}
+
+// Include the actual comparison point even when it was not the UTC close.
+// Keep older segments available via the date picker, never draw across them.
+export function trendReadings(track: TrendTrack, point: TrendPoint): TrendReading[] {
+  const end = Date.parse(point.at);
+  const readings: TrendReading[] = track.points.filter(sample => sample.segment === point.segment &&
+    Date.parse(sample.at) <= end && Date.parse(sample.at) > end - 7 * dayMs);
+  const prior = point.previous;
+  if (prior && !readings.some(sample => sample.at === prior.at)) readings.push(prior);
+  return readings.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
 function era(edition: string) {
@@ -138,42 +156,6 @@ function qualified(point: RankSample) {
   return Number.isSafeInteger(point.games) && point.games >= 100 && Number.isFinite(point.mean) && point.mean >= 1 && point.mean <= 8 &&
     [point.topFourRate, point.winRate].every(rate => Number.isFinite(rate) && rate >= 0 && rate <= 1) &&
     point.winRate <= point.topFourRate;
-}
-
-function impactTotals(batchId: string, series: ReadonlyMap<string, HistoryTrack["points"][number]>[]) {
-  const totals = { wins: 0, top4s: 0 };
-  const seen = new Set<string>();
-  for (const samples of series) {
-    const sample = samples.get(batchId);
-    if (!sample || !qualified(sample)) continue;
-    // One source sample can be linked to multiple guide boards.
-    if (sample.clusterId !== undefined) {
-      const key = [sample.clusterId, sample.games, sample.winRate, sample.topFourRate, sample.mean].join("|");
-      if (seen.has(key)) continue;
-      seen.add(key);
-    }
-    const wins = sample.games * sample.winRate;
-    const top4s = sample.games * sample.topFourRate;
-    totals.wins += wins;
-    totals.top4s += top4s;
-  }
-  return totals;
-}
-
-const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
-
-function impactMetrics(sample: RankSample, totals: ReturnType<typeof impactTotals>) {
-  const wins = sample.games * sample.winRate;
-  const top4s = sample.games * sample.topFourRate;
-  const winShare = totals.wins > 0 ? wins / totals.wins : null;
-  const top4Share = totals.top4s > 0 ? top4s / totals.top4s : null;
-  const avpNorm = clamp01((4.90 - sample.mean) / 1.40);
-  const winNorm = clamp01((sample.winRate - 0.06) / 0.18);
-  const top4Norm = clamp01((sample.topFourRate - 0.42) / 0.26);
-  const quality = 0.55 * avpNorm + 0.25 * winNorm + 0.20 * top4Norm;
-  const volNorm = clamp01(Math.log10(Math.max(100, sample.games) / 100) / 3);
-  const strength = clamp01(0.82 * quality + 0.18 * volNorm * avpNorm);
-  return { strength, winShare, top4Share };
 }
 
 export function buildCompTrendModel(history: CompTrendHistory, season: Season, boards: ReadonlyMap<string, ReadonlySet<string>>,
@@ -201,47 +183,48 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     (active.trendWindowDays === undefined || active.trendWindowDays === latest.windowDays) &&
     Date.parse(latest.capturedAt) >= Date.parse(active.effectiveAt);
   const unitIndex = new Map(season.units.map(unit => [unit.id, unit]));
-  const seriesSamples = history.series.map(series => new Map(series.points.map(point => [point.batchId, point])));
-  const observations = batches.map(batch => ({ batch, totals: impactTotals(batch.id, seriesSamples) }));
-  const tracks = history.series.flatMap<TrendTrack>((series, seriesIndex) => {
+  const observations = batches.map(batch => ({ batch, prior: baseline(archive, batch) }));
+  const scopes = archive.map(batchScope);
+  const tracks = history.series.flatMap<TrendTrack>(series => {
     const href = guideHref(series.sectionId, series.teamId, boards);
     if (!boards.has(series.sectionId)) return [];
-    const pointIndex = seriesSamples[seriesIndex];
-    const points: TrendPoint[] = [];
-    let previousIndex = -2;
-    let previousDay = -2;
-    let previousScope = "";
+    const pointIndex = new Map(series.points.map(point => [point.batchId, point]));
+    // Include intermediate collections when detecting missing/isolated samples
+    // or rebindings, even when both daily endpoints appear to match.
+    const segments = new Map<string, string>();
     let segment = 0;
-    for (const [index, { batch, totals }] of observations.entries()) {
+    let previousScope: string | undefined;
+    for (const [index, batch] of archive.entries()) {
       const sample = pointIndex.get(batch.id);
-      if (!sample || !qualified(sample)) continue;
-      const day = trendDay(batch.capturedAt);
-      const rank = batchRank(batch);
-      const scope = [batch.patch, batch.build, batch.model, batch.windowDays, rank, sample.clusterId].join("|");
-      const adjacent = index === previousIndex + 1 && day === previousDay + 1;
-      if (!adjacent || scope !== previousScope) segment += 1;
-      previousIndex = index;
-      previousDay = day;
+      if (!sample || !qualified(sample)) {
+        previousScope = undefined;
+        continue;
+      }
+      const scope = scopes[index] + "|" + sample.clusterId;
+      if (index === 0 || scope !== previousScope || trendDay(batch.capturedAt) > trendDay(archive[index - 1].capturedAt) + 1) segment++;
       previousScope = scope;
+      segments.set(batch.id, String(segment));
+    }
+    const points: TrendPoint[] = [];
+    for (const { batch, prior } of observations) {
+      const sample = pointIndex.get(batch.id);
+      const segment = segments.get(batch.id);
+      if (!sample || !segment) continue;
+      const before = prior && segments.get(prior.id) === segment ? pointIndex.get(prior.id) : undefined;
       points.push({
-        at: batch.capturedAt, games: sample.games, mean: sample.mean, topFourRate: sample.topFourRate, winRate: sample.winRate,
-        ...impactMetrics(sample, totals),
-        pickRate: familyPickRate(sample.games, batch.totalFinishes), totalFinishes: batch.totalFinishes,
-        patch: batch.patch, build: batch.build ?? undefined, rank: rank || undefined,
-        sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment: String(segment),
+        ...reading(sample, batch), previous: before && prior ? reading(before, prior) : undefined,
+        patch: batch.patch, build: batch.build ?? undefined, rank: batchRank(batch) || undefined,
+        sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment,
       });
     }
-    const now = points[points.length - 1];
-    if (!now) return [];
-    const before = points[points.length - 2];
-    const current = previousIndex === batches.length - 1;
-    const delta = current && before && now.segment === before.segment ? now.mean - before.mean : undefined;
+    if (!points.length) return [];
+    const current = points.at(-1)?.at === latest.capturedAt;
     const currentPoint = current ? pointIndex.get(latest.id) : undefined;
     const carries = series.carryIds.flatMap(id => unitIndex.get(id) ?? []);
     const [carry] = carries;
     const costs = [...new Set(carries.map(unit => Math.min(5, unit.cost)))].sort((a, b) => a - b);
     return [{
-      id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points, delta,
+      id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points,
       recommended: current && latestIsCurrent,
       recommendedKey: currentPoint?.clusterId === undefined ? undefined : String(currentPoint.clusterId),
     }];
@@ -258,12 +241,16 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     }
     const readings = [...daily.values()].sort((a, b) => Date.parse(a.point.at) - Date.parse(b.point.at));
     const current = readings.at(-1)!.member;
-    const previous = readings.at(-2);
-    const points = readings.map(({ member, point }) => ({ ...point, segment: member.id + ":" + point.segment,
-      board: { name: member.name, href: member.href } }));
+    let segment = 0;
+    const points = readings.map(({ member, point }, index) => {
+      const prior = readings[index - 1];
+      const switched = prior && prior.member !== member;
+      if (switched) segment++;
+      return { ...point, segment: segment + ":" + member.id + ":" + point.segment,
+        previous: switched ? undefined : point.previous, board: { name: member.name, href: member.href } };
+    });
     for (const member of members) tracks.splice(tracks.indexOf(member), 1);
-    tracks.push({ ...current, id: family.members[0], name: family.name, points,
-      delta: previous?.member === current && previous.point === current.points.at(-2) ? current.delta : undefined });
+    tracks.push({ ...current, id: family.members[0], name: family.name, points });
   }
   tracks.sort((a, b) => {
     const ap = a.points[a.points.length - 1], bp = b.points[b.points.length - 1];
@@ -344,7 +331,10 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
   return {
     scope, windowDays: latest.windowDays, sampleRank: batchRank(latest) || undefined,
     days: batches.map(batch => batch.capturedAt), tracks, patches, rankChanges, discoveries,
+    snapshots: observations.map(({ batch, prior }) => ({
+      at: batch.capturedAt, patch: batch.patch, rank: batchRank(batch), windowDays: batch.windowDays, previousAt: prior?.capturedAt,
+    })),
     currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
-    note: "每天取 UTC 最后一批，间隔不足 3 小时保留较新批。缺样日、换盘或换统计口径时断线。Top 10 按最新观测日的综合表现排序。",
+    note: "每日保留 UTC 最后一批，间隔不足 3 小时取较新批。对比取距 24 小时前最近的一批，最多相差 3 小时。换盘、换统计口径或中间缺样时不比较。",
   };
 }

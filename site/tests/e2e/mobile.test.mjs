@@ -58,6 +58,11 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     assert.deepEqual(await cardItems(quickEvelynn), evelynnItems);
     await assertNoHorizontalOverflow(guest);
 
+    await guest.addInitScript(() => {
+      window.addEventListener("guide-navigation-change", () => {
+        document.documentElement.dataset.homeNavigationReady = "true";
+      }, { once: true });
+    });
     for (const [width, columns] of [[390, 4], [320, 3]]) {
       await guest.setViewportSize({ ...mobile, width });
       await goto(guest, "/?view=tier-wall");
@@ -66,17 +71,25 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       assert.equal(await tierGrid.evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length), columns);
       await assertNoHorizontalOverflow(guest, width);
 
-      await guest.getByRole("link", { name: "神器榜", exact: true }).click();
+      await guest.getByRole("link", { name: "阵容趋势", exact: true }).click();
       await guest.locator("#artifact-trends").waitFor();
       assert.equal(new URL(guest.url()).searchParams.get("view"), "comp-trends");
-      // Old #comp-trends links land on the ranking, which lists at least one artifact.
-      assert.equal(await guest.locator("#comp-trends #artifact-trends .artifact-trend-entry").count() > 0, true);
-      // The comp trend chart is paused; only the artifact ranking remains on this tab.
-      assert.equal(await guest.locator(".comp-trend-panel").count(), 0);
+      assert.ok(await guest.locator("#artifact-trends .artifact-trend-entry").count());
+      const panel = guest.getByRole("region", { name: "阵容趋势" });
+      await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+      await panel.getByRole("button", { name: "登顶率", exact: true }).click();
+      await panel.getByRole("button", { name: "登顶率", pressed: true }).waitFor();
+      const firstRow = panel.locator(".trend-row").first();
+      await firstRow.click();
+      const history = panel.locator(".trend-history");
+      assert.equal(await firstRow.locator(".trend-value").innerText(), await history.locator("tbody td[data-active=true]").first().innerText());
+      await assertNoHorizontalOverflow(guest, width);
+      await panel.getByRole("link", { name: "神器榜", exact: true }).click();
+      await guest.waitForURL(url => url.hash === "#artifact-trends");
       assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);
       await assertNoHorizontalOverflow(guest, width);
       const outOfBounds = await guest.locator([
-        ".artifact-trend-header", ".artifact-trend-list",
+        ".comp-trend-header", ".trend-grid", ".trend-history", ".artifact-trend-header", ".artifact-trend-list",
       ].join(",")).evaluateAll(nodes => nodes.filter(node => {
         const rect = node.getBoundingClientRect();
         return rect.left < 0 || rect.right > document.documentElement.clientWidth || node.scrollWidth > node.clientWidth + 1;
