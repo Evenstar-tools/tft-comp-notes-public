@@ -9,7 +9,7 @@ import type { Season, Team } from "./types";
 
 export type PosterFormat = NonNullable<Team["posterFormat"]>;
 export const posterFormats: Record<PosterFormat, string> = { quick: "站位配装", full: "完整攻略" };
-export const maxPosterStages = 2;
+export const maxPosterStages = 3;
 
 export function defaultPosterFormat(team: Team, section?: Section): PosterFormat {
   const route = section && rerollRoute(section, team);

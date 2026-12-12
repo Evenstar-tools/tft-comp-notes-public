@@ -300,7 +300,7 @@ test("publishing a web guide keeps the site on the repository and Feishu whole-s
       { teamId: variant.id, carry: ["ashe"], tank: ["annie"], stats: false },
     ] };
     const initial = await (await post({ action: "save", revision: null, guide: withVariant })).json();
-    assert.deepEqual(initial.issues, [{ severity: "warning", message: "外号「冰露」和「冰露」重名，搜索时两篇都会出现" }]);
+    assert.deepEqual(initial.issues, [{ severity: "warning", message: "外号「冰露」和「主宰寒冰」重名，搜索时两篇都会出现" }]);
     for (const entry of [team, variant]) {
       await client.execute({ sql: "UPDATE teams SET body=?, revision=revision+1 WHERE id=?",
         args: [JSON.stringify({ ...entry, notes: "阵容库新笔记。" }), entry.id] });

@@ -285,8 +285,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const extraStages = teams.filter(board => section.webStageParents?.[board.id] === (stageRouteParent ?? team.id) &&
     !existingPhases.some(step => step.team?.id === board.id));
   const linkedPhases = [...extraStages.map(board => ({ label: guideBoardName(board), text: "", team: board })), ...existingPhases];
-  const firstPhases = linkedPhases.length > 3 && linkedPhases.at(-1)?.team
-    ? [...linkedPhases.slice(0, 2), linkedPhases.at(-1)!] : linkedPhases.slice(0, 3);
+  // 四个阶段可直接排成两行，避免把唯一的中间盘单独藏在折叠栏。
+  const firstPhases = linkedPhases.length <= 4 ? linkedPhases
+    : linkedPhases.at(-1)?.team ? [...linkedPhases.slice(0, 2), linkedPhases.at(-1)!] : linkedPhases.slice(0, 3);
   const remainingPhases = linkedPhases.filter(step => !firstPhases.includes(step));
   const boardNameInPhase = detailView && firstPhases.some(step => step.team?.id === team.id);
   const editBoardName = ownerEditor.editing && <OwnerInlineEdit label="编辑棋盘名称" onClick={() => ownerEditor.open("board")} />;

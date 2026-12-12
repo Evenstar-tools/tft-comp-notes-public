@@ -10234,7 +10234,7 @@
     },
     {
       "id": "ocean-ashe-lulu",
-      "title": "冰露",
+      "title": "主宰寒冰",
       "category": "慢搜阵容",
       "kind": "guide",
       "blocks": [
@@ -10309,12 +10309,12 @@
         },
         {
           "id": "ocean-ashe-lulu-chase",
-          "type": "bullet",
-          "text": "3-2 拉六，先搜两星艾希、璐璐和安妮稳血，再攒回 50 金慢搜。艾希三星后，璐璐差得多就先用两星双启动，安妮能扛住便上七补扎克。",
+          "type": "text",
+          "text": "3-2 拉六级，先搜两星艾希、璐璐和安妮稳血，再卡 50 金追艾希、璐璐三星。安妮顺手追三，璐璐差得多就先用两星双启动，安妮能扛住便上七补扎克。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2 拉六，先搜两星艾希、璐璐和安妮稳血，再攒回 50 金慢搜。艾希三星后，璐璐差得多就先用两星双启动，安妮能扛住便上七补扎克。"
+                "content": "3-2 拉六级，先搜两星艾希、璐璐和安妮稳血，再卡 50 金追艾希、璐璐三星。安妮顺手追三，璐璐差得多就先用两星双启动，安妮能扛住便上七补扎克。"
               }
             }
           ]
@@ -10415,7 +10415,7 @@
           "id": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
           "name": "六级追三",
           "category": "慢搜阵容",
-          "notes": "六级卡 50 金追三星艾希与三星安妮，璐璐顺牌一起追；海之歌乐器格贴艾希与璐璐，优先保艾希三件与璐璐双启动。",
+          "notes": "六级卡 50 金追艾希、璐璐三星，安妮来得多再追。乐器贴艾希和璐璐。",
           "revision": 1,
           "updatedAt": "2026-12-03T16:33:30+00:00",
           "sectionId": "ocean-ashe-lulu",
@@ -10569,7 +10569,7 @@
         "id": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
         "name": "六级追三",
         "category": "慢搜阵容",
-        "notes": "六级安妮、艾希和璐璐到两星再存钱追三。艾希先拿成装，璐璐启动装齐了再补大天使。",
+        "notes": "六级卡 50 金追艾希、璐璐三星，安妮来得多再追。乐器贴艾希和璐璐。",
         "revision": 1,
         "updatedAt": "2026-12-03T16:33:30+00:00",
         "sectionId": "ocean-ashe-lulu",
@@ -10638,6 +10638,635 @@
         "a4a944d7-71ee-485f-b426-5a98b62c5772"
       ],
       "summaryBlockId": "ocean-ashe-lulu-start"
+    },
+    {
+      "id": "frontman-ashe",
+      "title": "主唱寒冰",
+      "category": "慢搜阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "frontman-ashe-intro",
+          "type": "text",
+          "text": "俄洛伊来得早、有反曲弓再玩。错过萨勒芬妮，安妮和璐璐多就转主宰寒冰。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "俄洛伊来得早、有反曲弓再玩。错过萨勒芬妮，安妮和璐璐多就转主宰寒冰。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-style",
+          "type": "text",
+          "text": "打法：2费慢搜",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：2费慢搜"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-common",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "frontman-ashe-unlock",
+          "type": "text",
+          "text": "二阶段选秀前刷 4 次商店开萨勒芬妮。塔里克带两件肉装解锁艾希，换上备用塔里克，把肉装转给俄洛伊。乐器贴艾希。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "二阶段选秀前刷 4 次商店开萨勒芬妮。塔里克带两件肉装解锁艾希，换上备用塔里克，把肉装转给俄洛伊。乐器贴艾希。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-lv6",
+          "type": "heading",
+          "text": "六级追三",
+          "elements": [
+            {
+              "text_run": {
+                "content": "六级追三"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "frontman-ashe-lv6-tip",
+          "type": "text",
+          "text": "3-2 拉六，先搜两星艾希、俄洛伊稳血，再卡 50 金追这两张三星。雷克顿、萨勒芬妮顺手追三，凑四个三星让萨勒芬妮升巨星。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "3-2 拉六，先搜两星艾希、俄洛伊稳血，再卡 50 金追这两张三星。雷克顿、萨勒芬妮顺手追三，凑四个三星让萨勒芬妮升巨星。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-lv7",
+          "type": "heading",
+          "text": "七级 · 双迅击",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 双迅击"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "frontman-ashe-lv7-tip",
+          "type": "text",
+          "text": "艾希、俄洛伊双三星就上七，巴德带旅者号角攒经验。别为雷克顿和萨勒芬妮单独卡六。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "艾希、俄洛伊双三星就上七，巴德带旅者号角攒经验。别为雷克顿和萨勒芬妮单独卡六。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-lv8",
+          "type": "heading",
+          "text": "八级 · 双爵士",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 双爵士"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "frontman-ashe-lv8-tip",
+          "type": "text",
+          "text": "加里奥上场开双爵士，主唱只有三个。前排扛得住就存钱上九，掉血快先搜两星布隆和加里奥。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "加里奥上场开双爵士，主唱只有三个。前排扛得住就存钱上九，掉血快先搜两星布隆和加里奥。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-lv9",
+          "type": "heading",
+          "text": "九级 · 四主唱",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 四主唱"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "frontman-ashe-lv9-tip",
+          "type": "text",
+          "text": "补努努和威朗普开四主唱，没来先用斯维因或希瓦娜。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "补努努和威朗普开四主唱，没来先用斯维因或希瓦娜。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-source",
+          "type": "text",
+          "text": "MetaTFT 国际服排位",
+          "elements": [
+            {
+              "text_run": {
+                "content": "MetaTFT 国际服排位",
+                "text_element_style": {
+                  "link": {
+                    "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-loadout",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "frontman-ashe-gear-6",
+          "type": "text",
+          "text": "棋盘配装 · 六级追三\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 六级追三\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-gear-7",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 双迅击\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 双迅击\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-gear-8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 双爵士\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 双爵士\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "frontman-ashe-gear-9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 四主唱\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 四主唱\n主C：艾希。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：俄洛伊。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：萨勒芬妮。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+          "name": "六级追三",
+          "category": "慢搜阵容",
+          "notes": "3-2 拉六，先搜两星艾希、俄洛伊稳血，再卡 50 金追这两张三星。",
+          "revision": 1,
+          "updatedAt": "2026-12-12T06:15:37+00:00",
+          "sectionId": "frontman-ashe",
+          "pieces": [
+            {
+              "instanceId": "d74f30a4-11bd-4cad-93c4-4efd8ca8b397",
+              "unitId": "seraphine",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "b6370369-2297-4e3c-83fd-46a3ab573680",
+              "unitId": "illaoi",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "6f6cd788-8a97-4551-978b-daccfbe2ef0e",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "bcfc0148-87e8-496f-97a7-18911d9c0921",
+              "unitId": "taric",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "48710f0e-f5a3-4eb2-b7a1-b5589ae5cb6d",
+              "unitId": "renekton",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "47fb0a42-0c8a-401c-9546-2af30f34b749",
+              "unitId": "braum",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          }
+        },
+        {
+          "id": "2228c717-f51c-4b9c-acd1-05f2b4c1e8b8",
+          "name": "七级 · 双迅击",
+          "category": "慢搜阵容",
+          "notes": "艾希、俄洛伊双三星就上七，巴德带旅者号角攒经验。",
+          "revision": 1,
+          "updatedAt": "2026-12-12T06:15:37+00:00",
+          "sectionId": "frontman-ashe",
+          "pieces": [
+            {
+              "instanceId": "f9f95388-4c11-49fd-b914-9945b80d7396",
+              "unitId": "seraphine",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "ceece73f-ecfc-4a09-bad9-36b12412bc29",
+              "unitId": "illaoi",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "318d2b2d-593a-4abe-a027-b4518cffe0b2",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "33dfa84f-a71d-4bb9-84b8-d67df2f4dd3e",
+              "unitId": "taric",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2fa8c93a-5a46-4110-bbae-e6eae800e960",
+              "unitId": "renekton",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "96419c46-b480-4d3a-ba77-01b2e326a67b",
+              "unitId": "braum",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e9501a20-6aa5-45b8-a059-85e351c2f8c3",
+              "unitId": "bard",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          },
+          "boardRole": "stage"
+        },
+        {
+          "id": "293e5ad1-8873-4e8d-b746-595182b46a89",
+          "name": "八级 · 双爵士",
+          "category": "慢搜阵容",
+          "notes": "加里奥上场开双爵士，主唱只有三个。",
+          "revision": 1,
+          "updatedAt": "2026-12-12T06:15:37+00:00",
+          "sectionId": "frontman-ashe",
+          "pieces": [
+            {
+              "instanceId": "2dcd20df-c0a7-41bb-83d0-22d62e2821de",
+              "unitId": "seraphine",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "c74af0da-0a99-4286-ab0d-158b91fed78e",
+              "unitId": "illaoi",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "f5658bfb-308c-4f45-8631-852ce204b427",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "0c004e58-9e5e-45b0-b4cd-1ce097f86c1d",
+              "unitId": "taric",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c9aec0de-23c1-49b9-9428-b05ff79ea725",
+              "unitId": "renekton",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9929a741-f9fc-428c-b82b-97fbd8a920b3",
+              "unitId": "braum",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4ccab1e3-43be-4eb3-a448-5764441f54cd",
+              "unitId": "bard",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "932d8d08-7350-4140-ac00-e9af76d8acd5",
+              "unitId": "galio",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          },
+          "boardRole": "stage"
+        },
+        {
+          "id": "ac438846-093e-4f61-b242-1b675657c32b",
+          "name": "九级 · 四主唱",
+          "category": "慢搜阵容",
+          "notes": "补努努和威朗普开四主唱，没来先用斯维因或希瓦娜。",
+          "revision": 1,
+          "updatedAt": "2026-12-12T06:15:37+00:00",
+          "sectionId": "frontman-ashe",
+          "pieces": [
+            {
+              "instanceId": "21c5f00a-8258-499a-bc67-1356aa671ebe",
+              "unitId": "seraphine",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "3dfdc46d-1e18-4e5c-ae03-944eef65979e",
+              "unitId": "illaoi",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "9fe0e4dc-a884-4737-ab53-8c8e7a926978",
+              "unitId": "ashe",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "d1176495-e306-4d80-95bf-715dc1e65a64",
+              "unitId": "taric",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "67fbd718-97f4-4a31-ac18-3847a17ef4bb",
+              "unitId": "renekton",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0de89488-f9b9-4d04-bbc2-04d44e08722f",
+              "unitId": "braum",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6ecb94cf-eb60-4362-9d91-32a996e15d71",
+              "unitId": "bard",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "91374e03-34a5-4d58-905c-c156dd86be3e",
+              "unitId": "galio",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "da342a0c-d174-4299-ba6b-9450275adc17",
+              "unitId": "nunu-willump",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "maracas": 15
+          },
+          "boardRole": "stage"
+        }
+      ],
+      "team": {
+        "id": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+        "name": "六级追三",
+        "category": "慢搜阵容",
+        "notes": "3-2 拉六，先搜两星艾希、俄洛伊稳血，再卡 50 金追这两张三星。",
+        "revision": 1,
+        "updatedAt": "2026-12-12T06:15:37+00:00",
+        "sectionId": "frontman-ashe",
+        "pieces": [
+          {
+            "instanceId": "d74f30a4-11bd-4cad-93c4-4efd8ca8b397",
+            "unitId": "seraphine",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "b6370369-2297-4e3c-83fd-46a3ab573680",
+            "unitId": "illaoi",
+            "position": 3,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_FrozenHeart",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "6f6cd788-8a97-4551-978b-daccfbe2ef0e",
+            "unitId": "ashe",
+            "position": 21,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_LastWhisper"
+            ]
+          },
+          {
+            "instanceId": "bcfc0148-87e8-496f-97a7-18911d9c0921",
+            "unitId": "taric",
+            "position": 10,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "48710f0e-f5a3-4eb2-b7a1-b5589ae5cb6d",
+            "unitId": "renekton",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "47fb0a42-0c8a-401c-9546-2af30f34b749",
+            "unitId": "braum",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          }
+        ],
+        "instrumentPositions": {
+          "maracas": 15
+        }
+      },
+      "primaryTeamId": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+      "stageTeamIds": [
+        "2228c717-f51c-4b9c-acd1-05f2b4c1e8b8",
+        "293e5ad1-8873-4e8d-b746-595182b46a89",
+        "ac438846-093e-4f61-b242-1b675657c32b"
+      ],
+      "summaryBlockId": "frontman-ashe-intro"
     },
     {
       "id": "sample-block-1090",
