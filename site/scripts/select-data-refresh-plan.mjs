@@ -89,11 +89,54 @@ export async function regularSlotClaimed(slot, api) {
   return !pending;
 }
 
-export async function planRegularSlot({ dispatchSlot, dispatchProfile, now }, api) {
+async function requireInterruptedSlot(slot, { repository, token, runId, fetcher = fetch }) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !token || !/^\d+$/.test(runId)) throw new Error("缺少核实续跑所需的运行信息");
+  const read = async path => {
+    const response = await fetcher(`https://api.github.com/repos/${repository}/actions/${path}`, {
+      headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error("无法核实原档，不续跑");
+    return response.json();
+  };
+  const query = new URLSearchParams({ branch: "main", created: ">=" + new Date(slot.start).toISOString(), per_page: "100" });
+  const list = await read("workflows/data-refresh.yml/runs?" + query);
+  if (list.total_count !== list.workflow_runs.length) throw new Error("运行记录不完整，不续跑");
+  const claims = [];
+  for (const run of list.workflow_runs) {
+    if (String(run.id) === String(runId) && run.run_attempt === 1) continue;
+    if (run.status !== "completed") throw new Error("仍有在途任务，不续跑");
+    const result = await read(`runs/${run.id}/jobs?filter=all&per_page=100`);
+    if (result.total_count !== result.jobs.length) throw new Error("步骤记录不完整，不续跑");
+    for (const job of result.jobs) {
+      if (job.name !== "refresh") continue;
+      if (!Array.isArray(job.steps)) throw new Error("缺少原档步骤，不续跑");
+      const success = name => job.steps.some(step => step.name === name && step.conclusion === "success");
+      if (success("Collect verified data for local review") || success("Upload data candidate") || success("记录常规档有效回执")) {
+        throw new Error("本档窗口已有采集或回执，不续跑");
+      }
+      if (success(regularMarker(slot.key))) claims.push(job);
+    }
+  }
+  const job = claims[0];
+  const setupFailed = job?.steps.some(step => ["Install Python collector dependencies", "Install Playwright Chromium"].includes(step.name)
+    && ["failure", "cancelled"].includes(step.conclusion));
+  const networkFailed = job?.steps.some(step => step.name === "采集前网络中断" && step.conclusion === "success");
+  if (claims.length !== 1 || !["failure", "cancelled"].includes(job.conclusion) || !(setupFailed || networkFailed)) {
+    throw new Error("只允许安装或采集前网络中断的已领取档位续跑一次，门禁失败须人工复核");
+  }
+}
+
+export async function planRegularSlot({ dispatchSlot, dispatchProfile, now, recover = false }, api) {
+  if (recover && (!dispatchSlot || dispatchSlot === "auto")) throw new Error("受控续跑须指定明确 UTC 原档");
   if (dispatchSlot === "auto" && dispatchProfile === "launch") return {};
   const slot = regularRefreshSlot({ dispatchSlot, dispatchProfile, now });
   if (!slot) return dispatchSlot === "auto" ? { notice: "当前没有处于 45 分钟窗口内的常规采集档位，跳过本次派发" } : {};
 
+  if (recover) {
+    if (slot.expired) throw new Error("已超过 45 分钟续跑窗口");
+    await requireInterruptedSlot(slot, api);
+    return { slot };
+  }
   if (await regularSlotClaimed(slot, api)) {
     return { notice: `${slot.key} 已派采，同一档仅执行一次` };
   }
@@ -179,8 +222,10 @@ async function main() {
   }
   const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
   const { DISPATCH_PROFILE, DISPATCH_SLOT, GITHUB_REPOSITORY, LAUNCH_READ_TOKEN, GITHUB_OUTPUT } = process.env;
-  const api = { repository: GITHUB_REPOSITORY, token: LAUNCH_READ_TOKEN };
-  const { slot, notice } = await planRegularSlot({ dispatchSlot: DISPATCH_SLOT, dispatchProfile: DISPATCH_PROFILE }, api);
+  const api = { repository: GITHUB_REPOSITORY, token: LAUNCH_READ_TOKEN, runId: process.env.GITHUB_RUN_ID };
+  const recover = process.env.RECOVER_SLOT === "true";
+  if (recover && read("current-patch").launchTransition) throw new Error("开服档沿用专用补采机制");
+  const { slot, notice } = await planRegularSlot({ dispatchSlot: DISPATCH_SLOT, dispatchProfile: DISPATCH_PROFILE, recover }, api);
   if (notice) {
     console.log(`::notice::${notice}`);
     return;

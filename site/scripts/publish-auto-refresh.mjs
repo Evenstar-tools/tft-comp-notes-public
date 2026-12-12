@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { preflightReason, readPublishedFamily, verifyRefreshChanges } from "./check-auto-refresh.mjs";
 import { checkUpstream } from "./check-refresh-alerts.mjs";
+import { isolationCapacity } from "./refresh-cohort.mjs";
 import { describeIsolatedFamily } from "./family-review.mjs";
 import { publishedBoardQueryConflict } from "./run-conditional-refresh.mjs";
 
@@ -49,7 +50,9 @@ export function refreshPrBody({ profile, current, family, receipt, runUrl }) {
   return [
     `本批自动采集 ${profile}。版本 ${current.label}，构建 ${current.build}，采样时间 ${family.updatedAt}。`,
     `采集模块 ${receipt.modules.join("、")}。先核对逐盘查询和正式盘，再按当前主线通过完整 CI 后合并。`,
-    isolated.length && ["### 本轮隔离体系", "", ...isolated].join("\n"),
+    isolated.length && ["### 本轮隔离体系", "",
+      isolationCapacity(isolated.length, family.rows.length + (family.smallSamples?.length ?? 0) + isolated.length),
+      "", ...isolated].join("\n"),
     runUrl && `[采集运行及回执](${runUrl})`,
   ].filter(Boolean).join("\n\n");
 }
@@ -133,9 +136,9 @@ async function confirmMerge(url, head) {
   throw new Error("GitHub 尚未读回这笔合并");
 }
 
-function waitForProduction() {
+function waitForProduction(receiptPath) {
   const verifier = fileURLToPath(new URL("./verify-automatic-data-live.mjs", import.meta.url));
-  const result = invoke(process.execPath, ["--experimental-strip-types", verifier, "--candidate", repoRoot, "--timeout-ms", "420000"], 445_000);
+  const result = invoke(process.execPath, ["--experimental-strip-types", verifier, "--candidate", repoRoot, "--receipt", receiptPath, "--timeout-ms", "420000"], 445_000);
   process.stdout.write(result.stdout ?? "");
   process.stderr.write(result.stderr ?? "");
   if (result.status !== 0) throw new Error("本批已合入 main，正式域名数据仍待核实，见回查结果");
@@ -209,7 +212,7 @@ async function main() {
   gh("pr", "merge", url, "--squash", "--match-head-commit", head);
   const merge = await confirmMerge(url, head);
   console.log(`已合并到公开 main ${merge} · ${url}，等待正式域名读回`);
-  waitForProduction();
+  waitForProduction(receiptPath);
   console.log(`EdgeOne 正式域名回查完成 · ${url}`);
 }
 

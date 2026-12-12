@@ -121,7 +121,7 @@ export function verifyAlignment(files, summary) {
   }
 }
 
-export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, checkTrends = false, familyChanged = false, cohort } = {}) {
+export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, publishedTrend, checkTrends = false, familyChanged = false, cohort } = {}) {
   if (time(candidate.updatedAt) < time(baseline.updatedAt)) {
     throw new Error("候选体系样本早于已发布批次");
   }
@@ -190,9 +190,16 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, c
     if (familyChanged && time(separateWindow ? newest.familyUpdatedAt : newest.capturedAt) !== time(candidate.updatedAt)) {
       throw new Error("候选趋势最新批次与体系战绩采样时间不一致");
     }
-    if (familyChanged && (trend.series ?? []).some(series => (series.points ?? [])
-      .some(point => point.batchId === newest.id && isolated.has(String(point.clusterId))))) {
-      throw new Error("候选趋势批次仍包含隔离体系采样点");
+    const previous = new Map((publishedTrend?.series ?? []).map(series =>
+      [series.id, new Map(series.points.map(point => [point.batchId, point]))]));
+    for (const series of trend.series ?? []) {
+      for (const point of series.points ?? []) {
+        if (!isolated.has(String(point.clusterId))) continue;
+        const published = previous.get(series.id)?.get(point.batchId);
+        if ((familyChanged && point.batchId === newest.id) || !isDeepStrictEqual(point, published)) {
+          throw new Error(`候选趋势批次仍包含隔离体系采样点：${point.clusterId}，${point.batchId}`);
+        }
+      }
     }
     const recordedSeries = new Set((trend.series ?? [])
       .filter(series => (series.points ?? []).some(point => point.batchId === newest.id))
@@ -249,6 +256,7 @@ export function verifyRefreshChanges(profile, receiptPath) {
   verifyFamilyContinuity(baseline, family, {
     bindings,
     trend,
+    publishedTrend: committedJson("site/data/comp-trends.json"),
     cohort: refreshCohort(readJson(dataUrl("current-patch.json"))),
     checkTrends: files.includes("site/data/comp-trends.json"),
     familyChanged: files.includes("site/data/guide-family-stats.json"),

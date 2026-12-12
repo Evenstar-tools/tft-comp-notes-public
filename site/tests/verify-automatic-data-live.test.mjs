@@ -22,6 +22,7 @@ async function verify(responses, candidate = expected) {
       assert.equal(options.cache, "no-store");
       assert.equal(options.method, undefined); // Fetch's read-only GET default.
       const response = responses[Math.min(tick / 10, responses.length - 1)];
+      if (url.pathname === "/api/health/data") return Response.json({ modules: response.modules }, { status: 503 });
       if (response.unavailable) return new Response("unavailable", { status: 503 });
       return url.pathname === "/api/guides/catalog" ? Response.json(response.catalog ?? catalog) : new Response(response.home);
     },
@@ -91,4 +92,19 @@ test("keeps old, ambiguous and wrong-season evidence distinguishable at the read
   assert.equal(conflicting.state, "ambiguous-sample");
   const wrongEdition = await verify([{ catalog: { ...catalog, seasonId: "s19-live-19.2.0.6059170" }, home: badge() + sample() }]);
   assert.equal(wrongEdition.state, "different-build");
+});
+
+test("a fresh homepage cannot hide old gear, but fast refreshes only check their own receipts", async () => {
+  const receipt = { sampledAt: family.updatedAt, records: 1, games: 120, example: { key: "cloak", games: 120 } };
+  const row = { id: "item-wearers", ok: true, sampledAt: receipt.sampledAt, receipt };
+  const matched = { ...row, id: "guide-family-stats" };
+  const response = { home: badge() + sample(), modules: [matched, { ...row, receipt: { ...receipt, games: 99 } }] };
+  const modules = { [matched.id]: receipt, [row.id]: receipt };
+  const mismatch = await verify([response], { ...expected, modules });
+  assert.equal(mismatch.state, "partial");
+  assert.deepEqual(mismatch.failedModules, [row.id]);
+  assert.equal((await verify([response], { ...expected, modules: { [matched.id]: receipt } })).state, "exact");
+  const later = "2026-12-02T02:55:25.153Z";
+  response.modules[1] = { ...row, sampledAt: later, receipt: { ...receipt, sampledAt: later } };
+  assert.equal((await verify([response], { ...expected, modules })).state, "superseded");
 });

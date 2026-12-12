@@ -32,12 +32,16 @@ test("攻略铅笔：云端草稿隔离、发布读回及编辑器重发保留�
     await editBar(savedOwner).getByRole("status").filter({ hasText: "已发布" }).waitFor();
 
     await goto(guest, path);
-    await guest.getByRole("main").getByText(copy).waitFor();
+    await guest.getByRole("region", { name: "节奏与解锁要点" }).getByText(copy).waitFor();
+    await guest.setViewportSize(mobile);
+    await guest.locator(".guide-stage-brief").getByText(copy).waitFor();
+    assert.equal(await guest.getByRole("main").getByText(copy).filter({ visible: true }).count(), 1);
+    await guest.setViewportSize({ width: 1440, height: 900 });
     const update = await openEditorPublish(savedOwner, board.id, true);
     await update.getByText(/标题和正文已上线/).waitFor();
     assert.equal(await publishEditorGuide(update, true), path);
     await goto(guest, path);
-    await guest.getByRole("main").getByText(copy).waitFor();
+    await guest.getByRole("region", { name: "节奏与解锁要点" }).getByText(copy).waitFor();
   });
 });
 

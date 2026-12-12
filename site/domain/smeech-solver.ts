@@ -5,7 +5,7 @@ import { canonicalGuidePath, guidePublicSlug } from "./guide-slugs.ts";
 import { isSmeechCandidate, isSmeechFrontline } from "./smeech-links.ts";
 import { confirmedTraitLevel } from "./trait-activation.mjs";
 import { hasUnlockCondition } from "./unlocks.ts";
-import type { Season } from "./types";
+import type { Team, Piece, Season } from "./types";
 
 export type SmeechInput = {
   handUnitIds: string[];
@@ -114,6 +114,40 @@ export function smeechPlannerPath(input: SmeechInput) {
   if (input.medleyGroup !== undefined && !input.requireMedley3) params.set("keepMedley", "0");
   if (!input.preferFourCost) params.set("fourCost", "0");
   return "/combos" + (params.size ? "?" + params : "");
+}
+
+// Keep the canonical, bounded planner URL as the condition snapshot. Recompute the
+// target from the selected roster rather than trusting a count in a shared link.
+export function comboPlanFor(team: Team, from: string | null): Team["comboPlan"] {
+  if (!from || from.length > 2048 || !/^\/combos(?:\?|$)/.test(from) || team.pieces.length < 9) return;
+  const input = parseSmeechParams(new URLSearchParams(from.slice(7)));
+  if (input.crown !== (team.pieces.length === 10)) return;
+  const target = smeechRosterCheck({ ...input, handUnitIds: team.pieces.map(p => p.unitId) }).active;
+  if (target) return { v: 1, from: smeechPlannerPath(input), target };
+}
+
+export function comboRequirements(plan?: Team["comboPlan"]) {
+  if (plan?.v !== 1) return;
+  const input = parseSmeechParams(new URLSearchParams(plan.from.slice(7)));
+  return { ...input, members: input.medleyGroup ? medleyGroups.get(input.medleyGroup) : undefined };
+}
+
+export function missingEmblems(pieces: Piece[], requested: readonly string[]) {
+  const missing = [...requested];
+  const worn = new Set<string>();
+  for (const piece of pieces) {
+    const unit = season.units.find(row => row.id === piece.unitId);
+    if (!unit) continue;
+    for (const id of piece.items) {
+      if (!id.startsWith("emblem-")) continue;
+      const trait = id.slice(7), index = missing.indexOf(trait);
+      const holder = unit.nameEn + ":" + trait;
+      if (index < 0 || unit.traits.includes(trait) || worn.has(holder)) continue;
+      worn.add(holder);
+      missing.splice(index, 1);
+    }
+  }
+  return missing;
 }
 
 export function findSmeechMedleyGuide(guides: readonly SmeechGuideBoard[]): SmeechGuideLink | undefined {

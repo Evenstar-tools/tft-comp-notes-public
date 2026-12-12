@@ -4,7 +4,6 @@ import { unitMap } from "@/data";
 import { akaliForms, mixedForms, usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
 import { storeGuideBoardSource } from "../guide-board-transfer";
-import { writeOwnerDraft } from "../owner-draft-storage";
 import { same } from "./editor-shared";
 import type { EditorState } from "./useEditorState";
 import type { EditorWorkspace } from "./useEditorWorkspace";
@@ -22,7 +21,7 @@ export function EditorNotices({
   workspace: Pick<EditorWorkspace, "selectedId" | "selected" | "setSelectedId" | "wantedForm" | "setWantedForm">;
   source: EditorSource;
   persistence: Pick<EditorPersistence,
-    "known" | "dirty" | "busy" | "restore" | "setRestore" | "saveNow" | "publishGuideNow" | "activate" |
+    "known" | "dirty" | "busy" | "restore" | "discardDraft" | "saveNow" | "publishGuideNow" | "activate" |
     "draftChecked" | "playerGuideCopy" | "run" | "save" | "finishImport" | "pendingOpen" | "setPendingOpen" | "open" |
     "incomingUnitId" | "incomingTeamId" | "incomingTeam" | "pendingTeam" | "saved" | "handledTeam" | "receipt">;
   board: Pick<EditorBoard, "resetGuideBoard" | "resolveForm">;
@@ -39,7 +38,7 @@ export function EditorNotices({
     copyQuery, copyError, setRetryCopy, importKey, incomingDraft, handledImport, guideBoardId, comboOrigin,
   } = source;
   const {
-    known, dirty, busy, restore, setRestore, saveNow, publishGuideNow, activate,
+    known, dirty, busy, restore, discardDraft, saveNow, publishGuideNow, activate,
     draftChecked, playerGuideCopy, run, save, finishImport, pendingOpen, setPendingOpen, open,
     incomingUnitId, incomingTeamId, incomingTeam, pendingTeam, saved, handledTeam, receipt,
   } = persistence;
@@ -105,10 +104,7 @@ export function EditorNotices({
           <button
             type="button"
             className="btn ghost sm"
-            onClick={() => {
-              setRestore(null);
-              writeOwnerDraft(localStorage, null, false);
-            }}
+            onClick={() => discardDraft()}
           >
             丢弃
           </button>

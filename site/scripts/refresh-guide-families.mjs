@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { changeSignals, compatibleFamilyBoard, exactFamilyBoardSignature, heroAugmentSourceUnits, makeReviewQueue, matchBoundCluster, sourceProfile } from "./family-review.mjs";
 import { crossCheck } from "./family-evidence.mjs";
 import { saveCompTrendBatch } from "./refresh-comp-trends.mjs";
-import { familyIsolationLimit, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
+import { familyIsolationLimit, isolationCapacity, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 import { refreshNativeGuideConditions } from "./native-guide-conditions.mjs";
 import { rankFromUrl } from "../domain/rank-scope.mjs";
 
@@ -179,6 +179,12 @@ for (const b of bindings.rows) {
     isolate(b, group, match, "主盘已变或应独立检索");
     continue;
   }
+  if (published.isolatedBindings?.some(row => row.clusterId === b.clusterId)) {
+    const evidence = { id: b.clusterId, guide: b.name, teamId: b.teamId, reason: "原隔离体系重新匹配",
+      match: match.status, roster: match.roster, added: match.added, removed: match.removed };
+    review.push(evidence);
+    console.log("体系恢复复核依据 " + JSON.stringify(evidence));
+  }
   if (match.status === "drift") {
     review.push({id:b.clusterId,guide:b.name,reason:match.reason,roster:match.roster,added:match.added,removed:match.removed});
   }
@@ -249,6 +255,18 @@ for (const entry of queue.normal) entry.verification = crossCheck(evidence,entry
 const reviewSnapshot={...observation,...delta,review,queue,matchQueue:observation.queue,catalogPublishedAt:catalog.publishedAt,
   catalogBoards:publicBoards.length,sourceUrl,statsUrl};
 await writeJson(reviewPath,reviewSnapshot);
+const capacity = isolationCapacity(isolatedBindings.length, bindings.rows.length);
+// Only export public binding fields. The complete local review includes the catalog, URLs and raw groups.
+const holds = new Set(bindings.rows.filter(row => row.reviewHold).map(row => row.clusterId));
+const diagnostics = review.filter(row => row.status === "待复核" || modelChanged)
+  .map(({ id, guide, reason, roster, sourceCarries, added, removed }) => ({
+    id, guide, reason, roster, sourceCarries, added, removed, reviewHold: holds.has(id),
+    reviewer: holds.has(id) ? "站主暂缓，须站主核定" : "数据维护人复核后交站主核定",
+  }));
+await writeJson(resolve(dirname(reviewPath), "diagnostics/review.json"), {
+  patch, model: model.cluster_id, updatedAt, capacity, review: diagnostics,
+});
+if (isolatedBindings.length) console.warn(capacity);
 const inGrace = Date.parse(updatedAt) >= patchStart && Date.parse(updatedAt) < patchStart + 12 * 60 * 60 * 1000;
 if (modelChanged || (!rows.length && !(inGrace && smallSamples.length))) {
   throw Error("没有可沿用的体系映射。请查复核清单并校对新模型后重跑。");

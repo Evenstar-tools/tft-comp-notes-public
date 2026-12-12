@@ -431,8 +431,8 @@ export function ownerContentLabel(target: OwnerContentTarget) {
   return "home" in target ? "首页推荐" : "announcement" in target ? "版本公告" : "攻略棋盘";
 }
 
-export async function readOwnerContentHistory(publication: Publication, target: OwnerContentTarget) {
-  return readContentHistory<OwnerContentMutation["fields"]>(await ownerHistoryContext(publication, target));
+export async function readOwnerContentHistory(publication: Publication, target: OwnerContentTarget, params?: URLSearchParams) {
+  return readContentHistory<OwnerContentMutation["fields"]>(await ownerHistoryContext(publication, target), params);
 }
 
 export async function restoreOwnerContent(
@@ -637,8 +637,8 @@ async function readPublishedOwnerRows() {
   return results;
 }
 
-export async function exportPublishedOwnerEdits(publication: Publication) {
-  const { home, guides, announcements, overlays } = publishedOwnerEdits(publication, await readPublishedOwnerRows());
+export async function exportPublishedOwnerEdits(publication: Publication, rows?: PublishedOwnerRow[]) {
+  const { home, guides, announcements, overlays } = publishedOwnerEdits(publication, rows ?? await readPublishedOwnerRows());
   return { home, guides, announcements, ...(overlays.length && { guideOverlays: overlays.map(({ section, edits }) =>
     exportGuideOverlays(section, edits, overlaySeason(publication, section))) }) };
 }

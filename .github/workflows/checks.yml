@@ -56,7 +56,10 @@ jobs:
       - name: Verify production build
         env:
           NODE_OPTIONS: ''
-        run: npx next build --webpack
+        run: |
+          start=$SECONDS
+          npx next build --webpack
+          echo "domain-tests · Node $(node --version) · 生产构建 $((SECONDS-start)) 秒" >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: e2e
@@ -75,8 +78,19 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Read deployed Node version
+        id: production-runtime
+        run: echo "version=$(jq -er '.nodeVersion' edgeone.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.production-runtime.outputs.version }}
       - name: Build production site
-        run: npx next build --webpack
+        env:
+          NODE_OPTIONS: ''
+        run: |
+          start=$SECONDS
+          npx next build --webpack
+          echo "e2e · Node $(node --version) · 生产构建 $((SECONDS-start)) 秒" >> "$GITHUB_STEP_SUMMARY"
       - name: Run browser tests
         run: npm run test:e2e
       - name: Upload browser diagnostics

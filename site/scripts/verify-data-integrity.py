@@ -415,6 +415,10 @@ def check_module(module, data, current, effective, aligned_check, warnings, erro
     captured = timestamp(value) if time_key != "date" else sample_date(value)
     if captured is None:
         errors.append(f"{name}：{time_key} 采样时间无效")
+    if module == "guide-placement" and "fullUpdatedAt" in data:
+        full_time = timestamp(data["fullUpdatedAt"])
+        if not full_time or full_time.astimezone(timezone.utc).date() != captured:
+            errors.append(f"{name}：完整日更时间与 UTC 采样日不符")
     utc8 = captured.astimezone(UTC8).isoformat() if isinstance(captured, datetime) else None
     scope, queue, patch = module_scope(module, data, metadata)
     build = metadata.get("build")
@@ -1802,6 +1806,9 @@ def placement_observations(snapshot):
 
 
 def check_placement_observations(previous, current, errors):
+    old_time, new_time = timestamp(previous.get("fullUpdatedAt")), timestamp(current.get("fullUpdatedAt"))
+    if old_time and (not new_time or new_time < old_time):
+        errors.append("data/guide-placement.json：完整日更时间缺失或倒退")
     before = placement_observations(previous)
     for key, samples in placement_observations(current).items():
         # The same query can appear under multiple labels. Match newest with newest first.
@@ -1810,6 +1817,17 @@ def check_placement_observations(previous, current, errors):
             if sampled < old_day:
                 errors.append(f"data/guide-placement.json.records[{index}] ({key[0]})："
                               f"同口径采样时间倒退（{old_day} → {sampled}）")
+
+
+def check_isolated_trend_changes(previous, candidate, family, errors):
+    isolated = {str(row["clusterId"]) for row in family.get("isolatedBindings", [])}
+    published = {(series["id"], point["batchId"]): point
+                 for series in previous.get("series", []) for point in series.get("points", [])}
+    for series in candidate.get("series", []):
+        for point in series.get("points", []):
+            if (str(point.get("clusterId")) in isolated
+                    and point != published.get((series.get("id"), point.get("batchId")))):
+                errors.append(f"data/comp-trends.json：隔离体系 {point['clusterId']} 不得新增或重写趋势点 {point.get('batchId')}")
 
 
 def check_release_inventory(base, patch, modules, errors):
@@ -1845,6 +1863,9 @@ def check_release_inventory(base, patch, modules, errors):
             for entry in modules:
                 module = entry["id"]
                 previous_module = read_base(module)
+                if module == "comp-trends":
+                    check_isolated_trend_changes(previous_module, read_json("data/comp-trends.json", dict, errors),
+                                                 read_json("data/guide-family-stats.json", dict, errors), errors)
                 if entry["alignment"] == "pending" and previous_module.get("sampleStatus") != "pending":
                     errors.append(f"data/{module}.json：已采集的数据不能退回待采集")
                 old = check_module(module, previous_module, {}, None, False, [], [])

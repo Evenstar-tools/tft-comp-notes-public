@@ -34,8 +34,25 @@ test("发布管理：仓库模式锁定整篇发布，快照模式同步、发�
     const draftTab = manageTabs(owner).getByRole("button", { name: "飞书待发布章节" });
     await draftTab.click();
     const sync = owner.getByRole("button", { name: "同步飞书草稿", exact: true });
+    let submitted = 0;
+    let failRead = false;
+    await owner.route("**/api/publication", async route => {
+      if (route.request().method() === "POST") {
+        submitted++;
+        failRead = true;
+      } else if (failRead) {
+        failRead = false;
+        return route.fulfill({ status: 200, contentType: "text/html", body: "read unavailable" });
+      }
+      await route.continue();
+    });
     await sync.click();
+    await owner.getByRole("status").filter({ hasText: "已提交，等待核对" }).waitFor();
+    assert.equal(await sync.isDisabled(), true);
+    await owner.getByRole("button", { name: "重新读取", exact: true }).click();
     await owner.getByRole("status").filter({ hasText: "飞书草稿已同步" }).waitFor();
+    assert.equal(submitted, 1);
+    await owner.unroute("**/api/publication");
     await site.assertFakeFeishuRead();
     const { draft, liveSource } = await api(owner, "/api/publication");
     assert.equal(liveSource, "repository");

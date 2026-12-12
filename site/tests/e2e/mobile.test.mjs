@@ -104,6 +104,25 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await guest.getByRole("heading", { level: 1 }).waitFor();
     await assertNoHorizontalOverflow(guest);
 
+    await goto(guest, "/guides/frontman-ashe?team=lv6");
+    const phases = guest.getByRole("group", { name: "运营阶段", exact: true });
+    const steps = phases.getByRole("button");
+    assert.equal(await steps.count(), 4);
+    const jazz = steps.filter({ hasText: "八级" });
+    await jazz.click();
+    await guest.waitForURL("**/guides/frontman-ashe?team=lv8");
+    assert.equal(await jazz.getAttribute("aria-pressed"), "true");
+    await assertNoHorizontalOverflow(guest);
+
+    await steps.first().click();
+    await guest.getByRole("button", { name: "阵容一图流", exact: true }).click();
+    await guest.getByRole("button", { name: "完整攻略", exact: true }).click();
+    const stages = guest.getByRole("group", { name: "过渡棋盘" }).getByRole("checkbox");
+    assert.equal(await stages.count(), 3);
+    for (const stage of await stages.all()) await stage.check();
+    await guest.getByRole("button", { name: /预览 .*四主唱/ }).first().click();
+    await assertNoHorizontalOverflow(guest);
+
     const owner = await site.newPage("mobile-owner", { viewport: mobile });
     await signIn(owner);
     await owner.getByText("暂无已保存的网页草稿。").waitFor();

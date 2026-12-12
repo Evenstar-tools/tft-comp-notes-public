@@ -11,10 +11,10 @@ import { trackToolAction } from "@/lib/analytics";
 import { MatrixDialog } from "./MatrixDetails";
 import "./guide-poster-view.css";
 
-export function GuidePoster({ section, team, data, variants, pickVariant, setDefault, initialShare, boardLink, close }: {
+export function GuidePoster({ section, team, data, variants, pickVariant, setDefault, initialShare, boardLink, playerBoard, close }: {
   section?: Section; team: Team; data: Season; variants?: PosterVariant[];
   pickVariant?: (variant: PosterVariant, format: PosterFormat) => void;
-  setDefault?: (format: PosterFormat) => void; initialShare?: PosterShare; boardLink?: string; close: () => void;
+  setDefault?: (format: PosterFormat) => void; initialShare?: PosterShare; boardLink?: string; playerBoard?: boolean; close: () => void;
 }) {
   const [format, setFormat] = useState<PosterFormat>(() => initialShare?.format ?? defaultPosterFormat(team, section));
   const [selection, setSelection] = useState<{ teamId: string; ids: string[] } | undefined>(() =>
@@ -170,11 +170,12 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
         </fieldset>}
         {(canSetDefault || shareLink || canShare || !!operations.length) && <div className="poster-side-tools">
           {(canSetDefault || shareLink || canShare) && <div className="poster-secondary">
-            {shareLink && <button type="button" className="poster-default" onClick={copyPosterLink}>
-              <Link2 size={16} aria-hidden />复制链接
-            </button>}
+            {playerBoard && <small>当前图片保留本机改动，链接打开官方原盘。</small>}
             {canShare && <button className="poster-default" type="button" onClick={shareImage}>
               <Share2 size={16} aria-hidden />分享图片
+            </button>}
+            {shareLink && <button type="button" className="poster-default" onClick={copyPosterLink}>
+              <Link2 size={16} aria-hidden />{playerBoard ? "复制官方原盘链接" : "复制链接"}
             </button>}
             {canSetDefault && <button type="button" className="poster-default" onClick={() => setDefault(format)}>设为默认版式</button>}
           </div>}
@@ -189,8 +190,8 @@ export function GuidePoster({ section, team, data, variants, pickVariant, setDef
           {fitQuick ? "放大看" : "看全图"}
         </button>}
         {copiedShare && copiedShare.link === shareLink && (copiedShare.fallback
-          ? <input className="poster-board-link" aria-label="一图流分享链接" value={copiedShare.fallback} readOnly onFocus={event => event.currentTarget.select()} />
-          : <small className="poster-copy-status" role="status">已复制一图流链接</small>)}
+          ? <input className="poster-board-link" aria-label={playerBoard ? "官方原盘链接" : "一图流分享链接"} value={copiedShare.fallback} readOnly onFocus={event => event.currentTarget.select()} />
+          : <small className="poster-copy-status" role="status">{playerBoard ? "已复制官方原盘链接" : "已复制一图流链接"}</small>)}
         {shareError?.job === job && <p className="poster-share-error" role="alert">{shareError.message}</p>}
       </section>
       <div ref={preview} className={`poster-preview poster-preview-${format}${format === "quick" && fitQuick ? " poster-preview-fit" : ""}`} role="region" aria-label="一图流预览" tabIndex={0}>

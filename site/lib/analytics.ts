@@ -301,12 +301,12 @@ export function trackGuideView(input: {
   });
 }
 
-export function trackSearchResults(state: SearchResultState, surface: SearchSurface) {
+export function trackSearchResults(state: SearchResultState, surface: SearchSurface, firstGroup?: string) {
   sendAnalyticsEvent({
     name: "search_results",
     ext1: state,
     ext2: surface,
-    ext3: "",
+    ext3: firstGroup ? normalizeSearchResultType(firstGroup) : "",
   });
 }
 

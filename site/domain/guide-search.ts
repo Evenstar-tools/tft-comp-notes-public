@@ -4,6 +4,7 @@ import { unitSearchNames } from "./unit-search.mjs";
 
 export const guideSearchKey = (line: string) => line.normalize("NFKC").toLowerCase().replace(/[\s·'’()./&_-]/g, "");
 const key = guideSearchKey;
+export const searchQueryLimit = 300;
 
 // Nicknames written on a web guide open its default board.
 export function guideBoardBySearchAlias<T extends Pick<Team, "id">>(sectionId: string, boards: readonly T[], query: string, guideAliases: readonly string[] = []) {
@@ -14,7 +15,31 @@ export function guideBoardBySearchAlias<T extends Pick<Team, "id">>(sectionId: s
 }
 
 export function splitGuideConditions(text: string) {
-  return [...new Set(text.split(/\s*[+＋]\s*(?=[^+＋\s])/).map(part => part.trim()).filter(Boolean))].slice(0, 5);
+  return [...new Set(text.split(/\s*[+＋]\s*(?=[^+＋\s])/).map(part => part.trim()).filter(Boolean))];
+}
+
+export function guideCondition(raw: string) {
+  const exclude = /^(?:排除|剔除|不含|不看)\s*/.exec(raw);
+  const term = raw.slice(exclude?.[0].length ?? 0).replace(/^(?:包含|含(?!棋子|这张棋子))\s*/, "");
+  return { excluded: !!exclude, term, wearer: guideWearerQuery(term) };
+}
+
+export function searchModeSwitch(query: string) {
+  const terms = splitGuideConditions(query);
+  if (terms.length > 1) return { mode: "并列条件", label: "改搜短语", query: terms.join(" ") };
+  const words = query.trim().split(/\s+/);
+  if (words.length > 1 && words.every(word => /[\u3400-\u9fff]/u.test(word))) {
+    return { mode: "完整短语", label: "改用 + 分条件", query: words.join(" + ") };
+  }
+}
+
+const openingKey = (text: string) => key(text).replace(/免费(?:d牌?|刷新(?:商店)?)/g, "免费刷新");
+
+export function openingCondition(query: string) {
+  const term = openingKey(query).replace(/^(?:前期有?|开局有?)/, "");
+  if (!term || !/^(?:免费刷新|选秀前|解锁|连败|连胜|反曲弓开局|天胡|经济强化|经济海克斯|有转职|转职开局|装备开局)/.test(term)) return;
+  return (...fields: (string | undefined)[]) => fields.flatMap(field => field ? statements(field) : [])
+    .find(sentence => openingKey(sentence).includes(term));
 }
 
 export function guideWearerQuery(query: string) {

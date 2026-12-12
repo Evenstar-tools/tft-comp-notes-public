@@ -1,6 +1,6 @@
 import { parseGuideFilters, type GuideFilters } from "./guide-reading.ts";
 
-const filterKeys = ["q", "view", "category", "style", "cost", "sort", "limit", "scope", "exclude", "metric", "direction"] as const;
+const filterKeys = ["q", "view", "category", "style", "cost", "sort", "limit", "scope", "exclude", "metric", "direction", "rating"] as const;
 export type GuideSearchPage = "/" | "/find" | "/search";
 export const guideNavigationChange = "guide-navigation-change";
 

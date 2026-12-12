@@ -1,5 +1,7 @@
 .emblem-page {max-width:1152px;margin-inline:auto;overflow-anchor:none;}
 .emblem-page[data-wearer-view] {max-width:1080px;}
+.emblem-origin {display:inline-flex;align-items:center;min-height:40px;font-size:.875rem;}
+.emblem-result > .emblem-origin {margin-inline:14px;}
 .emblem-heading {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;
   margin-bottom:12px;border-bottom:1px solid var(--line);

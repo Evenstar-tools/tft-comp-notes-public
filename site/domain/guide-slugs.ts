@@ -12,8 +12,16 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e666d64b-7672-4bb1-8cc4-5861f0ea29f2": "lv8",
     "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d": "lv9",
   } },
+  "frontman-ashe": { slug: "frontman-ashe", searchAliases: {
+    "lv6": ["主唱艾希", "芬妮寒冰", "芬尼寒冰", "俄洛伊寒冰", "寒冰主唱", "Frontman Ashe"],
+  }, boards: {
+    "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b": "lv6",
+    "2228c717-f51c-4b9c-acd1-05f2b4c1e8b8": "lv7",
+    "293e5ad1-8873-4e8d-b746-595182b46a89": "lv8",
+    "ac438846-093e-4f61-b242-1b675657c32b": "lv9",
+  } },
   "ocean-ashe-lulu": { slug: "ocean-ashe-lulu", searchAliases: {
-    "lv6": ["冰露", "寒冰露露", "寒冰璐璐", "璐璐艾希", "露露艾希", "艾希露露", "双启动璐璐"],
+    "lv6": ["冰露", "主宰艾希", "主宰冰露", "寒冰露露", "寒冰璐璐", "璐璐艾希", "露露艾希", "艾希露露", "双启动璐璐"],
     "lv8": ["四主宰艾希", "三海艾希璐璐", "四主宰璐璐艾希"],
   }, boards: {
     "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0": "lv6",

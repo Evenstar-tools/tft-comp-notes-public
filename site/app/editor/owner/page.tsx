@@ -16,7 +16,7 @@ export default async function OwnerEditorPage() {
   }
   try {
     const owner = await currentMember();
-    if (owner) return <Editor ownerMode initialTeams={await listTeams(owner.userId)} {...editorLoadout} />;
+    if (owner) return <Editor ownerMode initialOwnerId={owner.userId} initialTeams={await listTeams(owner.userId)} {...editorLoadout} />;
   } catch {
     // The authenticated editor can retry loading the team list after hydration.
   }

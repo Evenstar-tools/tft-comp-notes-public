@@ -44,6 +44,8 @@ export interface ContentBlock {
 }
 export interface Section {
   id: string;
+  /** The web draft revision actually included in this snapshot, if recorded. */
+  webGuideRevision?: number;
   title: string;
   /** First public recording of this guide, independent of later edits. */
   recordedAt?: string;

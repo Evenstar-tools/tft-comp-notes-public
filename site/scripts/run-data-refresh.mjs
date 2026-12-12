@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { mkdtemp, open, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, mkdtemp, open, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
+import { hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -175,19 +175,58 @@ async function checkInputs(catalogFile) {
   }
 }
 
+const lockFile = new URL("data/.data-refresh.lock", root);
+
+async function readLock() {
+  const owner = await readJson("data/.data-refresh.lock").catch(() => null);
+  if (!owner || !Number.isSafeInteger(owner.pid) || owner.pid < 1 ||
+      !Number.isFinite(Date.parse(owner.startedAt)) || typeof owner.host !== "string") {
+    throw new Error("刷新锁缺少有效进程信息，请先人工核实原采集任务和候选文件");
+  }
+  return owner;
+}
+
+async function recoverLock() {
+  // Serialize recovery attempts. A normal refresh can acquire its lock only after the stale file is moved.
+  const guard = new URL(".data-refresh.recovery", lockFile);
+  const handle = await open(guard, "wx");
+  try {
+    const owner = await readLock();
+    if (owner.host !== hostname()) throw new Error("请在原采集主机上核实刷新锁");
+    try {
+      process.kill(owner.pid, 0);
+      throw new Error(`采集进程 ${owner.pid} 仍存活，禁止移除刷新锁`);
+    } catch (error) {
+      if (error.code !== "ESRCH") throw error;
+    }
+    const directory = new URL("outputs/refresh-locks/", root);
+    await mkdir(directory, { recursive: true });
+    const evidence = new URL(`${owner.pid}-${Date.now()}.json`, directory);
+    await rename(lockFile, evidence);
+    console.log(`已保留退出进程的刷新锁 ${fileURLToPath(evidence)}。未改动数据，核对工作树差异与采集回执后再启动。`);
+  } finally {
+    await handle.close();
+    await rm(guard);
+  }
+}
+
 async function execute(steps, catalogFile, options) {
   const byScript = steps.filter(step => step.command && Object.hasOwn(scripts, step.ids[0]));
   const modules = byScript.flatMap(step => step.ids);
-  const lockFile = new URL("data/.data-refresh.lock", root);
   let lock;
   try {
     lock = await open(lockFile, "wx");
   } catch (error) {
-    if (error.code === "EEXIST") throw new Error("已有数据刷新在执行，请等待本轮完成");
+    if (error.code === "EEXIST") {
+      const owner = await readLock();
+      throw new Error(`已有刷新锁 ${owner.host} PID ${owner.pid}，开始于 ${owner.startedAt}，进程退出后可单独运行 --recover-lock`);
+    }
     throw error;
   }
   let coverageDirectory, coverageFile;
   try {
+    await lock.writeFile(JSON.stringify({ host: hostname(), pid: process.pid, startedAt: new Date().toISOString(),
+      profile: options.profile, modules }) + "\n", "utf8");
     await checkInputs(catalogFile);
     if (options.receipt && modules.includes("guide-placement")) {
       coverageDirectory = await mkdtemp(join(tmpdir(), "tft-board-queries-"));
@@ -266,14 +305,18 @@ async function execute(steps, catalogFile, options) {
 
 async function main() {
   const { values } = parseArgs({ options: {
-    status: { type: "boolean" }, json: { type: "boolean" }, verify: { type: "boolean" },
+    "recover-lock": { type: "boolean" }, status: { type: "boolean" }, json: { type: "boolean" }, verify: { type: "boolean" },
     profile: { type: "string" }, module: { type: "string", multiple: true },
     archive: { type: "boolean" }, channel: { type: "string" }, patch: { type: "string" },
     catalog: { type: "string" }, receipt: { type: "string" }, "dry-run": { type: "boolean" }, help: { type: "boolean", short: "h" },
     "board-queries": { type: "string" },
   } });
+  if (values["recover-lock"]) {
+    if (Object.keys(values).length !== 1) throw new Error("--recover-lock 必须单独执行");
+    return recoverLock();
+  }
   if (values.help) {
-    console.log("node scripts/run-data-refresh.mjs --status [--json] | --verify");
+    console.log("node scripts/run-data-refresh.mjs --status [--json] | --verify | --recover-lock");
     console.log("node scripts/run-data-refresh.mjs (--profile fast|daily|catalog|guides|all | --module <id> ...) [--catalog <file>] [--archive] [--dry-run]");
     console.log("node scripts/run-data-refresh.mjs --archive [--channel pbe | --channel ranked --patch <ver>] [--dry-run]");
     return;

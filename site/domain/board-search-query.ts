@@ -1,8 +1,8 @@
-import { splitGuideConditions } from "./guide-search.ts";
+import { guideCondition, openingCondition, splitGuideConditions } from "./guide-search.ts";
 import { searchLevelToken, siteSearchLevel, type SearchStrategy, type SiteSearchContext } from "./site-search.ts";
 
 export type BoardSearchQuery = NonNullable<SiteSearchContext["boardLookup"]> & {
-  level?: number; name?: string; inherited?: boolean;
+  level?: number; name?: string; inherited?: boolean; invalid?: string;
 };
 
 const strategies: Record<string, SearchStrategy> = {
@@ -20,6 +20,14 @@ function dimensions(text: string) {
   if (rollLevel.test(text)) return { rollLevel: siteSearchLevel(text) };
 }
 
+export const maxBoardConditions = 10;
+
+function checkLimit(query: BoardSearchQuery) {
+  const count = [query.group, query.level, query.rollLevel, ...(query.terms ?? [])].filter(Boolean).length;
+  if (count > maxBoardConditions) query.invalid = `最多同时筛选 ${maxBoardConditions} 项，当前 ${count} 项。请删减后重试，本次未执行筛选。`;
+  return query;
+}
+
 export function boardSearchQuery(input: string, previous?: SiteSearchContext): BoardSearchQuery | undefined {
   const text = input.normalize("NFKC").trim().replace(/[？?！!。]+$/, "");
   if (!text) return;
@@ -28,13 +36,25 @@ export function boardSearchQuery(input: string, previous?: SiteSearchContext): B
     const base = boardSearchQuery(parts[0]);
     const query: BoardSearchQuery = base ?? {};
     const terms = base ? parts.slice(1) : parts;
-    query.terms = [];
+    query.terms = [...(base?.terms ?? [])];
     for (const term of terms) {
-      const scope = dimensions(term);
-      if (scope) Object.assign(query, scope);
-      else query.terms.push(term);
+      const scope = dimensions(term) ?? (strategies[term] ? { group: strategies[term] } : undefined);
+      if (!scope) {
+        query.terms.push(term);
+        continue;
+      }
+      if ("group" in scope) {
+        if (query.group && scope.group !== query.group) return { invalid: "打法条件冲突，请只保留一个打法。" };
+        query.group = scope.group;
+        continue;
+      }
+      if ((scope.level && query.level && scope.level !== query.level) ||
+          (scope.rollLevel && query.rollLevel && scope.rollLevel !== query.rollLevel)) {
+        return { invalid: scope.level ? "人口条件冲突，请只保留一个人口。" : "搜牌等级冲突，请只保留一个等级。" };
+      }
+      Object.assign(query, scope);
     }
-    return query;
+    return checkLimit(query);
   }
 
   const compact = text.replace(/^(?:推荐|找|搜|看看|想看)(?:一下)?\s*/, "").replace(evidenceSuffix, "").trim();
@@ -48,13 +68,15 @@ export function boardSearchQuery(input: string, previous?: SiteSearchContext): B
   const followup = compact.replace(/^(?:那(?:就|只看|看|再看)?|再看|接着看|只看|看)\s*/, "").replace(/(?:呢|吗)$/, "");
   const scope = dimensions(followup);
   if (previous?.boardLookup && /^(?:排除|剔除|不含|不看)\s*\S+$/.test(followup)) {
-    const terms = [...new Set([...(previous.boardLookup.terms ?? []), followup])].slice(-5);
-    return { ...previous.boardLookup, terms, level: previous.level, inherited: true };
+    const terms = [...new Set([...(previous.boardLookup.terms ?? []), followup])];
+    return checkLimit({ ...previous.boardLookup, terms, level: previous.level, inherited: true });
   }
   if (previous?.boardLookup && (scope || evidenceSuffix.test(text))) {
-    return { ...previous.boardLookup, level: previous.level, ...scope, inherited: true };
+    return checkLimit({ ...previous.boardLookup, level: previous.level, ...scope, inherited: true });
   }
   if (scope) return previous?.item || previous?.augmentId ? undefined : scope;
+  const clause = guideCondition(compact);
+  if (clause.wearer || openingCondition(compact) || (clause.excluded && !previous?.item)) return { terms: [compact] };
   const named = levelSuffix.exec(compact);
   if (named) return { name: named[1].trim(), level: siteSearchLevel(named[2]) };
   if (compact && compact !== text && evidenceSuffix.test(text)) return { name: compact };

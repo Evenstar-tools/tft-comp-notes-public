@@ -8,17 +8,19 @@ import { season as currentSeason } from "@/data";
 import familyData from "@/data/guide-family-stats.json";
 import coreData from "@/data/patch-recommendation-stats.json";
 import { displayGuideName, displayTraitNames } from "@/domain/trait-names.mjs";
-import { canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, recommendationGroupAllowsGuide, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
+import { availableRecommendationTierGroups, canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, recommendationGroupAllowsGuide, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectRecommendationRoutes, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
 import { isApprovedSystemSample, placementEvidenceKind } from "@/domain/guide-placement";
 import { guideStatsPortraitIds } from "@/domain/guide-stats-portraits";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
 import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-families";
-import { boardLevel, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, sourceSummary, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
+import { boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, sourceSummary, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
 import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
 import { activeHomeRecommendationOverrides, patchRecommendationLabels, recommendationCardCopy, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
-import { homeGuideFilter, matchesGuideStyle, guideWearerQuery, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
+import { boardSearchQuery } from "@/domain/board-search-query";
+import { makeItemSearchTerms } from "@/domain/item-search";
+import { guideCondition, homeGuideFilter, matchesGuideStyle, openingCondition, searchModeSwitch, searchPhaseNote, splitGuideConditions, guideSearchKey, guideStyleKey } from "@/domain/guide-search";
 import { equippedGuideRoutes, familyNameMatches, homeSearchIntent, matchHomeGuide, searchUnitIds } from "@/domain/home-guide-search";
 import { itemAliases } from "@/domain/roster-import";
 import type { Section } from "@/domain/document";
@@ -31,7 +33,7 @@ import { guideBoardSearchAliases } from "@/domain/guide-slugs";
 import { formatGameCount } from "@/lib/game-count";
 import { HomeGuideBanner } from "./GuideNavigation";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
-import { siteSearchIntent, type SiteSearchResponse } from "@/domain/site-search";
+import { searchQueryLimit, siteSearchIntent, type SiteSearchResponse } from "@/domain/site-search";
 import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
 import { guideCorePlacement, guideDirectoryCorePlacements, type GuideCorePlacement } from "./GuidePlacement";
 import { formationCoreResult } from "./GuideFormationStats";
@@ -172,6 +174,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     if (!archiveReady) setArchiveReady(true);
   }, [archiveReady]);
   const [view, setView] = useState<View>(initialView);
+  const [ratingFilter, setRatingFilter] = useState(initial.rating);
   const [query, setQuery] = useState(initial.q ?? "");
   const [choices, setChoices] = useState<Choices>({
     [initialView]: { category: initial.category ?? "", style: initial.style ?? "", cost: Number(initial.cost) || 0 },
@@ -218,9 +221,19 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const intent = hasUnitQuery || inputIntent.scope !== scope ? inputIntent : { ...inputIntent, scope: "all" as const };
   const conditions = splitGuideConditions(needle);
   const firstCondition = conditions[0] ?? "";
-  const lookupTerm = !latest && scope === "all" && !guideWearerQuery(firstCondition) ? firstCondition : "";
-  const lookup = useSiteSearch(lookupTerm, exclude, initialSearch, initial.exclude, true);
-  const gearHits = !latest && lookup.phase === "ready" ? lookup.result.groups.find(group => group.kind === "gear")?.hits.filter(isHomeGear) ?? [] : [];
+  const modeSwitch = !homeComposing && searchModeSwitch(needle);
+  const queryIssue = conditions.length > 1 ? boardSearchQuery(needle)?.invalid : undefined;
+  const wearerSearch = conditions.map(guideCondition).some(clause => clause.wearer && !clause.excluded);
+  const lookupNeeded = conditions.length === 1 || wearerSearch;
+  const lookupTerm = latest || queryIssue || scope !== "all" ? "" : wearerSearch ? needle :
+    guideCondition(firstCondition).excluded ? "" : firstCondition;
+  const [retry, setRetry] = useState({ term: "", attempt: 0 });
+  const lookup = useSiteSearch(lookupTerm, exclude, initialSearch, initial.exclude, true, {
+    pending: homeComposing && conditions.length === 1, submission: retry.term === lookupTerm && retry.attempt ? { attempt: retry.attempt } : undefined,
+  });
+  const itemTerms = useMemo(() => makeItemSearchTerms(season.items, item => [item.name]), [season]);
+  const [undoQuery, setUndoQuery] = useState<{ previous: string; next: string }>();
+  const gearHits = !latest && !wearerSearch && lookup.phase === "ready" ? lookup.result.groups.find(group => group.kind === "gear")?.hits.filter(isHomeGear) ?? [] : [];
   const selectedGear = gearHits.length === 1 ? gearHits[0] : undefined;
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
@@ -235,6 +248,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const direction = ranking && performance.direction !== (performance.metric === "mean" ? "asc" : "desc") ? performance.direction : undefined;
     return guideNavigationHref("/", {
       view: target === "hero-augments" ? target : undefined, q: query, category: archiveCategory,
+      rating: !ownerEditor.editing && target === "regular" && targetSort === "recommended" && !query ? ratingFilter : undefined,
       style, cost: cost ? String(cost) : undefined, sort: targetSort, scope, exclude, metric, direction,
       limit: targetSort === "latest" && limit === latestExpandedLimit ? "20" : undefined,
     }, fromItem);
@@ -273,6 +287,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       const params = parseGuideFilters(Object.fromEntries(new URLSearchParams(window.location.search)));
       const tab = filterView(params.view);
       setView(tab);
+      setRatingFilter(params.rating);
       setFiltersOpen(false);
       if (isHomeOverview(tab)) return;
       restoredInlineQuery.current = (params.q ?? "").trim() || null;
@@ -493,6 +508,15 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   }
 
   function candidatesFor(entries: typeof visible, terms = conditions, recommendationsOnly = recommended) {
+    if (queryIssue && terms === conditions) return [];
+    const exclusions = new Map(terms.flatMap(term => {
+      const clause = guideCondition(term);
+      if (!clause.excluded) return [];
+      const unitIds = searchUnitIds(clause.wearer?.unit ?? clause.term, season, true);
+      const gear = guideSearchKey(clause.wearer?.item ?? clause.term);
+      const itemIds = new Set(season.items.filter(item => itemTerms(item).some(name => guideSearchKey(name) === gear)).map(item => item.id));
+      return [[term, { unitIds, itemIds }] as const];
+    }));
     return entries.flatMap(entry => {
       const { section, data, teams, filterStyle, augment, searchTopic } = entry;
       const searchFamilies = recommendationsOnly && previousDeadline !== undefined && previousFamilyStats && previousFamilyStats !== homeFamilyStats
@@ -502,14 +526,28 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         (!style || matchesGuideStyle(entry.stylesByBoard.get(board.id) ?? filterStyle, style))), section.ownerPrimaryTeamId);
       if (!searchTeams.length) return [];
       const one = (term: string) => {
-        const part = homeSearchIntent(term, terms.length === 1 ? intent.scope : "all");
+        const clause = guideCondition(term);
+        const part = homeSearchIntent(clause.term, terms.length === 1 ? intent.scope : "all");
         const component = season.items.find(item => item.category === "component" && guideSearchKey(item.name) === guideSearchKey(part.text.replace(/^散件[：:]?\s*/, "")));
         const args: Parameters<typeof matchHomeGuide>[1] = {
-        section, data, catalog: season, teams: searchTeams, style: filterStyle, category: searchTopic, augment, itemAliases, scope: part.scope, families: searchFamilies,
+        section, data, catalog: season, teams: searchTeams, style: filterStyle, category: searchTopic, augment, itemAliases, itemTerms, scope: part.scope, families: searchFamilies,
+        timing: board => decisions.get(`${section.id}:${board.id}`)?.timing ??
+          cardCopies?.authored.find(copy => copy.sectionId === section.id && copy.teamId === board.id)?.timing,
         isTransition: board => guideBoardKind(section, board, teams[0]) === "过渡",
         hasCarrySample: (board, id, stars) => guideCarryRows(data.id, section.id, board.id)
           .some(row => row.carryId === id && row.stars === stars && row.slots === 3 && row.games >= carryMinGames),
         };
+        const excluded = exclusions.get(term);
+        if (excluded) {
+          const { unitIds, itemIds } = excluded;
+          if (clause.wearer && (!unitIds.size || !itemIds.size)) return [];
+          const byBoard = !unitIds.size && !itemIds.size;
+          if (byBoard && !homeGuideFilter(part.text, season) && !openingCondition(part.text)) return [];
+          const removed = byBoard || clause.wearer?.carry ? new Set(matchHomeGuide(part.text, args).map(hit => hit.board.id)) : undefined;
+          return searchTeams.filter(board => removed ? !removed.has(board.id) : !board.pieces.some(piece =>
+            (!unitIds.size || unitIds.has(piece.unitId)) && (!itemIds.size || piece.items.some(id => itemIds.has(id)))))
+            .map(board => ({ board, rank: 1, kind: "board" as const, context: undefined, unitLabel: undefined, namedFamily: false }));
+        }
         if (component) return searchTeams.flatMap(board => {
           const equipped = new Set(board.pieces.flatMap(piece => piece.items ?? []));
           const result = data.items.find(item => equipped.has(item.id) && (item.id===component.id || item.components?.includes(component.id)));
@@ -715,7 +753,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           const hit = route.matches.find(result => result.board.id === teamId) ??
             route.matches.find(result => belongs(result.board));
           if (!hit) continue;
-          const choices = route.teams.filter(board => belongs(board) && boardLevel(route.section, board) === boardLevel(route.section, hit.board));
+          const choices = route.teams.filter(board => belongs(board) && boardLevel(route.section, board) === boardLevel(route.section, hit.board) &&
+            (!needle || route.matches.some(match => match.board.id === board.id)));
           const core = archivePlacements.get(teamId)?.core;
           const rating = matches.find(match => match.team.id === teamId)?.stat ??
             (core?.mean !== undefined ? { ...core, mean: core.mean } : undefined);
@@ -895,7 +934,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         const identity = { sectionId: section.id, teamId: team.id, name };
         const rating = systemCore ? {
           ...identity, url: core.url, games: core.games, mean, topFourRate: core.topFourRate, winRate: core.winRate,
-          sampleScope: [core.patch, core.sampleScope].filter(Boolean).join(" · "),
+          date: core.date, sampleNote: core.sampleNote, sampleScope: [core.patch, core.sampleScope].filter(Boolean).join(" · "),
         } : identity;
         routes.push({ entry, team, rating, familyId: sameSystem?.familyId ?? coreAnchor ?? team.id,
           systemCore: isApprovedSystemSample(core) ? "approved" : systemCore, ...context, override: override?.override,
@@ -997,7 +1036,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       : mergedAnchor && currentHomeEvidence && guideCorePlacement(section, [mergedAnchor], mergedAnchor.id, { boundOnly: true });
     const shownRating = sharedCore && sharedCore.mean !== undefined ? {
       ...rating, ...sharedCore, mean: sharedCore.mean,
-      sampleScope: [sharedCore.patch, sharedCore.sampleScope].filter(Boolean).join(" · "),
+      date: sharedCore.date, sampleNote: sharedCore.sampleNote, sampleScope: [sharedCore.patch, sharedCore.sampleScope].filter(Boolean).join(" · "),
     } : rating;
     const notes = readingNotes(section, team, data);
     const primary = entry.teams[0]?.id === team.id;
@@ -1062,7 +1101,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       .filter(condition => team.conditions || condition.featured || condition.kind === "required");
     const matchesBoard = (copy: { sectionId: string; teamId: string }) => copy.sectionId === section.id && copy.teamId === team.id;
     const selectedCopy = webSelections.has(`${section.id}:${team.id}`) ? cardCopies?.selected.find(matchesBoard) : undefined;
-    const { timing, upgrade } = recommendationCardCopy(decision, cardCopies?.authored.find(matchesBoard), selectedCopy);
+    const copy = recommendationCardCopy(decision, cardCopies?.authored.find(matchesBoard), selectedCopy);
+    const derived = copy.timing === undefined && copy.upgrade === undefined
+      ? guideActionSummary(team.ownerNotes ?? team.notes, 60) : "";
+    const upgrade = copy.upgrade ?? (derived && derived !== opening ? derived : undefined);
+    const timing = copy.timing ?? (upgrade && derived ? displayOpening(opening) : undefined);
     return {
       group, tier: decision?.tier, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
@@ -1092,11 +1135,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     ? candidatesFor(library[isHeroList ? "regular" : "hero-augments"], conditions, false)
       .sort((a,b) => b.rank - a.rank).slice(0, 8)
     : [];
-  const lookupGroups = !latest && lookup.phase === "ready" && conditions.length === 1 && !selectedGear ? lookup.result.groups.filter(group =>
+  const lookupGroups = !latest && lookup.phase === "ready" && lookupNeeded && !selectedGear ? lookup.result.groups.filter(group =>
     group.kind === "gear" || (!equipmentQuery && group.kind !== "guides") || (!recommended &&
     !hasFilter && !displayedCount && !crossTab.length && !equipmentQuery)) : [];
   const showLookup = Boolean(lookupGroups.length || selectedGear);
-  const searching = !latest && conditions.length === 1 && !displayedCount && !crossTab.length && lookup.phase === "loading";
+  const searching = !latest && lookupNeeded && !displayedCount && !crossTab.length && lookup.phase === "loading";
 
   useEffect(() => {
     if (!quickView) {
@@ -1112,22 +1155,23 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   }, [quickView, home]);
 
   const inlineLookupPending = Boolean(
-    lookupTerm &&
-    conditions.length === 1 &&
+    lookupTerm && lookupNeeded &&
     (lookup.phase === "loading" ||
       (lookup.phase === "ready" && (lookup.refreshing || lookup.result.query !== lookupTerm))),
   );
   const inlineLookupErrored = Boolean(
-    lookupTerm && conditions.length === 1 && !displayedCount && !crossTab.length && lookup.phase === "error",
+    lookupTerm && lookupNeeded && (lookup.phase === "error" ||
+      (lookup.phase === "ready" && !lookup.refreshing && lookup.result.unavailable)),
   );
   const inlineHasResults = displayedCount > 0 || crossTab.length > 0 || showLookup;
+  const inlineGroup = displayedCount || crossTab.length ? "guides" : selectedGear ? "gear" : lookupGroups[0]?.kind;
 
   useEffect(() => {
     if (showingTrends || !needle) {
       if (!needle) lastInlineSearchKey.current = null;
       return;
     }
-    if (homeComposing || homeComposingRef.current || searching || inlineLookupPending || inlineLookupErrored) return;
+    if (homeComposing || homeComposingRef.current || searching || inlineLookupPending) return;
     if (restoredInlineQuery.current === needle) {
       lastInlineSearchKey.current = `${view}\0${needle}\0${scope}\0${exclude ?? ""}`;
       return;
@@ -1137,20 +1181,31 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const timer = window.setTimeout(() => {
       if (homeComposingRef.current || lastInlineSearchKey.current === queryKey) return;
       lastInlineSearchKey.current = queryKey;
-      trackSearchResults(inlineHasResults ? "has_results" : "no_results", "home_inline");
+      trackSearchResults(queryIssue ? "invalid" : inlineLookupErrored ? (inlineHasResults ? "partial" : "unavailable") :
+        inlineHasResults ? "has_results" : "no_results", "home_inline", inlineGroup);
     }, 260);
     return () => window.clearTimeout(timer);
-  }, [showingTrends, needle, homeComposing, searching, inlineLookupPending, inlineLookupErrored, inlineHasResults, view, scope, exclude]);
-  const relaxed = !displayedCount && !crossTab.length && conditions.length>1 ? conditions.flatMap((term,i)=>{
+  }, [showingTrends, needle, homeComposing, searching, inlineLookupPending, inlineLookupErrored, inlineHasResults, inlineGroup, queryIssue, view, scope, exclude]);
+  const relaxed = !queryIssue && !displayedCount && !crossTab.length && conditions.length>1 ? conditions.flatMap((term,i)=>{
     const rest=conditions.filter((_,j)=>j!==i);
-    return candidatesFor(availableFacets,rest).some(entry => !latest || latestGuideActivity(entry.section, entry.teams)) ? [{term,rest}] : [];
+    const count = candidatesFor(availableFacets,rest).filter(entry => !latest || latestGuideActivity(entry.section, entry.teams)).length;
+    return count ? [{term,rest,count}] : [];
   }) : [];
   const archiveLink = <a className="text-link" href={homeLink("regular", nextSelections("regular"), archiveSort)}
     onClick={event => changeView(event, "regular", archiveSort)}>查看全部攻略</a>;
-  const emptyState = <div className="empty-inline quick-condition-empty"><p>{needle || hasFilter
+  const emptyState = inlineLookupErrored ? null : queryIssue ? <p className="empty-inline" role="status">{queryIssue}</p> :
+    <div className="empty-inline quick-condition-empty"><p>{needle || hasFilter
     ? recommended ? "没有匹配的本版推荐" : ranked ? "当前条件下没有可对照的体系战绩" : "没有匹配的阵容"
     : ranked ? "暂无可对照的体系战绩" : "暂无已发布阵容"}</p>
-    {relaxed.map(({term,rest})=><button key={term} type="button" onClick={()=>changeQuery(rest.join(" + "))}>去掉「{term}」再找</button>)}
+    {relaxed.map(({ term, rest, count }) => <button key={term} type="button" onClick={() => {
+      const next = rest.join(" + ");
+      setUndoQuery({ previous: needle, next });
+      changeQuery(next);
+    }}>去掉「{term}」可看 {count} 套</button>)}
+    {needle && !relaxed.length && <>
+      <a className="text-link" href="/?sort=category">查全部攻略</a>
+      <a className="text-link" href={"/heroes?" + new URLSearchParams({ q: needle })}>看相关资料</a>
+    </>}
     {hasFilter && <button type="button" onClick={()=>choose(emptyFilters)}>清除筛选</button>}
     {recommended && archiveLink}
   </div>;
@@ -1236,7 +1291,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       const guideName = guideTitleWithoutPlaystyle(section.title, playstyle);
       const [sourceIntro, compactIntro] = shortOpenings[guideName] ?? [];
       const title = guideTitleWithoutPlaystyle(routeName ?? (team ? boardTitle(section, team) : section.title), playstyle);
-      const originalOpening = entryNote && !searchContext ? intro
+      const originalOpening = (searchContext && conditions.some(term => openingCondition(term))) || (entryNote && !searchContext) ? intro
         : !searchContext && !alternative && intro.trim() === sourceIntro ? compactIntro : homeOpening(intro, title, augment);
       const cardNote = view === "regular" && team ? cardNotes?.[team.id] : undefined;
       const opening = cardNote ?? originalOpening;
@@ -1281,7 +1336,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           ? [sameLevelBranch ? "变阵" : kind, strategyDetail].filter(Boolean).join(" · ") : repeatedFormation ? "" : strategyDetail ?? (styleTag ? "" : facet.style);
       const variants = [...new Map([{ section, teams, matches, rows }, ...siblings].flatMap(entry => {
         const options = directoryRoutes.length && entry.section.id === section.id ? []
-          : needle ? entry.matches.filter(match => match.kind === "board").map(match => match.board) : entry.teams;
+          : needle ? entry.matches.filter(match => match.kind !== "guide").map(match => match.board) : entry.teams;
         return options.filter(option => {
           if (option.id === team?.id || routes?.some(board => board.id === option.id) || (!needle && guideBoardKind(entry.section, option, entry.teams[0]) === "过渡")) return false;
           const owners = hasCurrentStats && !isHeroList ? entry.rows.filter(row => row.boards.some(board => board.id === option.id)) : [];
@@ -1407,7 +1462,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     ...(category ? [{ id: "category", text: category, remove: () => choose({ category: "" }) }] : []),
     ...(!showTiers && cost ? [{ id: "cost", text: cost + " 费主C", remove: () => choose({ cost: 0 }) }] : []),
   ];
-  const canClearFilters = Number(Boolean(category)) + Number(Boolean(styleKey)) + Number(Boolean(cost)) > 1;
+  const canClearFilters = [category, styleKey, cost, recommended && ratingFilter].filter(Boolean).length > 1;
+  function clearHomeFilters() {
+    setRatingFilter(undefined);
+    choose(emptyFilters);
+  }
   const closeFilters = () => {
     setFiltersOpen(false);
     filterPanel.current?.querySelector("summary")?.focus();
@@ -1507,6 +1566,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       };
     }
   }
+  const buckets = recommended ? availableRecommendationTierGroups(recommendationCards.map(card => card.tier)) : [];
+  const activeRating = ratingFilter && buckets.includes(ratingFilter) ? ratingFilter : undefined;
+  const styleOptions = <select aria-label="按打法筛选" value={styleKey} onChange={event => choose({ style: styles.get(event.target.value) ?? "" })}>
+    <option value="">全部</option>{Array.from(styles, ([key, tag]) => <option key={key} value={key}>{tag}</option>)}
+  </select>;
   const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
@@ -1546,7 +1610,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
             <span className="home-gear-chip-label">{selectedGear.name}</span><X size={12} aria-hidden />
           </button>}
           <input ref={searchInput} type="search" aria-label="搜索阵容" placeholder={selectedGear ? "再搜棋子、装备" : "搜阵容、棋子"}
-            title="多个条件用 +，如 凯尔主C + 羊刀" maxLength={selectedGear ? Math.max(0, 60 - lookupTerm.length - 3) : 60}
+            title="多个条件用 +，如 凯尔主C + 羊刀" maxLength={selectedGear ? Math.max(0, searchQueryLimit - lookupTerm.length - 3) : searchQueryLimit}
             value={selectedGear ? extraGearTerms : query}
             onCompositionStart={() => { homeComposingRef.current = true; setHomeComposing(true); }}
             onCompositionEnd={() => { homeComposingRef.current = false; setHomeComposing(false); }}
@@ -1558,15 +1622,19 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </div>
         {styles.size > 0 && <label className="home-style-select">
           <span aria-hidden>打法</span>
-          <select aria-label="按打法筛选" value={styleKey} onChange={event => choose({ style: styles.get(event.target.value) ?? "" })}>
-            <option value="">全部</option>{Array.from(styles, ([key, tag]) => <option key={key} value={key}>{tag}</option>)}
-          </select>
+          {styleOptions}
         </label>}
-        {(showTiers || costs.length > 0) && <details ref={filterPanel} className="guide-extra-filters" open={filtersOpen}>
+        {(showTiers || costs.length > 0 || styles.size > 0 || buckets.length > 0) && <details ref={filterPanel} className="guide-extra-filters" open={filtersOpen}>
           <summary onClick={event => { event.preventDefault(); setFiltersOpen(!filtersOpen); }}>
-            筛选{filterChips.length > 0 && <span className="guide-filter-number">{filterChips.length}</span>}
+            筛选{(activeRating || styleKey) && <span className="home-mobile-filter">{activeRating || "已选"}</span>}{filterChips.length > 0 && <span className="guide-filter-number">{filterChips.length}</span>}
           </summary>
           <div className="guide-filter-sheet" role="region" aria-label="筛选阵容">
+            {styles.size > 0 && <label className="guide-filter-field home-mobile-filter"><span>打法</span>{styleOptions}</label>}
+            {buckets.length > 0 && <label className="guide-filter-field home-mobile-filter"><span>站主评级</span>
+              <select value={activeRating ?? ""} onChange={event => setRatingFilter(buckets.find(bucket => bucket === event.target.value))}>
+                <option value="">全部</option>{buckets.map(bucket => <option key={bucket}>{bucket}</option>)}
+              </select>
+            </label>}
             {showTiers && <label className="guide-filter-field">
               <span>推荐档位</span>
               <select aria-label="按推荐档位筛选" value={category} onChange={event => choose({ category: event.target.value })}>
@@ -1581,13 +1649,19 @@ export function GuideList({ index, template, season = currentSeason, initial = {
               </select>
             </label>}
             <footer className="guide-filter-sheet-actions">
+              {(activeRating || hasFilter) && <button type="button" onClick={clearHomeFilters}>重置</button>}
               <button type="button" onClick={closeFilters}>收起</button>
             </footer>
           </div>
           <div className="guide-filter-backdrop" onClick={closeFilters} aria-hidden="true" />
         </details>}
         {(hasUnitQuery || filterChips.length > 0 || canClearFilters || (!ranked && needle && displayedCount > 0) ||
-          (!selectedGear && conditions.length>1)) && <div className="guide-filter-chips">
+          modeSwitch || undoQuery?.next === needle || (!selectedGear && conditions.length>1)) && <div className="guide-filter-chips">
+          {modeSwitch && <button className="guide-filter-chip" type="button" onClick={() => changeQuery(modeSwitch.query)}>{modeSwitch.mode} · {modeSwitch.label}</button>}
+          {undoQuery?.next === needle && <button className="guide-filter-chip" type="button" onClick={() => {
+            changeQuery(undoQuery.previous);
+            setUndoQuery(undefined);
+          }}>撤销放宽</button>}
           {!selectedGear && conditions.length>1 && <div className="quick-conditions" aria-label="查询条件">{conditions.map(term=><button type="button" key={term} className="guide-filter-chip" aria-label={"移除"+term} onClick={()=>changeQuery(conditions.filter(t=>t!==term).join(" + "))}>{term} <span aria-hidden>×</span></button>)}</div>}
           {hasUnitQuery && <div className="guide-search-scope" role="group" aria-label="棋子检索范围">
             {(["all","carry","unit"] as const).map((option, index) => <button key={option} type="button" aria-pressed={intent.scope === option}
@@ -1595,7 +1669,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           </div>}
           {filterChips.map(chip => <button key={chip.id} type="button" className="guide-filter-chip" aria-label={"移除" + chip.text} onClick={chip.remove}>{chip.text} <span aria-hidden="true">×</span></button>)}
           {!ranked && displayedCount > 0 && <span className="guide-result-count" aria-hidden="true">{displayedCount} 套阵容</span>}
-          {canClearFilters && <button type="button" className="guide-filter-clear" onClick={() => choose(emptyFilters)}>清除筛选</button>}
+          {canClearFilters && <button type="button" className="guide-filter-clear" onClick={clearHomeFilters}>清除筛选</button>}
         </div>}
       </div>}
     </div>
@@ -1662,9 +1736,17 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       </nav>}
     </div>}
     {displayedCount > 0 && <span role="status" className="sr-only">{displayedCount} 套阵容</span>}
+    {inlineLookupErrored && <div className="quick-condition-empty" role="status">
+      部分资料暂时无法读取
+      <button type="button" onClick={() => {
+        restoredInlineQuery.current = null;
+        lastInlineSearchKey.current = null;
+        setRetry(previous => ({ term: lookupTerm, attempt: previous.attempt + 1 }));
+      }}>重试</button>
+    </div>}
     {selectedGear && <HomeGearSearch hit={selectedGear} season={season} examples={gearExamples}
       filtered={hasFilter || conditions.length > 1} refreshing={lookup.phase === "ready" && lookup.refreshing} onToggleExclusion={setExclude} />}
-    {(crossTab.length > 0 || lookupGroups.length > 0) && <div className="home-search-results" data-with-reference={crossTab.length > 0 && lookupGroups.length > 0 || undefined}>
+    {(crossTab.length > 0 || (!wearerSearch && lookupGroups.length > 0)) && <div className="home-search-results" data-with-reference={crossTab.length > 0 && lookupGroups.length > 0 || undefined}>
       {crossTab.length > 0 && <section className="site-lookup-other" aria-labelledby="home-matching-guides">
         <h2 id="home-matching-guides">匹配的攻略</h2>
         {crossTab.map(({ section, data, team, augment }) => {
@@ -1689,14 +1771,14 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           </article>;
         })}
       </section>}
-      {lookupGroups.length > 0 && <SiteSearchResults search={lookup} filter={group => lookupGroups.includes(group)} onToggleExclusion={setExclude} quiet />}
+      {!wearerSearch && lookupGroups.length > 0 && <SiteSearchResults search={lookup} filter={group => lookupGroups.includes(group)} onToggleExclusion={setExclude} quiet />}
     </div>}
     {searching && <p className="site-lookup-message" role="status">正在搜索…</p>}
 
     {recommended && <>
       {homeOrder[0] === "intro" && intro}
       <PatchRecommendationList stats={!launchTransition || homeSelections.some(route => hasHomeRecommendationSample(route.rating)) ? recommendationSnapshot : undefined}
-        cards={recommendationCards} home={home} cohort={patch}
+        cards={recommendationCards} home={home} cohort={patch} tierFilter={{ value: activeRating, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
         onAddFeatured={ownerEditor.editing ? () => ownerEditor.open("addRecommendation") : undefined}
@@ -1768,6 +1850,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         focusNextLatestCard.current = true;
         setLatestLimit(latestExpandedLimit);
       }}>查看 {Math.min(latestExpandedLimit, latestCards.length)} 套</a>
+    </div>}
+    {wearerSearch && lookupGroups.length > 0 && <div className="home-search-results">
+      <SiteSearchResults search={lookup} filter={group => lookupGroups.includes(group)} quiet />
     </div>}
     {!recommended && !displayedCount && !searching && !crossTab.length && (ranked || !showLookup) && emptyState}
     </>}

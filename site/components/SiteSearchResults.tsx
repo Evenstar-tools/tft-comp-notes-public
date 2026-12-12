@@ -18,11 +18,15 @@ export function useSiteSearch(query: string, exclude?: string, initial?: SiteSea
   const body = submission ? JSON.stringify({ query: term, context: submission.context, exclude, includeSeven }) : undefined;
   const key = JSON.stringify([term, exclude, includeSeven, submission?.attempt, body]);
   const [loaded, setLoaded] = useState<{ key: string; search: SearchState }>();
-  const useInitial = initialExclude === exclude && initial?.query === term;
+  const useInitial = initialExclude === exclude && initial?.query === term && !submission;
 
   useEffect(() => {
     if (!term || useInitial || pending) return;
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setLoaded({ key, search: { phase: "error" } });
+    }, 10000);
     const timer = window.setTimeout(async () => {
       try {
         const params = new URLSearchParams({ q: term });
@@ -36,9 +40,11 @@ export function useSiteSearch(query: string, exclude?: string, initial?: SiteSea
         if (!controller.signal.aborted) setLoaded({ key, search: { phase: "ready", result } });
       } catch {
         if (!controller.signal.aborted) setLoaded({ key, search: { phase: "error" } });
+      } finally {
+        window.clearTimeout(timeout);
       }
     }, body ? 0 : 180);
-    return () => { window.clearTimeout(timer); controller.abort(); };
+    return () => { window.clearTimeout(timeout); window.clearTimeout(timer); controller.abort(); };
   }, [key, term, exclude, useInitial, pending, includeSeven, body]);
 
   if (!term) return { phase: "idle" };
@@ -131,7 +137,8 @@ function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }
   </div>;
 }
 
-export function SiteSearchResults({ search, onToggleExclusion, onToggleSeven, filter, quiet = false }: {
+export function SiteSearchResults({ search, onToggleExclusion, onToggleSeven, filter, quiet = false, onRetry, onRefine }: {
+  onRetry?: () => void; onRefine?: (query: string) => void;
   search: SearchState; onToggleExclusion?: (value: "rakan" | "none") => void;
   onToggleSeven?: (value: boolean) => void;
   filter?: (group: SiteSearchResponse["groups"][number]) => boolean;
@@ -140,25 +147,49 @@ export function SiteSearchResults({ search, onToggleExclusion, onToggleSeven, fi
   if (search.phase === "idle") return null;
   if (search.phase === "pending") return quiet ? null : <p className="site-lookup-message" role="status">按回车或点搜索提交</p>;
   if (search.phase === "loading") return quiet ? null : <p className="site-lookup-message" role="status">正在搜索…</p>;
-  if (search.phase === "error") return quiet ? null : <p className="site-lookup-message" role="status">暂时读不到搜索结果，可以重新输入。</p>;
+  const retry = onRetry && <button type="button" className="text-link" onClick={onRetry}>重试</button>;
+  if (search.phase === "error") return quiet ? null : <p className="site-lookup-message" role="status">暂时读不到搜索结果。{retry}</p>;
 
   const { groups: allGroups, intent } = search.result;
   const groups = filter ? allGroups.filter(filter) : allGroups;
-  if (!groups.length) return quiet ? null : <p className="site-lookup-message" role="status">{search.result.answer ?? "暂无匹配结果"}</p>;
+  if (!groups.length) return quiet ? null : <>
+    <p className="site-lookup-message" role="status">{search.result.answer ?? "暂无匹配结果"}{search.result.unavailable && retry}</p>
+    {!search.result.unavailable && <div className="site-search-conditions">
+      {onRefine && search.result.relaxed?.map(({ removed, query, count }) =>
+        <button key={query} type="button" onClick={() => onRefine(query)}>去掉「{removed}」可看 {count} 套</button>)}
+      {!search.result.invalid && <><a className="text-link" href="/?sort=category">查全部攻略</a>
+        <a className="text-link" href={"/heroes?" + new URLSearchParams({ q: search.result.query })}>看相关资料</a></>}
+    </div>}
+  </>;
   const hero = groups.find(group => group.kind === "heroes" && group.hits.length === 1)?.hits[0];
 
   return <div className="site-lookup-results">
-    {search.result.answer && <p className="site-lookup-message" role="status">{search.result.answer}</p>}
-    {groups.map(group => <section className="site-lookup-group" key={group.kind} aria-label={group.title} data-search-kind={group.kind}>
-      <h2>{group.title}</h2>
-      {group.hits.map(hit => {
+    {search.result.answer && !quiet && <p className="site-lookup-message" role="status">{search.result.answer}{search.result.unavailable && retry}</p>}
+    {groups.map(group => {
+      const guides = group.kind === "guides";
+      const count = group.hits.reduce((total, hit) => total + 1 + (hit.variants?.length ?? 0), 0);
+      const rows = group.hits.map(hit => {
         const detail = hit.detail;
-        const shown = group.kind === "guides" && hero && detail && detail.startsWith(hero.name + " ")
+        const shown = guides && hero && detail && detail.startsWith(hero.name + " ")
           ? { ...hit, detail: detail.slice(hero.name.length + 1), image: hit.image === hero.image ? undefined : hit.image }
           : hit;
-        return hit.heroAugment ? <HeroAugmentSearchCard key={hit.id} hit={hit} /> :
-          <GearResult key={hit.id} hit={shown} intent={intent} onToggleExclusion={onToggleExclusion} onToggleSeven={onToggleSeven} groupKind={group.kind} />;
-      })}
-    </section>)}
+        if (hit.heroAugment) return <HeroAugmentSearchCard key={hit.id} hit={hit} />;
+        const row = <GearResult key={hit.id} hit={shown} intent={intent} onToggleExclusion={onToggleExclusion} onToggleSeven={onToggleSeven} groupKind={group.kind} />;
+        if (!hit.variants?.length) return row;
+        return <div className="site-lookup-board" key={hit.id}>{row}
+          <details className="site-lookup-more" data-search-fold={hit.id}>
+            <summary>同攻略另有 {hit.variants.length} 盘</summary>
+            {hit.variants.map(board => <ResultLink key={board.id} hit={board} resultType="guide" />)}
+          </details>
+        </div>;
+      });
+      return <section className="site-lookup-group" key={group.kind + search.result.query} aria-label={group.title} data-search-kind={group.kind}>
+        <h2>{group.title}{guides && ` · ${rows.length} 套${count > rows.length ? " / " + count + " 盘" : ""}`}</h2>
+        {guides ? rows.slice(0, 6) : rows}
+        {guides && rows.length > 6 && <details className="site-lookup-more" data-search-fold={group.kind}>
+          <summary>其余 {rows.length - 6} 套攻略</summary>{rows.slice(6)}
+        </details>}
+      </section>;
+    })}
   </div>;
 }

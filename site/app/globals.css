@@ -1702,3 +1702,15 @@ body:has(.editor) .site-header {
 .url-pending-scope {display:contents;}
 html[data-url-pending] .url-pending-scope {visibility:hidden;animation:url-pending-reveal 0s 3s forwards;}
 @keyframes url-pending-reveal {to {visibility:visible;}}
+
+.board-panel .combo-check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 5px 0;
+}
+.combo-check strong, .combo-check a { color: var(--accent); }
+.combo-check select { margin-inline-start: 6px; padding: 5px 8px; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }

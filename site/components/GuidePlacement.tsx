@@ -124,7 +124,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
 
 export type GuideCorePlacement = Pick<PlacementRating,
   "games" | "totalFinishes" | "mean" | "topFourRate" | "winRate" | "conditions" | "referencesAugment" |
-  "patch" | "window" | "url" | "sampleScope" | "tone" | "systemSample" |
+  "patch" | "date" | "sampleNote" | "window" | "url" | "sampleScope" | "tone" | "systemSample" |
   "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore" | "windowHours">;
 
 export function guideCorePlacement(section: Section, boards: Team[], entryId: string | undefined,
@@ -192,6 +192,7 @@ export function recommendationBoardSample(team: Team, section: Section, scope: "
     sectionId: section.id, teamId: team.id, name: section.title, url: sample.url, games: sample.games,
     mean: sample.mean, topFourRate: sample.topFourRate, winRate: sample.winRate,
     label: scope === "core" ? "核心样本" : "固定盘",
+    date: sample.date, sampleNote: sample.sampleNote,
     sampleScope: [sample.patch, sample.sampleScope].filter(Boolean).join(" · "),
   };
 }

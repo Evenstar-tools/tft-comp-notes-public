@@ -3,6 +3,7 @@ import type { RefObject } from "react";
 import { Check, CopyPlus, Library } from "lucide-react";
 import { draftCategoryLabel } from "@/domain/source-category-display";
 import { unitMap } from "@/data";
+import { stageLabels } from "@/domain/team-stages";
 import { emptyTeam, usedPopulation } from "@/domain/team";
 import { independentDraft } from "@/domain/roster-import";
 import { Popover } from "../Popover";
@@ -18,18 +19,20 @@ export function EditorTeamList({
   ownerMode: boolean;
   state: Pick<EditorState, "draftRef" | "team">;
   workspace: Pick<EditorWorkspace, "setCommandsOpen">;
-  persistence: Pick<EditorPersistence, "busy" | "saved" | "localTeams" | "legacyDraft" | "setLocalTeams" | "open" | "run" | "notify">;
+  persistence: Pick<EditorPersistence, "restore" | "listDrafts" | "discardDraft" | "recentDrafts" | "recoverDraft" | "busy" | "saved" | "localTeams" | "legacyDraft" | "setLocalTeams" | "open" | "run" | "notify">;
   backupInput: RefObject<HTMLInputElement | null>;
 }) {
   const { draftRef, team } = state;
   const { setCommandsOpen } = workspace;
-  const { busy, saved, localTeams, legacyDraft, setLocalTeams, open, run, notify } = persistence;
+  const { restore, listDrafts, recentDrafts, recoverDraft, discardDraft, busy, saved, localTeams, legacyDraft, setLocalTeams, open, run, notify } = persistence;
   return (
           <Popover label={ownerMode ? "阵容库" : "我的阵容"} icon={<Library size={15} aria-hidden />}
-            onOpen={ownerMode ? () => {
+            onOpen={() => {
+              listDrafts();
+              if (!ownerMode) return;
               try { setLocalTeams(readPlayerTeams()); }
               catch (error) { notify({ kind: "error", text: error instanceof Error ? error.message : "暂时无法读取本机阵容。" }); }
-            } : undefined}>
+            }}>
             {(close) => (
               <div className="menu">
                 <div className="menu-actions">
@@ -72,6 +75,20 @@ export function EditorTeamList({
                     导入备份
                   </button>
                 </div>}
+                {!!recentDrafts.length && <details className="editor-local-teams">
+                  <summary>最近草稿 {recentDrafts.length}</summary>
+                  <ul className="menu-list editor-recent-drafts">{recentDrafts.map(draft => <li key={draft.key}>
+                    <button type="button" disabled={!!busy || !!restore} onClick={() => {
+                      close(); setCommandsOpen(false); recoverDraft(draft);
+                    }}>
+                      <span className="menu-text"><strong>{draft.team.name}</strong>
+                        <small>{stageLabels[draft.stage]} · {new Date(draft.at).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</small>
+                      </span>
+                    </button>
+                    <button type="button" className="btn ghost sm" disabled={!!busy} aria-label={"移除草稿 " + draft.team.name}
+                      onClick={() => { if (window.confirm("移除这份未保存的草稿？")) discardDraft(draft); }}>移除</button>
+                  </li>)}</ul>
+                </details>}
                 {ownerMode && (localTeams.length > 0 || legacyDraft) && <details className="editor-local-teams">
                   <summary>本机阵容 {localTeams.length + (legacyDraft ? 1 : 0)}</summary>
                   <ul className="menu-list">

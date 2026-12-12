@@ -9,6 +9,7 @@ export type ContentRevision<T extends object> = {
 };
 export type ContentHistory<T extends object> = {
   entries: ContentRevision<T>[];
+  nextCursor?: string;
   current: {
     lastEditedBy: string | null;
     lastEditedAt: number | null;

@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function MedleyPage({ searchParams }: { searchParams: Promise<{ group?: string | string[] }> }) {
-  const [{ group }, { packedFits, syncMeta }] = await Promise.all([searchParams, getMedleyFitsForCurrentPublication()]);
+export default async function MedleyPage({ searchParams }: { searchParams: Promise<{ group?: string | string[]; q?: string; mode?: string }> }) {
+  const [{ group, q, mode }, { packedFits, syncMeta }] = await Promise.all([searchParams, getMedleyFitsForCurrentPublication()]);
   return <MedleyLibrary key={typeof group === "string" ? group : undefined}
-    packedFits={packedFits} syncMeta={syncMeta} initialGroup={readSmeechMedleyGroup(group)} />;
+    packedFits={packedFits} syncMeta={syncMeta} initialGroup={readSmeechMedleyGroup(group)}
+    initialQuery={typeof q === "string" ? q : ""} initialMode={mode === "fit" || mode === "full" ? mode : "all"} />;
 }

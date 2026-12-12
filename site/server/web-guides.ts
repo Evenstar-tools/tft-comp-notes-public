@@ -14,12 +14,13 @@ import { ApiError, database, type SignedInUser } from "./access";
 import { recordAudit } from "./auth/audit";
 import { contentRevisionWrites, readContentHistory, readContentRevision, webGuideHistoryKey } from "./content-history";
 import { webGuidePublicationEventJson, webGuideRecording, withWebGuideRecording, type WebGuidePublicationEvent } from "./web-guide-recording";
-import { installPublication, publishedSnapshotSource } from "./publication";
+import { installPublication, publishedSnapshotSource, expectedSnapshotId } from "./publication";
 import { readSavedTeam } from "./teams";
 
 type Row = { slug: string; body: string; revision: number; updated_by: string; updated_at: number; published_revision: number | null };
 export type WebGuideSummary = {
   slug: string; title: string; revision: number; updatedBy: string; updatedAt: number; teamIds: string[];
+  publicationId: string; liveRevision?: number;
   status: "draft" | "live" | "changed" | "offline";
   boards: WebGuideBoardSummary[];
 };
@@ -35,9 +36,14 @@ export async function listWebGuides(): Promise<WebGuideSummary[]> {
     database().prepare("SELECT * FROM web_guides ORDER BY updated_at DESC").all<Row>(),
     publishedSnapshotSource(),
   ]);
-  const live = new Set(publication.webGuides?.map(guide => guide.id) ?? []);
+  const live = new Map(publication.webGuides?.map(guide => [guide.id, guide]));
   return results.map(entry => {
     const draft = readDraft(entry);
+    const active = live.get(entry.slug);
+    // Legacy snapshots predate revision markers. Compare the rendered guide without first-seen dates.
+    const comparable = (value: unknown) => JSON.stringify(value, (key, item) => key === "recordedAt" ? undefined : item);
+    const liveRevision = active?.webGuideRevision ?? (active && entry.published_revision === entry.revision &&
+      comparable(active) === comparable(composeWebGuide(draft, season)) ? entry.revision : undefined);
     const boards: WebGuideBoardSummary[] = draft.boards.map(({ team, stats }) => {
       const sample = stats !== false && currentFixedBoardStats(placement as PlacementBatch, currentPatch.build, season.id, team);
       return {
@@ -48,8 +54,9 @@ export async function listWebGuides(): Promise<WebGuideSummary[]> {
     return {
       slug: entry.slug, title: draft.title, teamIds: boards.map(board => board.teamId), boards,
       revision: entry.revision, updatedBy: entry.updated_by, updatedAt: entry.updated_at,
-      status: !live.has(entry.slug) ? (entry.published_revision === null ? "draft" : "offline")
-        : entry.published_revision === entry.revision ? "live" : "changed",
+      publicationId: publication.id, liveRevision,
+      status: !active ? (entry.published_revision === null ? "draft" : "offline")
+        : liveRevision === entry.revision ? "live" : "changed",
     };
   });
 }
@@ -86,9 +93,9 @@ function requireWebGuideRevision(entry: Row | null, expectedRevision: number) {
   return entry;
 }
 
-export async function readWebGuideHistory(slug: string) {
+export async function readWebGuideHistory(slug: string, params?: URLSearchParams) {
   if (!await row(slug)) throw new ApiError(404, "找不到这篇网页攻略");
-  return readContentHistory<WebGuideDraft>(webGuideHistoryKey(slug));
+  return readContentHistory<WebGuideDraft>(webGuideHistoryKey(slug), params);
 }
 
 export async function restoreWebGuide(user: SignedInUser, slug: string, id: string, expectedRevision: number) {
@@ -179,8 +186,13 @@ async function checkDraft(draft: WebGuideDraft): Promise<WebGuideIssue[]> {
 async function installWebGuides(user: SignedInUser,
   change: (guides: NonNullable<RepositoryBoardRevision["webGuides"]>, publishedAt: string) => RepositoryBoardRevision["webGuides"],
   webGuide?: { draft: WebGuideDraft; revision: number },
+  withdraw?: GuideChange,
 ) {
   const { publication, repository, storedWebGuides } = await publishedSnapshotSource();
+  if (withdraw) {
+    if (withdraw.publicationId !== publication.id) throw new ApiError(409, "发布版本已变化，请重新核对下线范围");
+    if (!publication.webGuides?.some(guide => guide.id === withdraw.slug)) throw new ApiError(409, "这篇攻略当前没有上线");
+  }
   const id = crypto.randomUUID();
   const publishedAt = new Date().toISOString();
   const webGuides = change((repository ? storedWebGuides : publication.webGuides) ?? [], publishedAt) ?? [];
@@ -188,13 +200,13 @@ async function installWebGuides(user: SignedInUser,
     await installPublication({
       kind: "repository-board-revision", id, previousId: publication.id, publishedAt,
       boardOverrides: publication.boardOverrides ?? [], ...(webGuides.length && { webGuides }),
-    }, user, { webGuide });
+    }, user, { webGuide, withdraw });
   } else {
     // An older full snapshot is live: keep it whole and swap the web guides inside it.
     const previous = new Set(publication.webGuides?.map(guide => guide.id) ?? []);
     const sections = publication.sections.filter(section => !previous.has(section.id));
     await installPublication({ ...publication, id, previousId: publication.id, publishedAt,
-      sections: [...sections, ...webGuides], webGuides }, user, { webGuide });
+      sections: [...sections, ...webGuides], webGuides }, user, { webGuide, withdraw });
   }
   return id;
 }
@@ -207,7 +219,7 @@ export async function publishWebGuide(user: SignedInUser, slug: string, expected
   const errors = issues.filter(issue => issue.severity === "error");
   if (errors.length) throw new ApiError(400, `还有 ${errors.length} 处需要先改好：${errors[0].board ? errors[0].board + "：" : ""}${errors[0].message}`);
   if (issues.length && !confirmWarnings) throw new ApiError(409, "还有提示没有确认，请逐条核对后勾选确认再发布");
-  const rawSection = composeWebGuide(draft, season);
+  const rawSection = { ...composeWebGuide(draft, season), webGuideRevision: entry.revision };
   const first = entry.published_revision === null;
   const { results } = first ? { results: [] } : await database().prepare(`
     SELECT ${webGuidePublicationEventJson} AS event
@@ -215,7 +227,7 @@ export async function publishWebGuide(user: SignedInUser, slug: string, expected
     WHERE entry.scope='web_guide' AND entry.kind='publish' AND entry.target=? AND entry.draft_key=?
   `).bind(slug, slug).all<{ event: string }>();
   const history = webGuideRecording(results.map(({ event }) => JSON.parse(event) as WebGuidePublicationEvent)).get(slug);
-  let section = rawSection;
+  let section: ReturnType<typeof composeWebGuide> = rawSection;
   await installWebGuides(user, (guides, at) => {
     const previous = guides.find(guide => guide.id === slug);
     section = withWebGuideRecording(rawSection, history, previous, { at, first });
@@ -225,24 +237,28 @@ export async function publishWebGuide(user: SignedInUser, slug: string, expected
   return section;
 }
 
-export async function unpublishWebGuide(user: SignedInUser, slug: string) {
-  const { publication } = await publishedSnapshotSource();
-  if (!publication.webGuides?.some(guide => guide.id === slug)) throw new ApiError(409, "这篇攻略当前没有上线");
-  await installWebGuides(user, guides => guides.filter(guide => guide.id !== slug));
+type GuideChange = Pick<WebGuideSummary, "slug" | "revision" | "updatedAt" | "publicationId">;
+
+export async function unpublishWebGuide(user: SignedInUser, expected: GuideChange) {
+  const { slug } = expected;
+  await installWebGuides(user, guides => guides.filter(guide => guide.id !== slug), undefined, expected);
   await recordAudit(user, "guide.unpublish", `guide:${slug}`, `下线了网页攻略「${slug}」`);
 }
 
-export async function deleteWebGuide(user: SignedInUser, slug: string) {
+export async function deleteWebGuide(user: SignedInUser, { slug, revision, updatedAt, publicationId }: GuideChange) {
   const { publication } = await publishedSnapshotSource();
+  if (publication.id !== publicationId) throw new ApiError(409, "发布版本已变化，请重新核对草稿");
+  const expected = await expectedSnapshotId(publicationId);
   if (publication.webGuides?.some(guide => guide.id === slug)) throw new ApiError(409, "请先下线再删除");
   const db = database();
   const key = webGuideHistoryKey(slug);
   const [result] = await db.batch([
-    db.prepare("DELETE FROM web_guides WHERE slug=?").bind(slug),
+    db.prepare(`DELETE FROM web_guides WHERE slug=? AND revision=? AND updated_at=?
+      AND (SELECT value FROM settings WHERE key='published_id') IS ?`).bind(slug, revision, updatedAt, expected),
     // Preserve the deleted guide's history without attaching it to a future guide with the same short name.
     db.prepare("UPDATE owner_content_revisions SET target=? WHERE changes()=1 AND scope=? AND target=? AND draft_key=?")
       .bind(`${slug}/${crypto.randomUUID()}`, key.scope, key.target, key.draftKey),
   ]);
-  if (!result.meta.changes) throw new ApiError(404, "找不到这篇网页攻略");
+  if (!result.meta.changes) throw new ApiError(409, "草稿或发布版本已变化，请重新核对");
   await recordAudit(user, "guide.delete", `guide:${slug}`, `删除了网页攻略草稿「${slug}」`);
 }

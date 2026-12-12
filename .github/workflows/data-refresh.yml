@@ -14,6 +14,14 @@ on:
         description: 仅核查上游与采集计划
         type: boolean
         default: false
+      recover_slot:
+        description: 明确 UTC 原档安装或采集前网络中断后受控续跑一次
+        type: boolean
+        default: false
+      archive_all:
+        description: 手工 all 批次同时归档英雄和装备
+        type: boolean
+        default: false
       slot:
         description: 定时派采填 auto 或具体 UTC 档位，人工采集留空
         type: string
@@ -67,6 +75,7 @@ jobs:
       - name: Select refresh plan
         id: plan
         env:
+          RECOVER_SLOT: ${{ inputs.recover_slot }}
           DISPATCH_PROFILE: ${{ inputs.profile }}
           DISPATCH_SLOT: ${{ inputs.slot }}
           LAUNCH_READ_TOKEN: ${{ github.token }}
@@ -92,19 +101,40 @@ jobs:
         run: |
           version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")
           npx --yes "playwright@$version" install --with-deps chromium
+      - name: 手工全量归档
+        if: steps.plan.outputs.profile == 'all' && inputs.archive_all == true
+        run: echo '手工 all 已选择归档'
       - name: Preview conditional refresh
         if: steps.plan.outputs.profile != '' && inputs.dry_run == true
         env:
           PROFILE: ${{ steps.plan.outputs.profile }}
-        # The conditional runner adds --archive to the daily profile.
-        run: node scripts/run-conditional-refresh.mjs --profile "$PROFILE" --dry-run
+          ARCHIVE_ALL: ${{ inputs.archive_all }}
+        run: |
+          archive=()
+          if [[ "$PROFILE" == all && "$ARCHIVE_ALL" == true ]]; then archive=(--archive); fi
+          node scripts/run-conditional-refresh.mjs --profile "$PROFILE" --dry-run "${archive[@]}"
       - name: Collect verified data for local review
         id: refresh
         if: steps.plan.outputs.profile != '' && inputs.dry_run != true
         env:
           PROFILE: ${{ steps.plan.outputs.profile }}
           REVIEW_OUTPUT: ${{ runner.temp }}/tft-data-review
-        run: node scripts/run-conditional-refresh.mjs --profile "$PROFILE" --output "$REVIEW_OUTPUT"
+          ARCHIVE_ALL: ${{ inputs.archive_all }}
+        run: |
+          archive=()
+          if [[ "$PROFILE" == all && "$ARCHIVE_ALL" == true ]]; then archive=(--archive); fi
+          node scripts/run-conditional-refresh.mjs --profile "$PROFILE" --output "$REVIEW_OUTPUT" "${archive[@]}"
+      - name: 采集前网络中断
+        if: failure() && steps.refresh.outputs.network_interrupted == 'true'
+        run: echo '尚未采集，请核实原档是否允许受控续跑'
+      - name: Keep public binding diagnostics on failure
+        if: failure() && steps.refresh.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: binding-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: site/outputs/family-review/diagnostics/review.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Require verified collection
         if: steps.refresh.outcome == 'success' && steps.refresh.outputs.collected != 'true'
         run: |
@@ -154,6 +184,7 @@ jobs:
           permission-statuses: read
       - name: Publish verified data through protected main
         if: steps.review.outcome == 'success'
+        id: publication
         env:
           PROFILE: ${{ steps.plan.outputs.profile }}
           REVIEW_OUTPUT: ${{ runner.temp }}/tft-data-review
@@ -177,3 +208,6 @@ jobs:
           git config --local user.name "$bot_name"
           git config --local user.email "${bot_id}+${bot_name}@users.noreply.github.com"
           node scripts/publish-auto-refresh.mjs --profile "$PROFILE" --candidate "$REVIEW_OUTPUT"
+      - name: 后继批次已覆盖
+        if: steps.publication.outputs.live_state == 'superseded'
+        run: echo '正式域名已更新到后继批次，详见在线回执'

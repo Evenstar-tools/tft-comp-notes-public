@@ -49,7 +49,8 @@ function fixture(runs) {
     return response({ jobs: [
       { name: "check-launch", conclusion: launchOnly ? "success" : "skipped" },
       { id: Number(id), name: "refresh", conclusion: launchOnly ? "skipped" : "success",
-        steps: launchOnly ? [] : [plans, ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []),
+        steps: launchOnly ? [] : [plans,
+          ...(data.archive ? [{ name: "手工全量归档", conclusion: "success" }] : []), ...(data.clockSlot ? [{ name: "Regular refresh slot " + data.clockSlot, conclusion: "success" }] : []),
           previewStep, collect, candidate, ...(data.receipt ? [{ name: "记录常规档有效回执", conclusion: "success" }] : []), ...(data.publication ? [
           { name: "Publish verified data through protected main", conclusion: data.publication },
         ] : [])] },
@@ -157,4 +158,14 @@ test("the confirmed ranked launch transition can intentionally hold a regular sl
   assert.deepEqual(report.refresh.map(slot => slot.state), ["launch", "launch"]);
   assert.deepEqual(report.alerts, []);
   assert.ok(report.warnings.every(item => item.includes("正式服开服档优先")));
+});
+
+test("manual all has its own archive and release record, never satisfying a clock slot", async () => {
+  const report = await checkGithubAlerts(repo, fixture([
+    { id: 65, profile: "all", started: daily, title: "Data refresh · all · 手动", upload: true, archive: true, publication: "success" },
+    { id: 66, profile: "all", started: fast, upload: true, failure: true, publication: "failure" },
+  ]), { now });
+  assert.deepEqual(report.refresh.map(row => row.state), ["missing", "missing"]);
+  assert.match(formatDotSummary(report), /未选归档.*发布或回读待处理/);
+  assert.match(formatDotSummary(report), /选择归档.*正式站已回读/);
 });

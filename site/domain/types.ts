@@ -90,6 +90,7 @@ export interface Team extends BoardSetup {
   recordedAt?: string;
   sectionId?: string;
   sourceGuide?: SourceGuide;
+  comboPlan?: { v: 1; from: string; target: number };
   posterFormat?: "full" | "quick";
   boardRole?: "variant" | "stage";
   guideOnly?: true;

@@ -8736,19 +8736,19 @@
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ashe19-1&unit=DA_Lulu19-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
         2,
-        20,
-        131,
-        656,
-        1578,
-        2735,
-        3512,
-        3859
+        22,
+        142,
+        686,
+        1660,
+        2883,
+        3688,
+        4039
       ],
-      "games": 12493,
+      "games": 13122,
       "observedOn": "2026-12-12",
       "mean": 6.63,
-      "topFourRate": 0.06475626350756424,
-      "winRate": 0.0001600896502041143
+      "topFourRate": 0.06492912665752172,
+      "winRate": 0.00015241579027587258
     },
     {
       "sectionId": "ocean-ashe-lulu",
@@ -8772,20 +8772,20 @@
       "sampleScope": "8级结算 · 固定名单 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Ashe19-1&unit=DA_Lulu19-1&unit=DA_Syndra19-1&unit=DA_Taric19-1&unit=DA_Vi19-1&unit=DA_Zac19-1&unit=DA_Ziggs19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        240,
-        513,
-        487,
-        335,
-        193,
-        94,
-        38,
+        253,
+        543,
+        512,
+        352,
+        199,
+        96,
+        41,
         15
       ],
-      "games": 1915,
+      "games": 2011,
       "observedOn": "2026-12-12",
-      "mean": 3.12,
-      "topFourRate": 0.8224543080939948,
-      "winRate": 0.12532637075718014
+      "mean": 3.11,
+      "topFourRate": 0.8254599701640974,
+      "winRate": 0.12580805569368472
     },
     {
       "sectionId": "ocean-ashe-lulu",
@@ -8812,20 +8812,20 @@
       "sampleNote": "艾希三星三件，璐璐与安妮同场",
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3_3&unit=DA_Lulu19-1&unit=DA_Annie19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
       "placementCounts": [
-        5084,
-        11781,
-        13147,
-        12038,
-        10502,
-        8831,
-        6643,
-        3671
+        5361,
+        12366,
+        13797,
+        12617,
+        11020,
+        9256,
+        6950,
+        3825
       ],
-      "games": 71697,
+      "games": 75192,
       "observedOn": "2026-12-12",
       "mean": 4.15,
-      "topFourRate": 0.5864959482265646,
-      "winRate": 0.07090952201626288,
+      "topFourRate": 0.5870438344504735,
+      "winRate": 0.0712974784551548,
       "roster": [
         "annie",
         "ashe",
@@ -8836,6 +8836,405 @@
       ],
       "population": 6,
       "build": "6110175"
+    },
+    {
+      "sectionId": "ocean-ashe-lulu",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+        "coreRoster": [
+          "ashe",
+          "lulu",
+          "annie"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "stars": 3
+          },
+          {
+            "unitId": "lulu",
+            "stars": 3
+          }
+        ],
+        "traits": {
+          "beach-pop": 3
+        }
+      },
+      "sampleScope": "实际开3海之歌 · 艾希与璐璐三星，安妮同场 · 不限人口和装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3&unit=DA_Lulu19-1_3&unit=DA_Annie19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        4968,
+        10850,
+        11170,
+        9445,
+        7709,
+        6052,
+        4220,
+        2225
+      ],
+      "games": 56639,
+      "observedOn": "2026-12-12",
+      "mean": 3.89,
+      "topFourRate": 0.6432493511537987,
+      "winRate": 0.08771341301929765,
+      "roster": [
+        "annie",
+        "ashe",
+        "lulu",
+        "syndra",
+        "taric",
+        "ziggs"
+      ],
+      "population": 6,
+      "build": "6110175",
+      "sampleLabel": "艾希璐璐双三星",
+      "detailOnly": true
+    },
+    {
+      "sectionId": "ocean-ashe-lulu",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
+        "coreRoster": [
+          "ashe",
+          "lulu",
+          "annie"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "stars": 3
+          },
+          {
+            "unitId": "lulu",
+            "stars": 3
+          },
+          {
+            "unitId": "annie",
+            "stars": 3
+          }
+        ],
+        "traits": {
+          "beach-pop": 3
+        }
+      },
+      "sampleScope": "实际开3海之歌 · 艾希、璐璐、安妮均三星 · 不限人口和装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3&unit=DA_Lulu19-1_3&unit=DA_Annie19-1_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        4802,
+        10304,
+        10301,
+        8315,
+        6262,
+        4601,
+        2861,
+        1337
+      ],
+      "games": 48783,
+      "observedOn": "2026-12-12",
+      "mean": 3.67,
+      "topFourRate": 0.6912653998319087,
+      "winRate": 0.0984359305495767,
+      "roster": [
+        "annie",
+        "ashe",
+        "lulu",
+        "syndra",
+        "taric",
+        "ziggs"
+      ],
+      "population": 6,
+      "build": "6110175",
+      "sampleLabel": "艾希璐璐安妮三星",
+      "detailOnly": true
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "full",
+        "teamId": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+        "population": 6
+      },
+      "sampleScope": "6级结算 · 固定名单 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Braum19-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        4,
+        30,
+        78,
+        190,
+        331
+      ],
+      "games": 633,
+      "observedOn": "2026-12-12",
+      "mean": 7.29,
+      "topFourRate": 0.00631911532385466,
+      "winRate": 0.0,
+      "roster": [
+        "ashe",
+        "braum",
+        "illaoi",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 6,
+      "build": "6110175"
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2228c717-f51c-4b9c-acd1-05f2b4c1e8b8",
+        "population": 7
+      },
+      "sampleScope": "7级结算 · 固定名单 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Bard19-1&unit=DA_Braum19-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        0,
+        7,
+        27,
+        76,
+        121,
+        194,
+        179,
+        118
+      ],
+      "games": 722,
+      "observedOn": "2026-12-12",
+      "mean": 6.05,
+      "topFourRate": 0.1523545706371191,
+      "winRate": 0.0,
+      "roster": [
+        "ashe",
+        "bard",
+        "braum",
+        "illaoi",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 7,
+      "build": "6110175"
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "full",
+        "teamId": "293e5ad1-8873-4e8d-b746-595182b46a89",
+        "population": 8
+      },
+      "sampleScope": "8级结算 · 固定名单 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Bard19-1&unit=DA_Braum19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        23,
+        78,
+        110,
+        133,
+        134,
+        112,
+        57,
+        21
+      ],
+      "games": 668,
+      "observedOn": "2026-12-12",
+      "mean": 4.42,
+      "topFourRate": 0.5149700598802395,
+      "winRate": 0.0344311377245509,
+      "roster": [
+        "ashe",
+        "bard",
+        "braum",
+        "galio",
+        "illaoi",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 8,
+      "build": "6110175"
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ac438846-093e-4f61-b242-1b675657c32b",
+        "population": 9
+      },
+      "sampleScope": "9级结算 · 固定名单 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Ashe19-1&unit=DA_Bard19-1&unit=DA_Braum19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Nunu19-1&unit=DA_Renekton19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Taric19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        202,
+        215,
+        114,
+        77,
+        21,
+        8,
+        5,
+        2
+      ],
+      "games": 644,
+      "observedOn": "2026-12-12",
+      "mean": 2.31,
+      "topFourRate": 0.9440993788819876,
+      "winRate": 0.3136645962732919,
+      "roster": [
+        "ashe",
+        "bard",
+        "braum",
+        "galio",
+        "illaoi",
+        "nunu-willump",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 9,
+      "build": "6110175"
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "core",
+        "teamId": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+        "coreRoster": [
+          "ashe",
+          "seraphine",
+          "illaoi",
+          "renekton"
+        ]
+      },
+      "sampleScope": "全人口 · 艾希、萨勒芬妮、俄洛伊、雷克顿同场",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        576,
+        693,
+        647,
+        635,
+        684,
+        747,
+        795,
+        807
+      ],
+      "games": 5584,
+      "observedOn": "2026-12-12",
+      "mean": 4.72,
+      "topFourRate": 0.4568409742120344,
+      "winRate": 0.10315186246418338,
+      "roster": [
+        "ashe",
+        "braum",
+        "illaoi",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 6,
+      "build": "6110175"
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "core",
+        "teamId": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+        "coreRoster": [
+          "ashe",
+          "seraphine",
+          "illaoi",
+          "renekton"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "stars": 3,
+            "items": 3
+          }
+        ]
+      },
+      "sampleScope": "艾希三星三件，萨勒芬妮、俄洛伊、雷克顿同场 · 不限人口",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1_3_3&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        568,
+        676,
+        630,
+        613,
+        638,
+        660,
+        633,
+        482
+      ],
+      "games": 4900,
+      "observedOn": "2026-12-12",
+      "mean": 4.43,
+      "topFourRate": 0.5075510204081632,
+      "winRate": 0.11591836734693878,
+      "roster": [
+        "ashe",
+        "braum",
+        "illaoi",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 6,
+      "build": "6110175",
+      "sampleLabel": "艾希三星三件",
+      "detailOnly": true
+    },
+    {
+      "sectionId": "frontman-ashe",
+      "conditions": {
+        "kind": "core",
+        "teamId": "a8a44d0a-6d94-4ac3-ab89-a5b69abcb10b",
+        "coreRoster": [
+          "ashe",
+          "seraphine",
+          "illaoi",
+          "renekton"
+        ],
+        "units": [
+          {
+            "unitId": "ashe",
+            "stars": 3
+          },
+          {
+            "unitId": "illaoi",
+            "stars": 3
+          }
+        ]
+      },
+      "sampleScope": "艾希与俄洛伊三星，萨勒芬妮、雷克顿同场 · 不限人口和装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1_3&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1_3&unit=DA_Renekton19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        566,
+        676,
+        630,
+        601,
+        620,
+        616,
+        578,
+        412
+      ],
+      "games": 4699,
+      "observedOn": "2026-12-12",
+      "mean": 4.33,
+      "topFourRate": 0.5262821876995105,
+      "winRate": 0.12045115982123857,
+      "roster": [
+        "ashe",
+        "braum",
+        "illaoi",
+        "renekton",
+        "seraphine",
+        "taric"
+      ],
+      "population": 6,
+      "build": "6110175",
+      "sampleLabel": "艾希俄洛伊双三星",
+      "detailOnly": true
     },
     {
       "sectionId": "sample-block-0327",

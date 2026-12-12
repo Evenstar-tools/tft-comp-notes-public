@@ -214,6 +214,10 @@ test("guide entry source, rank buckets, result types, and payload sanitization e
     sanitizeAnalyticsPayload({ name: "search_results", ext1: "has_results", ext2: "overlay", ext3: "raw_query_should_be_dropped" }),
     { name: "search_results", ext1: "has_results", ext2: "overlay", ext3: "" },
   );
+  for (const status of ["partial", "unavailable", "invalid"]) {
+    const event = { name: "search_results", ext1: status, ext2: "find", ext3: "unit" };
+    assert.deepEqual(sanitizeAnalyticsPayload(event), event);
+  }
   assert.equal(
     sanitizeAnalyticsPayload({ name: "guide_view", ext1: "bad id with spaces", ext2: "detail", ext3: "home_rec" }),
     null,

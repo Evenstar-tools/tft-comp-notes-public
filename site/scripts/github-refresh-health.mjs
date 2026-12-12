@@ -73,10 +73,12 @@ async function inspectRun(run, read) {
   const planProfile = logEnv(logs, "PROFILE") || logEnv(logs, "DISPATCH_PROFILE");
   const profile = run.event === "schedule" ? regularSchedules.get(schedule) : planProfile || title.profile;
   if (!profile && !schedule && run.conclusion !== "success") throw new Error("旧格式运行没有可核实的档位");
-  if (!Object.hasOwn(profiles, profile) || (planProfile && profile !== planProfile)) return;
+  if ((!Object.hasOwn(profiles, profile) && profile !== "all") || (planProfile && profile !== planProfile)) return;
 
   const clock = Boolean(slot && (run.status !== "completed" || marker?.conclusion === "success"));
-  const evidence = { profile, schedule, event: run.event, slot, clock, auto: title.auto, createdAt: time(run.created_at),
+  const evidence = { profile, schedule,
+    ...(profile === "all" && { archive: step("手工全量归档")?.conclusion === "success" }),
+    event: run.event, slot, clock, auto: title.auto, createdAt: time(run.created_at),
     startedAt: time(job?.started_at) || time(run.run_started_at) || time(run.created_at),
     finishedAt: time(upload?.completed_at) || time(collect?.completed_at) || time(run.updated_at), url: run.html_url };
   if (run.status !== "completed") return { ...evidence, state: "running" };
@@ -93,7 +95,8 @@ async function inspectRun(run, read) {
       artifact.expired === false && artifact.size_in_bytes > 0);
     return candidate ? { ...evidence, finishedAt: time(candidate.created_at) || evidence.finishedAt,
       state: "candidate", artifact: candidate.name,
-      publication: publish?.conclusion === "success" ? "verified" : publish ? "failed" : undefined } : { ...evidence, state: "missing-artifact" };
+      publication: publish?.conclusion === "success" ?
+        step("后继批次已覆盖")?.conclusion === "success" ? "superseded" : "verified" : publish ? "failed" : undefined } : { ...evidence, state: "missing-artifact" };
   }
   if (receipt || logs.includes("结果：所选模块已采集和核验，本轮快照未变化")) return { ...evidence, state: "unchanged" };
   if (/结果：[^\r\n]*(?:上游条件待核，本轮未采集|本轮保留生产批次)/.test(logs)) {
@@ -130,7 +133,7 @@ const descriptions = { candidate: "候选已上传", unchanged: "核验完成，
 
 export function formatGithubRefreshSlot(slot) {
   const trace = slot.scheduledRun;
-  const outcome = trace?.publication === "verified" ? "正式站已回读" :
+  const outcome = trace?.publication === "superseded" ? "后继批次已覆盖" : trace?.publication === "verified" ? "正式站已回读" :
     trace?.publication === "failed" ? "采集已出包，发布待处理" : descriptions[slot.state];
   const last = slot.latestCollection;
   const manual = slot.manual;
@@ -176,5 +179,12 @@ export async function githubRefreshHealth(read, { now = Date.now(), current, fam
     if (["awaiting", "launch"].includes(slot.state) || (slot.state === "running" && now < slot.deadline)) warnings.push(line);
     else alerts.push(line);
   }
-  return { alerts, warnings, refresh };
+  const fullRuns = evidence.filter(item => item.profile === "all").map(item => {
+    const status = item.publication === "verified" ? "正式站已回读" : item.publication === "superseded" ? "后继批次已覆盖" :
+      item.publication === "failed" ? "发布或回读待处理" : descriptions[item.state];
+    const summary = `手工全量 · ${item.archive ? "选择归档" : "未选归档"} · ${status}（${item.url}）`;
+    if (item.publication === "failed" || (!verified.has(item.state) && item.state !== "running")) alerts.push(summary);
+    return { ...item, summary };
+  });
+  return { alerts, warnings, refresh, fullRuns };
 }
