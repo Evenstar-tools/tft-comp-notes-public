@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { serializeContentFields, type ContentHistory, type ContentRevision, type ContentRevisionKind } from "@/domain/content-history";
 import type { Actor } from "./auth/audit";
+import { ApiError } from "./access-error";
 import { database } from "./runtime-db";
 
 export type ContentHistoryKey = { scope: string; target: string; draftKey: string };
@@ -17,17 +18,25 @@ function entry<T extends object>(row: RevisionRow): ContentRevision<T> {
     fields: JSON.parse(row.body) as T };
 }
 
-export async function readContentHistory<T extends object>({ scope, target, draftKey }: ContentHistoryKey): Promise<ContentHistory<T>> {
+export async function readContentHistory<T extends object>({ scope, target, draftKey }: ContentHistoryKey,
+  params?: URLSearchParams): Promise<ContentHistory<T>> {
   const db = database();
+  const cursor = params?.get("cursor");
+  if (cursor != null && !/^\d{1,15}-\d{1,15}$/.test(cursor)) throw new ApiError(400, "历史分页位置无效");
+  const boundary = cursor?.split("-").map(Number) ?? [];
+  const kind = params?.get("kind") === "publish" ? " AND kind='publish'" : "";
+  const earlier = cursor ? " AND (created_at,rowid)<(?,?)" : "";
   const [history, edited, published] = await Promise.all([
-    db.prepare(`SELECT * FROM owner_content_revisions WHERE ${targetFilter} ${newestFirst} LIMIT ?`)
-      .bind(scope, target, draftKey, limit).all<RevisionRow>(),
+    db.prepare(`SELECT *,rowid AS ordinal FROM owner_content_revisions WHERE ${targetFilter}${kind}${earlier} ${newestFirst} LIMIT ?`)
+      .bind(scope, target, draftKey, ...boundary, limit + 1).all<RevisionRow & { ordinal: number }>(),
     db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind IN ('draft','restore') ${newestFirst} LIMIT 1`)
       .bind(scope, target, draftKey).first<RevisionRow>(),
     db.prepare(`SELECT author_name, created_at FROM owner_content_revisions WHERE ${targetFilter} AND kind='publish' ${newestFirst} LIMIT 1`)
       .bind(scope, target, draftKey).first<RevisionRow>(),
   ]);
-  return { entries: history.results.map(entry<T>), current: {
+  const last = history.results[limit - 1];
+  return { entries: history.results.slice(0, limit).map(entry<T>),
+    ...(history.results.length > limit && { nextCursor: `${last.created_at}-${last.ordinal}` }), current: {
     lastEditedBy: edited?.author_name ?? null, lastEditedAt: edited?.created_at ?? null,
     lastPublishedBy: published?.author_name ?? null, lastPublishedAt: published?.created_at ?? null,
   } };

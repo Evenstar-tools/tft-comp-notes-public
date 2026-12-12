@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     const parsed = ownerContentTargetFromQuery(new URL(request.url).searchParams);
     if (!parsed.success) throw new ApiError(400, "编辑目标无效");
     const publication = await ("announcement" in parsed.data ? publishedSnapshot() : ownerContentBasePublication());
-    return Response.json(await readOwnerContentHistory(publication, parsed.data), { headers });
+    return Response.json(await readOwnerContentHistory(publication, parsed.data, new URL(request.url).searchParams), { headers });
   } catch (error) {
     return apiError(error, request);
   }

@@ -180,32 +180,47 @@ async function prepareOwnerContentBase(publication: Publication, bindings?: Map<
   };
 }
 
+type PublishedRows = Awaited<ReturnType<typeof readPublishedGuideRows>>;
+
+async function preparePublishedRows({ board_id, body, has_document, legacy_bindings, owner_rows, web_publications }: PublishedRows) {
+  if (board_id !== null && body === null) throw new Error("公开版本缺少对应快照");
+  const source = body === null
+    ? { publication: await bundlePreviewSnapshot(), repository: true }
+    : normalizeSnapshot(await decodeStoredPublication({ body, has_document: has_document ?? 0 }));
+  const bindings = new Map<string, string>(Object.entries(JSON.parse(legacy_bindings ?? "{}")));
+  const edits = JSON.parse(owner_rows ?? "[]") as PublishedOwnerRow[];
+  const prepared = await prepareOwnerContentBase(source.publication, bindings);
+  const web = new Map((source.storedWebGuides ?? source.publication.webGuides)?.map(guide => [guide.id, guide]));
+  if (web.size) {
+    const history = webGuideRecording(JSON.parse(web_publications ?? "[]") as WebGuidePublicationEvent[]);
+    prepared.sections = prepared.sections.map(section => web.has(section.id)
+      ? withWebGuideRecording(section, history.get(section.id), web.get(section.id))
+      : section);
+  }
+  return { publication: prepared, edits };
+}
+
+// All public overrides, bindings and the base must be from the same database read.
+export async function readOwnerExportSnapshot() {
+  const rows = await readPublishedGuideRows();
+  return { ...await preparePublishedRows(rows), ownerRevision: rows.owner_revision };
+}
+
 export async function publicGuidePublication(): Promise<Publication | null> {
   if (!hasDatabase()) {
     previewPublicGuideCache ??= ownerContentBasePublication();
     return previewPublicGuideCache;
   }
   const previous = dbPublicGuideCache;
-  const { board_id, owner_revision, body, has_document, owner_rows, legacy_bindings, web_publications } = await readPublishedGuideRows(previous?.version);
+  // Recheck visibility every time. Never serve a potentially withdrawn guide on timeout.
+  const rows = await readPublishedGuideRows(previous?.version, 5000);
+  const { board_id, owner_revision, owner_rows } = rows;
   if (previous && owner_rows === null) return previous.value;
   const current = dbPublicGuideCache;
   if (current?.version.board_id === board_id && current.version.owner_revision === owner_revision) return current.value;
-  const source: Promise<PublishedSource> = body === null
-    ? bundlePreviewSnapshot().then(publication => ({ publication, repository: true }))
-    : decodeStoredPublication({ body, has_document: has_document ?? 0 }).then(normalizeSnapshot);
-  const value = source.then(async ({ publication, storedWebGuides }) => {
-    const bindings = new Map<string, string>(Object.entries(JSON.parse(legacy_bindings ?? "{}")));
-    const edits = JSON.parse(owner_rows ?? "[]") as PublishedOwnerRow[];
-    const prepared = await prepareOwnerContentBase(publication, bindings);
-    const web = new Map((storedWebGuides ?? publication.webGuides)?.map(guide => [guide.id, guide]));
-    if (web.size) {
-      const history = webGuideRecording(JSON.parse(web_publications ?? "[]") as WebGuidePublicationEvent[]);
-      prepared.sections = prepared.sections.map(section => web.has(section.id)
-        ? withWebGuideRecording(section, history.get(section.id), web.get(section.id))
-        : section);
-    }
-    return applyPublishedOwnerContent(prepared, edits);
-  }).catch(error => {
+  const value = preparePublishedRows(rows).then(({ publication, edits }) =>
+    applyPublishedOwnerContent(publication, edits),
+  ).catch(error => {
     if (dbPublicGuideCache?.value === value) dbPublicGuideCache = null;
     throw error;
   });
@@ -524,22 +539,28 @@ export async function publishSections(
   return publication;
 }
 
+export async function expectedSnapshotId(previousId: string | null) {
+  const currentId = await publishedSnapshotId();
+  return currentId === null && previousId === (await bundlePreviewSnapshot()).id ? null : previousId;
+}
+
 export async function installPublication(publication: PublicationRecord, actor: Actor, options: {
   draftId?: string; note?: string; webGuide?: { draft: WebGuideDraft; revision: number };
+  withdraw?: { slug: string; revision: number; updatedAt: number };
 } = {}) {
   const db = database();
   const { draftId = null, note, webGuide } = options;
   const previousId = publication.previousId ?? null;
-  const currentId = await publishedSnapshotId();
-  const expectedPreviousId = currentId === null && previousId === (await bundlePreviewSnapshot()).id ? null : previousId;
-  const slug = webGuide?.draft.slug ?? null;
+  const expectedPreviousId = await expectedSnapshotId(previousId);
+  const slug = webGuide?.draft.slug ?? options.withdraw?.slug ?? null;
+  const updatedAt = options.withdraw?.updatedAt ?? null;
   const [inserted] = await db.batch([
     db.prepare(`INSERT INTO snapshots (id,body,created_at) SELECT ?,?,?
       WHERE (SELECT value FROM settings WHERE key='published_id') IS ?
         AND (? IS NULL OR json_extract((SELECT value FROM settings WHERE key='document_draft'),'$.id')=?)
-        AND (? IS NULL OR EXISTS (SELECT 1 FROM web_guides WHERE slug=? AND revision=?))`)
+        AND (? IS NULL OR EXISTS (SELECT 1 FROM web_guides WHERE slug=? AND revision=? AND (? IS NULL OR updated_at=?)))`)
       .bind(publication.id, JSON.stringify(publication), publication.publishedAt, expectedPreviousId, draftId, draftId,
-        slug, slug, webGuide?.revision ?? null),
+        slug, slug, webGuide?.revision ?? options.withdraw?.revision ?? null, updatedAt, updatedAt),
     db.prepare(`INSERT INTO snapshot_meta (id,created_by,created_by_name,note,parent_id)
       SELECT ?,?,?,?,? WHERE changes()=1`).bind(publication.id, actor.userId, actor.displayName, note?.trim() || null, expectedPreviousId),
     db.prepare(`INSERT INTO settings (key,value) SELECT 'published_id',? WHERE changes()=1

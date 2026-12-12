@@ -1,7 +1,7 @@
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 
 const productionOrigin = "https://tftnotes.com";
 
@@ -43,18 +43,58 @@ export async function pullPublishedEdits(input, credentials, request = fetch) {
   return data;
 }
 
+// Only report object identifiers and changed fields, never drafts, credentials or text bodies.
+export function comparePublishedEdits(previous, current) {
+  if (![previous, current].every(data => data?.schemaVersion === 1 && data.publicationId && data.seasonId &&
+      data.build && Array.isArray(data.boards) && Array.isArray(data.content?.guides))) {
+    throw new Error("对照文件缺少完整站主导出；游客目录只能做局部核对。");
+  }
+  const changes = [];
+  function compare(path, a, b) {
+    if (isDeepStrictEqual(a, b)) return;
+    if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+      for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) compare(path + "." + key, a[key], b[key]);
+    } else changes.push(path);
+  }
+  function indexed(data) {
+    const rows = new Map([["首页", data.content.home]]);
+    for (const row of data.boards) rows.set(`棋盘/${row.sectionId}/${row.teamId}`, row);
+    for (const row of data.content.guides) rows.set(`攻略/${row.sectionId}`, row.fields);
+    for (const row of data.content.guideOverlays ?? []) rows.set(`过渡与解锁/${row.sectionId}`, row);
+    for (const row of data.webGuides ?? []) rows.set(`网页攻略/${row.id}`, row);
+    for (const row of data.content.announcements ?? []) rows.set(`公告/${row.edition}/${row.announcement}`, row.fields);
+    return rows;
+  }
+  const before = indexed(previous);
+  const after = indexed(current);
+  for (const key of new Set([...before.keys(), ...after.keys()])) compare(key, before.get(key), after.get(key));
+  for (const key of ["seasonId", "build", "publicationId", "ownerRevision"]) compare(key, previous[key], current[key]);
+  if (![previous, current].every(data => Number.isSafeInteger(data.ownerRevision))) changes.push("正文修订未确认");
+  return changes;
+}
+
 async function main() {
   const { values } = parseArgs({ options: {
     origin: { type: "string", default: productionOrigin },
-    output: { type: "string" },
+    output: { type: "string" }, compare: { type: "string" },
   } });
-  if (!values.output) throw new Error("请用 --output 指定仓库外的本地备份文件");
+  if (!values.output && !values.compare) throw new Error("请用 --output 指定仓库外备份，或用 --compare 复核已有备份");
+  if (values.compare && values.output && resolve(values.compare) === resolve(values.output)) throw new Error("请为新备份选择不同的文件。");
+  const previous = values.compare && JSON.parse(await readFile(values.compare, "utf8"));
   const { local } = exportOrigin(values.origin);
   const data = await pullPublishedEdits(values.origin, local ? {
     local, code: process.env.TFTNOTES_LOCAL_OWNER_CODE,
   } : {
     cookie: process.env.TFTNOTES_EXPORT_COOKIE, code: process.env.TFTNOTES_PRODUCTION_OWNER_CODE,
   });
+  if (values.compare) {
+    const changes = comparePublishedEdits(previous, data);
+    if (changes.length) {
+      console.error("已发布内容或修订发生变化，请重新核对涉及项：" + changes.join("、"));
+      process.exitCode = 2;
+    } else console.log("棋盘和正文版本与已选备份一致。");
+  }
+  if (!values.output) return;
   const output = resolve(values.output);
   const temporary = output + "." + process.pid + ".tmp";
   await mkdir(dirname(output), { recursive: true });

@@ -582,6 +582,12 @@ test("owner content isolates drafts, verifies authorization and publishes with c
         assert.equal(response.headers.get("cache-control"), "no-store");
         const listing = await response.json();
         assert.equal(listing.entries.length, 50);
+        const next = await (await history.GET(request("/history" + query + "&cursor=" + listing.nextCursor))).json();
+        assert.equal(next.entries.length, 1);
+        assert.equal(next.entries[0].fields.notes, "第 6 份草稿");
+        assert.equal(next.nextCursor, undefined);
+        const publishedOnly = await (await history.GET(request("/history" + query + "&kind=publish"))).json();
+        assert.deepEqual(publishedOnly.entries.map(row => row.fields.notes), ["公开内容"]);
         assert.equal(listing.entries[0].fields.notes, "第 55 份草稿");
         assert.equal(listing.current.lastEditedBy, "站主");
         assert.equal(listing.current.lastEditedAt, listing.entries[0].at);

@@ -44,13 +44,30 @@ export function ContentHistoryPanel<T extends object>({ url, version, fields, la
   const [loadError, setLoadError] = useState("");
   const [restoreError, setRestoreError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [publishedOnly, setPublishedOnly] = useState(false);
+  const [cursor, setCursor] = useState("");
+  const [loading, setLoading] = useState(false);
+  const query = url + (publishedOnly ? "&kind=publish" : "");
+  useEffect(() => {
+    setCursor("");
+    select("");
+    setHistory(undefined);
+  }, [query, version]);
   useEffect(() => {
     const controller = new AbortController();
-    request<ContentHistory<T>>(url, { signal: controller.signal, cache: "no-store" })
-      .then(result => { if (!controller.signal.aborted) { setHistory(result); setLoadError(""); } })
-      .catch(error => { if (!controller.signal.aborted) setLoadError(error.message); });
+    setLoading(true);
+    request<ContentHistory<T>>(query + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+      { signal: controller.signal, cache: "no-store" })
+      .then(result => {
+        if (controller.signal.aborted) return;
+        setHistory(previous => cursor && previous
+          ? { ...result, entries: [...previous.entries, ...result.entries] } : result);
+        setLoadError("");
+      })
+      .catch(error => { if (!controller.signal.aborted) setLoadError(error.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [url, version, retry]);
+  }, [query, version, retry, cursor]);
 
   const current = history?.current;
   const entry = history?.entries.find(item => item.id === selected);
@@ -106,6 +123,7 @@ export function ContentHistoryPanel<T extends object>({ url, version, fields, la
       {!initiallyOpen && <button type="button" className="content-history-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "收起历史" : "历史"}</button>}
     </div>
     {open && <>
+      <label><input type="checkbox" checked={publishedOnly} onChange={event => setPublishedOnly(event.target.checked)} /> 只看发布</label>
       {loadError ? <p role="alert">{loadError} <button type="button" onClick={() => { setLoadError(""); setRetry(value => value + 1); }}>重试</button></p>
         : !history ? <p role="status">正在读取历史…</p>
         : !history.entries.length ? <p>还没有历史记录。</p>
@@ -117,6 +135,8 @@ export function ContentHistoryPanel<T extends object>({ url, version, fields, la
           </button>
           {selected === item.id && comparison}
         </li>)}</ul>}
+      {history?.nextCursor && !loadError && <button type="button" className="content-history-toggle" disabled={loading}
+        onClick={() => setCursor(history.nextCursor!)}>{loading ? "读取中…" : "加载更早记录"}</button>}
     </>}
   </section>;
 }

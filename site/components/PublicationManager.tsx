@@ -23,6 +23,7 @@ import { useCan } from "./OwnerSession";
 interface State {
   draft: DocumentDraft | null;
   live: Publication | null;
+  before?: string;
   history: { id: string; created_at: string; created_by_name: string | null; note: string | null; parent_id: string | null }[];
   jobs: { id: string; kind: string; status: string; updated_at: string }[];
   webDrafts: WebEditEntry[];
@@ -82,7 +83,9 @@ export function PublicationManager() {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pendingRead, setPendingRead] = useState("");
+  const [working, setBusy] = useState(false);
+  const busy = working || !!pendingRead;
   const [rollback, setRollback] = useState("");
   const [impact, setImpact] = useState<RestorePreview | null>(null);
   const [impactError, setImpactError] = useState("");
@@ -105,13 +108,16 @@ export function PublicationManager() {
       .catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
   }, [historyOpen]);
-  async function action(body: unknown, message: string) {
+  async function action(body: unknown, message: string, readOnly = false) {
+    if (pendingRead && !readOnly) return;
+    let submitted = readOnly;
     setBusy(true);
     setError("");
     setStatus("");
     setPublished([]);
     try {
-      await request("/api/publication", jsonPost(body));
+      if (!readOnly) await request("/api/publication", jsonPost(body));
+      submitted = true;
       const next = await request<State>("/api/publication");
       setState(next);
       setSelected((ids) => ids.filter(id => {
@@ -120,10 +126,13 @@ export function PublicationManager() {
         return current && previous && !sectionChanges(current, previous).length;
       }));
       setRemoved([]);
+      setPendingRead("");
+      if (readOnly) { setImpact(null); setRollback(""); }
       setStatus(message);
       return next;
     } catch (error) {
-      setError(error instanceof Error ? error.message : "操作失败");
+      if (submitted) setPendingRead(message);
+      else setError(error instanceof Error ? error.message : "操作失败");
     } finally {
       setBusy(false);
     }
@@ -256,7 +265,7 @@ export function PublicationManager() {
             action({ action: "sync" }, "飞书草稿已同步")
           }
         >
-          {busy ? "处理中…" : "同步飞书草稿"}
+          {working ? "处理中…" : "同步飞书草稿"}
         </button>
         <span className="helper">
           {state?.draft
@@ -270,6 +279,10 @@ export function PublicationManager() {
           {error}
         </p>
       )}
+      {pendingRead && <div className="notice" role="status">
+        已提交，等待核对。暂时无法读取最新状态。
+        <button type="button" disabled={working} onClick={() => action(null, pendingRead, true)}>重新读取</button>
+      </div>}
       {status && !published.length && (
         <p role="status" className="notice">
           {status}
@@ -423,6 +436,16 @@ export function PublicationManager() {
             </option>
           ))}
         </select>
+        {state?.before && <button type="button" disabled={busy} onClick={async () => {
+          setBusy(true);
+          try {
+            const page = await request<Pick<State, "history" | "before">>("/api/publication?before=" + state.before);
+            setState(previous => previous && previous.before === state.before
+              ? { ...previous, history: [...previous.history, ...page.history], before: page.before } : previous);
+            setError("");
+          } catch { setError("暂时无法加载更早快照，请重试。"); }
+          finally { setBusy(false); }
+        }}>加载更早快照</button>}
         {rollback && rollback !== liveId && !restorePreview && !impactError &&
           <p className="helper" role="status">正在比对章节、棋盘和网页覆盖…</p>}
         {impactError && <p className="error" role="alert">{impactError} <button type="button"
@@ -441,7 +464,7 @@ export function PublicationManager() {
           </li>)}</ul> : <p>所选快照没有适用的网页覆盖。</p>}
           <p className="helper">网页草稿独立保存，飞书原文保持原样。</p>
         </div>}
-        {restorePreview && canPublish && <button disabled={busy} onClick={confirmRestore}>{busy ? "正在核对与恢复…" : "确认恢复此快照"}</button>}
+        {restorePreview && canPublish && <button disabled={busy} onClick={confirmRestore}>{working ? "正在核对与恢复…" : "确认恢复此快照"}</button>}
         <details>
           <summary>最近飞书写回记录</summary>
           {state?.jobs.map((job) => (
