@@ -1,0 +1,29 @@
+.gear-craft-toggle {font-size:.875rem;min-height:40px;padding-inline:9px;color:var(--accent);}
+.gear-craft-toggle[aria-pressed=true] {background:var(--gear-gold-bg);border-color:var(--gear-gold-line);}
+.gear-crafting {display:grid;grid-template-columns:minmax(302px,32%) minmax(0,1fr);align-items:start;gap:22px;}
+.gear-crafting h2 {font-size:1rem;margin:0;line-height:1.5;}
+.craft-bag {min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);}
+.craft-title {display:flex;justify-content:space-between;align-items:center;min-height:38px;}
+.craft-title button {padding:0 4px;background:none;border:0;color:var(--accent);font-size:.875rem;}
+.craft-parts {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0 10px;}
+.craft-parts button {flex-direction:column;gap:3px;padding:5px 0;font-size:.8125rem;border-color:transparent;background:var(--gear-soft);}
+.craft-parts button:hover {border-color:var(--gear-gold-line);}
+.craft-held {display:flex;flex-wrap:wrap;gap:5px;}
+.craft-held:not(:empty) {margin-bottom:10px;}
+.craft-held button {background:var(--gear-gold-bg);border-color:var(--gear-gold-line);padding:4px 7px;font-size:.875rem;}
+.gear-crafting .item-icon {border-radius:4px;flex:none;}
+.craft-results {min-width:0;}
+.craft-results ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));list-style:none;gap:0 18px;padding:0;margin:6px 0 18px;}
+.craft-results li {display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);font-size:.9375rem;}
+.craft-results li a {display:flex;align-items:center;gap:8px;min-width:0;flex:1;min-height:60px;padding:6px 2px;}
+.craft-results li a:hover {color:var(--accent);}
+.craft-results small {display:block;font-size:.8125rem;color:var(--muted);}
+.craft-results li button {font-size:.875rem;padding:4px 9px;color:var(--accent);}
+.craft-sample {flex:none;margin-inline-start:auto;text-align:right;font-variant-numeric:tabular-nums;}
+@media (max-width:760px) {
+  .gear-crafting {grid-template-columns:1fr;gap:14px;}
+  .gear-crafting button {min-height:42px;}
+  .gear-heading:has(.gear-craft-toggle) {gap:6px 8px;}
+  .gear-heading .gear-craft-toggle {order:2;}
+  .gear-heading .gear-release-controls {order:1;}
+}

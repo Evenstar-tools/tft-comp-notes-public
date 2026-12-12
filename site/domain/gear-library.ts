@@ -4,6 +4,7 @@ import rawEmblemSnapshot from "@/data/emblem-stats.json";
 import { emblemItemId } from "./links";
 import { gearWearerMatches, parseGearOrder, type GearOrder } from "./gear-wearer";
 import { emblemSearchNames, makeItemSearchTerms } from "./item-search";
+import { componentQuery, craftingOptions, readComponents } from "./item-crafting";
 import { itemAliases } from "./roster-import";
 import { legacyEmblemNames } from "./trait-names.mjs";
 import type { Item } from "./types";
@@ -16,11 +17,11 @@ export const gearGroups = {
 } as const;
 export type GearGroup = keyof typeof gearGroups;
 export type ItemGroup = Exclude<GearGroup, "emblems">;
-export type GearFilters = { query: string; order: GearOrder; excluded: readonly string[]; wearer: string };
+export type GearFilters = { query: string; order: GearOrder; excluded: readonly string[]; wearer: string; parts?: readonly string[] };
 export const maxExcludedWearers = 4;
 export type GearPageParams = {
   q?: string; order?: string; sort?: string; exclude?: string; wearer?: string;
-  item?: string; view?: string; unit?: string; trait?: string; from?: string; builds?: string;
+  item?: string; view?: string; unit?: string; trait?: string; from?: string; builds?: string; parts?: string;
 };
 export type ItemGuideUse = {
   sectionId: string; teamId: string; title: string; boardName: string; unitId: string; boardUnitIds: string[];
@@ -70,6 +71,7 @@ export function gearFilters(params: GearPageParams): GearFilters {
     query: (typeof params.q === "string" ? params.q : "").slice(0, 80),
     order: parseGearOrder(params.order ?? params.sort),
     excluded,
+    parts: readComponents(params.parts, itemsByGroup.component),
     wearer: params.wearer && unitMap.has(params.wearer) ? params.wearer : "",
   };
 }
@@ -80,7 +82,10 @@ export function gearHref(group: GearGroup, filters?: GearFilters, selection: Gea
     const value = selection[key];
     if (value) params.set(key, value);
   }
-  if (group !== "emblems") params.set("view", group);
+  if (group !== "emblems") {
+    params.set("view", group);
+    if (filters?.parts) params.set("parts", filters.parts.join(","));
+  }
   if (filters?.query.trim()) params.set("q", filters.query.trim());
   if (filters?.order && filters.order !== "mean") params.set("order", filters.order);
   if (filters?.excluded.length) params.set("exclude", filters.excluded.slice(0, maxExcludedWearers).join(","));
@@ -104,17 +109,25 @@ export const itemTerms = makeItemSearchTerms(season.items, item => {
   return [name, officialName, item.name, ...(aliases.get(item.name) ?? []), ...(aliases.get(officialName) ?? [])];
 });
 
+const componentNames = new Map(itemsByGroup.component.flatMap(part =>
+  itemTerms(part).map(name => [normalize(name), part.id] as const)));
+export const selectedParts = (query: string) => componentQuery(query, componentNames);
+
 function matchingParts(item: Item, term: string) {
   return [...new Set(recipeParts(item))].filter(part => itemTerms(part).some(name => normalize(name).includes(term)));
 }
 
 export function gearMatches(item: Item, query: string) {
   const term = normalize(query);
+  const parts = selectedParts(term);
+  if (parts.length > 1) return craftingOptions([item], parts).ready.length > 0;
   return !term || itemTerms(item).some(name => normalize(name).includes(term)) || matchingParts(item, term).length > 0;
 }
 
 export function searchGear(group: ItemGroup, query: string) {
   const term = normalize(query);
+  const parts = selectedParts(term);
+  if (parts.length > 1) return { named: craftingOptions(itemsByGroup[group], parts).ready, recipes: [] };
   const exact: Item[] = [];
   const names: Item[] = [];
   const recipes: { item: Item; matches: Item[] }[] = [];

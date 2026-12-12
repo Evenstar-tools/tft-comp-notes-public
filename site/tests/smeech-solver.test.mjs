@@ -3,7 +3,7 @@ import test from "node:test";
 import season from "../data/season.json" with { type: "json" };
 import medley from "../data/medley-groups.json" with { type: "json" };
 import preview from "../data/public-preview.json" with { type: "json" };
-import { smeechGuideHand, smeechUnlockPath } from "../domain/smeech-links.ts";
+import { medleyHandPath, smeechGuideHand, smeechUnlockPath } from "../domain/smeech-links.ts";
 import {
   comboPlanFor, comboRequirements, missingEmblems, defaultSmeechInput, matchSmeechGuides, parseSmeechParams, smeechPlannerPath, solveSmeech,
 } from "../domain/smeech-solver.ts";
@@ -157,6 +157,21 @@ test("guide matching weights core overlap, deduplicates guide sections and uses 
   assert.match(matches[0].href, /^\/guides\/jazz-jinx\?team=lv9-smeech$/);
   assert.equal(matches[1].href, "/guides/medley-sona");
   assert.equal(matchSmeechGuides(board, guides, false).filter(guide => guide.title === jazz.title).length, 1);
+});
+
+test("Medley and the planner exchange only shared hand members without dropping owned unlocks", () => {
+  const group = number => ({ number, units: medley.groups.find(row => row.number === number).unitIds.map(id => units.get(id)) });
+  const query = path => new URL(path, "https://tft.local").searchParams;
+  const picked = ["gnar", "taric", "illaoi"];
+  const planner = parseSmeechParams(query(medleyHandPath(group(28), [...picked, "sona"], "planner")));
+  assert.equal(planner.medleyGroup, 28);
+  assert.deepEqual(planner.handUnitIds, picked);
+  const back = query(medleyHandPath(group(28), [...planner.handUnitIds, "nasus"], "details"));
+  assert.equal(back.get("group"), "28");
+  assert.equal(back.get("hand"), picked.join(","));
+  assert.equal(medleyHandPath(group(28), ["nasus"], "details"), "/traits/medley?group=28");
+  const owned = parseSmeechParams(query(medleyHandPath(group(18), ["jinx"], "planner")));
+  assert.deepEqual(owned.unlockedUnitIds, ["jinx"]);
 });
 
 test("planner links parse and restore group, hand, emblems, and optional controls", () => {
