@@ -4,6 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { ArrowRight, ArrowUpRight, ChevronDown, ImageDown, Maximize2, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
+import { GuideCompareButton, GuideCompareScope } from "./GuideCompare";
 import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
@@ -754,6 +755,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     <button type="button" className="guide-zoom-trigger guide-board-poster" aria-label="阵容一图流" aria-haspopup="dialog" onClick={() => setShowPoster(true)}>
       <ImageDown size={16} aria-hidden /><span>一图流</span>
     </button>
+    {detailView && publicationId && currentEdition && mainBoardActive && !team.guideOnly && !archived &&
+      !showFlex && !showPlayerBoard && !ownerEditor.enabled &&
+      <GuideCompareScope><GuideCompareButton detail boardId={team.id} /></GuideCompareScope>}
     {smeechHref && <a className="guide-zoom-trigger guide-smeech-link" href={smeechHref}>史密奇解锁 <ArrowUpRight size={14} aria-hidden /></a>}
     {canEditTarget && sourceGuide && <GuideEditorLink team={team} title={editorTitle} href={sourceGuide.href}
       sourceGuide={sourceGuide} conditionContext={conditionContext} owner

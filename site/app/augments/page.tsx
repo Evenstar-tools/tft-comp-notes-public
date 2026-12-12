@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { season } from "@/data";
 import resultHistory from "@/data/augment-results.json";
 import { sameEdition } from "@/domain/version-updates";
+import { HeroCompare } from "@/components/HeroCompare";
 import { AugmentLibrary } from "@/components/AugmentLibrary";
 import { publishedSnapshot } from "@/server/publication";
 import { displayGuideName } from "@/domain/trait-names.mjs";
@@ -61,5 +62,8 @@ export default async function AugmentsPage({ searchParams }: {
     ? augmentBoardSamples(batch.records.filter(record => record.augmentBuild && activeTeams.has(record.augmentBuild.teamId) &&
       !record.sourcePeriod && (!record.build || record.build === current.build)), batch.date ?? "")
     : {};
-  return <AugmentLibrary guides={guides} samples={samples} edition={edition} initial={query} selection={selection} stats={stats} />;
+  return <>
+    <AugmentLibrary guides={guides} samples={samples} edition={edition} initial={query} selection={selection} stats={stats} />
+    <HeroCompare />
+  </>;
 }

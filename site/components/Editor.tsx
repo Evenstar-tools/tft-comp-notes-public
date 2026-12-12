@@ -125,7 +125,7 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
         source={source} persistence={persistence} board={board} publishOriginal={publishOriginal}
         guidePublished={guidePublished} matchesPublicBoard={matchesPublicBoard} pendingLabel={pendingLabel} priorGuideCopy={priorGuideCopy} />
       <fieldset className="editor-lock" disabled={initializingPlayer || !!busy || !!restore || !!pendingOpen} aria-busy={initializingPlayer || !!busy}>
-      <EditorToolbar ownerMode={ownerMode} canPublish={canPublish} guideTarget={guideTarget}
+      <EditorToolbar selectStage={board.selectStage} ownerMode={ownerMode} canPublish={canPublish} guideTarget={guideTarget}
         publishOriginal={publishOriginal} canEditShared={canEditShared} state={state} workspace={workspace}
         persistence={persistence} backupInput={backupInput} setShowPoster={setShowPoster} setPublishGuideOpen={setPublishGuideOpen} />
 

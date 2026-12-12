@@ -13,18 +13,20 @@ import type { EditorState } from "./useEditorState";
 import type { EditorWorkspace } from "./useEditorWorkspace";
 import type { EditorSource } from "./useEditorSource";
 import type { EditorPersistence } from "./useEditorPersistence";
+import type { EditorBoard } from "./useEditorBoard";
 import { EditorTeamList } from "./EditorTeamList";
 import { EditorFeishuMenu } from "./EditorFeishuMenu";
 
 export function EditorToolbar({
   ownerMode, canPublish, guideTarget, publishOriginal, canEditShared,
-  state, workspace, persistence, backupInput, setShowPoster, setPublishGuideOpen,
+  state, workspace, persistence, backupInput, setShowPoster, setPublishGuideOpen, selectStage,
 }: {
   ownerMode: boolean;
   canPublish: boolean;
   guideTarget: EditorSource["guideTarget"];
   publishOriginal: boolean;
   canEditShared: boolean;
+  selectStage: EditorBoard["selectStage"];
   state: EditorState;
   workspace: EditorWorkspace;
   persistence: EditorPersistence;
@@ -90,7 +92,7 @@ export function EditorToolbar({
           </button>
         </div>
         <div className="tb-group tb-menus">
-          <EditorTeamList ownerMode={ownerMode} state={state} workspace={workspace}
+          <EditorTeamList selectStage={selectStage} ownerMode={ownerMode} state={state} workspace={workspace}
             persistence={persistence} backupInput={backupInput} />
           <Popover label="导出" icon={<ImageDown size={15} aria-hidden />}>
             {(close) => (

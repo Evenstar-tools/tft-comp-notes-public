@@ -14,6 +14,7 @@ import { validHeroReturn } from "../domain/library-navigation.ts";
 import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { homeTab, homeTabs } from "../domain/home-view.ts";
 import { latestGuideActivity } from "../domain/guide-recency.ts";
+import { comparisonBoards, comparisonChoices, compareRosters } from "../domain/guide-compare.ts";
 import { homeGuidePreview } from "../domain/home-guide-preview.ts";
 import { guideNavigationHref } from "../domain/guide-navigation.ts";
 
@@ -924,4 +925,25 @@ test("board summaries preserve substitution conditions and never cut a sentence 
   assert.equal(guideActionSummary("主C：贾克斯。"), "");
   assert.equal(parseGuideFilters({ rating: "S" }).rating, "S");
   assert.equal(parseGuideFilters({ rating: "T0" }).rating, undefined);
+});
+
+test("对比阵容按实际棋盘取交集，区分留场英雄调位和换装，跨人口不误报下场", () => {
+  const snapshot = json("../data/public-preview.json");
+  const boards = comparisonBoards(snapshot.sections, data.id);
+  const current = boards.find(b => b.guide === "frontman-ashe" && b.level === 6);
+  const candidates = comparisonChoices(boards, new Map(data.units.map(unit => [unit.id, unit])), "主宰寒冰", current);
+  assert.equal(candidates.length, 1);
+  const target = candidates[0].board;
+  assert.equal(target.href, "/guides/ocean-ashe-lulu?team=lv6");
+  const changes = compareRosters(current, target);
+  assert.equal(candidates[0].shared, 2);
+  assert.deepEqual(changes.kept.filter(change => change.gear).map(change => change.from.unitId), ["ashe"]);
+  assert.deepEqual(changes.kept.filter(change => change.moved).map(change => change.from.unitId), ["taric"]);
+  assert.equal(changes.removed.length, 4);
+  assert.equal(changes.added.length, 4);
+
+  const nine = boards.find(b => b.guide === current.guide && b.level === 9);
+  const promotion = compareRosters(current, nine);
+  assert.equal(promotion.removed.length, 0);
+  assert.deepEqual(promotion.added.map(p => p.unitId).sort(), ["bard", "galio", "nunu-willump"]);
 });

@@ -1,3 +1,4 @@
+import { HeroCompare } from "@/components/HeroCompare";
 import { EmblemStats, type EmblemGuideUse } from "@/components/EmblemStats";
 import { itemMap } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
@@ -27,6 +28,9 @@ export default async function Emblems({ searchParams }: { searchParams: Promise<
       }
     }
   }
-  return <EmblemStats unavailable={!published} origin={itemGuideOrigin(params.from)?.href} traitId={params.trait} holderId={params.unit} initialFilters={gearFilters(params)}
-    guideHref={guide ? guideLink(guide.id) : undefined} guideUses={guideUses} />;
+  return <>
+    <EmblemStats unavailable={!published} origin={itemGuideOrigin(params.from)?.href} traitId={params.trait} holderId={params.unit} initialFilters={gearFilters(params)}
+      guideHref={guide ? guideLink(guide.id) : undefined} guideUses={guideUses} />
+    <HeroCompare />
+  </>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { GuideCompareButton, GuideCompareScope } from "./GuideCompare";
 import { ChevronRight, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { guideRerollTargets } from "@/domain/reroll-targets";
@@ -1402,6 +1403,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           {!editingCard && opening && <p>{opening}</p>}
           {needle && searchDetails && <small className="guide-result-meta">{displayTraitNames(searchDetails)}</small>}
         </a>
+        {team && !ownerEditor.editing && !team.guideOnly && <GuideCompareButton boardId={team.id} title={title} />}
         {ownerEntry && !editingCard && <div className="owner-home-card-action">
           <OwnerInlineEdit label={"编辑" + title + "的卡片文案"} onClick={() => setInlineCopy(ownerEntry)} />
         </div>}
@@ -1572,7 +1574,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     <option value="">全部</option>{Array.from(styles, ([key, tag]) => <option key={key} value={key}>{tag}</option>)}
   </select>;
   const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
-  return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
+  return <GuideCompareScope sections={[...sections, ...heroSections]}>
+  <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
     {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
       : <HomeGuideBanner patch={patch} />}
@@ -1596,6 +1599,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
               </a>;
           })}
         </nav>
+        {!ownerEditor.editing && <GuideCompareButton />}
       </div>
       {!showingOverview && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
         <div className="guide-search-field" data-equipment={selectedGear ? true : undefined}>
@@ -1856,5 +1860,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     </div>}
     {!recommended && !displayedCount && !searching && !crossTab.length && (ranked || !showLookup) && emptyState}
     </>}
-  </div>;
+  </div>
+  </GuideCompareScope>;
 }
