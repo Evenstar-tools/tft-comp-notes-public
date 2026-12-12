@@ -82,6 +82,99 @@ test("the guest draft restores an unsaved board, the active stage, and its guide
   assert.equal(readPlayerEditorDraft(), null);
 });
 
+test("saved visits and reloads do not evict distinct unsaved drafts", t => {
+  useStorage(t);
+  const draft = { team, stage: "mid", guideBoardSource: null };
+  const tab = editorDraftSession();
+  for (let i = 0; i < 16; i++) tab.save({ ...draft, team: { ...team, id: "draft-" + i } }, true);
+  for (let i = 0; i < 17; i++) {
+    editorDraftSession().save({ ...draft, team: { ...team, id: "view-" + i, revision: 1 } }, false);
+  }
+  const reopened = editorDraftSession();
+  assert.equal(reopened.recent().length, 16);
+  const latest = reopened.recent()[0];
+  for (let i = 0; i < 17; i++) editorDraftSession().save(latest, true);
+  assert.equal(editorDraftSession().recent().length, 15);
+  assert.equal(editorDraftSession().resume().team.id, latest.team.id);
+});
+
+test("two tabs keep independent copies across refresh even when the shared draft list is full", t => {
+  useStorage(t);
+  let at = 0;
+  t.mock.method(Date, "now", () => ++at);
+  const firstTab = window.sessionStorage;
+  const first = editorDraftSession();
+  const draft = { team, stage: "mid", guideBoardSource: null };
+  for (let i = 0; i < 15; i++) first.save({ ...draft, team: { ...team, id: "other-" + i } }, true);
+  first.save(draft, true);
+  const secondTab = window.sessionStorage = memoryStorage();
+  const second = editorDraftSession();
+  second.save(second.resume(), true);
+  second.save({ ...draft, team: { ...team, name: "第二页" } }, true);
+  window.sessionStorage = firstTab;
+  const reopened = editorDraftSession();
+  assert.deepEqual(reopened.resume().team, team);
+  assert.equal(reopened.resume().stage, "mid");
+  assert.equal(reopened.discard(reopened.resume()), true);
+  assert.equal(firstTab.length, 0);
+  window.sessionStorage = secondTab;
+  assert.equal(editorDraftSession().resume().team.name, "第二页");
+});
+
+test("a second tab cannot recover or discard an edit that changed within the same millisecond", t => {
+  useStorage(t);
+  t.mock.method(Date, "now", () => 123);
+  const writer = editorDraftSession();
+  const draft = { team, stage: "mid", guideBoardSource: null };
+  writer.save(draft, true);
+  window.sessionStorage = memoryStorage();
+  const reader = editorDraftSession();
+  const [old] = reader.recent();
+  assert.equal(reader.unchanged(old), true);
+  writer.save({ ...draft, stage: "early" }, true);
+  assert.equal(reader.unchanged(old), false);
+  assert.equal(reader.discard(old), false);
+  assert.equal(writer.resume().stage, "early");
+});
+
+test("only an unedited guest draft resumes a later saved revision, retaining its stage", async t => {
+  useStorage(t);
+  const reader = editorDraftSession();
+  const original = await savePlayerTeam(team);
+  reader.save({ team: original, stage: "mid", guideBoardSource: null }, false);
+  const other = await savePlayerTeam({ ...original, name: "另一页" });
+  assert.deepEqual(reader.resume().team, other);
+  assert.equal(reader.resume().stage, "mid");
+  const mine = { ...original, notes: "未保存" };
+  reader.save({ team: mine, stage: "mid", guideBoardSource: null }, true);
+  assert.deepEqual(reader.resume().team, mine);
+  await assert.rejects(savePlayerTeam(mine), /另一页/);
+});
+
+test("importing an older backup does not supersede a more recent guide edit", async t => {
+  useStorage(t);
+  const latest = await savePlayerTeam({ ...team, sourceGuide, notes: "本机新站位" });
+  const old = { ...team, sourceGuide, revision: 1, updatedAt: "2020-01-01T00:00:00Z" };
+  const backup = JSON.stringify({ format: "tft-player-teams-v1", teams: [old] });
+  await importPlayerTeams(backup, "", () => true);
+  const all = readPlayerTeams();
+  assert.equal(all.find(saved => saved.id !== latest.id).updatedAt, old.updatedAt);
+  assert.equal(findPlayerGuideTeam(all, sourceGuide).id, latest.id);
+});
+
+test("a backup from a future clock cannot outrank a subsequent local save", async t => {
+  useStorage(t);
+  const local = await savePlayerTeam({ ...team, sourceGuide });
+  const future = { ...local, updatedAt: "2099-01-01T00:00:00Z" };
+  const backup = JSON.stringify({ format: "tft-player-teams-v1", teams: [future] });
+  await importPlayerTeams(backup, "", () => true);
+  const saved = await savePlayerTeam({ ...local, notes: "刚刚改盘" });
+  const all = readPlayerTeams();
+  const imported = all.find(row => row.id !== saved.id);
+  assert.ok(Date.parse(imported.updatedAt) < Date.parse(saved.updatedAt));
+  assert.equal(findPlayerGuideTeam(all, sourceGuide).id, saved.id);
+});
+
 test("a backup keeps conditions, verifies before importing, and rolls back partial quota writes", async t => {
   const storage = useStorage(t);
   const current = await savePlayerTeam({ ...team, conditions: [{ kind: "option", itemId: "emblem", recipientId: "teemo", replaces: "item" }],

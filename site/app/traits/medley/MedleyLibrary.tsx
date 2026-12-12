@@ -6,8 +6,8 @@ import { TraitBadge } from "@/components/Glyphs";
 import { itemMap, traitMap, unitMap } from "@/data";
 import catalog from "@/data/medley-groups.json";
 import { preferredItemImage } from "@/domain/item-art";
-import type { MedleyBoardPiece, MedleyGuideFit, MedleySyncMeta } from "@/domain/medley-fit";
-import { smeechUnlockPath } from "@/domain/smeech-links";
+import { matchMedleyHand, medleyHand, medleyTransition, type MedleyBoardPiece, type MedleyGuideFit, type MedleySyncMeta } from "@/domain/medley-fit";
+import { medleyHandPath } from "@/domain/smeech-links";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import type { Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
@@ -62,10 +62,25 @@ function SignalDots({ score }: { score: number }) {
 }
 
 function UnitAvatar({ unit, carry }: { unit: Unit; carry?: boolean }) {
-  return <div className={"medley-avatar cost-" + unit.cost}>
+  return <span className={"medley-avatar cost-" + unit.cost}>
     <img src={unit.image} alt="" loading="lazy" decoding="async" />
     <span className="medley-cost-dot">{unit.cost}</span>
     {carry && <span className="medley-carry-tag">主C</span>}
+  </span>;
+}
+
+function HandUnit({ unit, selected, highlight = "", role, onToggle }: {
+  unit: Unit; selected: boolean; highlight?: string; role?: string; onToggle: () => void;
+}) {
+  const name = shortUnitName(unit.id);
+  return <div className={"medley-pool-unit" + highlight} data-owned={selected}>
+    {role && <span className="medley-pool-role">{role}</span>}
+    <button type="button" className="medley-pick" aria-label={"手牌：" + name} aria-pressed={selected} onClick={onToggle}>
+      <UnitAvatar unit={unit} />
+      {selected && <Check size={16} aria-hidden="true" />}
+    </button>
+    <a href={"/heroes?" + new URLSearchParams({ unit: unit.id })} className="medley-pool-name"
+      title={`${unit.name} · ${unit.cost} 费`}>{name}</a>
   </div>;
 }
 
@@ -112,6 +127,7 @@ function MedleyChecksStrip({ fit }: { fit: MedleyGuideFit }) {
   const handoffLabel = handoff?.quality === "unverified" ? "接装待核"
     : handoff?.quality === "weaker" ? "同星单件偏弱" : "无输出装继承";
   const lateMet = fit.lateIds.length > 0 && finalMet;
+  const lateLabel = fit.openingCount >= 3 ? "4–5 费加入后保 3" : "补 4–5 费开 3";
 
   return <div className="medley-checks-strip" aria-label="三项适配判定">
     <div className={"medley-check-chip" + (finalMet ? " met" : "")}>
@@ -161,7 +177,7 @@ function MedleyChecksStrip({ fit }: { fit: MedleyGuideFit }) {
       <span className="medley-check-icon" aria-hidden="true">
         {lateMet ? <Check size={11} strokeWidth={3.2} /> : <Minus size={10} strokeWidth={2.8} />}
       </span>
-      <span className="medley-check-title">{lateMet ? "4–5费加入仍开3" : "无4–5费开3"}</span>
+      <span className="medley-check-title">{lateMet ? lateLabel : "无 4–5 费开 3"}</span>
       {!!fit.lateIds.length && <span className="medley-check-detail">
         {fit.lateIds.map(id => {
           const unit = unitMap.get(id);
@@ -174,18 +190,21 @@ function MedleyChecksStrip({ fit }: { fit: MedleyGuideFit }) {
 }
 
 function FitCard({
-  fit,
+  match,
+  showHand,
   pinned,
   onHover,
   onPin,
   onOpenDrawer,
 }: {
-  fit: MedleyGuideFit;
+  match: ReturnType<typeof matchMedleyHand>[number];
+  showHand: boolean;
   pinned: boolean;
   onHover: (fit: MedleyGuideFit | null) => void;
   onPin: (fit: MedleyGuideFit) => void;
   onOpenDrawer: (fit: MedleyGuideFit, tab: "opening" | "final") => void;
 }) {
+  const { fit, held, missing } = match;
   const tier = tierInfo(fit.score);
   return <article
     className={`medley-fit-card${fit.score === 3 ? " is-perfect" : ""}${pinned ? " is-pinned" : ""}`}
@@ -216,6 +235,11 @@ function FitCard({
         </a>
       </div>
     </header>
+    {showHand && <div className="medley-hand-fit">
+      <strong>{held.length ? "终盘留 " + held.map(shortUnitName).join("、") : "终盘无重合手牌"}</strong>
+      {missing.length > 0 && <span>{fit.finalIds.length === 3 ? "开 3 补" : "终盘还需"} {missing.map(shortUnitName).join("、")}</span>}
+      {fit.finalIds.length < 3 ? <span>原盘不足 3 合奏</span> : held.length >= 3 && <span>可开 {held.length >= 5 ? 5 : 3} 合奏</span>}
+    </div>}
     <div className={`medley-roster-strip${fit.finalBoard.length <= 8 ? " pop-8" : ""}`} aria-label="完整终盘阵容">
       {fit.finalBoard.map(piece => <BoardPieceTile key={piece.unitId} piece={piece} />)}
     </div>
@@ -233,11 +257,12 @@ function formatSyncTime(iso?: string) {
 export function MedleyLibrary({
   packedFits,
   syncMeta,
-  initialGroup, initialQuery, initialMode,
+  initialGroup, initialQuery, initialMode, initialHand,
 }: {
   packedFits: string;
   syncMeta: MedleySyncMeta;
   initialGroup?: number;
+  initialHand: string;
   initialQuery: string;
   initialMode: "all" | "fit" | "full";
 }) {
@@ -245,6 +270,7 @@ export function MedleyLibrary({
   const inputRef = useRef<HTMLInputElement>(null);
   const activeUrl = useRef("");
   const [query, setQuery] = useState(initialQuery);
+  const [handParam, setHandParam] = useState(initialHand);
   const [filterMode, setFilterMode] = useState(initialMode);
   const [howOpen, setHowOpen] = useState(false);
   const [lockedGroupNum, setLockedGroupNum] = useState<number | null>(initialGroup ?? null);
@@ -284,14 +310,35 @@ export function MedleyLibrary({
     ? groups.find(group => group.number === lockedGroupNum) ?? null
     : (shownGroups.length === 1 && (Boolean(cleaned) || filterMode !== "all") ? shownGroups[0] : null);
 
-  const focusedFits = focusedGroup ? (fitsByGroup[focusedGroup.number] ?? []) : [];
+  const hand = focusedGroup ? medleyHand(handParam, focusedGroup.units.map(unit => unit.id), fixed.id) : [];
+  const focusedFits = focusedGroup ? matchMedleyHand(fitsByGroup[focusedGroup.number] ?? [], hand) : [];
   const activeFit = focusedGroup ? (hoveredFit ?? pinnedFit) : null;
   const activeFinalSet = new Set(activeFit ? activeFit.finalIds : []);
   const activeLateSet = new Set(activeFit && activeFit.finalIds.length >= 3 ? activeFit.lateIds : []);
   const activeHandoffFrom = activeFit?.handoff?.quality === "usable" ? activeFit.handoff.fromId : null;
   const drawerHandoff = drawerState?.fit.handoff?.quality === "usable" ? drawerState.fit.handoff : undefined;
 
-  function applyView(term: string, mode: typeof filterMode, group: number | null) {
+  const transition = drawerState && medleyTransition(drawerState.fit);
+
+  function changeHand(next: string[]) {
+    if (!focusedGroup) return;
+    const url = new URL(location.href);
+    // A search with a single result also exposes hand controls. Make that group explicit in shared links.
+    url.searchParams.set("group", String(focusedGroup.number));
+    if (next.length) url.searchParams.set("hand", next.join(","));
+    else url.searchParams.delete("hand");
+    history.replaceState(history.state, "", url);
+    activeUrl.current = location.search;
+    setLockedGroupNum(focusedGroup.number);
+    setHandParam(next.join(","));
+  }
+
+  function toggleHand(id: string) {
+    changeHand(hand.includes(id) ? hand.filter(unit => unit !== id) : [...hand, id]);
+  }
+
+  function applyView(term: string, mode: typeof filterMode, group: number | null, picks = "") {
+    setHandParam(picks);
     setQuery(term);
     setFilterMode(mode);
     setLockedGroupNum(group);
@@ -303,6 +350,7 @@ export function MedleyLibrary({
 
   function navigate(term: string, mode: typeof filterMode, group: number | null = null, replace = false) {
     const url = new URL(location.href);
+    url.searchParams.delete("hand");
     if (group) url.searchParams.set("group", String(group));
     else url.searchParams.delete("group");
     if (term) url.searchParams.set("q", term);
@@ -334,7 +382,8 @@ export function MedleyLibrary({
       const group = Number(params.get("group"));
       const mode = params.get("mode");
       applyView(params.get("q") ?? "", mode === "fit" || mode === "full" ? mode : "all",
-        groups.some(row => row.number === group) ? group : null);
+        groups.some(row => row.number === group) ? group : null,
+        params.getAll("hand").length === 1 ? params.get("hand") ?? "" : "");
       const focus = history.state?.medleyFocus;
       requestAnimationFrame(() => {
         const target = typeof focus === "number" ? document.querySelector<HTMLElement>(`[data-medley-group="${focus}"]`)
@@ -382,7 +431,7 @@ export function MedleyLibrary({
         <h3>三条直观判定（最多算 5 套，默认展前 3 套完整阵容）</h3>
         <div className="medley-how-rule"><span className="medley-how-tag">① 终盘 ≥ 3 张</span><span>成型终盘自带 3 张及以上合奏棋子，不用硬挂凑数牌即可稳开 3 合奏。</span></div>
         <div className="medley-how-rule"><span className="medley-how-tag">② 同定位接装</span><span>开局合奏打工位与终盘主 C 同定位，有至少一件输出装能接或能原样留用。按同补丁、同英雄、同星级的样本逐件比较。</span></div>
-        <div className="medley-how-rule"><span className="medley-how-tag">③ 4–5 费开 3</span><span>后期补进 4–5 费合奏棋子后仍能保持 3 合奏，换下低费打工牌不掉合奏收益。</span></div>
+        <div className="medley-how-rule"><span className="medley-how-tag">③ 4–5 费开 3</span><span>后期新上 4–5 费合奏棋子，终盘至少有 3 张合奏牌。</span></div>
       </div>
     </section>}
 
@@ -429,16 +478,19 @@ export function MedleyLibrary({
             <div className="medley-pool-kicker">
               <span className="medley-group-num">第 {focusedGroup.number} 组</span>
               <button type="button" className="medley-pool-back" onClick={resetToAll}>← 全部 40 组</button>
-              <a className="text-link medley-smeech-link" href={smeechUnlockPath({ medley: focusedGroup.number })}>
+              <a className="text-link medley-smeech-link" href={medleyHandPath(focusedGroup, hand, "planner")}>
                 史密奇解锁 <ArrowUpRight size={13} aria-hidden />
               </a>
             </div>
-            <h2>本局合奏搭档</h2>
-            <p className={"medley-pool-hint" + (activeFit ? " is-linked" : "")}>
-              {activeFit ? `正在对照：${activeFit.title.split(" · ")[0]}` : "点选下方阵容，查看该留哪些棋子"}
-            </p>
+            {activeFit ? <p className="medley-pool-hint is-linked">正在对照 {activeFit.title.split(" · ")[0]}</p> : <h2>本局合奏搭档</h2>}
+            <div className="medley-hand-info" role="status">
+              {hand.length ? <>
+                <strong>手牌 {hand.length} 张 · {hand.length < 3 ? `开 3 差 ${3 - hand.length} 张` : `可开 ${hand.length >= 5 ? 5 : 3} 合奏`}</strong>
+                <button type="button" className="medley-pool-back" onClick={() => changeHand([])}>清空手牌</button>
+              </> : "点头像选手牌，点名字看资料"}
+            </div>
           </div>
-          <div className="medley-pool-units">
+          <div className="medley-pool-units" data-count={focusedGroup.units.length}>
             {focusedGroup.units.map(unit => {
               const searched = matches.some(ids => ids.has(unit.id));
               let linkCls = "";
@@ -449,31 +501,16 @@ export function MedleyLibrary({
                 else if (activeFinalSet.has(unit.id)) { linkCls = "is-linked"; roleTag = activeHandoffFrom === unit.id ? "留牌+接装" : "终盘留牌"; }
                 else { linkCls = "is-dimmed"; }
               }
-              return <a
-                key={unit.id}
-                href={"/heroes?" + new URLSearchParams({ unit: unit.id })}
-                className={`medley-pool-unit${searched && !activeFit ? " is-searched" : ""}${linkCls ? " " + linkCls : ""}`}
-                title={`${unit.name} · ${unit.cost} 费`}
-              >
-                {roleTag && <span className="medley-pool-role">{roleTag}</span>}
-                <UnitAvatar unit={unit} />
-                <span className="medley-pool-name">{shortUnitName(unit.id)}</span>
-              </a>;
+              return <HandUnit key={unit.id} unit={unit} selected={hand.includes(unit.id)} onToggle={() => toggleHand(unit.id)}
+                highlight={(searched && !activeFit ? " is-searched" : "") + linkCls} role={roleTag} />;
             })}
           </div>
           <div className="medley-pool-fixed">
-            <a
-              href={"/heroes?" + new URLSearchParams({ unit: fixed.id })}
-              className={`medley-pool-unit is-fixed${fixedLinked ? " is-linked" : ""}`}
-              title={`${fixed.name} · 每组固定计入`}
-            >
-              {fixedLinked && <span className="medley-pool-role">终盘留</span>}
-              <UnitAvatar unit={fixed} />
-              <span className="medley-pool-name">{shortUnitName(fixed.id)}</span>
-            </a>
+            <HandUnit unit={fixed} selected={hand.includes(fixed.id)} onToggle={() => toggleHand(fixed.id)}
+              highlight={fixedLinked ? " is-linked" : ""} role={fixedLinked ? "终盘留" : undefined} />
             <div className="medley-pool-fixed-text">
-              <strong>固定计入</strong>
-              <span>每组通用 · {collab.thresholds.join("/")}开档</span>
+              <strong>每组都有，上场才计数</strong>
+              <span>{collab.thresholds.join("/")} 合奏开档</span>
             </div>
           </div>
         </section>
@@ -483,9 +520,7 @@ export function MedleyLibrary({
             <div className="medley-fits-bar-left">
               <h3>适配阵容</h3>
               <span>
-                {rest.length
-                  ? `展示最适配前 3 套完整阵容（共 ${focusedFits.length} 套候选）`
-                  : `共 ${focusedFits.length} 套适配阵容，已完整展示`}
+                {hand.length ? "按终盘手牌重合数排序" : `共 ${focusedFits.length} 套`}{rest.length > 0 && " · 展示前 3 套"}
               </span>
             </div>
             <div className="medley-legend-row" aria-hidden="true">
@@ -496,10 +531,11 @@ export function MedleyLibrary({
           </div>
 
           <div className="medley-fit-cards">
-            {top3.map(fit => <FitCard
-              key={fit.sectionId + ":" + fit.teamId}
-              fit={fit}
-              pinned={pinnedFit?.sectionId === fit.sectionId}
+            {top3.map(match => <FitCard
+              key={match.fit.sectionId + ":" + match.fit.teamId}
+              match={match}
+              showHand={hand.length > 0}
+              pinned={pinnedFit?.sectionId === match.fit.sectionId}
               onHover={setHoveredFit}
               onPin={target => setPinnedFit(prev => prev?.sectionId === target.sectionId ? null : target)}
               onOpenDrawer={(target, tab) => setDrawerState({ groupNum: focusedGroup.number, fit: target, tab })}
@@ -515,17 +551,18 @@ export function MedleyLibrary({
             </div>
             {extrasExpanded
               ? <div className="medley-extra-expanded">
-                {rest.map(fit => <FitCard
-                  key={fit.sectionId + ":" + fit.teamId}
-                  fit={fit}
-                  pinned={pinnedFit?.sectionId === fit.sectionId}
+                {rest.map(match => <FitCard
+                  key={match.fit.sectionId + ":" + match.fit.teamId}
+                  match={match}
+                  showHand={hand.length > 0}
+                  pinned={pinnedFit?.sectionId === match.fit.sectionId}
                   onHover={setHoveredFit}
                   onPin={target => setPinnedFit(prev => prev?.sectionId === target.sectionId ? null : target)}
                   onOpenDrawer={(target, tab) => setDrawerState({ groupNum: focusedGroup.number, fit: target, tab })}
                 />)}
               </div>
               : <div className="medley-extra-compact">
-                {rest.map(fit => {
+                {rest.map(({ fit }) => {
                   const tier = tierInfo(fit.score);
                   return <button key={fit.sectionId} type="button" className="medley-extra-row" onClick={() => setExtrasExpanded(true)}>
                     <span className="medley-extra-row-left">
@@ -660,12 +697,21 @@ export function MedleyLibrary({
             {(drawerState.tab === "opening" ? drawerState.fit.openingBoard : drawerState.fit.finalBoard)
               .map(piece => <BoardPieceTile key={piece.unitId} piece={piece} fullWidth />)}
           </div>
+          {transition && <div className="medley-transition">
+            <strong>
+              过渡 {drawerState.fit.openingIds.length} 张合奏 → 终盘 {drawerState.fit.finalIds.length} 张
+            </strong>
+            {transition.keep.length > 0 && <p><b>留场</b>{transition.keep.map(shortUnitName).join("、")}</p>}
+            {transition.remove.length > 0 && <p><b>换下</b>{transition.remove.map(shortUnitName).join("、")}</p>}
+            {transition.add.length > 0 && <p><b>补上</b>{transition.add.map(shortUnitName).join("、")}</p>}
+          </div>}
           <div className="medley-drawer-note">
             {drawerState.tab === "opening"
-              ? (drawerHandoff
-                ? <>过渡思路：前期优先留合奏牌开 3 合奏，由 <strong>{shortUnitName(drawerHandoff.fromId)}</strong> 携带 {drawerHandoff.itemIds.map(id => itemMap.get(id)?.name ?? id).join("、")}{drawerHandoff.fromId === drawerHandoff.toId ? " 留到终盘。" : <> 打工，后期交给主 C <strong>{shortUnitName(drawerHandoff.toId)}</strong>。</>}</>
-                : "过渡思路：前期用重合的合奏低费牌吃灵感收益，稳血上人口后再按终盘替换。")
-              : <>终盘状态：共 {drawerState.fit.finalBoard.length} 人口，包含 <strong>{drawerState.fit.finalIds.length} 张</strong>本组合奏棋子（{drawerState.fit.finalIds.map(shortUnitName).join("、") || "无"}）。{drawerState.fit.finalIds.length >= 3 && drawerState.fit.lateIds.length > 0 && <>高费合奏 <strong>{drawerState.fit.lateIds.map(shortUnitName).join("、")}</strong> 进场后仍可保持 3 合奏。</>}</>}
+              ? <>
+                {drawerState.fit.openingIds.length >= 3 ? "过渡盘可开 3 合奏。" : "过渡盘未开 3 合奏。"}
+                {drawerHandoff && <><strong>{shortUnitName(drawerHandoff.fromId)}</strong> 携带 {drawerHandoff.itemIds.map(id => itemMap.get(id)?.name ?? id).join("、")}{drawerHandoff.fromId === drawerHandoff.toId ? " 留到终盘。" : <>，后期交给主 C <strong>{shortUnitName(drawerHandoff.toId)}</strong>。</>}</>}
+              </>
+              : <>终盘{drawerState.fit.finalIds.length >= 3 ? "可开" : "不足"} 3 合奏。{drawerState.fit.finalIds.map(shortUnitName).join("、")}</>}
           </div>
         </div>
         <div className="medley-drawer-foot">

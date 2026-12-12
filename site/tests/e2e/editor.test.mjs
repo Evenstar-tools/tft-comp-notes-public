@@ -169,10 +169,24 @@ test("本机阵容：浏览器备份还原定阵条件，双标签恢复各自�
       }
     }
     await openSaved(first, boards[0].name);
+    await open(second);
+    await openSaved(second, boards[0].name);
     await selectStage(first, "中期");
+    const saveSecond = async title => {
+      await second.getByRole("textbox", { name: "阵容名称" }).fill(title);
+      await second.getByRole("button", { name: "保存", exact: true }).click();
+      await second.getByText("已保存到此浏览器", { exact: true }).waitFor();
+      await second.getByRole("button", { name: "关闭提示" }).click();
+    };
+    await saveSecond("同步新版");
+    const active = first.getByRole("textbox", { name: "阵容名称" });
+    await active.and(first.locator('[value="同步新版"]')).waitFor();
+    assert.equal(await stages(first).locator('[aria-pressed=true]').getAttribute("aria-label"), "中期");
     await shelf(first).getByRole("button", { name: /^安妮，.*加入阵容$/ }).click();
     await expectCell(first, 0, /安妮 1星/);
-    await open(second);
+    await saveSecond("保留另一页的修改");
+    await expectCell(first, 0, /安妮 1星/);
+    assert.equal(await active.inputValue(), "同步新版");
     await second.getByRole("textbox", { name: "阵容名称" }).fill("标签二");
     await selectStage(second, "前期");
     await shelf(second).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();

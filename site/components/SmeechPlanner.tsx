@@ -8,7 +8,7 @@ import { ArrowUpRight, Check, ChevronDown, ChevronRight, Search, X } from "lucid
 import { itemMap, season, traitMap, unitLabel, unitMap } from "@/data";
 import catalog from "@/data/medley-groups.json";
 import { emblemItemId } from "@/domain/links";
-import { isSmeechCandidate } from "@/domain/smeech-links";
+import { isSmeechCandidate, medleyHandPath } from "@/domain/smeech-links";
 import {
   defaultSmeechInput, smeechEmblemIds, smeechPlannerPath, solveSmeech,
   type SmeechBoard, type SmeechGuideBoard, type SmeechInput,
@@ -145,7 +145,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   const unlocks = new Set(input.unlockedUnitIds);
   const group = medleyGroups.find(group => group.number === input.medleyGroup);
   const members = new Set(group?.unitIds);
-  const medleyHref = group ? `/traits/medley?group=${group.number}` : undefined;
+  const medleyHref = group ? medleyHandPath(group, input.handUnitIds, "details") : undefined;
   const available = candidates.filter(unit => !lockedIds.has(unit.id) || unlocks.has(unit.id));
   const needle = query.trim().toLowerCase();
   const matches = needle ? available.filter(unit => names.get(unit.id)?.some(name => name.includes(needle))).slice(0, 8) : [];

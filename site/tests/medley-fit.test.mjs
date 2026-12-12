@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMedleyFits } from "../domain/medley-fit.ts";
+import { buildMedleyFits, matchMedleyHand, medleyHand, medleyTransition } from "../domain/medley-fit.ts";
 
 const units = Object.entries({
   a: 1, b: 2, c: 3, late: 4, high: 5, spare: 2, sona: 7, gnar: 1, zoe: 1, "kai-sa": 3, lux: 3, ezreal: 2,
@@ -49,12 +49,41 @@ test("terminal counts actual distinct Medley champions, late check requires newl
   assert.deepEqual(picks(route("one final", [piece("a")], [piece("a")])), []);
 });
 
+test("a shared hand counts only selected members of this group, without adding the fixed unit", () => {
+  const hand = medleyHand("a,a,other,b", group.unitIds, "sona");
+  assert.deepEqual(hand, ["a", "b"]);
+  assert.deepEqual(medleyHand("a,sona,sona", ["b"], "sona"), ["sona"]);
+  assert.deepEqual(medleyHand(["a", "b"], group.unitIds, "sona"), []);
+  const fits = picks(
+    route("late", [piece("a"), piece("spare")], [piece("a"), piece("late"), piece("high")]),
+    route("early", [piece("a"), piece("b")], [piece("a"), piece("b")]),
+  );
+  const [first, second] = matchMedleyHand(fits, hand);
+  assert.equal(first.fit.sectionId, "early");
+  assert.deepEqual(first.held, ["a", "b"]);
+  assert.deepEqual(first.missing, []);
+  assert.deepEqual(second.missing, ["late", "high"]);
+  assert.deepEqual(matchMedleyHand(fits, []).map(entry => entry.fit.sectionId), ["late", "early"]);
+});
+
+test("a transition distinguishes actual Medley units from all pieces kept, removed and added", () => {
+  const [fit] = picks(route("fit", [piece("a"), piece("b"), piece("other"), piece("tank")],
+    [piece("a"), piece("b"), piece("late"), piece("tank")]));
+  assert.equal(fit.openingCount, 2);
+  assert.deepEqual(fit.finalIds, ["a", "b", "late"]);
+  const swap = medleyTransition(fit);
+  assert.deepEqual(swap.keep.sort(), ["a", "b", "tank"]);
+  assert.deepEqual(swap.remove, ["other"]);
+  assert.deepEqual(swap.add, ["late"]);
+});
+
 test("without a stage only the confirmed terminal can score", () => {
   const { stageHref, stageLabel, ...terminal } = route("terminal", [], [piece("a"), piece("late"), piece("high")]);
   const [fit] = picks(terminal);
   assert.deepEqual(fit.openingIds, []);
   assert.deepEqual(fit.lateIds, []);
   assert.equal(fit.stageHref, undefined);
+  assert.equal(medleyTransition(fit), undefined);
   assert.equal(fit.score, 1);
 });
 
