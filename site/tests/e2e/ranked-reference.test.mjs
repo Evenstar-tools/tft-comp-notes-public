@@ -205,10 +205,21 @@ test("旧试算直链回到散件搜索、共同羁绊和合奏组详情", async
 
     await page.setViewportSize({ width: 320, height: 740 });
     await goto(page, "/traits/medley?group=28&hand=gnar,taric,illaoi");
-    await page.getByRole("link", { name: /史密奇解锁/ }).first().click();
-    await page.getByRole("link", { name: /合奏详情/ }).click();
+    const tools = page.getByRole("navigation", { name: "羁绊工具" });
+    await tools.getByRole("link", { name: "史密奇解锁" }).click();
+    await page.getByRole("group", { name: "手牌 3/9" }).waitFor();
+    await tools.getByRole("link", { name: "合奏组合" }).click();
     await page.locator(".medley-pool-kicker").getByText("第 28 组").waitFor();
     await page.locator('.medley-pool-units a[href*="unit=taric"]').waitFor();
+    const open = page.locator(".medley-opening").first();
+    await open.locator("summary").click();
+    await open.getByText(/过渡 .*张合奏 → 终盘/).waitFor();
     await assertNoHorizontalOverflow(page, 320);
+    await tools.getByRole("link", { name: "羁绊速查" }).click();
+    const returnLink = tools.getByRole("link", { name: "史密奇解锁" });
+    await page.waitForSelector('.trait-navigation a[href*="medley=28"]');
+    const params = new URL(await returnLink.getAttribute("href"), page.url()).searchParams;
+    assert.equal(params.get("hand"), "gnar,taric,illaoi");
+    assert.equal(params.get("medley"), "28");
   });
 });

@@ -91,7 +91,15 @@ test("首页铅笔：直接点卡片评级并保存、清除和发布", async t 
 
     const phone = await site.newPage("owner-mobile", { viewport: mobile, hasTouch: true });
     await signIn(phone);
-    await openPencil(phone, "/");
+    await goto(phone, "/manage?tab=web");
+    const search = phone.getByRole("searchbox", { name: "查找草稿、攻略和变种" });
+    const resume = phone.getByRole("link", { name: /^继续编辑 首页/ });
+    await resume.waitFor();
+    await search.fill("不匹配这一份草稿");
+    await resume.waitFor({ state: "hidden" });
+    await search.fill("首页");
+    await resume.click();
+    await editBar(phone).getByRole("status").waitFor();
     await mark(phone, "S").waitFor();
     await button(phone).tap();
     await assertNoHorizontalOverflow(phone);

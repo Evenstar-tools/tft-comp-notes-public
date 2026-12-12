@@ -20,6 +20,16 @@ test("工作区按身份进入，攻略切盘保留编辑页，另存副本不�
     await editBar(owner).getByText(/主唱寒冰.*八级/).waitFor();
     await assertNoHorizontalOverflow(owner, 1366);
 
+    await owner.setViewportSize({ width: 320, height: 740 });
+    const menu = owner.locator(".task-menu");
+    await menu.locator("summary").click();
+    const actions = menu.locator(".task-mobile-tools");
+    await actions.getByRole("link", { name: "发布管理" }).waitFor();
+    assert.deepEqual(await actions.locator("a,button").evaluateAll(nodes => nodes
+      .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent)), []);
+    await menu.locator("summary").press("Escape");
+    await owner.setViewportSize({ width: 1366, height: 768 });
+
     await goto(owner, path);
     await owner.getByLabel("更多棋盘操作").click();
     await owner.getByRole("button", { name: "另存云端副本" }).click();

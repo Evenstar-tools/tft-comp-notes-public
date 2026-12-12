@@ -67,7 +67,7 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     await extra.getByLabel("璐璐 的角色").selectOption("second");
     const daily = extra.getByRole("checkbox", { name: "每日战绩" });
     await daily.uncheck();
-    await manageTabs(owner).getByRole("button", { name: /网页草稿/ }).click();
+    await manageTabs(owner).getByRole("button", { name: "发布历史" }).click();
     assert.equal(await form.isVisible(), false);
     await manageTabs(owner).getByRole("button", { name: "网页攻略", exact: true }).click();
     await extra.waitFor();

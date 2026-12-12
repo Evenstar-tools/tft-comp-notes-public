@@ -6,6 +6,7 @@ import { traitLibraryLink } from "@/domain/library-navigation";
 import type { Trait, Unit } from "@/domain/types";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { TraitBadge } from "@/components/Glyphs";
+import { TraitNavigation } from "./TraitNavigation";
 import { MatrixTraitDetails } from "@/components/MatrixDetails";
 
 import { TierResults, SourceComparison } from "./TraitPerformance";
@@ -28,13 +29,10 @@ const s19RewardTabs: Partial<Record<string, string>> = {
   tango: "tango-soul",
 };
 
-type TraitAxis = typeof traitGroups[number]["axis"];
-
 type TraitView = {
   query: string;
   linkedTrait?: string;
   scopeOn: boolean;
-  shown: Record<TraitAxis, boolean>;
   tiers: Record<string, number | undefined>;
   comparison: string;
 };
@@ -85,7 +83,6 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
             </a>}
             <a href={"/?" + new URLSearchParams({ q: (picked ?? "") + trait.name, sort: "category" })}
               aria-label={"查" + lineupName + "阵容"}>阵容</a>
-            {trait.id === "collab" && <a href="/traits/medley">查看 40 组</a>}
             <a href={traitLibraryLink(trait.id, picked, true)} aria-label="在羁绊网看搭配">羁绊网</a>
           </div>
           {inlineMembers && roster}
@@ -99,19 +96,18 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
   );
 }
 
-export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, overall, context, links, comparison, boardReturn, boardStatus, onRetry }: {
+export function TraitsLibrary({ initialSearch, initialQuery, initialTrait, initialTier, meta, overall, context, links, comparison, boardReturn, boardStatus, onRetry }: {
   boardReturn?: string; boardStatus?: "loading" | "error" | "ready"; onRetry?: () => void;
-  initialQuery: string; initialTrait?: string; initialTier?: number;
+  initialSearch?: string; initialQuery: string; initialTrait?: string; initialTier?: number;
   meta: { patch: string; queue: string; on: string; days: number; url?: string; current: boolean };
   overall: TierCounts; context?: TraitContext;
   links: TraitBoardIndex; comparison: TraitCrosscheck | null;
 }) {
   const [view, setView] = useState<TraitView>({
     query: initialQuery, linkedTrait: initialTrait, scopeOn: Boolean(context || boardReturn),
-    shown: { column: true, row: true, special: true },
     tiers: initialTrait && initialTier ? { [initialTrait]: initialTier } : {}, comparison: "",
   });
-  const { query, linkedTrait, scopeOn, shown } = view;
+  const { query, linkedTrait, scopeOn } = view;
   const searchInput = useRef<HTMLInputElement>(null);
   const [returnVisit, setReturnVisit] = useState<TraitVisit>();
   useLayoutEffect(() => {
@@ -163,10 +159,9 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
   const matches = linkedTrait && entries.some(entry => entry.trait.id === linkedTrait && entry.trait.name === query)
     ? entries.filter(entry => entry.trait.id === linkedTrait)
     : entries.filter(({ searchNames }) => terms.every(term => searchNames.some(name => name.includes(term))));
-  const groups = traitGroups.map(group => ({
+  const visibleGroups = traitGroups.map(group => ({
     ...group, entries: matches.filter(({ trait }) => trait.axis === group.axis),
-  }));
-  const visibleGroups = groups.filter(group => shown[group.axis] && group.entries.length > 0);
+  })).filter(group => group.entries.length > 0);
   const visibleCount = visibleGroups.length;
   const singleTrait = visibleCount === 1 && visibleGroups[0].entries.length === 1;
 
@@ -174,7 +169,7 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
     <>
       <div className="page-heading trait-lookup-heading">
         <div className="trait-lookup-intro">
-          <h1>羁绊速查</h1>
+          <TraitNavigation current="/traits" search={initialSearch} lookup={query} />
           <div className="trait-data-heading trait-lookup-source">
             {meta.current ? <details className="trait-lookup-source-details">
               <summary>数据来源</summary>
@@ -183,7 +178,6 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
                 <span>{meta.queue === "PBE" ? "PBE" : "正式服"} {meta.patch} · <time dateTime={meta.on} title="北京时间">{collectionDate.format(new Date(meta.on))}</time></span>
               </div>
             </details> : <span>本版本战绩待更新</span>}
-            <a href="/traits/medley">合奏组合</a>
           </div>
         </div>
         <div className="trait-lookup-controls">
@@ -195,18 +189,6 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
             value={query}
             onChange={event => setView({ ...view, linkedTrait: undefined, query: event.target.value })}
           />
-          <div className="trait-lookup-columns-control" role="group" aria-label="显示羁绊分类">
-            {traitGroups.map(({ axis, label }) => (
-              <label key={axis}>
-                <input type="checkbox" checked={shown[axis]} aria-controls={`trait-column-${axis}`}
-                  onChange={event => {
-                    const checked = event.currentTarget.checked;
-                    setView({ ...view, shown: { ...shown, [axis]: checked } });
-                  }} />
-                {label}
-              </label>
-            ))}
-          </div>
         </div>
       </div>
       {!context && (boardReturn || boardStatus === "error") && <div className="trait-guide-context">
@@ -228,22 +210,15 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
         ].filter(Boolean).join(" · ")}</p>}
       </div>}
       {visibleCount === 0 && <div className="trait-lookup-empty">
-        <span role="status">{!matches.length ? terms.length > 1 ? "没有同时匹配的羁绊" : "没有匹配的羁绊或英雄"
-          : search ? "匹配的羁绊在已隐藏的分类里" : "未选择分类"}</span>
-        {!matches.length ? <button type="button" onClick={() => {
+        <span role="status">{terms.length > 1 ? "没有同时匹配的羁绊" : "没有匹配的羁绊或英雄"}</span>
+        <button type="button" onClick={() => {
           setView({ ...view, query: "", linkedTrait: undefined });
           searchInput.current?.focus();
-        }}>清除搜索</button> : !search ? <button type="button" onClick={() =>
-          setView({ ...view, shown: { column: true, row: true, special: true } })
-        }>显示全部分类</button> : groups.filter(group => group.entries.length > 0).map(group =>
-          <button key={group.axis} type="button" onClick={() =>
-            setView({ ...view, shown: { ...shown, [group.axis]: true } })
-          }>显示{group.label}</button>
-        )}
+        }}>清除搜索</button>
       </div>}
       <div className="trait-lookup-columns" data-visible-count={visibleCount} data-single-trait={singleTrait || undefined}>
-        {groups.map(group => (
-          <section key={group.axis} id={`trait-column-${group.axis}`} hidden={!shown[group.axis] || group.entries.length === 0}
+        {visibleGroups.map(group => (
+          <section key={group.axis} id={`trait-column-${group.axis}`}
             aria-labelledby={`trait-group-${group.axis}`} className="trait-lookup-group">
             <header className="trait-group-heading">
               <h2 id={`trait-group-${group.axis}`}>{group.label}{search && <span aria-hidden>{group.entries.length}</span>}</h2>

@@ -28,15 +28,17 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     includeSeven: initialSeven,
     submission: initialContext || requiresSearchSubmit(inlineQuery) ? { context: initialContext, attempt: 0 } : undefined } : undefined);
   useEffect(() => {
-    if (inline) return;
     function shortcut(event: globalThis.KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
           !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" ||
           !window.matchMedia(desktopSearchMedia).matches || document.querySelector("dialog[open]")) return;
       const source = event.target;
-      if (source instanceof HTMLElement && source.closest("input,textarea,select,[contenteditable=true]")) return;
+      if (source instanceof HTMLElement && source !== input.current && source.closest("input,textarea,select,[contenteditable=true]")) return;
       event.preventDefault();
-      trigger.current?.click();
+      if (inline) {
+        input.current?.focus();
+        input.current?.select();
+      } else trigger.current?.click();
     }
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);

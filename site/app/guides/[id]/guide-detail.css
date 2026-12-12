@@ -25,14 +25,7 @@
   font-weight: 750;
 }
 
-.guide-detail-page .guide-title-stats {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.guide-detail-page :is(.guide-playstyle-tag, .guide-title-stats > *) {
+.guide-detail-page :is(.guide-playstyle-tag, .guide-title-mean) {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
@@ -669,7 +662,7 @@
   .guide-detail-page .guide-board-actions .guide-editor-action { display: flex; }
   .guide-detail-page .guide-page-heading:has(> .owner-page-flag) { padding-inline-end: 0; }
   .guide-detail-page .guide-page-heading > .owner-page-flag { position: static; }
-  .guide-detail-page .guide-page-heading:has(> .owner-page-flag) > .guide-title-stats { order: 1; flex-basis: 100%; }
+  .guide-detail-page .guide-page-heading:has(> .owner-page-flag) > .guide-title-mean { order: 1; }
   .guide-detail-page .guide-board-actions[data-owner] { order: 2; }
   .guide-detail-page .guide-board-actions[data-owner] > * { flex: 1 0 auto; width: auto; }
   .guide-detail-page .guide-board-options .guide-phases > button + button::before { content: none; }

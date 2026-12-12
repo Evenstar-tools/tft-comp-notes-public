@@ -1,6 +1,5 @@
 .page-heading.trait-lookup-heading { min-height: 0; align-items: center; margin-bottom: 16px; }
 .trait-lookup-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-.trait-lookup-heading h1 { margin-bottom: 0; }
 .trait-lookup-controls {
   display: flex;
   flex-wrap: wrap;
@@ -27,34 +26,6 @@
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--panel);
-}
-.trait-lookup-columns-control {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.trait-lookup-columns-control label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 4px 11px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 14px;
-}
-.trait-lookup-columns-control label:has(:checked) {
-  background: var(--panel);
-  color: var(--text);
-}
-.trait-lookup-columns-control label:hover { border-color: var(--accent); }
-.trait-lookup-columns-control input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--accent);
 }
 .trait-lookup-columns {
   display: grid;
@@ -191,9 +162,6 @@
   .page-heading.trait-lookup-heading { flex-direction: column; align-items: stretch; }
   .trait-lookup-intro { flex-direction: column; align-items: start; }
   .trait-lookup-controls > input { width: 100%; }
-  .trait-lookup-columns-control { gap: 4px 10px; }
-  .trait-lookup-columns-control label { min-height: 44px; padding-inline: 4px; border-color: transparent; background: transparent; }
-  .trait-lookup-columns-control label:has(:checked) { background: color-mix(in srgb,var(--raised) 72%,transparent); }
   .trait-lookup-title h3 { line-height: 1.4; }
   .trait-entry-actions a { min-height: 40px; }
   .trait-lookup-members { margin-block-start: 9px; row-gap: 8px; }

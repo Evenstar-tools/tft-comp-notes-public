@@ -4,7 +4,6 @@ body:has(.editor) {
   font-variant-numeric:tabular-nums;
 }
 body:has(.editor) .page-shell {max-width:none;padding:16px 28px 0;margin:0}
-body:has(.editor) .site-footer {display:none}
 .editor {--surface-1:var(--panel);--surface-2:var(--raised);--text-2:var(--muted);--danger:light-dark(#a2333e, #ff858b);display:flex;flex-direction:column;gap:12px}
 .editor * {scrollbar-width:thin;scrollbar-color:light-dark(#aaa99c, #3a4354) transparent}
 .editor :is(h1,h2,h3,h4,p) {margin:0}
@@ -558,7 +557,6 @@ button.board-alternate {touch-action:none;cursor:pointer}
 @media(min-width:1100px) and (min-height:700px) {
   body:has(.library-columns) .page-shell {height:calc(100dvh - var(--masthead-height));min-height:0;display:flex;flex-direction:column;padding-bottom:22px}
   body:has(.library-columns) .page-shell > :not(.library-columns) {flex:none}
-  body:has(.library-columns) .site-footer {display:none}
   .library-columns {flex:1;min-height:0;align-items:stretch}
   .library-columns > .unit-browser {display:flex;flex-direction:column;min-height:0}
   .library-columns > aside {overflow:auto;overscroll-behavior:contain}

@@ -22,6 +22,7 @@ function readUrl(search: string) {
   const lineup = params.get("lineup")?.split(",", 10)
     .map(token => unitMap.get(token.replace(/\.[123]$/, ""))?.name).filter(Boolean).join(" ");
   return {
+    initialSearch: search,
     initialQuery: params.get("q") ?? trait?.name ?? lineup ?? "",
     initialTrait: trait?.id,
     initialTier: trait?.thresholds.includes(tier) ? tier : undefined,
@@ -66,7 +67,7 @@ export function TraitsLibraryFromUrl(staticProps: StaticProps) {
   const selection = ready && url ? url : { initialQuery: "", initialTrait: undefined, initialTier: undefined };
   return <div className="url-pending-scope">
     <TraitsLibrary key={ready ? "url" : "static"} {...staticProps}
-      initialQuery={selection.initialQuery} initialTrait={selection.initialTrait} initialTier={selection.initialTier}
+      initialSearch={url?.initialSearch} initialQuery={selection.initialQuery} initialTrait={selection.initialTrait} initialTier={selection.initialTier}
       links={index?.links ?? noLinks} context={index?.context ?? undefined}
       boardReturn={fromBoard && url ? canonicalGuidePath(url.guide, url.team) : undefined}
       boardStatus={index === undefined ? "loading" : index === null || (fromBoard && !index.context) ? "error" : "ready"}

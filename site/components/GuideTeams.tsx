@@ -825,14 +825,12 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const localStatsLink = !!matchStats || !!overviewAnchor;
   const headerTools = <>
     {style && <span className="guide-playstyle-tag" title="打法">{style}</span>}
-    {overview && mean !== undefined ? <div className="guide-title-stats">
+    {overview && mean !== undefined ?
       <a className="guide-title-mean" data-tone={tone} href={localStatsLink ? "#" + (overviewAnchor ?? sampleId) : overview.url}
         onClick={matchStats && !placement?.systemSample ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
         rel={localStatsLink ? undefined : "noreferrer"} title={scope + " · " + patch}>
         {meanLabel} <strong>{mean.toFixed(2)}</strong>
-      </a>
-      {topFour && <span>前四率 <strong>{topFour}</strong></span>}
-    </div> : performance}
+      </a> : performance}
     {boardActions}
     <OwnerEditFlag editor={ownerEditor} caption="编辑攻略" />
   </>;

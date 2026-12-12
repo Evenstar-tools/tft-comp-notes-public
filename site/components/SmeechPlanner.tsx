@@ -3,6 +3,7 @@
 import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { Select } from "@base-ui/react/select";
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { itemMap, season, traitMap, unitLabel, unitMap } from "@/data";
@@ -17,6 +18,7 @@ import type { Unit } from "@/domain/types";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { trackToolAction } from "@/lib/analytics";
+import { TraitNavigation, plannerLocation } from "./TraitNavigation";
 import { ItemIcon } from "./ItemIcon";
 
 const candidates = season.units.filter(isSmeechCandidate);
@@ -72,8 +74,8 @@ function PlannerSwitch({ pressed, onClick, children, medley, disabled }: {
   </button>;
 }
 
-function SmeechResult({ result, best, hand, members, from, medleyHref }: {
-  result: SmeechBoard; best: boolean; hand: ReadonlySet<string>; members: ReadonlySet<string>; from: string; medleyHref?: string;
+function SmeechResult({ result, best, hand, members, from }: {
+  result: SmeechBoard; best: boolean; hand: ReadonlySet<string>; members: ReadonlySet<string>; from: string;
 }) {
   const [tank] = result.tanks;
   const [carry] = result.carries;
@@ -83,7 +85,7 @@ function SmeechResult({ result, best, hand, members, from, medleyHref }: {
     <header className="smeech-result-head">
       <div className="smeech-stats">
         <strong>{result.activeTraits.length} 羁绊</strong>
-        {medleyHref && <a href={medleyHref} title="合奏详情">{result.medleyCount} 合奏</a>}
+        {!!members.size && <span>{result.medleyCount} 合奏</span>}
         <span data-cheap={result.fiveCostCount === 0 || undefined}>{result.fiveCostCount} 五费</span>
         <span>补 {result.missingCount} 张</span>
       </div>
@@ -134,18 +136,18 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   const searchResults = useRef<HTMLDivElement>(null);
   const results = useMemo(() => solveSmeech(input, guides), [input, guides]);
   const from = smeechPlannerPath(input);
+  const url = plannerLocation(from, useSearchParams().toString());
   useEffect(() => {
-    if (window.location.pathname + window.location.search !== from) {
-      window.history.replaceState(window.history.state, "", from);
+    if (window.location.pathname + window.location.search !== url) {
+      window.history.replaceState(window.history.state, "", url);
     }
-  }, [from]);
+  }, [url]);
 
   const population = input.crown ? 10 : 9;
   const hand = new Set(input.handUnitIds);
   const unlocks = new Set(input.unlockedUnitIds);
   const group = medleyGroups.find(group => group.number === input.medleyGroup);
   const members = new Set(group?.unitIds);
-  const medleyHref = group ? `/traits/medley?group=${group.number}` : undefined;
   const available = candidates.filter(unit => !lockedIds.has(unit.id) || unlocks.has(unit.id));
   const needle = query.trim().toLowerCase();
   const matches = needle ? available.filter(unit => names.get(unit.id)?.some(name => name.includes(needle))).slice(0, 8) : [];
@@ -184,6 +186,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
   }
 
   return <>
+    <TraitNavigation current="/combos" group={group?.number} search={url.split("?")[1]} />
     <section className="smeech-tray" aria-label="史密奇手牌与条件">
       <div className="smeech-hand-row">
         <label className="smeech-search">
@@ -269,7 +272,6 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
             </button>;
           })}
         </div>}
-        {medleyHref && <a href={medleyHref}>合奏详情 <ArrowUpRight size={13} aria-hidden /></a>}
       </div>}
 
       <div className="smeech-folds">
@@ -326,7 +328,7 @@ export function SmeechPlanner({ initial, guides }: { initial: SmeechInput; guide
           缺{[!results[0].tanks.length && "4 费主坦", !results[0].carries.length && "主C"].filter(Boolean).join("、")}
         </p>}
       {results.map((result, index) => <SmeechResult key={result.unitIds.join(".")} result={result}
-        best={index === 0} hand={hand} members={members} from={from} medleyHref={medleyHref} />)}
+        best={index === 0} hand={hand} members={members} from={from} />)}
     </section>
   </>;
 }

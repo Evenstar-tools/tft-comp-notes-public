@@ -7,7 +7,7 @@
 .web-guide-reading .web-guide-pieces li span { gap: 6px; line-height: 1.5; }
 .web-guide-reading .web-guide-pieces li small { font-size: .875rem; }
 .web-guide-dirty { color: var(--accent); }
-.web-guide-create { justify-self: start; }
+.web-guide-panel > h2, .web-draft-list h2 { margin: 0; font-size: 1.0625rem; }
 .web-guide-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .web-guide-list > li {
   display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px;

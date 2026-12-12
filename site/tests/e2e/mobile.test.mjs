@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertNoHorizontalOverflow, goto, guidePath, manageTabs, mobile, signIn } from "./support/browser.mjs";
+import { assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
 test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢出", async t => {
@@ -14,6 +14,12 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await guest.locator(".guide-result").first().waitFor();
     await assertNoHorizontalOverflow(guest);
     const archive = guest.getByRole("navigation", { name: "攻略分类" });
+    await archive.getByRole("link", { name: "英雄强化", exact: true }).click();
+    await guest.waitForURL(url => url.searchParams.get("view") === "hero-augments");
+    await archive.getByRole("link", { name: "数据对照", exact: true }).click();
+    await guest.waitForURL(url => url.searchParams.get("sort") === "mean");
+    await archive.getByRole("link", { name: "常规阵容", exact: true }).click();
+    await guest.waitForURL(url => url.searchParams.get("sort") === "category");
     await archive.getByRole("link", { name: "最新", exact: true }).click();
     const latestSelector = ".guide-sections .guide-result-main";
     const latest = guest.locator(latestSelector);
@@ -125,9 +131,6 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
 
     const owner = await site.newPage("mobile-owner", { viewport: mobile });
     await signIn(owner);
-    await owner.getByText("暂无已保存的网页草稿。").waitFor();
-    await assertNoHorizontalOverflow(owner);
-    await manageTabs(owner).getByRole("button", { name: "网页攻略" }).click();
     await owner.getByText("还没有网页攻略。").waitFor();
     await assertNoHorizontalOverflow(owner);
   });
