@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import placement from "../../data/guide-placement.json" with { type: "json" };
+import families from "../../data/guide-family-stats.json" with { type: "json" };
 import { goto, assertNoHorizontalOverflow } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
@@ -43,6 +45,23 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     const target = dialog.getByLabel("目标盘人口和变阵");
     await target.selectOption(await target.locator("option").filter({ hasText: /^6 人口/ }).first().getAttribute("value"));
     await dialog.getByText("保留 2 人").waitFor();
+    const currentStats = dialog.getByRole("table", { name: "主唱寒冰战绩" });
+    const targetStats = dialog.getByRole("table", { name: "主宰寒冰战绩" });
+    const fixed = (guide, level) => placement.records.find(row => row.sectionId === guide && !row.sourcePeriod &&
+      row.conditions?.kind === "full" && row.conditions.population === level);
+    const checkRow = async (table, label, sample) => {
+      const cells = table.getByRole("row", { name: new RegExp(label) }).getByRole("cell");
+      assert.equal(await cells.first().innerText(), sample.mean.toFixed(2));
+      assert.equal(await cells.last().getAttribute("title"), sample.games + " 场");
+    };
+    await checkRow(currentStats, "6级结算", fixed("frontman-ashe", 6));
+    await checkRow(targetStats, "6级结算", fixed("ocean-ashe-lulu", 6));
+    await checkRow(targetStats, "阵容体系", families.rows.find(row => row.sectionId === "ocean-ashe-lulu" && !row.trendOnly));
+    const original = await currentStats.innerText();
+    await target.selectOption(await target.locator("option").filter({ hasText: /^8 人口/ }).first().getAttribute("value"));
+    await checkRow(targetStats, "8级结算", fixed("ocean-ashe-lulu", 8));
+    assert.equal(await currentStats.innerText(), original);
+    assert.equal(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), true);
     await dialog.getByRole("button", { name: "更换阵容" }).click();
     const source = dialog.getByRole("region", { name: "当前盘" });
     await source.getByRole("heading", { name: "主唱寒冰" }).waitFor();

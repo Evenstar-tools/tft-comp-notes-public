@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { season, unitMap, itemMap } from "@/data";
-import { comparisonChoices, compareRosters, type CompareBoard } from "@/domain/guide-compare";
+import { comparisonChoices, compareRosters, type CompareBoard, type ComparisonLine } from "@/domain/guide-compare";
 import { equipmentLabel } from "@/domain/guide-equipment";
 import { sameEdition } from "@/domain/version-updates";
 import type { Piece } from "@/domain/types";
+import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
 import { ItemIcon } from "./ItemIcon";
 
@@ -22,8 +23,36 @@ function Gear({ piece }: { piece: Piece }) {
   }) : "无装备"}</span>;
 }
 
+const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
+function rate(value?: number) {
+  if (value === undefined) return "—";
+  return value > 0 && value < 0.001 ? "<0.1%" : percent.format(value);
+}
+
+function PerformanceRow({ line, label }: { line?: ComparisonLine; label: string }) {
+  return <tr>
+    <th scope="row" title={line?.scope}>{line?.label ?? label}</th>
+    {!line ? <td colSpan={4}>暂无样本</td> : <>
+      {line.mean === undefined ? <td colSpan={3}>{line.games ? "样本不足" : "暂无样本"}</td> : <>
+        <td><b>{line.mean.toFixed(2)}</b></td>
+        <td>{rate(line.topFourRate)}</td>
+        <td>{rate(line.winRate)}</td>
+      </>}
+      <td title={line.games + " 场"}>{line.small && line.mean !== undefined && <small>少量 </small>}{formatGameCount(line.games)}</td>
+    </>}
+  </tr>;
+}
+
 function BoardView({ board }: { board: CompareBoard }) {
   return <>
+    <table className="gc-stats" aria-label={board.title + "战绩"} aria-live="polite">
+      <thead><tr><th scope="col">本版战绩</th><th scope="col">均名</th><th scope="col">前四率</th>
+        <th scope="col">登顶率</th><th scope="col">场次</th></tr></thead>
+      <tbody>
+        <PerformanceRow line={board.stats?.overall} label="阵容整体" />
+        <PerformanceRow line={board.stats?.finish} label={board.level + "级结算"} />
+      </tbody>
+    </table>
     <div className="read-board"><Board data={season} pieces={board.pieces} flexSlots={board.flexSlots}
       instrumentPositions={board.instrumentPositions} selectedId={null} targeting={null} onCell={() => {}} readOnly /></div>
     <ul className="gc-gear">{board.pieces.filter(piece => piece.items.length > 0).map(piece =>

@@ -1,26 +1,54 @@
 import type { Section } from "./document";
+import { boardQuerySignature } from "./owner-board-query.ts";
 import { readableSection, sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideLink, primaryFirst } from "./guide-reading.ts";
 import { isArchivedRerollBoard } from "./reroll-stages.ts";
 import { displayGuideName } from "./trait-names.mjs";
-import type { BoardSetup, Piece, Unit } from "./types";
+import type { BoardSetup, Piece, Team, Unit } from "./types";
+import { fixedBoardPlacementDetail, type PlacementRating } from "./guide-placement.ts";
 import { unitSearchNames } from "./unit-search.mjs";
 import { sameEdition } from "./version-updates.ts";
 
+type Measures = Pick<PlacementRating, "games" | "mean" | "topFourRate" | "winRate">;
+export type ComparisonLine = Measures & { label: string; scope?: string; small?: boolean };
+export type ComparisonStats = { overall?: ComparisonLine; finish?: ComparisonLine };
+
+// Only expose the displayed aggregates. In particular, never send the underlying
+// query, guide overrides or the full placement distribution with the board list.
+export function comparisonLine(label: string, sample: Measures, scope?: string): ComparisonLine {
+  const { games, mean, topFourRate, winRate } = sample;
+  return { label, games, mean, topFourRate, winRate, scope };
+}
+
+export function comparisonFinish(board: Team, level: number, rating: PlacementRating | undefined, minGames: number): ComparisonLine | undefined {
+  if (!rating || rating.sourcePeriod || rating.boardObservation || rating.conditions?.teamId !== board.id ||
+      rating.conditions.kind !== "full" || rating.population !== level ||
+      (rating.conditions.population ?? Number(new URL(rating.url).searchParams.get("level"))) !== level ||
+      (board.publishedRosterChanged && rating.querySignature !== boardQuerySignature(board.pieces))) return;
+  const sample = fixedBoardPlacementDetail(rating);
+  const label = level + "级结算";
+  if (sample.games <= 50 || sample.mean === undefined) return { label, games: sample.games, small: true };
+  return { ...comparisonLine(label, sample, sample.sampleScope), small: sample.games < minGames };
+}
+
 export type CompareBoard = BoardSetup & {
+  stats?: ComparisonStats;
   guide: string; title: string; id: string; level: number; name: string; href: string;
 };
 
-export function comparisonBoards(sections: Section[], edition: string): CompareBoard[] {
+export function comparisonBoards(sections: Section[], edition: string,
+  statsFor?: (section: Section, teams: Team[]) => Map<string, ComparisonStats>): CompareBoard[] {
   return sections.flatMap(section => {
     if (!readableSection(section) || (section.gameData && !sameEdition(section.gameData.id, edition))) return [];
-    return primaryFirst(sectionTeams(section), section.ownerPrimaryTeamId ?? section.primaryTeamId)
-      .filter(team => !team.guideOnly && team.pieces.length && !isArchivedRerollBoard(section, team.id))
-      .map(team => ({
-        guide: section.id, title: displayGuideName(section.title), id: team.id, level: boardLevel(section, team),
-        name: displayGuideName(team.ownerBoardTitle || guideBoardName(team)), href: guideLink(section, team.id),
-        pieces: team.pieces, flexSlots: team.flexSlots, instrumentPositions: team.instrumentPositions,
-      }));
+    const teams = primaryFirst(sectionTeams(section), section.ownerPrimaryTeamId ?? section.primaryTeamId)
+      .filter(team => !team.guideOnly && team.pieces.length && !isArchivedRerollBoard(section, team.id));
+    const stats = teams.length ? statsFor?.(section, teams) : undefined;
+    return teams.map(team => ({
+      guide: section.id, title: displayGuideName(section.title), id: team.id, level: boardLevel(section, team),
+      name: displayGuideName(team.ownerBoardTitle || guideBoardName(team)), href: guideLink(section, team.id),
+      pieces: team.pieces, flexSlots: team.flexSlots, instrumentPositions: team.instrumentPositions,
+      stats: stats?.get(team.id),
+    }));
   });
 }
 

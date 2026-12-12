@@ -14,7 +14,7 @@ import { validHeroReturn } from "../domain/library-navigation.ts";
 import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { homeTab, homeTabs } from "../domain/home-view.ts";
 import { latestGuideActivity } from "../domain/guide-recency.ts";
-import { comparisonBoards, comparisonChoices, compareRosters } from "../domain/guide-compare.ts";
+import { comparisonBoards, comparisonChoices, comparisonFinish, compareRosters } from "../domain/guide-compare.ts";
 import { homeGuidePreview } from "../domain/home-guide-preview.ts";
 import { guideNavigationHref } from "../domain/guide-navigation.ts";
 
@@ -925,6 +925,19 @@ test("board summaries preserve substitution conditions and never cut a sentence 
   assert.equal(guideActionSummary("主C：贾克斯。"), "");
   assert.equal(parseGuideFilters({ rating: "S" }).rating, "S");
   assert.equal(parseGuideFilters({ rating: "T0" }).rating, undefined);
+});
+
+test("双盘战绩只展示当前绑定人口的结算，少量、历史和换人前的样本不冒充有效均名", () => {
+  const board = { id: "main", pieces: [] };
+  const record = { population: 6, conditions: { kind: "full", population: 6, teamId: board.id },
+    mean: 3.5, games: 50, topFourRate: 0.7, winRate: 0.1, url: "https://example.org/?tab=comps" };
+  const finish = (patch, team = board) => comparisonFinish(team, 6, { ...record, ...patch }, 100);
+  assert.deepEqual(finish({}), { label: "6级结算", games: 50, small: true });
+  assert.equal(finish({ games: 51 }).mean, 3.5);
+  assert.equal(finish({ sourcePeriod: { patch: "历史" } }), undefined);
+  assert.equal(finish({ population: 8 }), undefined);
+  assert.equal(finish({ conditions: { ...record.conditions, teamId: "other" } }), undefined);
+  assert.equal(finish({}, { ...board, publishedRosterChanged: true }), undefined);
 });
 
 test("对比阵容按实际棋盘取交集，区分留场英雄调位和换装，跨人口不误报下场", () => {
