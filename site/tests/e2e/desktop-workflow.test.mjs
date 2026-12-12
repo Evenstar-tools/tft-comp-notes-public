@@ -6,6 +6,16 @@ import { withSite } from "./support/server.mjs";
 test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏恢复全量结果", async t => {
   await withSite(t, "desktop-workflow", async site => {
     const page = await site.newPage("reader", { viewport: { width: 1366, height: 768 } });
+    await goto(page, "/manage");
+    await page.locator(".login-invitation summary").click();
+    await page.locator(".invitation-link input").fill("https://example.invalid/invite?token=fake");
+    await page.getByRole("button", { name: "打开邀请" }).click();
+    await page.getByText(/链接不完整/).waitFor();
+    await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
+    await page.getByRole("link", { name: "查历次改动" }).click();
+    await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();
+    await assertNoHorizontalOverflow(page, 1366);
+
     await goto(page, "/guides/frontman-ashe?team=lv6");
     await page.getByRole("button", { name: "对比当前盘" }).click();
     const dialog = page.getByRole("dialog", { name: "对比阵容" });
@@ -21,15 +31,7 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
 
-    await goto(page, "/manage");
-    await page.locator(".login-invitation summary").click();
-    await page.locator(".invitation-link input").fill("https://example.invalid/invite?token=fake");
-    await page.getByRole("button", { name: "打开邀请" }).click();
-    await page.getByText(/链接不完整/).waitFor();
-    await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
-    await page.getByRole("link", { name: "查历次改动" }).click();
-    await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();
-    await assertNoHorizontalOverflow(page, 1366);
+    // The comparison dialog has handled Escape, so page shortcuts are active.
     await page.keyboard.press("Control+k");
     const search = page.getByRole("dialog", { name: "站内搜索" });
     await search.getByRole("searchbox").fill("寒冰");
