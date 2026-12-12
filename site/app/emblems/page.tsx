@@ -3,7 +3,8 @@ import { itemMap } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
 import { guideBoardName, guideLink, primaryFirst } from "@/domain/guide-reading";
 import { gearFilters, type GearPageParams } from "@/domain/gear-library";
-import { livePublication } from "@/server/publication";
+import { itemGuideOrigin } from "@/domain/links";
+import { publicGuidePublication } from "@/server/publication";
 import { displayGuideName } from "@/domain/trait-names.mjs";
 import "./emblem-stats.css";
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Emblems({ searchParams }: { searchParams: Promise<GearPageParams> }) {
   const params = await searchParams;
-  const published = await livePublication().catch(() => null);
+  const published = await publicGuidePublication().catch(() => null);
   const guide = published?.sections.find(section => section.title === "K/DA转芬妮");
   const guideUses: Record<string, EmblemGuideUse[]> = {};
   for (const section of published?.sections.filter(readableSection) ?? []) {
@@ -26,6 +27,6 @@ export default async function Emblems({ searchParams }: { searchParams: Promise<
       }
     }
   }
-  return <EmblemStats traitId={params.trait} holderId={params.unit} initialFilters={gearFilters(params)}
+  return <EmblemStats unavailable={!published} origin={itemGuideOrigin(params.from)?.href} traitId={params.trait} holderId={params.unit} initialFilters={gearFilters(params)}
     guideHref={guide ? guideLink(guide.id) : undefined} guideUses={guideUses} />;
 }

@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { GuideUnavailable } from "@/components/GuideUnavailable";
 import { publicGuidePublication } from "@/server/publication";
 import { PackedGuideDocument, type GuideDocumentPayload } from "@/components/PackedGuideDocument";
 import { packPublicPagePayload } from "@/server/public-page-payload";
@@ -38,7 +39,8 @@ export default async function Guide({
   const initialStage = boardStages.find(option => option === stage);
   const initialFlex = typeof flex === "string" ? flex : undefined;
   const posterShare = readPosterShare(posterFormat, posterStages);
-  const live = await publicGuidePublication();
+  const live = await publicGuidePublication().catch(() => undefined);
+  if (live === undefined) return <GuideUnavailable />;
   const linkParams = {
     ...(ownerEdit === "1" && { ownerEdit: "1" }),
     stage: initialStage, flex: initialFlex, poster: poster === "1" ? poster : undefined,

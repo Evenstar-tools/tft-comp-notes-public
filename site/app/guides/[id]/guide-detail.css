@@ -680,3 +680,18 @@
   .guide-detail-page .guide-loadout { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .guide-detail-page .guide-loadout-gear { justify-content: start; }
 }
+
+.guide-finish-group h4 { margin: 10px 0 4px; color: var(--muted); font-size: .875rem; }
+.guide-finish-group ul { padding: 0; margin: 0; list-style: none; }
+.guide-stage-brief:empty, .guide-stage-brief p:not(:has(button)) { display: none; }
+.guide-stage-brief p { margin: 4px 0; color: var(--text); line-height: 1.5; font-size: .9375rem; }
+.guide-stage-brief b { color: var(--accent); margin-inline-end: 8px; white-space: nowrap; }
+.guide-stage-brief button { display: block; color: var(--accent); min-height: 40px; background: none; border: none; padding: 0; cursor: pointer; }
+@media (max-width: 760px) {
+  .guide-stage-brief:not(:empty) { margin: 4px; padding-block: 2px; border-block-end: 1px solid var(--line); }
+  .guide-stage-brief p:not(:has(button)) { display: block; }
+  .guide-tempo-card > p[data-in-brief]:not(:target) { display: none; }
+  .guide-tempo-card:not(:has(> :not(h3, p[data-in-brief]))):has(> p[data-in-brief]):not(:has(:target)) { display: none; }
+}
+
+.guide-variant-option-copy .guide-variant-condition { display: block; white-space: normal; color: var(--text); font-size: .875rem; line-height: 1.45; }

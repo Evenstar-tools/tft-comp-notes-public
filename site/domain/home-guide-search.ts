@@ -1,7 +1,7 @@
 import type { Section } from "./document";
-import { authoredParagraphs, boardLevel, guideBody, guideUnitMatch, readingNotes, type GuideSearchScope } from "./guide-reading";
+import { authoredParagraphs, boardLevel, guideBody, guideUnitMatch, readingNotes, sourceSummary, type GuideSearchScope } from "./guide-reading";
 import type { GuideFamilyStat } from "./guide-family-stats";
-import { guideBoardBySearchAlias, guideSearchKey, guideStyleKey, guideTraitNames, guideWearerQuery, homeGuideFilter, matchOpeningSearch, openingSearch } from "./guide-search";
+import { guideBoardBySearchAlias, guideSearchKey, guideStyleKey, guideTraitNames, guideWearerQuery, openingCondition, homeGuideFilter, matchOpeningSearch, openingSearch } from "./guide-search";
 import { traitCounts } from "./team";
 import type { Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
@@ -44,15 +44,15 @@ export function homeSearchIntent(query: string, scope: GuideSearchScope) {
   return suffix ? { scope: "carry" as const, text: suffix[1].trim() } : { scope, text: query.trim() };
 }
 
-export function searchUnitIds(query: string, data: Season) {
+export function searchUnitIds(query: string, data: Season, exactOnly = false) {
   const term = guideSearchKey(query);
   if (!term) return new Set<string>();
   const exact = data.units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name) === term));
-  const matches = exact.length ? exact : data.units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name).includes(term)));
+  const matches = exact.length || exactOnly ? exact : data.units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name).includes(term)));
   return new Set(matches.map(unit => unit.id));
 }
 
-export function matchHomeGuide(query: string, { section, data, catalog, teams, style, category, augment, itemAliases = {}, scope = "all", families = [], isTransition, hasCarrySample }: {
+export function matchHomeGuide(query: string, { section, data, catalog, teams, style, category, augment, itemAliases = {}, scope = "all", families = [], isTransition, hasCarrySample, timing, itemTerms }: {
   section: Section;
   data: Season;
   catalog: Season;
@@ -61,6 +61,8 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
   category?: string;
   augment?: { name: string; label: string };
   itemAliases?: Record<string, string>;
+  itemTerms?: (item: Season["items"][number]) => string[];
+  timing?: (team: Team) => string | undefined;
   scope?: GuideSearchScope;
   families?: { stat: GuideFamilyStat; team: Team; boards?: Team[] }[];
   isTransition: (board: Team) => boolean;
@@ -84,10 +86,10 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
   const itemNames = (name: string) => [name, ...Object.entries(itemAliases)
     .filter(([, canonical]) => guideSearchKey(canonical) === guideSearchKey(name)).map(([alias]) => alias)];
   if (wearer || scope !== "all" || exactUnit) {
-    if (!unitIds.size) return [];
+    if (!unitIds.size || (wearer && !exactUnit)) return [];
     const wornName = wearer && guideSearchKey(wearer.item);
     const wornItems = wornName && new Map([...catalog.items, ...data.items]
-      .filter(item => itemNames(item.name).some(name => guideSearchKey(name) === wornName))
+      .filter(item => [...itemNames(item.name), ...(itemTerms?.(item) ?? [])].some(name => guideSearchKey(name) === wornName))
       .map(item => [item.id, item]));
     if (wearer && (!wornItems || !wornItems.size)) return [];
     return teams.flatMap(board => {
@@ -109,6 +111,13 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
       return hits.slice(0, 1);
     }).sort((a, b) => b.rank - a.rank);
   }
+  const matchOpening = openingCondition(query);
+  if (matchOpening) return teams.flatMap(board => {
+    const context = matchOpening(timing?.(board),
+      board.id === (section.primaryTeamId ?? section.team?.id ?? section.teams?.[0]?.id) ? sourceSummary(section) : undefined,
+      readingNotes(section, board, data).opening);
+    return context ? [{ ...entry(board, 3, "opening"), context }] : [];
+  });
   const aliasedBoard = guideBoardBySearchAlias(section.id, teams, query, section.searchAliases);
   if (aliasedBoard) return [entry(aliasedBoard, 6)];
 

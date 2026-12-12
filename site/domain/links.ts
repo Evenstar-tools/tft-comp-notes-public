@@ -28,16 +28,17 @@ export function posterShareLink(boardLink: string, format: PosterFormat, stageId
 
 const emblemPrefix = "emblem-";
 export function emblemItemId(traitId: string) { return emblemPrefix + traitId; }
-export function emblemLink(traitId?: string, unitId?: string, excludedUnitId?: string) {
+export function emblemLink(traitId?: string, unitId?: string, excludedUnitId?: string, from?: string) {
   const params = new URLSearchParams({
     ...(traitId ? { trait: traitId } : {}),
     ...(unitId ? { unit: unitId } : {}),
     ...(excludedUnitId ? { exclude: excludedUnitId } : {}),
+    ...(from ? { from } : {}),
   });
   return "/emblems" + (params.size ? "?" + params : "");
 }
 export function itemLink(itemId: string, unitId?: string, from?: string) {
-  if (itemId.startsWith(emblemPrefix)) return emblemLink(itemId.slice(emblemPrefix.length), unitId);
+  if (itemId.startsWith(emblemPrefix)) return emblemLink(itemId.slice(emblemPrefix.length), unitId, undefined, from);
   return "/items?" + new URLSearchParams({ item: itemId, ...(unitId ? { unit: unitId } : {}), ...(from ? { from } : {}) });
 }
 

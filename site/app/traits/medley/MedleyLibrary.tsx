@@ -233,16 +233,19 @@ function formatSyncTime(iso?: string) {
 export function MedleyLibrary({
   packedFits,
   syncMeta,
-  initialGroup,
+  initialGroup, initialQuery, initialMode,
 }: {
   packedFits: string;
   syncMeta: MedleySyncMeta;
   initialGroup?: number;
+  initialQuery: string;
+  initialMode: "all" | "fit" | "full";
 }) {
   const fitsByGroup = useMemo(() => unpackPublicPagePayload<Record<number, MedleyGuideFit[]>>(packedFits), [packedFits]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
-  const [filterMode, setFilterMode] = useState<"all" | "fit" | "full">("all");
+  const activeUrl = useRef("");
+  const [query, setQuery] = useState(initialQuery);
+  const [filterMode, setFilterMode] = useState(initialMode);
   const [howOpen, setHowOpen] = useState(false);
   const [lockedGroupNum, setLockedGroupNum] = useState<number | null>(initialGroup ?? null);
   const [hoveredFit, setHoveredFit] = useState<MedleyGuideFit | null>(null);
@@ -288,31 +291,67 @@ export function MedleyLibrary({
   const activeHandoffFrom = activeFit?.handoff?.quality === "usable" ? activeFit.handoff.fromId : null;
   const drawerHandoff = drawerState?.fit.handoff?.quality === "usable" ? drawerState.fit.handoff : undefined;
 
-  function clearSearch() {
-    setQuery("");
-    setLockedGroupNum(null);
+  function applyView(term: string, mode: typeof filterMode, group: number | null) {
+    setQuery(term);
+    setFilterMode(mode);
+    setLockedGroupNum(group);
     setHoveredFit(null);
     setPinnedFit(null);
     setExtrasExpanded(false);
+    setDrawerState(null);
+  }
+
+  function navigate(term: string, mode: typeof filterMode, group: number | null = null, replace = false) {
+    const url = new URL(location.href);
+    if (group) url.searchParams.set("group", String(group));
+    else url.searchParams.delete("group");
+    if (term) url.searchParams.set("q", term);
+    else url.searchParams.delete("q");
+    if (mode !== "all") url.searchParams.set("mode", mode);
+    else url.searchParams.delete("mode");
+    if (url.href !== location.href) {
+      if (replace) history.replaceState({ ...history.state, medleyFocus: null }, "", url);
+      else {
+        history.replaceState({ ...history.state, medleyFocus: group ?? "back" }, "");
+        history.pushState({ ...history.state, medleyFocus: null }, "", url);
+      }
+    }
+    activeUrl.current = location.search;
+    applyView(term, mode, group);
+    if (!replace) requestAnimationFrame(() => {
+      const target = group ? document.querySelector<HTMLElement>(".medley-pool-back") : inputRef.current;
+      target?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  }
+
+  useEffect(() => {
+    activeUrl.current = location.search;
+    function restore() {
+      if (activeUrl.current === location.search) return;
+      activeUrl.current = location.search;
+      const params = new URLSearchParams(location.search);
+      const group = Number(params.get("group"));
+      const mode = params.get("mode");
+      applyView(params.get("q") ?? "", mode === "fit" || mode === "full" ? mode : "all",
+        groups.some(row => row.number === group) ? group : null);
+      const focus = history.state?.medleyFocus;
+      requestAnimationFrame(() => {
+        const target = typeof focus === "number" ? document.querySelector<HTMLElement>(`[data-medley-group="${focus}"]`)
+          : document.querySelector<HTMLElement>(".medley-pool-back") ?? inputRef.current;
+        target?.focus({ preventScroll: true });
+      });
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  function clearSearch() {
+    navigate("", filterMode, null, true);
     inputRef.current?.focus();
   }
-
-  function resetToAll() {
-    setQuery("");
-    setFilterMode("all");
-    setLockedGroupNum(null);
-    setHoveredFit(null);
-    setPinnedFit(null);
-    setExtrasExpanded(false);
-  }
-
-  function enterGroup(groupNum: number) {
-    setLockedGroupNum(groupNum);
-    setHoveredFit(null);
-    setPinnedFit(null);
-    setExtrasExpanded(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  function resetToAll() { navigate("", "all"); }
+  function enterGroup(groupNum: number) { navigate(query, filterMode, groupNum); }
 
   const syncTime = formatSyncTime(syncMeta.publishedAt);
 
@@ -356,13 +395,7 @@ export function MedleyLibrary({
             id="medley-hero-search"
             type="search"
             value={query}
-            onChange={event => {
-              setQuery(event.target.value);
-              setLockedGroupNum(null);
-              setHoveredFit(null);
-              setPinnedFit(null);
-              setExtrasExpanded(false);
-            }}
+            onChange={event => navigate(event.target.value, filterMode, null, true)}
             aria-describedby={fixedMatched ? "medley-search-hint" : undefined}
             placeholder="搜英雄、外号或组号"
           />
@@ -371,9 +404,9 @@ export function MedleyLibrary({
           </button>}
         </label>
         <div className="medley-segmented" role="group" aria-label="合奏组筛选">
-          <button type="button" aria-pressed={filterMode === "all"} onClick={() => { setFilterMode("all"); setLockedGroupNum(null); }}>全部 40 组</button>
-          <button type="button" aria-pressed={filterMode === "fit"} onClick={() => { setFilterMode("fit"); setLockedGroupNum(null); }}>仅看适配</button>
-          <button type="button" aria-pressed={filterMode === "full"} onClick={() => { setFilterMode("full"); setLockedGroupNum(null); }}>有 3/3 满配</button>
+          <button type="button" aria-pressed={filterMode === "all"} onClick={() => navigate(query, "all")}>全部 40 组</button>
+          <button type="button" aria-pressed={filterMode === "fit"} onClick={() => navigate(query, "fit")}>仅看适配</button>
+          <button type="button" aria-pressed={filterMode === "full"} onClick={() => navigate(query, "full")}>有 3/3 满配</button>
         </div>
       </div>
       <div className="medley-toolbar-sub">
@@ -524,7 +557,7 @@ export function MedleyLibrary({
         const badgeText = hasPerfect ? `含 3/3 满配 · ${fits.length} 套` : (fits.length ? `${fits.length} 套适配` : "暂无适配");
         return <article
           key={group.number}
-          className="medley-group-card"
+          className="medley-group-card" data-medley-group={group.number}
           tabIndex={0}
           role="button"
           onClick={() => enterGroup(group.number)}

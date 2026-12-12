@@ -123,7 +123,24 @@
 .gear-reference-top {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;}
 .gear-reference-top:empty {display:none;}
 .gear-detail-heading {display:flex;align-items:center;flex:1 1 16rem;gap:12px;min-width:0;}
-.gear-feature-icon {border:2px solid var(--gear-gold-line);border-radius:10px;}
+.gear-detail-heading .gear-info-button {border:2px solid var(--gear-gold-line);border-radius:10px;overflow:hidden;}
+.gear-info-button {
+  display:inline-grid;place-items:center;flex:none;min-width:40px;min-height:40px;
+  padding:0;border:0;border-radius:6px;background:transparent;cursor:help;touch-action:manipulation;
+  -webkit-touch-callout:none;
+}
+.gear-info-button:hover,.gear-info-button:focus-visible {outline:2px solid var(--gold);}
+.gear-info-dialog {
+  margin:auto;width:min(25rem,calc(100vw - 32px));max-height:80dvh;padding:0;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);color:inherit;overflow:auto;
+}
+.gear-info-dialog::backdrop {background:rgb(10 15 22 / .48);}
+.gear-info-dialog > div {padding:16px;}
+.gear-info-dialog header {display:flex;align-items:center;gap:10px;margin-block-end:12px;}
+.gear-info-dialog h2 {flex:1;min-width:0;margin:0;font-size:1.125rem;overflow-wrap:anywhere;}
+.gear-info-dialog header button {min-height:40px;}
+.gear-info-dialog p {margin:10px 0 0;line-height:1.65;}
+.gear-wearer-threshold {margin:4px 0 0;color:var(--muted);font-size:.8125rem;}
 .gear-item-identity {min-width:0;overflow-wrap:anywhere;}
 .gear-detail-heading h2 {margin:0 0 5px;font-size:clamp(1.25rem,3cqi,1.5rem);line-height:1.25;}
 .gear-detail-placement {flex:none;margin-inline-start:auto;text-align:end;font-variant-numeric:tabular-nums;}
@@ -283,7 +300,11 @@
   .gear-index-list:is([data-view=craft],[data-view=special],:has(.gear-recipe-results)) {max-block-size:14rem;}
   .gear-back-to-index {display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;}
   .gear-back-to-index::before {content:"↑";margin-inline-end:4px;}
-  .gear-library[data-detail-entry] .gear-back-to-index::before {content:"↓";}
+  .gear-library[data-detail-entry] .gear-back-to-index::before {content:"←";}
+  .gear-back-to-index {border:0;background:none;padding:0 4px;}
+  .gear-library[data-detail-entry] .gear-detail {scroll-margin-block-start:calc(var(--masthead-height) + 6px);}
+  .gear-library[data-detail-entry] .gear-reading-reference {padding:10px 12px;}
+  .gear-library[data-detail-entry] .gear-reading-body {margin-block-start:10px;}
 }
 @media (max-width:390px) {
   .gear-wearers-table :is(th,td) {padding-inline:3px;}
@@ -295,6 +316,22 @@
 .gear-rank {min-width:0;}
 .gear-rank-tools {display:flex;align-items:center;gap:8px;margin-block-end:10px;}
 .gear-rank-tools > input {flex:1;min-width:0;}
+.gear-equipment-order {display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:.875rem;color:var(--muted);}
+.gear-equipment-order select {min-width:0;min-height:42px;flex:1;}
+.gear-holder-order {
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
+  margin-block:0 8px;font-size:.875rem;
+}
+.gear-holder-order strong {margin-inline-end:4px;}
+.gear-holder-order button {
+  min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:7px;
+  font-size:inherit;color:inherit;background:var(--panel);
+}
+.gear-holder-order button[aria-pressed=true] {
+  color:var(--accent);font-weight:650;border-color:var(--gear-gold-line);background:var(--gear-gold-bg);
+}
+.gear-holder-order > span {margin-inline-start:auto;font-size:.8125rem;color:var(--muted);}
+.gear-pick-kind small {display:block;font-size:inherit;}
 .gear-rank-tools > :is(input,select) {min-height:40px;}
 @media (min-width:1100px) {
   .gear-heading-ranked[data-wearer],.gear-rank[data-wearer] {max-width:1080px;}
@@ -327,6 +364,11 @@
 .gear-rank-entry[data-open]>.gear-rank-row {background:var(--gear-gold-bg);}
 .gear-rank-entry:first-child .gear-rank-row {border-radius:11px 11px 0 0;}
 .gear-rank-entry:last-child:not([data-open]) .gear-rank-row {border-radius:0 0 11px 11px;}
+.gear-rank-main {position:relative;}
+.gear-rank-row .gear-rank-main {display:grid;grid-column:span 4;grid-template-columns:subgrid;}
+.gear-rank-main .gear-info-button {position:absolute;inset-inline-start:-3px;inset-block-start:50%;transform:translateY(-50%);}
+.gear-rank-main .gear-rank-identity {padding-inline-start:42px;min-width:0;}
+.gear-reverse-entry .gear-info-button {inset-inline-start:10px;}
 .gear-rank-toggle {display:grid;grid-column:span 4;grid-template-columns:subgrid;align-items:center;min-width:0;min-height:43px;color:inherit;}
 .gear-rank-identity {display:flex;align-items:center;gap:8px;line-height:1.24;font-weight:650;}
 .gear-rank-identity .item-icon,.gear-rank-identity svg {flex:none;}
@@ -404,6 +446,7 @@
 @media (max-width:860px) {
   .gear-rank-head {display:none;}
   .gear-rank-row {grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 12px;}
+  .gear-rank-row .gear-rank-main {display:block;grid-column:auto;}
   .gear-rank-toggle {grid-column:auto;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;}
   .gear-rank-number {font-size:.9375rem;}
   .gear-rank-number small {display:block;color:var(--muted);font-size:.75rem;}
@@ -416,14 +459,18 @@
   .gear-rank-tools[data-reverse] > .gear-wearer-search {grid-column:auto;}
   .gear-rank-tools select {width:100%;}
   .gear-rank-identity {gap:5px;font-size:.9375rem;}
-  .gear-rank-identity .item-icon {width:28px!important;height:28px!important;}
+  .gear-rank-main .gear-info-button .item-icon {width:28px!important;height:28px!important;}
+  .gear-rank-main .gear-rank-identity {padding-inline-start:36px;}
+  .gear-rank-main .gear-info-button {inset-inline-start:-5px;}
+  .gear-reverse-entry .gear-info-button {inset-inline-start:4px;}
+  .gear-holder-order > span {margin-inline-start:0;}
   .gear-rank-row {gap:6px;padding-block:10px 12px;}
   .gear-rank-toggle {gap:8px;}
   .gear-rank-holders {grid-template-columns:auto minmax(0,1fr);column-gap:12px;padding-block:4px 0;}
   .gear-pick-kind {grid-row:1 / span 3;align-self:start;padding-block-start:8px;font-size:.8125rem;}
   .gear-holder {
     grid-column:2;grid-template-columns:22px minmax(0,1fr) auto;column-gap:6px;
-    width:100%;min-height:34px;font-size:.875rem;line-height:1.4;
+    width:100%;min-height:40px;font-size:.875rem;line-height:1.4;
   }
   .gear-holder img {width:22px;height:22px;grid-row:auto;align-self:center;}
   .gear-holder small {font-size:.8125rem;text-align:end;font-variant-numeric:tabular-nums;}

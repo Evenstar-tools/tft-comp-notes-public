@@ -11,6 +11,7 @@ export type BoardSearchCondition = {
 export type BoardHit = SearchLink & {
   detail?: string; category?: string; advice?: string; games?: number; mean?: number;
   evidence?: BoardSearchCondition[];
+  variants?: BoardHit[];
 };
 export type CarryHit = WearerHit & { detail?: string };
 export type SearchGearDetail = {
@@ -51,9 +52,11 @@ export type SiteSearchContext = {
 export type SiteSearchResponse = {
   query: string; intent: SiteSearchIntent; groups: SiteSearchGroup[];
   context?: SiteSearchContext; conditions?: string[]; answer?: string;
+  unavailable?: boolean; invalid?: boolean;
+  relaxed?: { query: string; removed: string; count: number }[];
 };
 
-export const searchQueryLimit = 300;
+export { searchQueryLimit } from "./guide-search.ts";
 const levelTokens = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
 export const searchLevelToken = "(?:1[012]|[1-9]|十二|十一|十|[一二三四五六七八九])\\s*(?:级|人口)";
 const levelPattern = new RegExp(`(?:^|[^0-9])(${searchLevelToken})`);
@@ -114,11 +117,12 @@ type Sample = { unitId: string; games: number; mean?: number | null };
 const validMean = (mean: Sample["mean"]): mean is number => typeof mean === "number" && mean >= 1 && mean <= 8;
 export const equipmentWearerLimit = 5;
 
-export function rankedWearerEvidence(rows: Sample[], minGames: number, displayMinimum = minGames, limit = equipmentWearerLimit) {
+export function rankedWearerEvidence(rows: Sample[], minGames: number, displayMinimum = minGames, limit = equipmentWearerLimit,
+  preferred: "mean" | "games" = "mean") {
   const available = rows.filter(row => Number.isSafeInteger(row.games) && row.games > 0);
   const qualified = available.filter(row => row.games >= minGames && validMean(row.mean));
-  const order = qualified.length ? "mean" : "games";
-  const sorted = qualified.length
+  const order = preferred === "mean" && qualified.length ? "mean" : "games";
+  const sorted = order === "mean"
     ? qualified.sort((a, b) => a.mean! - b.mean! || b.games - a.games)
     : available.sort((a, b) => b.games - a.games);
   return { order, holders: sorted.slice(0, limit).map(({ unitId, games, mean }) => ({

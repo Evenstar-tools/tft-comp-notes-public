@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as gameCount from "../lib/game-count.ts";
 import { boardSearchQuery } from "../domain/board-search-query.ts";
-import { guideBoardBySearchAlias, guideSearchKey } from "../domain/guide-search.ts";
+import { guideBoardBySearchAlias, guideSearchKey, searchModeSwitch } from "../domain/guide-search.ts";
 import { boardPublicSlug, canonicalGuidePath } from "../domain/guide-slugs.ts";
 import publication from "../data/public-preview.json" with { type: "json" };
 import rerollBoards from "../data/s19-reroll-boards.json" with { type: "json" };
@@ -113,6 +113,18 @@ test("five wearer rows report their ranking basis, and terminals deduplicate by 
   assert.deepEqual(selectEquipmentTerminals(boards).map(board => board.id), ["8", "variant"]);
 });
 
+test("wearer order switches between placement and frequency without changing the sample or exclusions", () => {
+  const rows = [{ unitId: "teemo", games: 280, mean: 2.86 }, { unitId: "seraphine", games: 14404, mean: 2.96 },
+    { unitId: "sona", games: 165, mean: 3.12 }, { unitId: "other", games: 99, mean: 2.3 }];
+  const rank = (order, excluded) => rankedWearerEvidence(rows.filter(row => row.unitId !== excluded), 100, 100, 3, order).holders;
+  const first = rank("mean");
+  assert.deepEqual(first.map(row => row.unitId), ["teemo", "seraphine", "sona"]);
+  assert.deepEqual(rank("games").map(row => row.unitId), ["seraphine", "teemo", "sona"]);
+  assert.deepEqual(rank("mean"), first);
+  assert.deepEqual(rank("games", "seraphine").at(-1), { unitId: "other", games: 99, mean: undefined });
+  assert.equal(rank("mean", "seraphine").length, 2);
+});
+
 test("combined board search preserves the strategy, roster rules and stage across follow-ups", () => {
   const query = boardSearchQuery("84 ＋ 八级 + 七离子 + 金克丝携带羊刀");
   assert.deepEqual(query, { group: "fast8", level: 8, terms: ["七离子", "金克丝携带羊刀"] });
@@ -123,6 +135,16 @@ test("combined board search preserves the strategy, roster rules and stage acros
   assert.deepEqual(boardSearchQuery("那排除史密奇呢", { level: 8, boardLookup: { group: "fast8", terms: query.terms } }),
     { group: "fast8", terms: [...query.terms, "排除史密奇"], level: 8, inherited: true });
   assert.equal(boardSearchQuery("那只看八级呢", { item: "TFT_Item_GuinsoosRageblade" }), undefined);
+});
+
+test("a sixth exclusion survives a follow-up, and contradictory or excessive filters stop the search", () => {
+  const terms = ["排除艾希", "排除琴女", "排除天使", "排除阿狸", "排除金克丝", "排除安妮"];
+  assert.deepEqual(boardSearchQuery(["八级", ...terms].join(" + ")), { level: 8, terms });
+  assert.deepEqual(boardSearchQuery("那排除安妮呢", { level: 8, boardLookup: { terms: terms.slice(0, -1) } }).terms, terms);
+  assert.match(boardSearchQuery("八级 + 九级").invalid, /人口条件冲突/);
+  assert.match(boardSearchQuery(Array.from({ length: 11 }, (_, i) => "排除" + i).join("+")).invalid, /11 项/);
+  assert.equal(searchModeSwitch("武器 芬妮").query, "武器 + 芬妮");
+  assert.equal(searchModeSwitch("武器 + 芬妮").query, "武器 芬妮");
 });
 
 test("hero augment aliases and their corresponding heroes share a typed search context", () => {

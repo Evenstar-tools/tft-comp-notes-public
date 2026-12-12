@@ -148,7 +148,8 @@ function WearerEmblemDetails({ traitId, item, entry, uses, returnHref }: {
   </div>;
 }
 
-export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guideUses }: {
+export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guideUses, origin, unavailable }: {
+  origin?: string; unavailable?: boolean;
   traitId?: string; holderId?: string; initialFilters: GearFilters; guideHref?: string;
   guideUses: Record<string, EmblemGuideUse[]>;
 }) {
@@ -212,7 +213,7 @@ export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guid
   function resultHref(next: string, nextFilters: GearFilters) {
     const highlight = next && next === traitId ? holderId : undefined;
     return gearHref("emblems", nextFilters, {
-      trait: next || undefined, unit: highlight,
+      trait: next || undefined, unit: highlight, from: origin,
     });
   }
   function updateUrl(next: string, nextFilters: GearFilters) {
@@ -225,7 +226,22 @@ export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guid
 
   const sortProps = { order, onSort: (next: GearOrder) => changeFilters({ ...filters, order: next }) };
 
+  const back = origin && <a className="text-link emblem-origin" href={origin} onClick={event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !document.referrer) return;
+      const prior = new URL(document.referrer);
+      const target = new URL(origin, location.origin);
+      if (history.length > 1 && prior.origin === target.origin && prior.pathname === target.pathname &&
+        ["team", "stage", "flex"].every(key => prior.searchParams.get(key) === target.searchParams.get(key))) {
+        event.preventDefault();
+        history.go(-1 - (history.state?.emblemDepth ?? 0));
+      }
+    }}>← 返回棋盘</a>;
+
   return <div className="emblem-page" data-wearer-view={selectedUnit ? "" : undefined}>
+    {!visible.some(row => row.id === open) && back}
+    {unavailable && <p role="status">攻略暂时无法读取，以下为纹章资料。
+      <button className="text-link" type="button" onClick={() => location.reload()}>重试</button>
+    </p>}
     <EmblemEntryPosition traitId={traitId} holderId={holderId} />
     <header className="page-heading emblem-heading">
       <h1>装备图鉴</h1>
@@ -280,7 +296,7 @@ export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guid
                 setOpen(next);
                 if (selectedUnit) {
                   rememberVisit(view);
-                  history.pushState({ ...history.state, [visitKey]: null }, "", resultHref(next, filters));
+                  history.pushState({ ...history.state, [visitKey]: null, emblemDepth: (history.state?.emblemDepth ?? 0) + 1 }, "", resultHref(next, filters));
                 } else {
                   updateUrl(next, filters);
                 }
@@ -311,6 +327,7 @@ export function EmblemStats({ traitId, holderId, initialFilters, guideHref, guid
               </Tooltip.Content>
             </Tooltip.Portal>}
           </Tooltip.Root>
+          {expanded && back}
           {expanded && (selectedUnit || !entry || !sample
             ? <WearerEmblemDetails traitId={id} item={item} entry={sample ? entry : undefined} returnHref={resultHref(id, filters)} uses={uses} />
             : <Holders traitId={id} item={item} entry={{ ...entry, holders }} highlight={id === traitId ? holderId : undefined} guideHref={guideHref}

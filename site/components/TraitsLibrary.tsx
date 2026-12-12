@@ -98,14 +98,15 @@ function TraitEntry({ trait, members, memberQuery, overall, picked, onPick, link
   );
 }
 
-export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, overall, context, links, comparison }: {
+export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, overall, context, links, comparison, boardReturn, boardStatus, onRetry }: {
+  boardReturn?: string; boardStatus?: "loading" | "error" | "ready"; onRetry?: () => void;
   initialQuery: string; initialTrait?: string; initialTier?: number;
   meta: { patch: string; queue: string; on: string; days: number; url?: string; current: boolean };
   overall: TierCounts; context?: TraitContext;
   links: TraitBoardIndex; comparison: TraitCrosscheck | null;
 }) {
   const [view, setView] = useState<TraitView>({
-    query: initialQuery, linkedTrait: initialTrait, scopeOn: !!context,
+    query: initialQuery, linkedTrait: initialTrait, scopeOn: Boolean(context || boardReturn),
     shown: { column: true, row: true, special: true },
     tiers: initialTrait && initialTier ? { [initialTrait]: initialTier } : {}, comparison: "",
   });
@@ -205,6 +206,12 @@ export function TraitsLibrary({ initialQuery, initialTrait, initialTier, meta, o
           </div>
         </div>
       </div>
+      {!context && (boardReturn || boardStatus === "error") && <div className="trait-guide-context">
+        {boardReturn && <a href={boardReturn}>← 返回棋盘</a>}
+        <p role="status">{boardStatus === "loading" ? "正在读取当前棋盘，暂时显示全部棋盘战绩。" :
+          boardReturn ? "当前棋盘暂不可用，以下为全部棋盘战绩。" : "关联攻略暂时无法读取。"}</p>
+        {boardStatus === "error" && <button className="text-link" type="button" onClick={onRetry}>重试</button>}
+      </div>}
       {context && <div className="trait-guide-context">
         <a href={context.back}>← {context.title}</a>
         <div className="tier-buttons" role="group" aria-label="战绩范围">

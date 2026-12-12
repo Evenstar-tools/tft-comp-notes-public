@@ -78,3 +78,11 @@
   .home-gear-subheading button { min-height: 44px; }
   .home-gear-header > small { display: none; }
 }
+
+.home-guide-library .home-mobile-filter { display: none; }
+@media (max-width: 580px) {
+  .home-guide-library .guide-filters > .home-style-select { display: none; }
+  .home-guide-library .guide-filters > .guide-search-field { grid-column: 1; }
+  .home-guide-library .guide-filters:is([data-inline-style], .filters) > .guide-extra-filters { grid-row: 1; }
+  .home-guide-library .home-mobile-filter { display: grid; }
+}

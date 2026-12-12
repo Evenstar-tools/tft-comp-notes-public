@@ -193,5 +193,9 @@ test("links from equipment return to the originating board and preserve its sear
   assert.equal(itemGuideOrigin("//another.example/guides/guide?team=x"), undefined);
   assert.equal(itemGuideOrigin("/guides/guide?team=../x"), undefined);
   assert.equal(itemGuideOrigin("/guides/guide"), undefined);
-  assert.equal(itemLink("emblem-rock", "vayne", from), "/emblems?trait=rock&unit=vayne");
+  const emblem = new URL(itemLink("emblem-rock", "vayne", from + "&stage=lv6"), "https://tft.local");
+  assert.equal(emblem.pathname, "/emblems");
+  assert.deepEqual(Object.fromEntries(emblem.searchParams), { trait: "rock", unit: "vayne", from: from + "&stage=lv6" });
+  assert.equal(itemGuideOrigin(emblem.searchParams.get("from")).href, from + "&stage=lv6");
+  assert.equal(itemLink("emblem-rock", "vayne"), "/emblems?trait=rock&unit=vayne");
 });

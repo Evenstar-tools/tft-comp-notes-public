@@ -1,24 +1,11 @@
 import { performSiteSearch } from "@/server/site-search";
 import { searchQueryLimit } from "@/domain/site-search";
-import { z } from "zod";
+import { searchInput } from "@/server/search-request";
 import { ApiError } from "@/server/access";
 import { bodyLimits, readJsonBody } from "@/server/request-body";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
-const level = z.number().int().min(1).max(12);
-const identifier = z.string().min(1).max(100);
-const searchInput = z.object({
-  query: z.string().trim().min(1).max(searchQueryLimit),
-  exclude: identifier.optional(),
-  includeSeven: z.boolean().optional(),
-  context: z.object({
-    item: identifier.optional(), augmentId: identifier.optional(), level: level.optional(),
-    exclude: identifier.optional(), lowCosts: z.boolean().optional(), includeSeven: z.boolean().optional(),
-    boardLookup: z.object({ group: z.enum(["reroll", "fast8", "fast9"]).optional(), sectionId: identifier.optional(),
-      rollLevel: level.optional(), terms: z.array(z.string().max(searchQueryLimit)).max(5).optional() }).optional(),
-  }).optional(),
-});
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;

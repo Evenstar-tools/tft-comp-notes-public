@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
+import { guideActionSummary, primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
 import { displayGuideName, displayTraitNames } from "../domain/trait-names.mjs";
 import { comboStarMask, comboTierCounts } from "../domain/combo-tiers.ts";
 import { guideStyleKey, guideWearerQuery, homeGuideFilter, matchOpeningSearch, openingSearch, searchPhaseNote } from "../domain/guide-search.ts";
@@ -500,6 +500,8 @@ test("home shared filters keep the first usable text and ignore malformed option
     q:"烬", view:"hero-augments", sort:"mean", cost:"7", category:undefined, style:undefined,
   });
   assert.equal(parseGuideFilters({q:" ".repeat(3)+"啊".repeat(80), cost:"7.5"}).q.length,60);
+  const compound = "八级 + 排除艾希 + 排除琴女 + 排除天使 + 排除阿狸 + 排除金克丝 + 排除安妮 + 排除提莫 + 排除阿木木 + 排除洛";
+  assert.equal(parseGuideFilters({ q: compound }).q, compound);
   assert.equal(parseGuideFilters({ cost:"7.5", sort:"unknown" }).cost, undefined);
   assert.equal(parseGuideFilters({ sort:"unknown" }).sort, undefined);
 });
@@ -912,4 +914,14 @@ test("the publishing queue skips historic authoring material and keeps actual up
   assert.equal(isEditorialSection({ ...updates, title:"阵容编辑示例（待填）" }),true);
   assert.equal(isEditorialSection({ ...updates, title:"四古典烬 · 旧棋盘存档" }),true);
   assert.equal(isEditorialSection({ ...updates, title:"四古典烬" }),false);
+});
+
+test("board summaries preserve substitution conditions and never cut a sentence in half", () => {
+  const note = "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。";
+  assert.equal(guideActionSummary(note), note);
+  assert.equal(guideActionSummary(note, 16), "七级补蕾欧娜开六护卫。");
+  assert.equal(guideActionSummary(""), "");
+  assert.equal(guideActionSummary("主C：贾克斯。"), "");
+  assert.equal(parseGuideFilters({ rating: "S" }).rating, "S");
+  assert.equal(parseGuideFilters({ rating: "T0" }).rating, undefined);
 });

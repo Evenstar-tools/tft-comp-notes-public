@@ -112,15 +112,11 @@
 .home-patch-card-copy { display: contents; }
 .home-patch-title { grid-area: 1 / 1; }
 .home-patch-avatars { grid-area: 2 / 1; }
-.home-patch-card-link > .home-patch-mean { grid-area: 1 / 2 / span 2; }
 .home-patch-card-copy > :is(dl, p) { grid-column: 1 / -1; }
 .home-patch-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
 .home-patch-card-copy h3 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 680; overflow-wrap: anywhere; }
 .home-patch-card-link:is(:hover, :focus-visible) h3 { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .home-patch-title > span { padding: 1px 5px; border-radius: 4px; background: var(--raised); color: var(--accent); font-size: .75rem; white-space: nowrap; }
-.home-patch-card-link .home-patch-mean {
-  display: grid; justify-items: end; gap: 3px; max-width: none; line-height: 1.2;
-}
 .home-patch-mean-label, .home-patch-win-rate { color: var(--muted); font-size: .75rem; }
 .home-patch-mean-row b { font-size: 1.25rem; }
 .home-patch-win-rate b { color: var(--text); font-weight: 650; }
@@ -243,7 +239,6 @@
   .home-guide-library .home-patch-tabs a { padding-inline: 5px; }
   .home-patch-cards { gap: 9px; }
   .home-patch-card-link { gap: 7px 10px; padding: 12px; }
-  .home-patch-card-link > .home-patch-mean { grid-row: 1; }
   .home-patch-avatars { grid-column: 1 / -1; gap: 6px; }
   .home-patch-advice, .home-patch-card-copy p { line-height: 1.55; }
   .home-patch-conditions { margin-inline: 10px; }
@@ -329,3 +324,77 @@
   .home-patch-card:is([data-tier$="+"], [data-tier$="-"]) { --tier-space: 34px; }
   .home-patch-card[data-tier="OP"] { --tier-left: 10px; --tier-top: 7px; --tier-space: 46px; }
 }
+
+/* Keep the sample action separate from the link into the guide. */
+.home-jump-select, .home-column-head { display: none; }
+.home-patch-card:has(> .home-patch-mean) .home-patch-card-link { grid-template-columns: minmax(0, 1fr) 6.75rem; }
+.home-patch-card:has(> .home-patch-mean) .home-patch-avatars { grid-column: 1; }
+.home-patch-card > .home-patch-mean {
+  position: absolute; top: 6px; right: 8px; display: grid; gap: 2px; justify-items: end;
+  max-width: none; min-height: 48px; padding: 4px; line-height: 1.25; background: none; border: 0; cursor: pointer;
+}
+.home-patch-card > .home-patch-mean:is(:hover, :focus-visible) { background: var(--raised); }
+.home-sample-link { font-size: .8125rem; color: var(--accent); }
+.home-sample-detail {
+  margin: auto; padding: 18px 20px; max-width: min(26rem, 92vw); border: 1px solid var(--line);
+  border-radius: 12px; background: var(--panel); color: var(--text); line-height: 1.6;
+}
+.home-sample-detail::backdrop { background: rgb(0 0 0 / .45); }
+.home-sample-detail header { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); }
+.home-sample-detail h3 { margin: 0; font-size: 1.0625rem; }
+.home-sample-detail p { margin: 8px 0 0; }
+.home-sample-detail .home-patch-win-rate { color: inherit; font: inherit; }
+.home-sample-detail button { min-height: 44px; color: var(--accent); cursor: pointer; white-space: nowrap; border: 0; background: transparent; }
+.home-patch-recommendations[data-reader] { gap: 6px; }
+.home-guide-library .season-banner { min-height: 64px; margin-bottom: 6px; }
+@container recommendation-group (min-width: 64rem) {
+  [data-reader] .home-patch-cards { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  [data-reader] .home-patch-card { min-block-size: 0; }
+  [data-reader] .home-patch-group-head, [data-reader] .home-patch-card .home-patch-card-link {
+    display: grid; align-items: center; grid-template-columns: 8.5rem 12.5rem minmax(0, 1fr) minmax(0, 1.16fr) 7rem;
+    padding: 8px 14px; column-gap: 12px;
+  }
+  [data-reader] .home-patch-group-head { margin: 0; padding-block: 2px 5px; }
+  [data-reader] .home-patch-group-head h2 { grid-column: 1 / 3; }
+  [data-reader] .home-column-head, [data-reader] .home-patch-advice { display: contents; }
+  [data-reader] .home-column-head span { color: var(--muted); font-size: .875rem; }
+  [data-reader] .home-column-head span:last-child { text-align: right; }
+  [data-reader] .home-patch-card .home-patch-avatars { grid-area: 1 / 1; }
+  [data-reader] .home-patch-avatar img { width: 36px; height: 36px; }
+  [data-reader] .home-patch-title { grid-area: 1 / 2; position: relative; }
+  [data-reader] .home-patch-card-copy h3 { font-size: 1.0625rem; text-wrap: balance; }
+  [data-reader] .home-patch-card .home-patch-title { padding-inline-start: 0; }
+  [data-reader] .home-patch-card .home-patch-tier-mark { top: 6px; left: 9.45rem; transform: scale(.74); transform-origin: left top; }
+  [data-reader] .home-patch-card[data-tier] .home-patch-title { padding-left: var(--tier-space); }
+  [data-reader] .home-patch-card-copy > .home-opening { grid-column: 3 / 5; color: var(--text); }
+  [data-reader] .home-patch-advice dt { position: absolute; clip-path: inset(50%); }
+  [data-reader] .home-timing { grid-area: 1 / 3; }
+  [data-reader] .home-upgrade { grid-area: 1 / 4; }
+  [data-reader] .home-patch-card > .home-patch-mean { top: 8px; }
+  .home-guide-library [data-reader] .home-patch-steps { position: relative; margin: -6px 0 0 10.125rem; padding: 0 0 3px; }
+}
+@media (max-width: 580px) {
+  .page-shell:has(.home-guide-library) { padding-block-start: 5px; }
+  .home-guide-library .season-banner { min-height: 38px; margin-bottom: 0; padding: 4px 10px; }
+  .home-guide-library .season-banner h1 { font-size: 1.125rem; }
+  .home-guide-library .season-banner-copy { max-width: 82%; }
+  .home-guide-library .season-record { width: 82px; height: 82px; }
+  .home-guide-library .guide-filters { margin-block: 3px; }
+  .home-patch-meta { gap: 3px; }
+  .home-patch-meta .home-patch-tier-filter, .home-patch-meta .home-patch-jumps { display: none; }
+  .home-patch-meta .home-patch-sample { border: 0; background: none; padding: 0; font-size: .8125rem; }
+  .home-jump-select { display: block; max-width: 6.35rem; min-height: 34px; padding: 0 3px; color: var(--accent); background: transparent; border: 0; font-size: .875rem; }
+  .home-patch-recommendations[data-reader] { gap: 1px; }
+  [data-reader] .home-patch-group-head { margin-bottom: 2px; }
+  [data-reader] .home-patch-cards { gap: 6px; }
+  [data-reader] .home-patch-card-link { padding: 9px 11px; gap: 4px 6px; }
+  [data-reader] .home-patch-avatars { gap: 6px; }
+  [data-reader] .home-patch-avatar img { width: 30px; height: 30px; }
+  [data-reader] .home-patch-card-copy p { line-height: 1.4; }
+  [data-reader] .home-patch-advice { line-height: 1.45; }
+  [data-reader] .home-patch-card-copy h3 { text-wrap: balance; }
+  .home-guide-library [data-reader] .home-patch-steps { padding-block: 0 3px; }
+}
+
+.home-patch-card[data-owner-editing] > .home-patch-mean { right: 44px; }
+.home-patch-card[data-owner-editing]:has(> .home-patch-mean) .home-patch-card-link { grid-template-columns: minmax(0,1fr) 9rem; }
