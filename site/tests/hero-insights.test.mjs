@@ -1,6 +1,48 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { commonHeroItems, heroCostRankTone, rankHeroes } from "../domain/hero-insights.ts";
+import { commonHeroItems, heroCostRankTone, rankHeroes, sortHeroItems } from "../domain/hero-insights.ts";
+import { heroGearFilters, heroGearLink } from "../domain/hero-library-url.ts";
+import { validHeroReturn } from "../domain/library-navigation.ts";
+import { isHeroGuideList } from "../domain/hero-guides.ts";
+
+test("hero loadout links retain star, explicit locks and archive when returning from a guide", () => {
+  const known = new Set(["blade", "bow", "vest"]);
+  for (const ids of [[], ["blade"], ["bow", "vest"]]) {
+    const link = new URL(heroGearLink("ashe", 3, ids, "mean", "previous"), "https://local.test");
+    assert.equal(link.hash, "#hero-gear");
+    assert.equal(link.searchParams.get("unit"), "ashe");
+    assert.equal(link.searchParams.get("stats"), "previous");
+    assert.deepEqual(heroGearFilters(link.searchParams, known, 2), { stars: 3, ids, sort: "mean" });
+    const back = link.pathname + link.search + "&board=example";
+    assert.equal(validHeroReturn(back), back);
+    assert.equal(validHeroReturn(back + "&gear=vest"), undefined);
+    assert.equal(validHeroReturn(back + "&unknown=1"), undefined);
+  }
+  assert.deepEqual(heroGearFilters(new URLSearchParams(), known, 2), { stars: 2, ids: undefined, sort: "games" });
+  assert.deepEqual(heroGearFilters(new URLSearchParams("stars=5&gear=bad,bow,bow,blade,vest&gearSort=bad"), known, 2),
+    { stars: 2, ids: ["bow", "blade"], sort: "games" });
+});
+
+test("single-item ranking puts missing metrics last and does not disturb the original lock order", () => {
+  const rows = [
+    { itemId: "vest", games: 500, mean: 4.8 },
+    { itemId: "blade", games: 300, mean: 3.9, placementDelta: 0 },
+    { itemId: "bow", games: 220, placementDelta: -0.5 },
+  ];
+  assert.deepEqual(sortHeroItems(rows, "placementDelta").map(row => row.itemId), ["bow", "blade", "vest"]);
+  assert.deepEqual(sortHeroItems(rows, "mean").map(row => row.itemId), ["blade", "vest", "bow"]);
+  assert.equal(rows[0].itemId, "vest");
+});
+
+test("related guide responses distinguish no matches from missing or unusable board data", () => {
+  const guide = { id: "example", group: "主C、主坦", boardId: "main", board: "六级", title: "寒冰",
+    example: { position: 21, stars: 3, items: ["bow"] } };
+  assert.equal(isHeroGuideList([]), true);
+  assert.equal(isHeroGuideList([guide]), true);
+  for (const invalid of [undefined, {}, [null], [{ ...guide, example: null }], [{ ...guide, example: { ...guide.example, items: null } }]]) {
+    assert.equal(isHeroGuideList(invalid), false);
+  }
+});
 
 test("ranks forms independently within the same cost and excludes thin samples", () => {
   const result = (mean, games = 100) => ({ games, mean, top4Rate: 0.5, winRate: 0.1 });
