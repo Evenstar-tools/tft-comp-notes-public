@@ -191,7 +191,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
     function restore() {
       const params = new URLSearchParams(window.location.search);
       const id = params.get("item") ?? "";
-      const next = viewFor(params.get("view"), id);
+      const next = params.get("parts") ? "all" : viewFor(params.get("view"), id);
       const unit = params.get("unit") ?? "";
       const visit = history.state?.gearLibraryVisit;
       const fromUrl = gearFilters(Object.fromEntries(params));

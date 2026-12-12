@@ -1,7 +1,10 @@
+import { useMemo } from "react";
 import { Eraser, PanelTopClose, PanelTopOpen, ChevronDown } from "lucide-react";
 import { unlockText } from "@/domain/unlocks";
 import { comboRequirements, missingEmblems } from "@/domain/smeech-solver";
-import { traitMap, unitMap, unitLabel } from "@/data";
+import { boardInstruments } from "@/domain/board-instruments";
+import { mirrorBoard } from "@/domain/editor-arrangement";
+import { season, traitMap, unitMap, unitLabel } from "@/data";
 import { usedPopulation } from "@/domain/team";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
 import { BoardPivots } from "../BoardPivots";
@@ -19,7 +22,7 @@ export function EditorBoardArea({
 }: {
   ownerMode: boolean;
   conditionCount: number;
-  state: Pick<EditorState, "team" | "draftTeam" | "stage">;
+  state: Pick<EditorState, "team" | "draftTeam" | "stage" | "commit">;
   workspace: Pick<EditorWorkspace,
     "collapsed" | "setCollapsed" | "population" | "mobileReplace" | "replaceHint" | "boardToolsRoot" |
     "boardToolsButton" | "boardToolsOpen" | "setBoardToolsOpen" | "quickTrigger" | "quickOpen" | "setQuickOpen" |
@@ -27,11 +30,13 @@ export function EditorBoardArea({
     "pieceId" | "traitFocus" | "counts" | "browserFilters" | "toggleTrait" | "targeting" | "restoreBoardToolFocus" |
     "replacementUnit" | "replacementBlocked" | "pieceUnit" | "setReplacement" | "setMobileReplace">;
   board: Pick<EditorBoard,
-    "assignEmblem" | "selectStage" | "clearBoard" | "onCell" | "movePieceTo" | "moveEquipmentTo" | "switchBoardAlternate" |
+    "assignEmblem" | "reuseStage" | "selectStage" | "clearBoard" | "onCell" | "movePieceTo" | "moveEquipmentTo" | "switchBoardAlternate" |
     "splitBoardAlternate" | "moveInstrumentTo" | "selectInstrument" | "dropUnit" | "removePiece" | "replaceSelected">;
   open: EditorPersistence["open"];
 }) {
   const { team, draftTeam, stage } = state;
+  const mirrored = useMemo(() => team.pieces.length
+    ? mirrorBoard(team, boardInstruments(team.pieces, season, team.instrumentPositions)) : null, [team]);
   const plan = stage === (draftTeam.mainStage ?? "late") && team.comboPlan;
   const input = plan && comboRequirements(plan);
   const {
@@ -87,6 +92,19 @@ export function EditorBoardArea({
                   <button type="button" className="btn secondary sm editor-conditions-trigger" aria-haspopup="dialog"
                     onClick={() => { setBoardToolsOpen(false); setConditionsOpen(true); }}>定阵条件{conditionCount ? <span aria-hidden>{conditionCount}</span> : null}</button>
                   <div className="editor-stage-actions" role="group" aria-label="当前阶段操作">
+                    {mirrored && <button type="button" className="btn secondary sm"
+                      onClick={() => {
+                        setCollapsed(false);
+                        setBoardToolsOpen(false);
+                        state.commit(() => mirrored);
+                      }}>左右镜像</button>}
+                    {boardStages.map(from => from !== stage && readTeamStage(draftTeam, from).pieces.length > 0 &&
+                      <button key={from} type="button" className="btn secondary sm"
+                        onClick={() => {
+                          setCollapsed(false);
+                          setBoardToolsOpen(false);
+                          board.reuseStage(from);
+                        }}>复制{stageLabels[from]}到{stageLabels[stage]}</button>)}
                     <button type="button" className="btn ghost sm stage-swap" disabled={!population}
                       aria-pressed={mobileReplace} onClick={() => { setBoardToolsOpen(false); toggleReplace(); }}>{mobileReplace ? "取消换人" : "换人"}</button>
                     <button type="button" className="btn ghost sm tb-stage-clear" disabled={!team.pieces.length}

@@ -95,6 +95,7 @@ test("赛娜设为主线经过预览发布，游客默认盘、旧直链、搜�
     await goto(guest, "/?sort=category");
     await guest.locator("#guide-card-true-damage-senna a[data-home-board='" + promotedId + "']").waitFor();
 
+    await editBar(owner).locator("summary").click();
     await editBar(owner).getByRole("button", { name: "历史", exact: true }).click();
     const history = owner.getByRole("region", { name: "编辑历史" });
     await history.getByRole("button", { name: /变更前公开版/ }).click();
@@ -199,6 +200,7 @@ test("真伤攻略：解锁组别、过渡盘、游客直链、导出及历史�
     await mobileGuest.getByRole("list", { name: "合奏第 5 组" }).scrollIntoViewIfNeeded();
     await capture(mobileGuest, "mobile", "04-public-result");
 
+    await editBar(owner).locator("summary").click();
     await editBar(owner).getByRole("button", { name: "历史", exact: true }).click();
     const history = owner.getByRole("region", { name: "编辑历史" });
     await history.getByRole("button", { name: /变更前公开版/ }).click();

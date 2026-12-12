@@ -42,3 +42,39 @@ test("the editor imports player nicknames while retaining the requested stars", 
     ["taliyah", 1], ["lee-sin", 2], ["smeech", 1], ["graves", 1], ["gragas", 1], ["lucian", 2],
   ]);
 });
+
+test("连写名单按完整别名切分，不吞失未识别字或歧义英雄", () => {
+  const roster = parse("芬尼俄洛伊寒冰宝石鳄鱼布隆巴德加里奥努努");
+  assert.deepEqual(roster.errors, []);
+  assert.deepEqual(roster.pieces.map(p => p.unitId),
+    ["seraphine", "illaoi", "ashe", "taric", "renekton", "braum", "bard", "galio", "nunu-willump"]);
+  assert.ok(roster.pieces[1].position < 7 && roster.pieces[2].position >= 21);
+  assert.ok(parse("寒冰错字布隆").errors.length);
+  assert.ok(parse("寒冰阿卡丽").errors.length);
+});
+
+test("粘贴星级和装备时括号内的分隔符只属于该棋子", () => {
+  const parsed = parse("三星寒冰（羊刀、无尽、轻语） 俄洛伊（板甲 狂徒），阿卡丽（K/DA）");
+  assert.deepEqual(parsed.errors, []);
+  assert.deepEqual(parsed.pieces.map(p => [p.stars, p.items.length]), [[3, 3], [1, 2], [1, 0]]);
+  assert.equal(parsed.pieces[0].items[0], "TFT_Item_GuinsoosRageblade");
+  for (const invalid of ["寒冰（羊刀、未知）", "寒冰（羊刀、无尽、轻语、帽子）", "寒冰（羊刀"]) assert.ok(parse(invalid).errors.length);
+});
+
+test("阵容文字往返保留同格替补星级装备、手摆乐器和像棋子行的备注", () => {
+  const base = { ...emptyTeam(), name: "测试", notes: "提莫 · 第1排第1格",
+    instrumentPositions: { maracas: 15, rainstick: 16, infernalIdol: 0 },
+    pieces: parse("寒冰（羊刀）、宝石、鳄鱼").pieces };
+  base.pieces[0].alternate = { instanceId: "old", unitId: "teemo", stars: 2, items: ["TFT_Item_SpearOfShojin"] };
+  const result = parse(teamText(base, data.units, data.traits, data.items));
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.notes, base.notes);
+  assert.deepEqual(result.instrumentPositions, base.instrumentPositions);
+  const draft = independentDraft({ ...base, ...result }, emptyTeam());
+  const alt = draft.pieces[0].alternate;
+  assert.notEqual(alt.instanceId, "old");
+  assert.equal(alt.unitId, "teemo");
+  assert.equal(alt.stars, 2);
+  assert.deepEqual(alt.items, ["TFT_Item_SpearOfShojin"]);
+  assert.ok(parse("替补 · 提莫 · 第1排第1格").errors.length);
+});

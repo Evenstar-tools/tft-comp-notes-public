@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { itemMap } from "@/data";
 import itemReference from "@/data/item-reference.json";
 import { maxLockedGearItems } from "@/domain/conditional-gear";
 import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { gearHref, gearMatches, itemName } from "@/domain/gear-library";
-import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
+import { sortHeroItems, type HeroItemSample, type HeroItemSource } from "@/domain/hero-insights";
+import { heroGearFilters } from "@/domain/hero-library-url";
 import { itemLink } from "@/domain/links";
 import { withStatPeriod } from "@/domain/stat-periods";
 import type { Unit } from "@/domain/types";
@@ -26,10 +27,12 @@ const lockableItems = [...itemMap.values()].filter(item =>
 const lockableIds = new Set(lockableItems.map(item => item.id));
 const comparisonHint = "同星级、同为三件装的样本中，带此装备与没带此装备的均名差，按 MetaTFT 口径做样本修正。负数表示名次靠前。";
 
-export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
+export function HeroLoadout({ unit, items, gearSource, period, sectionId, params, update }: {
   unit: Unit; items: HeroItemSample[]; gearSource: HeroItemSource; period?: string; sectionId?: string;
+  params: URLSearchParams;
+  update: (patch: Record<string, string>) => void;
 }) {
-  const [choice, setChoice] = useState<{ unitId: string; itemIds: string[] }>();
+  const { stars, ids, sort } = heroGearFilters(params, lockableIds, maxLockedGearItems);
   const [gearQuery, setGearQuery] = useState("");
   const buildId = useId();
   const builds = useRef<HTMLDivElement>(null);
@@ -37,7 +40,6 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
   const supportsBuilds = Boolean(gearBuildCohort() && gearBuildUnit(unit.id));
   const supportsItemLock = supportsBuilds && Boolean(gearBuildCohort(period));
   const supportsComparison = supportsItemLock && gearBuildCohort(period)?.queue === "1100";
-  const [stars, setStars] = useState(2);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; rows: HeroItemSample[] | null }>();
   const query = new URLSearchParams({ unit: unit.id, stars: String(stars), view: "single" });
@@ -60,12 +62,13 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
   const comparison = result?.key === requestKey ? result.rows : undefined;
   const hint = supportsComparison ? comparisonHint : heroItemDeltaHint;
   const visibleSamples = supportsComparison ? comparison ?? [] : items;
-  const sampledItems = visibleSamples.map(row => ({ ...row, item: itemMap.get(row.itemId) }));
-  const hasPlacementDelta = sampledItems.some(row => row.item && row.placementDelta !== undefined);
+  const hasPlacementDelta = visibleSamples.some(row => itemMap.has(row.itemId) && row.placementDelta !== undefined);
+  const orderBy = sort === "placementDelta" && !hasPlacementDelta ? "games" : sort;
+  const sampledItems = sortHeroItems(visibleSamples, orderBy).map(row => ({ ...row, item: itemMap.get(row.itemId) }));
   const firstWithSample = items.find(row => lockableIds.has(row.itemId));
   const defaultItem = (firstWithSample && itemMap.get(firstWithSample.itemId)) ?? lockableItems[0];
   const defaultIds = defaultItem ? [defaultItem.id] : [];
-  const lockedIds = choice?.unitId === unit.id ? choice.itemIds : defaultIds;
+  const lockedIds = ids ?? defaultIds;
   const lockedItems = lockedIds.flatMap(id => itemMap.get(id) ?? []);
   const atLimit = lockedIds.length >= maxLockedGearItems;
   const order = new Map(items.map(({ itemId }, index) => [itemId, index]));
@@ -74,13 +77,20 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
     itemName(a).localeCompare(itemName(b), "zh-CN")
   );
   const visibleItems = orderedItems.filter(item => gearMatches(item, gearQuery.trim()));
+  function lock(ids: string[]) {
+    update({ gear: ids.join(",") || "none" });
+  }
   function toggleItem(itemId: string) {
-    setChoice(previous => {
-      const ids = previous?.unitId === unit.id ? previous.itemIds : defaultIds;
-      if (ids.includes(itemId)) return { unitId: unit.id, itemIds: ids.filter(id => id !== itemId) };
-      if (ids.length >= maxLockedGearItems) return previous;
-      return { unitId: unit.id, itemIds: [...ids, itemId] };
-    });
+    if (lockedIds.includes(itemId)) lock(lockedIds.filter(id => id !== itemId));
+    else if (!atLimit) lock([...lockedIds, itemId]);
+  }
+  function column(field: typeof sort, label: string) {
+    const ascending = field !== "games";
+    const active = field === orderBy;
+    return <th scope="col" aria-sort={active ? ascending ? "ascending" : "descending" : "none"}>
+      <button type="button" title={field === "placementDelta" ? hint : "按" + label + (ascending ? "从低到高" : "从高到低")}
+        onClick={() => update({ gearSort: field === "games" ? "" : field })}>{label}</button>
+    </th>;
   }
   function pickItem(itemId: string) {
     toggleItem(itemId);
@@ -92,7 +102,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
 
   return <div className="hero-loadout" id={sectionId} tabIndex={sectionId ? -1 : undefined}>
     {supportsComparison && <div className="hero-loadout-scope">
-      <label>星级 <select value={stars} onChange={event => setStars(Number(event.target.value))}>
+      <label>星级 <select value={stars} onChange={event => update({ stars: event.target.value })}>
         {[1, 2, 3].map(value => <option key={value} value={value}>{value} 星</option>)}
       </select></label>
       <span>三件装样本</span>
@@ -108,8 +118,8 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
       {!supportsComparison && sampledItems.length > 0 && <p className="hero-loadout-empty">全部星级 · 不限件数</p>}
       {sampledItems.length ? <table>
         <thead><tr>
-          <th scope="col">装备</th><th scope="col">场数</th><th scope="col">均名</th>
-          {hasPlacementDelta && <th scope="col" title={hint}>名次差</th>}
+          <th scope="col">装备</th>{column("games", "场数")}{column("mean", "均名")}
+          {hasPlacementDelta && column("placementDelta", "名次差")}
           <th scope="col">携带率</th>
         </tr></thead>
         <tbody>{sampledItems.map(({ itemId, item, games, mean, rate, placementDelta }) => {
@@ -142,15 +152,15 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
             单件装备暂不可用。<button type="button" className="conditional-gear-more" onClick={() => setAttempt(value => value + 1)}>重试</button>
           </div>
           : <p className="hero-loadout-empty" role="status">暂无达到 {gearSource.minGames} 场的单件样本。</p>}
+      {orderBy === "placementDelta" && <p className="hero-loadout-empty">负数表示带这件装备的样本名次更靠前。</p>}
     </section>
     {supportsBuilds && <div className="hero-loadout-builds" id={buildId} ref={builds}>
       <ConditionalGear lockedItems={supportsItemLock ? lockedItems : []} wearer={unit.id} fixedWearer period={period} selectedStars={supportsComparison ? stars : undefined} holdControl={supportsItemLock ?
-        <Popover onOpenChange={open => { if (!open) setGearQuery(""); }}>
+        <><Popover onOpenChange={open => { if (!open) setGearQuery(""); }}>
           <PopoverTrigger asChild>
             <button type="button" className="hero-loadout-lock" ref={lockTrigger}
               aria-label={"锁定装备，已选 " + lockedIds.length + " 件，最多 2 件"}>
               <span>锁定装备</span>
-              {lockedItems.map(item => <ItemIcon key={item.id} item={item} size={22} />)}
               <span className="hero-loadout-lock-count">{lockedIds.length}/{maxLockedGearItems}</span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>
@@ -159,7 +169,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
             onOpenAutoFocus={event => { if (window.matchMedia("(max-width: 760px)").matches) event.preventDefault(); }}>
             <div className="hero-loadout-lock-menu-header">
               <strong>最多勾选两件</strong>
-              <button type="button" disabled={!lockedIds.length} onClick={() => setChoice({ unitId: unit.id, itemIds: [] })}>清空</button>
+              <button type="button" disabled={!lockedIds.length} onClick={() => lock([])}>清空</button>
             </div>
             <input type="search" aria-label="搜索可锁定装备" placeholder="搜索装备" value={gearQuery}
               onChange={event => setGearQuery(event.target.value)} />
@@ -174,7 +184,13 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId }: {
               {!visibleItems.length && <p className="hero-loadout-empty">没有匹配的装备</p>}
             </div>
           </PopoverContent>
-        </Popover> : null
+        </Popover>
+        {lockedItems.length > 0 && <div className="hero-loadout-active" role="group" aria-label="已锁定装备">
+          {lockedItems.map(item => <button key={item.id} type="button" aria-label={"取消锁定" + itemName(item)}
+            onClick={() => { toggleItem(item.id); lockTrigger.current?.focus({ preventScroll: true }); }}>
+            <ItemIcon item={item} size={20} />{itemName(item)}<X size={14} aria-hidden />
+          </button>)}
+        </div>}</> : null
       } />
     </div>}
   </div>;

@@ -186,7 +186,7 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   useEffect(() => {
     if (!publicationId || reportedGuide.current === section.id) return;
     reportedGuide.current = section.id;
-    trackGuideView({ guideId: section.id, mode: "detail", returnTo });
+    trackGuideView({ guideId: section.id, returnTo });
   }, [publicationId, section.id, returnTo]);
   const folded = new Set(gameData ? Object.values(section.generatedRegions ?? {}).flatMap(region => [region.textId, region.imageId]) : []);
   const credit = guideCredit(section);

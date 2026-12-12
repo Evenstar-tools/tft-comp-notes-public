@@ -29,7 +29,9 @@ export async function signIn(page, { password = ownerCode, login } = {}) {
 }
 
 export async function signOut(page) {
-  await page.getByRole("navigation", { name: "编辑工具" }).getByRole("button", { name: "退出登录" }).click();
+  const tools = page.getByRole("navigation", { name: "编辑工具" });
+  await tools.getByLabel("账号与更多").click();
+  await tools.getByRole("button", { name: "退出登录" }).click();
   await page.waitForURL("**/editor");
   assert.equal((await api(page, "/api/session")).signedIn, false);
 }
@@ -64,7 +66,8 @@ export async function inviteAndJoin(site, owner, role, login, displayName, roleL
 
 export async function openPencil(page, path) {
   await goto(page, path);
-  await page.getByRole("button", { name: "编辑本页", exact: true }).click();
+  const name = new URL(page.url()).pathname.startsWith("/guides/") ? "编辑攻略" : "编辑本页";
+  await page.getByRole("button", { name, exact: true }).click();
   await editBar(page).getByRole("status").waitFor();
 }
 

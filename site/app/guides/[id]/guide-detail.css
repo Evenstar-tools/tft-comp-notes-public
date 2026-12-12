@@ -25,14 +25,7 @@
   font-weight: 750;
 }
 
-.guide-detail-page .guide-title-stats {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.guide-detail-page :is(.guide-playstyle-tag, .guide-title-stats > *) {
+.guide-detail-page :is(.guide-playstyle-tag, .guide-title-mean) {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
@@ -669,7 +662,7 @@
   .guide-detail-page .guide-board-actions .guide-editor-action { display: flex; }
   .guide-detail-page .guide-page-heading:has(> .owner-page-flag) { padding-inline-end: 0; }
   .guide-detail-page .guide-page-heading > .owner-page-flag { position: static; }
-  .guide-detail-page .guide-page-heading:has(> .owner-page-flag) > .guide-title-stats { order: 1; flex-basis: 100%; }
+  .guide-detail-page .guide-page-heading:has(> .owner-page-flag) > .guide-title-mean { order: 1; }
   .guide-detail-page .guide-board-actions[data-owner] { order: 2; }
   .guide-detail-page .guide-board-actions[data-owner] > * { flex: 1 0 auto; width: auto; }
   .guide-detail-page .guide-board-options .guide-phases > button + button::before { content: none; }
@@ -695,3 +688,33 @@
 }
 
 .guide-variant-option-copy .guide-variant-condition { display: block; white-space: normal; color: var(--text); font-size: .875rem; line-height: 1.45; }
+
+.guide-detail-page .guide-owner-menu-panel { min-width: 180px; }
+.guide-detail-page .guide-owner-menu-panel .guide-zoom-trigger {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 9px;
+  color: var(--text);
+  border: 0;
+  font-size: 15px;
+  white-space: nowrap;
+  background: transparent;
+}
+.guide-detail-page .guide-owner-menu-panel .guide-zoom-trigger:is(:hover,:focus-visible) {
+  background: var(--raised);
+  color: var(--accent);
+}
+.guide-detail-page .guide-owner-menu-panel .guide-editor-action {
+  border-top: 1px solid var(--line);
+  margin-top: 3px;
+  padding-top: 4px;
+}
+.guide-detail-page .guide-board-actions[data-owner] .guide-editor-link {
+  width: auto;
+  padding-inline: 10px;
+}
+.guide-detail-page .guide-board-actions[data-owner] .guide-editor-link > span { display: inline; }
+@media(max-width: 600px) {
+  .guide-detail-page .guide-owner-menu-panel { left: 0; right: auto; }
+  .guide-detail-page .guide-board-actions[data-owner] .guide-editor-link { width: 100%; }
+}

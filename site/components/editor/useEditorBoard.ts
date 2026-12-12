@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { trackToolAction } from "@/lib/analytics";
 import { missingEmblems, comboRequirements } from "@/domain/smeech-solver";
 import { equipItem, transferEquipment } from "@/domain/equipment";
+import { copyStageInto } from "@/domain/editor-arrangement";
 import { moveBoardInstrument } from "@/domain/board-instruments";
 import { itemMap, season, unitMap } from "@/data";
 import { akaliForms, conflictingForm, movePiece, splitAlternate, stackPiece, switchAlternate, switchForm } from "@/domain/team";
@@ -265,6 +266,19 @@ export function useEditorBoard(
     if (!remaining) trackToolAction({ action: "combo_ready", surface: "editor" });
   }
 
+  function reuseStage(from: BoardStage) {
+    if (from === stageRef.current || busyRef.current) return;
+    const target = stageLabels[stageRef.current];
+    if (teamRef.current.pieces.length &&
+        !window.confirm("用" + stageLabels[from] + "站位和装备替换" + target + "棋盘？本次替换可撤销。")) return;
+    commit(current => copyStageInto(current, draftRef.current, from));
+    setSelectedId(null);
+    setPieceSelection(null);
+    setWantedForm(null);
+    setReplacement(null);
+    setMobileReplace(false);
+    notify({ kind: "ok", text: "已将" + stageLabels[from] + "复制到" + target + "，可独立调整或撤销。" });
+  }
   function clearBoard() {
     commit((current) => current.pieces.length ? { ...current, pieces: [], instrumentPositions: undefined } : current);
     setSelectedId(null);
@@ -291,7 +305,7 @@ export function useEditorBoard(
   return {
     selectStage, dropUnit, addUnit, resolveForm, selectUnit, pickFromTray, showUnlock, selectInstrument, replaceSelected,
     removePiece, movePieceTo, moveEquipmentTo, switchBoardAlternate, splitBoardAlternate, moveInstrumentTo, onCell,
-    changePiece, assignEmblem, clearBoard, resetGuideBoard, removeSelected, confirmCraft,
+    changePiece, assignEmblem, reuseStage, clearBoard, resetGuideBoard, removeSelected, confirmCraft,
   };
 }
 

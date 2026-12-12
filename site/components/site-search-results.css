@@ -107,9 +107,6 @@
 .site-search-conditions > span { padding: 2px 7px; border-radius: 4px; background: var(--raised); color: var(--text); font-size: .78rem; overflow-wrap: anywhere; max-width: 100%; }
 .site-search-page { width: min(768px, 100%); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .site-search-bar > .site-search-submit { color: var(--accent); font-size: .84rem; font-weight: 650; }
-@media (min-width: 1000px) {
-  .home-search-results[data-with-reference] { grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); }
-}
 @media (max-width: 580px) {
   .site-search-dialog-results .site-lookup-group:not([data-search-kind="gear"]) { padding: 0 0 8px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
   .site-search-dialog-results .site-lookup-group:not([data-search-kind="gear"]) > h2 { margin: 0 0 4px; }

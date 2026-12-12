@@ -1,11 +1,11 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { Check, Link, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { unitMap } from "@/data";
 import { guideLink } from "@/domain/guide-reading";
 import { findPatchObjects, type PatchReference } from "@/domain/patch-reference";
-import { versionUpdateLink } from "@/domain/version-updates";
+import { isOfficialEdition, versionUpdateLink } from "@/domain/version-updates";
 
 export function PatchExplorer({ patch, guides, icons, initialQuery, initialCategory }: {
   patch: PatchReference;
@@ -16,7 +16,6 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(Object.hasOwn(patch.groups, initialCategory) ? initialCategory : "");
-  const [copied, setCopied] = useState<{ anchor: string; fallback?: string }>();
   const results = findPatchObjects(patch, category, query, unitMap);
   const returnTo = versionUpdateLink(patch.id, { query, category, anchor: "patch-changes" });
   useEffect(() => {
@@ -30,7 +29,6 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
   function filter(nextQuery: string, nextCategory: string) {
     setQuery(nextQuery);
     setCategory(nextCategory);
-    setCopied(undefined);
     const url = new URL(window.location.href);
     url.searchParams.set("entry", patch.id);
     for (const [key, value] of [["q", nextQuery], ["category", nextCategory]]) {
@@ -40,19 +38,12 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
     if (url.hash.startsWith("#change-")) url.hash = "";
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }
-  async function copyChange(anchor: string, group: string) {
-    const path = versionUpdateLink(patch.id, { query, category: group, anchor: encodeURIComponent(anchor) });
-    const link = new URL(path, window.location.origin).href;
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied({ anchor });
-    } catch {
-      setCopied({ anchor, fallback: link });
-    }
-  }
   return <section className="patch-explorer" id="patch-changes" aria-labelledby="patch-changes-title">
     <div className="patch-search-row">
       <h3 id="patch-changes-title">改动明细 <small aria-live="polite">{results.length} 项</small></h3>
+      {query.trim() && <a className="text-link" href={"/updates?" + new URLSearchParams({
+        q: query.trim(), across: isOfficialEdition(patch.edition) ? "live" : "pbe",
+      })}>查历次改动</a>}
       <label className="patch-search"><Search size={16} aria-hidden="true" />
         <input type="search" aria-label="搜索本版改动" placeholder="搜棋子、羁绊、海克斯或装备" value={query}
           onChange={event => filter(event.target.value, category)} /></label>
@@ -78,20 +69,10 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
             {object.values.map(([label, before, after]) => {
               const anchor = ["change", group, object.unit ?? object.name, label]
                 .map(part => part.normalize("NFKC").replace(/\s+/g, "-")).join("-");
-              const copiedHere = copied?.anchor === anchor;
+              const href = versionUpdateLink(patch.id, { query, category: group, anchor: encodeURIComponent(anchor) });
               return <div className="patch-value" key={anchor} id={anchor}>
-                <span>{label}</span>
-                <div className="patch-value-end">
-                  <p><span>{before}</span><span className="patch-change-result"><span aria-label="改为"> → </span><strong>{after}</strong></span></p>
-                  <button type="button" className="patch-copy-change" title="复制此条改动的链接"
-                    aria-label={`复制${object.name} · ${label}的链接`} onClick={() => void copyChange(anchor, group)}>
-                    {copiedHere && !copied.fallback ? <Check size={15} aria-hidden /> : <Link size={15} aria-hidden />}
-                  </button>
-                </div>
-                {copiedHere && (copied.fallback
-                  ? <input className="patch-copy-fallback" aria-label="改动链接" autoFocus readOnly value={copied.fallback}
-                      onFocus={event => event.currentTarget.select()} />
-                  : <span className="sr-only" role="status">已复制改动链接</span>)}
+                <a href={href} aria-label={object.name + " · " + label} title="此条改动的链接">{label}</a>
+                <p className="patch-value-end"><span>{before}</span><span className="patch-change-result"><span aria-label="改为"> → </span><strong>{after}</strong></span></p>
               </div>;
             })}
             {!!links?.length && <nav className="patch-guides" aria-label={object.name + "相关阵容"}>

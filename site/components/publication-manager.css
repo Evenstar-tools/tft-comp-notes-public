@@ -22,10 +22,10 @@
   font-size: .85em;
   font-variant-numeric: tabular-nums;
 }
-.web-draft-list, .publication-history { max-width: 820px; }
-.main-route-suggestions { margin-bottom: 24px; }
-.main-route-suggestions h2 { margin: 0; }
-.main-route-suggestions h2 span { color: var(--muted); font-size: .875rem; }
+.publication-history { max-width: 820px; }
+.main-route-suggestions { max-width: 980px; margin-top: 16px; border-top: 1px solid var(--line); }
+.main-route-suggestions summary { padding-block: 12px; cursor: pointer; font-weight: 600; }
+.main-route-suggestions summary span, .web-draft-list h2 span { color: var(--muted); font-size: .875rem; }
 .web-draft-row {
   display: flex;
   align-items: center;
@@ -60,4 +60,25 @@
   .publication-tabs { gap: 12px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
   .publication-tabs button { flex: none; padding-inline: 0; }
   .web-draft-row { gap: 10px; }
+}
+
+.preview-choices fieldset.preview-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.preview-options select { min-width: 0; max-width: 100%; }
+.publication-columns #publish-selection { min-width: 0; overflow-wrap: anywhere; }
+.publication-columns .publish-section button { min-width: 0; }
+.publication-search {
+  display: block;
+  width: min(100%, 520px);
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 15px;
+  padding: 6px 10px;
 }

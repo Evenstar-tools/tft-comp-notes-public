@@ -184,3 +184,56 @@ test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩�
     await assertNoHorizontalOverflow(guest);
   });
 });
+
+test("旧试算直链回到散件搜索、共同羁绊和合奏组详情", async t => {
+  await withSite(t, "library-search-links", async site => {
+    const page = await site.newPage("library-search", { viewport: mobile });
+    await goto(page, "/items?view=component&parts=TFT_Item_RecurveBow,TFT_Item_NeedlesslyLargeRod");
+    const gear = page.getByRole("combobox", { name: "搜装备、散件或英雄" });
+    await page.locator('.gear-index-list > a[title="羊刀"]:only-child').waitFor();
+    assert.equal(await gear.inputValue(), "反曲之弓 无用大棒");
+    await assertNoHorizontalOverflow(page);
+
+    await goto(page, "/traits?lineup=ashe.2,taric");
+    const search = page.getByRole("searchbox", { name: "搜索羁绊或英雄" });
+    await page.locator('.trait-lookup-members .matches-search[aria-label="塔里克"]').waitFor();
+    assert.equal(await search.inputValue(), "艾希 塔里克");
+    await search.fill("寒冰 宝石");
+    await page.locator("#lookup-beach-pop").waitFor();
+    assert.equal(await page.locator(".trait-lookup-entry").count(), 1);
+    await assertNoHorizontalOverflow(page);
+
+    const globalRows = await page.locator(".trait-tier-stat").allTextContents();
+    await goto(page, "/guides/frontman-ashe?team=lv6");
+    await page.locator('a[href^="/traits?trait=beach-pop&"]').first().click();
+    const back = page.getByRole("link", { name: "返回棋盘" });
+    await back.waitFor();
+    assert.equal(await back.getAttribute("href"), "/guides/frontman-ashe?team=lv6");
+    assert.equal(await page.locator('.trait-tier-stat[aria-expanded=true]').count(), 1);
+    assert.deepEqual(await page.locator(".trait-tier-stat").allTextContents(), globalRows);
+    await search.fill("寒冰 宝石");
+    await back.waitFor({ state: "hidden" });
+    assert.equal(await page.locator('.trait-tier-stat[aria-expanded=true]').count(), 0);
+    assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams), { q: "寒冰 宝石" });
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    await goto(page, "/traits/medley?group=28&hand=gnar,taric,illaoi");
+    const tools = page.getByRole("navigation", { name: "羁绊工具" });
+    await tools.getByRole("link", { name: "史密奇解锁" }).click();
+    await page.getByRole("searchbox", { name: "搜棋子加手牌" }).waitFor();
+    assert.equal(await page.locator(".smeech-hand button").count(), 0);
+    assert.equal(new URL(page.url()).search, "");
+    await page.goBack();
+    await page.locator(".medley-pool-kicker").getByText("第 28 组").waitFor();
+    await page.locator('.medley-pool-units a[href*="unit=taric"]').waitFor();
+    const open = page.locator(".medley-opening").first();
+    await open.locator("summary").click();
+    await open.getByText(/过渡 .*张合奏 → 终盘/).waitFor();
+    await assertNoHorizontalOverflow(page, 320);
+    await tools.getByRole("link", { name: "羁绊速查" }).click();
+    await search.waitFor();
+    assert.equal(await search.inputValue(), "");
+    assert.equal(await tools.getByRole("link", { name: "史密奇解锁" }).getAttribute("href"), "/combos");
+    assert.equal(await tools.getByRole("link", { name: "合奏组合" }).getAttribute("href"), "/traits/medley");
+  });
+});
