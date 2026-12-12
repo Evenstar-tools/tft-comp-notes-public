@@ -14,6 +14,7 @@ import type { Team } from "@/domain/types";
 import { EditorConditions } from "./EditorConditions";
 import { MatrixDialog } from "./MatrixDetails";
 import { useCan } from "./OwnerSession";
+import { readGuideBoardSource } from "./guide-board-transfer";
 import { PublishGuideDialog } from "./PublishGuideDialog";
 import { GuidePoster } from "./GuidePoster";
 import { importPlayerTeams, readPlayerTeams } from "./player-team-storage";
@@ -65,10 +66,24 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
   const conditionCount = conditions.length + sharedConditions.length + (context?.reference?.rows.length ?? 0);
   const draftBoardVersion = guideTarget && boardContentVersion(readTeamStage(draftTeam, "late"));
   const guidePublished = !!guideBoardSource?.published && guideBoardSource.published === draftBoardVersion;
-  const matchesPublicBoard = !!draftBoardVersion && draftBoardVersion === guideTarget?.expectedBoard;
+  const matchesPublicBoard = !!draftBoardVersion && draftBoardVersion === guideTarget?.expectedBoard && !guideTarget.boardOverrideConflict;
+  const offerOriginalPublish = publishOriginal && (!!guideBoardSource?.publishError || (!matchesPublicBoard && !guidePublished));
   const pendingLabel = canEditShared && draftTeam.guideConditions !== undefined ? "当前棋盘及整套攻略条件待发布" : "当前棋盘待发布";
-  const priorGuideCopy = guideTarget && !known && !history.length && saved?.find(entry =>
-    entry.id !== draftTeam.id && !entry.sectionId && entry.name === draftTeam.name);
+  const priorGuideCopy = useMemo(() => {
+    if (!guideTarget || known || history.length || !saved) return;
+    // Titles can collide. Prefer a copy tied to the same guide and board,
+    // even after a rename. A name alone requires explicit confirmation.
+    let candidate: Team | undefined;
+    for (const entry of saved) {
+      if (entry.id === draftTeam.id || entry.sectionId) continue;
+      const source = readGuideBoardSource(entry.id)?.target ?? entry.sourceGuide;
+      if (source) {
+        if (source.sectionId === guideTarget.sectionId && source.teamId === guideTarget.teamId)
+          return { team: entry, verified: true };
+      } else if (!candidate && entry.name === draftTeam.name) candidate = entry;
+    }
+    if (candidate) return { team: candidate, verified: false };
+  }, [guideTarget, known, history.length, saved, draftTeam.id, draftTeam.name]);
   const board = useEditorBoard(state, workspace, guideBoardSource, persistence);
 
   useEditorShortcuts(state, board, persistence, workspace);
@@ -125,8 +140,8 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
         source={source} persistence={persistence} board={board} publishOriginal={publishOriginal}
         guidePublished={guidePublished} matchesPublicBoard={matchesPublicBoard} pendingLabel={pendingLabel} priorGuideCopy={priorGuideCopy} />
       <fieldset className="editor-lock" disabled={initializingPlayer || !!busy || !!restore || !!pendingOpen} aria-busy={initializingPlayer || !!busy}>
-      <EditorToolbar ownerMode={ownerMode} canPublish={canPublish} guideTarget={guideTarget}
-        publishOriginal={publishOriginal} canEditShared={canEditShared} state={state} workspace={workspace}
+      <EditorToolbar selectStage={board.selectStage} ownerMode={ownerMode} canPublish={canPublish} guideTarget={guideTarget}
+        publishOriginal={offerOriginalPublish} canEditShared={canEditShared} guideBoardSource={guideBoardSource} state={state} workspace={workspace}
         persistence={persistence} backupInput={backupInput} setShowPoster={setShowPoster} setPublishGuideOpen={setPublishGuideOpen} />
 
       <div className={"workspace" + (matrixMode ? " matrix-workspace" : "") + (quickOpen ? " has-quick-import" : "")}
@@ -149,7 +164,7 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
       <details className="editor-shortcuts">
         <summary>快捷键</summary>
         <ul>
-          <li><kbd>Ctrl+S</kbd> 保存</li>
+          <li><kbd>Ctrl+S</kbd> {ownerMode ? "保存到云端" : "保存"}</li>
           <li><kbd>Ctrl+Z</kbd> 撤销</li>
           <li><kbd>Ctrl+Shift+Z</kbd> 重做</li>
           <li><kbd>Esc</kbd> 取消选择</li>

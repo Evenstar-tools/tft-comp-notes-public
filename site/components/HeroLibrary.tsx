@@ -13,7 +13,8 @@ import { commonHeroItems, type HeroItemSample } from "@/domain/hero-insights";
 import type { Unit } from "@/domain/types";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
 import { guideLink } from "@/domain/guide-reading";
-import { heroGuideGroups, type HeroGuideIndex } from "@/domain/hero-guides";
+import { heroGuideGroups, isHeroGuideList, type HeroGuideIndex } from "@/domain/hero-guides";
+import { heroDetailKeys } from "@/domain/hero-library-url";
 import { heroAugmentForUnit } from "@/domain/hero-augments";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
 import {
@@ -25,6 +26,7 @@ import {
 import { HeroBattleSummary, HeroCommonItems, HeroResultsTable, HeroStatSources, type HeroSort, type HeroStats } from "./HeroPerformance";
 import { HeroLoadout } from "./HeroLoadout";
 import { HeroProfile } from "./HeroProfile";
+import { HeroGuideNotice } from "./HeroBoardContext";
 import { StatPeriodSelect, useClientStatPeriod, useStatArchive } from "./StatPeriod";
 import { usePageReturnView } from "./usePageReturnView";
 
@@ -102,7 +104,10 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
   const gearSource = period ? archivedGear : liveGearSource;
   const availableItems = period ? previousItems : currentGear ? commonItems : undefined;
   const scopedGear = unit && gearBuildUnit(unit.id) && gearBuildCohort(period?.id)?.queue === "1100";
-  const selector = <StatPeriodSelect period={period} onChange={selectPeriod} />;
+  const selector = <StatPeriodSelect period={period} onChange={id => {
+    selectPeriod(id);
+    window.dispatchEvent(new Event(heroQueryChange));
+  }} />;
   const dataControls = <div className="hero-profile-stat-period">
     {selector}<HeroStatSources stats={stats} gearSource={!scopedGear && (period || currentGear) ? gearSource : undefined} />
   </div>;
@@ -121,11 +126,14 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
   const focused = Boolean(unit && !matrix);
   const update = (patch: Record<string, string>, openProfile = false) => {
     const next = new URLSearchParams(window.location.search);
+    if (patch.unit !== undefined && patch.unit !== next.get("unit")) {
+      for (const key of heroDetailKeys) next.delete(key);
+    }
     for (const [key, value] of Object.entries(patch)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    const href = libraryHref(next);
+    const href = libraryHref(next) + (patch.unit === undefined ? window.location.hash : "");
     if (openProfile) window.history.pushState({ ...window.history.state, heroProfileEntry: true, heroLibraryVisit: null }, "", href);
     else window.history.replaceState(window.history.state, "", href);
     window.dispatchEvent(new Event(heroQueryChange));
@@ -155,21 +163,31 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
   }, [focused]);
   // Related guides of the open hero: undefined while loading, null when unavailable.
   const [guideResult, setGuideResult] = useState<{ unit: string; guides: HeroGuideIndex[string] | null }>();
+  const [attempt, setAttempt] = useState(0);
+  function retryGuides() {
+    setGuideResult(undefined);
+    setAttempt(value => value + 1);
+  }
   const unitId = unit?.id;
   useEffect(() => {
     if (!unitId) return;
     const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      controller.abort();
+      setGuideResult({ unit: unitId, guides: null });
+    }, 12_000);
     fetch("/api/hero-guides?" + new URLSearchParams({ unit: unitId }), { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error("Hero guides unavailable");
-        const { guides } = await response.json() as { guides: HeroGuideIndex[string] };
+        const { guides } = await response.json();
+        if (!isHeroGuideList(guides)) throw new Error("Invalid hero guides");
         if (!controller.signal.aborted) setGuideResult({ unit: unitId, guides });
       })
       .catch(() => {
         if (!controller.signal.aborted) setGuideResult({ unit: unitId, guides: null });
-      });
-    return () => controller.abort();
-  }, [unitId]);
+      }).finally(() => window.clearTimeout(timer));
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [unitId, attempt]);
   const guides = guideResult && guideResult.unit === unitId ? guideResult.guides : undefined;
   const related = guides ?? [];
   const augment = unit && heroAugmentForUnit(unit.id, season.id);
@@ -185,13 +203,14 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
   </p>;
 
   if (unit && focused) return <HeroProfile key={unit.id} unit={unit}
-    guides={guides === null ? null : related} returnHref={returnHref} editorHref={editorHref}
+    guides={guides} retryGuides={retryGuides} boardId={params.get("board")} selectBoard={board => update({ board })}
+    returnHref={returnHref} editorHref={editorHref}
     statsContent={<>
       <div className="hero-profile-performance" id="hero-data" tabIndex={-1}>
         <HeroBattleSummary unit={unit} stats={stats} controls={dataControls} unavailable={heroArchiveNotice} />
       </div>
       {gearSource ? <HeroLoadout key={period?.id ?? "current"} unit={unit} items={availableItems?.[unit.id] ?? []}
-        gearSource={gearSource} period={period?.id} sectionId="hero-gear" /> :
+        gearSource={gearSource} period={period?.id} sectionId="hero-gear" params={params} update={update} /> :
         <div id="hero-gear" tabIndex={-1}>{gearArchiveNotice}</div>}
     </>}
     backLabel={statistics ? "返回数据榜" : "返回英雄图鉴"}
@@ -200,7 +219,7 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
       else update({ unit:"", augment:"" });
     }}
     augmentId={params.get("augment") ?? undefined}
-    onAugmentChange={id => update({ augment:id })}
+    onAugmentChange={id => update({ augment:id, board:"" })}
     onSelect={id => update({ unit:id, augment:"" })} />;
 
   const dossier = unit && <>
@@ -210,7 +229,7 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
       {gearSource && <HeroCommonItems unit={unit} items={availableItems?.[unit.id] ?? []}
         gearSource={gearSource} period={period?.id} />}
       {!gearSource && gearArchiveNotice}
-      {(related.length > 0 || guides === null) && <section className="related-guides hero-guide-groups" aria-label="相关阵容">
+      {(related.length > 0 || !guides) && <section className="related-guides hero-guide-groups" aria-label="相关阵容">
         <h3>相关阵容</h3>
         {heroGuideGroups.map(group => {
           const rows = related.filter(guide => guide.group === group);
@@ -222,7 +241,7 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
             </li>)}</ul>
           </div>;
         })}
-        {guides === null && <p className="muted">相关阵容暂不可用</p>}
+        {!guides && <HeroGuideNotice loading={guides === undefined} retry={retryGuides} />}
       </section>}
       <div className="detail-actions hero-reading-links">
         <a className="button secondary" href={"/?" + new URLSearchParams({ q: unit.name, scope: "unit", sort: "category" })}>用此英雄找阵容</a>
@@ -267,6 +286,7 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
         <nav className="hero-view-nav" aria-label="英雄视图">
           {views.map(({ id, label }) => {
             const destination = new URLSearchParams(params.toString());
+            for (const key of heroDetailKeys) destination.delete(key);
             destination.delete("view");
             destination.delete("tab");
             if (id !== "grid") destination.delete("unit");

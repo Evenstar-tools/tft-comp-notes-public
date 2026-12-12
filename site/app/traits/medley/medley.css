@@ -199,6 +199,7 @@
 
 /* Shared Unit Avatar */
 .medley-avatar {
+  display: block;
   position: relative;
   width: 52px;
   height: 52px;
@@ -285,7 +286,7 @@
 }
 .medley-pool-back:hover { background: var(--raised); color: var(--text); }
 .medley-pool-meta h2 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.25; }
-.medley-pool-hint { margin: 0; font-size: .76rem; color: var(--muted); line-height: 1.45; }
+.medley-pool-hint { margin: 0; font-size: .875rem; color: var(--muted); line-height: 1.45; }
 .medley-pool-hint.is-linked { color: var(--m-ok); font-weight: 650; }
 
 .medley-pool-units { display: flex; align-items: flex-start; gap: 11px; flex-wrap: wrap; }
@@ -301,9 +302,11 @@
   color: var(--text);
   transition: transform .15s ease, opacity .15s ease, background .15s ease, border-color .15s ease;
 }
-.medley-pool-unit.is-fixed { width: 64px; }
+.medley-transition { display: grid; gap: 5px; font-size: .9rem; line-height: 1.55; }
+.medley-transition p { display: grid; grid-template-columns: 2.6em 1fr; margin: 0; }
+.medley-transition b { color: var(--accent); }
 .medley-pool-unit:hover { background: var(--raised); }
-.medley-pool-unit.is-dimmed { opacity: .36; }
+.medley-pool-unit.is-dimmed { opacity: .68; }
 .medley-pool-unit.is-searched { background: var(--m-accent-bg); border-color: var(--m-accent-line); }
 .medley-pool-unit.is-linked {
   background: var(--m-ok-bg);
@@ -922,7 +925,16 @@
   .medley-roster-strip,
   .medley-roster-strip.pop-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 8px; }
   .medley-roster-unit .medley-avatar { width: 46px; height: 46px; }
-  .medley-pool-unit { width: 58px; }
+  .medley-pool-strip { padding: 12px 9px; gap: 8px; }
+  .medley-pool-units { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; }
+  .medley-pool-units[data-count="5"] { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .medley-pool-unit { width: auto; padding-inline: 0; }
+  .medley-pool-name { white-space: normal; line-height: 1.35; text-wrap: balance; }
+  .medley-pool-role { padding-inline: 2px; }
+  .medley-pool-fixed { padding-top: 0; }
+  .medley-pool-fixed .medley-pool-unit { padding-bottom: 0; }
+  .medley-drawer-body { padding: 12px; gap: 10px; }
+  .medley-drawer-grid { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 8px; gap: 6px; }
   .medley-pool-unit .medley-avatar { width: 44px; height: 44px; }
   .medley-check-chip { width: 100%; }
   .medley-check-chip + .medley-check-chip { padding-inline-start: 0; border-inline-start: 0; padding-top: 6px; border-top: 1px solid var(--m-line-soft); }
@@ -938,6 +950,9 @@
   .medley-count { white-space: normal; }
   .medley-gc-unit > span { font-size: .8125rem; line-height: 1.35; text-wrap: balance; }
   .medley-gc-enter { font-size: .8125rem; }
+}
+@media (max-width: 360px) {
+  .medley-pool-units[data-count="6"], .medley-roster-strip, .medley-roster-strip.pop-8 { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 8px; }
 }
 @media (max-width: 400px) {
   .medley-gc-roster, .medley-gc-roster.five { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 8px; }

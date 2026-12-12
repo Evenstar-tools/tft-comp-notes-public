@@ -184,3 +184,31 @@ test("S19 正式服可从合奏打开攻略并对照英雄强化，选取战绩�
     await assertNoHorizontalOverflow(guest);
   });
 });
+
+test("旧试算直链回到散件搜索、共同羁绊和合奏组详情", async t => {
+  await withSite(t, "library-search-links", async site => {
+    const page = await site.newPage("library-search", { viewport: mobile });
+    await goto(page, "/items?view=component&parts=TFT_Item_RecurveBow,TFT_Item_NeedlesslyLargeRod");
+    const gear = page.getByRole("combobox", { name: "搜装备、散件或英雄" });
+    await page.locator('.gear-index-list > a[title="羊刀"]:only-child').waitFor();
+    assert.equal(await gear.inputValue(), "反曲之弓 无用大棒");
+    await assertNoHorizontalOverflow(page);
+
+    await goto(page, "/traits?lineup=ashe.2,taric");
+    const search = page.getByRole("searchbox", { name: "搜索羁绊或英雄" });
+    await page.locator('.trait-lookup-members .matches-search[aria-label="塔里克"]').waitFor();
+    assert.equal(await search.inputValue(), "艾希 塔里克");
+    await search.fill("寒冰 宝石");
+    await page.locator("#lookup-beach-pop").waitFor();
+    assert.equal(await page.locator(".trait-lookup-entry").count(), 1);
+    await assertNoHorizontalOverflow(page);
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    await goto(page, "/traits/medley?group=28&hand=gnar,taric,illaoi");
+    await page.getByRole("link", { name: /史密奇解锁/ }).first().click();
+    await page.getByRole("link", { name: /合奏详情/ }).click();
+    await page.locator(".medley-pool-kicker").getByText("第 28 组").waitFor();
+    await page.locator('.medley-pool-units a[href*="unit=taric"]').waitFor();
+    await assertNoHorizontalOverflow(page, 320);
+  });
+});

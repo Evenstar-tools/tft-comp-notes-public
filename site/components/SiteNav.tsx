@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ClipboardList, LogOut, Moon, PanelsTopLeft, SquarePen, Sun } from "lucide-react";
+import { ChevronDown, ClipboardList, LogOut, Moon, SquarePen, Sun, UserRound } from "lucide-react";
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -46,6 +46,9 @@ function ThemeToggle() {
 
 export function SiteNav() {
   const { session } = useOwnerSession();
+  const workspace = session?.isOwner && session.databaseConfigured && session.permissions?.includes("draft:write");
+  const editorHref = workspace ? ownerEditorPath : "/editor";
+  const account = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname() ?? "/";
   const search = useSyncExternalStore(subscribeToGuideNavigation, guideQuery, initialGuideQuery);
   const current = { pathname, search };
@@ -68,6 +71,10 @@ export function SiteNav() {
 
   useEffect(() => {
     function dismiss(event: PointerEvent) {
+      const currentAccount = account.current;
+      if (currentAccount?.open && event.target instanceof Node && !currentAccount.contains(event.target)) {
+        currentAccount.open = false;
+      }
       navigation.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(menu => {
         if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
       });
@@ -103,7 +110,7 @@ export function SiteNav() {
             <div className="task-mobile-tools">
               <a href="/updates" aria-current={isCurrent("/updates") ? "page" : undefined}>版本更新</a>
               {session?.isOwner && <>
-                <a href={ownerEditorPath} aria-current={isCurrent(ownerEditorPath) ? "page" : undefined}>工作区</a>
+                {workspace && <a href="/editor" aria-current={pathname === "/editor" ? "page" : undefined}>本机编辑器</a>}
                 <a href="/manage">发布管理</a>
                 <button type="button" className="theme-toggle" disabled={signingOut} onClick={() => void signOut()}>退出登录</button>
               </>}
@@ -113,23 +120,40 @@ export function SiteNav() {
         </details>
         <a className="combo-tool-link" href="/combos" aria-current={isCurrent("/combos") ? "page" : undefined}>凑羁绊</a>
         <a href="/traits/medley" aria-current={isCurrent("/traits/medley") ? "page" : undefined}>合奏组合</a>
-        <a className="task-editor-link" href="/editor" aria-label="阵容编辑器" aria-current={pathname === "/editor" ? "page" : undefined}>编辑器</a>
+        <a className="task-editor-link" href={editorHref} aria-current={pathname === editorHref ? "page" : undefined}>
+          {workspace ? "工作区" : "编辑器"}
+        </a>
       </nav>
       <div className="masthead-tools">
         <SiteSearchOverlay />
         <nav className="studio-nav" data-owner={session?.isOwner || undefined} aria-label="编辑工具">
-          <a className="studio-primary" href="/editor" aria-label="阵容编辑器" aria-current={pathname === "/editor" ? "page" : undefined}>
-            <SquarePen size={16} aria-hidden /><span className="studio-action-label">编辑器</span>
+          <a className="studio-primary" href={editorHref} aria-label={workspace ? "工作区" : "阵容编辑器"}
+            aria-current={pathname === editorHref ? "page" : undefined}>
+            <SquarePen size={16} aria-hidden /><span className="studio-action-label">{workspace ? "工作区" : "编辑器"}</span>
           </a>
-          {session?.isOwner && <a href={ownerEditorPath} aria-label="工作区" title="工作区"
-            aria-current={isCurrent(ownerEditorPath) ? "page" : undefined}>
-            <PanelsTopLeft size={16} aria-hidden />
-          </a>}
-          {session?.isOwner && <a href="/manage" aria-label="发布管理" title="发布管理" aria-current={isCurrent("/manage") ? "page" : undefined}>
-            <ClipboardList size={16} aria-hidden />
-          </a>}
-          {session?.isOwner && <button type="button" className="theme-toggle" aria-label="退出登录" title={session.user ? `退出登录（${session.user.displayName} · ${session.user.roleLabel}）` : "退出登录"}
-            disabled={signingOut} onClick={() => void signOut()}><LogOut size={16} aria-hidden /></button>}
+          {session?.isOwner && <>
+            <a href="/manage" className="studio-manage" aria-label="发布管理" title="发布管理" aria-current={isCurrent("/manage") ? "page" : undefined}>
+              <ClipboardList size={16} aria-hidden /><span>发布管理</span>
+            </a>
+            <details className="studio-account" ref={account} onKeyDown={event => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }} onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}>
+              <summary aria-label="账号与更多" title="账号与更多"><UserRound size={17} aria-hidden /><ChevronDown size={13} aria-hidden /></summary>
+              <div>
+                {session.user && <strong>{session.user.displayName} · {session.user.roleLabel}</strong>}
+                {workspace && <a href="/editor" aria-current={pathname === "/editor" ? "page" : undefined}>本机编辑器</a>}
+                {pathname !== "/manage" && <a href="/manage?tab=account">我的账号</a>}
+                <button type="button" disabled={signingOut} onClick={() => void signOut()}>
+                  <LogOut size={15} aria-hidden />退出登录
+                </button>
+              </div>
+            </details>
+          </>}
         </nav>
         {signOutError && <span role="alert">{signOutError}</span>}
         <ThemeToggle />

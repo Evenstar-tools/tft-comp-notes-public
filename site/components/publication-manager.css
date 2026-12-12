@@ -61,3 +61,25 @@
   .publication-tabs button { flex: none; padding-inline: 0; }
   .web-draft-row { gap: 10px; }
 }
+
+.preview-choices fieldset.preview-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.preview-options select { min-width: 0; max-width: 100%; }
+.publication-columns #publish-selection { min-width: 0; overflow-wrap: anywhere; }
+.publication-columns .publish-section button { min-width: 0; }
+.publication-search {
+  display: block;
+  width: min(100%, 520px);
+  margin-block-end: 16px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 15px;
+  padding: 6px 10px;
+}

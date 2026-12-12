@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { api, assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
-import { preview } from "./support/boards.mjs";
+import { asheBoards, preview } from "./support/boards.mjs";
 import { withSite } from "./support/server.mjs";
 
 const name = "端到端阵容";
@@ -169,10 +169,24 @@ test("本机阵容：浏览器备份还原定阵条件，双标签恢复各自�
       }
     }
     await openSaved(first, boards[0].name);
+    await open(second);
+    await openSaved(second, boards[0].name);
     await selectStage(first, "中期");
+    const saveSecond = async title => {
+      await second.getByRole("textbox", { name: "阵容名称" }).fill(title);
+      await second.getByRole("button", { name: "保存", exact: true }).click();
+      await second.getByText("已保存到此浏览器", { exact: true }).waitFor();
+      await second.getByRole("button", { name: "关闭提示" }).click();
+    };
+    await saveSecond("同步新版");
+    const active = first.getByRole("textbox", { name: "阵容名称" });
+    await active.and(first.locator('[value="同步新版"]')).waitFor();
+    assert.equal(await stages(first).locator('[aria-pressed=true]').getAttribute("aria-label"), "中期");
     await shelf(first).getByRole("button", { name: /^安妮，.*加入阵容$/ }).click();
     await expectCell(first, 0, /安妮 1星/);
-    await open(second);
+    await saveSecond("保留另一页的修改");
+    await expectCell(first, 0, /安妮 1星/);
+    assert.equal(await active.inputValue(), "同步新版");
     await second.getByRole("textbox", { name: "阵容名称" }).fill("标签二");
     await selectStage(second, "前期");
     await shelf(second).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();
@@ -193,7 +207,7 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     const page = await site.newPage("guest");
     await goto(page, "/editor");
     await page.getByRole("button", { name: "我的阵容", exact: true }).waitFor();
-    for (const name of ["阵容库", "飞书", "找转阵", "存云端副本", "发布成攻略"]) {
+    for (const name of ["阵容库", "飞书棋盘图", "找转阵", "保存到云端", "存云端副本", "发布成攻略"]) {
       assert.equal(await page.getByRole("button", { name, exact: true }).count(), 0, name);
     }
     await goto(page, "/editor/owner");
@@ -203,11 +217,55 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     await signIn(page);
     assert.equal((await api(page, "/api/session")).user.role, "owner");
     await goto(page, "/editor/owner");
-    for (const name of ["阵容库", "飞书", "找转阵", "存云端副本", "发布成攻略"]) {
-      await page.getByRole("button", { name, exact: true }).waitFor();
-    }
+    const button = label => page.getByRole("button", { name: label, exact: true });
+    for (const label of ["阵容库", "找转阵", "保存到云端"]) await button(label).waitFor();
+    assert.equal(await button("发布成攻略").count(), 0);
+    await button("导出").click();
+    await button("飞书棋盘图").waitFor();
+    await button("导出").click();
+    await page.getByRole("textbox", { name: "阵容名称" }).fill(name);
     await shelf(page).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();
-    assert.equal(await page.getByRole("button", { name: "发布成攻略", exact: true }).isEnabled(), true);
+    assert.equal(await button("发布成攻略").isEnabled(), true);
+    await selectStage(page, "中期");
+    assert.equal(await button("发布成攻略").count(), 0);
+    await selectStage(page, "后期");
+    await button("发布成攻略").waitFor();
+    await button("保存到云端").click();
+    await page.getByText("已保存到云端", { exact: true }).waitFor();
+
+    // The guide handoff shares its title with the unrelated one-unit board.
+    const incoming = { id: "owner-test", title: name, href: guidePath, team: asheBoards[0],
+      target: { publicationId: preview.id, sectionId: "ocean-ashe-lulu", teamId: asheBoards[0].id } };
+    async function openOriginal() {
+      await page.evaluate(value => sessionStorage.setItem("tft-guide-board-transfer-v1", JSON.stringify(value)), incoming);
+      await goto(page, "/editor/owner?guideBoard=" + incoming.id);
+      await page.getByText("与当前公开棋盘一致").waitFor();
+      assert.equal(await button("发布当前棋盘").count(), 0);
+    }
+    const publications = [];
+    page.on("request", request => {
+      if (new URL(request.url()).pathname === "/api/publication/board" && request.method() === "PUT") publications.push(request);
+    });
+    await openOriginal();
+    let prompt;
+    page.once("dialog", async dialog => { prompt = dialog.message(); await dialog.dismiss(); });
+    await button("核对同名副本").click();
+    assert.match(prompt, /无法核实来源/);
+    assert.equal(await button("存云端副本").count(), 1);
+    await page.keyboard.press("Control+s");
+    await page.getByText("云端副本已保存。", { exact: true }).waitFor();
+    const { teams } = await api(page, "/api/teams");
+    assert.equal(teams.filter(team => team.name === name).length, 2);
+    assert.equal(publications.length, 0);
+    await openOriginal();
+    await button("使用已存副本").click();
+    await page.getByText("已带入云端副本").waitFor();
+    assert.equal(await button("存云端副本").isDisabled(), true);
+    await button("左右镜像").click();
+    await button("发布当前棋盘").waitFor();
+    await page.keyboard.press("Control+z");
+    await button("发布当前棋盘").waitFor({ state: "hidden" });
+    assert.equal(publications.length, 0);
   });
 });
 

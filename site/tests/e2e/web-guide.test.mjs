@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { asheBoards, guideTitle, openEditorPublish, openManagedGuide, prepareEditorGuide, publishEditorGuide, seedBoard } from "./support/boards.mjs";
-import { api, goto, signIn } from "./support/browser.mjs";
+import { api, goto, manageTabs, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
 test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、更新保留其他棋盘", async t => {
@@ -20,11 +20,20 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     await submit.click();
     const check = dialog.getByRole("region", { name: "发布前检查" });
     await check.getByText(/主坦/).first().waitFor();
+    await check.getByText("已存攻略草稿，尚未发布").waitFor();
     assert.equal(await submit.isDisabled(), true);
     assert.equal(await dialog.getByRole("link", { name: "打开攻略" }).count(), 0);
     await dialog.getByRole("button", { name: /^安妮：不标/ }).click();
     await dialog.getByRole("button", { name: /^安妮：主C/ }).click();
+    const actions = [];
+    function recordAction(request) {
+      if (request.method() === "POST" && new URL(request.url()).pathname === "/api/web-guides")
+        actions.push(request.postDataJSON().action);
+    }
+    owner.on("request", recordAction);
     const path = await publishEditorGuide(dialog);
+    owner.off("request", recordAction);
+    assert.deepEqual(actions, ["save", "publish"], "确认已核对的草稿时不重复保存");
 
     const guest = await site.newPage("guest");
     for (const team of ["lv6", main.id]) {
@@ -37,20 +46,60 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     assert.equal(await latestCard.getAttribute("data-home-board"), main.id);
     assert.equal(await latestCard.locator(".guide-new-branch").count(), 0);
 
+    await owner.route("**/api/teams", route => route.fulfill({ status: 200, contentType: "text/html", body: "library unavailable" }));
     const form = await openManagedGuide(owner);
+    await form.getByText("当前版本已上线").waitFor();
+    const publishGuide = form.getByRole("button", { name: "发布上线" });
+    assert.equal(await publishGuide.count(), 0);
+    const aliases = form.getByLabel("搜索外号");
+    const savedName = await aliases.inputValue();
+    await aliases.fill("临时测试");
+    await aliases.fill(savedName);
+    assert.equal(await form.getByRole("button", { name: "保存并检查" }).count(), 0);
+    await form.getByRole("button", { name: "重试阵容库" }).waitFor();
+    await owner.unroute("**/api/teams");
+    await form.getByRole("button", { name: "重试阵容库" }).click();
+    await form.getByLabel("搜索阵容库").fill("寒冰");
     await form.getByLabel("加入棋盘").selectOption(variant.id);
     const extra = form.locator(".web-guide-board").filter({ hasText: variant.name });
     await extra.getByLabel("艾希 的角色").selectOption("carry");
     await extra.getByLabel("安妮 的角色").selectOption("tank");
     await extra.getByLabel("璐璐 的角色").selectOption("second");
-    await extra.getByRole("checkbox", { name: "每日战绩" }).uncheck();
+    const daily = extra.getByRole("checkbox", { name: "每日战绩" });
+    await daily.uncheck();
+    await manageTabs(owner).getByRole("button", { name: /网页草稿/ }).click();
+    assert.equal(await form.isVisible(), false);
+    await manageTabs(owner).getByRole("button", { name: "网页攻略", exact: true }).click();
+    await extra.waitFor();
+    assert.equal(await daily.isChecked(), false);
+    assert.equal(await publishGuide.count(), 0);
+    let saves = 0;
+    let failList = true;
+    await owner.route("**/api/web-guides", async route => {
+      if (route.request().method() === "POST") saves++;
+      else if (saves && failList) {
+        failList = false;
+        return route.fulfill({ status: 200, contentType: "text/html", body: "list unavailable" });
+      }
+      await route.continue();
+    });
     await form.getByRole("button", { name: "保存并检查" }).click();
+    await form.getByRole("status").filter({ hasText: "已提交，等待核对" }).waitFor();
+    assert.equal(await aliases.isDisabled(), true);
+    assert.equal(await form.getByRole("button", { name: "保存并检查" }).count(), 0);
+    await form.getByRole("button", { name: "重新读取" }).click();
     await form.getByRole("status").filter({ hasText: "已保存" }).waitFor();
+    await owner.unroute("**/api/web-guides");
+    assert.equal(saves, 1);
     const confirm = form.getByRole("checkbox", { name: "已逐条核对上面的提示，按现状发布" });
     if (await confirm.isVisible()) await confirm.check();
-    await form.getByRole("button", { name: "发布上线" }).click();
-    await form.getByRole("link", { name: "打开攻略" }).waitFor();
+    await publishGuide.click();
+    await form.getByText("当前版本已上线").waitFor();
+    assert.equal(await publishGuide.count(), 0);
+    assert.equal(await form.getByRole("link", { name: "编辑攻略正文 ↗" }).getAttribute("href"), path + "?ownerEdit=1");
     await form.getByRole("button", { name: /返回列表/ }).click();
+    await owner.getByRole("button", { name: "从阵容库新建攻略" }).waitFor();
+    assert.equal(await owner.getByRole("group", { name: "网页攻略状态" }).count(), 0);
     const listed = owner.getByRole("list", { name: "每张棋盘的战绩" });
     await listed.getByTitle(main.name).getByText("等待首次统计").waitFor();
     await listed.getByTitle(variant.name).getByText("未接入战绩").waitFor();
@@ -80,6 +129,7 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     await api(owner, "/api/teams", { method: "PUT", data: { ...libraryMain, notes: updatedNotes } });
 
     const update = await openEditorPublish(owner, main.id, true);
+    await update.getByText("其余 1 张棋盘沿用已存版本").waitFor();
     assert.equal(await publishEditorGuide(update, true), path);
     const after = (await api(owner, draftPath)).draft;
     assert.equal(after.primaryTeamId, main.id);

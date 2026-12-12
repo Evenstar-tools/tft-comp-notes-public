@@ -7,15 +7,17 @@ import { searchModeSwitch } from "@/domain/guide-search";
 import { ownerEditorPath } from "@/domain/links";
 import { requiresSearchSubmit, searchQueryLimit, searchStrategies, type SiteSearchContext } from "@/domain/site-search";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
+import "./desktop-search.css";
 import { OwnerGate } from "./OwnerGate";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 
+const desktopSearchMedia = "(min-width: 1000px)";
 const examples = [
   { label: "我合了羊刀", query: "我合了羊刀" },
   { label: "84 + 八级 + 金克丝", query: "84 + 八级 + 金克丝" },
   { label: "救生员", query: "救生员" },
 ];
-type SearchVisit = { query: string; exclude?: string; top: number; resultTop?: number; href?: string; index?: number;
+type SearchVisit = { group?: string; query: string; exclude?: string; top: number; resultTop?: number; href?: string; index?: number;
   folds?: string[]; includeSeven?: boolean; submission?: { context?: SiteSearchContext; attempt: number } };
 
 export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }: {
@@ -25,6 +27,28 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   const [visit, setVisit] = useState<SearchVisit | undefined>(() => inline ? { query: inlineQuery, top: 0,
     includeSeven: initialSeven,
     submission: initialContext || requiresSearchSubmit(inlineQuery) ? { context: initialContext, attempt: 0 } : undefined } : undefined);
+  useEffect(() => {
+    if (inline) return;
+    function shortcut(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.shiftKey ||
+          !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" ||
+          !window.matchMedia(desktopSearchMedia).matches || document.querySelector("dialog[open]")) return;
+      const source = event.target;
+      if (source instanceof HTMLElement && source.closest("input,textarea,select,[contenteditable=true]")) return;
+      event.preventDefault();
+      trigger.current?.click();
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, [inline]);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(desktopSearchMedia);
+    const update = () => setWide(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [isComposing, setIsComposing] = useState(false);
   const open = !!visit;
   const query = visit?.query ?? "";
@@ -152,7 +176,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     if (!visit) return;
     restore.current = undefined;
     restoredSearchKey.current = null;
-    const next = { ...visit, ...changes, resultTop: undefined, href: undefined, index: undefined, folds: undefined };
+    const next = { ...visit, group: undefined, ...changes, resultTop: undefined, href: undefined, index: undefined, folds: undefined };
     const key = inline ? "findSearchVisit" : "siteSearchVisit";
     let url: URL | undefined;
     if (inline && (next.submission || !requiresSearchSubmit(next.query))) {
@@ -228,9 +252,17 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
       close();
       return;
     }
+    if (event.key === "Enter" && event.target === input.current && query.trim() && !ownerSearch &&
+        search.phase === "ready" && !search.refreshing && search.result.query === query.trim() &&
+        window.matchMedia(desktopSearchMedia).matches) {
+      const first = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result]") ?? [])
+        .find(link => link.getClientRects().length > 0 && !link.closest("details:not([open])"));
+      if (first) { event.preventDefault(); first.click(); }
+      return;
+    }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const links = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result]") ?? [])
-      .filter(link => !link.closest("details:not([open])"));
+      .filter(link => link.getClientRects().length > 0 && !link.closest("details:not([open])"));
     if (!links.length) return;
     const index = links.findIndex(link => link === event.target);
     if (event.target !== input.current && index < 0) return;
@@ -244,6 +276,8 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   }
 
   const active = search.phase === "ready" ? search.result : undefined;
+  const groups = active?.groups ?? [];
+  const selected = wide ? groups.find(group => visit?.group === group.kind) : undefined;
   const conditions = active?.conditions ?? [];
   const currentContext = active?.context;
   const modeSwitch = !isComposing && !ownerSearch && searchModeSwitch(query);
@@ -271,6 +305,11 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
       <button type="submit" className="site-search-submit" aria-label="搜索">搜索</button>
       {!inline && <button type="button" aria-label="关闭搜索" title="关闭搜索" onClick={close}><X size={21} aria-hidden /></button>}
     </form>
+    {wide && groups.length > 1 && <div className="desktop-result-types" role="group" aria-label="按类型看搜索结果">
+      <button type="button" aria-pressed={!selected} onClick={() => refine({})}>全部</button>
+      {groups.map(group => <button type="button" key={group.kind} aria-pressed={selected === group}
+        onClick={() => refine({ group: group.kind })}>{group.title} <span>{group.hits.length}</span></button>)}
+    </div>}
     <div ref={results} className="site-search-dialog-results" onClickCapture={rememberResult}>
       {(hasConditions || modeSwitch || undo?.next === query) && <div className="site-search-conditions" aria-label="当前检索条件">
         {undo?.next === query && <button type="button" onClick={() => {
@@ -293,16 +332,20 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
           submit(query);
           input.current?.focus({ preventScroll: true });
         }}>{label}</button>)}
-      </div> : <SiteSearchResults search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })} />}
+      </div> : <SiteSearchResults filter={selected ? group => group === selected : undefined} search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })} />}
     </div>
+    {!ownerSearch && (pending || groups.length > 0) && <div className="desktop-search-keys">
+      <span>↑ ↓ 切换</span><span>Enter {pending ? "提交搜索" : "打开"}</span>
+      {!inline && <span>Esc 关闭</span>}
+    </div>}
   </div>;
 
   if (inline) return <div className="site-search-page" onKeyDown={handleSearchKeys}>{body}</div>;
 
   return (
     <>
-      <button ref={trigger} className="site-search-trigger" aria-label="站内搜索" title="站内搜索" aria-haspopup="dialog"
-        aria-expanded={open} type="button" onClick={show}><Search size={19} aria-hidden /></button>
+      <button ref={trigger} className="site-search-trigger" aria-label="站内搜索" title="站内搜索 (Ctrl + K)" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"
+        aria-expanded={open} type="button" onClick={show}><Search size={19} aria-hidden /><kbd>Ctrl K</kbd></button>
       <dialog ref={dialog} className="site-search-dialog" aria-label="站内搜索"
         onCancel={event => { event.preventDefault(); if (!composing.current) close(); }}
         onClick={event => { if (event.target === event.currentTarget) close(); }}

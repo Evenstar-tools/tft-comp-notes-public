@@ -3,6 +3,7 @@ import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode }
 import { usePathname } from "next/navigation";
 import { ownerEditorPath } from "@/domain/links";
 import { feishuLoginMessage } from "@/domain/login-messages";
+import { InviteLinkForm } from "./InviteLinkForm";
 import { useOwnerSession } from "./OwnerSession";
 import { jsonPost, request } from "./api";
 import "@/app/owner-login.css";
@@ -38,14 +39,14 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
     setSubmitting(true);
     setError("");
     try {
-      await request("/api/session", jsonPost(loginName ? { loginName, password: secret } : { code: secret }));
+      const login = await request<{ permissions: string[] }>("/api/session", jsonPost(loginName ? { loginName, password: secret } : { code: secret }));
       form.reset();
       if (fromSearch && pathname?.startsWith("/guides/")) {
         const state = { ...window.history.state };
         delete state.siteSearchVisit;
         window.history.replaceState(state, "");
         window.location.reload();
-      } else if (fromSearch) window.location.assign(ownerEditorPath);
+      } else if (fromSearch) window.location.assign(login.permissions.includes("draft:write") ? ownerEditorPath : "/manage");
       else await refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "登录失败");
@@ -54,6 +55,14 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
     }
   }
 
+  if (session?.isOwner && !session.permissions?.includes("draft:write") && (fromSearch || pathname === ownerEditorPath)) {
+    if (fromSearch) return <a className="text-link" href="/manage">查看网页草稿</a>;
+    return <section className="empty-state owner-login">
+      <h1>只读工作区</h1>
+      <p>当前账号可查看草稿和历史。个人排阵可以保存到本机。</p>
+      <p><a href="/manage">查看网页草稿</a>　<a href="/editor">使用本机编辑器</a></p>
+    </section>;
+  }
   if (session?.isOwner) return <>{children}</>;
   const canSignIn = session && (session.loginConfigured || session.memberLogin);
   return (
@@ -75,6 +84,10 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
       </> : <p>登录尚未配置。</p>}
       {(error || sessionError || feishuMessage) && <p role="alert">{error || sessionError || feishuMessage}</p>}
       {session?.signedIn && !session.isOwner && <p>当前账号没有后台权限，请联系站主。</p>}
+      {!fromSearch && session && <details className="login-invitation">
+        <summary>收到邀请或重置链接？</summary>
+        <InviteLinkForm />
+      </details>}
       {!fromSearch && <a href={readerHref ?? "/editor"}>{readerHref ? "查看公开页面" : "返回游客编辑器"}</a>}
     </section>
   );

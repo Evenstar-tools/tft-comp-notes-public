@@ -570,8 +570,14 @@ html[data-theme="dark"] .guide-placement.weak {color:#ff9ba3;}
 }
 
 .editor .quick-import {margin:0;padding:12px;border:0;}
-.quick-preview ul {list-style:none;padding:0;margin:3px 0 0;max-height:12rem;overflow:auto;}
+.quick-preview ul {list-style:none;padding:0;margin:3px 0 0;max-height:min(19rem,35vh);overflow:auto;}
 .quick-preview li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:4px 0;border-top:1px solid var(--line);}
+.quick-preview .quick-unit {display:flex;align-items:center;gap:6px;}
+.quick-preview .quick-unit img, .quick-portraits img {border-radius:4px;flex:none;}
+.quick-preview .quick-lineup summary {display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--accent);}
+.quick-portraits {display:flex;gap:3px;flex-wrap:wrap;}
+.quick-lineup summary > span:last-child {font-size:.84rem;text-decoration:underline;text-underline-offset:3px;}
+.quick-lineup[open] summary > span:last-child {font-weight:700;}
 .quick-preview li .quick-gear {grid-column:1/-1;}
 .quick-preview summary {cursor:pointer;margin-top:3px;}
 .quick-preview details p {margin-top:4px;}

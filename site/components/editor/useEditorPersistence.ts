@@ -16,6 +16,7 @@ import { readOwnerDraft, writeOwnerDraft } from "../owner-draft-storage";
 import {
   findPlayerGuideTeam,
   isPlayerTeamStorageKey,
+  readPlayerTeam,
   readPlayerTeams,
   savePlayerTeam,
 } from "../player-team-storage";
@@ -78,16 +79,29 @@ export function useEditorPersistence({
 
   useEffect(() => {
     if (!ownerMode) {
-      function refreshPlayerTeams() {
+      function refreshPlayerTeams(event?: StorageEvent) {
         try {
-          setSaved(readPlayerTeams());
+          const teams = readPlayerTeams();
+          const current = draftRef.current;
+          // Only follow another tab's save while our board still matches its previous revision.
+          if (event?.oldValue && same(readPlayerTeam(current.id, event.oldValue), current)) {
+            const latest = teams.find(team => team.id === current.id);
+            if (latest && latest.revision > current.revision) {
+              showDraft(latest, stageRef.current);
+              setHistory([]);
+              setFuture([]);
+              setPieceSelection(null);
+              notify({ kind: "info", text: "已同步另一页保存的阵容。" });
+            }
+          }
+          setSaved(teams);
         } catch (error) {
           setSaved([]);
           notify({ kind: "error", text: error instanceof Error ? error.message : "暂时无法读取此浏览器保存的阵容。" });
         }
       }
       function refreshFromStorage(event: StorageEvent) {
-        if (event.key === null || isPlayerTeamStorageKey(event.key)) refreshPlayerTeams();
+        if (event.key === null || isPlayerTeamStorageKey(event.key)) refreshPlayerTeams(event);
       }
       refreshPlayerTeams();
       window.addEventListener("storage", refreshFromStorage);
@@ -101,7 +115,7 @@ export function useEditorPersistence({
         setSaved([]);
         notify({ kind: "error", text: error.message });
       });
-  }, [initialTeams, notify, ownerMode]);
+  }, [initialTeams, notify, ownerMode, draftRef, showDraft, stageRef, setHistory, setFuture, setPieceSelection]);
 
   const known = saved?.find((entry) => entry.id === draftTeam.id);
   const dirty = known ? !same(known, draftTeam) : meaningful(draftTeam);
@@ -163,16 +177,28 @@ export function useEditorPersistence({
     try { setRecentDrafts(shelf.current?.recent() ?? []); }
     catch { notify({ kind: "error", text: "无法读取本机草稿。" }); }
   }
+  function currentDraft(draft: RecentDraft) {
+    if (shelf.current?.unchanged(draft)) return true;
+    if (draft === pendingRestore.current) {
+      const updated = shelf.current?.resume();
+      pendingRestore.current = updated?.dirty ? updated : null;
+      setRestore(pendingRestore.current?.team ?? null);
+    }
+    listDrafts();
+    notify({ kind: "error", text: "这份草稿已在另一页更改或移除，请重新核对。" });
+    return false;
+  }
   function discardDraft(draft = pendingRestore.current) {
     try {
-      if (!draft || !shelf.current?.discard(draft)) throw new Error();
+      if (!draft || !currentDraft(draft)) return;
+      if (!shelf.current?.discard(draft)) throw new Error();
       if (draft === pendingRestore.current) { setRestore(null); pendingRestore.current = null; }
       listDrafts();
     } catch { notify({ kind: "error", text: "草稿已变化或无法移除，请重新打开阵容库核对。" }); }
   }
   function recoverDraft(draft: RecentDraft) {
     try {
-      if (!shelf.current || restore) return;
+      if (!shelf.current || restore || !currentDraft(draft)) return;
       if (dirty) shelf.current.save({ team: draftTeam, stage, guideBoardSource }, dirty);
       shelf.current.fork();
       activate(draft.team, "已恢复本机草稿", draft);
@@ -223,7 +249,7 @@ export function useEditorPersistence({
       if (ownerMode && guide.target) draft.pieces = board.pieces;
       source = {
         draftId: draft.id, title: guide.title, href: guide.href,
-        target: ownerMode && guide.target ? { ...guide.target, expectedBoard: boardContentVersion(board) } : undefined,
+        target: ownerMode && guide.target ? { ...guide.target, expectedBoard: boardContentVersion(board), boardOverrideConflict: guide.team.boardOverrideConflict } : undefined,
         conditionContext: guide.conditionContext, sharedConditions: guide.sharedConditions, sourceGuide: guide.sourceGuide,
         ...(!ownerMode && {
           officialBoard: { pieces: board.pieces, instrumentPositions: board.instrumentPositions },
@@ -355,7 +381,7 @@ export function useEditorPersistence({
     }
     function published(id: string, publishedTeam: Team) {
       const source = { ...guideBoardSource!, publishError: undefined,
-        target: { ...guideTarget!, publicationId: id, expectedBoard: boardContentVersion(publishedTeam) },
+        target: { ...guideTarget!, publicationId: id, expectedBoard: boardContentVersion(publishedTeam), boardOverrideConflict: undefined },
         published: boardContentVersion(board),
       };
       storeGuideBoardSource(source);
@@ -387,6 +413,8 @@ export function useEditorPersistence({
     notify({ kind: "info", text: message });
   }
   function open(next: Team, message: string) {
+    const previous = pendingRestore.current;
+    if (previous?.team === next && !currentDraft(previous)) return false;
     if (dirty || (restore && restore !== next)) {
       setPendingOpen({ team: next, message });
       return false;
