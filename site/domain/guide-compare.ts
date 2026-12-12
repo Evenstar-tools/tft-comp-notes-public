@@ -1,35 +1,16 @@
 import type { Section } from "./document";
-import { boardQuerySignature } from "./owner-board-query.ts";
 import { readableSection, sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideLink, primaryFirst } from "./guide-reading.ts";
 import { isArchivedRerollBoard } from "./reroll-stages.ts";
 import { displayGuideName } from "./trait-names.mjs";
 import type { BoardSetup, Piece, Team, Unit } from "./types";
-import { fixedBoardPlacementDetail, type PlacementRating } from "./guide-placement.ts";
+import type { PlacementRating } from "./guide-placement.ts";
 import { unitSearchNames } from "./unit-search.mjs";
 import { sameEdition } from "./version-updates.ts";
 
-type Measures = Pick<PlacementRating, "games" | "mean" | "topFourRate" | "winRate">;
-export type ComparisonLine = Measures & { label: string; scope?: string; small?: boolean };
-export type ComparisonStats = { overall?: ComparisonLine; finish?: ComparisonLine };
-
-// Only expose the displayed aggregates. In particular, never send the underlying
-// query, guide overrides or the full placement distribution with the board list.
-export function comparisonLine(label: string, sample: Measures, scope?: string): ComparisonLine {
-  const { games, mean, topFourRate, winRate } = sample;
-  return { label, games, mean, topFourRate, winRate, scope };
-}
-
-export function comparisonFinish(board: Team, level: number, rating: PlacementRating | undefined, minGames: number): ComparisonLine | undefined {
-  if (!rating || rating.sourcePeriod || rating.boardObservation || rating.conditions?.teamId !== board.id ||
-      rating.conditions.kind !== "full" || rating.population !== level ||
-      (rating.conditions.population ?? Number(new URL(rating.url).searchParams.get("level"))) !== level ||
-      (board.publishedRosterChanged && rating.querySignature !== boardQuerySignature(board.pieces))) return;
-  const sample = fixedBoardPlacementDetail(rating);
-  const label = level + "级结算";
-  if (sample.games <= 50 || sample.mean === undefined) return { label, games: sample.games, small: true };
-  return { ...comparisonLine(label, sample, sample.sampleScope), small: sample.games < minGames };
-}
+export type ComparisonStats = Pick<PlacementRating, "games" | "topFourRate" | "winRate"> & {
+  label: string; mean: number; scope?: string;
+};
 
 export type CompareBoard = BoardSetup & {
   stats?: ComparisonStats;

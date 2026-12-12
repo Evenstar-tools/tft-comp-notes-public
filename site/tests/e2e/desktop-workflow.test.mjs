@@ -22,6 +22,7 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["合奏组合"]);
 
     await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
+    assert.deepEqual(await page.locator(".patch-group").allTextContents(), ["弈子 · 2 费"]);
     await page.getByRole("link", { name: "查历次改动" }).click();
     await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();
     await assertNoHorizontalOverflow(page, 1366);
@@ -45,22 +46,24 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     const target = dialog.getByLabel("目标盘人口和变阵");
     await target.selectOption(await target.locator("option").filter({ hasText: /^6 人口/ }).first().getAttribute("value"));
     await dialog.getByText("保留 2 人").waitFor();
-    const currentStats = dialog.getByRole("table", { name: "主唱寒冰战绩" });
-    const targetStats = dialog.getByRole("table", { name: "主宰寒冰战绩" });
-    const fixed = (guide, level) => placement.records.find(row => row.sectionId === guide && !row.sourcePeriod &&
-      row.conditions?.kind === "full" && row.conditions.population === level);
-    const checkRow = async (table, label, sample) => {
-      const cells = table.getByRole("row", { name: new RegExp(label) }).getByRole("cell");
-      assert.equal(await cells.first().innerText(), sample.mean.toFixed(2));
-      assert.equal(await cells.last().getAttribute("title"), sample.games + " 场");
-    };
-    await checkRow(currentStats, "6级结算", fixed("frontman-ashe", 6));
-    await checkRow(targetStats, "6级结算", fixed("ocean-ashe-lulu", 6));
-    await checkRow(targetStats, "阵容体系", families.rows.find(row => row.sectionId === "ocean-ashe-lulu" && !row.trendOnly));
-    const original = await currentStats.innerText();
+    const currentStats = dialog.getByLabel("主唱寒冰战绩");
+    const targetStats = dialog.getByLabel("主宰寒冰战绩");
+    const core = placement.records.find(row => row.sectionId === "frontman-ashe" && row.conditions?.kind === "core" &&
+      !row.detailOnly && !row.sourcePeriod && row.conditions.population === undefined);
+    const family = families.rows.find(row => row.sectionId === "ocean-ashe-lulu" && !row.trendOnly);
+    for (const [stats, label, sample] of [[currentStats, "核心均名", core], [targetStats, "体系均名", family]]) {
+      assert.deepEqual(await stats.locator("dt").allTextContents(), [label, "前四率", "登顶率", "场次"]);
+      assert.equal(await stats.locator("dd").first().innerText(), sample.mean.toFixed(2));
+      assert.equal(await stats.locator("div").last().getAttribute("title"), sample.games + " 场");
+    }
+    // Dialog button styles must not draw opaque rectangles around the hexes.
+    assert.equal(await dialog.locator(".board-hex").first().evaluate(node =>
+      getComputedStyle(node).backgroundColor), "rgba(0, 0, 0, 0)");
+    const before = await dialog.locator(".gc-stats").allInnerTexts();
     await target.selectOption(await target.locator("option").filter({ hasText: /^8 人口/ }).first().getAttribute("value"));
-    await checkRow(targetStats, "8级结算", fixed("ocean-ashe-lulu", 8));
-    assert.equal(await currentStats.innerText(), original);
+    assert.deepEqual(await dialog.locator(".gc-stats").allInnerTexts(), before);
+    assert.equal(await dialog.getByText(/级结算/).count(), 0);
+    assert.equal(await dialog.locator(".gc-side").last().locator(".board-hex.is-filled").count(), 8);
     assert.equal(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), true);
     await dialog.getByRole("button", { name: "更换阵容" }).click();
     const source = dialog.getByRole("region", { name: "当前盘" });

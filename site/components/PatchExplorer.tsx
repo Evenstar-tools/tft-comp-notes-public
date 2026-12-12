@@ -16,7 +16,7 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(Object.hasOwn(patch.groups, initialCategory) ? initialCategory : "");
-  const results = findPatchObjects(patch, category, query, unitMap);
+  const results = findPatchObjects(patch, category, query, unitMap, "cost");
   const returnTo = versionUpdateLink(patch.id, { query, category, anchor: "patch-changes" });
   useEffect(() => {
     if (!window.location.hash.startsWith("#change-")) return;
@@ -55,10 +55,16 @@ export function PatchExplorer({ patch, guides, icons, initialQuery, initialCateg
     {results.length === 0 && <div className="patch-empty">
       <p>没有匹配的改动</p><button className="button secondary" type="button" onClick={() => filter("", "")}>清除筛选</button>
     </div>}
-    <div className="patch-objects">{results.map(({ category: group, object }, index) => {
+    <div className="patch-objects">{results.map(({ category: group, object, cost }, index) => {
+      const previous = results[index - 1];
+      const start = previous?.category !== group || previous.cost !== cost;
+      let heading = category ? "" : group;
+      if (group === "弈子") {
+        heading = cost ? (category ? "" : "弈子 · ") + cost + " 费" : "其他弈子";
+      }
       const links = object.guides?.filter(id => guides[id]);
       return <Fragment key={group + object.name}>
-        {!category && results[index - 1]?.category !== group && <h4 className="patch-group">{group}</h4>}
+        {start && heading && <h4 className={cost ? "patch-group cost-" + cost : "patch-group"}>{heading}</h4>}
         <article className="patch-object" aria-label={object.name}>
           <header>
             {icons[group + object.name] && <img src={icons[group + object.name]} className={group === "羁绊" ? "patch-trait-icon" : undefined}

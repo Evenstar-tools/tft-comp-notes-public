@@ -80,6 +80,7 @@
 .patch-filters button:hover,.patch-filters button[aria-pressed=true] {border-bottom-color:var(--accent);color:var(--accent)}
 .patch-filters button[aria-pressed=true] {font-weight:650}
 .patch-page .patch-group {padding:5px 8px;background:var(--raised);font-size:.8125rem;color:var(--muted);font-weight:650}
+.patch-page .patch-group[class*="cost-"] {border-inline-start:3px solid var(--unit-cost);color:var(--text)}
 .patch-object {display:grid;grid-template-columns:minmax(100px,23%) minmax(0,1fr);align-items:start;padding:9px 0;border-bottom:1px solid var(--line);gap:12px}
 .patch-object header {display:flex;align-items:center;gap:8px}
 .patch-object header img {flex:none;border-radius:4px;object-fit:cover}
