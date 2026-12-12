@@ -16,6 +16,7 @@ const readData = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`,
 
 async function readPublicJson(path, fetcher, timeoutMs = 8000) {
   const url = new URL(path, "https://tftnotes.com");
+  url.searchParams.set("rum_ignore", "1");
   const read = async () => {
     const response = await fetcher(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (response.status === 404) return null;
@@ -174,7 +175,15 @@ async function main() {
     const [boardQueries, catalog] = await Promise.all([
       publishedBoardQueries(current),
       publishedBoardCatalog(readData("season").id, current.build),
-    ]);
+    ]).catch(error => {
+      // A failed GET before collection leaves no data. Never mark schema, scope or post-collection failures retryable.
+      if (process.env.GITHUB_OUTPUT && (error.name === "TimeoutError" || error.cause?.code === "ECONNRESET" ||
+          error.cause?.code === "ETIMEDOUT" || error.cause?.code === "EAI_AGAIN" ||
+          error.status === 408 || error.status === 429 || error.status >= 500)) {
+        appendFileSync(process.env.GITHUB_OUTPUT, "network_interrupted=true\n", "utf8");
+      }
+      throw error;
+    });
     const deferBoardQueries = profile === "fast" && boardQueries.boards.length > 0 &&
       awaitsFullLaunchPlacement(current, readData("guide-placement"));
     if (deferBoardQueries) {

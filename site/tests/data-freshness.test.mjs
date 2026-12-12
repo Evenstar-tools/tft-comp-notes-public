@@ -7,17 +7,19 @@ const now = Date.parse("2026-12-06T12:00:00Z");
 const ago = hours => new Date(now - hours * 3_600_000).toISOString();
 const samples = [
   "guide-family-stats", "comp-trends", "hero-stats", "item-wearers", "special-item-wearers",
-  "emblem-stats", "trait-stats", "guide-carry-stats",
+  "emblem-stats", "trait-stats", "guide-carry-stats", "guide-placement",
 ].map((id, index) => ({ id, sampledAt: ago(index < 2 ? 14 : 32), pending: false }));
 
-test("bundled samples agree with data:status for all eight JSON snapshots", () => {
+test("bundled samples agree with data:status for all automatic snapshots", () => {
   const report = JSON.parse(execFileSync(process.execPath, ["scripts/run-data-refresh.mjs", "--status", "--json"], {
     cwd: new URL("../", import.meta.url), encoding: "utf8",
   }));
   for (const { id } of samples) {
     const expected = report.modules.find(module => module.id === id);
     assert.ok(expected, id);
-    assert.deepEqual(readDataSample(id), { id, sampledAt: expected.sampledAt, pending: expected.alignment === "pending" });
+    const sample = readDataSample(id);
+    assert.equal(sample.pending, expected.alignment === "pending");
+    assert.equal(id === "guide-placement" ? sample.sampledAt?.slice(0, 10) ?? null : sample.sampledAt, expected.sampledAt);
   }
 });
 
@@ -33,7 +35,7 @@ test("samples at the exact fast and daily limits are fresh", () => {
   assert.equal(result.ok, true);
   assert.equal(result.checkedAt, new Date(now).toISOString());
   assert.deepEqual(result.modules.map(({ ageHours, limitHours, ok }) => [ageHours, limitHours, ok]),
-    [[14, 14, true], [14, 14, true], ...Array.from({ length: 6 }, () => [32, 32, true])]);
+    [[14, 14, true], [14, 14, true], ...Array.from({ length: 7 }, () => [32, 32, true])]);
 });
 
 test("a stale trend sample fails even when the other fast module is fresh", () => {
@@ -52,7 +54,7 @@ test("a stale daily sample fails even when both fast modules are fresh", () => {
   assert.match(result.reason, /hero-stats.*33.*32/);
 });
 
-test("verified launch pending modules are exempt from age checks", () => {
+test("verified launch modules warn at +4/+8 and expire at +12", () => {
   const opening = { seasonId: "s19-live", build: "6072346", label: "19.1", queue: "1100",
     effectiveAt: ago(8), metaTftPatch: { patch: "19.1" }, launchTransition: true };
   const base = { sampleStatus: "pending", seasonId: opening.seasonId, queue: opening.queue,
@@ -67,12 +69,16 @@ test("verified launch pending modules are exempt from age checks", () => {
     readDataSample("emblem-stats", { ...base, set: "S19", mode: "RANKED", emblems: {} }, opening),
     readDataSample("trait-stats", { ...base, season: 19, sourcePatch: "19.1", rows: {}, scopes: {} }, opening),
     readDataSample("guide-carry-stats", { ...base, rows: [] }, opening),
+    readDataSample("guide-placement", { ...base, patch: "Ranked 19.1", records: [{ games: 0 }] }, opening),
   ];
   const result = checkDataFreshness(pending, now);
   assert.equal(result.ok, true);
   assert.deepEqual(result.modules.find(module => module.id === "guide-carry-stats"),
     { id: "guide-carry-stats", sampledAt: null, ageHours: null, limitHours: 32, ok: true });
   assert.match(result.reason, /guide-carry-stats.*待采集/);
+  assert.match(result.warnings[0], /\+8/);
+  assert.match(checkDataFreshness(pending, now - 4 * 3600000).warnings[0], /\+4/);
+  for (const offset of [4, 64]) assert.equal(checkDataFreshness(pending, now + offset * 3600000).ok, false);
 
   for (const override of [{ build: "123" }, { queue: "PBE" }, { updatedAt: ago(1) }, { smallSamples: [{}] }, { rows: {} }]) {
     assert.equal(readDataSample("guide-family-stats", { ...base, rows: [], ...override }, opening).pending, false);
@@ -93,4 +99,23 @@ test("GET bypasses caches and reevaluates the same build on every request", asyn
     assert.equal(response.headers.get("Cache-Control"), "no-store");
     assert.deepEqual(await response.json(), expected);
   }
+});
+
+test("a future sample, old full refresh and uncovered active cores fail independently", () => {
+  const health = sample => checkDataFreshness([...samples, sample], now);
+  assert.equal(health({ ...samples[0], sampledAt: ago(-24) }).ok, false);
+  assert.equal(health({ ...samples[0], sampledAt: ago(-1 / 60) }).ok, true);
+  const core = { sectionId: "ziggs", systemSample: true, observedOn: "2026-12-06", games: 120, mean: 4.2 };
+  const batch = (records, fields = {}) => readDataSample("guide-placement", { date: "2026-12-06", records, ...fields });
+  assert.equal(health(batch([core], { fullUpdatedAt: ago(33) })).ok, false);
+  assert.equal(health(batch([core], { date: "2026-12-04" })).ok, false);
+  const mixed = checkDataFreshness([...samples, { ...samples[0], sampledAt: ago(1) },
+    batch([{ ...core, observedOn: "2026-12-05" }], { date: "2026-12-05" })], now);
+  assert.equal(mixed.ok, true);
+  assert.match(mixed.warnings.join(" "), /2026-12-05/);
+  const old = { ...core, observedOn: "2026-12-05" };
+  assert.equal(health(batch([old])).ok, false);
+  const result = health(batch([{ ...old, retainedReason: "零场" }, { ...old, sourcePeriod: "旧版本" }]));
+  assert.equal(result.ok, true);
+  assert.equal(result.modules.find(row => row.id === "guide-placement").coreCoverage.retained[0].reason, "零场");
 });

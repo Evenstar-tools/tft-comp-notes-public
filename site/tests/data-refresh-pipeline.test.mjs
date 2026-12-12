@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { hostname } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -1572,4 +1573,36 @@ test("a new PBE build archives the same date and hotfix without replacing the ol
       assert.deepEqual(readJson(join(cwd, "public", "stats-history", id, file)), JSON.parse(bytes));
     }
   }
+});
+
+test("lock recovery only archives a confirmed exited local owner and never runs collection", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", ".data-refresh.lock");
+  const owner = { host: hostname(), pid: process.pid, startedAt: "2026-12-01T01:00:00Z" };
+  writeFileSync(file, JSON.stringify(owner));
+  assert.match(run(cwd, "--recover-lock").stderr, /仍存活/);
+  assert.deepEqual(readJson(file), owner);
+  const child = spawnSync(process.execPath, ["-e", "process.exit(0)"]);
+  owner.pid = child.pid;
+  writeFileSync(file, JSON.stringify(owner));
+  assert.match(run(cwd, "--recover-lock", "--profile", "fast").stderr, /必须单独/);
+  const result = run(cwd, "--recover-lock");
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(file), false);
+  const directory = join(cwd, "outputs", "refresh-locks");
+  assert.deepEqual(readJson(join(directory, readdirSync(directory)[0])), owner);
+});
+
+test("release inventory rejects a held observation inserted between verified batches", () => {
+  const errors = runIntegrityProbe(`
+published = {"batchId":"old", "clusterId":"430033"}
+baseline = {"series":[{"id":"s", "points":[published]}]}
+candidate = {"series":[{"id":"s", "points":[published, {"batchId":"middle", "clusterId":"430033"},
+                                             {"batchId":"last", "clusterId":"430001"}]}]}
+errors = []
+verify.check_isolated_trend_changes(baseline, candidate, {"isolatedBindings":[{"clusterId":"430033"}]}, errors)
+print(json.dumps(errors))
+`, {});
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /430033.*middle/);
 });

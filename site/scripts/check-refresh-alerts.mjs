@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { describeIsolatedFamily, heroAugmentSourceUnits } from "./family-review.mjs";
 import { formatGithubRefreshSlot, githubRefreshHealth } from "./github-refresh-health.mjs";
-import { refreshCohort } from "./refresh-cohort.mjs";
+import { isolationCapacity, refreshCohort } from "./refresh-cohort.mjs";
 import { featureReviewReason } from "../domain/guide-features.mjs";
 import { normalizeRank } from "../domain/rank-scope.mjs";
 
@@ -96,7 +96,12 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
   const isolated = new Map([...(family.isolatedBindings ?? []),
     ...(usableReview?.model === family.model ? usableReview?.isolatedBindings ?? [] : [])]
     .map(row => [row.clusterId, row]));
-  alerts.push(...Array.from(isolated.values(), describeIsolatedFamily));
+  if (isolated.size) {
+    const capacity = isolationCapacity(isolated.size, bindings?.rows?.length ?? family.rows.length + isolated.size);
+    const held = new Set(bindings?.rows?.filter(row => row.reviewHold).map(row => row.clusterId));
+    alerts.push(...Array.from(isolated.values(), (row, i) =>
+      (i ? "" : capacity + "。") + describeIsolatedFamily(row) + (held.has(row.clusterId) ? "（站主暂缓恢复）" : "")));
+  }
   if (placement && placement.build === current.build) {
     const guideRecords = placement.records ?? [];
     const names = new Map(recommendations?.entries?.map(row => [row.sectionId, row.name ?? row.title]));
@@ -213,6 +218,7 @@ export function refreshSummaryMarkdown(report) {
     `- 阵容趋势：${report.observationDays} 个 UTC 观测日`,
     `- 当前版本：${markdown(report.currentPatch)} · 构建 ${markdown(report.currentBuild ?? "未知")}`,
     `- 上游巡检：${markdown(report.upstreamStatus)}`,
+    ...(report.fullRuns ?? []).map(run => "- " + markdown(run.summary)),
     ...(report.githubRefresh ?? []).filter(slot => ["candidate", "unchanged"].includes(slot.state))
       .map(slot => "- GitHub " + markdown(formatGithubRefreshSlot(slot))),
     `- 判定：${report.needsAttention ? "有事项待核对" : "本次无待核对事项"}`,
@@ -329,7 +335,7 @@ export async function checkGithubAlerts(repoSlug = defaultRepoSlug, fetcher = fe
   } catch (error) {
     warnings.push(`GitHub 巡检 Issue 暂未取得（${error?.message ?? "网络异常"}）`);
   }
-  let refresh;
+  let refresh, fullRuns;
   try {
     const read = async (path, format = "json") => {
       const res = await fetcher(`https://api.github.com/repos/${repoSlug}/actions${path}`, {
@@ -340,20 +346,22 @@ export async function checkGithubAlerts(repoSlug = defaultRepoSlug, fetcher = fe
     };
     const health = await githubRefreshHealth(read, options);
     refresh = health.refresh;
+    fullRuns = health.fullRuns;
     alerts.push(...health.alerts);
     warnings.push(...health.warnings);
   } catch (error) {
     warnings.push(`GitHub Actions 运行状态暂未取得（${error?.message ?? "网络异常"}）`);
   }
-  return { alerts, warnings, refresh };
+  return { alerts, warnings, refresh, fullRuns };
 }
 
 export function formatDotSummary(report) {
   const findings = [...report.alerts, ...report.warnings];
+  const manual = (report.fullRuns ?? []).filter(run => !findings.includes(run.summary)).map(run => run.summary + "\n").join("");
   if (findings.length) {
-    return `● 待核对（${findings.length} 项）｜${findings.join("；")}\n`;
+    return `● 待核对（${findings.length} 项）｜${findings.join("；")}\n` + manual;
   }
-  return `○ 正常 · 无待核对事项（当前 ${report.currentPatch} · 构建 ${report.currentBuild ?? "未知"}）\n`;
+  return `○ 正常 · 无待核对事项（当前 ${report.currentPatch} · 构建 ${report.currentBuild ?? "未知"}）\n` + manual;
 }
 
 function changedModules() {
@@ -393,6 +401,7 @@ async function main() {
     report.alerts.push(...github.alerts);
     report.warnings.push(...github.warnings);
     report.githubRefresh = github.refresh;
+    report.fullRuns = github.fullRuns;
     report.needsAttention ||= github.alerts.length > 0 || github.warnings.length > 0;
   }
   const summary = refreshSummaryMarkdown(report);

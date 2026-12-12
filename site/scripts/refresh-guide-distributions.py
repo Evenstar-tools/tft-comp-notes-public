@@ -229,6 +229,7 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
             and _within_preserve_window(r.get("observedOn"), observed)
         )
         if can_preserve:
+            r["retainedReason"] = "本次查询零场，沿用上次有效样本"
             preserved.append(target_url)
             unexpected_zero_active += 1
             if coverage is not None:
@@ -237,6 +238,7 @@ def apply_refreshed_counts(records, snapshots, observed, *, window=None, hours=N
         r["url"] = target_url
         if parts:
             r["queryParts"] = parts
+        r.pop("retainedReason", None)
         r.update(placementCounts=counts, games=total, observedOn=observed)
         if is_system_core(r) and type(total_finishes) is int and 0 < total <= total_finishes:
             r["totalFinishes"] = total_finishes
@@ -415,6 +417,7 @@ def main():
         raise ValueError("The S19 launch guide samples are empty; keeping the previous snapshot")
     if full_refresh:
         batch["date"] = observed
+        batch["fullUpdatedAt"] = now_iso
         batch["window"] = f"近 {window['days']} 天"
         batch.pop("sampleStatus", None)
     if core:
