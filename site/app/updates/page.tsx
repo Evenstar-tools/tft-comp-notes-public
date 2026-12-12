@@ -11,7 +11,7 @@ import { augmentArtPath } from "@/data/augment-art";
 import augmentCatalog from "@/data/augment-catalog.json";
 import bundledItems from "@/data/item-art.json";
 import familyData from "@/data/guide-family-stats.json";
-import { patchGuideImpactLabels, type PatchReference } from "@/domain/patch-reference";
+import { findPatchObjects, patchGuideImpactLabels, type PatchReference } from "@/domain/patch-reference";
 import { readablePatchIntroduction } from "@/domain/patch-recommendations";
 import { recommendationBoardTitle } from "@/domain/guide-families";
 import type { GuideFamilyBatch } from "@/domain/guide-family-stats";
@@ -57,8 +57,8 @@ function patchImages(patch: PatchReference) {
   return icons;
 }
 
-export default async function VersionUpdates({ searchParams }: { searchParams: Promise<{ entry?: string; q?: string; category?: string; lobby?: string }> }) {
-  const [publication, { entry, q, category, lobby }, owner, edits] = await Promise.all([
+export default async function VersionUpdates({ searchParams }: { searchParams: Promise<{ entry?: string; q?: string; category?: string; lobby?: string; across?: string }> }) {
+  const [publication, { entry, q, category, lobby, across }, owner, edits] = await Promise.all([
     publishedSnapshot(), searchParams, currentMember(), publishedAnnouncementEdits(),
   ]);
   const { versions, activeVersions, intro, introReference, currentBuild, omittedBuildIds } = updateCatalog(publication);
@@ -103,14 +103,26 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       (!duringLaunch || familyStats.rows.some(row => row.games >= 100)) &&
       <span>战绩跨构建</span>}
   </div>;
+  const showHistory = across === "live" || across === "pbe";
   const renderEdition = (version: (typeof versions)[number]) => <PatchReadingLink key={version.id}
     href={versionUpdateLink(version.id, { query: q, category })}
-    aria-current={version === current ? "page" : undefined}>
+    aria-current={!showHistory && version === current ? "page" : undefined}>
     {version.reference && <time dateTime={version.reference.date}>{version.reference.date.slice(5).replace("-", ".")}</time>}
     <span>{edits.get(announcementKey(version.edition, announcementId(version)))?.announcementTitle ?? updateTitle(version.title, version.reference?.date)}</span>
   </PatchReadingLink>;
+  const archive = across === "pbe";
+  const historyQuery = typeof q === "string" ? q.trim().slice(0, 80) : "";
   const index = <aside className="patch-index">
     <h1>版本更新</h1>
+    <form className="patch-all-search" action="/updates" method="get">
+      <label htmlFor="patch-history-search">跨版本查改动</label>
+      <input type="search" id="patch-history-search" name="q" defaultValue={historyQuery}
+        maxLength={80} placeholder="搜英雄、羁绊或装备" required />
+      <div><select name="across" aria-label="版本范围" defaultValue={archive || (!showHistory && current && pbeArchive.includes(current)) ? "pbe" : "live"}>
+        <option value="live">正式服</option><option value="pbe">测试服</option>
+      </select>
+      <button type="submit">查历次</button></div>
+    </form>
     {!!officialVersions.length && <>
       <nav className="patch-editions patch-editions-desktop" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
       <details className="patch-editions-mobile">
@@ -118,11 +130,40 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
         <nav className="patch-editions" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
       </details>
     </>}
-    {!!pbeArchive.length && <details className="patch-archive" open={Boolean(entry && current && pbeArchive.includes(current))}>
+    {!!pbeArchive.length && <details className="patch-archive" open={archive || Boolean(entry && current && pbeArchive.includes(current))}>
       <summary>PBE 更新归档</summary>
       <nav className="patch-editions" aria-label="PBE 更新归档">{pbeArchive.map(renderEdition)}</nav>
     </details>}
   </aside>;
+  if (showHistory && historyQuery) {
+    const matches = (archive ? pbeArchive : officialVersions).flatMap(version => {
+      if (!version.reference) return [];
+      const rows = findPatchObjects(version.reference, "", historyQuery, unitMap);
+      return rows.length ? [{ version, rows, date: version.reference.date }] : [];
+    }).sort((a, b) => b.date.localeCompare(a.date));
+    return <div className="patch-page"><div className="patch-layout">
+      {index}
+      <div className="patch-content patch-history">
+        <h2>{historyQuery} · 历次改动</h2>
+        <p>{archive ? "测试服" : "正式服"} · {matches.length} 份公告　同一项可能在多份公告中收录，数值不累计。</p>
+        {!matches.length && <p>没有匹配的记录。请换个关键词或切换版本范围。</p>}
+        {matches.map(({ version, rows, date }) => <section key={version.id}>
+          <h3><time dateTime={date}>{date}</time>
+            <a href={versionUpdateLink(version.id, { query: historyQuery, anchor: "patch-changes" })}>
+              {edits.get(announcementKey(version.edition, announcementId(version)))?.announcementTitle ?? updateTitle(version.title, date)} ↗
+            </a>
+          </h3>
+          {rows.map(({ category: group, object }) => <div key={group + object.name} className="patch-history-row">
+            <strong>{object.name}<small>{group}</small></strong>
+            <div>{object.values.map(([label, before, after], i) => <p key={i}>
+              <span>{label}</span><span>{before} → <b>{after}</b></span>
+            </p>)}</div>
+          </div>)}
+        </section>)}
+        <a href="/updates">返回最新公告</a>
+      </div>
+    </div></div>;
+  }
   if (!current) return <div className="patch-page">
     <div className="patch-layout">
       {index}

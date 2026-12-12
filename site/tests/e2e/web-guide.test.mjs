@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { asheBoards, guideTitle, openEditorPublish, openManagedGuide, prepareEditorGuide, publishEditorGuide, seedBoard } from "./support/boards.mjs";
-import { api, goto, signIn } from "./support/browser.mjs";
+import { api, goto, manageTabs, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
 test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、更新保留其他棋盘", async t => {
@@ -38,12 +38,20 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     assert.equal(await latestCard.locator(".guide-new-branch").count(), 0);
 
     const form = await openManagedGuide(owner);
+    await form.getByLabel("搜索阵容库").fill("寒冰");
     await form.getByLabel("加入棋盘").selectOption(variant.id);
     const extra = form.locator(".web-guide-board").filter({ hasText: variant.name });
     await extra.getByLabel("艾希 的角色").selectOption("carry");
     await extra.getByLabel("安妮 的角色").selectOption("tank");
     await extra.getByLabel("璐璐 的角色").selectOption("second");
-    await extra.getByRole("checkbox", { name: "每日战绩" }).uncheck();
+    const daily = extra.getByRole("checkbox", { name: "每日战绩" });
+    await daily.uncheck();
+    await manageTabs(owner).getByRole("button", { name: /网页草稿/ }).click();
+    assert.equal(await form.isVisible(), false);
+    await manageTabs(owner).getByRole("button", { name: "网页攻略", exact: true }).click();
+    await extra.waitFor();
+    assert.equal(await daily.isChecked(), false);
+    assert.equal(await form.getByRole("button", { name: "发布上线" }).isDisabled(), true);
     await form.getByRole("button", { name: "保存并检查" }).click();
     await form.getByRole("status").filter({ hasText: "已保存" }).waitFor();
     const confirm = form.getByRole("checkbox", { name: "已逐条核对上面的提示，按现状发布" });

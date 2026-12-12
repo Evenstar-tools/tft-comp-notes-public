@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { currentGuideNavigation, guideNavigationChange } from "@/domain/guide-navigation";
 import { ownerEditorPath } from "@/domain/links";
 import { useOwnerSession } from "./OwnerSession";
+import { useReadingHistory } from "./DesktopSearch";
 import { SiteSearchOverlay } from "./SiteSearchOverlay";
 import { request } from "./api";
 
@@ -46,6 +47,7 @@ function ThemeToggle() {
 
 export function SiteNav() {
   const { session } = useOwnerSession();
+  useReadingHistory();
   const pathname = usePathname() ?? "/";
   const search = useSyncExternalStore(subscribeToGuideNavigation, guideQuery, initialGuideQuery);
   const current = { pathname, search };

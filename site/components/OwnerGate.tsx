@@ -3,6 +3,7 @@ import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode }
 import { usePathname } from "next/navigation";
 import { ownerEditorPath } from "@/domain/links";
 import { feishuLoginMessage } from "@/domain/login-messages";
+import { InviteLinkForm } from "./InviteLinkForm";
 import { useOwnerSession } from "./OwnerSession";
 import { jsonPost, request } from "./api";
 import "@/app/owner-login.css";
@@ -75,6 +76,10 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
       </> : <p>登录尚未配置。</p>}
       {(error || sessionError || feishuMessage) && <p role="alert">{error || sessionError || feishuMessage}</p>}
       {session?.signedIn && !session.isOwner && <p>当前账号没有后台权限，请联系站主。</p>}
+      {!fromSearch && session && <details className="login-invitation">
+        <summary>收到邀请或重置链接？</summary>
+        <InviteLinkForm />
+      </details>}
       {!fromSearch && <a href={readerHref ?? "/editor"}>{readerHref ? "查看公开页面" : "返回游客编辑器"}</a>}
     </section>
   );

@@ -10,6 +10,7 @@ import { placeOverviewComps, unrankedTierGroup, type TierPlacementGroup, type Ti
 import type { Item } from "@/domain/types";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
 import { ItemIcon } from "./ItemIcon";
+import { GuideCompareButton } from "./GuideCompare";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
@@ -207,6 +208,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
                   <GuideFeatureBadges features={comp.features} tooltip={false} />
                 </span>}
               </a>
+              {!editing && !onEditCondition && <GuideCompareButton boardId={comp.teamId} title={comp.name} />}
               {(onEditCondition || grip) && <div className="comp-tier-edit">
                 {grip && <button type="button" className="owner-page-pencil comp-tier-handle" aria-label={"拖动调整" + comp.name + "的梯队"}
                   title="拖到其他梯队或位置；按回车改梯队" {...grip}

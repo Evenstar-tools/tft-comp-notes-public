@@ -4,6 +4,8 @@ import fs from "node:fs";
 import { emptyTeam, relatedUnitIds, traitCounts, movePiece, teamFromCombo, teamText, usedPopulation, mixedForms, conflictingForm, splitAlternate, stackPiece, switchAlternate, switchForm } from "../domain/team.ts";
 import { boardLevel, boardLevelWarning, guideBoardKind, guideMainTeam } from "../domain/guide-reading.ts";
 import { createId } from "../domain/id.ts";
+import { arrangeRows, copyStageInto } from "../domain/editor-arrangement.ts";
+import { findLibraryStage } from "../domain/team-library-search.ts";
 import { readTeamStage, writeTeamStage } from "../domain/team-stages.ts";
 const season = JSON.parse(
   fs.readFileSync(new URL("../data/season.json", import.meta.url), "utf8"),
@@ -210,4 +212,38 @@ test("createId and emptyTeam still generate RFC 4122 v4 UUIDs when crypto.random
   } finally {
     if (original) Object.defineProperty(globalThis, "crypto", original);
   }
+});
+
+test("分排移动保持装备、替补与乐器；有人撞边时整组留在原位", () => {
+  const backup = { instanceId: "bench", unitId: "taric", stars: 2, items: ["vest"] };
+  const draft = {
+    ...emptyTeam(), pieces: [
+      { instanceId: "a", unitId: "ashe", stars: 3, position: 0, items: ["bow"], alternate: backup },
+      { instanceId: "b", unitId: "jax", stars: 1, position: 15, items: [] },
+    ], instrumentPositions: { maracas: 13 },
+  };
+  const visible = new Map([[13, { id: "maracas" }], [23, { id: "rainstick" }]]);
+  assert.equal(arrangeRows(draft, visible, [0, 2], "left"), null);
+  assert.equal(arrangeRows(draft, visible, [0, 1], "right"), null);
+  const moved = arrangeRows(draft, visible, [0, 1, 3], "mirror");
+  assert.deepEqual(moved.pieces.map(piece => piece.position), [6, 15]);
+  assert.deepEqual(moved.instrumentPositions, { maracas: 7, rainstick: 25 });
+  const copy = copyStageInto(readTeamStage(moved, "mid"), moved, "late");
+  assert.deepEqual(copy.instrumentPositions, moved.instrumentPositions);
+  assert.notEqual(copy.pieces[0].instanceId, moved.pieces[0].instanceId);
+  assert.notEqual(copy.pieces[0].alternate.instanceId, backup.instanceId);
+  copy.pieces[0].items.push("rod");
+  copy.pieces[0].alternate.items.pop();
+  assert.deepEqual(moved.pieces[0].items, ["bow"]);
+  assert.deepEqual(backup.items, ["vest"]);
+  assert.equal(draft.pieces[0].position, 0);
+});
+
+test("阵容库支持外号和人口，不把不同阶段的两个英雄拼成一盘", () => {
+  const units = new Map(season.units.map(unit => [unit.id, unit]));
+  const team = { ...emptyTeam(), name: "测试盘", pieces: [{ unitId: "jax" }],
+    stages: { mid: { pieces: [{ unitId: "ashe" }, { unitId: "taric" }] } } };
+  assert.equal(findLibraryStage(team, "寒冰 宝石 2人口", units), "mid");
+  assert.equal(findLibraryStage(team, "寒冰 贾克斯", units), undefined);
+  assert.equal(findLibraryStage(team, "寒冰", units, true), undefined);
 });

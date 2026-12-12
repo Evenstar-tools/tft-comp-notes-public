@@ -61,3 +61,16 @@
   .publication-tabs button { flex: none; padding-inline: 0; }
   .web-draft-row { gap: 10px; }
 }
+
+.publication-search {
+  display: block;
+  width: min(100%, 520px);
+  margin-block-end: 16px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 15px;
+  padding: 6px 10px;
+}

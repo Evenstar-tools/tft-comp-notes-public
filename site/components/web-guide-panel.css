@@ -50,3 +50,14 @@
   .web-guide-list > li { grid-template-columns: 1fr auto; }
   .web-guide-list > li > button { grid-column: 1 / -1; }
 }
+
+.guide-status-filter, .guide-board-jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-status-filter button, .guide-board-jump button { min-height: 36px; overflow-wrap: anywhere; }
+.guide-status-filter button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.web-guide-board { scroll-margin-block-start: calc(var(--masthead-height) + 12px); }
+.web-guide-board:focus { outline: 2px solid var(--accent); }
+.guide-add-tools { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 12px; }
+.guide-add-tools :is(input, select) { width: 100%; min-width: 0; }
+@media (max-width: 620px) {
+  .guide-add-tools { grid-template-columns: minmax(0, 1fr); }
+}
