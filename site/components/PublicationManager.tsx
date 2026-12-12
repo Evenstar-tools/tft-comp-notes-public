@@ -76,11 +76,11 @@ export function PublicationManager() {
   const params = useSearchParams();
   const requested = params.get("section");
   const requestedTab = params.get("tab");
-  const [tab, setTab] = useState<"web" | "guides" | "feishu" | "history" | "members" | "account">(requested ? "feishu"
-    : requestedTab === "members" || requestedTab === "account" || requestedTab === "guides" ? requestedTab : "web");
+  const [tab, setTab] = useState<"guides" | "feishu" | "history" | "members" | "account">(requested ? "feishu"
+    : requestedTab === "members" || requestedTab === "account" || requestedTab === "history" || requestedTab === "feishu"
+      ? requestedTab : "guides");
   const [guideView, setGuideView] = useState<"list" | "editing" | "dirty">("list");
   const [guideSearch, setGuideSearch] = useState("");
-  const [draftSearch, setDraftSearch] = useState("");
   const canPublish = useCan("publish");
   const canEdit = useCan("draft:write");
   const canManage = useCan("members:manage");
@@ -104,9 +104,13 @@ export function PublicationManager() {
   const liveId = state?.live?.id;
   const historyOpen = tab === "history";
   const drafts = state?.webDrafts.filter(entry =>
-    matchesLibraryText(draftSearch, [entry.title, entry.board ?? "", ...entry.fields]));
+    matchesLibraryText(guideSearch, [entry.title, entry.board ?? "", ...entry.fields]));
   const suggestionMatches = (entry: GuideMainSuggestion) => matchesLibraryText(guideSearch,
     [entry.sectionId, entry.title, entry.candidate.title, entry.main.title]);
+  const suggestions = [
+    { title: "建议换主阵", entries: state?.mainSuggestions.filter(suggestionMatches) ?? [] },
+    { title: "待补同口径样本", entries: state?.missingMainSamples.filter(suggestionMatches) ?? [] },
+  ].filter(group => group.entries.length);
   useEffect(() => {
     if (!rollback || rollback === liveId) return;
     const controller = new AbortController();
@@ -243,9 +247,6 @@ export function PublicationManager() {
         </a>}
       </div>
       <div className="publication-tabs" role="group" aria-label="发布管理栏目">
-        <button type="button" aria-pressed={tab === "web"} onClick={() => setTab("web")}>
-          网页草稿{state && <span>{state.webDrafts.length}</span>}
-        </button>
         <button type="button" aria-pressed={tab === "guides"} onClick={() => setTab("guides")}>
           网页攻略{guideView === "dirty" && <span aria-hidden="true">未保存</span>}
         </button>
@@ -256,14 +257,13 @@ export function PublicationManager() {
         {canManage && <button type="button" aria-pressed={tab === "members"} onClick={() => setTab("members")}>成员</button>}
         <button type="button" aria-pressed={tab === "account"} onClick={() => setTab("account")}>我的账号</button>
       </div>
-      {tab === "guides" && guideView === "list" && <>
-        <input type="search" className="publication-search" aria-label="查找攻略和变种"
-          placeholder="按攻略、棋盘、短名或维护者查找" value={guideSearch} onChange={event => setGuideSearch(event.target.value)} />
-        {[
-          { id: "main-route-suggestions", title: "建议换主阵", entries: state?.mainSuggestions.filter(suggestionMatches) },
-          { id: "missing-main-samples", title: "待补同口径样本", entries: state?.missingMainSamples.filter(suggestionMatches) },
-        ].map(({ id, title, entries }) => !!entries?.length && <section key={id} className="web-draft-list main-route-suggestions" aria-labelledby={id}>
-          <h2 id={id}>{title} <span>{entries.length}</span></h2>
+      {(tab === "guides" || guideView !== "list") && <div hidden={tab !== "guides"} inert={tab !== "guides"}>
+        <WebGuidePanel query={guideSearch} onQuery={setGuideSearch} onView={setGuideView}
+          drafts={drafts} hasSuggestions={suggestions.length > 0} />
+      </div>}
+      {tab === "guides" && guideView === "list" && suggestions.map(({ title, entries }) =>
+        <details key={title} className="main-route-suggestions" open={!!guideSearch.trim()}>
+          <summary>{title} <span>{entries.length}</span></summary>
           {entries.map(suggestion => {
             const { candidate, main, reason, delta } = suggestion;
             const { sample } = candidate;
@@ -278,11 +278,7 @@ export function PublicationManager() {
               <a className="button" href={canPublish ? href : candidate.href} aria-label={`查看变种 ${suggestion.title} ${candidate.title}`}>查看变种</a>
             </div>;
           })}
-        </section>)}
-      </>}
-      {(tab === "guides" || guideView !== "list") && <div hidden={tab !== "guides"} inert={tab !== "guides"}>
-        <WebGuidePanel query={guideSearch} onView={setGuideView} />
-      </div>}
+        </details>)}
       {tab === "members" && canManage && <MembersPanel />}
       {tab === "account" && <AccountPanel />}
       {!canPublish && ["feishu", "history"].includes(tab) && <p className="notice">当前身份可以查看，发布、同步和恢复需要「发布」身份。</p>}
@@ -303,7 +299,7 @@ export function PublicationManager() {
             : "尚未同步"}
         </span>
       </div>}
-      {readError && ["web", "guides", "feishu", "history"].includes(tab) && <p className="error" role="alert">
+      {readError && ["guides", "feishu", "history"].includes(tab) && <p className="error" role="alert">
         发布状态读取失败。{readError} <button type="button" disabled={busy} onClick={() => setReadAttempt(n => n + 1)}>重试读取</button>
       </p>}
       {error && (
@@ -328,19 +324,6 @@ export function PublicationManager() {
           return <a key={id} href={entry && isVersionUpdate(entry) ? versionUpdateLink(id) : guideLink(id)}>{entry ? chapterTitle(entry) : "查看攻略"}</a>;
         })}
       </div>}
-      {tab === "web" && <section className="web-draft-list" aria-label="网页草稿">
-        {!state && !readError && <p className="helper" role="status">正在读取网页草稿…</p>}
-        {state && !state.webDrafts.length && <p className="empty-inline">暂无已保存的网页草稿。</p>}
-        {!!state?.webDrafts.length && <input type="search" className="publication-search" aria-label="查找网页草稿"
-          value={draftSearch} placeholder="按攻略、棋盘或修改字段查找" onChange={event => setDraftSearch(event.target.value)} />}
-        {!!state?.webDrafts.length && !drafts?.length && <p className="empty-inline">没有匹配的草稿</p>}
-        {drafts?.map((entry, index) => <div className="web-draft-row" key={entry.href ?? index}>
-          <div><strong>{entry.title}{entry.board && " / " + entry.board}</strong><small>{entry.fields.join("、")}</small></div>
-          {entry.href ? <a className="button" href={entry.href} aria-label={(canEdit ? "继续编辑 " : "预览草稿 ") + entry.title + (entry.board ? " " + entry.board : "")}>
-            {canEdit ? "继续编辑" : "预览草稿"}</a>
-            : <small>{entry.unavailable}</small>}
-        </div>)}
-      </section>}
       {tab === "feishu" && !state && !readError && <p className="helper" role="status">正在读取飞书草稿…</p>}
       {tab === "feishu" && feishuLocked && <p className="notice">公开站以仓库内容为准。可在此核对飞书正文和一图流，整篇发布与下线已锁定。</p>}
       {tab === "feishu" && state && !state.draft && <p className="empty-inline">

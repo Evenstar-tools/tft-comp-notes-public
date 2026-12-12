@@ -5,6 +5,7 @@ import { editorLink } from "@/domain/links";
 import { findLibraryStage, matchesLibraryText } from "@/domain/team-library-search";
 import { usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
+import type { WebEditEntry } from "@/domain/publication-review";
 import type { WebGuideSummary } from "@/server/web-guides";
 import { detectWebGuideRoles, webGuideCategories, webGuidePlaystyles, type WebGuideDraft, type WebGuideInput, type WebGuideIssue } from "@/domain/web-guide";
 import { contentHistoryTime, serializeContentFields } from "@/domain/content-history";
@@ -71,8 +72,11 @@ type Submitted = { slug: string; action: "save" | "publish" | "unpublish" | "del
 const loadDraft = (slug: string) => request<SavedGuide>("/api/web-guides?slug=" + encodeURIComponent(slug));
 const loadList = (signal?: AbortSignal) => request<{ guides: WebGuideSummary[] }>("/api/web-guides", { signal });
 
-export function WebGuidePanel({ query, onView }: {
+export function WebGuidePanel({ query, onQuery, drafts, hasSuggestions, onView }: {
   query: string;
+  onQuery: (query: string) => void;
+  drafts?: WebEditEntry[];
+  hasSuggestions: boolean;
   onView: (view: "list" | "editing" | "dirty") => void;
 }) {
   const [statusFilter, setStatusFilter] = useState("");
@@ -188,20 +192,34 @@ export function WebGuidePanel({ query, onView }: {
   const activeStatus = statuses.length > 1 && statuses.some(entry => entry.key === statusFilter) ? statusFilter : "";
   const filtered = activeStatus ? matched.filter(guide => guide.status === activeStatus) : matched;
   if (!form) return <section className="web-guide-panel" aria-label="网页攻略">
-    {canPublish && <button type="button" className="primary web-guide-create" disabled={busy}
-      onClick={startGuide}>从阵容库新建攻略</button>}
+    <div className="web-guide-toolbar">
+      <input type="search" className="publication-search" aria-label="查找草稿、攻略和变种"
+        placeholder="按攻略、棋盘、短名、修改字段或维护者查找" value={query} onChange={event => onQuery(event.target.value)} />
+      {canPublish && <button type="button" className="primary" disabled={busy}
+        onClick={startGuide}>从阵容库新建攻略</button>}
+    </div>
     {error && <p className="error" role="alert">{error}</p>}
     {status && <p className="notice" role="status">{status}</p>}
     {listError && <p className="error" role="alert">攻略列表读取失败。{listError}
       <button type="button" disabled={busy} onClick={() => setListAttempt(n => n + 1)}>重试列表</button></p>}
     {!guides && !listError && <p className="helper" role="status">正在读取…</p>}
-    {guides && !guides.length && <p className="empty-inline">还没有网页攻略。</p>}
+    {!!drafts?.length && <section className="web-draft-list" aria-label="网页草稿">
+      <h2>网页草稿 <span>{drafts.length}</span></h2>
+      {drafts.map((entry, index) => <div className="web-draft-row" key={entry.href ?? index}>
+        <div><strong>{entry.title}{entry.board && " / " + entry.board}</strong><small>{entry.fields.join("、")}</small></div>
+        {entry.href ? <a className="button" href={entry.href} aria-label={(canRestore ? "继续编辑 " : "预览草稿 ") + entry.title + (entry.board ? " " + entry.board : "")}>
+          {canRestore ? "继续编辑" : "预览草稿"}</a>
+          : <small>{entry.unavailable}</small>}
+      </div>)}
+    </section>}
+    {!!drafts?.length && !!filtered.length && <h2>已建攻略</h2>}
+    {guides && !guides.length && !drafts?.length && !query.trim() && <p className="empty-inline">还没有网页攻略。</p>}
     {statuses.length > 1 && <div className="guide-status-filter" role="group" aria-label="网页攻略状态">
       <button type="button" aria-pressed={!activeStatus} onClick={() => setStatusFilter("")}>全部 {matched.length}</button>
       {statuses.map(({ key, label, count }) => <button key={key} type="button"
         aria-pressed={key === activeStatus} onClick={() => setStatusFilter(key)}>{label} {count}</button>)}
     </div>}
-    {!!guides?.length && !filtered.length && <p>没有匹配的网页攻略</p>}
+    {guides && drafts && !!query.trim() && !filtered.length && !drafts.length && !hasSuggestions && <p>没有匹配的内容</p>}
     {!!filtered.length && <ul className="web-guide-list">{filtered.map(guide => <li key={guide.slug}>
       <div><strong>{guide.title}</strong>
         <WebGuideBoardStats boards={guide.boards} />

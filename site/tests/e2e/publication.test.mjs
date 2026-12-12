@@ -66,8 +66,8 @@ test("发布管理：仓库模式锁定整篇发布，快照模式同步、发�
     assert.match(blocked.error, /以仓库内容为准/);
 
     const baselineId = await seedLegacySnapshot(site.databaseUrl);
-    await goto(owner, "/manage");
-    await manageTabs(owner).getByRole("button", { name: "飞书待发布章节" }).click();
+    await goto(owner, "/manage?tab=feishu");
+    await manageTabs(owner).getByRole("button", { name: "飞书待发布章节", pressed: true }).waitFor();
     await owner.getByRole("checkbox", { name: "发布 " + heading }).check();
     await owner.getByRole("button", { name: /^发布到公开站/ }).click();
     const published = owner.getByRole("status").filter({ hasText: "已发布所选章节" });
@@ -79,7 +79,8 @@ test("发布管理：仓库模式锁定整篇发布，快照模式同步、发�
     await guest.getByRole("heading", { name: heading }).waitFor();
     await guest.getByText(copy, { exact: true }).waitFor();
 
-    await manageTabs(owner).getByRole("button", { name: "发布历史" }).click();
+    await goto(owner, "/manage?tab=history");
+    await manageTabs(owner).getByRole("button", { name: "发布历史", pressed: true }).waitFor();
     await owner.getByLabel("选择要恢复的基础快照").selectOption(baselineId);
     const impact = owner.locator('[aria-label="恢复影响"]');
     await impact.getByText(heading, { exact: true }).waitFor();

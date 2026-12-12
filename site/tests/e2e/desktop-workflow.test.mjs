@@ -16,6 +16,17 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();
     await assertNoHorizontalOverflow(page, 1366);
 
+    await goto(page, "/find?q=" + encodeURIComponent("寒冰"));
+    await page.locator("[data-search-result]").first().waitFor();
+    await page.keyboard.press("Control+k");
+    const inline = page.getByRole("searchbox");
+    assert.equal(await inline.count(), 1);
+    assert.equal(await inline.evaluate(input => input === document.activeElement), true);
+    assert.equal(await inline.inputValue(), "寒冰");
+    await inline.press("End");
+    await inline.press("Control+k");
+    assert.deepEqual(await inline.evaluate(input => [input.selectionStart, input.selectionEnd]), [0, 2]);
+
     await goto(page, "/guides/frontman-ashe?team=lv6");
     await page.getByRole("button", { name: "对比当前盘" }).click();
     const dialog = page.getByRole("dialog", { name: "对比阵容" });

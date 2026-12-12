@@ -25,6 +25,7 @@ import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements";
 import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
+import { SiteFooter } from "@/components/SiteFooter";
 import { PublishedGuideList } from "@/components/PublishedGuideList";
 import { guideDirectoryCorePlacements, guideFeaturesForSystem, guideUnrankedSample } from "@/components/GuidePlacement";
 import { OwnerGate } from "@/components/OwnerGate";
@@ -99,7 +100,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Hom
   const content = <Suspense fallback={<HomeFirstView filters={filters} fromItem={fromItem} />}>
     <HomeContent publication={publication} query={query} filters={filters} fromItem={fromItem} />
   </Suspense>;
-  return query.ownerEdit === "1" ? <OwnerGate resumeTitle="编辑本版推荐" readerHref="/">{content}</OwnerGate> : content;
+  return <>
+    {query.ownerEdit === "1" ? <OwnerGate resumeTitle="编辑本版推荐" readerHref="/">{content}</OwnerGate> : content}
+    <SiteFooter />
+  </>;
 }
 
 async function HomeContent({ publication, query, filters, fromItem }: {

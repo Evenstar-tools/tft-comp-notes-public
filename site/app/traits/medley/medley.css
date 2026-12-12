@@ -21,29 +21,11 @@
 
 .medley-page-top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
   flex-wrap: wrap;
   margin-bottom: 16px;
-}
-.medley-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: .82rem;
-  font-weight: 550;
-  margin-bottom: 6px;
-}
-.medley-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.medley-title h1 {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.8vw, 1.85rem);
-  line-height: 1.2;
 }
 .medley-how-toggle {
   display: inline-flex;
@@ -263,7 +245,6 @@
 }
 .medley-pool-meta { display: grid; gap: 4px; }
 .medley-pool-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-.medley-smeech-link { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .medley-group-num {
   font-family: ui-monospace, Consolas, monospace;
   font-size: .92rem;
@@ -385,7 +366,7 @@
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 .medley-fit-card:hover,
-.medley-fit-card.is-pinned {
+.medley-fit-card:focus-within {
   border-color: var(--m-accent-line);
   box-shadow: var(--m-shadow-md);
 }
@@ -433,18 +414,19 @@
 }
 .medley-signal-dots i.on { opacity: 1; }
 
-.medley-fit-name-btn {
-  border: 0;
-  background: transparent;
-  min-height: 28px;
-  padding: 0;
-  text-align: left;
-  white-space: normal;
+.medley-fit-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
   font-size: 1.04rem;
-  font-weight: 750;
-  color: var(--text);
+  font-weight: 700;
+  color: var(--accent);
 }
-.medley-fit-name-btn:hover { background: transparent; color: var(--accent); }
+.medley-fit-name:hover { text-decoration: underline; }
+.medley-opening { border-top: 1px solid var(--m-line-soft); margin-top: 8px; }
+.medley-opening summary { padding: 10px 0 4px; font-size: .9rem; color: var(--accent); cursor: pointer; }
+.medley-opening[open] summary { padding-bottom: 12px; }
 .medley-pop-tag {
   font-size: .82rem;
   color: var(--muted);
@@ -459,38 +441,6 @@
   margin-inline-end: 6px;
   color: var(--line);
 }
-
-.medley-fit-actions { display: flex; align-items: center; gap: 7px; flex: none; }
-.medley-act-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 31px;
-  padding: 0 11px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--m-subtle);
-  color: var(--m-text-2);
-  font-size: .79rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.medley-act-btn:hover {
-  border-color: var(--m-accent-line);
-  background: var(--m-accent-bg);
-  color: var(--accent);
-}
-.medley-act-btn.primary {
-  background: var(--panel);
-  border-color: var(--m-accent-line);
-  color: var(--accent);
-}
-.medley-act-btn.primary:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-.medley-act-muted { font-size: .76rem; color: var(--muted); padding: 0 6px; }
 
 /* Complete Lineup Roster Strip */
 .medley-roster-strip {
@@ -514,7 +464,6 @@
   border-radius: 9px;
   border: 1.5px solid transparent;
 }
-.medley-roster-unit.is-full { width: 100%; }
 .medley-roster-unit.is-medley { background: var(--m-ok-bg); border-color: var(--m-ok-line); }
 .medley-roster-unit.is-late-medley { background: var(--m-warn-bg); border-color: var(--m-warn-line); }
 .medley-roster-badge {
@@ -654,70 +603,6 @@
   border-radius: 4px;
 }
 
-/* Folded Extra Candidates (4–5) */
-.medley-extra-box {
-  background: var(--panel);
-  border: 1px dashed var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.medley-extra-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  background: var(--m-subtle);
-  font-size: .82rem;
-  font-weight: 700;
-  color: var(--m-text-2);
-}
-.medley-extra-toggle {
-  min-height: 30px;
-  padding: 0 11px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--accent);
-  font-size: .79rem;
-  font-weight: 650;
-}
-.medley-extra-toggle:hover { border-color: var(--accent); background: var(--m-accent-bg); }
-.medley-extra-compact { display: grid; }
-.medley-extra-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  border: 0;
-  border-top: 1px solid var(--m-line-soft);
-  border-radius: 0;
-  background: transparent;
-  text-align: left;
-  min-height: 44px;
-}
-.medley-extra-row:hover { background: var(--m-subtle); }
-.medley-extra-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
-.medley-extra-row-left strong { font-size: .88rem; color: var(--text); }
-.medley-extra-thumbs { display: inline-flex; align-items: center; gap: 4px; }
-.medley-extra-thumbs img {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  border: 1.5px solid var(--unit-cost, var(--line));
-  object-fit: cover;
-}
-.medley-extra-meta { font-size: .77rem; color: var(--muted); white-space: nowrap; }
-.medley-extra-expanded {
-  padding: 14px;
-  display: grid;
-  gap: 14px;
-  border-top: 1px solid var(--m-line-soft);
-  background: var(--bg);
-}
-
 /* All 40 Groups Overview Grid */
 .medley-groups-grid {
   display: grid;
@@ -784,105 +669,6 @@
 .medley-gc-muted { color: var(--muted); }
 .medley-gc-enter { flex: none; color: var(--accent); font-weight: 650; font-size: .77rem; }
 
-/* Slide-over Board Preview Drawer */
-.medley-drawer::backdrop {
-  background: rgba(16, 18, 22, .4);
-  backdrop-filter: blur(2px);
-}
-.medley-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(560px, 94vw);
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-left: 1px solid var(--line);
-  background: var(--panel);
-  color: inherit;
-  box-shadow: -12px 0 36px rgba(16, 18, 22, .22);
-}
-.medley-drawer[open] {
-  display: flex;
-  flex-direction: column;
-}
-.medley-drawer-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--line);
-}
-.medley-drawer-head h3 { margin: 0 0 4px; font-size: 1.05rem; }
-.medley-drawer-head p { margin: 0; font-size: .8rem; color: var(--muted); }
-.medley-drawer-close {
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--m-subtle);
-}
-.medley-drawer-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 12px 20px;
-  background: var(--m-subtle);
-  border-bottom: 1px solid var(--m-line-soft);
-}
-.medley-drawer-tab {
-  min-height: 32px;
-  padding: 0 14px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  font-size: .82rem;
-  font-weight: 650;
-  color: var(--muted);
-}
-.medley-drawer-tab.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-.medley-drawer-body {
-  padding: 18px 20px 24px;
-  overflow-y: auto;
-  display: grid;
-  gap: 16px;
-}
-.medley-drawer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 10px;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid var(--m-line-soft);
-  background: var(--m-subtle);
-}
-.medley-drawer-note {
-  padding: 12px 14px;
-  border-radius: 9px;
-  border: 1px solid var(--m-accent-line);
-  background: var(--m-accent-bg);
-  font-size: .83rem;
-  color: var(--m-text-2);
-  line-height: 1.6;
-}
-.medley-drawer-foot {
-  margin-top: auto;
-  padding: 14px 20px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .medley-empty-box {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -933,12 +719,9 @@
   .medley-pool-role { padding-inline: 2px; }
   .medley-pool-fixed { padding-top: 0; }
   .medley-pool-fixed .medley-pool-unit { padding-bottom: 0; }
-  .medley-drawer-body { padding: 12px; gap: 10px; }
-  .medley-drawer-grid { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 8px; gap: 6px; }
   .medley-pool-unit .medley-avatar { width: 44px; height: 44px; }
   .medley-check-chip { width: 100%; }
   .medley-check-chip + .medley-check-chip { padding-inline-start: 0; border-inline-start: 0; padding-top: 6px; border-top: 1px solid var(--m-line-soft); }
-  .medley-extra-row { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 640px) {

@@ -153,7 +153,7 @@
 }
 .home-archive-costs .chip { white-space: nowrap; }
 .home-archive-switch {
-  display: flex; align-items: stretch; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--line);
+  display: flex; align-items: stretch; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 3px; border: 1px solid var(--line);
   border-radius: 7px; background: var(--panel);
 }
 .home-archive-heading {
@@ -235,6 +235,7 @@
   .home-guide-library .guide-title-row > .guide-placement small { flex-basis: auto; margin-inline-start: 4px; }
 }
 @media (max-width: 400px) {
+  .home-archive-switch a { padding-inline: 4px; }
   .home-guide-library .home-patch-tabs { gap: 0; justify-content: space-between; }
   .home-guide-library .home-patch-tabs a { padding-inline: 5px; }
   .home-patch-cards { gap: 9px; }
