@@ -8,10 +8,12 @@ import { bundledItemImage } from "@/domain/item-art";
 export function ItemIcon({
   item,
   size = 24,
+  defer,
   className = "",
 }: {
   item?: Item;
   size?: number;
+  defer?: boolean;
   className?: string;
 }) {
   const [failedSource, setFailedSource] = useState<string>();
@@ -32,6 +34,7 @@ export function ItemIcon({
   ) : (
     <GameIconImage
       compact={size <= 36}
+      defer={defer}
       className={iconClassName}
       src={source}
       alt=""

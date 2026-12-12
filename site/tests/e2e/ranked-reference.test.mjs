@@ -7,7 +7,7 @@ import selectionHistory from "../../data/augment-results.json" with { type: "jso
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
-test("装备页首屏缩略图损坏时仍能显示原图", async t => {
+test("装备首屏坏图回退，列表末行滚近后才加载", async t => {
   await withSite(t, "gear-thumbnail-fallback", async site => {
     const guest = await site.newPage("thumbnail");
     const bow = "TFT_Item_RecurveBow.webp";
@@ -20,6 +20,15 @@ test("装备页首屏缩略图损坏时仍能显示原图", async t => {
     await guest.waitForFunction(src => [...document.images].some(image =>
       image.getAttribute("src") === src && image.complete && image.naturalWidth > 0), "/assets/items/" + bow);
     assert.ok(intercepted);
+
+    const list = guest.locator(".gear-index-list");
+    const last = list.locator("img").last();
+    assert.equal(await last.getAttribute("src"), null, "首屏不请求滚动列表最末行");
+    await list.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await guest.waitForFunction(() => {
+      const icons = document.querySelectorAll(".gear-index-list img");
+      return icons[icons.length - 1]?.naturalWidth > 0;
+    });
   });
 });
 

@@ -15,6 +15,7 @@
 /dist/
 /.next/
 /.home-guides/
+/.gear-index/
 /.vinext/
 /out/
 next-env.d.ts

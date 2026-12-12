@@ -26,6 +26,7 @@ export const UnitCard = memo(function UnitCard({
   onSelect,
   onAdd,
   singleAction = false,
+  deferPortrait,
   onUnlock,
 }: {
   unit: Unit;
@@ -39,6 +40,7 @@ export const UnitCard = memo(function UnitCard({
   onSelect?: (id: string) => void;
   onAdd?: (id: string) => void;
   singleAction?: boolean;
+  deferPortrait?: boolean;
   onUnlock?: (id: string) => void;
 }) {
   const { base, form } = unitLabel(unit);
@@ -67,6 +69,7 @@ export const UnitCard = memo(function UnitCard({
           <span className="unit-art">
             {src ? (
               <GameIconImage
+                defer={deferPortrait}
                 src={src}
                 alt=""
                 width={w}

@@ -21,7 +21,7 @@ const imports = new Map([
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/domain/comp-overview", overview],
   ["@/domain/rank-scope.mjs", rankScope],
-  ["./GameIconImage", { GameIconImage: ({ compact, ...props }) => createElement("img", props) }],
+  ["./GameIconImage", { GameIconImage: ({ compact, defer, ...props }) => createElement("img", props) }],
   ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
   ["@/lib/utils", utils],
   ["@/domain/guide-search", search], ["./recommendation-board-picker.css", {}],
