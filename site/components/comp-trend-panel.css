@@ -96,6 +96,9 @@
 .trend-plot-header, .trend-picker header { justify-content: space-between; }
 .trend-plot-header { position: relative; color: var(--muted); font-size: .875rem; min-height: 40px; }
 .trend-plot-header time { flex: none; }
+.trend-reference { margin-left: auto; }
+.trend-line-style { flex: none; }
+.trend-line-style > button { padding-inline: 9px; font-size: inherit; }
 .trend-plot-header strong { text-align: end; text-wrap: balance; line-height: 1.25; }
 .trend-score-rule summary { color: var(--accent); }
 .trend-score-rule > div {
@@ -339,6 +342,9 @@
   .trend-history table { font-size: .76rem; }
   .trend-picker label { font-size: .9rem; }
   .trend-picker > div { padding: 10px; }
+}
+@media (max-width: 480px) {
+  .trend-reference { display: none; }
 }
 @media (max-width: 374px) {
   .trend-context { flex-wrap: wrap; gap: 2px; }

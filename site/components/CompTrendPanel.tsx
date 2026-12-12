@@ -160,7 +160,8 @@ function CurvePicker({ options, selected, onApply, metric }: {
 export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrendModel; from: string; hasArtifacts: boolean }) {
   const id = useId();
   const params = useSearchParams();
-  const [column, sort, scope, date, selection, cost] = (params.get("trend") ?? "").split(",");
+  const [column, sort, scope, date, selection, cost, mode] = (params.get("trend") ?? "").split(",");
+  const raw = mode === "raw";
   const metric = metrics.find(key => key === column) ?? "score";
   const order: TrendOrder = sort === "down" || sort === "up" ? sort : "value";
   const picks = selection || "5";
@@ -218,12 +219,13 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
     if (items) items.push(item);
     else discoveryGroups.set(key, [item]);
   }
-  function change(next: { metric?: TrendMetric; order?: string; filter?: string; date?: string; picks?: string; fee?: string }) {
+  function change(next: { metric?: TrendMetric; order?: string; filter?: string; date?: string; picks?: string; fee?: string; raw?: boolean }) {
     const url = new URL(window.location.href);
     const selection = [next.metric ?? metric, next.order ?? order, next.filter ?? filter,
-      next.date ?? (current ? "" : at), next.picks ?? picks, next.fee ?? fee ?? ""];
+      next.date ?? (current ? "" : at), next.picks ?? picks, next.fee ?? fee ?? "", (next.raw ?? raw) ? "raw" : ""];
     url.searchParams.set("trend", selection.join(",").replace(/,+$/, ""));
     window.history.replaceState(null, "", url);
+    if (next.raw !== undefined) return;
     setExpanded(undefined);
     setHovered(undefined);
     setCursor(undefined);
@@ -284,9 +286,13 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
               style={{ color: highlighted.color }}>{highlighted.name}　{formatTrendMetric(inspected, metric)}</strong>}
             {!cursor && !highlighted && (metric === "score" ? <ScoreRule />
               : <span>{metric === "mean" ? "名次越好，线越高" : labels[metric] + "走势"}</span>)}
-            {snapshot?.previousAt && !highlighted && <span>对比 {timestamp(snapshot.previousAt)}</span>}
+            {snapshot?.previousAt && !highlighted && <span className="trend-reference">对比 {timestamp(snapshot.previousAt)}</span>}
+            <div className="trend-tabs trend-line-style" role="group" aria-label="曲线显示">
+              <button type="button" aria-pressed={!raw} onClick={() => change({ raw: false })}>平滑</button>
+              <button type="button" aria-pressed={raw} onClick={() => change({ raw: true })}>实测</button>
+            </div>
           </div>
-          <CompTrendChart key={metric + at + picks + filter + order + fee} curves={curves} metric={metric}
+          <CompTrendChart key={metric + at + picks + filter + order + fee} curves={curves} metric={metric} raw={raw}
             focus={highlighted?.id} onFocus={setHovered} onToggle={toggle} cursor={cursor} setCursor={setCursor} />
         </div>
         <div className="trend-legend">
@@ -354,6 +360,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
           <summary>统计口径 <ChevronDown size={14} aria-hidden="true" /></summary>
           <div>
             <p>{model.scope} · 常规体系满 100 场。时间按北京时间显示。</p>
+            <p>平滑曲线保留起点和终点。点按曲线查看原始读数，切到「实测」查看全部采样点。{snapshot?.previousAt && "对比时间为 " + timestamp(snapshot.previousAt) + "。"}</p>
             <p>均名越低越好。出场率按该体系场次占同批选手结算数计算，反映热度。比率变化用百分点表示。</p>
             <p>{model.note} 走势只画近 7 天连续可比的数据。自选默认按选择顺序显示。</p>
             {[...model.patches, ...(model.rankChanges ?? [])].filter(mark => mark.at <= at).map(mark =>

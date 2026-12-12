@@ -9,25 +9,26 @@ type TrendCurve = {
   readings: TrendReading[];
 };
 
-// Hermite interpolation on actual timestamps. Adjacent slopes of opposite
-// sign get a horizontal tangent, so the curve cannot invent peaks or dips.
-function trendPath(readings: TrendReading[], metric: TrendMetric, x: (at: string) => number, y: (v: number) => number) {
+// A cubic B-spline rounds closely spaced observations in both axes. Clamp
+// each run to its measured endpoints and never bridge a missing reading.
+function trendPath(readings: TrendReading[], metric: TrendMetric, x: (at: string) => number, y: (v: number) => number, raw: boolean) {
   const points = readings.map(row => row[metric] === null ? null : { x: x(row.at), y: y(row[metric]) });
-  const slopes = points.map((p, i) => {
-    const next = points[i + 1];
-    return p && next && next.x > p.x ? (next.y - p.y) / (next.x - p.x) : undefined;
-  });
-  const tangent = (i: number) => {
-    const a = slopes[i - 1], b = slopes[i];
-    if (a === undefined || b === undefined) return a ?? b ?? 0;
-    return a * b <= 0 ? 0 : 2 * a * b / (a + b);
-  };
   return points.map((p, i) => {
     if (!p) return "";
-    const prev = points[i - 1];
-    if (!prev) return "M" + p.x + " " + p.y;
-    const dx = (p.x - prev.x) / 3;
-    return ["C", prev.x + dx, prev.y + tangent(i - 1) * dx, p.x - dx, p.y - tangent(i) * dx, p.x, p.y].join(" ");
+    const prev = points[i - 1], next = points[i + 1];
+    const vertex = p.x + " " + p.y;
+    if (!prev) {
+      const start = "M" + vertex;
+      return raw || !next ? start : start + " L" + (5 * p.x + next.x) / 6 + " " + (5 * p.y + next.y) / 6;
+    }
+    if (raw) return "L" + vertex;
+    const end = next ?? p;
+    const segment = [
+      "C", (2 * prev.x + p.x) / 3, (2 * prev.y + p.y) / 3,
+      (prev.x + 2 * p.x) / 3, (prev.y + 2 * p.y) / 3,
+      (prev.x + 4 * p.x + end.x) / 6, (prev.y + 4 * p.y + end.y) / 6,
+    ].join(" ");
+    return next ? segment : segment + " L" + vertex;
   }).join(" ");
 }
 
@@ -75,8 +76,8 @@ function chartLayout(curves: TrendCurve[], metric: TrendMetric, width: number, h
   return { times, ticks, dates, x, y, dateLabel, left, right, yTop, yEnd, gap, ends };
 }
 
-export function CompTrendChart({ curves, metric, focus, onFocus, onToggle, cursor, setCursor }: {
-  curves: TrendCurve[]; metric: TrendMetric; focus?: string;
+export function CompTrendChart({ curves, metric, raw, focus, onFocus, onToggle, cursor, setCursor }: {
+  curves: TrendCurve[]; metric: TrendMetric; raw: boolean; focus?: string;
   cursor?: string; setCursor: (at?: string) => void;
   onFocus: (id?: string) => void; onToggle: (id: string) => void;
 }) {
@@ -134,7 +135,7 @@ export function CompTrendChart({ curves, metric, focus, onFocus, onToggle, curso
         const last = curve.readings.at(-1)!;
         const selected = focus === curve.id;
         const date = active && curve.readings.find(p => p.at === active);
-        const path = trendPath(curve.readings, metric, x, y);
+        const path = trendPath(curve.readings, metric, x, y, raw);
         return <g key={curve.id} className="trend-curve" opacity={focus && !selected ? .16 : 1} color={curve.color}>
           <path d={path} fill="none" stroke="currentColor" strokeWidth={selected ? 3.8 : 2.5} strokeLinejoin="round" strokeLinecap="round" />
           <path d={path} stroke="transparent" strokeWidth="12" fill="none" pointerEvents="stroke"
@@ -145,8 +146,8 @@ export function CompTrendChart({ curves, metric, focus, onFocus, onToggle, curso
             }} />
           <line x1={right} x2={width - 22} y1={y(last[metric]!)} y2={ends.find(end => end.id === curve.id)!.pos}
             stroke="currentColor" strokeWidth="1.3" strokeDasharray="2 3" opacity=".85" pointerEvents="none" />
-          {curve.readings.map((p, i) => p[metric] !== null && (p === last || date === p || !i || curve.readings[i - 1][metric] === null) &&
-            <circle key={p.at} cx={x(p.at)} cy={y(p[metric]!)} r={date === p ? 5 : p === last ? 4.5 : 3.5}
+          {curve.readings.map((p, i) => p[metric] !== null && (raw || date === p || curve.readings[i - 1]?.[metric] == null || curve.readings[i + 1]?.[metric] == null) &&
+            <circle key={p.at} cx={x(p.at)} cy={y(p[metric]!)} r={date === p ? 5 : p === last ? 4.5 : raw ? 2.8 : 3.5}
               stroke="var(--panel)" strokeWidth={1.25} fill="currentColor" pointerEvents="none" />)}
         </g>;
       })}

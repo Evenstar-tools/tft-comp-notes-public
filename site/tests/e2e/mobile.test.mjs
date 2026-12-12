@@ -86,6 +86,16 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         assert.equal(await panel.getByRole("button", { name: "表现分", pressed: true }).count(), 1);
         const end = panel.locator(".trend-end").last();
         await end.click();
+        const lastCurve = plot.locator(".trend-curve").last();
+        const endpoint = () => lastCurve.locator("circle").last().evaluate(el => [el.getAttribute("cx"), el.getAttribute("cy")]);
+        const before = await endpoint();
+        await panel.getByRole("button", { name: "实测", exact: true }).click();
+        await panel.getByRole("button", { name: "实测", pressed: true }).waitFor();
+        assert.equal(await plot.locator(".trend-curve").count(), 10);
+        assert.equal(await plot.locator(".trend-curve path[d*='C']").count(), 0);
+        assert.deepEqual(await endpoint(), before);
+        await panel.getByRole("button", { name: "平滑", exact: true }).click();
+        await panel.getByRole("button", { name: "平滑", pressed: true }).waitFor();
         assert.equal(await panel.locator(".trend-row[aria-expanded=true]").count(), 1);
         await end.click();
         await plot.press("ArrowLeft");
