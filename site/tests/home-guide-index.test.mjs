@@ -16,9 +16,11 @@ test("the compressed index round-trips the public payload and invalidates with i
     reroll: { stages: [], advice: {}, added: [], corrected: [] },
     teams: [{ id: "main", notes: "打法", pieces: [{ instanceId: "0", position: 26, stars: 2, unitId: "jhin", items: ["rageblade"] }] }],
   };
-  const index = { sections: [guide], heroSections: [], ownerHome: { intro: "已发布的首页短评" } };
+  const index = {
+    sections: [guide], heroSections: [], ownerHome: { intro: "已发布的首页短评" },
+    overview: { comps: [], tierByBoard: { main: "t0" }, featuresByBoard: {} },
+  };
   const trends = { ...index, trends: { scope: "测试服", days: [], tracks: [], patches: [], discoveries: [] } };
-  const wall = { ...index, overview: { comps: [], tierByBoard: { main: "t0" }, featuresByBoard: {} } };
   const current = { id: "published", revision: 7 };
   const template = { [guide.id]: { blocks: guide.blocks, rerollJson: JSON.stringify(guide.reroll), boards: { main: guide.teams[0] } } };
   const packed = packedHomeGuideIndex(current, () => index, template);
@@ -29,7 +31,6 @@ test("the compressed index round-trips the public payload and invalidates with i
   assert.deepEqual(decodeHomeGuideIndex(packed, template), index);
   assert.equal(packedHomeGuideIndex(current, () => assert.fail("same snapshot should reuse its payload"), template), packed);
   assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => trends, template, "trends"), template), trends);
-  assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => wall, template, "tier-wall"), template), wall);
   assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => assert.fail("library cache should stay separate"), template), template), index);
 
   const edited = { ...index, sections: [{ ...guide, title: "新版四古典乐烬",

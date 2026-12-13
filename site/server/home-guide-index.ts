@@ -4,7 +4,7 @@ import type { HomeGuideIndex, HomeGuideTemplate, PackedHomeGuideIndex } from "..
 
 // Published snapshots are replaced when the publication changes. Cache the
 // public payload by snapshot object so a new publication is encoded immediately.
-type HomeIndexView = "library" | "trends" | "tier-wall";
+type HomeIndexView = "library" | "trends";
 const packedIndexes = new WeakMap<Publication, Partial<Record<HomeIndexView, string>>>();
 
 export function packedHomeGuideIndex(publication: Publication, build: () => HomeGuideIndex, template: HomeGuideTemplate, view: HomeIndexView = "library"): string {

@@ -136,7 +136,6 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const heroGuides = guides.filter(section => section.category === heroAugmentCategory);
   const showingHeroAugments = filters.view === "hero-augments";
   const showingTrends = filters.view === "comp-trends";
-  const showingTiers = filters.view === "tier-wall";
   const regularGuides = guides.filter(section => section.category !== heroAugmentCategory);
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
@@ -151,14 +150,15 @@ async function HomeContent({ publication, query, filters, fromItem }: {
         { systemOnly: true }), guideFeaturesForSystem, guideUnrankedSample);
     homeOverviews.set(live, overview);
   }
-  const placements = live?.ownerHome?.tierPlacements;
-  const placed = overview ? placeOverviewComps(overview.comps, overview.unranked, placements) : undefined;
-  const placedTiers = overview && placed ? placedTierByBoard(overview.tierByBoard, placed, overview.boardsById, placements) : undefined;
   return (
     <div className="home-library">
       {live && homeSeason && guides.length ? (
         <>
-          <PublishedGuideList index={packedHomeGuideIndex(live, () => ({
+          <PublishedGuideList index={packedHomeGuideIndex(live, () => {
+            const placements = live.ownerHome?.tierPlacements;
+            const placed = overview ? placeOverviewComps(overview.comps, overview.unranked, placements) : undefined;
+            const placedTiers = overview && placed ? placedTierByBoard(overview.tierByBoard, placed, overview.boardsById, placements) : undefined;
+            return {
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               recommendations,
@@ -166,15 +166,13 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               cardCopies: homepageCardCopies(live),
               ownerHome: live.ownerHome,
               retainedHomeSelections: live.retainedHomeSelections,
-              ...(showingTiers ? { overview: overview ? publicOverview(overview, placedTiers) : undefined } : {
-                overviewTiers: placedTiers,
-                overviewFeatures: overview?.featuresByBoard,
-              }),
+              overview: overview ? publicOverview(overview, placedTiers) : undefined,
               // Families keep their features when the owner takes them off the wall; only the tier label follows the placement.
               overviewFamilies: overview && placed ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
                 .map(({ id, features }) => [id, { tier: placed.comps.find(comp => comp.id === id)?.tier ?? "unranked", features }])) : undefined,
               ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
-            }), homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : showingTiers ? "tier-wall" : "library")}
+            };
+          }, homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : "library")}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
             patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />
