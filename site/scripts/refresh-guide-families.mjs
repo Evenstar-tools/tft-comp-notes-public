@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { changeSignals, compatibleFamilyBoard, exactFamilyBoardSignature, heroAugmentSourceUnits, makeReviewQueue, matchBoundCluster, sourceProfile } from "./family-review.mjs";
 import { crossCheck } from "./family-evidence.mjs";
 import { saveCompTrendBatch } from "./refresh-comp-trends.mjs";
-import { familyIsolationLimit, isolationCapacity, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
+import { isolationCapacity, refreshCohort, loadLookup } from "./refresh-cohort.mjs";
 import { refreshNativeGuideConditions } from "./native-guide-conditions.mjs";
 import { rankFromUrl } from "../domain/rank-scope.mjs";
 
@@ -255,9 +255,8 @@ for (const entry of queue.normal) entry.verification = crossCheck(evidence,entry
 const reviewSnapshot={...observation,...delta,review,queue,matchQueue:observation.queue,catalogPublishedAt:catalog.publishedAt,
   catalogBoards:publicBoards.length,sourceUrl,statsUrl};
 await writeJson(reviewPath,reviewSnapshot);
-const capacity = isolationCapacity(isolatedBindings.length, bindings.rows.length);
+const { count, limit, held: holds, summary: capacity } = isolationCapacity(isolatedBindings, bindings.rows);
 // Only export public binding fields. The complete local review includes the catalog, URLs and raw groups.
-const holds = new Set(bindings.rows.filter(row => row.reviewHold).map(row => row.clusterId));
 const diagnostics = review.filter(row => row.status === "待复核" || modelChanged)
   .map(({ id, guide, reason, roster, sourceCarries, added, removed }) => ({
     id, guide, reason, roster, sourceCarries, added, removed, reviewHold: holds.has(id),
@@ -271,9 +270,8 @@ const inGrace = Date.parse(updatedAt) >= patchStart && Date.parse(updatedAt) < p
 if (modelChanged || (!rows.length && !(inGrace && smallSamples.length))) {
   throw Error("没有可沿用的体系映射。请查复核清单并校对新模型后重跑。");
 }
-const limit = familyIsolationLimit(bindings.rows.length);
-if (isolatedBindings.length > limit) {
-  throw Error(`待复核体系 ${isolatedBindings.length} 项超过本批隔离上限 ${limit}。复核清单已写入，保留上一批战绩快照。`);
+if (count > limit) {
+  throw Error(`待复核体系 ${count} 项超过本批隔离上限 ${limit}。复核清单已写入，保留上一批战绩快照。`);
 }
 await writeJson(historyPath,{latest:observation,previous:previous ?? null});
 rows.sort((a,b)=>a.mean-b.mean || b.games-a.games || a.clusterId.localeCompare(b.clusterId));

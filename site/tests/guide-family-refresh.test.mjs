@@ -76,7 +76,7 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   write("catalog.json", { seasonId, boards });
   const groups = { "430014": { units_string: vayne.map(apiId).join(", "), builds: [build("Vayne")] } };
   if (isolated) for (const row of mapped.slice(2)) {
-    if (isolated === 4 && row.clusterId === "430102") continue;
+    if (Number(row.clusterId) >= 430102 && Number(row.clusterId) < 430100 + isolated - 1) continue;
     groups[row.clusterId] = groups["430014"];
   }
   const unchangedRoster = recovering || reviewHold || roleOnly || mainBoardChanged || ownerRosterChanged || incompatibleVariants;
@@ -212,16 +212,16 @@ test("the collector still fails the batch on a new model", t => {
   assert.equal(read("trends.json").batches.length, 1);
 });
 
-test("three held or drifting groups warn, a fourth stops the batch with a public review list", async t => {
-  for (const isolated of [3, 4]) await t.test(String(isolated), sub => {
+test("two owner holds do not block two drifts, but a fourth drift still stops publication", async t => {
+  for (const isolated of [4, 5, 6]) await t.test(String(isolated), sub => {
     const { read, hasStats, result } = collect(sub, { isolated });
     const report = read("diagnostics/review.json");
     assert.equal(report.review.length, isolated);
     assert.equal(report.review.filter(row => row.reviewHold).length, 2);
-    assert.match(report.capacity, /剩余 0/);
-    assert.equal(result.status, isolated === 3 ? 0 : 1, result.stderr);
-    assert.equal(hasStats, isolated === 3);
-    if (isolated === 4) assert.equal(read("trends.json").batches.length, 1);
+    assert.ok(report.capacity.includes(`站主暂缓 2 项，漂移隔离 ${isolated - 2}/3，剩余 ${Math.max(0, 5 - isolated)}`));
+    assert.equal(result.status, isolated <= 5 ? 0 : 1, result.stderr);
+    assert.equal(hasStats, isolated <= 5);
+    if (isolated === 6) assert.equal(read("trends.json").batches.length, 1);
   });
 });
 

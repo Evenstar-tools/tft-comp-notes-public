@@ -44,14 +44,15 @@ const git = (...args) => run("git", args);
 const gh = (...args) => run("gh", [...args, "--repo", `github.com/${repository}`]);
 const pullRequest = url => JSON.parse(gh("pr", "view", url, "--json", prFields));
 
-export function refreshPrBody({ profile, current, family, receipt, runUrl }) {
+export function refreshPrBody({ profile, current, family, bindings, receipt, runUrl }) {
+  const { summary, held } = isolationCapacity(family.isolatedBindings ?? [], bindings.rows);
   const isolated = (family.isolatedBindings ?? []).map(row =>
-    "- " + describeIsolatedFamily(row).replace(/\s+/g, " ").replaceAll("@", "＠").replace(/[\\`*_{}\[\]<>]/g, "\\$&"));
+    (held.has(row.clusterId) ? "- 站主暂缓恢复 · " : "- ") + describeIsolatedFamily(row).replace(/\s+/g, " ").replaceAll("@", "＠").replace(/[\\`*_{}\[\]<>]/g, "\\$&"));
   return [
     `本批自动采集 ${profile}。版本 ${current.label}，构建 ${current.build}，采样时间 ${family.updatedAt}。`,
     `采集模块 ${receipt.modules.join("、")}。先核对逐盘查询和正式盘，再按当前主线通过完整 CI 后合并。`,
     isolated.length && ["### 本轮隔离体系", "",
-      isolationCapacity(isolated.length, family.rows.length + (family.smallSamples?.length ?? 0) + isolated.length),
+      summary,
       "", ...isolated].join("\n"),
     runUrl && `[采集运行及回执](${runUrl})`,
   ].filter(Boolean).join("\n\n");
@@ -165,6 +166,7 @@ async function main() {
   verifyCandidateChanges(manifest, profile, base, changes);
   if (!changes.length) throw new Error("候选附件与待发布的工作树没有对应的数据变更");
   const family = await readJson(new URL("../data/guide-family-stats.json", import.meta.url));
+  const bindings = await readJson(new URL("../data/guide-family-map.json", import.meta.url));
   const firstConflict = await publishedBoardQueryConflict(current, boardPlan);
   if (firstConflict) throw new Error(firstConflict + "，需按最新实盘重采");
 
@@ -192,7 +194,7 @@ async function main() {
   let url;
   try {
     const bodyFile = join(directory, "body.md");
-    await writeFile(bodyFile, refreshPrBody({ profile, current, family, receipt, runUrl }), "utf8");
+    await writeFile(bodyFile, refreshPrBody({ profile, current, family, bindings, receipt, runUrl }), "utf8");
     url = gh("pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", bodyFile).trim();
   } finally {
     await rm(join(directory, "body.md"), { force: true });

@@ -5,6 +5,7 @@ import { hostname } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { isolationCapacity } from "../scripts/refresh-cohort.mjs";
 import { homeRecommendationEligible } from "../domain/guide-family-stats.ts";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
@@ -55,9 +56,10 @@ function reserveFixtureIsolationSlot(cwd) {
   const file = join(cwd, "data", "guide-family-stats.json");
   const family = readJson(file);
   const { rows: bindings } = readJson(join(cwd, "data", "guide-family-map.json"));
-  const limit = Math.min(3, Math.max(1, Math.floor(bindings.length / 5)));
-  if ((family.isolatedBindings?.length ?? 0) < limit) return;
-  const { clusterId } = family.isolatedBindings.pop();
+  const { count, limit, held } = isolationCapacity(family.isolatedBindings ?? [], bindings);
+  if (count < limit) return;
+  const index = family.isolatedBindings.findIndex(row => !held.has(row.clusterId));
+  const [{ clusterId }] = family.isolatedBindings.splice(index, 1);
   const binding = bindings.find(row => row.clusterId === clusterId);
   assert.ok(binding, "The isolated fixture must reference a real binding");
   const sample = { ...binding, places: Array(8).fill(0), games: 0, mean: null, winRate: null, topFourRate: null };

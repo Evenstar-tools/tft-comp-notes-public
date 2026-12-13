@@ -97,8 +97,8 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
     ...(usableReview?.model === family.model ? usableReview?.isolatedBindings ?? [] : [])]
     .map(row => [row.clusterId, row]));
   if (isolated.size) {
-    const capacity = isolationCapacity(isolated.size, bindings?.rows?.length ?? family.rows.length + isolated.size);
-    const held = new Set(bindings?.rows?.filter(row => row.reviewHold).map(row => row.clusterId));
+    const { summary: capacity, held } = isolationCapacity([...isolated.values()],
+      bindings?.rows ?? [...family.rows, ...(family.smallSamples ?? []), ...isolated.values()]);
     alerts.push(...Array.from(isolated.values(), (row, i) =>
       (i ? "" : capacity + "。") + describeIsolatedFamily(row) + (held.has(row.clusterId) ? "（站主暂缓恢复）" : "")));
   }

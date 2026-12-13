@@ -634,9 +634,13 @@ test("auto-refresh continuity blocks dropped bindings, baseline losses, and inco
     bindings, trend, familyChanged: true,
   }), /仍包含隔离体系采样点/);
   assert.throws(() => verifyFamilyContinuity(baseline, { ...isolatedViego, rows: candidate.rows }, { bindings }), /仍有现行战绩/);
-  assert.throws(() => verifyFamilyContinuity(baseline, { ...isolatedViego,
-    isolatedBindings: [...isolatedViego.isolatedBindings, { clusterId: "429018" }],
-  }, { bindings }), /超过上限/);
+  const twoIsolated = { ...isolatedViego, rows: baseRows.slice(2),
+    isolatedBindings: [...isolatedViego.isolatedBindings, { clusterId: "429018", reviewHold: true }] };
+  assert.throws(() => verifyFamilyContinuity(baseline, twoIsolated, { bindings }), /超过上限/);
+  const withHold = { ...bindings, rows: bindings.rows.map(row =>
+    row.clusterId === "429018" ? { ...row, reviewHold: true } : row) };
+  assert.doesNotThrow(() => verifyFamilyContinuity(baseline, twoIsolated, { bindings: withHold }));
+  assert.throws(() => verifyFamilyContinuity(baseline, candidate, { bindings: withHold }), /必须保持隔离/);
 
   const older = { batchId: "old", clusterId: "429002" };
   const middle = { batchId: "middle", clusterId: "429002" };
