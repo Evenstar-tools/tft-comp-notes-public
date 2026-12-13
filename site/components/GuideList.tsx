@@ -255,6 +255,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const url = new URL(home, window.location.href);
     const current = new URLSearchParams(window.location.search);
     if (current.get("ownerEdit") === "1") url.searchParams.set("ownerEdit", "1");
+    if (showingTrends && current.has("trend")) url.searchParams.set("trend", current.get("trend")!);
     if (url.searchParams.get("view") === "tier-wall" && current.get("layout") === "cost") url.searchParams.set("layout", "cost");
     if (homeUrl.current !== home && hash.startsWith("#guide-card-")) {
       url.hash = "";
@@ -1642,13 +1643,12 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       placements={tierPlacements} editing={canEditCopy} onMove={moveTier}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
-      {compTrendPanelPaused
-        // Old #comp-trends links and guide returns land on the artifact ranking while the chart is paused.
-        ? <div id="comp-trends">{artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}</div>
-        : <>
-          {trendModel ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} /> : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>}
-          {artifactRanking && <ArtifactTrendRanking ranking={artifactRanking} />}
-        </>}
+      {!compTrendPanelPaused && (trendModel
+        ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} hasArtifacts={!!artifactRanking} />
+        : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>)}
+      {artifactRanking && (compTrendPanelPaused
+        ? <div id="comp-trends"><ArtifactTrendRanking ranking={artifactRanking} /></div>
+        : <ArtifactTrendRanking ranking={artifactRanking} />)}
     </>}
     {!showingOverview && <>
     {showTiers && <div className="home-archive-tools">

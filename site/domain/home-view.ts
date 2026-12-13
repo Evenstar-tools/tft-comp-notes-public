@@ -1,7 +1,7 @@
 import type { GuideFilters } from "./guide-reading.ts";
 
-/** The comp trend chart is paused while it compares poorly with other sites; the tab keeps its URL and shows the artifact ranking. */
-export const compTrendPanelPaused = true;
+/** Keep the artifact ranking and existing deep links available if trends need to pause. */
+export const compTrendPanelPaused = false;
 
 export const homeTabs = [
   { id: "recommended", label: "本版推荐", filters: { sort: "recommended" } },

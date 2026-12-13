@@ -1,88 +1,68 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import dynamic from "next/dynamic";
+import { useEffect, useId, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, CircleHelp, ListFilter, Search, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
-import type { Observation, PlotLine } from "./CompTrendChart";
-import { hasTrendComparison, selectTrendWindow, trendPatchLabel, trendSegmentConnections, type CompTrendModel, type TrendDiscovery, type TrendTrack } from "@/domain/comp-trends";
+import { formatTrendMetric, trendIsRate, publishedTrendPoint, selectTrendRows, trendPatchLabel, trendReadings, type CompTrendModel, type TrendDiscovery,
+  type TrendMetric, type TrendOrder, type TrendReading } from "@/domain/comp-trends";
 import { overviewGuideHref } from "@/domain/comp-overview";
 import { rankLabel } from "@/domain/rank-scope.mjs";
 import { beijingDateTime } from "@/lib/beijing-time";
+import { CompTrendChart } from "./CompTrendChart";
 import "./comp-trend-panel.css";
 
-const CompTrendChart = dynamic(() => import("./CompTrendChart").then(module => module.CompTrendChart), {
-  ssr: false,
-  loading: () => <p className="comp-trend-loading" role="status">正在加载趋势图…</p>,
-});
-const tftableUrl = "https://tftable.cc/meta";
-const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const archiveDay = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", timeZone: "UTC" });
-const beijingDay = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", timeZone: "Asia/Shanghai" });
-const trackColors = [
-  "var(--trend-red)", "var(--trend-blue)", "var(--trend-gold)", "var(--trend-purple)", "var(--trend-green)",
-  "var(--trend-orange)", "var(--trend-pink)", "var(--trend-gray)", "var(--trend-brown)", "var(--trend-cyan)",
-];
+const labels = { score: "表现分", mean: "均名", topFourRate: "前四率", winRate: "登顶率", pickRate: "出场率" };
+const metrics = Object.keys(labels) as TrendMetric[];
+const colors = ["#176dce", "#d04a24", "#008169", "#8547c2", "#ae7400", "#c03680", "#47851b", "#5964b6", "#9d503b", "#007f9c"];
+const styles = ["低费慢搜", "84", "95"] as const;
+const trendOrders = { value: "当前", up: "上升", down: "下降" };
 
-function makePlot(days: string[], tracks: TrendTrack[]) {
-  const observations = new Map<number, Observation>(days.map(at => {
-    const time = Date.parse(at);
-    const day = Math.floor(time / 86_400_000) * 86_400_000;
-    return [time, { time, day, points: new Map(), values: {} }];
-  }));
-  const lines: PlotLine[] = [];
-  const colors = new Map<string, string>();
-  const visibleDays = new Set(days);
-  const connections = tracks.flatMap((track, index) => trendSegmentConnections(track, visibleDays)
-    .map(link => ({ ...link, color: trackColors[index] })));
-  const chartStart = Date.parse(days[0]);
-  for (const [index, track] of tracks.entries()) {
-    const color = trackColors[index];
-    colors.set(track.id, color);
-    let line: PlotLine | undefined;
-    let segment: string | undefined;
-    const firstTime = Date.parse(track.points[0].at);
-    for (const point of track.points) {
-      const row = observations.get(Date.parse(point.at));
-      if (!row) continue;
-      if (!line || segment !== point.segment) {
-        line = { key: "s" + lines.length, trackId: track.id, name: track.name, color, pointCount: 0,
-          firstDay: row.time === firstTime && firstTime > chartStart ? row.day : undefined };
-        lines.push(line);
-        segment = point.segment;
-      }
-      row.points.set(track.id, point);
-      row.values[line.key] = point.strength;
-      line.pointCount += 1;
-    }
-  }
-  return { rows: [...observations.values()].sort((a, b) => a.time - b.time), lines, colors, connections };
+function Portraits({ board }: { board: { image?: string; secondary?: string } }) {
+  return board.image && <span className="trend-portraits">
+    <img src={board.image} alt="" decoding="async" />
+    {board.secondary && <img src={board.secondary} alt="" decoding="async" />}
+  </span>;
 }
 
-function trendReadout(tracks: TrendTrack[], row: Observation | undefined) {
-  return tracks.map(track => ({ track, point: row?.points.get(track.id) }))
-    .sort((a, b) => (b.point?.strength ?? -1) - (a.point?.strength ?? -1));
+function ScoreRule() {
+  return <details className="trend-score-rule" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+  }}>
+    <summary>100 分为全场平均 <CircleHelp size={15} /></summary>
+    <div>
+      <strong>表现分怎么算？</strong>
+      <p>每超过一人得 1 分，进前四加 2 分，登顶再加 1 分。第一名得 10 分，第四名得 6 分，第五名得 3 分。</p>
+      <p>八人平均得 4.625 分，折算成 100 分。满 500 场时，110 分代表局均得分比全场高 10%。</p>
+      <p>不足 100 场不展示。100 至 499 场只保留部分分差，例如 250 场保留一半。出场率不计分。</p>
+    </div>
+  </details>;
+}
+const timestamp = (at: string) => beijingDateTime.format(new Date(at));
+
+function formatChange(change: number | undefined, metric: TrendMetric) {
+  if (change === undefined) return "—";
+  if (change === 0) return "持平";
+  const value = Math.abs(change).toFixed(metric === "mean" ? 2 : 1);
+  return (change < 0 ? "−" : "+") + value;
 }
 
-function TrendTooltip({ row, tracks, colors, focused, onPreview }: {
-  row?: Observation; tracks: TrendTrack[]; colors: Map<string, string>; focused?: string;
-  onPreview: (time: number | undefined) => void;
+function TrendHistory({ readings, metric, href, from, source, prior }: {
+  readings: TrendReading[]; metric: TrendMetric; href?: string; from: string; source?: string; prior?: string;
 }) {
-  const time = row?.time;
-  useEffect(() => {
-    onPreview(time);
-    return () => onPreview(undefined);
-  }, [time, onPreview]);
-
-  if (!row) return null;
-  return <div className="comp-trend-tooltip">
-    <strong>{archiveDay.format(row.day)} · 综合表现</strong>
-    <ul>{trendReadout(tracks, row).map(({ track, point }) =>
-      <li key={track.id} className="comp-trend-tooltip-row" data-focused={track.id === focused || undefined}>
-        <span className="comp-trend-track-mark" style={{ "--trend-track": colors.get(track.id) } as CSSProperties} aria-hidden="true" />
-        <span>{track.name}</span>
-        <b>{point?.strength.toFixed(2) ?? "—"}</b>
-      </li>)}</ul>
+  return <div className="trend-history">
+    <div className="trend-history-scroll"><table>
+      <thead><tr><th>北京时间</th>{metrics.map(key => <th key={key} data-active={key === metric}>{labels[key]}</th>)}<th>场次</th></tr></thead>
+      <tbody>{readings.slice().reverse().map(reading => <tr key={reading.at} data-prior={reading.at === prior}>
+        <th scope="row"><time dateTime={reading.at}>{timestamp(reading.at)}</time></th>
+        {metrics.map(key => <td key={key} data-active={key === metric}>{formatTrendMetric(reading, key)}</td>)}
+        <td>{formatGameCount(reading.games)}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <div>
+      {source && <a href={source} target="_blank" rel="noopener">MetaTFT <ArrowUpRight size={14} /></a>}
+      {href && <a href={overviewGuideHref(href, from)}>查看攻略 <ChevronRight size={15} /></a>}
+    </div>
   </div>;
 }
 
@@ -101,193 +81,293 @@ function DiscoveryCard({ item, from }: { item: TrendDiscovery; from: string }) {
   </li>;
 }
 
-export function CompTrendPanel({ model, from }: { model: CompTrendModel; from: string }) {
+function CurvePicker({ options, selected, onApply, metric }: {
+  options: ReturnType<typeof selectTrendRows>; selected: string[]; metric: TrendMetric;
+  onApply: (ids: string[]) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState<string[]>([]);
+  const [group, setGroup] = useState("");
+  const words = query.toLowerCase().trim().split(/\s+/);
+  const matches = options.filter(({ track, point }) => {
+    const board = point.board ?? track;
+    if (group && board.playstyle !== group) return false;
+    const names = [board.name, track.name, ...(track.searchNames ?? [])].join(" ").toLowerCase();
+    return words.every(word => names.includes(word));
+  });
+  return <>
+    <button type="button" aria-haspopup="dialog" aria-pressed={selected.length > 0}
+      aria-label="自选阵容" onClick={() => {
+        setQuery("");
+        setGroup("");
+        setDraft(selected.filter(id => options.some(row => row.track.id === id)));
+        dialog.current?.showModal();
+        dialog.current?.querySelector("input")?.focus();
+      }}>
+      <ListFilter size={15} aria-hidden="true" />自选<span className="trend-wide">阵容</span>
+    </button>
+    <dialog className="trend-picker" ref={dialog} aria-label="自选阵容"
+      onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+      <div>
+        <header><strong>自选阵容</strong><button aria-label="关闭自选" type="button" onClick={() => dialog.current?.close()}><X size={18} /></button></header>
+        <div className="trend-search">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" aria-label="搜索对比阵容" placeholder="搜阵容、主 C 或别名" value={query} onChange={e => setQuery(e.target.value)} />
+        </div>
+        <div className="trend-tabs" role="group" aria-label="按打法自选">
+          {["", ...styles].map(style => <button type="button" key={style} aria-pressed={group === style} onClick={() => setGroup(style)}>
+            {style || "全部"}
+          </button>)}
+        </div>
+        {draft.length > 0 && <div className="trend-chosen">
+          {draft.map(id => {
+            const row = options.find(item => item.track.id === id);
+            if (!row) return null;
+            const board = row.point.board ?? row.track;
+            return <button type="button" key={id} aria-label={"移除" + board.name} title={board.name}
+              onClick={() => setDraft(draft.filter(key => key !== id))}>
+              {board.image ? <img src={board.image} alt="" /> : board.name}<X size={12} />
+            </button>;
+          })}
+        </div>}
+        <ul>
+          {matches.map(({ track, point }) => {
+            const checked = draft.includes(track.id);
+            const board = point.board ?? track;
+            return <li key={track.id}>
+              <label>
+                <input type="checkbox" checked={checked} disabled={!checked && draft.length >= 10}
+                  onChange={() => setDraft(checked ? draft.filter(id => id !== track.id) : [...draft, track.id])} />
+                <Portraits board={board} />
+                <span>{board.name}</span>
+                <small>{labels[metric]} {formatTrendMetric(point, metric)}</small>
+              </label>
+            </li>;
+          })}
+          {!matches.length && <li className="comp-trend-empty">没有匹配的阵容</li>}
+        </ul>
+        <footer>
+          <button type="button" onClick={() => setDraft([])} disabled={!draft.length}>清空</button>
+          <span>已选 {draft.length} / 10</span>
+          <button type="button" disabled={!draft.length} onClick={() => { onApply(draft); dialog.current?.close(); }}>查看走势</button>
+        </footer>
+      </div>
+    </dialog>
+  </>;
+}
+
+export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrendModel; from: string; hasArtifacts: boolean }) {
   const id = useId();
-  const [filter, setFilter] = useState("top");
-  const [page, setPage] = useState(0);
-  const [focused, setFocused] = useState<string>();
+  const params = useSearchParams();
+  const [column, sort, scope, date, selection, cost, mode] = (params.get("trend") ?? "").split(",");
+  const raw = mode === "raw";
+  const metric = metrics.find(key => key === column) ?? "score";
+  const order: TrendOrder = sort === "down" || sort === "up" ? sort : "value";
+  const picks = selection || "5";
+  const limit = picks === "10" ? 10 : 5;
   const [hovered, setHovered] = useState<string>();
-  const [selectedTime, setSelectedTime] = useState<number>();
-  const [previewTime, setPreviewTime] = useState<number>();
-  const ranked = model.tracks;
+  const [cursor, setCursor] = useState<string>();
+  const [expanded, setExpanded] = useState<string>();
+  const snapshots = model.snapshots ?? [];
+  const snapshot = snapshots.find(sample => sample.at === date) ?? snapshots.at(-1);
+  const at = snapshot?.at ?? "";
+  const current = at === model.days.at(-1);
+  const active = model.tracks.filter(track => publishedTrendPoint(track, at));
+  const costs = [...new Set(active.flatMap(track => publishedTrendPoint(track, at)?.board?.costs ?? track.costs))].sort((a, b) => a - b);
+  const recommended = current && active.some(track => track.recommended);
+  const groups = [["all", "全部"], ...(recommended ? [["recommended", "本版推荐", "推荐"]] : []),
+    ...styles.map(style => ["style:" + style, style, style === "低费慢搜" ? "慢搜" : style])];
+  const filter = groups.find(([key]) => key === scope)?.[0] ?? "all";
+  // Older links used the single filter slot for the carry cost.
+  const fee = costs.find(value => value === Number(cost || (scope?.startsWith("cost:") && scope.slice(5))));
+  const rows = selectTrendRows(active, at, metric, order, filter, fee);
+  const options = selectTrendRows(active, at, metric, "value", "all");
+  const customIds = [...new Set(picks.split("~"))].filter(id => model.tracks.some(t => t.id === id)).slice(0, 10);
+  const custom = customIds.length > 0;
+  const visible = custom
+    ? order === "value" ? customIds.flatMap(id => rows.find(row => row.track.id === id) ?? [])
+      : rows.filter(row => customIds.includes(row.track.id))
+    : rows.slice(0, limit);
+  // Keep the same colors for the leading comps across metrics, dates and filters.
+  const colorOrder = selectTrendRows(model.tracks, model.days.at(-1) ?? "", "score", "value", "all")
+    .slice(0, colors.length).map(row => row.track.id);
+  const spare = colors.filter((_, i) => !visible.some(row => row.track.id === colorOrder[i]));
+  const curves = visible.map(({ track, point }) => {
+    const color = colors[colorOrder.indexOf(track.id)] ?? spare.shift()!;
+    const board = point.board ?? track;
+    return {
+      id: track.id, image: board.image, name: board.name, secondary: board.secondary,
+      color: "light-dark(" + color + ", color-mix(in srgb, " + color + " 70%, white))",
+      readings: trendReadings(track, point),
+    };
+  });
+  const highlighted = curves.find(curve => curve.id === (hovered ?? expanded));
+  const inspected = highlighted?.readings.find(point => point.at === (cursor ?? at));
+  function toggle(id: string) {
+    setCursor(undefined);
+    setExpanded(current => current === id ? undefined : id);
+  }
+  const back = new URL(from, "https://tft.local");
+  if (params.has("trend")) back.searchParams.set("trend", params.get("trend")!);
+  const returnPath = back.pathname + back.search + back.hash;
   const discoveryGroups = new Map<string, TrendDiscovery[]>();
   for (const item of model.discoveries) {
+    if (item.at > at || item.patch !== snapshot?.patch) continue;
     const key = [item.at.slice(0, 10), item.patch, item.sampleScope].join("|");
     const items = discoveryGroups.get(key);
     if (items) items.push(item);
     else discoveryGroups.set(key, [item]);
   }
-  const hasRecommendations = ranked.some(track => track.recommended);
-  const activeFilter = filter === "recommended" && !hasRecommendations ? "top" : filter;
-  const { tracks: matches, days } = useMemo(() => selectTrendWindow(ranked, activeFilter, model.days, "strength"), [ranked, activeFilter, model.days]);
-  const pageSize = trackColors.length;
-  const pageIndex = Math.min(page, Math.max(0, Math.ceil(matches.length / pageSize) - 1));
-  const firstTrack = pageIndex * pageSize;
-  const visible = useMemo(() => matches.slice(firstTrack, firstTrack + pageSize), [matches, firstTrack, pageSize]);
-  const pinned = visible.find(track => track.id === focused);
-  const waitingForComparison = (activeFilter === "up" || activeFilter === "down") &&
-    !ranked.some(track => hasTrendComparison(track, model.days.at(-1)));
-  const { rows, lines, colors, connections } = useMemo(() => makePlot(days, visible), [days, visible]);
-  const highlighted = hovered ?? pinned?.id;
-  const activeRow = rows.find(row => row.time === selectedTime) ?? rows.at(-1);
-  const readoutRow = rows.find(row => row.time === previewTime) ?? activeRow;
-  const start = rows[0]?.time;
-  const end = rows.at(-1)?.time;
-  const plotDay = (at: string) => Math.floor(Date.parse(at) / 86_400_000) * 86_400_000;
-  const marks = [...model.patches.map(patch => ({ ...patch, label: trendPatchLabel(patch.label), hotfix: trendPatchLabel(patch.label).endsWith("热补") })),
-    ...(model.rankChanges ?? []).map(change => ({ ...change, hotfix: true }))]
-    .filter(mark => start !== undefined && end !== undefined && plotDay(mark.at) >= plotDay(new Date(start).toISOString()) &&
-      plotDay(mark.at) <= plotDay(new Date(end).toISOString()));
-  const markedDays = new Map<number, string[]>();
-  for (const mark of marks.filter(mark => mark.hotfix)) {
-    const day = plotDay(mark.at);
-    markedDays.set(day, [...(markedDays.get(day) ?? []), mark.label]);
-  }
-  const pinnedPoint = pinned && readoutRow?.points.get(pinned.id);
-  const pinnedHref = pinnedPoint?.board ? pinnedPoint.board.href : pinned?.href;
-  const pinnedStartsHere = pinnedPoint && lines.some(line => line.trackId === pinned?.id && line.firstDay === readoutRow?.day);
-  const costs = [...new Set(ranked.filter(track => track.points.at(-1)?.at === model.days.at(-1))
-    .flatMap(track => track.costs))].sort((a, b) => a - b);
-  function showPage(index: number) {
-    setPage(index);
-    setFocused(undefined);
+  function change(next: { metric?: TrendMetric; order?: string; filter?: string; date?: string; picks?: string; fee?: string; raw?: boolean }) {
+    const url = new URL(window.location.href);
+    const selection = [next.metric ?? metric, next.order ?? order, next.filter ?? filter,
+      next.date ?? (current ? "" : at), next.picks ?? picks, next.fee ?? fee ?? "", (next.raw ?? raw) ? "raw" : ""];
+    url.searchParams.set("trend", selection.join(",").replace(/,+$/, ""));
+    window.history.replaceState(null, "", url);
+    if (next.raw !== undefined) return;
+    setExpanded(undefined);
     setHovered(undefined);
+    setCursor(undefined);
   }
 
   useEffect(() => {
     if (window.location.hash === "#comp-trends") document.getElementById("comp-trends")?.scrollIntoView();
   }, []);
 
-  return <section className="comp-trend-panel" id="comp-trends" aria-labelledby={id + "-title"}>
+  return <section className="comp-trend-panel" id="comp-trends" aria-label="阵容趋势">
     <header className="comp-trend-header">
-      <div className="comp-trend-heading">
-        <h2 id={id + "-title"}>阵容趋势</h2>
-        {model.windowDays && <span className="comp-trend-window">
-          {model.sampleRank && rankLabel(model.sampleRank) + " · "}近 {model.windowDays} 天采样
-        </span>}
+      <div className="trend-metrics" role="group" aria-label="趋势指标">
+        {metrics.map(key => <button key={key} type="button" aria-pressed={key === metric}
+          onClick={() => change({ metric: key })}>{labels[key]}</button>)}
       </div>
-      {ranked.length > 0 && <select className="comp-trend-select comp-trend-filter" aria-label="筛选趋势阵容" value={activeFilter}
-        onChange={event => { setFilter(event.target.value); showPage(0); }}>
-        <option value="top">前 10 套</option>
-        {hasRecommendations && <option value="recommended">本版推荐</option>}
-        <option value="up">上升趋势</option>
-        <option value="down">下降趋势</option>
-        {costs.length > 0 && <optgroup label="主 C 费用">{costs.map(cost => <option key={cost} value={"cost:" + cost}>{cost === 5 ? "5 费及以上" : cost + " 费"}主 C</option>)}</optgroup>}
-      </select>}
+      <div className="trend-context">
+        {snapshot && <>
+          <span>{snapshot.patch} · {rankLabel(snapshot.rank)}
+            <span className="trend-window">{snapshot.windowDays === 1 ? "近 24 小时" : "近 " + snapshot.windowDays + " 天"}</span>
+          </span>
+          <select aria-label="趋势日期" value={at}
+            onChange={event => change({ date: event.target.value, filter: filter === "recommended" ? "all" : undefined })}>
+            {snapshots.slice().reverse().map(sample => <option key={sample.at} value={sample.at}>{timestamp(sample.at)}</option>)}
+          </select>
+        </>}
+        {hasArtifacts && <a href="#artifact-trends">神器榜 <ArrowDown size={14} /></a>}
+      </div>
     </header>
-    {model.currentPatchPending && ranked.length > 0 && <p className="comp-trend-empty">当前补丁暂无可比样本，显示历史观测。</p>}
-    {lines.length > 0 ?
-      <div className="comp-trend-body">
-        <div className="comp-trend-plot">
-          <div className="comp-trend-mobile-picker">
-            <select className="comp-trend-select" aria-label="选择曲线阵容" value={pinned?.id ?? ""} onChange={event => setFocused(event.target.value || undefined)}>
-              <option value="">全部曲线</option>
-              {visible.map(track => <option key={track.id} value={track.id}>{track.name}</option>)}
-            </select>
-            {pinned && readoutRow && <output aria-live="polite">
-              {archiveDay.format(readoutRow.day)} · {pinnedPoint ? pinnedPoint.strength.toFixed(2) : "无样本"}
-            </output>}
+    <div className="trend-tools">
+      <div className="trend-tabs" role="group" aria-label="筛选趋势阵容">
+        {groups.map(([key, label, short]) => <button type="button" key={key} aria-label={label} aria-pressed={filter === key}
+          onClick={() => change({ filter: key })}>
+          {short && short !== label ? <><span className="trend-wide">{label}</span><span className="trend-narrow">{short}</span></> : label}
+        </button>)}
+      </div>
+      <select aria-label="主 C 费用" value={fee ?? ""} onChange={e => change({ fee: e.target.value })}>
+        <option value="">主 C 费用</option>
+        {costs.map(cost => <option key={cost} value={cost}>{cost === 5 ? "5 费+" : cost + " 费"}主 C</option>)}
+      </select>
+      <div className="trend-tabs trend-order" role="group" aria-label="趋势排序">
+        {(["value", "up", "down"] as const).map(key => <button key={key} type="button" aria-pressed={order === key}
+          onClick={() => change({ order: key })}>{trendOrders[key]}</button>)}
+      </div>
+      <div className="trend-presets" role="group" aria-label="对比阵容">
+        {[5, 10].map(n => <button key={n} type="button" aria-label={"前 " + n + " 套"} aria-pressed={!custom && limit === n}
+          onClick={() => change({ picks: String(n) })}>前 {n}<span className="trend-wide"> 套</span></button>)}
+        <CurvePicker metric={metric} options={options} selected={custom ? customIds : []}
+          onApply={ids => change({ picks: ids.join("~"), order: "value", filter: "all", fee: "" })} />
+      </div>
+    </div>
+    {model.currentPatchPending && current && <p className="comp-trend-empty">当前补丁暂无样本，以下为历史数据。</p>}
+    {curves.length > 0 ? (
+      <div className="trend-comparison">
+        <div className="trend-plot">
+          <div className="trend-plot-header">
+            {cursor && <time dateTime={cursor}>{timestamp(cursor)}</time>}
+            {highlighted && <strong className={cursor && inspected ? "trend-touch-label" : undefined}
+              style={{ color: highlighted.color }}>{highlighted.name}　{formatTrendMetric(inspected, metric)}</strong>}
+            {!cursor && !highlighted && (metric === "score" ? <ScoreRule />
+              : <span>{metric === "mean" ? "名次越好，线越高" : labels[metric] + "走势"}</span>)}
+            {snapshot?.previousAt && !highlighted && <span className="trend-reference">对比 {timestamp(snapshot.previousAt)}</span>}
+            <div className="trend-tabs trend-line-style" role="group" aria-label="曲线显示">
+              <button type="button" aria-pressed={!raw} onClick={() => change({ raw: false })}>平滑</button>
+              <button type="button" aria-pressed={raw} onClick={() => change({ raw: true })}>实测</button>
+            </div>
           </div>
-          <div className="comp-trend-canvas">
-            <CompTrendChart rows={rows} lines={lines} connections={connections} marks={[...markedDays].map(([day, labels]) => ({ day, labels }))}
-              highlighted={highlighted} activeDay={previewTime === undefined && selectedTime !== undefined ? activeRow?.day : undefined}
-              onSelect={setSelectedTime} onHover={setHovered}
-              renderTooltip={row => <TrendTooltip row={row} tracks={visible}
-                colors={colors} focused={highlighted} onPreview={setPreviewTime} />} />
-          </div>
-          {(marks.length > 0 || lines.some(line => line.firstDay !== undefined)) && <div className="comp-trend-caption">
-            {marks.length > 0 && <div className="comp-trend-patches" aria-label="补丁与段位节点">
-              {marks.map(patch => <span key={patch.at + patch.label}>
-                <time dateTime={patch.at} title={beijingDateTime.format(new Date(patch.at)) + " 北京时间"}>{beijingDay.format(new Date(patch.at))}</time>
-                {patch.href ? <a href={patch.href}>{patch.label}</a> : patch.label}
-              </span>)}
-            </div>}
-            {lines.some(line => line.firstDay !== undefined) && <span className="comp-trend-start-key">首次收录起点</span>}
-          </div>}
+          <CompTrendChart key={metric + at + picks + filter + order + fee} curves={curves} metric={metric} raw={raw}
+            focus={highlighted?.id} onFocus={setHovered} onToggle={toggle} cursor={cursor} setCursor={setCursor} />
         </div>
-        <section className="comp-trend-legend" aria-labelledby={id + "-scores"}>
-          <div className="comp-trend-legend-heading" data-preview={previewTime !== undefined || undefined}>
-            <h3 id={id + "-scores"}>综合表现</h3>
-            <select className="comp-trend-select comp-trend-date" aria-label="趋势日期" value={readoutRow?.time}
-              onChange={event => setSelectedTime(Number(event.target.value))}>
-              {rows.map(row => <option key={row.time} value={row.time}>{archiveDay.format(row.day)}</option>)}
-            </select>
+        <div className="trend-legend">
+          <div className="trend-grid trend-labels" aria-hidden="true">
+            <span>{custom ? "自选阵容" : "阵容"}</span><span>{labels[metric]}</span>
+            <span>{cursor ? "场次" : trendIsRate(metric) ? "变化（百分点）" : "较昨日"}</span>
           </div>
-          <ul className="comp-trend-readings">
-            {trendReadout(visible, readoutRow).map(({ track, point }) => {
-              return <li key={track.id} style={{ "--trend-track": colors.get(track.id) } as CSSProperties}>
-                <button type="button" onClick={() => setFocused(pinned?.id === track.id ? undefined : track.id)}
-                  onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(track.id); }}
+          <ol className="trend-list" data-dense={visible.length > 6}>
+            {visible.map(({ track, point, change: delta, improvement }, index) => {
+              const curve = curves[index];
+              const open = expanded === track.id;
+              const reading = cursor ? curve.readings.find(r => r.at === cursor) : point;
+              return <li key={track.id}>
+                <button type="button" className="trend-grid trend-row" aria-expanded={open}
+                  aria-label={[curve.name, labels[metric], formatTrendMetric(reading, metric),
+                    cursor ? (reading ? formatGameCount(reading.games) + " 场" : "暂无数据") :
+                      "变化 " + formatChange(delta, metric) + (delta && trendIsRate(metric) ? " 个百分点" : ""), "查看历史"].join(" ")}
+                  aria-controls={open ? id + "-history" : undefined}
+                  style={{ "--curve-color": curve.color } as React.CSSProperties}
+                  data-lit={(hovered ?? expanded) === track.id}
+                  onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(track.id); }}
                   onPointerLeave={() => setHovered(undefined)}
-                  onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setHovered(track.id); }}
+                  onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setHovered(track.id); }}
                   onBlur={() => setHovered(undefined)}
-                  aria-pressed={pinned?.id === track.id} data-highlighted={highlighted === track.id || undefined}>
-                  <span className="comp-trend-track-avatar" aria-hidden="true">
-                    {track.image && <img src={track.image} width={24} height={24} alt="" loading="lazy" />}
+                  onClick={() => toggle(track.id)}>
+                  <span className="trend-name">
+                    <i />
+                    <Portraits board={curve} />
+                    <strong>{curve.name}</strong>
                   </span>
-                  <span className="comp-trend-track-name" title={point?.board?.name ?? track.name}>{track.name}</span>
-                  <small className="comp-trend-track-cost" title={track.cost !== undefined ? "首位主 C 费用" : undefined}>
-                    {track.cost !== undefined && track.cost + "费"}
-                  </small>
-                  <b title={point ? formatGameCount(point.games) + " 场 · " + point.patch : "当天无样本"}>
-                    {point?.strength.toFixed(2) ?? "—"}
-                  </b>
+                  <strong className="trend-value">{formatTrendMetric(reading, metric)}</strong>
+                  {cursor ? <span className="trend-count">{reading ? formatGameCount(reading.games) : "—"}</span>
+                    : <span className="trend-change" data-move={improvement > 0 ? "up" : improvement < 0 ? "down" : undefined}
+                    data-heat={metric === "pickRate"}>{formatChange(delta, metric)}</span>}
+                  <ChevronDown size={16} aria-hidden="true" />
                 </button>
+                {open && <div id={id + "-history"}><TrendHistory readings={curve.readings} metric={metric}
+                  href={point.board ? point.board.href : track.href} from={returnPath} source={point.sourceUrl} prior={point.previous?.at} /></div>}
               </li>;
             })}
-          </ul>
-          {matches.length > pageSize && <nav className="comp-trend-pages" aria-label="费用筛选分页">
-            <button type="button" aria-label="上一页" disabled={firstTrack === 0} onClick={() => showPage(pageIndex - 1)}>
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <span aria-live="polite">{firstTrack + 1}–{Math.min(firstTrack + pageSize, matches.length)} / {matches.length} 套</span>
-            <button type="button" aria-label="下一页" disabled={firstTrack + pageSize >= matches.length} onClick={() => showPage(pageIndex + 1)}>
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </nav>}
-          {pinned && <div className="comp-trend-focused" style={{ "--trend-track": colors.get(pinned.id) } as CSSProperties}>
-            <strong>{pinnedPoint?.board?.name ?? pinned.name}</strong>
-            {pinnedPoint ? <>
-              {pinnedStartsHere && <span className="comp-trend-start-key">首次收录起点</span>}
-              <dl>
-                <div><dt>均名</dt><dd>{pinnedPoint.mean.toFixed(2)}</dd></div>
-                <div><dt>前四率</dt><dd>{percent.format(pinnedPoint.topFourRate)}</dd></div>
-                <div><dt>登顶率</dt><dd>{percent.format(pinnedPoint.winRate)}</dd></div>
-                <div><dt>场数</dt><dd>{formatGameCount(pinnedPoint.games)}</dd></div>
-                <div><dt>补丁</dt><dd>{pinnedPoint.patch}</dd></div>
-              </dl>
-            </> : <span>当天无样本</span>}
-            {pinnedHref && <a href={overviewGuideHref(pinnedHref, from)}>查看阵容 <ChevronRight size={13} aria-hidden="true" /></a>}
-            {pinnedPoint?.sourceUrl && <a href={pinnedPoint.sourceUrl} target="_blank" rel="noopener">查看数据 <ArrowUpRight size={13} aria-hidden="true" /></a>}
-          </div>}
-        </section>
+          </ol>
+          {custom && customIds.length > visible.length && <p className="comp-trend-empty">自选 {customIds.length} 套，当前筛选显示 {visible.length} 套</p>}
+        </div>
       </div>
-      : <p className="comp-trend-empty">{waitingForComparison ? "最新观测至少需两天同口径样本"
-        : ranked.length ? "当前筛选暂无综合表现数据"
-        : "暂无可比样本"}</p>}
+    ) : <div className="comp-trend-empty trend-no-match" role="status">
+      {order !== "value" && !snapshot?.previousAt ? "缺少同口径的上一天样本。" : "该时点没有符合筛选的阵容。"}
+      {custom && options.some(row => customIds.includes(row.track.id)) ?
+        <button type="button" onClick={() => change({ filter: "all", order: "value", fee: "" })}>恢复自选</button> :
+        <button type="button" onClick={() => change({ filter: "all", order: "value", fee: "", picks: "5" })}>查看全部</button>}
+    </div>}
     <footer className="comp-trend-footer">
-      {model.discoveries.length > 0 && <details className="comp-trend-watch">
-        <summary><span>阵容线索</span><span>{model.discoveries.length} 条</span><ChevronDown size={14} aria-hidden="true" /></summary>
+      {discoveryGroups.size > 0 && <details className="comp-trend-watch">
+        <summary><span>阵容线索</span><ChevronDown size={14} aria-hidden="true" /></summary>
         {[...discoveryGroups].map(([key, items]) => {
           const { at, patch, sampleScope } = items[0];
           return <section key={key} className="comp-trend-discovery-group">
-            <h3><time dateTime={at.slice(0, 10)}>{archiveDay.format(new Date(at))}</time>
+            <h3><time dateTime={at}>{timestamp(at)}</time>
               <span>{[patch, sampleScope].filter(Boolean).join(" · ")}</span></h3>
-            <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} from={from} />)}</ul>
+            <ul>{items.map(item => <DiscoveryCard key={item.id} item={item} from={returnPath} />)}</ul>
           </section>;
         })}
       </details>}
       <div className="comp-trend-sources">
         <details className="comp-trend-method">
-          <summary>评分口径 <ChevronDown size={14} aria-hidden="true" /></summary>
+          <summary>统计口径 <ChevronDown size={14} aria-hidden="true" /></summary>
           <div>
-            <p><strong>{model.scope}</strong> · 至少 100 场 · 按 UTC 归日</p>
-            {model.note && <p>{model.note}</p>}
-            <p>质量分按均名 55%、登顶率 25%、前四率 20% 加权。均名 4.90 → 3.50、登顶率 6% → 24%、前四率 42% → 68%，各自线性映射到 0～1。</p>
-            <p>样本分 = log₁₀(max(100, 场数) ÷ 100) ÷ 3。综合表现 = 82% × 质量分 + 18% × 样本分 × 均名归一值。各项归一值、样本分和最终得分均限于 0～1。</p>
+            <p>{model.scope} · 常规体系满 100 场。时间按北京时间显示。</p>
+            <p>平滑曲线保留起点和终点。点按曲线查看原始读数，切到「实测」查看全部采样点。{snapshot?.previousAt && "对比时间为 " + timestamp(snapshot.previousAt) + "。"}</p>
+            <p>均名越低越好。出场率按该体系场次占同批选手结算数计算，反映热度。比率变化用百分点表示。</p>
+            <p>{model.note} 走势只画近 7 天连续可比的数据。自选默认按选择顺序显示。</p>
+            {[...model.patches, ...(model.rankChanges ?? [])].filter(mark => mark.at <= at).map(mark =>
+              <p key={mark.at + mark.label}>{timestamp(mark.at)} {mark.href ? <a href={mark.href}>{trendPatchLabel(mark.label)}</a> : mark.label}</p>)}
           </div>
         </details>
-        <a className="comp-trend-credit" href={tftableUrl} target="_blank" rel="noopener">
+        <a className="comp-trend-credit" href="https://tftable.cc/meta" target="_blank" rel="noopener">
           TFTable 环境趋势 <ArrowUpRight size={13} aria-hidden="true" />
         </a>
       </div>
