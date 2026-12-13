@@ -10998,7 +10998,8 @@
       "winRate": 0.12597623089983023,
       "sampleNote": "九级补弗拉基米尔的局计入；四大触另算，不并入体系均名。",
       "systemSample": true,
-      "totalFinishes": 6587111
+      "totalFinishes": 6587111,
+      "allowLowAppearance": true
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
@@ -12236,9 +12237,11 @@
         2971
       ],
       "observedOn": "2026-12-13",
-      "mean": 4.36,
+      "mean": 4.361193691780628,
       "topFourRate": 0.5196353237634135,
-      "winRate": 0.11246071519578697
+      "winRate": 0.11246071519578697,
+      "systemSample": true,
+      "totalFinishes": 6587111
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -12396,9 +12399,11 @@
         5474
       ],
       "observedOn": "2026-12-13",
-      "mean": 4.39,
+      "mean": 4.3892081863464005,
       "topFourRate": 0.5178960719806572,
-      "winRate": 0.10107416068809703
+      "winRate": 0.10107416068809703,
+      "systemSample": true,
+      "totalFinishes": 6587111
     },
     {
       "sectionId": "sample-block-1181",

@@ -112,6 +112,19 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     assert.equal(await row(guest, "unranked").count(), 0);
     assert.equal(await guest.getByRole("button", { name: /^拖动调整/ }).count(), 0);
     const guestT0 = await names(guest, "t0");
+    const traps = row(guest, "trap");
+    const preview = await names(guest, "trap");
+    assert.ok(preview.length <= 5);
+    const toggle = traps.locator("button[aria-expanded]");
+    if (await toggle.count()) {
+      await toggle.click();
+      const all = await names(guest, "trap");
+      assert.ok(all.length > preview.length);
+      const means = await traps.locator(".comp-tier-mean").allInnerTexts();
+      assert.deepEqual(preview.map(name => means[all.indexOf(name)]), means.slice(-5));
+      await toggle.click();
+      assert.deepEqual(await names(guest, "trap"), preview);
+    }
 
     const owner = await site.newPage("owner");
     await signIn(owner);
