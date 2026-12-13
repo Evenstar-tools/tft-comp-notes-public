@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
 import currentPatch from "@/data/current-patch.json";
 import { itemReference } from "@/data/item-reference";
-import type { WearerSnapshot } from "@/data/item-wearers";
+import type { ItemWearers, WearerSnapshot } from "@/data/item-wearers";
 import itemWearers from "@/.gear-index/item-wearers.json";
 import { specialItemWearers } from "@/data/special-item-wearers";
 import { guideLink } from "@/domain/guide-reading";
@@ -56,9 +56,10 @@ const categoryNames: Record<string, string> = {
 const shortItemNames = new Map(Object.entries(itemAliases).filter(([alias, name]) => name.length > 6 && alias.length < name.length)
   .map(([alias, name]) => [name, alias]));
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
-const carryRateLabel = (rate: number) => rate > 0 && rate < 0.0005 ? "<0.1%" : percent.format(rate);
+const gearRateLabel = (rate: number) => rate > 0 && rate < 0.0005 ? "<0.1%" : percent.format(rate);
 const isGlossary = (line: string) => /^(?:灼烧|重伤|技能暴击|魔抗击碎|护甲击碎)[：:]/.test(line);
 const duringLaunch = isLiveLaunchTransition(currentPatch);
+const canShowEmblems = !duringLaunch || currentEmblemSnapshot(emblemSnapshot, currentPatch);
 
 function displayCurrentWearers(snapshot: WearerSnapshot): WearerSnapshot {
   if (!duringLaunch) return snapshot;
@@ -158,7 +159,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
     return [{ entry, category, sample: gearWearerStats(row, minGames), rankedMinimum: minGames,
       rate: row.games >= minGames ? row.rate : undefined, trait: "" }];
   }) : [];
-  if (reverse && group === "all" && !period && (!duringLaunch || currentEmblemSnapshot(emblemSnapshot, currentPatch))) {
+  if (reverse && group === "all" && !period && canShowEmblems) {
     for (const [trait, stats] of filterEmblems(query)) {
       const entry = itemMap.get(emblemItemId(trait));
       const holder = stats.holders.find(row => row.unitId === filters.wearer);
@@ -399,7 +400,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
               </span>
               <span className="gear-rank-number" data-tone={placementTone(sample.mean, sample.games, rankedMinimum)}>{sample.mean?.toFixed(2)}</span>
               {hasWins && <span className="gear-rank-number">{sample.winRate != null && percent.format(sample.winRate)}</span>}
-              {hasRate && <span className="gear-rank-number gear-wearer-rate">{rate != null && carryRateLabel(rate)}</span>}
+              {hasRate && <span className="gear-rank-number gear-wearer-rate">{rate != null && gearRateLabel(rate)}</span>}
               <span className="gear-rank-number">{formatGameCount(sample.games)}</span>
             </a></div>
             {open && <div className="gear-rank-detail">
@@ -531,7 +532,12 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   const excluded = reverse ? [] : filters.excluded;
   const reference = itemReference.items[item.id];
   const snapshot = equipment?.special.items[item.id] ? equipment.special : equipment?.standard;
-  const stats = snapshot?.items[item.id];
+  // Emblems are keyed by trait and aren't included in archived equipment batches.
+  const emblem = item.category === "emblem";
+  const entry = emblem && item.traitId && !period && canShowEmblems ? emblemSnapshot.emblems[item.traitId] : undefined;
+  const stats: Pick<ItemWearers, "totalGames" | "rows"> | undefined = emblem
+    ? entry && { totalGames: entry.games, rows: entry.holders }
+    : snapshot?.items[item.id];
   const sampled = stats && visibleGearSample(item.category, stats.totalGames) ? stats : undefined;
   const minGames = snapshot ? itemSampleMinimum(item, snapshot) : Infinity;
   const showBuildQuery = item.category === "completed" && item.id !== "TFT_Item_ThiefsGloves";
@@ -570,7 +576,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   const known = sampled?.rows.filter(row => !excluded.includes(row.unitId) && unitMap.has(row.unitId) &&
     visibleGearSample(item.category, row.games)) ?? [];
   const suitable = known.some(row => row.mean !== undefined && row.games >= minGames);
-  const [localOrder, setLocalOrder] = useState<HolderOrder>(!inRanking && (radiant || special) && suitable ? "mean" : "games");
+  const [localOrder, setLocalOrder] = useState<HolderOrder>(!inRanking && (radiant || special || emblem) && suitable ? "mean" : "games");
   const order = holderSort?.order ?? localOrder;
   const setOrder = holderSort?.onChange ?? setLocalOrder;
   const wearerTable = useRef<HTMLDivElement>(null);
@@ -607,15 +613,15 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   }
   const parts = recipeParts(item);
   const builds = item.category === "component" ? season.items.filter(entry => entry.components?.includes(item.id)) : [];
-  const withRate = !radiant && known.some(row => row.rate !== undefined);
+  const withRate = emblem || !radiant && known.some(row => row.rate !== undefined);
   const attributeText = reference?.stats.map(({ value, label }) => value + label).join("、");
   const lines = reference?.description.replace(/\s/g, "") === attributeText ? [] : reference?.description.split(/\n+/).filter(Boolean) ?? [];
   const effect = lines.filter(line => !isGlossary(line)).join("\n");
   const glossary = lines.filter(isGlossary);
   const placement = (special || radiant) && snapshot ? itemPerformance(item, snapshot)?.mean : undefined;
   const showWearers = snapshot && !reverse && (known.length > 0 ||
-    !inRanking && (item.category === "completed" || item.category === "team-size" || item.category === "support"));
-  const showBoardUses = guideExamples.size > 0 || !inRanking && showWearers;
+    !inRanking && (emblem || item.category === "completed" || item.category === "team-size" || item.category === "support"));
+  const showBoardUses = guideExamples.size > 0 || !inRanking && showWearers && !emblem;
   const category = categoryNames[item.category ?? ""];
   const attributes = !!reference?.stats.length && <dl className="gear-attributes" aria-label="装备属性">{reference.stats.map(({ label, value }) =>
     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
@@ -684,7 +690,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
           {cookRecipe && item.traitId && <a className="gear-emblem-link" href={gearHref("emblems",
             emblemMatches(item.traitId, filters.query) ? filters : { ...filters, query: "" }, {
               trait: item.traitId, unit: wearer,
-            })}>纹章使用者</a>}
+            })}>{period ? "当前纹章使用者" : "纹章使用者"}</a>}
         </section>}
       </div>
       {effect && <p className="gear-effect">{effect}</p>}
@@ -712,11 +718,12 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
             <div ref={wearerTable} className="gear-wearer-table-scroll" role="region"
               aria-label="使用者战绩" tabIndex={0}>
             <table className="gear-wearers-table">
-              <thead><tr><th scope="col">棋子</th><th scope="col">场数</th>{withRate && <th scope="col">携带率</th>}<th scope="col">均名</th></tr></thead>
+              <thead><tr><th scope="col">棋子</th><th scope="col">场数</th>{withRate && <th scope="col">{emblem ? "登顶率" : "携带率"}</th>}<th scope="col">均名</th></tr></thead>
               <tbody>{shown.map((row, index) => {
                 const unit = unitMap.get(row.unitId)!;
                 const active = unit.id === selectedWearer?.unitId;
                 const label = unitLabel(unit);
+                const rate = emblem ? row.winRate : row.rate;
                 const mean = row.games >= minGames ? row.mean : undefined;
                 const tone = mean == null ? undefined : mean <= 3.75 ? "good" : mean <= 4.15 ? "mid" : "low";
                 return <Fragment key={unit.id}><tr data-selected={active || undefined}>
@@ -737,7 +744,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
                   <td className="gear-wearer-games"><span>{row.games < minGames ? row.games : formatGameCount(row.games)}</span>
                     <span className="gear-games-track" aria-hidden="true"><span style={{ inlineSize: `${row.games / maxWearerGames * 100}%` }} /></span>
                   </td>
-                  {withRate && <td>{row.rate === undefined ? "—" : carryRateLabel(row.rate)}</td>}
+                  {withRate && <td>{rate == null ? "—" : gearRateLabel(rate)}</td>}
                   <td><span className="gear-wearer-mean" data-tone={tone} title={row.games < minGames ? "满 " + minGames + " 场显示均名" : undefined}>
                     {mean?.toFixed(2) ?? "—"}
                   </span></td>
@@ -755,7 +762,8 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
               })}</tbody>
             </table>
             </div>
-          </> : <p className="gear-empty">{sampled?.totalGames && minGames > 1 ? `暂无达到 ${minGames} 场的使用者` : "暂无携带数据"}</p>}
+          </> : <p className="gear-empty">{emblem && period ? "该批次未收录纹章使用者" :
+            sampled?.totalGames && minGames > 1 ? `暂无达到 ${minGames} 场的使用者` : "暂无携带数据"}</p>}
       </section>}
 
       {showBoardUses && <section className="gear-board-uses" aria-labelledby="gear-guide-title">

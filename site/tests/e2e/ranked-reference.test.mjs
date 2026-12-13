@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import currentPatch from "../../data/current-patch.json" with { type: "json" };
+import emblemStats from "../../data/emblem-stats.json" with { type: "json" };
 import familyStats from "../../data/guide-family-stats.json" with { type: "json" };
 import placement from "../../data/guide-placement.json" with { type: "json" };
 import selectionHistory from "../../data/augment-results.json" with { type: "json" };
@@ -53,6 +54,32 @@ test("装备页三件套首次展开加载，收起再开保留筛选，直链�
     await goto(guest, itemUrl + "&builds=1");
     await panel.getByRole("combobox", { name: "英雄" }).waitFor();
     assert.equal(await panel.getByRole("combobox", { name: "英雄" }).inputValue(), "katarina");
+  });
+});
+
+test("从全部装备点心之钢纹章直接显示达标使用者，锅铲直链保留剔除", async t => {
+  const holders = emblemStats.emblems.heartsteel?.holders.filter(row => row.games >= 50) ?? [];
+  if (currentPatch.seasonId !== "s19-live" || holders.length < 2) return t.skip("当前批次缺少可对照的心之钢样本");
+  await withSite(t, "item-emblem-wearers", async site => {
+    const guest = await site.newPage("emblem-guest");
+    await goto(guest, "/items");
+    await guest.locator('.gear-index-list a[title="心之钢纹章"]').click();
+    const table = guest.getByRole("region", { name: "使用者战绩" });
+    const rows = table.locator("tbody tr");
+    await table.getByRole("columnheader", { name: "登顶率" }).waitFor();
+    await rows.nth(holders.length - 1).waitFor({ state: "attached" });
+    assert.equal(await rows.count(), holders.length);
+    const best = holders.reduce((a, b) => a.mean < b.mean ? a : b);
+    assert.equal(await rows.first().locator(".gear-wearer-mean").innerText(), best.mean.toFixed(2));
+
+    await guest.setViewportSize(mobile);
+    await goto(guest, "/items?view=craft&item=emblem-heartsteel&exclude=" + best.unitId);
+    await guest.getByRole("heading", { name: "心之钢纹章", exact: true }).waitFor();
+    await rows.nth(holders.length - 2).waitFor({ state: "attached" });
+    assert.equal(await rows.count(), holders.length - 1);
+    const ids = await table.locator(".gear-unit").evaluateAll(links => links.map(link => new URL(link.href).searchParams.get("unit")));
+    assert.ok(!ids.includes(best.unitId));
+    await assertNoHorizontalOverflow(guest);
   });
 });
 
