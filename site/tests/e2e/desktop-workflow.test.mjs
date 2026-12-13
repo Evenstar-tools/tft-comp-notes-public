@@ -22,9 +22,19 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["合奏组合"]);
 
     await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
+    const versions = page.locator(".patch-editions");
+    for (const group of await versions.all()) {
+      const dates = await group.locator("time").evaluateAll(nodes => nodes.map(node => node.dateTime));
+      assert.deepEqual(dates, [...dates].sort().reverse());
+      assert.deepEqual(await group.locator("small").allTextContents(), ["new"]);
+    }
+    assert.equal(await versions.locator('a[href*="entry=ranked-19-1b-20261208"]').count(), 0);
+    assert.equal(await versions.locator('a[href*="entry=ranked-19-1c"]').count(), 1);
     assert.deepEqual(await page.locator(".patch-group").allTextContents(), ["弈子 · 2 费"]);
     await page.getByRole("link", { name: "查历次改动" }).click();
     await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();
+    assert.equal(await page.locator('.patch-history a[href*="entry=ranked-19-1b-20261208"]').count(), 0);
+    assert.equal(await page.locator('.patch-history a[href*="entry=ranked-19-1c"]').count(), 1);
     await assertNoHorizontalOverflow(page, 1366);
 
     await goto(page, "/find?q=" + encodeURIComponent("寒冰"));

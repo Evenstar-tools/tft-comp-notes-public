@@ -1,6 +1,11 @@
 import type { PatchReference } from "../domain/patch-reference";
 import { pbeDecember10 } from "./pbe-19-2-6117187.ts";
 
+// The weekend report only exists as a published chapter. Keep its original URL and editing key.
+export const archivedPatchChapters: Record<string, { date: string; label: string }> = {
+  "sample-block-0682": { date: "2026-11-21", label: "19.1 热补" },
+};
+
 // Numbers cover the star level or breakpoint named in each row.
 const december8Hotfix: PatchReference = {
   id: "ranked-19-1b-20261208",
@@ -93,7 +98,7 @@ export const patchReferences: PatchReference[] = [
       rolling: true,
     },
   },
-  december8Hotfix,
+  { ...december8Hotfix, supersededBy: "ranked-19-1c" },
   {
     id: "ranked-19-1b",
     edition: "s19-live",
@@ -154,6 +159,7 @@ export const patchReferences: PatchReference[] = [
   pbeDecember10,
   {
     id: "pbe-final-balance-20261130",
+    indexLabel: "19.1 预告",
     edition: "s19-pbe",
     title: "开服前最后一轮 PBE 预告",
     date: "2026-12-01",
@@ -254,6 +260,7 @@ export const patchReferences: PatchReference[] = [
   },
   {
     id: "pbe-6035832",
+    indexLabel: "19.1c",
     edition: "s19-pbe",
     title: "感恩节前 PBE 更新",
     date: "2026-11-25",
@@ -440,6 +447,7 @@ export const patchReferences: PatchReference[] = [
   },
   {
     id: "pbe-6018196",
+    indexLabel: "19.1b",
     edition: "s19-pbe",
     title: "PBE 11/23 更新 · 薇恩和铁男解锁",
     date: "2026-11-23",
