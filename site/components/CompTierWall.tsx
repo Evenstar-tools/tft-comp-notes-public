@@ -208,6 +208,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
             const insert = !target || unranked || dragging ? undefined
               : at === target.index ? "before" : at === others.length - 1 && target.index >= others.length ? "after" : undefined;
             const grip = editing && (handle(comp) ?? { disabled: true });
+            const showMeanBelow = !byCost && !comp.noSample;
             return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined} data-team-id={comp.teamId} data-preview-rank={folded ? preview.indexOf(comp) + 1 : undefined}
               data-dragging={dragging || undefined} data-insert={insert}>
               <a href={guideHref(comp)} data-selected={selected?.id === comp.id || undefined}
@@ -220,9 +221,8 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
                   </span>}
                 </span>
                 <span className="comp-tier-name">{byCost ? costViewNames.get(comp.name) ?? comp.name : comp.name}</span>
-                {(!byCost || comp.noSample || comp.unapprovedCore || !!comp.features?.length) && <span className="comp-tier-metrics">
-                  {(!byCost || comp.noSample) && <span className="comp-tier-mean">{comp.noSample ? "无样本" : overviewMeanLabel(comp)}</span>}
-                  {comp.unapprovedCore && <span className="comp-tier-sample-kind" title={comp.unapprovedCore}>未核定</span>}
+                {(showMeanBelow || !!comp.features?.length) && <span className="comp-tier-metrics">
+                  {showMeanBelow && <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>}
                   <GuideFeatureBadges features={comp.features} tooltip={false} />
                 </span>}
               </a>

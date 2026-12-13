@@ -38,7 +38,7 @@ export function useCompOverviewSelection(tierWall = false) {
     close: () => setSelected(undefined),
     reset: () => { setSelected(undefined); setHover(undefined); setFocus(undefined); },
     events: (comp: OverviewComp, condition?: string) => ({
-      "aria-label": [comp.name, condition && "条件 " + condition, comp.noSample ? "暂无样本" : "均名 " + overviewMeanLabel(comp),
+      "aria-label": [comp.name, condition && "条件 " + condition, !comp.noSample && "均名 " + overviewMeanLabel(comp),
         !tierWall && comp.coreWindow && "核心样本", "查看攻略"].filter(Boolean).join("，"),
       "aria-describedby": (selected ?? active?.comp)?.id === comp.id ? id : undefined,
       onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
@@ -75,17 +75,14 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
   return <>
     <strong>{comp.name}</strong>
     <div className="comp-overview-tags">
-      {tierWall ? <>
-        <span>{comp.playstyle}</span>
-        {comp.unapprovedCore && <span>未核定核心样本</span>}
-      </> : <>
+      {tierWall ? <span>{comp.playstyle}</span> : <>
         {comp.rating && <span>站内 {comp.rating}</span>}
         {comp.coreWindow && <span title={comp.coreWindow}>核心样本</span>}
         {comp.style && <span>{comp.style}</span>}
       </>}
       {condition && <span className="comp-overview-condition">{condition}</span>}
     </div>
-    {comp.noSample ? <p className="comp-overview-no-sample">本版暂无可用样本</p> : <dl>
+    {!comp.noSample && <dl>
       <div><dt>{conditions?.length ? "体系均名" : "均名"}</dt><dd>{overviewMeanLabel(comp)}</dd></div>
       {comp.appearances !== null && <div><dt>出场率</dt><dd>{overviewPickRateLabel(comp.appearances)}</dd></div>}
       <div><dt>登顶率</dt><dd>{overviewPercent(comp.winRate)}</dd></div>
@@ -152,8 +149,8 @@ export function CompOverviewDetailCard({ comp, href, id, close, condition, tierW
   const ref = useRef<HTMLElement>(null);
   useEffect(() => { ref.current?.scrollIntoView({ block: "nearest" }); }, [comp.id]);
   return <section className="comp-overview-detail-card comp-overview-details" ref={ref} id={id} data-tier={comp.tier}
-    aria-label={comp.name + "数据"}>
-    <button type="button" className="comp-overview-close" aria-label="关闭阵容数据" onClick={close}><X size={16} /></button>
+    aria-label={comp.name + (comp.noSample ? "攻略" : "数据")}>
+    <button type="button" className="comp-overview-close" aria-label={comp.noSample ? "关闭阵容详情" : "关闭阵容数据"} onClick={close}><X size={16} /></button>
     <CompMetrics comp={comp} condition={condition} tierWall={tierWall} />
     <a href={href} className="text-link">查看攻略 <ArrowUpRight size={14} aria-hidden /></a>
   </section>;
