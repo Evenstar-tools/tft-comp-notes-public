@@ -14107,11 +14107,11 @@
         {
           "id": "sample-block-0275-step-3",
           "type": "bullet",
-          "text": "史密奇到手换下心之钢棋子开 3 爵士，洛克可保留，也可换卡蜜尔开 2 舞者。",
+          "text": "史密奇换下心之钢棋子，开三爵士。留洛克给凯尔开三迅击。",
           "elements": [
             {
               "text_run": {
-                "content": "史密奇到手换下心之钢棋子开 3 爵士，洛克可保留，也可换卡蜜尔开 2 舞者。"
+                "content": "史密奇换下心之钢棋子，开三爵士。留洛克给凯尔开三迅击。"
               }
             }
           ]
@@ -14132,11 +14132,11 @@
           "id": "8d5353f4-4d98-42c6-af75-a05b6e8c2b29",
           "type": "heading",
           "level": 3,
-          "text": "九级 · 史密奇",
+          "text": "九级 · 洛克",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 史密奇"
+                "content": "九级 · 洛克"
               }
             }
           ]
@@ -14144,11 +14144,11 @@
         {
           "id": "8cdd9527-bbf6-4933-9c50-6aa990b2673e",
           "type": "text",
-          "text": "八级凯尔、约里克两星稳血，九级解锁史密奇。凯尔拿主C装，史密奇接战士装，洛克可换卡蜜尔。",
+          "text": "凯尔主C，史密奇接战士装。史密奇先两星、战士装多时，可以改玩双舞者。",
           "elements": [
             {
               "text_run": {
-                "content": "八级凯尔、约里克两星稳血，九级解锁史密奇。凯尔拿主C装，史密奇接战士装，洛克可换卡蜜尔。"
+                "content": "凯尔主C，史密奇接战士装。史密奇先两星、战士装多时，可以改玩双舞者。"
               }
             }
           ]
@@ -14169,11 +14169,11 @@
         {
           "id": "sample-block-0148",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 三爵士五杀\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n功能装：加里奥。薄暮法袍补破甲。\n功能装：斯维因。离子火花补魔抗击碎。",
+          "text": "棋盘配装 · 九级 · 卡蜜尔\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n功能装：加里奥。薄暮法袍补破甲。\n功能装：斯维因。离子火花补魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 三爵士五杀\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n功能装：加里奥。薄暮法袍补破甲。\n功能装：斯维因。离子火花补魔抗击碎。"
+                "content": "棋盘配装 · 九级 · 卡蜜尔\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n功能装：加里奥。薄暮法袍补破甲。\n功能装：斯维因。离子火花补魔抗击碎。"
               }
             }
           ]
@@ -14193,11 +14193,11 @@
         {
           "id": "4686e99e-70e2-4600-a8f4-73e1705f41a6",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 史密奇\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。",
+          "text": "棋盘配装 · 九级 · 洛克\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 史密奇\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。"
+                "content": "棋盘配装 · 九级 · 洛克\n主C：凯尔。鬼索的狂暴之刃、珠光护手、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。\n功能装：加里奥。薄暮法袍。\n功能装：斯维因。日炎斗篷、离子火花。"
               }
             }
           ]
@@ -14206,187 +14206,9 @@
       "kind": "guide",
       "teams": [
         {
-          "id": "00000000-0000-4000-8000-000000000082",
-          "name": "九级 · 三爵士五杀",
-          "category": "待分类",
-          "notes": "九级开出史密奇就换下心之钢棋子，凯尔继续补输出。",
-          "revision": 2,
-          "updatedAt": "2026-11-19T15:40:29.605Z",
-          "sectionId": "sample-block-0275",
-          "pieces": [
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000899",
-              "unitId": "galio",
-              "position": 1,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpectralGauntlet"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000964",
-              "unitId": "yorick",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000822",
-              "unitId": "swain",
-              "position": 8,
-              "stars": 2,
-              "items": [
-                "TFT_Item_RedBuff",
-                "TFT_Item_IonicSpark"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000811",
-              "unitId": "camille",
-              "position": 12,
-              "stars": 1,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000316",
-              "unitId": "smeech",
-              "position": 7,
-              "stars": 1,
-              "items": [
-                "TFT_Item_Bloodthirster",
-                "TFT_Item_SteraksGage",
-                "TFT_Item_TitansResolve"
-              ],
-              "alternate": {
-                "instanceId": "6107c87a-86b6-4023-a55c-738d04e19ffc",
-                "unitId": "kayn",
-                "stars": 2,
-                "items": []
-              }
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000927",
-              "unitId": "olaf",
-              "position": 13,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000340",
-              "unitId": "kayle",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000771",
-              "unitId": "bard",
-              "position": 24,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000438",
-              "unitId": "mel",
-              "position": 27,
-              "stars": 1,
-              "items": []
-            }
-          ]
-        },
-        {
-          "id": "00000000-0000-4000-8000-000000000014",
-          "name": "八级 · 五杀爵士",
-          "category": "待分类",
-          "notes": "八级用凯尔、约里克稳血，九级补心之钢开第九羁绊。",
-          "revision": 2,
-          "updatedAt": "2026-11-19T15:43:56.968Z",
-          "sectionId": "sample-block-0275",
-          "pieces": [
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000233",
-              "unitId": "galio",
-              "position": 1,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpectralGauntlet"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000944",
-              "unitId": "yorick",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000909",
-              "unitId": "swain",
-              "position": 8,
-              "stars": 2,
-              "items": [
-                "TFT_Item_RedBuff",
-                "TFT_Item_IonicSpark"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000362",
-              "unitId": "locke",
-              "position": 12,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000595",
-              "unitId": "olaf",
-              "position": 13,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000301",
-              "unitId": "kayle",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_PowerGauntlet"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000817",
-              "unitId": "bard",
-              "position": 24,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000514",
-              "unitId": "mel",
-              "position": 27,
-              "stars": 1,
-              "items": []
-            }
-          ],
-          "boardRole": "stage"
-        },
-        {
           "id": "0fefbce5-45df-4a09-b2ea-60978adafe14",
-          "name": "九级 · 史密奇",
-          "notes": "",
+          "name": "九级 · 洛克",
+          "notes": "九级上史密奇开三爵士，留洛克给凯尔开三迅击。",
           "category": "待分类",
           "revision": 1,
           "updatedAt": "2026-11-30T09:18:25.608Z",
@@ -14478,21 +14300,199 @@
               "stars": 1,
               "items": []
             }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000014",
+          "name": "八级 · 五杀爵士",
+          "category": "待分类",
+          "notes": "八级用凯尔、约里克稳血，九级补心之钢开第九羁绊。",
+          "revision": 2,
+          "updatedAt": "2026-11-19T15:43:56.968Z",
+          "sectionId": "sample-block-0275",
+          "pieces": [
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000233",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000944",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000909",
+              "unitId": "swain",
+              "position": 8,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000362",
+              "unitId": "locke",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000595",
+              "unitId": "olaf",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000301",
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000817",
+              "unitId": "bard",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000514",
+              "unitId": "mel",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000082",
+          "name": "九级 · 卡蜜尔",
+          "category": "待分类",
+          "notes": "史密奇主C时，上卡蜜尔和他开双舞者，凯尔补输出。",
+          "revision": 2,
+          "updatedAt": "2026-11-19T15:40:29.605Z",
+          "sectionId": "sample-block-0275",
+          "pieces": [
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000899",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000964",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000822",
+              "unitId": "swain",
+              "position": 8,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000811",
+              "unitId": "camille",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000316",
+              "unitId": "smeech",
+              "position": 7,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_TitansResolve"
+              ],
+              "alternate": {
+                "instanceId": "6107c87a-86b6-4023-a55c-738d04e19ffc",
+                "unitId": "kayn",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000927",
+              "unitId": "olaf",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000340",
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000771",
+              "unitId": "bard",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000438",
+              "unitId": "mel",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
           ],
           "boardRole": "stage"
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000082",
-        "name": "九级 · 三爵士五杀",
+        "id": "0fefbce5-45df-4a09-b2ea-60978adafe14",
+        "name": "九级 · 洛克",
+        "notes": "九级上史密奇开三爵士，留洛克给凯尔开三迅击。",
         "category": "待分类",
-        "notes": "九级开出史密奇就换下心之钢棋子，凯尔继续补输出。",
-        "revision": 2,
-        "updatedAt": "2026-11-19T15:40:29.605Z",
+        "revision": 1,
+        "updatedAt": "2026-11-30T09:18:25.608Z",
         "sectionId": "sample-block-0275",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000899",
+            "instanceId": "0a5cc1aa-5367-48dc-af04-e53defdd2a80",
             "unitId": "galio",
             "position": 1,
             "stars": 2,
@@ -14501,7 +14501,7 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000964",
+            "instanceId": "d272b604-3d43-4339-8198-9cc57ea28f39",
             "unitId": "yorick",
             "position": 3,
             "stars": 2,
@@ -14512,7 +14512,7 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000822",
+            "instanceId": "cf61b77c-4103-4c29-b3da-2de440158adf",
             "unitId": "swain",
             "position": 8,
             "stars": 2,
@@ -14522,14 +14522,14 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000811",
-            "unitId": "camille",
+            "instanceId": "1868c66f-3a3e-4487-aa2a-f0c14e955fc5",
+            "unitId": "locke",
             "position": 12,
-            "stars": 1,
+            "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000316",
+            "instanceId": "f822191e-6b9e-4fe8-aedc-31040c09322b",
             "unitId": "smeech",
             "position": 7,
             "stars": 1,
@@ -14539,21 +14539,21 @@
               "TFT_Item_TitansResolve"
             ],
             "alternate": {
-              "instanceId": "6107c87a-86b6-4023-a55c-738d04e19ffc",
+              "instanceId": "58b00d8f-5c20-49e1-a597-55e00f62e914",
               "unitId": "kayn",
               "stars": 2,
               "items": []
             }
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000927",
+            "instanceId": "22056fac-8ec9-45ac-b654-1b6f2ebca6c2",
             "unitId": "olaf",
             "position": 13,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000340",
+            "instanceId": "670cec83-4f54-4cf9-b3c6-577e5315a69c",
             "unitId": "kayle",
             "position": 21,
             "stars": 2,
@@ -14564,14 +14564,14 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000771",
+            "instanceId": "3635b00d-4d4a-475a-a054-43e34bd0d2b0",
             "unitId": "bard",
             "position": 24,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000438",
+            "instanceId": "bb074eef-6e6d-4e94-bdb7-0eb63ad0caf3",
             "unitId": "mel",
             "position": 27,
             "stars": 1,
@@ -14579,12 +14579,31 @@
           }
         ]
       },
-      "primaryTeamId": "00000000-0000-4000-8000-000000000082",
+      "primaryTeamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000014",
-        "0fefbce5-45df-4a09-b2ea-60978adafe14"
+        "00000000-0000-4000-8000-000000000082"
       ],
-      "summaryBlockId": "sample-block-0224"
+      "summaryBlockId": "sample-block-0224",
+      "unlockExample": {
+        "title": "九级卡蜜尔版 · 下洛克，开双舞者",
+        "lineups": [
+          {
+            "label": "九级卡蜜尔版",
+            "unitIds": [
+              "camille",
+              "smeech",
+              "kayle",
+              "yorick",
+              "galio",
+              "swain",
+              "olaf",
+              "bard",
+              "mel"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "sample-block-0367",
