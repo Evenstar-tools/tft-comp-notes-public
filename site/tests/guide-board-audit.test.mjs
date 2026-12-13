@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { gravesDoorLayout } from "../domain/guide-execution.ts";
 import { boardNeighbors } from "../domain/board-layout.ts";
 import { traitCounts } from "../domain/team.ts";
 import { sectionTeams } from "../domain/document-flow.ts";
@@ -197,11 +198,29 @@ test("reviewed screenshot positions are preserved and a moved piece cannot keep 
   assert.ok(issues.some(issue => issue.rule === "stoneplate-crowded" && issue.severity === "error"));
 });
 
+test("开门只调整男枪薇恩八九级原班人马的格位，换人后不套用", () => {
+  const section = preview.sections.find(row => row.id === "juggernaut-graves");
+  for (const team of section.teams.slice(0, 2)) {
+    const layout = gravesDoorLayout(section.id, team);
+    const positions = pieces => Object.fromEntries(pieces.map(piece => [piece.unitId, piece.position]));
+    const ninth = team.pieces.length === 9;
+    assert.deepEqual(positions(layout.pieces), {
+      graves: 0, zac: 1, yorick: 6, taric: 8, olaf: 13, vayne: 14, pyke: 15, gnar: 27,
+      ...(ninth && { "twisted-fate": 21 }),
+    });
+    assert.deepEqual(layout.instrumentPositions, { maracas: 7, infernalIdol: 20 });
+    assert.equal(positions(team.pieces).vayne, 21);
+    const pieces = team.pieces.map(piece => piece.unitId === "gnar" ? { ...piece, unitId: "rell" } : piece);
+    assert.equal(gravesDoorLayout(section.id, { ...team, pieces }), undefined);
+  }
+  assert.equal(gravesDoorLayout(section.id, section.teams[2]), undefined);
+});
+
 test("featured guides pass on the combined public boards and retain roles, routes and catalog parity", () => {
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 66, errors: 0, warnings: 0, waived: 16 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 66, errors: 0, warnings: 0, waived: 14 });
   const catalog = buildFamilyCatalog(preview);
   const selected = new Map();
   const roleOrder = ["主C", "主坦", "副C"];
