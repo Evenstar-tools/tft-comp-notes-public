@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | 写／改攻略、正文、棋盘、站位、一图流 | [阵容撰写与维护全流程规范](site/docs/阵容撰写与维护全流程规范.md)（第 1–5 章） | 立项准入与原创署名、英文 slug／UUID v4、人口切换与 `strategyUpdatedAt`、正文 5 类决策信息与禁词黑名单、同格替补、配装／站位硬门禁、一图流导图 |
 | 查数、体系绑定、特色标签、推荐与梯队／趋势 | [阵容撰写与维护全流程规范](site/docs/阵容撰写与维护全流程规范.md)（第 6 章） | 原生聚类 vs 核定核心（`systemSample`／`trendOnly`）优先级、互斥核心（`queryParts`）、特色阵容（`feature: { kind, name, holder? }` 与统一悬停样板）、原生装备条件、推荐栏位与评级、T 档分位与趋势、场次 `formatGameCount`、装备门槛与剔除上限、新增攻略接入日更 |
-| 日常／版本数据刷新、段位口径、定时采集与漂移隔离 | [数据更新规范](site/docs/数据更新规范.md) & [运维与密钥清单](site/docs/运维与密钥清单.md) | `data:status`／`data:refresh`／`data:verify`／`data:alerts`、正式服段位口径（19.1b 白金+／19.2 翡翠+）、cron-job.org `slot=auto` 与 Windows 备用时钟、体系漂移隔离、逐盘战绩防倒退、数据新鲜度巡检（`/api/health/data`）、大版本开服切换 |
+| 日常／版本数据刷新、段位口径、定时采集与漂移隔离 | [数据更新规范](site/docs/数据更新规范.md) & [运维与密钥清单](site/docs/运维与密钥清单.md) | `data:status`／`data:refresh`／`data:verify`／`data:alerts`、[正式服段位口径](site/docs/数据更新规范.md#正式服段位过滤)、cron-job.org `slot=auto` 与 Windows 备用时钟、体系漂移隔离、逐盘战绩防倒退、数据新鲜度巡检（`/api/health/data`）、大版本开服切换 |
 | 版本更新页、热补核实与攻略迭代 | [阵容撰写与维护全流程规范](site/docs/阵容撰写与维护全流程规范.md)（第 7 章） | `current-patch.json`、热补 `ranked-<版本>-<日期>` 条目、`patch-notes.ts` 与 PBE 归档、换主阵与退役 |
 | 后台权限、网页建改攻略、原盘编辑与合批对账 | [阵容撰写与维护全流程规范](site/docs/阵容撰写与维护全流程规范.md)（第 8 章） | 成员身份与编辑历史、网页新建攻略（`webGuide`）、站主「编辑本页」（`unlockExample`／过渡盘／`guideOverlays`）、原盘编辑与冲突对账、同套变种设为主线、飞书整篇发布锁定 |
 | 界面排版、视觉审美、扫读降噪与交互动线 | [界面与体验规范](site/docs/界面与体验规范.md) | 桌面优先／手机简洁、界面扫读与段位标注位置、搜索一次直达、编辑器一屏排阵、资料页排版、`design-craft` 双视口验收 |

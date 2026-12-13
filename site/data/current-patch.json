@@ -3,7 +3,7 @@
   "build": "6110175",
   "label": "19.1c",
   "queue": "1100",
-  "tierFilter": ["PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"],
+  "tierFilter": ["EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"],
   "patchWindowDays": 30,
   "trendWindowDays": 1,
   "metaTftPatch": {

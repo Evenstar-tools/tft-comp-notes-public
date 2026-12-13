@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import current from "@/data/current-patch.json";
-import { getStatPeriod, statPeriods, type StatPeriod } from "@/domain/stat-periods";
+import { getStatPeriod, statPeriodLabel, statPeriods, type StatPeriod } from "@/domain/stat-periods";
 import { editionScope, isLiveLaunchTransition } from "@/domain/version-updates";
 import "./stat-period.css";
 
@@ -75,7 +75,7 @@ export function StatPeriodSelect({ period, onChange }: {
   return <label className="stat-period">
     <select aria-label="数据批次" value={period?.id ?? ""} onChange={event => onChange(event.target.value)}>
       <option value="">当前 · {current.label.split(" · ")[0]}</option>
-      {options.map(entry => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+      {options.map(entry => <option key={entry.id} value={entry.id}>{statPeriodLabel(entry, options)}</option>)}
     </select>
   </label>;
 }

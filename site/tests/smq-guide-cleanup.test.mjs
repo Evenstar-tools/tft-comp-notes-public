@@ -295,7 +295,10 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
       assert.deepEqual([...families.rows, ...(families.smallSamples ?? [])].filter(matchesZeri).map(trendIdentity), [["430053", true]]);
       assert.deepEqual(guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section)), []);
       assert.ok(archived?.points.some(point => point.clusterId === clusterId));
-      assert.equal(pick.override, currentPatch.seasonId === "s19-live" ? "include" : "pin");
+      if (!currentPatch.launchTransition) {
+        assert.equal(pick.override, "pin");
+        if (currentPatch.seasonId === "s19-live") assert.equal(pick.position, 1);
+      }
       const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
       const system = records.find(row => row.systemSample);
       assert.equal(system?.conditions.population, undefined);

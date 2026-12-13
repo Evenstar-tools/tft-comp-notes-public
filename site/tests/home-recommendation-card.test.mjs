@@ -140,7 +140,7 @@ test("the recommendation card shows mean placement and win rate with a compact g
 });
 
 test("the update line uses its own batch scope and the feature has a separate row above win rate", () => {
-  const tierFilter = rankScope.rankedTiers.slice(4);
+  const tierFilter = rankScope.rankedTiers.slice(5);
   const cohort = { tierFilter, patchWindowDays: 30 };
   const cards = [{
     ...recommendation("reroll", "K/DA转芬妮"),
@@ -148,15 +148,20 @@ test("the update line uses its own batch scope and the feature has a separate ro
     features: [{ name: "K/DA转", holderName: "芬妮", mean: 4.02, games: 53513, winRate: .206 }],
   }];
   const url = "https://example.test/comps_stats?days=30&rank=" + tierFilter.join(",");
-  const batch = { ...sampledBatch, statsUrl: url, days: 30, spansBuilds: false };
+  const batch = { ...sampledBatch, queue: "RANKED", statsUrl: url, days: 30, spansBuilds: false };
   const html = renderCards(cards, batch, { cohort });
-  assert.match(html, /体系更新 <time[^>]*>11\/26 08:00<\/time> · 白金以上<\/p>/);
+  assert.match(html, /体系更新 <time[^>]*>11\/26 08:00<\/time> · 翡翠以上<\/p>/);
+  assert.match(html, /data-sample-rank="CHALLENGER,DIAMOND,EMERALD,GRANDMASTER,MASTER"/);
+  const platinum = renderCards(cards, { ...batch, patch: "19.1b", statsUrl: url + ",PLATINUM" },
+    { cohort, previousBuild: true });
+  assert.match(platinum, /上一版参考 · RANKED 19\.1b · <time[^>]*>11\/26 08:00<\/time> · 白金以上<\/p>/);
+  assert.doesNotMatch(platinum, /翡翠以上/);
   assert.match(html, /体系均名<\/span> <b>4\.25<\/b>.*<dialog .*K\/DA转 4\.02<\/span> · 由芬妮携带/);
   assert.match(html, /aria-label="K\/DA转 4\.02，「K\/DA转」芬妮 · 53\.5K 场 · 登顶 20\.6%"/);
   const previous = renderCards(cards, { ...sampledBatch, statsUrl: "https://example.test/comps_stats?days=3" },
     { cohort, previousBuild: true });
   assert.match(previous, /上一版参考 · PBE 19\.1c · <time[^>]*>11\/26 08:00<\/time> · 近 3 天 · 采样窗口跨热补<\/p>/);
-  assert.doesNotMatch(previous, /白金以上/);
+  assert.doesNotMatch(previous, /白金以上|翡翠以上/);
 });
 
 test("an unsampled recommendation leaves the data slot empty; core samples keep their label and use the same tooltip for counts", () => {

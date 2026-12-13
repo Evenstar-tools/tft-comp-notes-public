@@ -40,17 +40,29 @@ const season = { id: archive.seasonId, units: [{ id: "jhin", name: "烬", nameEn
 const boards = new Map([[classical.sectionId, new Set([classical.teamId])]]);
 const build = (history, edition = season, active) => buildCompTrendModel(history, edition, boards, active);
 
-test("武器芬妮的别名可查到同一条原生趋势，保留原榜单和盘面", () => {
-  const jax = { ...classical, id: "jax", sectionId: "bodyguard-jax-seraphine", teamId: "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
-    name: "武器芬妮", carryIds: ["jax"] };
-  const model = buildCompTrendModel({ ...archive, series: [jax] }, season, new Map([[jax.sectionId, new Set([jax.teamId])]]));
-  const rows = selectTrendRows(model.tracks, hotfix.capturedAt, "score", "value", "all");
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].track.name, "武器芬妮");
-  assert.equal(rows[0].track.alias, "护卫贾克斯");
-  assert.ok(rows[0].track.searchNames.includes("护卫贾克斯"));
-  assert.equal(rows[0].track.href, "/guides/bodyguard-jax-seraphine?team=lv9");
-  assert.equal(rows[0].point.games, jax.points.at(-1).games);
+test("武器芬妮换绑后按当批棋盘展示同一别名，保留九级历史，六级新线不跨组比较", () => {
+  const sectionId = "bodyguard-jax-seraphine";
+  const lv9 = "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d";
+  const lv6 = "ffb93b66-c3cc-4630-8cf4-fef7a19055ee";
+  const input = { ...archive, seasonId: "s19-live", queue: "RANKED", rankedScope: "international",
+    patch: "19.1c", build: "6110175", model: 430, days: 1, sourceUrl: "https://www.metatft.com/comps" };
+  const jax = { sectionId, name: "武器芬妮", carryIds: ["jax"], trendOnly: true, mean: 4.18, topFourRate: .54, winRate: .21 };
+  const before = "2026-12-12T14:00:00.000Z", after = "2026-12-13T14:00:00.000Z";
+  const history = appendCompTrendBatch(null, { ...input, updatedAt: before,
+    rows: [{ ...jax, clusterId: "430058", teamId: lv9, games: 3280, mean: 4.61 }] });
+  const refreshed = appendCompTrendBatch(history, { ...input, updatedAt: after,
+    rows: [{ ...jax, clusterId: "430010", teamId: lv6, games: 38848 }] });
+  const model = buildCompTrendModel(refreshed, { ...season, id: input.seasonId }, new Map([[sectionId, new Set([lv9, lv6])]]));
+  for (const [at, slug, games] of [[before, "lv9", 3280], [after, "lv6", 38848]]) {
+    const rows = selectTrendRows(model.tracks, at, "score", "value", "all");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].track.name, "武器芬妮");
+    assert.equal(rows[0].track.alias, "护卫贾克斯");
+    assert.ok(rows[0].track.searchNames.includes("护卫贾克斯"));
+    assert.equal(rows[0].track.href, "/guides/bodyguard-jax-seraphine?team=" + slug);
+    assert.equal(rows[0].point.games, games);
+    assert.equal(rows[0].point.previous, undefined);
+  }
 });
 
 test("hero augment clusters stay out of regular trend tracks and discoveries", () => {
@@ -153,6 +165,18 @@ test("a same-build rank and window switch breaks the trend and keeps one real po
   assert.deepEqual(model.rankChanges, [{ at: latestAt, label: "改取白金以上 · 近 1 天" }]);
   assert.equal(model.windowDays, 1);
   assert.equal(track.recommended, true);
+
+  // A rank-only switch must not carry over yesterday's placement even within the same patch and window.
+  const emeraldAt = "2026-12-09T08:00:00.000Z";
+  const emerald = appendCompTrendBatch(history, { ...input, updatedAt: emeraldAt,
+    statsUrl: input.statsUrl.replace("PLATINUM,", "") });
+  const switched = build(emerald, { ...season, id: ranked.seasonId });
+  const points = switched.tracks[0].points;
+  assert.deepEqual(points.map(p => p.at), [first.capturedAt, latestAt, emeraldAt]);
+  assert.notEqual(points[1].segment, points[2].segment);
+  assert.equal(points[2].previous, undefined);
+  assert.equal(switched.snapshots.at(-1).previousAt, undefined);
+  assert.deepEqual(switched.rankChanges, [...model.rankChanges, { at: emeraldAt, label: "改取翡翠以上" }]);
 });
 
 test("the patch debut links to its own build when subsequent builds reuse the patch label", () => {

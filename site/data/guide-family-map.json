@@ -194,30 +194,28 @@
     },
     {
       "clusterId": "430010",
-      "reviewHold": true,
       "sourceName": "Bodyguard Renata Glasc",
-      "name": "六保镖贾克斯烈娜塔",
-      "sectionId": "sample-block-0122",
-      "teamId": "00000000-0000-4000-8000-000000000044",
+      "name": "武器芬妮",
+      "sectionId": "bodyguard-jax-seraphine",
+      "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
       "aliases": [
         "护卫贾克斯",
-        "武器烈娜塔",
-        "六护卫烈娜塔"
+        "Bodyguard Jax"
       ],
       "carryIds": [
-        "renata-glasc",
         "jax"
       ],
+      "trendOnly": true,
       "url": "https://www.metatft.com/comps#DA_Bodyguard19-DA_RenataGlasc19",
       "representativeUnits": [
-        "DA_Garen19",
         "DA_Jax19",
         "DA_KSante19",
+        "DA_Kennen19",
         "DA_Leona19",
         "DA_Lillia19",
         "DA_Nasus19",
-        "DA_RenataGlasc19",
-        "DA_Tibbers19"
+        "DA_Seraphine19_Indie",
+        "DA_Vi19"
       ]
     },
     {
@@ -1079,29 +1077,6 @@
         "DA_Jax19",
         "DA_Leona19",
         "DA_Nunu19",
-        "DA_Vi19",
-        "DA_Zeri19"
-      ]
-    },
-    {
-      "clusterId": "430058",
-      "name": "武器芬妮",
-      "sectionId": "bodyguard-jax-seraphine",
-      "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
-      "carryIds": [
-        "jax"
-      ],
-      "trendOnly": true,
-      "sourceName": "Bodyguard Jax",
-      "url": "https://www.metatft.com/comps#DA_Bodyguard19-DA_Jax19",
-      "representativeUnits": [
-        "DA_DrMundo19",
-        "DA_Jax19",
-        "DA_KSante19",
-        "DA_Kennen19",
-        "DA_Leona19",
-        "DA_Lillia19",
-        "DA_Nasus19",
         "DA_Vi19",
         "DA_Zeri19"
       ]
