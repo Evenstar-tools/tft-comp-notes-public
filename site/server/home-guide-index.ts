@@ -4,12 +4,11 @@ import type { HomeGuideIndex, HomeGuideTemplate, PackedHomeGuideIndex } from "..
 
 // Published snapshots are replaced when the publication changes. Cache the
 // public payload by snapshot object so a new publication is encoded immediately.
-type HomeIndexView = "library" | "trends" | "tier-wall";
-const packedIndexes = new WeakMap<Publication, Partial<Record<HomeIndexView, string>>>();
+const packedIndexes = new WeakMap<Publication, string>();
 
-export function packedHomeGuideIndex(publication: Publication, build: () => HomeGuideIndex, template: HomeGuideTemplate, view: HomeIndexView = "library"): string {
-  const indexes = packedIndexes.get(publication) ?? {};
-  if (indexes[view]) return indexes[view];
+export function packedHomeGuideIndex(publication: Publication, build: () => HomeGuideIndex, template: HomeGuideTemplate): string {
+  const cached = packedIndexes.get(publication);
+  if (cached) return cached;
   const index = build();
   function reference(section: Section): PackedHomeGuideIndex["sections"][number] {
     if (!Object.hasOwn(template, section.id)) return section;
@@ -35,7 +34,6 @@ export function packedHomeGuideIndex(publication: Publication, build: () => Home
     };
   }
   const packed = packPublicPagePayload({ ...index, sections: index.sections.map(reference), heroSections: index.heroSections.map(reference) });
-  indexes[view] = packed;
-  packedIndexes.set(publication, indexes);
+  packedIndexes.set(publication, packed);
   return packed;
 }

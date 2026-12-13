@@ -79,6 +79,8 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       assert.equal(await tierGrid.evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length), columns);
       await assertNoHorizontalOverflow(guest, width);
 
+      await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+      const openedAt = await guest.evaluate(() => performance.timeOrigin);
       await guest.getByRole("link", { name: "阵容趋势", exact: true }).click();
       await guest.locator("#artifact-trends").waitFor();
       assert.equal(new URL(guest.url()).searchParams.get("view"), "comp-trends");
@@ -87,23 +89,38 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
       const plot = panel.getByRole("slider", { name: /对比阵容走势/ });
       await plot.waitFor();
+      assert.equal(await guest.evaluate(() => performance.timeOrigin), openedAt, "梯队切趋势应复用同一文档");
+      assert.equal(await plot.locator(".trend-curve").count(), 10);
+      assert.equal(await panel.locator(".trend-picker li").count(), 0);
+      const menu = guest.getByRole("dialog", { name: "趋势筛选" });
+      await panel.getByRole("button", { name: "Top 10", exact: true }).click();
+      await menu.getByRole("button", { name: "上升趋势" }).waitFor();
+      await assertNoHorizontalOverflow(guest, width);
+      await guest.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
       if (width === 390) {
-        assert.equal(await plot.locator(".trend-curve").count(), 5);
-        await panel.getByRole("button", { name: "前 10 套" }).click();
-        await plot.locator(".trend-curve").nth(9).waitFor();
         assert.equal(await panel.getByRole("button", { name: "表现分", pressed: true }).count(), 1);
         const end = panel.locator(".trend-end").last();
         await end.click();
         const lastCurve = plot.locator(".trend-curve").last();
         const endpoint = () => lastCurve.locator("circle").last().evaluate(el => [el.getAttribute("cx"), el.getAttribute("cy")]);
         const before = await endpoint();
-        await panel.getByRole("button", { name: "实测", exact: true }).click();
-        await panel.getByRole("button", { name: "实测", pressed: true }).waitFor();
+        const days = Number(await plot.getAttribute("aria-valuemax"));
+        assert.ok(days >= 1 && days <= 7);
+        const nodes = await plot.locator(".trend-curve circle").evaluateAll(dots =>
+          [...new Set(dots.map(dot => Number(dot.getAttribute("cx"))))].sort((a, b) => a - b));
+        assert.equal(nodes.length, days, "日期、可见节点和键盘停靠点应一一对应");
+        for (let i = 2; i < nodes.length; i++) {
+          assert.ok(Math.abs(nodes[i] - nodes[i - 1] - (nodes[1] - nodes[0])) < .01, "不同采样时间不应改变每日间距");
+        }
+        await panel.getByRole("button", { name: "分时", exact: true }).click();
+        await panel.getByRole("button", { name: "分时", pressed: true }).waitFor();
         assert.equal(await plot.locator(".trend-curve").count(), 10);
         assert.equal(await plot.locator(".trend-curve path[d*='C']").count(), 0);
         assert.deepEqual(await endpoint(), before);
-        await panel.getByRole("button", { name: "平滑", exact: true }).click();
-        await panel.getByRole("button", { name: "平滑", pressed: true }).waitFor();
+        assert.ok(Number(await plot.getAttribute("aria-valuemax")) >= days);
+        await panel.getByRole("button", { name: "按天", exact: true }).click();
+        await panel.getByRole("button", { name: "按天", pressed: true }).waitFor();
         assert.equal(await panel.locator(".trend-row[aria-expanded=true]").count(), 1);
         await end.click();
         await plot.press("ArrowLeft");
@@ -111,6 +128,11 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         await plot.press("Escape");
         await panel.getByRole("button", { name: "自选阵容" }).click();
         const dialog = guest.getByRole("dialog", { name: "自选阵容" });
+        const outside = dialog.locator(".trend-picker-name").nth(10);
+        const name = await outside.evaluate(element => element.firstChild.textContent.trim());
+        await dialog.getByRole("searchbox").fill(name);
+        await dialog.getByRole("checkbox", { name }).first().waitFor();
+        await dialog.getByRole("searchbox").clear();
         await dialog.getByRole("checkbox").first().check();
         await dialog.locator(".trend-chosen button").first().click();
         assert.equal(await dialog.locator("input:checked").count(), 0);
@@ -122,7 +144,7 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       }
       await panel.getByRole("button", { name: "登顶率", exact: true }).click();
       await panel.getByRole("button", { name: "登顶率", pressed: true }).waitFor();
-      assert.equal(await plot.locator(".trend-curve").count(), width === 390 ? 2 : 5);
+      assert.equal(await plot.locator(".trend-curve").count(), width === 390 ? 2 : 10);
       const firstRow = panel.locator(".trend-row").first();
       await firstRow.click();
       const history = panel.locator(".trend-history");

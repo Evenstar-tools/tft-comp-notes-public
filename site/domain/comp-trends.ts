@@ -1,7 +1,7 @@
 import { patchReferences } from "../data/patch-notes.ts";
 import { familyPickRate } from "./guide-family-stats.ts";
 import { unitSearchNames } from "./unit-search.mjs";
-import { canonicalGuidePath, guideBoardSearchAliases } from "./guide-slugs.ts";
+import { canonicalGuidePath, guideAlias, guideBoardSearchAliases } from "./guide-slugs.ts";
 import type { Season } from "./types";
 import { displayGuideName, displayTraitNames } from "./trait-names.mjs";
 import { versionUpdateLink } from "./version-updates.ts";
@@ -19,7 +19,7 @@ export type TrendPoint = TrendReading & {
 export type TrendMetric = "score" | "mean" | "pickRate" | "winRate" | "topFourRate";
 export type TrendOrder = "value" | "up" | "down";
 export type TrendTrack = {
-  id: string; name: string; href?: string; image?: string; cost?: number; costs: number[];
+  id: string; name: string; alias?: string; href?: string; image?: string; cost?: number; costs: number[];
   playstyle?: TrendStyle; secondary?: string; searchNames?: string[]; recommended: boolean; recommendedKey?: string; points: TrendPoint[];
 };
 export type TrendPatch = { at: string; label: string; href?: string };
@@ -163,6 +163,25 @@ export function trendReadings(track: TrendTrack, point: TrendPoint): TrendReadin
   return readings.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
+// The chart shares one real batch per Beijing calendar day across all curves.
+// Input is chronological. Traverse backwards so ties favour the newer batch.
+export function dailyTrendTimes(times: string[]): string[] {
+  if (!times.length) return [];
+  const beijingDay = (ms: number) => Math.floor((ms + 8 * 3_600_000) / dayMs);
+  const end = Date.parse(times.at(-1)!);
+  const daily: string[] = [];
+  for (let i = times.length - 1; i >= 0; i--) {
+    const time = Date.parse(times[i]);
+    const age = beijingDay(end) - beijingDay(time);
+    if (age >= 7 || age > daily.length) break;
+    const target = end - age * dayMs;
+    if (age === daily.length || Math.abs(time - target) < Math.abs(Date.parse(daily[age]) - target)) {
+      daily[age] = times[i];
+    }
+  }
+  return daily.reverse();
+}
+
 function era(edition: string) {
   return /^s\d+-(?:pbe|live)(?=-|$)/i.exec(edition)?.[0]?.toLowerCase();
 }
@@ -253,12 +272,13 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     const currentPoint = current ? pointIndex.get(latest.id) : undefined;
     const carries = series.carryIds.flatMap(id => unitIndex.get(id) ?? []);
     const [carry] = carries;
+    const alias = guideAlias(series.sectionId);
     const costs = [...new Set(carries.map(unit => Math.min(5, unit.cost)))].sort((a, b) => a - b);
     return [{
-      id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points,
+      id: series.id, name: displayGuideName(series.name), alias, href, image: carry?.image, cost: carry?.cost, costs, points,
       secondary: carries[1]?.image, playstyle: styleFor?.(series.sectionId, series.teamId),
       searchNames: [...new Set([...carries.flatMap(unit => unitSearchNames(unit)),
-        ...guideBoardSearchAliases(series.sectionId, series.teamId ?? "")])],
+        ...(alias ? [alias] : []), ...guideBoardSearchAliases(series.sectionId, series.teamId ?? "")])],
       recommended: current && latestIsCurrent,
       recommendedKey: currentPoint?.clusterId === undefined ? undefined : String(currentPoint.clusterId),
     }];
@@ -371,6 +391,6 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       at: batch.capturedAt, patch: batch.patch, rank: batchRank(batch), windowDays: batch.windowDays, previousAt: prior?.capturedAt,
     })),
     currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
-    note: "日期菜单取每天 UTC 最后一批，间隔不足 3 小时取较新批。曲线保留其间的实测。对比取距 24 小时前最近的一批，最多相差 3 小时。换盘、换统计口径或中间缺样时不比较。",
+    note: "日期菜单取每天 UTC 最后一批，间隔不足 3 小时取较新批。较昨日取距 24 小时前最近的一批，最多相差 3 小时。换盘、换统计口径或中间缺样时不比较。",
   };
 }
