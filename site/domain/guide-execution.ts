@@ -1,4 +1,4 @@
-import { GUIDE_SECTION_IDS } from "./guide-identities.ts";
+import { AD_GRAVES_BOARD_IDS, GUIDE_SECTION_IDS } from "./guide-identities.ts";
 import { traitCounts } from "./team.ts";
 import type { Piece, Season, Team } from "./types";
 
@@ -10,6 +10,25 @@ const asheGuide = GUIDE_SECTION_IDS.oceanAshe;
 const asheEight = "00000000-0000-4000-8000-000000000122";
 const gravesGuide = GUIDE_SECTION_IDS.oceanGraves;
 const gravesEight = "00000000-0000-4000-8000-000000000075";
+
+// 同一套牌的开门站位。只移动棋子和乐器，沿用当前棋盘的星级与装备。
+const doorPositions = new Map<string, number>([
+  ["graves", 0], ["zac", 1], ["yorick", 6],
+  ["taric", 8], ["olaf", 13],
+  ["vayne", 14], ["pyke", 15],
+  ["twisted-fate", 21], ["gnar", 27],
+]);
+
+export function gravesDoorLayout(sectionId: string, team: Team) {
+  if (sectionId !== GUIDE_SECTION_IDS.juggernautGraves || !AD_GRAVES_BOARD_IDS.some(id => id === team.id)) return;
+  const roster = new Set(team.pieces.map(piece => piece.unitId));
+  if (roster.size !== team.pieces.length || roster.size !== doorPositions.size - (roster.has("twisted-fate") ? 0 : 1)
+    || team.pieces.some(piece => !doorPositions.has(piece.unitId))) return;
+  return {
+    pieces: team.pieces.map(piece => ({ ...piece, position: doorPositions.get(piece.unitId)! })),
+    instrumentPositions: { maracas: 7, infernalIdol: 20 },
+  };
+}
 
 export function reviewedGuidePhases(sectionId: string, teams: Team[], data: Season) {
   if (sectionId !== eveGuide) return;

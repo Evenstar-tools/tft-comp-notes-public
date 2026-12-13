@@ -13407,11 +13407,11 @@
         {
           "id": "juggernaut-graves-entry",
           "type": "text",
-          "text": "有大剑、拳套和攻速装，七级能开扎克、留钱解锁派克时走四主宰。",
+          "text": "反曲弓多，能给薇恩做羊刀、轻语，前排也有肉装，就玩四主宰男枪。",
           "elements": [
             {
               "text_run": {
-                "content": "有大剑、拳套和攻速装，七级能开扎克、留钱解锁派克时走四主宰。"
+                "content": "反曲弓多，能给薇恩做羊刀、轻语，前排也有肉装，就玩四主宰男枪。"
               }
             }
           ]
@@ -13424,6 +13424,26 @@
             {
               "text_run": {
                 "content": "打法：速八运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-credit",
+          "type": "text",
+          "text": "B站：犬狐狸（摆烂高手讲解）",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "犬狐狸（摆烂高手讲解）",
+                "text_element_style": {
+                  "bold": true
+                }
               }
             }
           ]
@@ -13443,11 +13463,47 @@
         {
           "id": "juggernaut-graves-unlock",
           "type": "text",
-          "text": "七级上五名不同的海之歌或主宰开扎克。七级以上战斗结束时留至少 85 金开派克。",
+          "text": "羊刀先给吉格斯，搭可酷伯拿高能奖励。没来吉格斯，就用纳尔配花式射手、主宰打工。不亏利息就留解锁牌。",
           "elements": [
             {
               "text_run": {
-                "content": "七级上五名不同的海之歌或主宰开扎克。七级以上战斗结束时留至少 85 金开派克。"
+                "content": "羊刀先给吉格斯，搭可酷伯拿高能奖励。没来吉格斯，就用纳尔配花式射手、主宰打工。不亏利息就留解锁牌。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-level",
+          "type": "text",
+          "text": "前两个强化拿了经济，就提前上七，否则 3-5 上七。羊刀、轻语做好了先开薇恩，肉装多先开扎克，打完狼再开另一张。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前两个强化拿了经济，就提前上七，否则 3-5 上七。羊刀、轻语做好了先开薇恩，肉装多先开扎克，打完狼再开另一张。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-requirements",
+          "type": "text",
+          "text": "薇恩要不同名的摇滚、花式射手合计 5 星。扎克要上 5 个不同的海之歌或主宰。七级后，战斗结束时留 85 金开派克。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "薇恩要不同名的摇滚、花式射手合计 5 星。扎克要上 5 个不同的海之歌或主宰。七级后，战斗结束时留 85 金开派克。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-gear",
+          "type": "text",
+          "text": "先给薇恩做羊刀、轻语，第三件用剩下的输出装。接着做扎克的肉装。男枪优先夜刃，做不了就用血手或饮血。派克两星前只给夜刃。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先给薇恩做羊刀、轻语，第三件用剩下的输出装。接着做扎克的肉装。男枪优先夜刃，做不了就用血手或饮血。派克两星前只给夜刃。"
               }
             }
           ]
@@ -13468,11 +13524,11 @@
         {
           "id": "juggernaut-graves-vayne-eight",
           "type": "text",
-          "text": "八级先搜男枪、扎克两星稳血，羊刀和海妖留给薇恩。薇恩也两星后再存钱。",
+          "text": "八级先搜出两星扎克和一个两星输出，能赢就停手。卡牌来了换纳尔，没来就给约里克做日炎，免得对面前排一直回血。",
           "elements": [
             {
               "text_run": {
-                "content": "八级先搜男枪、扎克两星稳血，羊刀和海妖留给薇恩。薇恩也两星后再存钱。"
+                "content": "八级先搜出两星扎克和一个两星输出，能赢就停手。卡牌来了换纳尔，没来就给约里克做日炎，免得对面前排一直回血。"
               }
             }
           ]
@@ -13510,11 +13566,23 @@
         {
           "id": "sample-block-1126",
           "type": "text",
-          "text": "男枪、扎克、薇恩两星能稳再升九补崔斯特，前排缺质量先补芮尔或蔚。",
+          "text": "九级补卡牌。洛来了或芮尔两星，就换下纳尔。多出来的装备留给洛，开不出洛再看哪张四费来得多，留着追三。",
           "elements": [
             {
               "text_run": {
-                "content": "男枪、扎克、薇恩两星能稳再升九补崔斯特，前排缺质量先补芮尔或蔚。"
+                "content": "九级补卡牌。洛来了或芮尔两星，就换下纳尔。多出来的装备留给洛，开不出洛再看哪张四费来得多，留着追三。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-emblem",
+          "type": "text",
+          "text": "有疾风射手纹章就给男枪或卡牌，用洛克或凯尔换纳尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "有疾风射手纹章就给男枪或卡牌，用洛克或凯尔换纳尔。"
               }
             }
           ]
@@ -13558,11 +13626,11 @@
         {
           "id": "sample-block-1128",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n功能装：约里克。日炎斗篷，补重伤。",
+          "text": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n功能装：约里克。日炎斗篷，补重伤。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n功能装：约里克。日炎斗篷，补重伤。"
+                "content": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n功能装：约里克。日炎斗篷，补重伤。"
               }
             }
           ]
@@ -13570,11 +13638,11 @@
         {
           "id": "sample-block-1129",
           "type": "text",
-          "text": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。",
+          "text": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。"
+                "content": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。"
               }
             }
           ]
@@ -13596,7 +13664,7 @@
         "id": "00000000-0000-4000-8000-000000001261",
         "name": "八级 · 四主宰 AD 男枪",
         "category": "待分类",
-        "notes": "战士装备多可走四主宰，七级战后留85金开派克。",
+        "notes": "薇恩站底角，男枪站扎克后面。没开派克前，先用两星打工牌。",
         "revision": 1,
         "updatedAt": "2026-12-04T08:00:00.000000+00:00",
         "sectionId": "juggernaut-graves",
@@ -13607,17 +13675,17 @@
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_Redemption",
-              "TFT_Item_SpectralGauntlet"
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Crownguard"
             ],
-            "position": 8
+            "position": 4
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001327",
             "unitId": "taric",
             "stars": 2,
             "items": [],
-            "position": 7
+            "position": 11
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001328",
@@ -13628,7 +13696,7 @@
               "TFT_Item_GuardianAngel",
               "TFT_Item_PowerGauntlet"
             ],
-            "position": 16
+            "position": 9
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001329",
@@ -13637,14 +13705,14 @@
             "items": [
               "TFT_Item_RedBuff"
             ],
-            "position": 2
+            "position": 3
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001330",
             "unitId": "olaf",
             "stars": 2,
             "items": [],
-            "position": 10
+            "position": 18
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001331",
@@ -13652,7 +13720,7 @@
             "stars": 2,
             "items": [
               "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_RunaansHurricane",
+              "TFT_Item_LastWhisper",
               "TFT_Item_InfinityEdge"
             ],
             "position": 21
@@ -13661,8 +13729,10 @@
             "instanceId": "00000000-0000-4000-8000-000000001332",
             "unitId": "pyke",
             "stars": 1,
-            "items": [],
-            "position": 14
+            "items": [
+              "TFT_Item_GuardianAngel"
+            ],
+            "position": 17
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001333",
@@ -13673,7 +13743,7 @@
           }
         ],
         "instrumentPositions": {
-          "maracas": 15,
+          "maracas": 10,
           "infernalIdol": 22
         },
         "boardRole": "variant",
@@ -13684,7 +13754,7 @@
           "id": "00000000-0000-4000-8000-000000001261",
           "name": "八级 · 四主宰 AD 男枪",
           "category": "待分类",
-          "notes": "战士装备多可走四主宰，七级战后留85金开派克。",
+          "notes": "薇恩站底角，男枪站扎克后面。没开派克前，先用两星打工牌。",
           "revision": 1,
           "updatedAt": "2026-12-04T08:00:00.000000+00:00",
           "sectionId": "juggernaut-graves",
@@ -13695,17 +13765,17 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption",
-                "TFT_Item_SpectralGauntlet"
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
               ],
-              "position": 8
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001327",
               "unitId": "taric",
               "stars": 2,
               "items": [],
-              "position": 7
+              "position": 11
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001328",
@@ -13716,7 +13786,7 @@
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 16
+              "position": 9
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001329",
@@ -13725,14 +13795,14 @@
               "items": [
                 "TFT_Item_RedBuff"
               ],
-              "position": 2
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001330",
               "unitId": "olaf",
               "stars": 2,
               "items": [],
-              "position": 10
+              "position": 18
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001331",
@@ -13740,7 +13810,7 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper",
                 "TFT_Item_InfinityEdge"
               ],
               "position": 21
@@ -13749,8 +13819,10 @@
               "instanceId": "00000000-0000-4000-8000-000000001332",
               "unitId": "pyke",
               "stars": 1,
-              "items": [],
-              "position": 14
+              "items": [
+                "TFT_Item_GuardianAngel"
+              ],
+              "position": 17
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001333",
@@ -13761,7 +13833,7 @@
             }
           ],
           "instrumentPositions": {
-            "maracas": 15,
+            "maracas": 10,
             "infernalIdol": 22
           },
           "boardRole": "variant",
@@ -13771,7 +13843,7 @@
           "id": "00000000-0000-4000-8000-000000001262",
           "name": "九级 · AD 补崔斯特",
           "category": "待分类",
-          "notes": "男枪、扎克、薇恩两星后存钱，九级补崔斯特。",
+          "notes": "常规站位打不过，扎克有石像鬼、狂徒、冕卫，男枪有夜刃，再试开门。",
           "revision": 1,
           "updatedAt": "2026-12-04T08:00:00.000000+00:00",
           "sectionId": "juggernaut-graves",
@@ -13782,17 +13854,17 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption",
-                "TFT_Item_SpectralGauntlet"
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
               ],
-              "position": 8
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001335",
               "unitId": "taric",
               "stars": 2,
               "items": [],
-              "position": 7
+              "position": 11
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001336",
@@ -13803,7 +13875,7 @@
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 16
+              "position": 9
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001337",
@@ -13812,14 +13884,14 @@
               "items": [
                 "TFT_Item_RedBuff"
               ],
-              "position": 2
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001338",
               "unitId": "olaf",
               "stars": 2,
               "items": [],
-              "position": 10
+              "position": 18
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001339",
@@ -13827,7 +13899,7 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper",
                 "TFT_Item_InfinityEdge"
               ],
               "position": 21
@@ -13836,8 +13908,10 @@
               "instanceId": "00000000-0000-4000-8000-000000001340",
               "unitId": "pyke",
               "stars": 2,
-              "items": [],
-              "position": 14
+              "items": [
+                "TFT_Item_GuardianAngel"
+              ],
+              "position": 17
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001341",
@@ -13851,11 +13925,11 @@
               "unitId": "twisted-fate",
               "stars": 2,
               "items": [],
-              "position": 25
+              "position": 24
             }
           ],
           "instrumentPositions": {
-            "maracas": 15,
+            "maracas": 10,
             "infernalIdol": 22
           },
           "boardRole": "variant"
