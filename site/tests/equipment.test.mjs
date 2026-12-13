@@ -6,6 +6,7 @@ import { thirdItems } from "../domain/guide-equipment.ts";
 import { conditionalGearCohorts, conditionalGearRows } from "../domain/conditional-gear.ts";
 import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
+import { statPeriodLabel } from "../domain/stat-periods.ts";
 import { itemGuideOrigin, itemLink } from "../domain/links.ts";
 
 const { items, units } = JSON.parse(readFileSync(new URL("../data/season.json", import.meta.url), "utf8"));
@@ -17,6 +18,17 @@ const spatula = "TFT_Item_Spatula";
 const slayer = "TFT_Item_MadredsBloodrazor";
 const blade = "TFT_Item_Deathblade";
 const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
+
+test("同日同补丁切换段位时，英雄和装备的归档选项能区分两份快照", () => {
+  const emerald = { id: "new", label: "正式服 19.1c · 12/13", channel: "ranked",
+    rank: "CHALLENGER,DIAMOND,EMERALD,GRANDMASTER,MASTER" };
+  const platinum = { ...emerald, id: "old", rank: emerald.rank + ",PLATINUM" };
+  const archived = { ...platinum, id: "prior", label: "正式服 19.1b · 12/09" };
+  const options = [emerald, platinum, archived];
+  assert.deepEqual(options.map(entry => statPeriodLabel(entry, options)),
+    ["19.1c · 12/13 · 翡翠+", "19.1c · 12/13 · 白金+", archived.label]);
+  assert.equal(statPeriodLabel(emerald, [emerald]), emerald.label);
+});
 
 test("three-item builds use the active queue and never substitute the current patch for an archive", () => {
   const current = JSON.parse(readFileSync(new URL("../data/current-patch.json", import.meta.url), "utf8"));

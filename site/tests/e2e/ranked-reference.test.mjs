@@ -121,7 +121,7 @@ test("游客在最新分栏搜到编舞师阿狸拉露恩并看到原生体系�
     assert.match(await rating.textContent(), /体系均名 \d\.\d{2}\s*[\d.]+K 场/);
     const source = await rating.getAttribute("title");
     assert.match(source, /游戏原生体系 · 构建 \d+/);
-    assert.doesNotMatch(source, /白金以上|近 \d+ 天/);
+    assert.doesNotMatch(source, /白金以上|翡翠以上|近 \d+ 天/);
   });
 });
 
