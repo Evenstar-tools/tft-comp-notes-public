@@ -140,6 +140,8 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     const [joining, staying] = await names(owner, "unranked");
     assert.ok(joining && staying, "需要至少两套未上榜阵容");
     const automaticT1 = await names(owner, "t1");
+    const originalMeans = await unranked.locator("li").evaluateAll(tiles =>
+      tiles.slice(0, 2).map(tile => tile.querySelector(".comp-tier-mean")?.textContent ?? null));
 
     // Desktop: drag an unranked comp to the front of T1, reorder inside T1, then send a T0 comp back to unranked.
     await drag(owner, joining, row(owner, "t1").locator("li").first());
@@ -201,6 +203,21 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     assert.equal(await guest.getByRole("button", { name: /^拖动调整/ }).count(), 0);
     const tile = row(guest, "t1").locator("li").nth(2);
     await tile.getByText("拖入测试").waitFor();
+    const statusLabel = /未核定|无样本|暂无.*样本/;
+    for (const [moved, name, mean] of [
+      [tile, joining, originalMeans[0]],
+      [row(guest, "hero-augment").locator("li").first(), staying, originalMeans[1]],
+    ]) {
+      const link = moved.getByRole("link");
+      assert.doesNotMatch(await link.innerText(), statusLabel);
+      assert.doesNotMatch(await link.getAttribute("aria-label"), statusLabel);
+      await link.hover();
+      const details = guest.locator(".comp-overview-tooltip");
+      await details.getByText(name, { exact: true }).waitFor();
+      assert.doesNotMatch(await details.innerText(), statusLabel);
+      assert.deepEqual(await moved.locator(".comp-tier-mean").allTextContents(), mean ? [mean] : []);
+      assert.deepEqual(await details.locator("dd").first().allTextContents(), mean ? [mean] : []);
+    }
     await assertNoHorizontalOverflow(phone);
   });
 });

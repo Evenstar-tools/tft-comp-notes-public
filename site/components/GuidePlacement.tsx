@@ -173,13 +173,15 @@ export function guideDirectoryCorePlacements(section: Section, teams: Team[], da
   return ratings;
 }
 
-/** Guides without a tier sample show the same unapproved core as their guide page header. */
+/** Keep the guide header sample and describe its actual filters in tier details. */
 export function guideUnrankedSample(section: Section, teams: Team[]): OverviewUnapprovedCore | undefined {
   const core = guideCorePlacement(section, teams, teams[0]?.id);
   if (!core || core.mean === undefined || core.winRate === undefined || core.topFourRate === undefined) return;
+  const level = URL.canParse(core.url) && new URL(core.url).searchParams.get("level");
+  const fallback = core.conditions?.kind === "core" ? "核心样本" : level ? level + " 级名单共现" : "名单共现";
   return {
     games: core.games, mean: core.mean, winRate: core.winRate, topFourRate: core.topFourRate,
-    scope: [core.patch, core.window, core.sampleScope].filter(Boolean).join(" · "),
+    scope: [core.sampleScope || fallback, core.window !== placementBatch.window && core.window].filter(Boolean).join(" · "),
   };
 }
 
