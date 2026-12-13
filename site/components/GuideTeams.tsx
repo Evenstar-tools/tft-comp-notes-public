@@ -23,7 +23,7 @@ import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs"
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
-import { guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
+import { gravesDoorLayout, guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
 import { conditionFromReader, guideConditionsAnchor, guideEquipmentConditions, guideReferenceConditions, sharedConditionBoard } from "@/domain/guide-equipment-conditions";
 import { authoredDirectoryRoute, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
 import { boardTraitLink } from "@/domain/trait-performance";
@@ -271,6 +271,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     ...officialBoard, pieces: localTeam.pieces, instrumentPositions: localTeam.instrumentPositions,
   } : officialBoard;
   const boardData = showPlayerBoard ? season : data;
+  const doorLayout = detailView && mainBoardActive && !showPlayerBoard && !showFlex && gravesDoorLayout(section.id, shownBoard);
   const posterBoard = showFlex || hasPlayerBoard ? shownBoard : team;
   const stageTeams = teams.filter(entry => guideBoardKind(section, entry, primary) === "过渡")
     .sort((a, b) => boardLevel(section, a) - boardLevel(section, b));
@@ -1014,6 +1015,12 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
               : label}</li>;
           })}</ul>
         </div>
+        {doorLayout && <details className="guide-formation" key={team.id}>
+          <summary>开门站位</summary>
+          <p>常规站位打不过再试。扎克要有石像鬼、狂徒、冕卫，男枪要有夜刃。</p>
+          <div className="read-board"><Board data={boardData} {...doorLayout} readOnly
+            targeting={null} selectedId={null} onCell={() => {}} /></div>
+        </details>}
         {nextStageCard}
         {boardFields?.stageBoards && <section className="owner-guide-stage-preview" aria-label="过渡盘草稿预览">
           <h4>过渡盘草稿</h4>

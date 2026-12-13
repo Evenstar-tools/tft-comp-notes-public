@@ -112,6 +112,16 @@ test("a trend-only native binding preserves board membership and supplies no com
   assert.deepEqual([...archiveRatings(batch)], []);
 });
 
+test("a trend-only link to the last Jax upgrade keeps levels six to nine in one route", () => {
+  const section = publication.sections.find(section => section.id === "bodyguard-jax-seraphine");
+  const ids = ["lv6", "lv7", "lv8", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
+  const trend = { ...ahriStat, sectionId: section.id, teamId: ids[3], name: section.title, carryIds: ["jax"], trendOnly: true };
+  const systems = guideSystems(section, { ...ahriFamily, rows: [trend] }, season.id, archivePatch, placement.minGames);
+  assert.equal(systems.length, 1);
+  assert.equal(systems[0].stat, undefined);
+  assert.deepEqual(systems[0].boardIds, ids);
+});
+
 test("archive cards omit isolated native families and never use a small sample's mean", () => {
   const isolated = [{ clusterId: ahriStat.clusterId }];
   const small = { ...ahriStat, games: 99 };

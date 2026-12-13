@@ -156,9 +156,20 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     groups.push(group);
     add(group, anchor);
   }
+  const authored = new Map(section.reroll?.stages.map(stage => [stage.teamId, stage]));
+  const parents = new Map<string, string>();
+  for (const board of teams) {
+    const stage = authored.get(board.id);
+    const parent = stage?.parentTeamId ?? primary.id;
+    if (board.id !== parent && byId.has(parent) && (stage ? stage.boardRole !== "variant"
+      : section.stageTeamIds?.includes(board.id) || board.boardRole === "stage")) parents.set(board.id, parent);
+  }
+
   // Reserve independent cluster anchors before assigning their landing and shared boards.
   for (const row of rows) {
     const board = byId.get(row.teamId ?? primary.id);
+    // Trend links can target a late upgrade without making it a separate guide route.
+    if (row.trendOnly && board && parents.has(board.id)) continue;
     if (board && familyRosterMatches(row, board) && !owners.has(board.id)) create(board, row);
   }
   for (const group of groups) {
@@ -168,14 +179,6 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     }
   }
 
-  const authored = new Map(section.reroll?.stages.map(stage => [stage.teamId, stage]));
-  const parents = new Map<string, string>();
-  for (const board of teams) {
-    const stage = authored.get(board.id);
-    const parent = stage?.parentTeamId ?? primary.id;
-    if (board.id !== parent && byId.has(parent) && (stage ? stage.boardRole !== "variant"
-      : section.stageTeamIds?.includes(board.id) || board.boardRole === "stage")) parents.set(board.id, parent);
-  }
   function attachStages() {
     let previous: number;
     do {

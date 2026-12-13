@@ -13407,11 +13407,11 @@
         {
           "id": "juggernaut-graves-entry",
           "type": "text",
-          "text": "有大剑、拳套和攻速装，七级能开扎克、留钱解锁派克时走四主宰。",
+          "text": "反曲弓多，能给薇恩做羊刀、轻语，前排也有肉装，就玩四主宰男枪。",
           "elements": [
             {
               "text_run": {
-                "content": "有大剑、拳套和攻速装，七级能开扎克、留钱解锁派克时走四主宰。"
+                "content": "反曲弓多，能给薇恩做羊刀、轻语，前排也有肉装，就玩四主宰男枪。"
               }
             }
           ]
@@ -13424,6 +13424,26 @@
             {
               "text_run": {
                 "content": "打法：速八运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-credit",
+          "type": "text",
+          "text": "B站：犬狐狸（摆烂高手讲解）",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "犬狐狸（摆烂高手讲解）",
+                "text_element_style": {
+                  "bold": true
+                }
               }
             }
           ]
@@ -13443,11 +13463,47 @@
         {
           "id": "juggernaut-graves-unlock",
           "type": "text",
-          "text": "七级上五名不同的海之歌或主宰开扎克。七级以上战斗结束时留至少 85 金开派克。",
+          "text": "羊刀先给吉格斯，搭可酷伯拿高能奖励。没来吉格斯，就用纳尔配花式射手、主宰打工。不亏利息就留解锁牌。",
           "elements": [
             {
               "text_run": {
-                "content": "七级上五名不同的海之歌或主宰开扎克。七级以上战斗结束时留至少 85 金开派克。"
+                "content": "羊刀先给吉格斯，搭可酷伯拿高能奖励。没来吉格斯，就用纳尔配花式射手、主宰打工。不亏利息就留解锁牌。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-level",
+          "type": "text",
+          "text": "前两个强化拿了经济，就提前上七，否则 3-5 上七。羊刀、轻语做好了先开薇恩，肉装多先开扎克，打完狼再开另一张。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前两个强化拿了经济，就提前上七，否则 3-5 上七。羊刀、轻语做好了先开薇恩，肉装多先开扎克，打完狼再开另一张。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-requirements",
+          "type": "text",
+          "text": "薇恩要不同名的摇滚、花式射手合计 5 星。扎克要上 5 个不同的海之歌或主宰。七级后，战斗结束时留 85 金开派克。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "薇恩要不同名的摇滚、花式射手合计 5 星。扎克要上 5 个不同的海之歌或主宰。七级后，战斗结束时留 85 金开派克。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-gear",
+          "type": "text",
+          "text": "先给薇恩做羊刀、轻语，第三件用剩下的输出装。接着做扎克的肉装。男枪优先夜刃，做不了就用血手或饮血。派克两星前只给夜刃。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先给薇恩做羊刀、轻语，第三件用剩下的输出装。接着做扎克的肉装。男枪优先夜刃，做不了就用血手或饮血。派克两星前只给夜刃。"
               }
             }
           ]
@@ -13468,11 +13524,11 @@
         {
           "id": "juggernaut-graves-vayne-eight",
           "type": "text",
-          "text": "八级先搜男枪、扎克两星稳血，羊刀和海妖留给薇恩。薇恩也两星后再存钱。",
+          "text": "八级先搜出两星扎克和一个两星输出，能赢就停手。卡牌来了换纳尔，没来就给约里克做日炎，免得对面前排一直回血。",
           "elements": [
             {
               "text_run": {
-                "content": "八级先搜男枪、扎克两星稳血，羊刀和海妖留给薇恩。薇恩也两星后再存钱。"
+                "content": "八级先搜出两星扎克和一个两星输出，能赢就停手。卡牌来了换纳尔，没来就给约里克做日炎，免得对面前排一直回血。"
               }
             }
           ]
@@ -13510,11 +13566,23 @@
         {
           "id": "sample-block-1126",
           "type": "text",
-          "text": "男枪、扎克、薇恩两星能稳再升九补崔斯特，前排缺质量先补芮尔或蔚。",
+          "text": "九级补卡牌。洛来了或芮尔两星，就换下纳尔。多出来的装备留给洛，开不出洛再看哪张四费来得多，留着追三。",
           "elements": [
             {
               "text_run": {
-                "content": "男枪、扎克、薇恩两星能稳再升九补崔斯特，前排缺质量先补芮尔或蔚。"
+                "content": "九级补卡牌。洛来了或芮尔两星，就换下纳尔。多出来的装备留给洛，开不出洛再看哪张四费来得多，留着追三。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juggernaut-graves-emblem",
+          "type": "text",
+          "text": "有疾风射手纹章就给男枪或卡牌，用洛克或凯尔换纳尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "有疾风射手纹章就给男枪或卡牌，用洛克或凯尔换纳尔。"
               }
             }
           ]
@@ -13558,11 +13626,11 @@
         {
           "id": "sample-block-1128",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n功能装：约里克。日炎斗篷，补重伤。",
+          "text": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n功能装：约里克。日炎斗篷，补重伤。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n功能装：约里克。日炎斗篷，补重伤。"
+                "content": "棋盘配装 · 八级 · 四主宰 AD 男枪\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n功能装：约里克。日炎斗篷，补重伤。"
               }
             }
           ]
@@ -13570,11 +13638,11 @@
         {
           "id": "sample-block-1129",
           "type": "text",
-          "text": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。",
+          "text": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、振奋盔甲、薄暮法袍。\n副C：派克。捡剩余战士装。\n副C：薇恩。鬼索的狂暴之刃、海妖之怒、无尽之刃。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。"
+                "content": "棋盘配装 · 九级 · AD 补崔斯特\n主C：格雷福斯。正义之手、夜之锋刃、强袭者的链枷。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、冕卫。\n副C：派克。夜之锋刃。两星再补饮血剑、斯特拉克的挑战护手。\n副C：薇恩。鬼索的狂暴之刃、最后的轻语、无尽之刃。第三件有啥用啥。\n副C：崔斯特。补收割。\n功能装：约里克。日炎斗篷，补重伤。"
               }
             }
           ]
@@ -13596,7 +13664,7 @@
         "id": "00000000-0000-4000-8000-000000001261",
         "name": "八级 · 四主宰 AD 男枪",
         "category": "待分类",
-        "notes": "战士装备多可走四主宰，七级战后留85金开派克。",
+        "notes": "薇恩站底角，男枪站扎克后面。没开派克前，先用两星打工牌。",
         "revision": 1,
         "updatedAt": "2026-12-04T08:00:00.000000+00:00",
         "sectionId": "juggernaut-graves",
@@ -13607,17 +13675,17 @@
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_Redemption",
-              "TFT_Item_SpectralGauntlet"
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Crownguard"
             ],
-            "position": 8
+            "position": 4
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001327",
             "unitId": "taric",
             "stars": 2,
             "items": [],
-            "position": 7
+            "position": 11
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001328",
@@ -13628,7 +13696,7 @@
               "TFT_Item_GuardianAngel",
               "TFT_Item_PowerGauntlet"
             ],
-            "position": 16
+            "position": 9
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001329",
@@ -13637,14 +13705,14 @@
             "items": [
               "TFT_Item_RedBuff"
             ],
-            "position": 2
+            "position": 3
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001330",
             "unitId": "olaf",
             "stars": 2,
             "items": [],
-            "position": 10
+            "position": 18
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001331",
@@ -13652,7 +13720,7 @@
             "stars": 2,
             "items": [
               "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_RunaansHurricane",
+              "TFT_Item_LastWhisper",
               "TFT_Item_InfinityEdge"
             ],
             "position": 21
@@ -13661,8 +13729,10 @@
             "instanceId": "00000000-0000-4000-8000-000000001332",
             "unitId": "pyke",
             "stars": 1,
-            "items": [],
-            "position": 14
+            "items": [
+              "TFT_Item_GuardianAngel"
+            ],
+            "position": 17
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001333",
@@ -13673,7 +13743,7 @@
           }
         ],
         "instrumentPositions": {
-          "maracas": 15,
+          "maracas": 10,
           "infernalIdol": 22
         },
         "boardRole": "variant",
@@ -13684,7 +13754,7 @@
           "id": "00000000-0000-4000-8000-000000001261",
           "name": "八级 · 四主宰 AD 男枪",
           "category": "待分类",
-          "notes": "战士装备多可走四主宰，七级战后留85金开派克。",
+          "notes": "薇恩站底角，男枪站扎克后面。没开派克前，先用两星打工牌。",
           "revision": 1,
           "updatedAt": "2026-12-04T08:00:00.000000+00:00",
           "sectionId": "juggernaut-graves",
@@ -13695,17 +13765,17 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption",
-                "TFT_Item_SpectralGauntlet"
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
               ],
-              "position": 8
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001327",
               "unitId": "taric",
               "stars": 2,
               "items": [],
-              "position": 7
+              "position": 11
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001328",
@@ -13716,7 +13786,7 @@
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 16
+              "position": 9
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001329",
@@ -13725,14 +13795,14 @@
               "items": [
                 "TFT_Item_RedBuff"
               ],
-              "position": 2
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001330",
               "unitId": "olaf",
               "stars": 2,
               "items": [],
-              "position": 10
+              "position": 18
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001331",
@@ -13740,7 +13810,7 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper",
                 "TFT_Item_InfinityEdge"
               ],
               "position": 21
@@ -13749,8 +13819,10 @@
               "instanceId": "00000000-0000-4000-8000-000000001332",
               "unitId": "pyke",
               "stars": 1,
-              "items": [],
-              "position": 14
+              "items": [
+                "TFT_Item_GuardianAngel"
+              ],
+              "position": 17
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001333",
@@ -13761,7 +13833,7 @@
             }
           ],
           "instrumentPositions": {
-            "maracas": 15,
+            "maracas": 10,
             "infernalIdol": 22
           },
           "boardRole": "variant",
@@ -13771,7 +13843,7 @@
           "id": "00000000-0000-4000-8000-000000001262",
           "name": "九级 · AD 补崔斯特",
           "category": "待分类",
-          "notes": "男枪、扎克、薇恩两星后存钱，九级补崔斯特。",
+          "notes": "常规站位打不过，扎克有石像鬼、狂徒、冕卫，男枪有夜刃，再试开门。",
           "revision": 1,
           "updatedAt": "2026-12-04T08:00:00.000000+00:00",
           "sectionId": "juggernaut-graves",
@@ -13782,17 +13854,17 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Redemption",
-                "TFT_Item_SpectralGauntlet"
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Crownguard"
               ],
-              "position": 8
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001335",
               "unitId": "taric",
               "stars": 2,
               "items": [],
-              "position": 7
+              "position": 11
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001336",
@@ -13803,7 +13875,7 @@
                 "TFT_Item_GuardianAngel",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 16
+              "position": 9
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001337",
@@ -13812,14 +13884,14 @@
               "items": [
                 "TFT_Item_RedBuff"
               ],
-              "position": 2
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001338",
               "unitId": "olaf",
               "stars": 2,
               "items": [],
-              "position": 10
+              "position": 18
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001339",
@@ -13827,7 +13899,7 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GuinsoosRageblade",
-                "TFT_Item_RunaansHurricane",
+                "TFT_Item_LastWhisper",
                 "TFT_Item_InfinityEdge"
               ],
               "position": 21
@@ -13836,8 +13908,10 @@
               "instanceId": "00000000-0000-4000-8000-000000001340",
               "unitId": "pyke",
               "stars": 2,
-              "items": [],
-              "position": 14
+              "items": [
+                "TFT_Item_GuardianAngel"
+              ],
+              "position": 17
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001341",
@@ -13851,11 +13925,11 @@
               "unitId": "twisted-fate",
               "stars": 2,
               "items": [],
-              "position": 25
+              "position": 24
             }
           ],
           "instrumentPositions": {
-            "maracas": 15,
+            "maracas": 10,
             "infernalIdol": 22
           },
           "boardRole": "variant"
@@ -39393,11 +39467,11 @@
         {
           "id": "bodyguard-jax-seraphine-intro",
           "type": "text",
-          "text": "贾克斯、内瑟斯来得多再进。2阶段选秀前刷商店4次解锁芬妮，开局有免费刷新更好。",
+          "text": "贾克斯和内瑟斯来得多，开局有免费刷新更好。第二阶段选秀前刷 4 次商店，解锁芬妮。",
           "elements": [
             {
               "text_run": {
-                "content": "贾克斯、内瑟斯来得多再进。2阶段选秀前刷商店4次解锁芬妮，开局有免费刷新更好。"
+                "content": "贾克斯和内瑟斯来得多，开局有免费刷新更好。第二阶段选秀前刷 4 次商店，解锁芬妮。"
               }
             }
           ]
@@ -39446,11 +39520,35 @@
         {
           "id": "bodyguard-jax-seraphine-lv6-plan",
           "type": "text",
-          "text": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。",
+          "text": "3-2 上六，先把贾克斯、内瑟斯和芬妮搜到两星。卡六追贾克斯、内瑟斯三星，芬妮顺手追。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。"
+                "content": "3-2 上六，先把贾克斯、内瑟斯和芬妮搜到两星。卡六追贾克斯、内瑟斯三星，芬妮顺手追。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv7-heading",
+          "type": "heading",
+          "text": "七级 · 六护卫",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 六护卫"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv7-plan",
+          "type": "text",
+          "text": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，别为了芬妮一张卡一直搜。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，别为了芬妮一张卡一直搜。"
               }
             }
           ]
@@ -39458,11 +39556,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv8-heading",
           "type": "heading",
-          "text": "八级 · 六护卫双电子",
+          "text": "八级 · 补吸血鬼",
           "elements": [
             {
               "text_run": {
-                "content": "八级 · 六护卫双电子"
+                "content": "八级 · 补吸血鬼"
               }
             }
           ]
@@ -39470,11 +39568,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv8-plan",
           "type": "text",
-          "text": "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。",
+          "text": "八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。芬妮带鬼书和虚空之杖，技能打到谁，吸血鬼就能让谁沉醉。",
           "elements": [
             {
               "text_run": {
-                "content": "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。"
+                "content": "八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。芬妮带鬼书和虚空之杖，技能打到谁，吸血鬼就能让谁沉醉。"
               }
             }
           ]
@@ -39482,11 +39580,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-heading",
           "type": "heading",
-          "text": "九级 · 补泽丽",
+          "text": "九级 · 补蔚",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 补泽丽"
+                "content": "九级 · 补蔚"
               }
             }
           ]
@@ -39494,11 +39592,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-plan",
           "type": "text",
-          "text": "八级前排够扛再上九，泽丽开双迅击，接剩余物理装。",
+          "text": "九级补蔚，和贾克斯开双电子。吸血鬼别下，芬妮继续给对面挂减益。",
           "elements": [
             {
               "text_run": {
-                "content": "八级前排够扛再上九，泽丽开双迅击，接剩余物理装。"
+                "content": "九级补蔚，和贾克斯开双电子。吸血鬼别下，芬妮继续给对面挂减益。"
               }
             }
           ]
@@ -39528,13 +39626,25 @@
           ]
         },
         {
-          "id": "bodyguard-jax-seraphine-lv8-gear",
+          "id": "bodyguard-jax-seraphine-lv7-gear",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 六护卫双电子\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "text": "棋盘配装 · 七级 · 六护卫\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 六护卫双电子\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+                "content": "棋盘配装 · 七级 · 六护卫\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv8-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 补吸血鬼\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 补吸血鬼\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
               }
             }
           ]
@@ -39542,11 +39652,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-gear",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补泽丽\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "text": "棋盘配装 · 九级 · 补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补泽丽\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+                "content": "棋盘配装 · 九级 · 补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
               }
             }
           ]
@@ -39557,9 +39667,9 @@
           "id": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
           "name": "六级 · 武器芬妮",
           "category": "慢搜阵容",
-          "notes": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。",
-          "revision": 1,
-          "updatedAt": "2026-12-06T15:17:04.460Z",
+          "notes": "贾克斯拿输出装，内瑟斯拿肉装。两人三星就升七找蕾欧娜。",
+          "revision": 2,
+          "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
           "pieces": [
             {
@@ -39619,12 +39729,85 @@
           ]
         },
         {
-          "id": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
-          "name": "八级 · 六护卫双电子",
+          "id": "8c724790-6c71-4a8f-a970-94a2250ea0ea",
+          "name": "七级 · 六护卫",
           "category": "慢搜阵容",
-          "notes": "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。",
+          "notes": "蕾欧娜没来，先留两星前排，别把升八的钱搜光。",
           "revision": 1,
-          "updatedAt": "2026-12-06T15:17:04.460Z",
+          "updatedAt": "2026-12-13T02:58:35.981Z",
+          "sectionId": "bodyguard-jax-seraphine",
+          "pieces": [
+            {
+              "instanceId": "ec565e7f-8ce3-4b83-8ad0-5a7754763068",
+              "unitId": "nasus",
+              "position": 1,
+              "stars": 3,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "7d1271e5-35b7-47f1-9c3d-7691445811f3",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "041341d7-2b02-44a0-a23b-5a586066348f",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4d69cbfd-be1d-4002-8e32-5c322365f1e9",
+              "unitId": "kennen",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "67471441-a11a-4991-8201-a9c4cbd7ce64",
+              "unitId": "k-sante",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a6a54878-3ea8-4d01-8058-e7cf3ed9f6f3",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "20f2d813-5a3e-4d94-82c8-26f84828ceec",
+              "unitId": "seraphine",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+          "name": "八级 · 补吸血鬼",
+          "category": "慢搜阵容",
+          "notes": "吸血鬼和内瑟斯开双古典。芬妮用鬼书挂灼烧、重伤，用虚空之杖破魔抗，帮吸血鬼挂沉醉。",
+          "revision": 2,
+          "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
           "pieces": [
             {
@@ -39667,9 +39850,9 @@
               "items": []
             },
             {
-              "instanceId": "c8338f98-f278-4d1c-bb1d-79bbcc99025e",
-              "unitId": "vi",
-              "position": 6,
+              "instanceId": "dceb9dcf-7158-4701-a51b-77c7f03d0076",
+              "unitId": "vladimir",
+              "position": 17,
               "stars": 1,
               "items": []
             },
@@ -39700,11 +39883,11 @@
         },
         {
           "id": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
-          "name": "九级 · 补泽丽",
+          "name": "九级 · 补蔚",
           "category": "慢搜阵容",
-          "notes": "八级前排够扛再上九，泽丽开双迅击，接剩余物理装。",
-          "revision": 1,
-          "updatedAt": "2026-12-06T15:17:04.460Z",
+          "notes": "多出来的肉装给蔚，法装给吸血鬼。",
+          "revision": 2,
+          "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
           "pieces": [
             {
@@ -39754,9 +39937,9 @@
               "items": []
             },
             {
-              "instanceId": "b6041505-8017-491e-ba00-345e23d859d0",
-              "unitId": "zeri",
-              "position": 27,
+              "instanceId": "de084c0c-5a3a-4f99-b889-fb26620e2023",
+              "unitId": "vladimir",
+              "position": 17,
               "stars": 1,
               "items": []
             },
@@ -39790,9 +39973,9 @@
         "id": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
         "name": "六级 · 武器芬妮",
         "category": "慢搜阵容",
-        "notes": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。",
-        "revision": 1,
-        "updatedAt": "2026-12-06T15:17:04.460Z",
+        "notes": "贾克斯拿输出装，内瑟斯拿肉装。两人三星就升七找蕾欧娜。",
+        "revision": 2,
+        "updatedAt": "2026-12-13T02:58:35.981Z",
         "sectionId": "bodyguard-jax-seraphine",
         "pieces": [
           {
@@ -39853,6 +40036,7 @@
       },
       "primaryTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
       "stageTeamIds": [
+        "8c724790-6c71-4a8f-a970-94a2250ea0ea",
         "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
         "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d"
       ],
@@ -40231,6 +40415,415 @@
       "stageTeamIds": [
         "624ae249-b175-4512-9039-30f53e4c1aa6"
       ]
+    },
+    {
+      "id": "swiftstriker-kayle",
+      "title": "迅击天使",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "swiftstriker-kayle-intro",
+          "type": "text",
+          "text": "大棒、拳套多，有钱上九找泽丽就玩。凯尔靠迅击叠攻速，不用等羊刀。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "大棒、拳套多，有钱上九找泽丽就玩。凯尔靠迅击叠攻速，不用等羊刀。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-style",
+          "type": "text",
+          "text": "打法：84",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：84"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-shared",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-early",
+          "type": "text",
+          "text": "死歌先带法装和青龙刀。七级上死歌、奥拉夫、炸弹人和巴德，凑齐四个不同的五杀或迅击弈子，解锁凯尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "死歌先带法装和青龙刀。七级上死歌、奥拉夫、炸弹人和巴德，凑齐四个不同的五杀或迅击弈子，解锁凯尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-items",
+          "type": "text",
+          "text": "凯尔来了，卖死歌把法爆、帽子给她，第三件补破防。青龙刀暂时给炸弹人，备战席再留一张炸弹人。巴德带虚空之杖和鬼书，给前排减魔抗、挂重伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "凯尔来了，卖死歌把法爆、帽子给她，第三件补破防。青龙刀暂时给炸弹人，备战席再留一张炸弹人。巴德带虚空之杖和鬼书，给前排减魔抗、挂重伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv8-heading",
+          "type": "heading",
+          "text": "八级 · 四迅击",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四迅击"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv8-plan",
+          "type": "text",
+          "text": "八级搜出两星凯尔、约里克就停手攒钱。炸弹人一星就能开四迅击和双法，不用追。还在大掉血就先用两星梅尔稳住，别硬冲九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级搜出两星凯尔、约里克就停手攒钱。炸弹人一星就能开四迅击和双法，不用追。还在大掉血就先用两星梅尔稳住，别硬冲九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv9-heading",
+          "type": "heading",
+          "text": "九级 · 五迅击",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 五迅击"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv9-plan",
+          "type": "text",
+          "text": "青龙刀转给泽丽，剩下的物理装也给她。梅尔两星就留她打四迅击，有迅击纹章给梅尔开五迅击。凯尔和泽丽分站两角，怕切后排就让炸弹人站角落，主力往里挪一格。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "青龙刀转给泽丽，剩下的物理装也给她。梅尔两星就留她打四迅击，有迅击纹章给梅尔开五迅击。凯尔和泽丽分站两角，怕切后排就让炸弹人站角落，主力往里挪一格。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-gear-heading",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv8-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n功能装：巴德。虚空之杖、莫雷洛秘典。\n功能装：吉格斯。朔极之矛。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n功能装：巴德。虚空之杖、莫雷洛秘典。\n功能装：吉格斯。朔极之矛。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv9-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：泽丽。朔极之矛、无尽之刃、巨人杀手。\n功能装：巴德。虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：泽丽。朔极之矛、无尽之刃、巨人杀手。\n功能装：巴德。虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+          "name": "八级 · 四迅击",
+          "category": "高费阵容",
+          "notes": "八级凯尔、约里克两星就攒钱上九。还在掉血，先用两星梅尔换炸弹人。",
+          "revision": 1,
+          "updatedAt": "2026-12-13T03:24:53.069Z",
+          "sectionId": "swiftstriker-kayle",
+          "pieces": [
+            {
+              "instanceId": "8eddda61-4ae8-406f-8ffa-d656a62984d9",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c5c54dda-62d9-4ec7-ba0a-cf9a1b51d73e",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "32b39e92-f9b8-4f29-98a0-e04c82461b82",
+              "unitId": "swain",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9bf38455-233c-40b5-bc6b-b873ab8f6280",
+              "unitId": "locke",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dc6ec464-7c89-4978-af7a-73e2926c9833",
+              "unitId": "olaf",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a6f45944-1472-4de1-859f-fab8d59160ad",
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "66c9e14c-4085-413c-817d-29a6e6ac6994",
+              "unitId": "bard",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "32acec24-cae8-4c00-b0da-46640ea02d7f",
+              "unitId": "ziggs",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "82cc69cc-89fa-4012-aa58-f2e94d2ec884",
+          "name": "九级 · 五迅击",
+          "category": "高费阵容",
+          "notes": "卖炸弹人，把青龙刀给泽丽。补回炸弹人开五迅击，有迅击纹章就换梅尔带。",
+          "revision": 1,
+          "updatedAt": "2026-12-13T03:24:53.069Z",
+          "sectionId": "swiftstriker-kayle",
+          "pieces": [
+            {
+              "instanceId": "2839a92f-9e41-4faf-b272-07ea1343b750",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "36190886-27cb-404b-9f66-af62d1eddfd8",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "90493fe8-e496-4577-a360-a8c52f0037a6",
+              "unitId": "swain",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dcea2051-314c-4a92-83b7-58ede9d7c6f2",
+              "unitId": "locke",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "401f6e2d-9d14-45f8-8745-fd1d3e3f8b3d",
+              "unitId": "olaf",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3580acd5-8dde-4f49-893a-c54d58578b8b",
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "25d0bb65-4c84-4f57-9098-c0e720d9c8fe",
+              "unitId": "bard",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "0119b364-56e7-4275-838d-64015cd002b1",
+              "unitId": "ziggs",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "723246af-efb2-40a7-b10b-95211b0dfcff",
+              "unitId": "zeri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_MadredsBloodrazor"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ],
+      "team": {
+        "id": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+        "name": "八级 · 四迅击",
+        "category": "高费阵容",
+        "notes": "八级凯尔、约里克两星就攒钱上九。还在掉血，先用两星梅尔换炸弹人。",
+        "revision": 1,
+        "updatedAt": "2026-12-13T03:24:53.069Z",
+        "sectionId": "swiftstriker-kayle",
+        "pieces": [
+          {
+            "instanceId": "8eddda61-4ae8-406f-8ffa-d656a62984d9",
+            "unitId": "galio",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "c5c54dda-62d9-4ec7-ba0a-cf9a1b51d73e",
+            "unitId": "yorick",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_WarmogsArmor"
+            ]
+          },
+          {
+            "instanceId": "32b39e92-f9b8-4f29-98a0-e04c82461b82",
+            "unitId": "swain",
+            "position": 8,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "9bf38455-233c-40b5-bc6b-b873ab8f6280",
+            "unitId": "locke",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "dc6ec464-7c89-4978-af7a-73e2926c9833",
+            "unitId": "olaf",
+            "position": 13,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "a6f45944-1472-4de1-859f-fab8d59160ad",
+            "unitId": "kayle",
+            "position": 21,
+            "stars": 2,
+            "items": [
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap",
+              "TFT_Item_PowerGauntlet"
+            ]
+          },
+          {
+            "instanceId": "66c9e14c-4085-413c-817d-29a6e6ac6994",
+            "unitId": "bard",
+            "position": 24,
+            "stars": 2,
+            "items": [
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_Morellonomicon"
+            ]
+          },
+          {
+            "instanceId": "32acec24-cae8-4c00-b0da-46640ea02d7f",
+            "unitId": "ziggs",
+            "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin"
+            ]
+          }
+        ]
+      },
+      "primaryTeamId": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+      "stageTeamIds": [
+        "82cc69cc-89fa-4012-aa58-f2e94d2ec884"
+      ],
+      "summaryBlockId": "swiftstriker-kayle-intro"
     }
   ],
   "season": {
