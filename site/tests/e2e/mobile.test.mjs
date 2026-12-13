@@ -105,13 +105,22 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         const lastCurve = plot.locator(".trend-curve").last();
         const endpoint = () => lastCurve.locator("circle").last().evaluate(el => [el.getAttribute("cx"), el.getAttribute("cy")]);
         const before = await endpoint();
-        await panel.getByRole("button", { name: "实测", exact: true }).click();
-        await panel.getByRole("button", { name: "实测", pressed: true }).waitFor();
+        const days = Number(await plot.getAttribute("aria-valuemax"));
+        assert.ok(days >= 1 && days <= 7);
+        const nodes = await plot.locator(".trend-curve circle").evaluateAll(dots =>
+          [...new Set(dots.map(dot => Number(dot.getAttribute("cx"))))].sort((a, b) => a - b));
+        assert.equal(nodes.length, days, "日期、可见节点和键盘停靠点应一一对应");
+        for (let i = 2; i < nodes.length; i++) {
+          assert.ok(Math.abs(nodes[i] - nodes[i - 1] - (nodes[1] - nodes[0])) < .01, "不同采样时间不应改变每日间距");
+        }
+        await panel.getByRole("button", { name: "分时", exact: true }).click();
+        await panel.getByRole("button", { name: "分时", pressed: true }).waitFor();
         assert.equal(await plot.locator(".trend-curve").count(), 10);
         assert.equal(await plot.locator(".trend-curve path[d*='C']").count(), 0);
         assert.deepEqual(await endpoint(), before);
-        await panel.getByRole("button", { name: "平滑", exact: true }).click();
-        await panel.getByRole("button", { name: "平滑", pressed: true }).waitFor();
+        assert.ok(Number(await plot.getAttribute("aria-valuemax")) >= days);
+        await panel.getByRole("button", { name: "按天", exact: true }).click();
+        await panel.getByRole("button", { name: "按天", pressed: true }).waitFor();
         assert.equal(await panel.locator(".trend-row[aria-expanded=true]").count(), 1);
         await end.click();
         await plot.press("ArrowLeft");

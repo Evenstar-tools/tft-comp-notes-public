@@ -248,10 +248,10 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
       next.date ?? (current ? "" : at), next.picks ?? picks, next.fee ?? fee ?? "", (next.raw ?? raw) ? "raw" : ""];
     url.searchParams.set("trend", selection.join(",").replace(/,+$/, ""));
     window.history.replaceState(null, "", url);
+    setCursor(undefined);
     if (next.raw !== undefined) return;
     setExpanded(undefined);
     setHovered(undefined);
-    setCursor(undefined);
   }
 
   useEffect(() => {
@@ -324,8 +324,8 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
               : <span>{metric === "mean" ? "名次越好，线越高" : labels[metric] + "走势"}</span>)}
             {snapshot?.previousAt && !highlighted && <span className="trend-reference">对比 {timestamp(snapshot.previousAt)}</span>}
             <div className="trend-tabs trend-line-style" role="group" aria-label="曲线显示">
-              <button type="button" aria-pressed={!raw} onClick={() => change({ raw: false })}>平滑</button>
-              <button type="button" aria-pressed={raw} onClick={() => change({ raw: true })}>实测</button>
+              <button type="button" aria-pressed={!raw} onClick={() => change({ raw: false })}>按天</button>
+              <button type="button" aria-pressed={raw} onClick={() => change({ raw: true })}>分时</button>
             </div>
           </div>
           <CompTrendChart key={metric + at + picks + filter + order + fee} curves={curves} metric={metric} raw={raw}
@@ -397,7 +397,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
           <div>
             <p>{model.scope} · 常规体系满 100 场。时间按北京时间显示。</p>
             {snapshot && <p>趋势按{windowLabel}的原生分组统计。梯队按本版累计，优先采用核定核心。</p>}
-            <p>平滑曲线保留起点和终点。点按曲线查看原始读数，切到「实测」查看全部采样点。{snapshot?.previousAt && "对比时间为 " + timestamp(snapshot.previousAt) + "。"}</p>
+            <p>按天取每天最接近所选时刻的一批，分时显示全部采样。{snapshot?.previousAt && "对比时间为 " + timestamp(snapshot.previousAt) + "。"}</p>
             <p>均名越低越好。出场率按该体系场次占同批选手结算数计算，反映热度。比率变化用百分点表示。</p>
             <p>{model.note} 走势只画近 7 天连续可比的数据。自选默认按选择顺序显示。</p>
             {[...model.patches, ...(model.rankChanges ?? [])].filter(mark => mark.at <= at).map(mark =>

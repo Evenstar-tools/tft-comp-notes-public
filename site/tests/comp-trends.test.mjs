@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCompTrendModel, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
+import { buildCompTrendModel, dailyTrendTimes, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
 
@@ -380,7 +380,9 @@ test("nearby daily closes use the actual observation closest to 24 hours ago, ne
   const latest = track.points.at(-1);
   assert.equal(latest.previous.at, dates[0]);
   assert.equal(latest.previous.pickRate, classical.points[0].games / batches[0].totalFinishes);
-  assert.deepEqual(trendReadings(track, latest).map(p => p.at), dates);
+  const times = trendReadings(track, latest).map(p => p.at);
+  assert.deepEqual(times, dates);
+  assert.deepEqual(dailyTrendTimes(times), [dates[0], dates[2]], "03:19 和 10:57 属于同一北京时间日期");
   assert.deepEqual(trendReadings(track, track.points[0]).map(p => p.at), dates.slice(0, 2));
   assert.equal(build({ ...archive, batches: batches.slice(1) }).tracks[0].points.at(-1).previous, undefined);
   for (const middle of [undefined, { ...classical.points[1], clusterId: "other" }, { ...classical.points[1], games: 99 }]) {
@@ -389,6 +391,17 @@ test("nearby daily closes use the actual observation closest to 24 hours ago, ne
     assert.equal(isolated.points.at(-1).previous, undefined);
     assert.deepEqual(trendReadings(isolated, isolated.points.at(-1)).map(p => p.at), [dates[2]]);
   }
+});
+
+test("趋势图每个北京时间日期只取与终点最接近的一批，缺日断开", () => {
+  const times = [
+    "2026-12-07T07:00:00Z",
+    "2026-12-09T13:00:00Z",
+    "2026-12-09T19:00:00Z", "2026-12-10T06:00:00Z", "2026-12-10T08:00:00Z", "2026-12-10T13:00:00Z",
+    "2026-12-11T07:00:00Z",
+  ];
+  assert.deepEqual(dailyTrendTimes(times), [times[1], times[4], times[6]]);
+  assert.deepEqual(dailyTrendTimes(times.slice(2, 6)), [times[5]]);
 });
 
 test("the selected date re-ranks the full cohort, including new entries and excluding stale or small samples", () => {
@@ -414,7 +427,9 @@ test("daily observations remain available beyond the previous 20-day chart limit
     ...archive.batches[0], id: "day-" + i, capturedAt: new Date(Date.UTC(2026, 10, i + 1, 12)).toISOString(),
   }));
   const series = [{ ...classical, points: batches.map(batch => ({ ...classical.points[0], batchId: batch.id })) }];
-  assert.deepEqual(build({ ...archive, batches, series }).days, batches.map(batch => batch.capturedAt));
+  const { days } = build({ ...archive, batches, series });
+  assert.deepEqual(days, batches.map(batch => batch.capturedAt));
+  assert.deepEqual(dailyTrendTimes(days), days.slice(-7));
 });
 
 test("performance converts actual placement points, not popularity, to a lobby baseline of 100", () => {
