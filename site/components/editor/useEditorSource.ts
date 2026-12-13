@@ -5,7 +5,7 @@ import { comboPlanFor } from "@/domain/smeech-solver";
 import { independentDraft } from "@/domain/roster-import";
 import type { Team } from "@/domain/types";
 import { request } from "../api";
-import { readGuideBoardTransfer, type GuideBoardSource } from "../guide-board-transfer";
+import type { GuideBoardSource } from "../guide-board-transfer";
 
 export function useEditorSource(params: Pick<URLSearchParams, "get">, ownerMode: boolean) {
   const copyId = params.get("copy");
@@ -39,17 +39,8 @@ export function useEditorSource(params: Pick<URLSearchParams, "get">, ownerMode:
   }, [incomingCombo, from, plan]);
   const guideBoardId = params.get("guideBoard");
   const openImportedConditions = params.get("conditions") === "1";
-  const [guideTransfer, setGuideTransfer] = useState<{
-    id: string;
-    source: ReturnType<typeof readGuideBoardTransfer>;
-  }>();
-  useEffect(() => {
-    if (!guideBoardId) return;
-    setGuideTransfer({ id: guideBoardId, source: readGuideBoardTransfer(guideBoardId) });
-  }, [guideBoardId]);
-  const pendingGuide = guideBoardId && guideTransfer?.id === guideBoardId ? guideTransfer : undefined;
   const importKey = guideBoardId || copyQuery || (incomingCombo && JSON.stringify([incomingCombo, from, plan]));
-  const incomingDraft = guideBoardId ? pendingGuide?.source?.team : copyQuery ? (sourceCopy?.query === copyQuery ? sourceCopy.team : null) : comboDraft;
+  const incomingDraft = copyQuery ? (sourceCopy?.query === copyQuery ? sourceCopy.team : null) : comboDraft;
   const handledImport = useRef<string | null>(null);
   const [comboOrigin, setComboOrigin] = useState("");
   const [sourceOpen, setSourceOpen] = useState(false);
@@ -57,7 +48,7 @@ export function useEditorSource(params: Pick<URLSearchParams, "get">, ownerMode:
   const guideTarget = ownerMode ? guideBoardSource?.target : undefined;
 
   return {
-    copyId, sectionId, copyQuery, copyError, setRetryCopy, guideBoardId, openImportedConditions, pendingGuide,
+    copyId, sectionId, copyQuery, copyError, setRetryCopy, guideBoardId, openImportedConditions,
     importKey, incomingDraft, handledImport, comboOrigin, setComboOrigin, sourceOpen, setSourceOpen,
     guideBoardSource, setGuideBoardSource, guideTarget,
   };

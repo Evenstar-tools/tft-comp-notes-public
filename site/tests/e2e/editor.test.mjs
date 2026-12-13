@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { api, assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
-import { asheBoards, preview } from "./support/boards.mjs";
+import { preview } from "./support/boards.mjs";
 import { withSite } from "./support/server.mjs";
 
 const name = "端到端阵容";
@@ -23,6 +23,23 @@ async function selectStage(page, label) {
 
 async function expectCell(page, position, label) {
   await cell(page, position).and(page.getByRole("button", { name: label })).waitFor();
+}
+
+async function expectBlankEditor(page) {
+  await page.locator(".editor-lock:enabled").waitFor();
+  await expectCell(page, 0, /空位/);
+  assert.equal(await page.locator('[data-board-slot][aria-label*="空位"]').count(), 28);
+  assert.equal(await page.getByRole("textbox", { name: "阵容名称" }).inputValue(), "未命名阵容");
+  assert.equal(await stages(page).locator("[aria-pressed=true]").getAttribute("aria-label"), "后期");
+  assert.equal(await page.getByRole("button", { name: /恢复草稿|丢弃草稿|使用已存副本|核对同名副本/ }).count(), 0);
+  assert.equal(await page.locator(".editor-guide-source").count(), 0);
+}
+
+async function expectNoDraftCache(page) {
+  const keys = await page.evaluate(() => [localStorage, sessionStorage].flatMap(store =>
+    Object.keys(store).filter(key =>
+      /^tft-(editor-draft|player-editor-draft|s19-unsynced-team|owner-legacy-draft|guide-board-(transfer|source))-/.test(key))));
+  assert.deepEqual(keys, []);
 }
 
 async function openSaved(page, title) {
@@ -115,6 +132,7 @@ test("编辑器：选棋、站位、配装、羁绊、快捷键、阶段与变�
     await page.locator(".save-state.is-saved").waitFor();
 
     await page.reload();
+    await expectBlankEditor(page);
     await openSaved(page, variant);
     await expectCell(page, 0, /安妮 1星/);
     await expectCell(page, 8, /艾希 3星 装备：反曲之弓/);
@@ -137,7 +155,7 @@ test("编辑器：选棋、站位、配装、羁绊、快捷键、阶段与变�
   });
 });
 
-test("本机阵容：浏览器备份还原定阵条件，双标签恢复各自的阶段和站位", async t => {
+test("本机阵容：备份还原定阵条件，双标签只更新阵容库列表，刷新不恢复草稿", async t => {
   await withSite(t, "editor-recovery", async site => {
     const first = await site.newPage("guest");
     const second = await first.context().newPage();
@@ -180,25 +198,41 @@ test("本机阵容：浏览器备份还原定阵条件，双标签恢复各自�
     };
     await saveSecond("同步新版");
     const active = first.getByRole("textbox", { name: "阵容名称" });
-    await active.and(first.locator('[value="同步新版"]')).waitFor();
+    const library = first.getByRole("button", { name: "我的阵容", exact: true });
+    await library.click();
+    await first.getByText("同步新版", { exact: true }).waitFor();
+    await library.click();
+    assert.equal(await active.inputValue(), boards[0].name);
     assert.equal(await stages(first).locator('[aria-pressed=true]').getAttribute("aria-label"), "中期");
     await shelf(first).getByRole("button", { name: /^安妮，.*加入阵容$/ }).click();
     await expectCell(first, 0, /安妮 1星/);
     await saveSecond("保留另一页的修改");
     await expectCell(first, 0, /安妮 1星/);
-    assert.equal(await active.inputValue(), "同步新版");
+    assert.equal(await active.inputValue(), boards[0].name);
     await second.getByRole("textbox", { name: "阵容名称" }).fill("标签二");
     await selectStage(second, "前期");
     await shelf(second).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();
     await expectCell(second, 0, /艾希 1星/);
     await first.getByRole("textbox", { name: "阵容名称" }).fill("标签一");
+    await Promise.all([expectNoDraftCache(first), expectNoDraftCache(second)]);
     await Promise.all([first.reload(), second.reload()]);
-    await expectCell(first, 0, /安妮 1星/);
-    await expectCell(second, 0, /艾希 1星/);
-    assert.equal(await first.getByRole("textbox", { name: "阵容名称" }).inputValue(), "标签一");
-    assert.equal(await second.getByRole("textbox", { name: "阵容名称" }).inputValue(), "标签二");
-    assert.equal(await stages(first).locator('[aria-pressed=true]').getAttribute("aria-label"), "中期");
-    assert.equal(await stages(second).locator('[aria-pressed=true]').getAttribute("aria-label"), "前期");
+    await Promise.all([expectBlankEditor(first), expectBlankEditor(second)]);
+
+    // An old tab pointer and its draft must not take over a new editor.
+    await first.evaluate(team => {
+      const key = "tft-editor-draft-v2:guest:old:" + team.id;
+      const draft = JSON.stringify({ team, stage: "early", at: Date.now(), dirty: true });
+      localStorage.setItem(key, draft);
+      sessionStorage.setItem(key, draft);
+      sessionStorage.setItem("tft-editor-draft-v2:guest:active", key);
+    }, boards[1]);
+    await goto(first, "/editor");
+    await expectBlankEditor(first);
+    await openSaved(first, "保留另一页的修改");
+    await selectStage(first, "中期");
+    await expectCell(first, 0, /空位/);
+    await selectStage(first, "前期");
+    await expectCell(first, 0, /空位/);
   });
 });
 
@@ -223,7 +257,29 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     await button("导出").click();
     await button("飞书棋盘图").waitFor();
     await button("导出").click();
-    await page.getByRole("textbox", { name: "阵容名称" }).fill(name);
+    const publications = [];
+    page.on("request", request => {
+      if (new URL(request.url()).pathname === "/api/publication/board" && request.method() === "PUT") publications.push(request);
+    });
+    async function openOriginal() {
+      await goto(page, guidePath);
+      await button("编辑当前公开棋盘").click();
+      await page.getByText("与当前公开棋盘一致").waitFor();
+      for (const label of ["发布当前棋盘", "核对同名副本", "使用已存副本"]) {
+        assert.equal(await button(label).count(), 0, label);
+      }
+      await expectNoDraftCache(page);
+    }
+    await openOriginal();
+    const title = await page.getByRole("textbox", { name: "阵容名称" }).inputValue();
+    await button("左右镜像").click();
+    await button("发布当前棋盘").waitFor();
+    await expectNoDraftCache(page);
+    await page.reload();
+    await expectBlankEditor(page);
+
+    // An unrelated one-unit board with the same title must remain independent.
+    await page.getByRole("textbox", { name: "阵容名称" }).fill(title);
     await shelf(page).getByRole("button", { name: /^艾希，.*加入阵容$/ }).click();
     assert.equal(await button("发布成攻略").isEnabled(), true);
     await selectStage(page, "中期");
@@ -233,34 +289,26 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     await button("保存到云端").click();
     await page.getByText("已保存到云端", { exact: true }).waitFor();
 
-    // The guide handoff shares its title with the unrelated one-unit board.
-    const incoming = { id: "owner-test", title: name, href: guidePath, team: asheBoards[0],
-      target: { publicationId: preview.id, sectionId: "ocean-ashe-lulu", teamId: asheBoards[0].id } };
-    async function openOriginal() {
-      await page.evaluate(value => sessionStorage.setItem("tft-guide-board-transfer-v1", JSON.stringify(value)), incoming);
-      await goto(page, "/editor/owner?guideBoard=" + incoming.id);
-      await page.getByText("与当前公开棋盘一致").waitFor();
-      assert.equal(await button("发布当前棋盘").count(), 0);
-    }
-    const publications = [];
-    page.on("request", request => {
-      if (new URL(request.url()).pathname === "/api/publication/board" && request.method() === "PUT") publications.push(request);
-    });
     await openOriginal();
-    let prompt;
-    page.once("dialog", async dialog => { prompt = dialog.message(); await dialog.dismiss(); });
-    await button("核对同名副本").click();
-    assert.match(prompt, /无法核实来源/);
-    assert.equal(await button("存云端副本").count(), 1);
+    await button("左右镜像").click();
+    await button("发布当前棋盘").waitFor();
     await page.keyboard.press("Control+s");
     await page.getByText("云端副本已保存。", { exact: true }).waitFor();
-    const { teams } = await api(page, "/api/teams");
-    assert.equal(teams.filter(team => team.name === name).length, 2);
-    assert.equal(publications.length, 0);
-    await openOriginal();
-    await button("使用已存副本").click();
-    await page.getByText("已带入云端副本").waitFor();
     assert.equal(await button("存云端副本").isDisabled(), true);
+    const { teams } = await api(page, "/api/teams");
+    const matches = teams.filter(team => team.name === title);
+    assert.equal(matches.length, 2);
+    const unrelated = matches.find(team => team.pieces.length === 1);
+    assert.ok(unrelated);
+    assert.equal(publications.length, 0);
+
+    await goto(page, "/editor/owner?team=" + unrelated.id);
+    await expectCell(page, 0, /艾希 1星/);
+    assert.equal(new URL(page.url()).searchParams.has("team"), false);
+    assert.equal(await button("存云端副本").count(), 0);
+    await page.reload();
+    await expectBlankEditor(page);
+    await openOriginal();
     await button("左右镜像").click();
     await button("发布当前棋盘").waitFor();
     await page.keyboard.press("Control+z");
@@ -316,11 +364,22 @@ test("本机改盘：分享修改后的图片，取消后保留预览，复制�
     await page.locator(".save-state.is-saved").waitFor();
     if (await button("棋盘来源").isVisible()) await button("棋盘来源").click();
     await page.getByRole("link", { name: "返回原棋盘" }).click();
-    await button("查看官方原盘").waitFor();
+    const myBoard = button("查看我的站位");
+    await myBoard.waitFor();
+    assert.deepEqual(await readBoard(page), original);
+    await button("带入编辑器").click();
+    await expectCell(page, from, /塔里克/);
+    await expectCell(page, to, /空位/);
+    await expectNoDraftCache(page);
+    await page.reload();
+    await expectBlankEditor(page);
+
+    await goto(page, guidePath);
+    await myBoard.click();
     assert.deepEqual(await readBoard(page), moved);
     await button("查看官方原盘").click();
     assert.deepEqual(await readBoard(page), original);
-    await button("切回我的站位").click();
+    await myBoard.click();
     assert.deepEqual(await readBoard(page), moved);
 
     await button("阵容一图流").click();
@@ -348,10 +407,17 @@ test("本机改盘：分享修改后的图片，取消后保留预览，复制�
     assert.equal(await fresh.locator(".guide-player-board").count(), 0);
     assert.ok(await page.evaluate(() => window.taricX) > await fresh.evaluate(() => window.taricX));
     await fresh.getByRole("button", { name: "复制链接", exact: true }).waitFor();
+
+    await goto(page, guidePath);
+    await myBoard.click();
+    await button("带入编辑器").click();
+    await expectCell(page, to, /塔里克/);
+    await expectCell(page, from, /空位/);
+    await expectNoDraftCache(page);
   });
 });
 
-test("凑羁绊：两枚相同纹章逐一落位并保留合奏组和草稿", async t => {
+test("凑羁绊：带入合奏组并逐一分配两枚相同纹章，刷新后开空盘", async t => {
   await withSite(t, "combo-emblems", async site => {
     const guest = await site.newPage("combo-guest", { viewport: mobile, hasTouch: true });
     await goto(guest, "/combos?hand=elise,katarina,camille,jax,lucian,nasus,jinx,locke,shyvana&medley=2&emblems=rock,rock&unlocked=jinx");
@@ -367,10 +433,12 @@ test("凑羁绊：两枚相同纹章逐一落位并保留合奏组和草稿", as
     await selectors.first().selectOption({ index: 1 });
     await guest.getByText("纹章已全部分配").waitFor();
     await status.getByText("已开 9 项 · 目标 9").waitFor();
-    await assertNoHorizontalOverflow(guest);
-    await guest.reload();
-    await status.getByText("已开 9 项 · 目标 9").waitFor();
     await status.getByText("合奏第 2 组").waitFor();
     assert.equal(await selectors.count(), 0);
+    await assertNoHorizontalOverflow(guest);
+    await expectNoDraftCache(guest);
+    await guest.reload();
+    await expectBlankEditor(guest);
+    assert.equal(await status.count(), 0);
   });
 });

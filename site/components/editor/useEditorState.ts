@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAct
 import { emptyTeam } from "@/domain/team";
 import { readTeamStage, writeTeamStage } from "@/domain/team-stages";
 import type { BoardStage, Team } from "@/domain/types";
-import { readGuideBoardSource, type GuideBoardSource } from "../guide-board-transfer";
+import type { GuideBoardSource } from "../guide-board-transfer";
 
 export function useEditorState(
   ownerMode: boolean,
@@ -28,9 +28,9 @@ export function useEditorState(
     setGuideBoardSource(current => {
       if (source !== undefined || initialTeam) return source ?? null;
       if (current?.draftId === next.id) return current;
-      return readGuideBoardSource(next.id) ?? (!ownerMode && next.sourceGuide ? {
+      return !ownerMode && next.sourceGuide ? {
         draftId: next.id, title: next.sourceGuide.title, href: next.sourceGuide.href, sourceGuide: next.sourceGuide,
-      } : null);
+      } : null;
     });
   }, [ownerMode, initialTeam]);
 

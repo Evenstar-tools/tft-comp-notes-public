@@ -33,7 +33,7 @@ test("工作区按身份进入，攻略切盘保留编辑页，另存副本不�
     await goto(owner, path);
     await owner.getByLabel("更多棋盘操作").click();
     await owner.getByRole("button", { name: "另存云端副本" }).click();
-    await owner.waitForURL(/editor\/owner\?guideBoard=/);
+    await owner.waitForURL(url => url.pathname === "/editor/owner");
     await owner.getByText("仅编辑副本", { exact: true }).waitFor();
     assert.equal(await owner.getByRole("button", { name: "发布当前棋盘" }).count(), 0);
 

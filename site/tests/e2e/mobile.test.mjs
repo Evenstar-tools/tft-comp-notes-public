@@ -149,9 +149,12 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     const stars = guest.getByRole("combobox", { name: "星级" });
     assert.equal(await stars.count(), 1);
     await singles.getByRole("cell", { name: "+1.24", exact: true }).waitFor();
+    const delta = singles.locator(".hero-item-placement-delta");
+    assert.match(await delta.getAttribute("title"), /携带均名 3\.250 − 未携带均名 2\.125/);
     await stars.selectOption("3");
     await builds.getByRole("cell", { name: "300", exact: true }).waitFor();
     await singles.getByRole("cell", { name: "−2.00", exact: true }).waitFor();
+    assert.match(await delta.getAttribute("title"), /携带均名 1\.000 − 未携带均名 3\.000/);
     await stars.selectOption("1");
     await singles.getByRole("status").filter({ hasText: "暂无达到 100 场的单件样本" }).waitFor();
     await builds.getByRole("cell", { name: "100", exact: true }).waitFor();

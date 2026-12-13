@@ -18,6 +18,8 @@ import * as rankScope from "../domain/rank-scope.mjs";
 
 const require = createRequire(import.meta.url);
 const imports = new Map([
+  ["@/data", { itemMap: new Map([["bow", { name: "反曲之弓" }], ["vest", { name: "锁子甲" }]]) }],
+  ["./ItemIcon", { ItemIcon: ({ item }) => createElement("img", { alt: item.name }) }],
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/domain/comp-overview", overview],
   ["@/domain/rank-scope.mjs", rankScope],
@@ -98,6 +100,25 @@ const sampledBatch = { patch: "19.1c", queue: "PBE", updatedAt: "2026-11-26T00:0
 function renderCards(cards, stats, editor = {}) {
   return renderToStaticMarkup(createElement(PatchRecommendationList, { home: "/", stats, cards, ...editor }));
 }
+
+test("推荐卡按主C身份取当前盘装备，缺少数据时不借用主坦装备", () => {
+  const card = {
+    ...recommendation("fast9", "board"),
+    avatars: [
+      { role: "主坦", unit: { id: "tank", name: "前排", image: "/tank.jpg" } },
+      { role: "主C", unit: { id: "carry", name: "后排", image: "/carry.jpg" } },
+    ],
+    team: { id: "board", pieces: [
+      { unitId: "tank", items: ["vest"] },
+      { unitId: "carry", items: ["missing", "bow"] },
+    ] },
+  };
+  const html = renderCards([card], sampledBatch);
+  assert.match(html, /aria-label="后排出装 反曲之弓"/);
+  assert.doesNotMatch(html, /锁子甲|missing/);
+  card.team.pieces.pop();
+  assert.doesNotMatch(renderCards([card], sampledBatch), /rec-loadout|锁子甲/);
+});
 
 test("the recommendation card shows mean placement and win rate with a compact game count in its label", () => {
   const html = renderCards([{

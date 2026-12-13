@@ -1,4 +1,6 @@
+import { itemMap } from "@/data";
 import { GameIconImage } from "./GameIconImage";
+import { ItemIcon } from "./ItemIcon";
 import { useId, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Star } from "lucide-react";
@@ -169,8 +171,6 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
       return <section key={group} className="home-patch-group" aria-labelledby={heading} data-sort-group={reorder ? group : undefined}>
         <div className="home-patch-group-head" data-sort-end={reorder ? true : undefined}>
           <h2 id={heading}>{label}</h2>
-          {!!entries.length && <div className="home-column-head" aria-hidden="true"><span>开局条件</span><span>搜牌与升级</span>
-            <span>{entries.some(card => card.rating.mean !== undefined) && "均名与场次"}</span></div>}
           {!showMeta && jumpGroups[0]?.id === group && updatedSample}
           {group === "featured" && onAddFeatured && <button type="button" className="owner-add-featured" onClick={onAddFeatured}>
             <span aria-hidden="true">+</span> 添加推荐阵容
@@ -181,6 +181,9 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
           {entries.map((card, cardIndex) => {
             const { tier, overviewTier, features, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
+            const carry = avatars.find(avatar => avatar.role === "主C")?.unit;
+            const loadout = carry && team.pieces.find(piece => piece.unitId === carry.id)?.items
+              .flatMap(id => itemMap.get(id) ?? []);
             const priorityAvatars = jumpGroups[0]?.id === group && cardIndex === 0;
             const copyEditor = renderCopyEditor?.(card);
             const edit = onEditCopy ?? onEdit;
@@ -236,7 +239,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
               data-owner-selected={!!copyEditor || !!edit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={labelId + "-title"} aria-describedby={[labelId + "-roles", shownStrategy && labelId + "-strategy",
-                  (hasAdvice || !copyEditor && note) && labelId + "-note", ratingId, tier && labelId + "-tier"].filter(Boolean).join(" ")}>
+                  !!loadout?.length && !edit && labelId + "-carry", (hasAdvice || !copyEditor && note) && labelId + "-note", ratingId, tier && labelId + "-tier"].filter(Boolean).join(" ")}>
                 {!onEditTier && tierMark}
                 <div className="home-patch-avatars" id={labelId + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
@@ -253,6 +256,10 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
                     {shownStrategy && <span id={labelId + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
                     {overviewTier && !ratingId && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
                   </div>
+                  {carry && !!loadout?.length && !edit && <div className="rec-loadout" id={labelId + "-carry"} aria-label={carry.name + "出装 " + loadout.map(item => item.name).join("、")} role="group">
+                    {loadout.map((item, i) => <span key={i} title={item.name}><ItemIcon item={item} size={32} defer /></span>)}
+                    <small>{carry.name}出装</small>
+                  </div>}
                   {hasAdvice ? <dl id={labelId + "-note"} className="home-patch-advice">
                     {timing && <><dt>开局</dt><dd className="home-timing">{timing}</dd></>}
                     {upgrade && <><dt>节奏</dt><dd className="home-upgrade">{upgrade}</dd></>}

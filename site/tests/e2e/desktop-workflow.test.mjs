@@ -5,9 +5,31 @@ import families from "../../data/guide-family-stats.json" with { type: "json" };
 import { goto, assertNoHorizontalOverflow } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
-test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏恢复全量结果", async t => {
+test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏恢复全量结果", async t => {
   await withSite(t, "desktop-workflow", async site => {
     const page = await site.newPage("reader", { viewport: { width: 1366, height: 768 } });
+    await goto(page, "/");
+    const cards = page.locator(".home-patch-cards:has(> .home-patch-card:nth-child(3))").first();
+    await cards.locator(".rec-loadout").first().waitFor();
+    const columns = await cards.evaluate(group => {
+      const boxes = [...group.children].map(card => card.getBoundingClientRect());
+      return new Set(boxes.filter(box => box.top === boxes[0].top).map(box => box.left)).size;
+    });
+    assert.equal(columns, 3, "桌面首页推荐应一行三套");
+
+    const homeSearch = page.getByRole("searchbox", { name: "搜索阵容" });
+    await homeSearch.fill("寒冰");
+    const guides = page.locator("a.guide-result-main:visible");
+    await guides.nth(1).waitFor();
+    for (const [key, index] of [["ArrowDown", 0], ["ArrowDown", 1], ["ArrowUp", 0], ["ArrowDown", 1]]) {
+      await homeSearch.press(key);
+      assert.deepEqual(await guides.evaluateAll(links => links.flatMap((link, i) =>
+        link.dataset.homeSelected === "true" ? [i] : [])), [index]);
+    }
+    const destination = await guides.nth(1).evaluate(link => link.href);
+    await homeSearch.press("Enter");
+    await page.waitForURL(url => url.href === destination);
+
     await goto(page, "/manage");
     await page.locator(".login-invitation summary").click();
     await page.locator(".invitation-link input").fill("https://example.invalid/invite?token=fake");

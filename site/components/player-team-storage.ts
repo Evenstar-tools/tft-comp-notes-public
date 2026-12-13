@@ -2,14 +2,11 @@ import type { BoardSetup, BoardStage, PieceLoadout, SourceGuide, Team } from "@/
 import { teamConditionsSchema } from "../domain/team-condition-schema.ts";
 import { createId } from "../domain/id.ts";
 import { copyBoard } from "../domain/roster-import.ts";
-import { checkedGuideBoardSource, checkedSourceGuide, type GuideBoardSource } from "./guide-board-transfer.ts";
+import { checkedSourceGuide } from "./guide-board-transfer.ts";
 
 const prefix = "tft-player-team-v1:";
 // v1 allows optional conditions, guideConditions and comboPlan on each team.
 const backupFormat = "tft-player-teams-v1";
-export const legacyPlayerDraftKey = "tft-player-editor-draft-v1";
-
-export type PlayerEditorDraft = { team: Team; stage: BoardStage; guideBoardSource: GuideBoardSource | null };
 
 class PlayerTeamStorageError extends Error {}
 
@@ -44,11 +41,11 @@ function isStage(value: unknown): value is BoardStage {
   return value === "early" || value === "mid" || value === "late";
 }
 
-function checkedTeam(team: unknown, key?: string): Team | undefined {
-  if (!record(team) || typeof team.id !== "string" || !team.id || (key !== undefined && prefix + team.id !== key) ||
+function checkedTeam(team: unknown, key: string): Team | undefined {
+  if (!record(team) || typeof team.id !== "string" || !team.id || prefix + team.id !== key ||
       typeof team.name !== "string" || typeof team.category !== "string" ||
       typeof team.notes !== "string" || typeof team.revision !== "number" ||
-      !Number.isSafeInteger(team.revision) || team.revision < (key === undefined ? 0 : 1) ||
+      !Number.isSafeInteger(team.revision) || team.revision < 1 ||
       typeof team.updatedAt !== "string" || !Number.isFinite(Date.parse(team.updatedAt)) ||
       (team.mainStage !== undefined && !isStage(team.mainStage)) ||
       !isBoard(team)) return;
@@ -79,10 +76,6 @@ async function withPlayerStorage<T>(action: (storage: Storage) => T): Promise<T>
   return locks ? await locks.request(prefix + "write", perform) : perform();
 }
 
-export function readPlayerTeam(id: string, raw = window.localStorage.getItem(prefix + id)) {
-  return readTeam(raw, prefix + id);
-}
-
 export function readPlayerTeams(): Team[] {
   try {
     const storage = window.localStorage;
@@ -99,26 +92,6 @@ export function readPlayerTeams(): Team[] {
   }
 }
 
-export function readPlayerEditorDraft(raw = window.localStorage.getItem(legacyPlayerDraftKey), owner = false): PlayerEditorDraft | null {
-  if (raw === null) return null;
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!record(value) || !isStage(value.stage)) return null;
-    const team = checkedTeam(value.team);
-    if (!team) return null;
-    const source = checkedGuideBoardSource(value.guideBoardSource, team.id);
-    const guideBoardSource = owner ? source : source && {
-      draftId: source.draftId, title: source.title, href: source.href, sourceGuide: source.sourceGuide,
-      officialBoard: isBoard(source.officialBoard) ? source.officialBoard : undefined,
-      restoredPlayerTeam: source.restoredPlayerTeam === true,
-      sharedConditions: Array.isArray(source.sharedConditions) ? source.sharedConditions : undefined,
-    };
-    return { team, stage: value.stage, guideBoardSource };
-  } catch {
-    return null;
-  }
-}
-
 function guideView(href: string) {
   const start = href.indexOf("?");
   const query = new URLSearchParams(start < 0 ? "" : href.slice(start + 1));
@@ -130,8 +103,7 @@ export function findPlayerGuideTeam(teams: Team[], source: SourceGuide) {
   // readPlayerTeams puts the most recent copy first. Stages and flex previews
   // share a team ID, but each transfers its own official board.
   return teams.find(team => team.sourceGuide?.sectionId === source.sectionId &&
-    team.sourceGuide.teamId === source.teamId && guideView(team.sourceGuide.href) === view) ??
-    teams.find(team => !team.sourceGuide && (team.name === source.title || team.name === source.title.slice(0, 80)));
+    team.sourceGuide.teamId === source.teamId && guideView(team.sourceGuide.href) === view);
 }
 
 export function samePlayerBoard(left: BoardSetup, right: BoardSetup) {
