@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatTrendMetric, type TrendMetric, type TrendReading } from "@/domain/comp-trends";
 import { beijingDateTime } from "@/lib/beijing-time";
 
@@ -92,7 +92,10 @@ export function CompTrendChart({ curves, metric, raw, focus, onFocus, onToggle, 
     return () => observer.disconnect();
   }, []);
   const { width, height } = size;
-  const { times, ticks, dates, x, y, left, right, yTop, yEnd, gap, ends, dateLabel } = chartLayout(curves, metric, width, height);
+  const { times, ticks, dates, x, y, left, right, yTop, yEnd, gap, ends, dateLabel } =
+    useMemo(() => chartLayout(curves, metric, width, height), [curves, metric, width, height]);
+  const paths = useMemo(() => new Map(curves.map(curve => [curve.id, trendPath(curve.readings, metric, x, y, raw)])),
+    [curves, metric, x, y, raw]);
   const active = cursor;
   const selected = curves.find(curve => curve.id === focus);
   const marked = selected?.readings.find(row => row.at === cursor);
@@ -135,7 +138,7 @@ export function CompTrendChart({ curves, metric, raw, focus, onFocus, onToggle, 
         const last = curve.readings.at(-1)!;
         const selected = focus === curve.id;
         const date = active && curve.readings.find(p => p.at === active);
-        const path = trendPath(curve.readings, metric, x, y, raw);
+        const path = paths.get(curve.id);
         return <g key={curve.id} className="trend-curve" opacity={focus && !selected ? .16 : 1} color={curve.color}>
           <path d={path} fill="none" stroke="currentColor" strokeWidth={selected ? 3.8 : 2.5} strokeLinejoin="round" strokeLinecap="round" />
           <path d={path} stroke="transparent" strokeWidth="12" fill="none" pointerEvents="stroke"

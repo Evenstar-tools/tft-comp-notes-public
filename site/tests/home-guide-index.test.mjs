@@ -20,7 +20,6 @@ test("the compressed index round-trips the public payload and invalidates with i
     sections: [guide], heroSections: [], ownerHome: { intro: "已发布的首页短评" },
     overview: { comps: [], tierByBoard: { main: "t0" }, featuresByBoard: {} },
   };
-  const trends = { ...index, trends: { scope: "测试服", days: [], tracks: [], patches: [], discoveries: [] } };
   const current = { id: "published", revision: 7 };
   const template = { [guide.id]: { blocks: guide.blocks, rerollJson: JSON.stringify(guide.reroll), boards: { main: guide.teams[0] } } };
   const packed = packedHomeGuideIndex(current, () => index, template);
@@ -30,8 +29,6 @@ test("the compressed index round-trips the public payload and invalidates with i
   assert.equal(stored.teams[0].pieces, null);
   assert.deepEqual(decodeHomeGuideIndex(packed, template), index);
   assert.equal(packedHomeGuideIndex(current, () => assert.fail("same snapshot should reuse its payload"), template), packed);
-  assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => trends, template, "trends"), template), trends);
-  assert.deepEqual(decodeHomeGuideIndex(packedHomeGuideIndex(current, () => assert.fail("library cache should stay separate"), template), template), index);
 
   const edited = { ...index, sections: [{ ...guide, title: "新版四古典乐烬",
     blocks: [guide.blocks[1], { ...guide.blocks[0], text: "站主刚更新的同 ID 正文" }, { id: "extra", type: "text", text: "新段落" }],

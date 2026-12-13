@@ -1,7 +1,7 @@
 import { patchReferences } from "../data/patch-notes.ts";
 import { familyPickRate } from "./guide-family-stats.ts";
 import { unitSearchNames } from "./unit-search.mjs";
-import { canonicalGuidePath, guideBoardSearchAliases } from "./guide-slugs.ts";
+import { canonicalGuidePath, guideAlias, guideBoardSearchAliases } from "./guide-slugs.ts";
 import type { Season } from "./types";
 import { displayGuideName, displayTraitNames } from "./trait-names.mjs";
 import { versionUpdateLink } from "./version-updates.ts";
@@ -19,7 +19,7 @@ export type TrendPoint = TrendReading & {
 export type TrendMetric = "score" | "mean" | "pickRate" | "winRate" | "topFourRate";
 export type TrendOrder = "value" | "up" | "down";
 export type TrendTrack = {
-  id: string; name: string; href?: string; image?: string; cost?: number; costs: number[];
+  id: string; name: string; alias?: string; href?: string; image?: string; cost?: number; costs: number[];
   playstyle?: TrendStyle; secondary?: string; searchNames?: string[]; recommended: boolean; recommendedKey?: string; points: TrendPoint[];
 };
 export type TrendPatch = { at: string; label: string; href?: string };
@@ -253,12 +253,13 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     const currentPoint = current ? pointIndex.get(latest.id) : undefined;
     const carries = series.carryIds.flatMap(id => unitIndex.get(id) ?? []);
     const [carry] = carries;
+    const alias = guideAlias(series.sectionId);
     const costs = [...new Set(carries.map(unit => Math.min(5, unit.cost)))].sort((a, b) => a - b);
     return [{
-      id: series.id, name: displayGuideName(series.name), href, image: carry?.image, cost: carry?.cost, costs, points,
+      id: series.id, name: displayGuideName(series.name), alias, href, image: carry?.image, cost: carry?.cost, costs, points,
       secondary: carries[1]?.image, playstyle: styleFor?.(series.sectionId, series.teamId),
       searchNames: [...new Set([...carries.flatMap(unit => unitSearchNames(unit)),
-        ...guideBoardSearchAliases(series.sectionId, series.teamId ?? "")])],
+        ...(alias ? [alias] : []), ...guideBoardSearchAliases(series.sectionId, series.teamId ?? "")])],
       recommended: current && latestIsCurrent,
       recommendedKey: currentPoint?.clusterId === undefined ? undefined : String(currentPoint.clusterId),
     }];

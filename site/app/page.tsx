@@ -5,7 +5,7 @@ import { publicGuidePublication } from "@/server/publication";
 import { packedHomeGuideIndex } from "@/server/home-guide-index";
 import homeGuideTemplate from "@/.home-guides/template.json";
 import type { HomeGuideTemplate } from "@/lib/home-guide-index";
-import type { Publication, Section } from "@/domain/document";
+import type { Publication } from "@/domain/document";
 import { season as currentSeason } from "@/data";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
 import { homeGuidePreview, type GuideRecordingDates } from "@/domain/home-guide-preview";
@@ -15,15 +15,13 @@ import { guideNavigationHref } from "@/domain/guide-navigation";
 import { guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
 import { validItemLibraryReturn } from "@/domain/links";
 import { heroAugmentCategory } from "@/domain/hero-augments";
-import { editionScope, isLiveLaunchTransition, isOfficialEdition, isVersionUpdate, sameEdition } from "@/domain/version-updates";
+import { isVersionUpdate, sameEdition } from "@/domain/version-updates";
 import { currentPatchRecommendations, homepageCardCopies } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
-import compTrendHistory from "@/data/comp-trends.json";
-import { buildCompTrendModel } from "@/domain/comp-trends";
 import guideFamilyStats from "@/data/guide-family-stats.json";
-import { buildCompOverview, overviewStyles, type CompOverview } from "@/domain/comp-overview";
+import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements";
-import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
+import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
 import { currentArtifactRanking } from "@/server/artifact-trend";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PublishedGuideList } from "@/components/PublishedGuideList";
@@ -76,27 +74,6 @@ function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fr
   </div>;
 }
 
-function homeTrends(live: Publication, guides: Section[], patch?: typeof currentPatch & { launchTransition?: boolean }) {
-  if (!editionScope(live.season.id)) return;
-  const boards = new Map(guides.map(section => [
-    section.id, new Set(sectionTeams(section).filter(team => !team.guideOnly).map(team => team.id)),
-  ]));
-  const sections = new Map(guides.map(section => [section.id, section]));
-  const model = buildCompTrendModel(compTrendHistory, live.season, boards, patch, (sectionId, teamId) => {
-    const section = sections.get(sectionId);
-    if (!section) return;
-    const teams = sectionTeams(section).filter(team => !team.guideOnly);
-    const primary = teams.find(team => team.id === section.primaryTeamId) ?? teams[0];
-    const team = teamId ? teams.find(team => team.id === teamId) : primary;
-    if (team && primary) return overviewStyles(section, team, primary, section.gameData ?? live.season).playstyle;
-  });
-  if (isLiveLaunchTransition(patch)) return model && model.days.length >= 2 ? model : undefined;
-  return model ?? {
-    scope: isOfficialEdition(live.season.id) ? "国际服排位 · 数据待更新" : "PBE · 数据待更新",
-    days: [], tracks: [], patches: [], discoveries: [],
-  };
-}
-
 export default async function Home({ searchParams }: { searchParams: Promise<HomeQuery> }) {
   const publication = publicGuidePublication().then(live => ({ live, failed: false }), error => {
     console.error("阵容首页读取失败", error instanceof Error ? error.message : "unknown");
@@ -135,12 +112,10 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   const guides = sections.filter(section => section.kind === "guide" || sectionTeams(section).length || section.title !== section.category);
   const heroGuides = guides.filter(section => section.category === heroAugmentCategory);
   const showingHeroAugments = filters.view === "hero-augments";
-  const showingTrends = filters.view === "comp-trends";
   const regularGuides = guides.filter(section => section.category !== heroAugmentCategory);
   const notes = sections.filter(section => !guides.includes(section));
   const patch = live && sameEdition(live.season.id, currentPatch.seasonId) ? currentPatch : undefined;
   const homeSeason = live && sameEdition(live.season.id, currentSeason.id) ? currentSeason : live?.season;
-  const trends = live && showingTrends && !compTrendPanelPaused ? homeTrends(live, regularGuides, patch) : undefined;
   const recommendations = currentPatchRecommendations(live);
   let overview = live && homeOverviews.get(live);
   if (live && homeSeason && !overview) {
@@ -170,9 +145,9 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               // Families keep their features when the owner takes them off the wall; only the tier label follows the placement.
               overviewFamilies: overview && placed ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
                 .map(({ id, features }) => [id, { tier: placed.comps.find(comp => comp.id === id)?.tier ?? "unranked", features }])) : undefined,
-              ...(showingTrends && { trends, artifactRanking: currentArtifactRanking(live.season.id) }),
+              artifactRanking: currentArtifactRanking(live.season.id),
             };
-          }, homeGuideTemplate as HomeGuideTemplate, showingTrends ? "trends" : "library")}
+          }, homeGuideTemplate as HomeGuideTemplate)}
             season={homeSeason === currentSeason ? undefined : homeSeason} initial={filters} initialSearch={initialSearch}
             patch={patch} fromItem={fromItem} checkedAt={Date.now()} />
           <HomeGuidePosition />

@@ -40,6 +40,19 @@ const season = { id: archive.seasonId, units: [{ id: "jhin", name: "烬", nameEn
 const boards = new Map([[classical.sectionId, new Set([classical.teamId])]]);
 const build = (history, edition = season, active) => buildCompTrendModel(history, edition, boards, active);
 
+test("武器芬妮的别名可查到同一条原生趋势，保留原榜单和盘面", () => {
+  const jax = { ...classical, id: "jax", sectionId: "bodyguard-jax-seraphine", teamId: "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+    name: "武器芬妮", carryIds: ["jax"] };
+  const model = buildCompTrendModel({ ...archive, series: [jax] }, season, new Map([[jax.sectionId, new Set([jax.teamId])]]));
+  const rows = selectTrendRows(model.tracks, hotfix.capturedAt, "score", "value", "all");
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].track.name, "武器芬妮");
+  assert.equal(rows[0].track.alias, "护卫贾克斯");
+  assert.ok(rows[0].track.searchNames.includes("护卫贾克斯"));
+  assert.equal(rows[0].track.href, "/guides/bodyguard-jax-seraphine?team=lv9");
+  assert.equal(rows[0].point.games, jax.points.at(-1).games);
+});
+
 test("hero augment clusters stay out of regular trend tracks and discoveries", () => {
   const input = {
     seasonId: archive.seasonId, set: archive.set, queue: archive.queue, source: archive.source,
