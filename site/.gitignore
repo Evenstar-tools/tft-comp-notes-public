@@ -11,9 +11,11 @@
 
 # Generated builds and framework state
 /public/assets/datatft/*-portrait.webp
+/public/assets/compact/
 /dist/
 /.next/
 /.home-guides/
+/.gear-index/
 /.vinext/
 /out/
 next-env.d.ts

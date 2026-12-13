@@ -6,8 +6,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { itemMap, unitMap } from "@/data";
 import currentPatch from "@/data/current-patch.json";
 import { itemReference } from "@/data/item-reference";
-import { compareGearWearerSamples, emblemMatches, emblemSnapshot as snapshot, filterEmblems, gearFilters, gearHref, selectableWearers,
-  type EmblemSample as Sample, type EmblemStat as Emblem, type GearFilters, type GearOrder } from "@/domain/gear-library";
+import { compareGearWearerSamples, emblemMatches, gearFilters, gearHref, selectableWearers,
+  type GearFilters, type GearOrder } from "@/domain/gear-library";
+import { emblemSnapshot as snapshot, filterEmblems, type EmblemSample as Sample, type EmblemStat as Emblem } from "@/domain/emblem-library";
 import { currentEmblemSnapshot, gearSampleMinimum } from "@/domain/gear-wearer";
 import { guideLink } from "@/domain/guide-reading";
 import { emblemItemId } from "@/domain/links";

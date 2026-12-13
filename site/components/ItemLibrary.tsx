@@ -1,18 +1,19 @@
 "use client";
-import { smallPortrait } from "@/domain/small-portrait.mjs";
+import { GameIconImage } from "./GameIconImage";
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
 import currentPatch from "@/data/current-patch.json";
 import { itemReference } from "@/data/item-reference";
-import { itemWearers, type WearerSnapshot } from "@/data/item-wearers";
+import type { WearerSnapshot } from "@/data/item-wearers";
+import itemWearers from "@/.gear-index/item-wearers.json";
 import { specialItemWearers } from "@/data/special-item-wearers";
 import { guideLink } from "@/domain/guide-reading";
 import { rankedWearerEvidence } from "@/domain/site-search";
 import { compareGearSamples, currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
-import { compareGearWearerSamples, cookware, emblemMatches, emblemSnapshot, filterEmblems, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
+import { compareGearWearerSamples, cookware, emblemMatches, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
   type GearFilters, type GearGroup, type GearOrder, type ItemGroup, type ItemGuideUse } from "@/domain/gear-library";
+import { emblemSnapshot, filterEmblems } from "@/domain/emblem-library";
 import { emblemItemId, type itemGuideOrigin } from "@/domain/links";
 import { itemAliases } from "@/domain/roster-import";
 import { withStatPeriod } from "@/domain/stat-periods";
@@ -310,14 +311,14 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
     return itemHref(group, filters, { item: id, unit, from: origin?.href });
   }
 
-  function renderIndex(entry: Item, matches?: Item[]) {
+  function renderIndex(entry: Item, index: number, matches?: Item[]) {
     const isList = group === "craft" || group === "special";
     const parts = isList ? recipeParts(entry) : matches;
     const name = itemName(entry);
     const shortName = isList ? name : shortItemNames.get(name) ?? name;
     return <a key={entry.id} href={itemHref(group, filters, { item: entry.id, unit: wearer, from: origin?.href })}
       aria-current={entry.id === item?.id ? "true" : undefined} title={name} onClick={event => openItem(event, entry)}>
-      <ItemIcon item={entry} size={34} />
+      <ItemIcon item={entry} size={34} defer={index >= 28} />
       <span className="gear-list-name">{shortName === name ? name : <><span aria-hidden="true">{shortName}</span><span className="sr-only">{name}</span></>}
         {!!parts?.length && <small>{parts.map((part, index) => <span key={index}>
           {index > 0 && (isList ? " + " : " · ")}
@@ -478,7 +479,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
                     aria-label={name + " · " + unit.name + "使用战绩"}
                     aria-current={open && wearer === unit.id ? "true" : undefined}
                     onClick={event => openWearer(event, entry.id, unit.id)}>
-                    <img src={smallPortrait(unit.image)} alt="" width={25} height={25} loading="lazy" />
+                    <GameIconImage compact src={unit.image} alt="" width={25} height={25} loading="lazy" />
                     <span>{unit.name}</span><small>{row.games >= minGames && row.mean !== undefined && row.mean.toFixed(2) + " · "}<span>{formatGameCount(row.games)} 场</span></small>
                   </a>;
                 }) : <small className="gear-holder-empty">暂无使用者数据</small>}
@@ -497,9 +498,9 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
       <aside className="gear-index" id="gear-rankings" aria-label="选择装备">
         {search}
         {visible.length ? <div className="gear-index-list" data-view={group} ref={list}>
-          {named.map(entry => renderIndex(entry))}
+          {named.map((entry, index) => renderIndex(entry, index))}
           {!!recipes.length && <h2 className="gear-recipe-results">可用该散件合成</h2>}
-          {recipes.map(({ item, matches }) => renderIndex(item, matches))}
+          {recipes.map(({ item, matches }, index) => renderIndex(item, named.length + index, matches))}
         </div> : <GearCategoryEmpty {...categoryProps} onClear={clearSearch} />}
       </aside>
       {item && <section className="gear-detail" ref={detail} tabIndex={-1} aria-labelledby="gear-item-name">
@@ -639,8 +640,8 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
       <span className="gear-board-portraits">{units.map(unit => {
         const holder = board.holders.has(unit.id);
         const label = unit.name + (holder ? "（携带者）" : "");
-        return <Image key={unit.id} className={"cost-" + unit.cost} data-holder={holder || undefined}
-          src={smallPortrait(unit.image)} alt={label} title={label} width={28} height={28} unoptimized />;
+        return <GameIconImage compact defer key={unit.id} className={"cost-" + unit.cost} data-holder={holder || undefined}
+          src={unit.image} alt={label} title={label} width={28} height={28} loading="lazy" />;
       })}
       </span>
       {!!otherHolders.length && <small className="gear-use-holders">其他携带者 {otherHolders.map(id => unitMap.get(id)?.name).join("、")}</small>}
@@ -712,7 +713,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
               aria-label="使用者战绩" tabIndex={0}>
             <table className="gear-wearers-table">
               <thead><tr><th scope="col">棋子</th><th scope="col">场数</th>{withRate && <th scope="col">携带率</th>}<th scope="col">均名</th></tr></thead>
-              <tbody>{shown.map(row => {
+              <tbody>{shown.map((row, index) => {
                 const unit = unitMap.get(row.unitId)!;
                 const active = unit.id === selectedWearer?.unitId;
                 const label = unitLabel(unit);
@@ -724,7 +725,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
                       <a className={"gear-unit cost-" + unit.cost} href={wearerHref(unit.id)}
                         aria-label={"查看" + unit.name + "使用战绩"} aria-current={active ? "true" : undefined}
                         onClick={event => onWearer(event, unit.id)}>
-                        <img src={smallPortrait(unit.image)} alt="" width={32} height={32} loading="lazy" />
+                        <GameIconImage compact defer={index >= initialWearerRows} src={unit.image} alt="" width={32} height={32} loading="lazy" />
                         <span>{label.base}{label.form && <small>{label.form}</small>}</span>
                       </a>
                       <a className="gear-wearer-hero" href={withStatPeriod("/heroes?unit=" + encodeURIComponent(unit.id), period)}
