@@ -25,6 +25,16 @@ const upstream = {
   sampledAt: Date.parse("2026-11-26T09:30:00Z"), warnings: [],
 };
 
+test("the family review uses the family clock even when trends finish later", () => {
+  const snapshot = { ...family, set: "TFTSet19", queue: "RANKED", patch: "19.1c", updatedAt: "2026-11-26T12:00:00.000Z" };
+  const trends = { batches: [{ capturedAt: "2026-11-26T12:00:00.006Z" }] };
+  const report = updatedAt => summarizeRefresh({ current: { ...current, effectiveAt: "2026-11-25T00:00:00Z" },
+    family: snapshot, trends, review: { ...snapshot, updatedAt } });
+  assert.deepEqual(report(snapshot.updatedAt).warnings, []);
+  assert.equal(report(snapshot.updatedAt).latestSample, trends.batches[0].capturedAt);
+  assert.match(report("2026-11-26T11:59:59.999Z").warnings.join(" "), /复核清单较旧/);
+});
+
 test("the scheduled fast profile refreshes the two snapshots allowed by the publisher", () => {
   const site = new URL("../", import.meta.url);
   const plan = execFileSync(process.execPath, ["scripts/run-data-refresh.mjs", "--profile", "fast", "--dry-run"],
@@ -634,9 +644,13 @@ test("auto-refresh continuity blocks dropped bindings, baseline losses, and inco
     bindings, trend, familyChanged: true,
   }), /仍包含隔离体系采样点/);
   assert.throws(() => verifyFamilyContinuity(baseline, { ...isolatedViego, rows: candidate.rows }, { bindings }), /仍有现行战绩/);
-  assert.throws(() => verifyFamilyContinuity(baseline, { ...isolatedViego,
-    isolatedBindings: [...isolatedViego.isolatedBindings, { clusterId: "429018" }],
-  }, { bindings }), /超过上限/);
+  const twoIsolated = { ...isolatedViego, rows: baseRows.slice(2),
+    isolatedBindings: [...isolatedViego.isolatedBindings, { clusterId: "429018", reviewHold: true }] };
+  assert.throws(() => verifyFamilyContinuity(baseline, twoIsolated, { bindings }), /超过上限/);
+  const withHold = { ...bindings, rows: bindings.rows.map(row =>
+    row.clusterId === "429018" ? { ...row, reviewHold: true } : row) };
+  assert.doesNotThrow(() => verifyFamilyContinuity(baseline, twoIsolated, { bindings: withHold }));
+  assert.throws(() => verifyFamilyContinuity(baseline, candidate, { bindings: withHold }), /必须保持隔离/);
 
   const older = { batchId: "old", clusterId: "429002" };
   const middle = { batchId: "middle", clusterId: "429002" };

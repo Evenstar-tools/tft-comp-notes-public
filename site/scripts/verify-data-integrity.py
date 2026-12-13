@@ -1557,8 +1557,7 @@ def check_isolated_families(family, bindings, present, errors):
         errors.append(f"{path}：须为数组")
         return set()
     limit = min(3, max(1, len(bindings) // 5))
-    if len(entries) > limit:
-        errors.append(f"{path}：超过本批隔离上限 {limit}")
+    held = {cid for cid, binding in bindings.items() if binding.get("reviewHold") is True}
     grace = family.get("previous")
     grace_ids = set()
     if isinstance(grace, dict):
@@ -1582,6 +1581,10 @@ def check_isolated_families(family, bindings, present, errors):
                 or any(not isinstance(entry.get(key), list) or any(not isinstance(v, str) or not v.strip() for v in entry[key])
                        for key in ("roster", "sourceCarries"))):
             errors.append(f"{label}：须记录绑定攻略、复核原因、上游名单与主 C 证据")
+    if len(isolated - held) > limit:
+        errors.append(f"{path}：超过本批隔离上限 {limit}")
+    if held - isolated:
+        errors.append(f"{path}：站主暂缓恢复的体系必须保持隔离：{sorted(held - isolated)}")
     return isolated
 
 

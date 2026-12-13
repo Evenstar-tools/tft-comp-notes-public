@@ -76,9 +76,10 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
   const observationDays = new Set((trends.batches ?? []).filter(entry => time(entry.capturedAt))
     .map(entry => new Date(entry.capturedAt).toISOString().slice(0, 10))).size;
   const currentPatch = currentVersion(current);
-  const latestTime = Math.max(time(latestSample), time(current.effectiveAt));
+  // The review comes from the family response. The separate trend request can finish later.
+  const reviewFloor = Math.max(time(family.updatedAt), time(current.effectiveAt));
   const usableReview = review?.set === family.set && queueName(review?.matchQueue ?? review?.queue) === queueName(family.queue) &&
-    time(review?.updatedAt) > 0 && time(review.updatedAt) >= latestTime &&
+    time(review?.updatedAt) > 0 && time(review.updatedAt) >= reviewFloor &&
     (review.patch === currentPatch || newerPatch(review.patch, currentPatch)) ? review : undefined;
   const relevantBatch = batch && time(batch.capturedAt) >= time(current.effectiveAt) &&
     (batch.patch === currentPatch || newerPatch(batch.patch, currentPatch)) ? batch : undefined;
@@ -97,8 +98,8 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
     ...(usableReview?.model === family.model ? usableReview?.isolatedBindings ?? [] : [])]
     .map(row => [row.clusterId, row]));
   if (isolated.size) {
-    const capacity = isolationCapacity(isolated.size, bindings?.rows?.length ?? family.rows.length + isolated.size);
-    const held = new Set(bindings?.rows?.filter(row => row.reviewHold).map(row => row.clusterId));
+    const { summary: capacity, held } = isolationCapacity([...isolated.values()],
+      bindings?.rows ?? [...family.rows, ...(family.smallSamples ?? []), ...isolated.values()]);
     alerts.push(...Array.from(isolated.values(), (row, i) =>
       (i ? "" : capacity + "。") + describeIsolatedFamily(row) + (held.has(row.clusterId) ? "（站主暂缓恢复）" : "")));
   }
@@ -202,7 +203,7 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
     warnings: [...(upstream.warnings ?? [])],
   } : null;
   return { needsAttention: alerts.length > 0, alerts, warnings, modules, profile, refreshOutcome, upstream: upstreamEvidence,
-    latestSample, pendingSample: time(usableReview?.updatedAt) > time(latestSample) ? usableReview.updatedAt : undefined,
+    latestSample, pendingSample: time(usableReview?.updatedAt) > time(family.updatedAt) ? usableReview.updatedAt : undefined,
     observationDays, currentPatch, currentBuild: current.build, upstreamStatus, clues, mainSuggestions, missingMainSamples };
 }
 

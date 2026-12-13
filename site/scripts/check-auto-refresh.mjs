@@ -3,7 +3,7 @@ import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { automaticRefreshModules } from "./run-data-refresh.mjs";
-import { archiveBatchId, familyIsolationLimit, refreshCohort } from "./refresh-cohort.mjs";
+import { archiveBatchId, isolationCapacity, refreshCohort } from "./refresh-cohort.mjs";
 import { rankFromUrl } from "../domain/rank-scope.mjs";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
@@ -144,15 +144,18 @@ export function verifyFamilyContinuity(baseline, candidate, { bindings, trend, p
     : null;
   const entries = candidate.isolatedBindings ?? [];
   const isolated = new Set();
-  if (!Array.isArray(entries) || entries.length > familyIsolationLimit(boundIds?.size ?? 0)) {
-    throw new Error("候选体系隔离项超过上限或格式无效");
-  }
+  if (!Array.isArray(entries)) throw new Error("候选体系隔离项格式无效");
+  const { count, limit, held } = isolationCapacity(entries, bindings?.rows ?? []);
+  if (count > limit) throw new Error("候选体系隔离项超过上限");
   for (const entry of entries) {
     const clusterId = entry?.clusterId;
     if (!boundIds?.has(clusterId) || presentIds.has(clusterId) || isolated.has(clusterId)) {
       throw new Error("候选隔离体系未登记、重复或仍有现行战绩：" + clusterId);
     }
     isolated.add(clusterId);
+  }
+  for (const id of held) {
+    if (!isolated.has(id)) throw new Error("站主暂缓恢复的体系必须保持隔离：" + id);
   }
   if (boundIds) {
     const missingBound = [...boundIds].filter(id => !presentIds.has(id) && !isolated.has(id));

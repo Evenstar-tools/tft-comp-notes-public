@@ -41,12 +41,13 @@ test("the published snapshot keeps isolation visible in alerts and the automatic
   const entry = { clusterId: "430029", guide: "五海洋三离子男枪", reason: "代表棋盘与主C配装有变",
     roster: ["DA_Aurora19", "DA_Taliyah19"], sourceCarries: ["阿萝拉", "塔莉垭"] };
   const family = { model: 430, rows: [], updatedAt: "2026-12-06T01:00:00Z", isolatedBindings: [entry] };
-  const bindings = { model: 430, rows: [{ clusterId: "430029", name: entry.guide }] };
+  const bindings = { model: 430, rows: [{ clusterId: "430029", name: entry.guide, reviewHold: true }] };
   const report = summarizeRefresh({ current, trends: {}, family, bindings });
   assert.equal(report.needsAttention, true);
   assert.equal(report.alerts.length, 1);
-  const body = refreshPrBody({ profile: "daily", current, family, receipt: { modules: ["guide-family-stats", "hero-stats"] } });
+  const body = refreshPrBody({ profile: "daily", current, family, bindings, receipt: { modules: ["guide-family-stats", "hero-stats"] } });
   for (const output of [report.alerts[0], body]) {
+    assert.match(output, /站主暂缓 1 项，漂移隔离 0\/1/);
     assert.match(output.replaceAll("\\_", "_"), /430029 五海洋三离子男枪 待复核.*代表棋盘与主C配装有变.*DA_Aurora19.*阿萝拉、塔莉垭/);
   }
   assert.match(body, /本轮隔离体系/);

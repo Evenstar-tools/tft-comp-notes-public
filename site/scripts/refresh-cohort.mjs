@@ -4,14 +4,14 @@ import { cohortWindowDays, normalizeRank, rankedTiers } from "../domain/rank-sco
 const rankedQueues = new Set(["RANKED", "RANKED_TFT", "1100"]);
 const queueKey = value => String(value ?? "").toUpperCase();
 
-export function familyIsolationLimit(bindingCount) {
-  return Math.min(3, Math.max(1, Math.floor(bindingCount / 5)));
-}
-
-export function isolationCapacity(count, bindingCount) {
-  const limit = familyIsolationLimit(bindingCount);
-  return `隔离 ${count}/${limit}，剩余 ${Math.max(0, limit - count)} 个名额${count > limit ? "，停止发布" :
+// Only the reviewed mapping can exempt a group. Candidate snapshots are untrusted.
+export function isolationCapacity(entries, bindings) {
+  const held = new Set(bindings.filter(row => row.reviewHold === true).map(row => row.clusterId));
+  const count = entries.filter(row => !held.has(row?.clusterId)).length;
+  const limit = Math.min(3, Math.max(1, Math.floor(bindings.length / 5)));
+  const summary = `站主暂缓 ${entries.length - count} 项，漂移隔离 ${count}/${limit}，剩余 ${Math.max(0, limit - count)} 个名额${count > limit ? "，停止发布" :
     count === limit ? "，下个新增漂移将停发" : ""}。数据维护人复核，站主核定`;
+  return { count, limit, held, summary };
 }
 
 export function refreshCohort(current) {
