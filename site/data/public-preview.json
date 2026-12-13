@@ -39393,11 +39393,11 @@
         {
           "id": "bodyguard-jax-seraphine-intro",
           "type": "text",
-          "text": "贾克斯、内瑟斯来得多再进。2阶段选秀前刷商店4次解锁芬妮，开局有免费刷新更好。",
+          "text": "贾克斯和内瑟斯来得多，开局有免费刷新更好。第二阶段选秀前刷 4 次商店，解锁芬妮。",
           "elements": [
             {
               "text_run": {
-                "content": "贾克斯、内瑟斯来得多再进。2阶段选秀前刷商店4次解锁芬妮，开局有免费刷新更好。"
+                "content": "贾克斯和内瑟斯来得多，开局有免费刷新更好。第二阶段选秀前刷 4 次商店，解锁芬妮。"
               }
             }
           ]
@@ -39446,11 +39446,35 @@
         {
           "id": "bodyguard-jax-seraphine-lv6-plan",
           "type": "text",
-          "text": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。",
+          "text": "3-2 上六，先把贾克斯、内瑟斯和芬妮搜到两星。卡六追贾克斯、内瑟斯三星，芬妮顺手追。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。"
+                "content": "3-2 上六，先把贾克斯、内瑟斯和芬妮搜到两星。卡六追贾克斯、内瑟斯三星，芬妮顺手追。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv7-heading",
+          "type": "heading",
+          "text": "七级 · 六护卫",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 六护卫"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv7-plan",
+          "type": "text",
+          "text": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，别为了芬妮一张卡一直搜。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，别为了芬妮一张卡一直搜。"
               }
             }
           ]
@@ -39458,11 +39482,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv8-heading",
           "type": "heading",
-          "text": "八级 · 六护卫双电子",
+          "text": "八级 · 补吸血鬼",
           "elements": [
             {
               "text_run": {
-                "content": "八级 · 六护卫双电子"
+                "content": "八级 · 补吸血鬼"
               }
             }
           ]
@@ -39470,11 +39494,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv8-plan",
           "type": "text",
-          "text": "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。",
+          "text": "八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。芬妮带鬼书和虚空之杖，技能打到谁，吸血鬼就能让谁沉醉。",
           "elements": [
             {
               "text_run": {
-                "content": "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。"
+                "content": "八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。芬妮带鬼书和虚空之杖，技能打到谁，吸血鬼就能让谁沉醉。"
               }
             }
           ]
@@ -39482,11 +39506,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-heading",
           "type": "heading",
-          "text": "九级 · 补泽丽",
+          "text": "九级 · 补蔚",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 补泽丽"
+                "content": "九级 · 补蔚"
               }
             }
           ]
@@ -39494,11 +39518,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-plan",
           "type": "text",
-          "text": "八级前排够扛再上九，泽丽开双迅击，接剩余物理装。",
+          "text": "九级补蔚，和贾克斯开双电子。吸血鬼别下，芬妮继续给对面挂减益。",
           "elements": [
             {
               "text_run": {
-                "content": "八级前排够扛再上九，泽丽开双迅击，接剩余物理装。"
+                "content": "九级补蔚，和贾克斯开双电子。吸血鬼别下，芬妮继续给对面挂减益。"
               }
             }
           ]
@@ -39528,13 +39552,25 @@
           ]
         },
         {
-          "id": "bodyguard-jax-seraphine-lv8-gear",
+          "id": "bodyguard-jax-seraphine-lv7-gear",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 六护卫双电子\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "text": "棋盘配装 · 七级 · 六护卫\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 六护卫双电子\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+                "content": "棋盘配装 · 七级 · 六护卫\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv8-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 补吸血鬼\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 补吸血鬼\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
               }
             }
           ]
@@ -39542,11 +39578,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-gear",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补泽丽\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "text": "棋盘配装 · 九级 · 补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补泽丽\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+                "content": "棋盘配装 · 九级 · 补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
               }
             }
           ]
@@ -39557,9 +39593,9 @@
           "id": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
           "name": "六级 · 武器芬妮",
           "category": "慢搜阵容",
-          "notes": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。",
-          "revision": 1,
-          "updatedAt": "2026-12-06T15:17:04.460Z",
+          "notes": "贾克斯拿输出装，内瑟斯拿肉装。两人三星就升七找蕾欧娜。",
+          "revision": 2,
+          "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
           "pieces": [
             {
@@ -39619,12 +39655,85 @@
           ]
         },
         {
-          "id": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
-          "name": "八级 · 六护卫双电子",
+          "id": "8c724790-6c71-4a8f-a970-94a2250ea0ea",
+          "name": "七级 · 六护卫",
           "category": "慢搜阵容",
-          "notes": "七级补蕾欧娜开六护卫。八级蔚开双电子，蔚没来可用两星洛克开双迅击。",
+          "notes": "蕾欧娜没来，先留两星前排，别把升八的钱搜光。",
           "revision": 1,
-          "updatedAt": "2026-12-06T15:17:04.460Z",
+          "updatedAt": "2026-12-13T02:58:35.981Z",
+          "sectionId": "bodyguard-jax-seraphine",
+          "pieces": [
+            {
+              "instanceId": "ec565e7f-8ce3-4b83-8ad0-5a7754763068",
+              "unitId": "nasus",
+              "position": 1,
+              "stars": 3,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "7d1271e5-35b7-47f1-9c3d-7691445811f3",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "041341d7-2b02-44a0-a23b-5a586066348f",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4d69cbfd-be1d-4002-8e32-5c322365f1e9",
+              "unitId": "kennen",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "67471441-a11a-4991-8201-a9c4cbd7ce64",
+              "unitId": "k-sante",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a6a54878-3ea8-4d01-8058-e7cf3ed9f6f3",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "20f2d813-5a3e-4d94-82c8-26f84828ceec",
+              "unitId": "seraphine",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+          "name": "八级 · 补吸血鬼",
+          "category": "慢搜阵容",
+          "notes": "吸血鬼和内瑟斯开双古典。芬妮用鬼书挂灼烧、重伤，用虚空之杖破魔抗，帮吸血鬼挂沉醉。",
+          "revision": 2,
+          "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
           "pieces": [
             {
@@ -39667,9 +39776,9 @@
               "items": []
             },
             {
-              "instanceId": "c8338f98-f278-4d1c-bb1d-79bbcc99025e",
-              "unitId": "vi",
-              "position": 6,
+              "instanceId": "dceb9dcf-7158-4701-a51b-77c7f03d0076",
+              "unitId": "vladimir",
+              "position": 17,
               "stars": 1,
               "items": []
             },
@@ -39700,11 +39809,11 @@
         },
         {
           "id": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
-          "name": "九级 · 补泽丽",
+          "name": "九级 · 补蔚",
           "category": "慢搜阵容",
-          "notes": "八级前排够扛再上九，泽丽开双迅击，接剩余物理装。",
-          "revision": 1,
-          "updatedAt": "2026-12-06T15:17:04.460Z",
+          "notes": "多出来的肉装给蔚，法装给吸血鬼。",
+          "revision": 2,
+          "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
           "pieces": [
             {
@@ -39754,9 +39863,9 @@
               "items": []
             },
             {
-              "instanceId": "b6041505-8017-491e-ba00-345e23d859d0",
-              "unitId": "zeri",
-              "position": 27,
+              "instanceId": "de084c0c-5a3a-4f99-b889-fb26620e2023",
+              "unitId": "vladimir",
+              "position": 17,
               "stars": 1,
               "items": []
             },
@@ -39790,9 +39899,9 @@
         "id": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
         "name": "六级 · 武器芬妮",
         "category": "慢搜阵容",
-        "notes": "3-2上六搜贾克斯、内瑟斯和芬妮两星。卡六优先追贾克斯和内瑟斯，芬妮来得多再追。",
-        "revision": 1,
-        "updatedAt": "2026-12-06T15:17:04.460Z",
+        "notes": "贾克斯拿输出装，内瑟斯拿肉装。两人三星就升七找蕾欧娜。",
+        "revision": 2,
+        "updatedAt": "2026-12-13T02:58:35.981Z",
         "sectionId": "bodyguard-jax-seraphine",
         "pieces": [
           {
@@ -39853,6 +39962,7 @@
       },
       "primaryTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
       "stageTeamIds": [
+        "8c724790-6c71-4a8f-a970-94a2250ea0ea",
         "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
         "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d"
       ],
