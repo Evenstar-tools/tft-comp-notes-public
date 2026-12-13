@@ -12,6 +12,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e666d64b-7672-4bb1-8cc4-5861f0ea29f2": "lv8",
     "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d": "lv9",
   } },
+  "swiftstriker-kayle": { slug: "swiftstriker-kayle", searchAliases: {
+    "lv8": ["迅击凯尔", "四迅击天使", "炸弹人天使", "迅击鼓手凯尔", "法装天使"],
+    "lv9": ["五迅击天使", "泽丽天使", "迅击泽丽"],
+  }, boards: {
+    "d185d4a2-479c-4b24-bfe4-9fe9493c9548": "lv8",
+    "82cc69cc-89fa-4012-aa58-f2e94d2ec884": "lv9",
+  } },
   "frontman-ashe": { slug: "frontman-ashe", searchAliases: {
     "lv6": ["主唱艾希", "芬妮寒冰", "芬尼寒冰", "俄洛伊寒冰", "寒冰主唱", "Frontman Ashe"],
   }, boards: {
