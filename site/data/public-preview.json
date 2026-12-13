@@ -40415,6 +40415,415 @@
       "stageTeamIds": [
         "624ae249-b175-4512-9039-30f53e4c1aa6"
       ]
+    },
+    {
+      "id": "swiftstriker-kayle",
+      "title": "迅击天使",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "swiftstriker-kayle-intro",
+          "type": "text",
+          "text": "大棒、拳套多，有钱上九找泽丽就玩。凯尔靠迅击叠攻速，不用等羊刀。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "大棒、拳套多，有钱上九找泽丽就玩。凯尔靠迅击叠攻速，不用等羊刀。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-style",
+          "type": "text",
+          "text": "打法：84",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：84"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-shared",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-early",
+          "type": "text",
+          "text": "死歌先带法装和青龙刀。七级上死歌、奥拉夫、炸弹人和巴德，凑齐四个不同的五杀或迅击弈子，解锁凯尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "死歌先带法装和青龙刀。七级上死歌、奥拉夫、炸弹人和巴德，凑齐四个不同的五杀或迅击弈子，解锁凯尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-items",
+          "type": "text",
+          "text": "凯尔来了，卖死歌把法爆、帽子给她，第三件补破防。青龙刀暂时给炸弹人，备战席再留一张炸弹人。巴德带虚空之杖和鬼书，给前排减魔抗、挂重伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "凯尔来了，卖死歌把法爆、帽子给她，第三件补破防。青龙刀暂时给炸弹人，备战席再留一张炸弹人。巴德带虚空之杖和鬼书，给前排减魔抗、挂重伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv8-heading",
+          "type": "heading",
+          "text": "八级 · 四迅击",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四迅击"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv8-plan",
+          "type": "text",
+          "text": "八级搜出两星凯尔、约里克就停手攒钱。炸弹人一星就能开四迅击和双法，不用追。还在大掉血就先用两星梅尔稳住，别硬冲九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级搜出两星凯尔、约里克就停手攒钱。炸弹人一星就能开四迅击和双法，不用追。还在大掉血就先用两星梅尔稳住，别硬冲九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv9-heading",
+          "type": "heading",
+          "text": "九级 · 五迅击",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 五迅击"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv9-plan",
+          "type": "text",
+          "text": "青龙刀转给泽丽，剩下的物理装也给她。梅尔两星就留她打四迅击，有迅击纹章给梅尔开五迅击。凯尔和泽丽分站两角，怕切后排就让炸弹人站角落，主力往里挪一格。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "青龙刀转给泽丽，剩下的物理装也给她。梅尔两星就留她打四迅击，有迅击纹章给梅尔开五迅击。凯尔和泽丽分站两角，怕切后排就让炸弹人站角落，主力往里挪一格。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-gear-heading",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv8-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n功能装：巴德。虚空之杖、莫雷洛秘典。\n功能装：吉格斯。朔极之矛。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n功能装：巴德。虚空之杖、莫雷洛秘典。\n功能装：吉格斯。朔极之矛。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "swiftstriker-kayle-lv9-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 五迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：泽丽。朔极之矛、无尽之刃、巨人杀手。\n功能装：巴德。虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 五迅击\n主C：凯尔。珠光护手、灭世者的死亡之帽、强袭者的链枷。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：泽丽。朔极之矛、无尽之刃、巨人杀手。\n功能装：巴德。虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+          "name": "八级 · 四迅击",
+          "category": "高费阵容",
+          "notes": "八级凯尔、约里克两星就攒钱上九。还在掉血，先用两星梅尔换炸弹人。",
+          "revision": 1,
+          "updatedAt": "2026-12-13T03:24:53.069Z",
+          "sectionId": "swiftstriker-kayle",
+          "pieces": [
+            {
+              "instanceId": "8eddda61-4ae8-406f-8ffa-d656a62984d9",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c5c54dda-62d9-4ec7-ba0a-cf9a1b51d73e",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "32b39e92-f9b8-4f29-98a0-e04c82461b82",
+              "unitId": "swain",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9bf38455-233c-40b5-bc6b-b873ab8f6280",
+              "unitId": "locke",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dc6ec464-7c89-4978-af7a-73e2926c9833",
+              "unitId": "olaf",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a6f45944-1472-4de1-859f-fab8d59160ad",
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "66c9e14c-4085-413c-817d-29a6e6ac6994",
+              "unitId": "bard",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "32acec24-cae8-4c00-b0da-46640ea02d7f",
+              "unitId": "ziggs",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "82cc69cc-89fa-4012-aa58-f2e94d2ec884",
+          "name": "九级 · 五迅击",
+          "category": "高费阵容",
+          "notes": "卖炸弹人，把青龙刀给泽丽。补回炸弹人开五迅击，有迅击纹章就换梅尔带。",
+          "revision": 1,
+          "updatedAt": "2026-12-13T03:24:53.069Z",
+          "sectionId": "swiftstriker-kayle",
+          "pieces": [
+            {
+              "instanceId": "2839a92f-9e41-4faf-b272-07ea1343b750",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "36190886-27cb-404b-9f66-af62d1eddfd8",
+              "unitId": "yorick",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "90493fe8-e496-4577-a360-a8c52f0037a6",
+              "unitId": "swain",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dcea2051-314c-4a92-83b7-58ede9d7c6f2",
+              "unitId": "locke",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "401f6e2d-9d14-45f8-8745-fd1d3e3f8b3d",
+              "unitId": "olaf",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3580acd5-8dde-4f49-893a-c54d58578b8b",
+              "unitId": "kayle",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "25d0bb65-4c84-4f57-9098-c0e720d9c8fe",
+              "unitId": "bard",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "0119b364-56e7-4275-838d-64015cd002b1",
+              "unitId": "ziggs",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "723246af-efb2-40a7-b10b-95211b0dfcff",
+              "unitId": "zeri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_MadredsBloodrazor"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ],
+      "team": {
+        "id": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+        "name": "八级 · 四迅击",
+        "category": "高费阵容",
+        "notes": "八级凯尔、约里克两星就攒钱上九。还在掉血，先用两星梅尔换炸弹人。",
+        "revision": 1,
+        "updatedAt": "2026-12-13T03:24:53.069Z",
+        "sectionId": "swiftstriker-kayle",
+        "pieces": [
+          {
+            "instanceId": "8eddda61-4ae8-406f-8ffa-d656a62984d9",
+            "unitId": "galio",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "c5c54dda-62d9-4ec7-ba0a-cf9a1b51d73e",
+            "unitId": "yorick",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_WarmogsArmor"
+            ]
+          },
+          {
+            "instanceId": "32b39e92-f9b8-4f29-98a0-e04c82461b82",
+            "unitId": "swain",
+            "position": 8,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "9bf38455-233c-40b5-bc6b-b873ab8f6280",
+            "unitId": "locke",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "dc6ec464-7c89-4978-af7a-73e2926c9833",
+            "unitId": "olaf",
+            "position": 13,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "a6f45944-1472-4de1-859f-fab8d59160ad",
+            "unitId": "kayle",
+            "position": 21,
+            "stars": 2,
+            "items": [
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap",
+              "TFT_Item_PowerGauntlet"
+            ]
+          },
+          {
+            "instanceId": "66c9e14c-4085-413c-817d-29a6e6ac6994",
+            "unitId": "bard",
+            "position": 24,
+            "stars": 2,
+            "items": [
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_Morellonomicon"
+            ]
+          },
+          {
+            "instanceId": "32acec24-cae8-4c00-b0da-46640ea02d7f",
+            "unitId": "ziggs",
+            "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin"
+            ]
+          }
+        ]
+      },
+      "primaryTeamId": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+      "stageTeamIds": [
+        "82cc69cc-89fa-4012-aa58-f2e94d2ec884"
+      ],
+      "summaryBlockId": "swiftstriker-kayle-intro"
     }
   ],
   "season": {
