@@ -134,9 +134,12 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
     await owner.reload();
     await editBar(owner).getByRole("status").waitFor();
+    const editDocument = await owner.evaluate(() => performance.timeOrigin);
     await owner.getByRole("link", { name: "梯队速览", exact: true }).click();
     const unranked = row(owner, "unranked");
     await unranked.getByRole("heading", { name: /未上榜/ }).waitFor();
+    assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
+    assert.equal(await owner.evaluate(() => performance.timeOrigin), editDocument, "评级工具加载时切换梯队应保留当前编辑页面");
     const [joining, staying] = await names(owner, "unranked");
     assert.ok(joining && staying, "需要至少两套未上榜阵容");
     const automaticT1 = await names(owner, "t1");

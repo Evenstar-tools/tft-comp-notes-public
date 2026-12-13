@@ -1,7 +1,7 @@
 import { itemMap } from "@/data";
 import { GameIconImage } from "./GameIconImage";
 import { ItemIcon } from "./ItemIcon";
-import { useId, useState, type ReactNode } from "react";
+import { Suspense, useId, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
@@ -268,10 +268,12 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
                 </div>
               </a>
               {placement}
-              {onEditTier && <RecommendationTierEdit title={title} tier={tier} onChange={next => {
-                if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
-                onEditTier(rating.sectionId, team.id, next);
-              }}>{tierMark ?? <Star size={16} aria-hidden />}</RecommendationTierEdit>}
+              {onEditTier && <Suspense fallback={tierMark}>
+                <RecommendationTierEdit title={title} tier={tier} onChange={next => {
+                  if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
+                  onEditTier(rating.sectionId, team.id, next);
+                }}>{tierMark ?? <Star size={16} aria-hidden />}</RecommendationTierEdit>
+              </Suspense>}
               {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
                 onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}
