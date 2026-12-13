@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { guidePlaystyle, guideRollLevel, guideSectionWithCurrentNames, readingNotes } from "../domain/guide-reading.ts";
+import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
 import { legacyGuideDestination } from "../domain/legacy-guide-redirects.ts";
 import { rerollEntryTeamId } from "../domain/reroll-stages.ts";
 import { switchAlternate, traitCounts, traitGroup, usedPopulation } from "../domain/team.ts";
@@ -22,7 +23,14 @@ const add = (team, unitId) => [...team.pieces, { unitId, stars: 1, items: [] }];
 test("the published Smeech routes reach nine non-unique traits with the original carries and tanks", () => {
   const jhin = guide("0051"), five = guide("0275"), jinx = guide("1110");
   assert.equal(jhin.primaryTeamId, board(jhin, "0059").id);
-  assert.equal(five.primaryTeamId, board(five, "0082").id);
+  const locke = board(five, resolveBoardTeamId(five.id, "lv9-kayle-locke"));
+  const camille = board(five, "0082");
+  assert.equal(five.primaryTeamId, locke.id);
+  assert.equal(five.team.id, locke.id);
+  assert.equal(resolveBoardTeamId(five.id, "lv9"), camille.id);
+  assert.ok(locke.pieces.some(piece => piece.unitId === "locke"));
+  assert.ok(camille.pieces.some(piece => piece.unitId === "camille"));
+  assert.deepEqual([...five.unlockExample.lineups[0].unitIds].sort(), camille.pieces.map(piece => piece.unitId).sort());
   assert.equal(five.category, "高费阵容");
   assert.equal(guideSectionWithCurrentNames(five).title, "爵士乐天使史密奇");
   assert.equal(jhin.teams.length, 7);
@@ -37,9 +45,12 @@ test("the published Smeech routes reach nine non-unique traits with the original
   assert.equal(active(board(jhin, "1138").pieces).find(t => t.id === "jazz").level, 3);
   assert.equal(active(board(five, "0014").pieces).length, 8);
   for (const unit of ["kayn", "sett", "k-sante"]) assert.equal(active(add(board(five, "0014"), unit)).length, 9);
-  assert.equal(active(board(five, "0082").pieces).length, 9);
+  assert.equal(active(camille.pieces).length, 9);
+  assert.equal(active(locke.pieces).find(trait => trait.id === "swiftstriker").level, 3);
   const notes = readingNotes(guideSectionWithCurrentNames(five), five.team, preview.season);
-  assert.deepEqual(notes.roles.find(role => role.label === "主C").units, ["smeech"]);
+  assert.deepEqual(notes.roles.find(role => role.label === "主C").units, ["kayle"]);
+  const swapNotes = readingNotes(guideSectionWithCurrentNames(five), camille, preview.season);
+  assert.deepEqual(swapNotes.roles.find(role => role.label === "主C").units, ["smeech"]);
   assert.equal(active(board(jinx, "1252").pieces).length, 9);
 });
 
@@ -84,6 +95,10 @@ test("guide entry boards follow the playable level and retain the family results
 
   const smeech = guide("0275");
   assert.equal(entry(smeech).entryTeamId, board(smeech, "0014").id);
+  for (const id of ["0014", "0082"]) {
+    const stage = entry(smeech).stages.find(row => row.teamId === board(smeech, id).id);
+    assert.equal(stage.parentTeamId, smeech.primaryTeamId);
+  }
   assert.equal(usedPopulation(board(smeech, "0014").pieces), 8);
   assert.equal(guidePlaystyle(smeech, board(smeech, "0014")), "84");
   assert.equal(guidePlaystyle(smeech, board(smeech, "0082")), "84");
