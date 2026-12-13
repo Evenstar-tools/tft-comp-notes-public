@@ -6,9 +6,10 @@ type GuideSlugs = { slug: string; boards: Record<string, string>; searchAliases?
 // Public URL names are permanent. Existing section and board IDs remain the data keys.
 const guideSlugs: Record<string, GuideSlugs> = {
   "bodyguard-jax-seraphine": { slug: "bodyguard-jax-seraphine", searchAliases: {
-    "lv6": ["贾克斯芬妮", "护卫武器芬妮", "护卫贾克斯芬妮", "贾克斯萨勒芬妮", "Jax Seraphine Reroll"],
+    "lv6": ["贾克斯芬妮", "芬妮武器", "护卫武器芬妮", "护卫贾克斯芬妮", "贾克斯萨勒芬妮", "Jax Seraphine Reroll"],
   }, boards: {
     "ffb93b66-c3cc-4630-8cf4-fef7a19055ee": "lv6",
+    "8c724790-6c71-4a8f-a970-94a2250ea0ea": "lv7",
     "e666d64b-7672-4bb1-8cc4-5861f0ea29f2": "lv8",
     "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d": "lv9",
   } },

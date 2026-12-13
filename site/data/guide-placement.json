@@ -11068,7 +11068,11 @@
       "observedOn": "2026-12-13",
       "mean": 2.7,
       "topFourRate": 0.855258081938122,
-      "winRate": 0.29220996322300236
+      "winRate": 0.29220996322300236,
+      "sourcePeriod": {
+        "patch": "Ranked 19.1c",
+        "window": "旧棋盘 · 近 30 天"
+      }
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
@@ -11105,7 +11109,125 @@
       "observedOn": "2026-12-13",
       "mean": 1.58,
       "topFourRate": 0.9864430966821263,
-      "winRate": 0.6118890474491616
+      "winRate": 0.6118890474491616,
+      "sourcePeriod": {
+        "patch": "Ranked 19.1c",
+        "window": "旧棋盘 · 近 30 天"
+      }
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "population": 7,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine"
+      ],
+      "querySignature": "[7,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "8c724790-6c71-4a8f-a970-94a2250ea0ea",
+        "population": 7
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        352,
+        852,
+        2735,
+        5648,
+        8595,
+        10308,
+        9661,
+        6327
+      ],
+      "games": 44478,
+      "observedOn": "2026-12-13",
+      "mean": 5.75,
+      "topFourRate": 0.21554476370340392,
+      "winRate": 0.00791402491119205
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "population": 8,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vladimir"
+      ],
+      "querySignature": "[8,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\",\"vladimir\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        66,
+        73,
+        88,
+        69,
+        39,
+        20,
+        18,
+        2
+      ],
+      "games": 375,
+      "observedOn": "2026-12-13",
+      "mean": 3.22,
+      "topFourRate": 0.7893333333333333,
+      "winRate": 0.176
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "population": 9,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi",
+        "vladimir"
+      ],
+      "querySignature": "[9,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\",\"vi\",\"vladimir\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER%2CPLATINUM",
+      "placementCounts": [
+        473,
+        176,
+        73,
+        28,
+        6,
+        1,
+        0,
+        0
+      ],
+      "games": 757,
+      "observedOn": "2026-12-13",
+      "mean": 1.57,
+      "topFourRate": 0.9907529722589168,
+      "winRate": 0.6248348745046235
     },
     {
       "sectionId": "true-damage-senna",
