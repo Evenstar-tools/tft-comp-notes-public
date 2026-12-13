@@ -13,7 +13,7 @@ async function openGuestWall(page) {
   await row(page, "t1").locator("li").first().waitFor();
 }
 
-test("费用速览：直链、刷新和从攻略返回都保留费用视图", async t => {
+test("梯队速览：站内切换不重载，直链、刷新和历史返回保留费用视图", async t => {
   await withSite(t, "tier-wall-cost-link", async site => {
     const guest = await site.newPage("guest");
     const costPath = path + "&layout=cost";
@@ -25,8 +25,26 @@ test("费用速览：直链、刷新和从攻略返回都保留费用视图", as
     async function assertCostView() {
       await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
       assert.equal(new URL(guest.url()).searchParams.get("layout"), "cost");
-      assert.equal(await guest.getByRole("button", { name: "按费用", exact: true }).getAttribute("aria-pressed"), "true");
+      await guest.getByRole("button", { name: "按费用", exact: true, pressed: true }).waitFor();
     }
+    await goto(guest, "/");
+    await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+    const openedAt = await guest.evaluate(() => performance.timeOrigin);
+    const tab = name => guest.getByRole("link", { name, exact: true });
+    await tab("梯队速览").click();
+    await row(guest, "t1").waitFor();
+    await guest.getByRole("button", { name: "按费用", exact: true }).click();
+    await assertCostView();
+    await tab("本版推荐").click();
+    await guest.locator(".home-patch-card-link").first().waitFor();
+    await guest.goBack();
+    await assertCostView();
+    await guest.goForward();
+    await guest.locator(".home-patch-card-link").first().waitFor();
+    await tab("梯队速览").click();
+    await row(guest, "t1").waitFor();
+    assert.equal(await guest.evaluate(() => performance.timeOrigin), openedAt, "切换梯队应复用当前文档");
+
     await goto(guest, costPath);
     await assertCostView();
     await guest.reload();
@@ -94,10 +112,29 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     assert.equal(await row(guest, "unranked").count(), 0);
     assert.equal(await guest.getByRole("button", { name: /^拖动调整/ }).count(), 0);
     const guestT0 = await names(guest, "t0");
+    const traps = row(guest, "trap");
+    const preview = await names(guest, "trap");
+    assert.ok(preview.length <= 5);
+    const toggle = traps.locator("button[aria-expanded]");
+    if (await toggle.count()) {
+      await toggle.click();
+      const all = await names(guest, "trap");
+      assert.ok(all.length > preview.length);
+      const means = await traps.locator(".comp-tier-mean").allInnerTexts();
+      assert.deepEqual(preview.map(name => means[all.indexOf(name)]), means.slice(-5));
+      await toggle.click();
+      assert.deepEqual(await names(guest, "trap"), preview);
+    }
 
     const owner = await site.newPage("owner");
     await signIn(owner);
     await openPencil(owner, path);
+    await owner.getByRole("link", { name: "本版推荐", exact: true }).click();
+    await owner.locator(".home-patch-card-link").first().waitFor();
+    assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
+    await owner.reload();
+    await editBar(owner).getByRole("status").waitFor();
+    await owner.getByRole("link", { name: "梯队速览", exact: true }).click();
     const unranked = row(owner, "unranked");
     await unranked.getByRole("heading", { name: /未上榜/ }).waitFor();
     const [joining, staying] = await names(owner, "unranked");

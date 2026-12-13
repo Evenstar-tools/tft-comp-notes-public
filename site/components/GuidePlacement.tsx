@@ -124,7 +124,7 @@ export function teamPlacement(team: Team, section: Section, scope?: PlacementSco
 
 export type GuideCorePlacement = Pick<PlacementRating,
   "games" | "totalFinishes" | "mean" | "topFourRate" | "winRate" | "conditions" | "referencesAugment" |
-  "patch" | "date" | "sampleNote" | "window" | "url" | "sampleScope" | "tone" | "systemSample" |
+  "patch" | "date" | "sampleNote" | "window" | "url" | "sampleScope" | "tone" | "systemSample" | "allowLowAppearance" |
   "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore" | "windowHours">;
 
 export function guideCorePlacement(section: Section, boards: Team[], entryId: string | undefined,

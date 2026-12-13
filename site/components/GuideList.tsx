@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { guideRerollTargets } from "@/domain/reroll-targets";
@@ -57,14 +57,32 @@ import { compTrendPanelPaused, homeTab, homeTabs, isHomeOverview, type HomeOverv
 import { compTiers, overviewMeanLabel } from "@/domain/comp-overview";
 import { moveOverviewComp, overviewPlacement, overviewPlacementKeys, placeOverviewComps, resetOverviewPlacement,
   tierPlacementGroups, type TierPlacementGroup } from "@/domain/tier-placements";
+import { CompTierWall } from "./CompTierWall";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
 
-const CompTrendPanel = dynamic(() => import("./CompTrendPanel").then(module => module.CompTrendPanel), {
-  loading: () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>,
-});
-const CompTierWall = dynamic(() => import("./CompTierWall").then(module => module.CompTierWall));
+const trendLoading = () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>;
+const DirectTrends = dynamic(() => import("./HomeTrends"), { loading: trendLoading });
+function warmTrends() {
+  if (!compTrendPanelPaused) void import("./HomeTrends").catch(() => {});
+}
+
+// Start the independent chart chunk while the published homepage hydrates.
+// Keep direct visits server-rendered and avoid suspending the whole tab on an in-page switch.
+if (typeof window !== "undefined") {
+  const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!network?.saveData && !network?.effectiveType?.includes("2g")) warmTrends();
+}
+
+function InlineTrends(props: ComponentProps<typeof DirectTrends>) {
+  const [Panel, setPanel] = useState<typeof DirectTrends>();
+  useEffect(() => {
+    void import("./HomeTrends").then(module => setPanel(() => module.default), () => setPanel(() => DirectTrends));
+  }, []);
+  return Panel ? <Panel {...props} /> : trendLoading();
+}
+
 const GuideCardBoard = dynamic(() => import("./GuideCardBoard").then(module => module.GuideCardBoard));
 
 const backupCategory = "次选";
@@ -147,10 +165,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   fromItem?: string;
   checkedAt: number;
 }) {
-  const { sections, heroSections, trends, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
+  const { sections, heroSections, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
     cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies,
-    overviewTiers = overview?.tierByBoard, overviewFeatures = overview?.featuresByBoard,
   } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
+  const overviewTiers = overview?.tierByBoard;
+  const overviewFeatures = overview?.featuresByBoard;
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
   const preview = ownerEditor.previewFields;
@@ -166,6 +185,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     : publishedRecommendations;
   const launchTransition = isLiveLaunchTransition(patch);
   const initialView = filterView(initial.view);
+  const HomeTrends = initialView === "comp-trends" ? DirectTrends : InlineTrends;
   const [archiveReady, setArchiveReady] = useState(() =>
     initialView !== "regular" || initial.sort !== "category" || Boolean(initial.q || initial.category || initial.style || initial.cost));
   useLayoutEffect(() => {
@@ -235,20 +255,21 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
   function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort, limit = latestLimit) {
-    if (isHomeOverview(target)) {
-      const href = guideNavigationHref("/", { view: target }, fromItem);
-      return ownerEditor.enabled ? href + "&ownerEdit=1" : href;
-    }
+    const link = (filters: GuideFilters) => {
+      const href = guideNavigationHref("/", filters, fromItem);
+      return ownerEditor.enabled ? href + (href.includes("?") ? "&" : "?") + "ownerEdit=1" : href;
+    };
+    if (isHomeOverview(target)) return link({ view: target });
     const archiveCategory = targetSort === "latest" || (target === "regular" && targetSort === "recommended" && tierOrder.includes(category)) ? "" : category;
     const ranking = target === "regular" && targetSort === "mean";
     const metric = ranking && performance.metric !== "mean" ? performance.metric : undefined;
     const direction = ranking && performance.direction !== (performance.metric === "mean" ? "asc" : "desc") ? performance.direction : undefined;
-    return guideNavigationHref("/", {
+    return link({
       view: target === "hero-augments" ? target : undefined, q: query, category: archiveCategory,
       rating: !ownerEditor.editing && target === "regular" && targetSort === "recommended" && !query ? ratingFilter : undefined,
       style, cost: cost ? String(cost) : undefined, sort: targetSort, scope, exclude, metric, direction,
       limit: targetSort === "latest" && limit === latestExpandedLimit ? "20" : undefined,
-    }, fromItem);
+    });
   }
   const home = homeLink(view, active, sort);
   const homeUrl = useRef(home);
@@ -458,7 +479,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     event.preventDefault();
     if (target === view && targetSort === sort) return;
     const selections = nextSelections(target);
-    window.history.pushState({ ...window.history.state, homeGuideVisit: null }, "", homeLink(target, selections, targetSort, latestDefaultLimit));
+    // A fresh history entry lets Next sync useSearchParams (including the tier wall layout).
+    window.history.pushState({ homeGuideVisit: null }, "", event.currentTarget.href);
     window.dispatchEvent(new Event(guideNavigationChange));
     setChoices({ ...choices, [target]: selections });
     setFiltersOpen(false);
@@ -1428,14 +1450,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     filterPanel.current?.querySelector("summary")?.focus();
   };
 
-  const trendModel = showingTrends && trends && {
-    ...trends,
-    tracks: trends.tracks.map(track => ({
-      ...track,
-      recommended: track.recommended && currentHomeRoutes.some(route => track.recommendedKey === route.familyId),
-    })),
-  };
-
   const canPickGuide = !!needle && hasGuideMatches && !queryIssue && !selectedGear && !homeComposing && !ownerEditor.enabled;
   function clearGuideSelection() {
     keyboardGuide.current?.removeAttribute("data-home-selected");
@@ -1585,10 +1599,12 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           {homeTabs.map(tab => {
             const target = isHomeOverview(tab.id) ? tab.id : tab.id === "archive" && isHeroList ? view : "regular";
             const targetSort = tab.id === "archive" ? activeTab === "archive" ? sort : "category" : "recommended";
+            const preload = target === "comp-trends" ? warmTrends : undefined;
             return <a key={tab.id} href={homeLink(target, nextSelections(target), targetSort)}
               aria-current={activeTab === tab.id ? "page" : undefined}
               aria-label={tab.label}
-              onClick={!isHomeOverview(target) ? event => changeView(event, target, targetSort) : undefined}>
+              onPointerEnter={preload} onFocus={preload}
+              onClick={event => changeView(event, target, targetSort)}>
                 {tab.label}
               </a>;
           })}
@@ -1691,9 +1707,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       placements={tierPlacements} editing={canEditCopy} onMove={moveTier}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
-      {!compTrendPanelPaused && (trendModel
-        ? <CompTrendPanel model={trendModel} from={home + "#comp-trends"} hasArtifacts={!!artifactRanking} />
-        : <p id="comp-trends" className="site-lookup-message">阵容趋势数据待更新</p>)}
+      {!compTrendPanelPaused && <HomeTrends season={season} sections={sections} from={home + "#comp-trends"}
+        recommended={currentHomeRoutes.map(route => route.familyId)} hasArtifacts={!!artifactRanking} />}
       {artifactRanking && (compTrendPanelPaused
         ? <div id="comp-trends"><ArtifactTrendRanking ranking={artifactRanking} /></div>
         : <ArtifactTrendRanking ranking={artifactRanking} />)}

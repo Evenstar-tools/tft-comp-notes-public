@@ -36,6 +36,8 @@ export interface PlacementRecord {
   sampleNote?: string;
   sampleLabel?: string;
   systemSample?: true;
+  // Owner approval for a specific system core to rank even below the appearance floor.
+  allowLowAppearance?: true;
   // Unfiltered Explorer finishes captured alongside this system sample.
   totalFinishes?: number;
   featureOf?: GuideFeatureSystem;

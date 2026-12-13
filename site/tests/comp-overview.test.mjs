@@ -106,6 +106,12 @@ test("low appearances are excluded before ranking native, approved core and hero
   assert.deepEqual(unranked.map(comp => [comp.id, comp.tier, comp.mean]),
     [["low-hero", "unranked", 2.9], ["low-native", "unranked", 3.0], ["core:low-core", "unranked", 3.2]]);
   assert.deepEqual(boardsById["low-native"], ["low-native"]);
+
+  const approved = overview(regular, [{ ...lowCore, allowLowAppearance: true }]);
+  assert.equal(approved.comps.find(comp => comp.id === "core:low-core")?.appearances, 0.0099);
+  assert.equal(approved.unranked.length, 0);
+  const small = overview(regular, [{ ...lowCore, allowLowAppearance: true, games: 99 }]);
+  assert.equal(small.comps.some(comp => comp.id === "core:low-core"), false);
 });
 
 test("T0 takes 15 percent of regular comps, rounded and limited to three through six slots", () => {

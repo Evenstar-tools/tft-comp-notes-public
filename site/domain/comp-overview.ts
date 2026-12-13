@@ -58,7 +58,7 @@ export type CompOverview = {
   boardsById?: Partial<Record<string, string[]>>;
 };
 type OverviewCandidate = Omit<OverviewComp, "tier"> & { hero: boolean; boardIds: string[]; sectionId: string };
-type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "games" | "mean" | "topFourRate" | "winRate" |
+type OverviewCore = Pick<PlacementRating, "conditions" | "systemSample" | "allowLowAppearance" | "games" | "mean" | "topFourRate" | "winRate" |
   "window" | "sourcePeriod" | "detailOnly" | "referencesAugment" | "totalFinishes">;
 type OverviewPatch = NonNullable<Parameters<typeof currentRecommendationEvidence>[2]> & { launchTransition?: boolean };
 
@@ -191,6 +191,7 @@ export function buildCompOverview(
   const model: CompOverview = { comps: [], tierByBoard: {}, featuresByBoard: {}, days: batch.days };
   if (!patch) return model;
   const candidates: OverviewCandidate[] = [];
+  const appearanceExceptions = new Set<string>();
   const current = isLiveLaunchTransition(patch) ? currentLaunchGuideFamily(batch, season.id, patch) :
     currentRecommendationEvidence(batch, season.id, patch, recommendations?.reviewedRollingPatch);
   const ratings = new Map(recommendations?.entries.map(entry => [entry.sectionId + ":" + entry.teamId, entry.tier]));
@@ -215,6 +216,7 @@ export function buildCompOverview(
       const topFourRate = core?.topFourRate ?? familyMetricValue(stat, "topFourRate");
       if (isolated.has(id) || (!core && pickRate === null) || winRate === null || topFourRate === null || winRate > topFourRate) continue;
       const coreBoard = core?.conditions?.teamId;
+      if (core?.allowLowAppearance) appearanceExceptions.add(id);
       const boardIds = [...new Set([team.id, ...boards.map(board => board.id), ...coreBoardIds(coresByBoard, coreBoard)])];
       if (claims.has(boardIds, [id])) continue;
       const { style, playstyle } = overviewStyles(section, landing, teams[0] ?? landing, data);
@@ -254,6 +256,7 @@ export function buildCompOverview(
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const pickRate = familyPickRate(games, core.totalFinishes);
+      if (core.allowLowAppearance && isApprovedSystemSample(core)) appearanceExceptions.add("core:" + team.id);
       candidates.push({
         id: "core:" + team.id, teamId: team.id, placementId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
         hero, boardIds, sectionId: section.id, guide: guideLink(section, team.id), ...overviewPortraits([], section, team, data, hasAsset),
@@ -277,7 +280,8 @@ export function buildCompOverview(
     aliases.delete(comp.placementId ?? comp.teamId);
     if (aliases.size) comp.placementAliases = [...aliases];
   }
-  const shown = (comp: OverviewCandidate) => comp.appearances === null || comp.appearances >= overviewMinAppearances;
+  const shown = (comp: OverviewCandidate) => comp.appearances === null || comp.appearances >= overviewMinAppearances ||
+    appearanceExceptions.has(comp.id);
   rankOverviewComps(candidates.filter(shown), model);
   addUnrankedGuides(model, guides, candidates.filter(comp => !shown(comp)), ratings, hasAsset, unrankedSampleFor);
   if (current) model.updatedAt = batch.updatedAt ?? undefined;

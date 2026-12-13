@@ -28,7 +28,7 @@
   border-radius: 7px;
   background: var(--raised);
 }
-.trend-metrics button, .trend-tools select, .trend-context select {
+.trend-metrics button, .trend-context select {
   min-height: 36px;
   padding-inline: 10px;
   border: 1px solid var(--line);
@@ -49,7 +49,6 @@
 .trend-tools { padding-block: 10px; gap: 12px; }
 .trend-narrow { display: none; }
 .trend-tabs { display: flex; align-items: center; gap: 3px; }
-.trend-tools select { padding-inline: 7px; }
 .trend-tabs > button, .trend-presets > button {
   padding: 0 12px;
   display: inline-flex;
@@ -72,11 +71,36 @@
   font-weight: 640;
 }
 .trend-tabs:first-child > button[aria-pressed=true] { background: var(--accent); color: var(--panel); }
-.trend-order { margin-left: auto; }
-.trend-presets { border-left: 1px solid var(--line); padding-inline-start: 10px; }
-.trend-presets > button svg { margin-right: 5px; }
-.trend-presets > button[aria-haspopup] { border-color: var(--line); color: var(--accent); background: var(--panel); }
-.trend-presets > button[aria-haspopup][aria-pressed=true] { border-color: var(--accent); }
+.trend-presets { margin-left: auto; }
+.trend-presets > button { border-color: var(--line); color: var(--text); background: var(--panel); gap: 5px; }
+.trend-presets > button:is([aria-expanded=true], [aria-pressed=true]) { border-color: var(--accent); color: var(--accent); }
+.trend-filter-trigger[aria-expanded=true] svg { transform: rotate(180deg); }
+.trend-filter-menu[data-slot=popover-content] {
+  width: min(18rem, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: .875rem;
+}
+.trend-filter-menu [role=group] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.trend-filter-menu > span { display: block; margin: 8px 4px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
+.trend-filter-menu button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.trend-filter-menu button:is(:hover, :focus-visible):enabled { background: var(--raised); }
+.trend-filter-menu button[aria-pressed=true]:enabled { background: var(--accent); color: var(--panel); font-weight: 650; }
+.trend-filter-menu button:disabled { opacity: .5; cursor: default; }
 .trend-no-match { display: flex; gap: 12px; align-items: center; }
 .trend-no-match button { color: var(--accent); padding: 7px; }
 .trend-comparison {
@@ -114,7 +138,7 @@
   color: var(--text);
 }
 .trend-score-rule p { margin-block-start: 5px; }
-.trend-presets { gap: 3px; }
+.trend-presets { gap: 6px; }
 .trend-picker {
   position: fixed;
   width: min(440px, calc(100vw - 24px));
@@ -138,11 +162,12 @@
 .trend-chosen svg { position: absolute; right: 0; top: 0; background: var(--panel); border-radius: 50%; }
 .trend-picker .trend-tabs button { flex: auto; padding-inline: 6px; }
 .trend-picker ul, .trend-history-scroll { overflow: auto; overscroll-behavior: contain; }
-.trend-picker label { cursor: pointer; min-height: 46px; border-bottom: 1px solid var(--line); }
+.trend-picker label { cursor: pointer; min-height: 48px; padding-block: 5px; border-bottom: 1px solid var(--line); }
 .trend-picker input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
 .trend-picker label:has(:disabled) { opacity: .6; cursor: default; }
-
-.trend-picker small { flex: none; margin-left: auto; font-size: .8rem; color: var(--muted); }
+.trend-picker-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.trend-picker-value { flex: none; margin-left: auto; font-size: .9rem; font-weight: 620; }
+.trend-picker-alias { display: inline-block; margin-left: 6px; font-size: .8125rem; color: var(--muted); }
 .trend-picker footer { color: var(--muted); font-size: .875rem; }
 .trend-picker footer button:last-child { margin-left: auto; color: var(--panel); background: var(--accent); }
 .trend-picker :is(header, footer) button { color: var(--accent); min-height: 38px; border: 1px solid var(--line); border-radius: 5px; padding: 0 10px; }
@@ -309,12 +334,9 @@
 @media (max-width: 880px) {
   .trend-metrics, .trend-context { width: 100%; flex-wrap: nowrap; }
   .trend-metrics button { flex: 1; padding-inline: 2px; white-space: nowrap; }
-  .trend-tools { display: grid; grid-template-columns: 1fr auto; padding-block: 4px 8px; }
-  .trend-order { margin-left: 0; }
-  .trend-tabs, .trend-presets { gap: 1px; }
+  .trend-tools { padding-block: 4px 8px; }
+  .trend-tabs { gap: 1px; }
   .trend-tabs > button, .trend-presets > button { flex: auto; padding-inline: 6px; min-height: 38px; }
-  .trend-presets { grid-column: 2; justify-self: end; padding-left: 4px; }
-  .trend-tools select { justify-self: end; min-height: 38px; }
   .comp-trend-sources { column-gap: 8px; }
 }
 @media (max-width: 630px) {
@@ -322,16 +344,12 @@
   .trend-canvas { height: 240px; }
   .trend-canvas[data-dense=true] { height: 315px; }
   .trend-canvas text { font-size: 12px; }
-  .trend-tools { display: flex; justify-content: space-between; gap: 4px; }
+  .trend-tools { gap: 4px; }
   .trend-wide { display: none; }
   .trend-narrow { display: inline; }
-  .trend-tools > .trend-tabs:first-child { flex: 1; }
+  .trend-tools > .trend-tabs:first-child, .trend-presets { width: 100%; }
   .trend-tools > .trend-tabs:first-child > button { padding-inline: 4px; }
-  .trend-tools select { font-size: .85rem; width: 96px; padding-inline: 4px; }
   .trend-tabs > button, .trend-presets > button { font-size: .875rem; }
-  .trend-presets { width: 52%; padding-left: 4px; }
-  .trend-order { flex: 1; }
-  .trend-presets > button, .trend-order > button { padding-inline: 3px; }
   .trend-context, .trend-plot-header { font-size: .8125rem; gap: 5px; }
   .trend-context select { padding: 0; border: none; background: transparent; }
   .trend-context a { flex: none; gap: 2px; }
@@ -340,7 +358,7 @@
   .trend-grid { gap: 4px; padding-inline: 1px; }
   .trend-history { padding: 0; }
   .trend-history table { font-size: .76rem; }
-  .trend-picker label { font-size: .9rem; }
+  .trend-picker label { gap: 6px; font-size: .9rem; }
   .trend-picker > div { padding: 10px; }
 }
 @media (max-width: 480px) {
@@ -350,7 +368,7 @@
   .trend-context { flex-wrap: wrap; gap: 2px; }
   .trend-window { display: block; }
   .trend-window::before { content: none; }
-  .trend-presets > button svg { display: none; }
+  .trend-presets > button[aria-pressed] svg { display: none; }
   .trend-presets > button { padding-inline: 2px; }
   .trend-grid { grid-template-columns: minmax(0, 1fr) 3.3rem 3.25rem 15px; gap: 3px; }
   .trend-labels > :last-child { font-size: .75rem; padding-right: 1px; line-height: 1.2; }

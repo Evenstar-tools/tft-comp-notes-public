@@ -1,12 +1,14 @@
 import type { Section } from "./document";
 import { GUIDE_SECTION_IDS } from "./guide-identities.ts";
 
-type GuideSlugs = { slug: string; boards: Record<string, string>; searchAliases?: Record<string, string[]> };
+type GuideSlugs = { alias?: string; slug: string; boards: Record<string, string>; searchAliases?: Record<string, string[]> };
+
+const jaxSeraphineAlias = "护卫贾克斯";
 
 // Public URL names are permanent. Existing section and board IDs remain the data keys.
 const guideSlugs: Record<string, GuideSlugs> = {
-  "bodyguard-jax-seraphine": { slug: "bodyguard-jax-seraphine", searchAliases: {
-    "lv6": ["贾克斯芬妮", "芬妮武器", "护卫武器芬妮", "护卫贾克斯芬妮", "贾克斯萨勒芬妮", "Jax Seraphine Reroll"],
+  "bodyguard-jax-seraphine": { slug: "bodyguard-jax-seraphine", alias: jaxSeraphineAlias, searchAliases: {
+    "lv6": [jaxSeraphineAlias, "贾克斯芬妮", "芬妮武器", "护卫武器芬妮", "护卫贾克斯芬妮", "贾克斯萨勒芬妮", "Jax Seraphine Reroll"],
   }, boards: {
     "ffb93b66-c3cc-4630-8cf4-fef7a19055ee": "lv6",
     "8c724790-6c71-4a8f-a970-94a2250ea0ea": "lv7",
@@ -462,6 +464,10 @@ export function resolveBoardTeamIdFor(section: BoardSlugSection, teamOrSlug: str
     if (match) return match[0];
   }
   return resolveBoardTeamId(section.id, teamOrSlug);
+}
+
+export function guideAlias(sectionId: string) {
+  return mappedSlug(guideSlugs, sectionId)?.alias;
 }
 
 export function guideBoardSearchAliases(sectionId: string, teamId: string): readonly string[] {
