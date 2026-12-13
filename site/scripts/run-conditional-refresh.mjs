@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
 import { join, resolve } from "node:path";
@@ -102,9 +102,13 @@ function run(command, args, { cwd = site, allowSkip = false } = {}) {
   return true;
 }
 
-function requireCleanCheckout() {
+export function requireCleanCheckout(cwd = repo) {
+  // npm ci clears node_modules, including the target of a Windows junction.
+  if (lstatSync(join(cwd, "site", "node_modules"), { throwIfNoEntry: false })?.isSymbolicLink()) {
+    throw new Error("site/node_modules 是目录链接，已停止安装。请在不共享依赖的独立工作树运行采集。");
+  }
   const result = spawnSync("git", ["status", "--porcelain", "--untracked-files=all"], {
-    cwd: repo,
+    cwd,
     encoding: "utf8",
   });
   if (result.status !== 0 || result.stdout.trim()) {

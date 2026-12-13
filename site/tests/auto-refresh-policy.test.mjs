@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -11,7 +11,7 @@ import { refreshCohort, verifyLookup } from "../scripts/refresh-cohort.mjs";
 import { checkUpstream, formatDotSummary, refreshSummaryMarkdown, summarizeRefresh } from "../scripts/check-refresh-alerts.mjs";
 import { launchClockStarts, pendingLaunchWindow, planRegularSlot, readLaunchClock, regularRefreshSlot, regularSlotClaimed,
   selectDataRefreshPlan } from "../scripts/select-data-refresh-plan.mjs";
-import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
+import { awaitsFullLaunchPlacement, publishedBoardCatalog, publishedBoardQueries, publishedBoardQueryConflict, requireCleanCheckout, writeReviewCandidate } from "../scripts/run-conditional-refresh.mjs";
 
 const current = {
   seasonId: "s19-pbe",
@@ -235,6 +235,19 @@ test("过期的明确档位只检查原档领取记录", async () => {
   const request = { dispatchSlot: "2026-12-02T01:17Z", dispatchProfile: "fast", now: Date.parse("2026-12-02T06:30:00Z") };
   assert.match((await planRegularSlot(request, regularRun([claimedFastSlot]))).notice, /已派采/);
   await assert.rejects(planRegularSlot(request, regularRun([])), /已错过 2026-12-02T01:17Z/);
+});
+
+test("refresh refuses linked dependencies even when git reports a clean checkout", t => {
+  const cwd = mkdtempSync(join(tmpdir(), "tft-refresh-install-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  execFileSync("git", ["init", "--quiet"], { cwd });
+  writeFileSync(join(cwd, ".git", "info", "exclude"), "/site/node_modules\n");
+  mkdirSync(join(cwd, "site"));
+  requireCleanCheckout(cwd);
+  const shared = join(cwd, "shared");
+  mkdirSync(shared);
+  symlinkSync(shared, join(cwd, "site", "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  assert.throws(() => requireCleanCheckout(cwd), /node_modules 是目录链接/);
 });
 
 test("a review artifact applies to its recorded base and contains only verified paths", t => {
