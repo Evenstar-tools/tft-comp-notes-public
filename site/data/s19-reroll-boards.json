@@ -4524,18 +4524,18 @@
     "stages": [
       {
         "teamId": "00000000-0000-4000-8000-000000000014",
-        "parentTeamId": "00000000-0000-4000-8000-000000000082",
+        "parentTeamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
         "name": "八级 · 五杀爵士",
         "boardRole": "stage",
         "notes": "八级用凯尔、约里克稳血，九级补心之钢开第九羁绊。",
         "ownEvidenceOnly": true
       },
       {
-        "teamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
-        "parentTeamId": "00000000-0000-4000-8000-000000000082",
-        "name": "九级 · 史密奇",
+        "teamId": "00000000-0000-4000-8000-000000000082",
+        "parentTeamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
+        "name": "九级 · 卡蜜尔",
         "boardRole": "stage",
-        "notes": ""
+        "notes": "史密奇主C时，上卡蜜尔和他开双舞者，凯尔补输出。"
       }
     ],
     "edits": [
