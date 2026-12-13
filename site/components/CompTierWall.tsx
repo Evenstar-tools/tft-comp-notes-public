@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { GripVertical } from "lucide-react";
+import { ChevronDown, GripVertical } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { overviewCostGroups, overviewGroups, overviewGuideHref, overviewMeanLabel, type CompOverview, type OverviewComp } from "@/domain/comp-overview";
 import { tierConditionForBoard, type HomeFields } from "@/domain/owner-content";
@@ -188,13 +188,15 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
       return <section key={group.id} className="comp-tier-row" data-tier={tier} data-core-cost={cost} aria-labelledby={headingId}
         style={cost ? { "--comp-cost-color": "var(--cost-" + cost + ", var(--muted))" } as CSSProperties : undefined}
         data-drop-group={editing ? tier : undefined} data-drop-target={target ? true : undefined}>
-        <div className="comp-tier-heading">
-          <h3 id={headingId}><strong>{group.label}</strong>{"description" in group && group.description && <span>{group.description}</span>}</h3>
-          {foldable && <button className="text-link comp-tier-more" type="button" aria-expanded={trapsOpen}
-            aria-controls={headingId + "-list"} onClick={() => { selection.reset(); setTrapsOpen(!trapsOpen); }}>
-            {trapsOpen ? "收起" : "展开全部 " + group.comps.length}
-          </button>}
-        </div>
+        <h3 id={headingId}>
+          <strong>{foldable ? (
+            <button className="comp-tier-more" type="button" aria-expanded={trapsOpen} aria-controls={headingId + "-list"}
+              onClick={() => { selection.reset(); setTrapsOpen(!trapsOpen); }}>
+              {group.label}<ChevronDown size={18} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          ) : group.label}</strong>
+          {"description" in group && group.description && <span>{group.description}</span>}
+        </h3>
         <div className="comp-tier-comps">
           <ul id={headingId + "-list"}>{comps.map(comp => {
             const condition = conditionFor(comp.teamId);
