@@ -33,13 +33,11 @@
 .studio-nav .studio-account :is(a,button):is(:hover,:focus-visible) {background:var(--raised);color:var(--accent)}
 .studio-manage {gap:6px}
 @media(max-width:1279px){.studio-manage span{display:none}}
-.task-nav {gap:clamp(2px,.4vw,7px)}
 .task-nav > a,.task-menu > summary {
   position:relative;min-height:48px;display:flex;align-items:center;justify-content:center;
   gap:5px;min-width:0;padding-inline:clamp(6px,.68vw,12px);white-space:nowrap;font-size:.9375rem;font-weight:650;
 }
 .task-nav > .task-notes-link {margin-inline-end:clamp(5px,1vw,16px)}
-.task-nav > :is(.task-editor-link,.combo-tool-link),.task-menu {display:none}
 .task-menu > summary {height:100%;list-style:none;cursor:pointer;color:light-dark(#50564f,#c9c9ca)}
 .task-menu > summary::-webkit-details-marker {display:none}
 .task-menu > summary:hover {color:var(--text)}
@@ -135,13 +133,8 @@ body:has(.site-search-dialog[open]) {overflow:hidden}
   body:has(.editor) .site-header {position:relative}
   .masthead-name {font-size:clamp(1rem,4.65vw,1.125rem)}
   .masthead-season {font-size:.6875rem}
-  .masthead-inner {grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"brand search" "sections sections"}
-  .masthead-tools > :is(.theme-toggle,.studio-nav),.task-nav > :is(.task-reference-link,.task-desktop-tool) {display:none}
-  .task-nav {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;gap:0}
-  .task-nav > :is(.task-editor-link,.combo-tool-link) {display:flex}
   .task-nav > .task-notes-link {margin:0}
   .task-nav > a,.task-menu > summary {min-height:44px;padding-inline:2px;font-size:.875rem}
-  .task-menu {display:block}
   .task-menu-panel {inset-inline:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px}
   .task-menu-panel .theme-toggle {width:auto;min-height:44px;justify-content:center}
   .task-menu-panel .theme-toggle :is(.to-light,.to-dark) > span {position:static;clip-path:none;width:auto;height:auto}
