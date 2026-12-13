@@ -76,9 +76,10 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
   const observationDays = new Set((trends.batches ?? []).filter(entry => time(entry.capturedAt))
     .map(entry => new Date(entry.capturedAt).toISOString().slice(0, 10))).size;
   const currentPatch = currentVersion(current);
-  const latestTime = Math.max(time(latestSample), time(current.effectiveAt));
+  // The review comes from the family response. The separate trend request can finish later.
+  const reviewFloor = Math.max(time(family.updatedAt), time(current.effectiveAt));
   const usableReview = review?.set === family.set && queueName(review?.matchQueue ?? review?.queue) === queueName(family.queue) &&
-    time(review?.updatedAt) > 0 && time(review.updatedAt) >= latestTime &&
+    time(review?.updatedAt) > 0 && time(review.updatedAt) >= reviewFloor &&
     (review.patch === currentPatch || newerPatch(review.patch, currentPatch)) ? review : undefined;
   const relevantBatch = batch && time(batch.capturedAt) >= time(current.effectiveAt) &&
     (batch.patch === currentPatch || newerPatch(batch.patch, currentPatch)) ? batch : undefined;
@@ -202,7 +203,7 @@ export function summarizeRefresh({ current, trends, family, bindings, placement,
     warnings: [...(upstream.warnings ?? [])],
   } : null;
   return { needsAttention: alerts.length > 0, alerts, warnings, modules, profile, refreshOutcome, upstream: upstreamEvidence,
-    latestSample, pendingSample: time(usableReview?.updatedAt) > time(latestSample) ? usableReview.updatedAt : undefined,
+    latestSample, pendingSample: time(usableReview?.updatedAt) > time(family.updatedAt) ? usableReview.updatedAt : undefined,
     observationDays, currentPatch, currentBuild: current.build, upstreamStatus, clues, mainSuggestions, missingMainSamples };
 }
 

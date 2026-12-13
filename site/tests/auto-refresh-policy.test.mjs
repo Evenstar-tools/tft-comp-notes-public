@@ -25,6 +25,16 @@ const upstream = {
   sampledAt: Date.parse("2026-11-26T09:30:00Z"), warnings: [],
 };
 
+test("the family review uses the family clock even when trends finish later", () => {
+  const snapshot = { ...family, set: "TFTSet19", queue: "RANKED", patch: "19.1c", updatedAt: "2026-11-26T12:00:00.000Z" };
+  const trends = { batches: [{ capturedAt: "2026-11-26T12:00:00.006Z" }] };
+  const report = updatedAt => summarizeRefresh({ current: { ...current, effectiveAt: "2026-11-25T00:00:00Z" },
+    family: snapshot, trends, review: { ...snapshot, updatedAt } });
+  assert.deepEqual(report(snapshot.updatedAt).warnings, []);
+  assert.equal(report(snapshot.updatedAt).latestSample, trends.batches[0].capturedAt);
+  assert.match(report("2026-11-26T11:59:59.999Z").warnings.join(" "), /复核清单较旧/);
+});
+
 test("the scheduled fast profile refreshes the two snapshots allowed by the publisher", () => {
   const site = new URL("../", import.meta.url);
   const plan = execFileSync(process.execPath, ["scripts/run-data-refresh.mjs", "--profile", "fast", "--dry-run"],
