@@ -252,7 +252,7 @@ def pending_placement(records, anchor, current):
                                or not pending_query(anchor["url"], current)):
         return False
     template_keys = {"population", "roster", "url", "conditions", "sampleScope", "sampleNote",
-                     "sampleLabel", "detailOnly", "promotionCore", "games", "sectionId", "systemSample", "queryParts",
+                     "sampleLabel", "detailOnly", "promotionCore", "games", "sectionId", "systemSample", "allowLowAppearance", "queryParts",
                      "querySignature", "build", "webGuide"}
     return all(isinstance(row, dict) and set(row) <= template_keys
                and type(row.get("games")) is int and row["games"] == 0
@@ -1234,6 +1234,8 @@ def check_feature_samples(placement, family_map, errors):
     rows = placement.get("records") or []
     cores = {}
     for row in rows:
+        if "allowLowAppearance" in row and (row["allowLowAppearance"] is not True or row.get("systemSample") is not True):
+            errors.append("data/guide-placement.json 低出场豁免仅限站主核定的体系样本")
         if "totalFinishes" in row and not row.get("sourcePeriod"):
             scope = row.get("conditions") or {}
             overall, games = row["totalFinishes"], row.get("games")

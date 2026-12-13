@@ -42,6 +42,7 @@
   align-items: start; border-top: 1px solid var(--line); padding-block: 11px;
 }
 .comp-tier-row:last-of-type { border-bottom: 1px solid var(--line); }
+.comp-tier-more { margin-top: 4px; min-height: 28px; font-size: 13px; white-space: nowrap; }
 .comp-tier-row h3 { display: grid; gap: 2px; margin: 4px 0 0; }
 .comp-tier-row h3 strong { color: var(--comp-tier-color); font-size: 26px; line-height: 1.15; }
 .comp-tier-row[data-tier="hero-augment"] h3 strong { font-size: 20px; }
@@ -274,6 +275,9 @@
     justify-content: center; min-width: 0; text-align: center; white-space: normal; overflow-wrap: anywhere;
   }
   .comp-tier-row { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .comp-tier-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .comp-tier-more { margin-top: 0; }
+  .comp-tier-tile[data-preview-rank="5"] { display: none; }
   .comp-tier-row h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0; }
   .comp-tier-row h3 strong { font-size: 22px; }
   .comp-tier-comps ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -299,5 +303,6 @@
 }
 
 @media (max-width: 340px) {
+  .comp-tier-tile[data-preview-rank="4"] { display: none; }
   .comp-tier-comps ul, .comp-tier-row[data-core-cost] ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

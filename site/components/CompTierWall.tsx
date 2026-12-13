@@ -17,6 +17,7 @@ type Drop = { group: TierPlacementGroup; index: number };
 type Drag = { comp: OverviewComp; pointerId: number; startX: number; startY: number; x: number; y: number; moved: boolean; drop?: Drop };
 const edgeScroll = 64;
 const dragThreshold = 6;
+const trapPreviewSize = 5;
 const costViewNames = new Map([
   ["探戈爵士乐卡牌", "探戈卡牌"],
   ["五非主流派克男枪", "非主流男枪"],
@@ -56,11 +57,16 @@ function dropAt(x: number, y: number, dragged: string): Drop | undefined {
   return { group, index };
 }
 
-function useTierDrag(onMove?: (teamId: string, group: TierPlacementGroup, index: number) => void, onStart?: () => void) {
+function useTierDrag(onMove?: (teamId: string, group: TierPlacementGroup, index: number) => void, onStart?: () => void, onTrap?: () => void) {
   const [drag, setDrag] = useState<Drag>();
   const current = useRef<Drag | undefined>(undefined);
   const frame = useRef(0);
-  const update = (next?: Drag) => { current.current = next; setDrag(next); };
+  const update = (next?: Drag) => {
+    // The pointer can also enter a folded tier while auto-scrolling at the viewport edge.
+    if (next?.drop?.group === "trap" && current.current?.drop?.group !== "trap") onTrap?.();
+    current.current = next;
+    setDrag(next);
+  };
   const draggingId = drag?.moved ? drag.comp.id : undefined;
 
   useEffect(() => {
@@ -126,7 +132,8 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
   onMove?: (teamId: string, group: TierPlacementGroup, index: number) => void;
 }) {
   const selection = useCompOverviewSelection(true);
-  const { drag, handle } = useTierDrag(onMove, selection.reset);
+  const [trapsOpen, setTrapsOpen] = useState(false);
+  const { drag, handle } = useTierDrag(onMove, selection.reset, () => setTrapsOpen(true));
   const placed = useMemo(() => model && placeOverviewComps(model.comps, model.unranked, placements), [model, placements]);
   const lines = model?.tierLines;
   const params = useSearchParams();
@@ -169,7 +176,11 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
       const tier = "tier" in group ? group.tier : undefined;
       const cost = "cost" in group ? group.cost : undefined;
       const unranked = tier === unrankedTierGroup.id;
-      const { comps } = group;
+      const foldable = tier === "trap" && group.comps.length > trapPreviewSize;
+      const folded = foldable && !trapsOpen;
+      // Keep the full placement order for editing. Preview the worst means in that same order.
+      const preview = folded ? [...group.comps].sort((a, b) => b.mean - a.mean).slice(0, trapPreviewSize) : [];
+      const comps = folded ? group.comps.filter(comp => preview.includes(comp)) : group.comps;
       const selected = comps.find(comp => comp.id === selection.selected?.id);
       const target = drop?.group === tier ? drop : undefined;
       const others = drag ? comps.filter(comp => comp.teamId !== drag.comp.teamId) : comps;
@@ -177,9 +188,15 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
       return <section key={group.id} className="comp-tier-row" data-tier={tier} data-core-cost={cost} aria-labelledby={headingId}
         style={cost ? { "--comp-cost-color": "var(--cost-" + cost + ", var(--muted))" } as CSSProperties : undefined}
         data-drop-group={editing ? tier : undefined} data-drop-target={target ? true : undefined}>
-        <h3 id={headingId}><strong>{group.label}</strong>{"description" in group && group.description && <span>{group.description}</span>}</h3>
+        <div className="comp-tier-heading">
+          <h3 id={headingId}><strong>{group.label}</strong>{"description" in group && group.description && <span>{group.description}</span>}</h3>
+          {foldable && <button className="text-link comp-tier-more" type="button" aria-expanded={trapsOpen}
+            aria-controls={headingId + "-list"} onClick={() => { selection.reset(); setTrapsOpen(!trapsOpen); }}>
+            {trapsOpen ? "收起" : "展开全部 " + group.comps.length}
+          </button>}
+        </div>
         <div className="comp-tier-comps">
-          <ul>{comps.map(comp => {
+          <ul id={headingId + "-list"}>{comps.map(comp => {
             const condition = conditionFor(comp.teamId);
             const label = condition.label.trim();
             const item = condition.itemId ? items.find(item => item.id === condition.itemId) : undefined;
@@ -189,7 +206,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
             const insert = !target || unranked || dragging ? undefined
               : at === target.index ? "before" : at === others.length - 1 && target.index >= others.length ? "after" : undefined;
             const grip = editing && (handle(comp) ?? { disabled: true });
-            return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined} data-team-id={comp.teamId}
+            return <li key={comp.id} className="comp-tier-tile" data-can-edit={!!onEditCondition || undefined} data-team-id={comp.teamId} data-preview-rank={folded ? preview.indexOf(comp) + 1 : undefined}
               data-dragging={dragging || undefined} data-insert={insert}>
               <a href={guideHref(comp)} data-selected={selected?.id === comp.id || undefined}
                 data-core-sample={comp.coreWindow ? true : undefined} {...selection.events(comp, label)}>
