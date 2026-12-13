@@ -21,6 +21,27 @@ test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏�
     await page.getByRole("heading", { name: "合奏组合", exact: true }).waitFor();
     assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["合奏组合"]);
 
+    await nav.getByRole("link", { name: "英雄", exact: true }).click();
+    const ashe = page.getByRole("button", { name: /^艾希，2费/ });
+    await ashe.waitFor();
+    // Simulate losing the supplementary navigation stylesheet, without relying on a build filename.
+    await page.evaluate(() => {
+      for (const sheet of document.styleSheets) {
+        const rules = Array.from(sheet.cssRules);
+        if (rules.some(rule => rule.selectorText === ".task-menu-panel") &&
+            !rules.some(rule => rule.selectorText === ".section-nav")) sheet.disabled = true;
+      }
+    });
+    assert.equal(await nav.getByRole("link").count(), 8);
+    assert.equal(await nav.locator(".task-menu").isVisible(), false);
+    const list = page.locator(".library-columns > .unit-browser");
+    assert.equal(await list.evaluate(el => el.clientWidth === el.parentElement.clientWidth), true);
+    await ashe.click();
+    await page.locator(".hero-profile h1").filter({ hasText: "艾希" }).waitFor();
+    await page.locator(".hero-profile-back").click();
+    await ashe.waitFor();
+    await assertNoHorizontalOverflow(page, 1366);
+
     await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
     assert.deepEqual(await page.locator(".patch-group").allTextContents(), ["弈子 · 2 费"]);
     await page.getByRole("link", { name: "查历次改动" }).click();

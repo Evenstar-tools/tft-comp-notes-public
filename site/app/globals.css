@@ -275,8 +275,10 @@ body:has(.editor) .site-header {
   grid-area: sections;
   display: flex;
   align-self: stretch;
-  gap: 2px;
+  gap: clamp(2px, .4vw, 7px);
 }
+.task-nav > :is(.task-editor-link, .combo-tool-link),
+.task-menu { display: none; }
 .section-nav a,
 .studio-nav a {
   display: inline-flex;
@@ -1137,7 +1139,7 @@ body:has(.editor) .site-header {
 }
 .library-columns {
   display: grid;
-  grid-template-columns: minmax(440px, 42%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
 }
 .library-columns > aside {
@@ -1383,10 +1385,7 @@ body:has(.editor) .site-header {
   .writeback-controls {
     grid-column: 1/-1;
   }
-  .library-columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 20px;
-  }
+  .library-columns { gap: 20px; }
   .guide-list {
     grid-template-columns: 1fr 1fr;
   }
@@ -1405,6 +1404,8 @@ body:has(.editor) .site-header {
 @media (max-width: 940px) {
   body:has(.editor) .site-header { position: static; }
   .masthead-inner {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-areas: "brand search" "sections sections";
     gap: 0;
     padding-inline: 14px;
   }
@@ -1420,10 +1421,15 @@ body:has(.editor) .site-header {
   .masthead-name { font-size: 16px; letter-spacing: 0; }
   .masthead-identity { gap: 1px; }
   .masthead-season { font-size: 10.5px; }
+  .masthead-tools > :is(.theme-toggle, .studio-nav),
+  .task-nav > :is(.task-reference-link, .task-desktop-tool) { display: none; }
+  .task-nav > :is(.task-editor-link, .combo-tool-link) { display: flex; }
+  .task-menu { display: block; }
   .section-nav {
+    position: relative;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: auto;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0;
     border-top: 1px solid var(--line);
   }

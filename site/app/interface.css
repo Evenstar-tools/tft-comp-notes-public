@@ -544,7 +544,7 @@ button.board-alternate {touch-action:none;cursor:pointer}
 .library-columns .trait-effect + .trait-effect {margin-top:22px}
 .library-columns .related-guides {margin:0 24px;padding:22px 0}
 .library-columns .related-guides a {color:var(--accent)}
-.library-columns.is-matrix {grid-template-columns:minmax(0,1fr) 360px;gap:20px}
+.library-columns.is-matrix {gap:20px}
 .library-columns.is-matrix .detail-hero {height:180px}
 .library-columns.is-matrix .detail-identity h2 {font-size:24px}
 .library-columns.is-matrix .detail-section,.library-columns.is-matrix .related-guides {margin-inline:18px}
@@ -565,7 +565,6 @@ button.board-alternate {touch-action:none;cursor:pointer}
   .library-columns .trait-grid-scroll {max-height:none;min-height:0;flex:1}
 }
 @media(max-width:1099px) and (min-width:761px) {
-  .library-columns.is-matrix {grid-template-columns:minmax(0,1fr) 320px}
   .library-columns .detail-hero {height:200px}
   .library-columns .detail-identity h2 {font-size:24px}
 }

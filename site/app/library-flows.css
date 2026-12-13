@@ -1,13 +1,5 @@
 /* S19 reader and builder flows. Cost colours remain reserved for champion frames. */
 @media (min-width: 761px) {
-  .library-columns.is-index,
-  .library-columns.is-index.is-matrix {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .library-columns.has-detail {
-    grid-template-columns: minmax(0, 1fr) clamp(330px, 31vw, 440px);
-    gap: 24px;
-  }
   .library-columns > aside {
     position: relative;
   }
@@ -519,7 +511,7 @@
 .page-shell:has(.is-matrix) .library-meta {font-size:13px}
 .page-shell:has(.is-matrix) .library-meta span {display:inline;margin-left:12px}
 .page-shell:has(.is-matrix) .library-notice {margin:0 0 10px;line-height:1.5}
-.library-columns.is-matrix {grid-template-columns:minmax(0,1fr);gap:0}
+.library-columns.is-matrix {gap:0}
 .is-grid-browser .browser-controls {flex:none;min-width:0}
 .is-grid-browser .browser-toolbar {margin:0}
 .is-grid-browser .browser-filters {margin:0;padding:0;border:0}
