@@ -164,7 +164,11 @@
 }
 .hero-loadout-items thead th { color: var(--muted); }
 .hero-loadout-items thead button {
+  width: 100%;
+  justify-content: flex-end;
   background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
   min-height: 32px;
   font: inherit;
@@ -192,9 +196,9 @@
   text-align: left;
   white-space: normal;
 }
-button.hero-loadout-pick { background: transparent; border: 1px solid transparent; border-radius: 5px; }
-button.hero-loadout-pick:hover { background: var(--raised); border-color: var(--line); }
-button.hero-loadout-pick[aria-pressed=true] { background: var(--raised); border-color: var(--accent); color: var(--accent); }
+button.hero-loadout-pick { background: transparent; border: 0; border-radius: 0; }
+button.hero-loadout-pick:hover span { text-decoration: underline; text-underline-offset: 3px; }
+button.hero-loadout-pick[aria-pressed=true] { color: var(--accent); font-weight: 650; }
 .hero-loadout-item .item-icon,
 .hero-loadout-lock .item-icon { flex: none; }
 .hero-loadout-item a {

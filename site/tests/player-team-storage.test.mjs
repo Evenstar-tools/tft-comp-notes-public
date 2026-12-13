@@ -1,11 +1,10 @@
 import test from "node:test";
-import { editorDraftSession } from "../components/editor-draft-sessions.ts";
 import assert from "node:assert/strict";
 import {
-  exportPlayerTeams, findPlayerGuideTeam, importPlayerTeams, readPlayerEditorDraft, readPlayerTeams,
+  exportPlayerTeams, findPlayerGuideTeam, importPlayerTeams, readPlayerTeams,
   resetPlayerGuideBoard, samePlayerBoard, savePlayerTeam,
 } from "../components/player-team-storage.ts";
-import { guideBoardTransferKey, readGuideBoardTransfer } from "../components/guide-board-transfer.ts";
+import { stageGuideBoardTransfer, takeGuideBoardTransfer } from "../components/guide-board-transfer.ts";
 
 function memoryStorage() {
   const values = new Map();
@@ -35,8 +34,11 @@ const team = {
 
 test("guest guide metadata survives transfer, local saves and backup round-trips", async t => {
   useStorage(t);
-  sessionStorage.setItem(guideBoardTransferKey, JSON.stringify({ id: "transfer", team, ...sourceGuide, sourceGuide }));
-  assert.deepEqual(readGuideBoardTransfer("transfer").sourceGuide, sourceGuide);
+  stageGuideBoardTransfer("transfer", { team, ...sourceGuide, sourceGuide });
+  assert.equal(takeGuideBoardTransfer("stale"), undefined);
+  assert.deepEqual(takeGuideBoardTransfer("transfer").sourceGuide, sourceGuide);
+  assert.equal(takeGuideBoardTransfer("transfer"), undefined);
+  assert.equal(window.localStorage.length + window.sessionStorage.length + sessionStorage.length, 0);
   const saved = await savePlayerTeam({ ...team, sourceGuide });
   const legacy = await savePlayerTeam({ ...team, id: "legacy" });
   const malformed = await savePlayerTeam({ ...team, id: "malformed", sourceGuide: { ...sourceGuide, href: "//foreign.test" } });
@@ -47,108 +49,12 @@ test("guest guide metadata survives transfer, local saves and backup round-trips
   assert.equal(readPlayerTeams().filter(entry => entry.sourceGuide?.teamId === "board").length, 2);
 });
 
-test("the guest draft restores an unsaved board, the active stage, and its guide source", t => {
-  const storage = useStorage(t);
-  assert.equal(readPlayerEditorDraft(), null);
-  const draft = { ...team, pieces: [{ ...piece, position: 12 }], sourceGuide };
-  const guideBoardSource = {
-    draftId: draft.id, title: sourceGuide.title, href: sourceGuide.href, sourceGuide,
-    officialBoard: { pieces: [piece] }, restoredPlayerTeam: true, sharedConditions: [],
-  };
-  const old = { team: draft, stage: "mid", guideBoardSource };
-  storage.setItem("tft-player-editor-draft-v1", JSON.stringify(old));
-  const firstTab = window.sessionStorage;
-  const first = editorDraftSession();
-  assert.equal(storage.getItem("tft-player-editor-draft-v1"), null);
-  assert.deepEqual(first.resume().guideBoardSource, guideBoardSource);
-  const secondTab = window.sessionStorage = memoryStorage();
-  const second = editorDraftSession();
-  const cleared = { ...draft, pieces: [] };
-  second.save({ team: cleared, stage: "late", guideBoardSource }, true);
-  first.save({ ...old, stage: "early" }, true);
-  window.sessionStorage = firstTab;
-  assert.equal(editorDraftSession().resume().stage, "early");
-  window.sessionStorage = secondTab;
-  assert.deepEqual(editorDraftSession().resume().team.pieces, []);
-  assert.equal(second.recent()[0].stage, "early");
-  assert.equal(second.discard(second.resume()), true);
-  assert.deepEqual(first.resume().team, draft);
-  assert.equal(editorDraftSession("accountA").resume(), null);
-  assert.equal(editorDraftSession("accountB").resume(), null);
-  first.save({ team: { ...cleared, id: "new" }, stage: "late", guideBoardSource: null }, true);
-  assert.equal(first.resume().guideBoardSource, null);
-  assert.equal(first.recent()[0].stage, "early");
-  storage.setItem("tft-player-editor-draft-v1", "{");
-  assert.equal(readPlayerEditorDraft(), null);
-});
-
-test("saved visits and reloads do not evict distinct unsaved drafts", t => {
+test("a second tab cannot overwrite a newer manual save with an outdated board", async t => {
   useStorage(t);
-  const draft = { team, stage: "mid", guideBoardSource: null };
-  const tab = editorDraftSession();
-  for (let i = 0; i < 16; i++) tab.save({ ...draft, team: { ...team, id: "draft-" + i } }, true);
-  for (let i = 0; i < 17; i++) {
-    editorDraftSession().save({ ...draft, team: { ...team, id: "view-" + i, revision: 1 } }, false);
-  }
-  const reopened = editorDraftSession();
-  assert.equal(reopened.recent().length, 16);
-  const latest = reopened.recent()[0];
-  for (let i = 0; i < 17; i++) editorDraftSession().save(latest, true);
-  assert.equal(editorDraftSession().recent().length, 15);
-  assert.equal(editorDraftSession().resume().team.id, latest.team.id);
-});
-
-test("two tabs keep independent copies across refresh even when the shared draft list is full", t => {
-  useStorage(t);
-  let at = 0;
-  t.mock.method(Date, "now", () => ++at);
-  const firstTab = window.sessionStorage;
-  const first = editorDraftSession();
-  const draft = { team, stage: "mid", guideBoardSource: null };
-  for (let i = 0; i < 15; i++) first.save({ ...draft, team: { ...team, id: "other-" + i } }, true);
-  first.save(draft, true);
-  const secondTab = window.sessionStorage = memoryStorage();
-  const second = editorDraftSession();
-  second.save(second.resume(), true);
-  second.save({ ...draft, team: { ...team, name: "第二页" } }, true);
-  window.sessionStorage = firstTab;
-  const reopened = editorDraftSession();
-  assert.deepEqual(reopened.resume().team, team);
-  assert.equal(reopened.resume().stage, "mid");
-  assert.equal(reopened.discard(reopened.resume()), true);
-  assert.equal(firstTab.length, 0);
-  window.sessionStorage = secondTab;
-  assert.equal(editorDraftSession().resume().team.name, "第二页");
-});
-
-test("a second tab cannot recover or discard an edit that changed within the same millisecond", t => {
-  useStorage(t);
-  t.mock.method(Date, "now", () => 123);
-  const writer = editorDraftSession();
-  const draft = { team, stage: "mid", guideBoardSource: null };
-  writer.save(draft, true);
-  window.sessionStorage = memoryStorage();
-  const reader = editorDraftSession();
-  const [old] = reader.recent();
-  assert.equal(reader.unchanged(old), true);
-  writer.save({ ...draft, stage: "early" }, true);
-  assert.equal(reader.unchanged(old), false);
-  assert.equal(reader.discard(old), false);
-  assert.equal(writer.resume().stage, "early");
-});
-
-test("only an unedited guest draft resumes a later saved revision, retaining its stage", async t => {
-  useStorage(t);
-  const reader = editorDraftSession();
-  const original = await savePlayerTeam(team);
-  reader.save({ team: original, stage: "mid", guideBoardSource: null }, false);
-  const other = await savePlayerTeam({ ...original, name: "另一页" });
-  assert.deepEqual(reader.resume().team, other);
-  assert.equal(reader.resume().stage, "mid");
-  const mine = { ...original, notes: "未保存" };
-  reader.save({ team: mine, stage: "mid", guideBoardSource: null }, true);
-  assert.deepEqual(reader.resume().team, mine);
-  await assert.rejects(savePlayerTeam(mine), /另一页/);
+  const first = await savePlayerTeam(team);
+  const newer = await savePlayerTeam({ ...first, notes: "newer" });
+  await assert.rejects(savePlayerTeam({ ...first, notes: "older" }), /已在另一页更新/);
+  assert.deepEqual(readPlayerTeams(), [newer]);
 });
 
 test("importing an older backup does not supersede a more recent guide edit", async t => {
@@ -198,7 +104,7 @@ test("a backup keeps conditions, verifies before importing, and rolls back parti
   assert.equal(exportPlayerTeams(), before);
 });
 
-test("reimport chooses the latest matching source ahead of a legacy name and keeps its revision on reset", () => {
+test("only a matching guide can offer a saved position, and reset keeps its revision", () => {
   const legacy = { ...team, id: "legacy", revision: 1 };
   const differentGuide = { ...team, id: "other", sourceGuide: { ...sourceGuide, teamId: "other" } };
   const otherStage = { ...team, id: "early", sourceGuide: { ...sourceGuide, href: sourceGuide.href + "&stage=early" } };
@@ -208,7 +114,7 @@ test("reimport chooses the latest matching source ahead of a legacy name and kee
   const restored = findPlayerGuideTeam([legacy, otherStage, differentGuide, edited, older],
     { ...sourceGuide, href: sourceGuide.href + "&from=%2F" });
   assert.equal(restored, edited);
-  assert.equal(findPlayerGuideTeam([differentGuide, legacy, { ...legacy, id: "older-legacy" }], sourceGuide), legacy);
+  assert.equal(findPlayerGuideTeam([differentGuide, legacy, { ...legacy, id: "older-legacy" }], sourceGuide), undefined);
   assert.equal(findPlayerGuideTeam([otherStage], sourceGuide), undefined);
   assert.equal(samePlayerBoard(edited, team), false);
   const reset = resetPlayerGuideBoard(restored, team);

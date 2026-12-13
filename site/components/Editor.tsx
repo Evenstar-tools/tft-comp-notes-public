@@ -1,7 +1,7 @@
 "use client";
 import { EditorArtContext } from "./GameIconImage";
 import { editorArt } from "./editor-art";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { editableTeamConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
@@ -14,7 +14,6 @@ import type { Team } from "@/domain/types";
 import { EditorConditions } from "./EditorConditions";
 import { MatrixDialog } from "./MatrixDetails";
 import { useCan } from "./OwnerSession";
-import { readGuideBoardSource } from "./guide-board-transfer";
 import { PublishGuideDialog } from "./PublishGuideDialog";
 import { GuidePoster } from "./GuidePoster";
 import { importPlayerTeams, readPlayerTeams } from "./player-team-storage";
@@ -33,19 +32,26 @@ import { EditorDossier } from "./editor/EditorDossier";
 import { EditorWorkspaceSide } from "./editor/EditorWorkspaceSide";
 import "./editor-workspace.css";
 
-export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packedCommonItems, gearSource }: {
+export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gearSource }: {
   ownerMode?: boolean;
-  initialOwnerId?: string;
   initialTeams?: Team[];
   packedCommonItems: string;
   gearSource: HeroItemSource;
 }) {
   const commonItems = useMemo(() => unpackPublicPagePayload<Record<string, HeroItemSample[]>>(packedCommonItems), [packedCommonItems]);
   const params = useSearchParams();
+  useEffect(() => {
+    // Back/forward cache can restore the entire editor, including unsaved moves.
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
   const source = useEditorSource(params, ownerMode);
   const { guideBoardSource, setGuideBoardSource, guideTarget } = source;
   const state = useEditorState(ownerMode, setGuideBoardSource);
-  const { draftTeam, stage, team, history, draftRef, commit } = state;
+  const { draftTeam, stage, team, draftRef, commit } = state;
   const backupInput = useRef<HTMLInputElement>(null);
   // Publishing a guide board needs the publish role; other members save their copy.
   const canPublish = useCan("publish");
@@ -55,8 +61,8 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
   const workspace = useEditorWorkspace(params, team);
   const { quickOpen, notesOpen, setNotesOpen, conditionsOpen, setConditionsOpen, matrixMode, mobileTool, mobileReplace } = workspace;
 
-  const persistence = useEditorPersistence({ params, ownerMode, initialOwnerId, initialTeams, source, state, workspace });
-  const { saved, setSaved, known, busy, initializingPlayer, restore, pendingOpen, open, run, notify, save, toast, setToast } = persistence;
+  const persistence = useEditorPersistence({ params, ownerMode, initialTeams, source, state, workspace });
+  const { saved, setSaved, busy, initializing, pendingOpen, open, run, notify, save, toast, setToast } = persistence;
   const context = guideBoardSource?.conditionContext;
   const canEditShared = !!guideTarget && guideTarget.teamId === context?.source.teamId;
   const conditions = draftTeam.conditions ?? context?.boardRows ?? editableTeamConditions(guideTarget
@@ -69,21 +75,6 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
   const matchesPublicBoard = !!draftBoardVersion && draftBoardVersion === guideTarget?.expectedBoard && !guideTarget.boardOverrideConflict;
   const offerOriginalPublish = publishOriginal && (!!guideBoardSource?.publishError || (!matchesPublicBoard && !guidePublished));
   const pendingLabel = canEditShared && draftTeam.guideConditions !== undefined ? "当前棋盘及整套攻略条件待发布" : "当前棋盘待发布";
-  const priorGuideCopy = useMemo(() => {
-    if (!guideTarget || known || history.length || !saved) return;
-    // Titles can collide. Prefer a copy tied to the same guide and board,
-    // even after a rename. A name alone requires explicit confirmation.
-    let candidate: Team | undefined;
-    for (const entry of saved) {
-      if (entry.id === draftTeam.id || entry.sectionId) continue;
-      const source = readGuideBoardSource(entry.id)?.target ?? entry.sourceGuide;
-      if (source) {
-        if (source.sectionId === guideTarget.sectionId && source.teamId === guideTarget.teamId)
-          return { team: entry, verified: true };
-      } else if (!candidate && entry.name === draftTeam.name) candidate = entry;
-    }
-    if (candidate) return { team: candidate, verified: false };
-  }, [guideTarget, known, history.length, saved, draftTeam.id, draftTeam.name]);
   const board = useEditorBoard(state, workspace, guideBoardSource, persistence);
 
   useEditorShortcuts(state, board, persistence, workspace);
@@ -138,8 +129,8 @@ export function Editor({ ownerMode = false, initialOwnerId, initialTeams, packed
       <h1 className="sr-only">阵容构建器</h1>
       <EditorNotices ownerMode={ownerMode} params={params} state={state} workspace={workspace}
         source={source} persistence={persistence} board={board} publishOriginal={publishOriginal}
-        guidePublished={guidePublished} matchesPublicBoard={matchesPublicBoard} pendingLabel={pendingLabel} priorGuideCopy={priorGuideCopy} />
-      <fieldset className="editor-lock" disabled={initializingPlayer || !!busy || !!restore || !!pendingOpen} aria-busy={initializingPlayer || !!busy}>
+        guidePublished={guidePublished} matchesPublicBoard={matchesPublicBoard} pendingLabel={pendingLabel} />
+      <fieldset className="editor-lock" disabled={initializing || !!busy || !!pendingOpen} aria-busy={initializing || !!busy}>
       <EditorToolbar selectStage={board.selectStage} ownerMode={ownerMode} canPublish={canPublish} guideTarget={guideTarget}
         publishOriginal={offerOriginalPublish} canEditShared={canEditShared} guideBoardSource={guideBoardSource} state={state} workspace={workspace}
         persistence={persistence} backupInput={backupInput} setShowPoster={setShowPoster} setPublishGuideOpen={setPublishGuideOpen} />

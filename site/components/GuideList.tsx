@@ -76,6 +76,8 @@ type FamilySort = { metric: GuideFamilyMetric; direction: GuideFamilyDirection }
 const emptyFilters = { category: "", style: "", cost: 0 };
 const latestDefaultLimit = 10;
 const latestExpandedLimit = 20;
+const guideResultSelector = "a.guide-result-main, a.guide-stats-link";
+const searchResultSelector = guideResultSelector + ", a[data-search-result], a[data-home-search-result], a.home-patch-card-link";
 const recommendationSecondaryCarries = new Map<string, { unitId: string; boardId: string }>([
   [GUIDE_SECTION_IDS.oceanGraves, { unitId: "taliyah", boardId: "00000000-0000-4000-8000-000000000076" }],
   [GUIDE_SECTION_IDS.kdaNeeko, { unitId: "akali-kda", boardId: "00000000-0000-4000-8000-000000000039" }],
@@ -194,6 +196,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const searchInput = useRef<HTMLInputElement>(null);
   const [homeComposing, setHomeComposing] = useState(false);
   const homeComposingRef = useRef(false);
+  const keyboardGuide = useRef<HTMLAnchorElement | null>(null);
+  const guideAnnouncement = useRef<HTMLSpanElement>(null);
   const restoredInlineQuery = useRef<string | null>((initial.q ?? "").trim() || null);
   const lastInlineSearchKey = useRef<string | null>(null);
   const filterPanel = useRef<HTMLDetailsElement>(null);
@@ -1432,6 +1436,48 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     })),
   };
 
+  const canPickGuide = !!needle && hasGuideMatches && !queryIssue && !selectedGear && !homeComposing && !ownerEditor.enabled;
+  function clearGuideSelection() {
+    keyboardGuide.current?.removeAttribute("data-home-selected");
+    keyboardGuide.current = null;
+    if (guideAnnouncement.current) guideAnnouncement.current.textContent = "";
+  }
+  useLayoutEffect(clearGuideSelection, [home, canPickGuide]);
+
+  function handleGuideKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (!canPickGuide || event.defaultPrevented || homeComposingRef.current || event.nativeEvent.isComposing ||
+        event.nativeEvent.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.currentTarget.value !== query) return;
+    if (event.key === "Escape" && keyboardGuide.current) {
+      event.preventDefault();
+      clearGuideSelection();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Enter") return;
+
+    // Use the rendered order, including cross-tab matches but not secondary links inside a card.
+    const links = Array.from(libraryRoot.current?.querySelectorAll<HTMLAnchorElement>(guideResultSelector) ?? [])
+      .filter(link => link.getClientRects().length > 0);
+    if (!links.length) return;
+    event.preventDefault();
+    const current = keyboardGuide.current;
+    const index = current ? links.indexOf(current) : -1;
+    if (event.key === "Enter") {
+      if (!event.repeat && (!current || index !== -1)) (current ?? links[0]).click();
+      return;
+    }
+    const next = event.key === "ArrowDown" ? (index + 1) % links.length : index <= 0 ? links.length - 1 : index - 1;
+    const link = links[next];
+    current?.removeAttribute("data-home-selected");
+    keyboardGuide.current = link;
+    link.dataset.homeSelected = "true";
+    link.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (guideAnnouncement.current) {
+      const title = link.querySelector(".guide-result-title, .site-lookup-label strong") ?? link;
+      guideAnnouncement.current.textContent = (next + 1) + " / " + links.length + " " + title.textContent;
+    }
+  }
+
   function handleLibraryClickCapture(event: MouseEvent<HTMLDivElement>) {
     if (event.defaultPrevented) return;
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
@@ -1440,7 +1486,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const guideId = extractPublicGuideIdFromHref(href);
 
     if (needle) {
-      const searchResultSelector = "a[data-search-result], a[data-home-search-result], a.guide-result-main, a.home-patch-card-link";
       if (link.matches(searchResultSelector)) {
         const allLinks = Array.from(libraryRoot.current?.querySelectorAll<HTMLAnchorElement>(searchResultSelector) ?? []);
         const idx = allLinks.indexOf(link);
@@ -1564,12 +1609,15 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           <input ref={searchInput} type="search" aria-label="搜索阵容" placeholder={selectedGear ? "再搜棋子、装备" : "搜阵容、棋子"}
             title="多个条件用 +，如 凯尔主C + 羊刀" maxLength={selectedGear ? Math.max(0, searchQueryLimit - lookupTerm.length - 3) : searchQueryLimit}
             value={selectedGear ? extraGearTerms : query}
+            onKeyDown={handleGuideKey} onBlur={clearGuideSelection}
             onCompositionStart={() => { homeComposingRef.current = true; setHomeComposing(true); }}
             onCompositionEnd={() => { homeComposingRef.current = false; setHomeComposing(false); }}
             onChange={event => {
               const value = event.target.value;
               changeQuery(selectedGear ? lookupTerm + (value ? " + " + value : "") : value);
             }} />
+          {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
+          <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}
         </div>
         {styles.size > 0 && <label className="home-style-select">

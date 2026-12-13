@@ -93,12 +93,11 @@
   justify-content: flex-start;
   gap: 7px;
   min-width: 0;
-  min-height: 34px;
+  min-height: 38px;
   max-width: 100%;
   padding: 4px 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: transparent;
   color: var(--muted);
   font-size: .9rem;
@@ -118,13 +117,13 @@
 }
 
 .guide-detail-page :is(.guide-board-options, .guide-board-head) :is(.guide-phases, .guide-extra-phases) button:hover {
-  background: transparent;
+  background: var(--raised);
   color: var(--text);
 }
 
 .guide-detail-page :is(.guide-board-options, .guide-board-head) :is(.guide-phases, .guide-extra-phases) button[aria-pressed="true"] {
-  border-bottom-color: var(--accent);
-  background: transparent;
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
   color: var(--accent);
   font-weight: 750;
 }
@@ -330,15 +329,46 @@
 
 .guide-detail-page .guide-player-board { margin-top: 8px; }
 
-/* Remove inner box around hex board */
+/* The playing surface stays dark in both themes so cost borders, stars and gear share one contrast scale. */
 .guide-detail-page .reader-play > .read-board {
-  --board-edge: light-dark(#c5c2b6, #454650);
-  --board-cell: light-dark(#eeece4, #252931);
+  --board-edge: #51556b;
+  --board-cell: #303448;
+  --selection-ring: #fff3b0;
   margin: 10px 0 8px;
-  padding: 6px 0;
+  padding: clamp(10px, 1.1vw, 18px) clamp(5px, .8vw, 14px);
   border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 0%, #34314a, transparent 80%), #191c2c;
+}
+.guide-detail-page .reader-play > .read-board .board-hex.is-filled:hover .board-selection {
+  color: #fff3b0;
+}
+.guide-detail-page .reader-play .board-items { z-index: 1; }
+.guide-detail-page .guide-sidebar > .guide-inspector {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.guide-detail-page .guide-inspector .guide-piece-head {
+  margin: 0 0 12px;
+}
+.guide-detail-page .guide-inspector .guide-piece-head h3 {
+  scroll-margin-top: 100px;
+  font-size: 1.25rem;
+}
+.guide-detail-page .guide-inspector .guide-piece-head button {
+  align-self: flex-start;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.guide-detail-page .guide-inspector .read-items {
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  font-size: .92rem;
 }
 
 /* Clean typography traits without pill boxes */
@@ -677,14 +707,22 @@
 .guide-finish-group h4 { margin: 10px 0 4px; color: var(--muted); font-size: .875rem; }
 .guide-finish-group ul { padding: 0; margin: 0; list-style: none; }
 .guide-stage-brief:empty, .guide-stage-brief p:not(:has(button)) { display: none; }
+.guide-detail-page .guide-stage-brief p[data-board-action] {
+  display: flex;
+  align-items: baseline;
+  margin-block: 8px;
+}
+.guide-stage-brief p[data-board-action] .owner-page-pencil { flex: none; align-self: center; margin-left: auto; }
+.guide-tempo-card > p[data-by-board]:not(:target),
+.guide-tempo-card:not(:has(> :not(h3, p[data-by-board]))):has(> p[data-by-board]):not(:has(:target)) { display: none; }
 .guide-stage-brief p { margin: 4px 0; color: var(--text); line-height: 1.5; font-size: .9375rem; }
 .guide-stage-brief b { color: var(--accent); margin-inline-end: 8px; white-space: nowrap; }
-.guide-stage-brief button { display: block; color: var(--accent); min-height: 40px; background: none; border: none; padding: 0; cursor: pointer; }
+.guide-stage-brief button:not(.owner-page-pencil) { display: block; color: var(--accent); min-height: 40px; background: none; border: none; padding: 0; cursor: pointer; }
 @media (max-width: 760px) {
   .guide-stage-brief:not(:empty) { margin: 4px; padding-block: 2px; border-block-end: 1px solid var(--line); }
   .guide-stage-brief p:not(:has(button)) { display: block; }
   .guide-tempo-card > p[data-in-brief]:not(:target) { display: none; }
-  .guide-tempo-card:not(:has(> :not(h3, p[data-in-brief]))):has(> p[data-in-brief]):not(:has(:target)) { display: none; }
+  .guide-tempo-card:not(:has(> :not(h3, p[data-in-brief]))):has(> p[data-in-brief]):not(:has(:target, .owner-page-pencil)) { display: none; }
 }
 
 .guide-variant-option-copy .guide-variant-condition { display: block; white-space: normal; color: var(--text); font-size: .875rem; line-height: 1.45; }

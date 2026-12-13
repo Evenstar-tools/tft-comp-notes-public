@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Pencil, SquarePen } from "lucide-react";
-import type { SourceGuide, Team, TeamCondition } from "@/domain/types";
 import { createId } from "@/domain/id";
 import { ownerEditorPath } from "@/domain/links";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
 import { trackToolAction } from "@/lib/analytics";
-import { guideBoardTransferKey, type GuideBoardTarget, type GuideConditionContext } from "./guide-board-transfer";
+import { stageGuideBoardTransfer, type GuideBoardTransfer } from "./guide-board-transfer";
 
-export function GuideEditorLink({ team, title, href, focusUnit, secondary = false, owner = false, target, sourceGuide, sharedConditions, conditionContext, conditions }: {
-  team: Team; title: string; href: string; focusUnit?: string; secondary?: boolean; owner?: boolean; target?: GuideBoardTarget;
-  sourceGuide?: SourceGuide;
-  sharedConditions?: TeamCondition[];
-  conditionContext?: GuideConditionContext;
+export function GuideEditorLink({ secondary = false, owner = false, conditions, ...board }: GuideBoardTransfer & {
+  secondary?: boolean;
+  owner?: boolean;
   conditions?: boolean;
 }) {
+  const { target, sourceGuide, href } = board;
+  const router = useRouter();
   const label = conditions ? "编辑定阵条件" : !owner ? "带入编辑器" : target ? "编辑当前公开棋盘" : "另存云端副本";
-  const help = !owner ? "带入编辑器，在此浏览器保存副本"
+  const help = !owner ? "带入当前棋盘，点保存后才会保留"
     : target ? "在站主工作区编辑，可发布到当前公开棋盘" : "带入站主工作区，可保存为独立草稿";
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -26,7 +26,7 @@ export function GuideEditorLink({ team, title, href, focusUnit, secondary = fals
   function openEditor() {
     try {
       const id = createId();
-      sessionStorage.setItem(guideBoardTransferKey, JSON.stringify({ id, team, title, href, focusUnit, target, sourceGuide, sharedConditions, conditionContext }));
+      stageGuideBoardTransfer(id, board);
       setError("");
       if (!owner) {
         trackToolAction({
@@ -37,9 +37,9 @@ export function GuideEditorLink({ team, title, href, focusUnit, secondary = fals
       }
       const params = new URLSearchParams({ guideBoard: id });
       if (conditions) params.set("conditions", "1");
-      window.location.assign((owner ? ownerEditorPath : "/editor") + "?" + params);
+      router.push((owner ? ownerEditorPath : "/editor") + "?" + params);
     } catch {
-      setError("无法带入棋盘，请检查浏览器的站点存储设置。");
+      setError("无法带入棋盘，请重新打开攻略后再试。");
     }
   }
 

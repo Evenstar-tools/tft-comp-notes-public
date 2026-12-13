@@ -147,7 +147,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const [posterShare, setPosterShare] = useState(initialPosterShare);
   const [posterHistoryKey, setPosterHistoryKey] = useState(0);
   const [playerTeams, setPlayerTeams] = useState<Team[]>([]);
-  const [officialView, setOfficialView] = useState<string>();
+  const [playerView, setPlayerView] = useState<string>();
   const detailView = !!publicationId;
   const board = useRef<HTMLDivElement>(null);
   const matchDetails = useRef<HTMLDetailsElement>(null);
@@ -218,7 +218,11 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   useEffect(() => {
     if (!selectedPiece) return;
     pieceTitle.current?.focus({ preventScroll: true });
-    pieceTitle.current?.scrollIntoView({ block: "nearest" });
+    const heading = pieceTitle.current;
+    if (heading) {
+      const roomBelow = window.innerHeight - heading.getBoundingClientRect().top;
+      heading.scrollIntoView({ block: roomBelow < 250 ? "start" : "nearest" });
+    }
     function dismissOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
       event.preventDefault();
@@ -266,7 +270,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const sourceGuide = guideHref && { sectionId: section.id, teamId: team.id, href: guideHref, title: editorTitle };
   const localTeam = canReadPlayerTeams && sourceGuide ? findPlayerGuideTeam(playerTeams, sourceGuide) : undefined;
   const hasPlayerBoard = !!localTeam && !samePlayerBoard(localTeam, officialBoard);
-  const showPlayerBoard = hasPlayerBoard && officialView !== guideHref;
+  const showPlayerBoard = hasPlayerBoard && playerView === guideHref;
   const shownBoard = showPlayerBoard && localTeam ? {
     ...officialBoard, pieces: localTeam.pieces, instrumentPositions: localTeam.instrumentPositions,
   } : officialBoard;
@@ -470,7 +474,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     .map(role => ({ ...role, units: role.units.filter(id => shownBoard.pieces.some(piece => piece.unitId === id)) }))
     .filter(role => role.units.length > 0);
   const role = unit ? shownRoles.find(entry => entry.units.includes(unit.id)) : undefined;
-  const pieceNote = role?.text && unit && augment?.unitId === unit.id
+  const pieceNote = role?.text && unit && (detailView || augment?.unitId === unit.id)
     ? compactUtilityCopy(role.text, unit.id, shownBoard, boardData)
     : role?.text;
   function pickTeam(next: Team, view?: MatchStatsView) {
@@ -531,10 +535,17 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     ? teams.filter(board => mainSystem.boardIds.includes(board.id))
       .sort((a, b) => boardLevel(section, a) - boardLevel(section, b))[0] : undefined;
   const quickEntry = !isVariantSystem && boardPhaseIndex <= 0 ? guideActionSummary(authoredOpening ?? entry, 60) : "";
-  const quickAction = guideActionSummary(authoredNotes ?? (team.notes || currentPhase?.text || currentChoice?.text));
+  const boardSummary = guideActionSummary(authoredNotes ?? (team.notes || currentPhase?.text || currentChoice?.text));
+  // A board note can include one more short sentence in the published guide.
+  // Keep that condition with the action when moving it out of the sidebar.
+  const matchingPassage = boardSummary && tempoPassages.find(passage => passage.text.startsWith(boardSummary));
+  const quickAction = matchingPassage && matchingPassage.brief ? matchingPassage.text : boardSummary;
   const quickNext = nextBoard && guideActionSummary(nextBoard.ownerNotes ?? (nextBoard.notes || nextPhase?.text), 60);
   const nextAlternative = quickNext && /没来|未到|没到|可用|替代|替换|过渡/.test(quickNext) ? quickNext : "";
   const briefActive = detailView && mainBoardActive && !showFlex && !ownerEditor.editing;
+  const showBoardAction = briefActive && quickAction && quickAction !== quickEntry &&
+    !tempoPassages.some(passage => passage.text.includes(quickAction) && passage.text !== quickAction);
+  const editCopy = ownerEditor.canEditCopy && <OwnerInlineEdit label="编辑攻略文案" onClick={() => ownerEditor.open("copy")} />;
   const nextStage = authoredStages[authoredStages.indexOf(activeStage) + 1];
   const nextSimpleBoard = simpleStages ? simpleBoards[simpleBoards.indexOf(team) + 1] : undefined;
   const nextTeam = nextBoard ?? nextSimpleBoard;
@@ -771,7 +782,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   </>;
   const copyBoard = sourceGuide && currentEdition && !ownerEditor.enabled &&
     <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
-      sourceGuide={sourceGuide} owner={!!cloudWriter} secondary={!!editOriginal}
+      playerTeam={showPlayerBoard ? localTeam : undefined} sourceGuide={sourceGuide} owner={!!cloudWriter} secondary={!!editOriginal}
       sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />;
   const boardActions = <div className="guide-board-actions" data-owner={cloudWriter || undefined}>
     {cloudWriter && detailView ? <details className="guide-owner-menu" onKeyDown={event => {
@@ -869,14 +880,15 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const stageCredit = mainBoardActive && !showFlex ? guideStageCredit(section, team.id) : undefined;
   const unlockExample = detailView && mainBoardActive
     ? ownerFields?.unlockExample !== undefined ? ownerFields.unlockExample : section.unlockExample : undefined;
-  const tempo = (tempoPassages.length > 0 || unlockExample || stageCredit || mainBoardActive && (!!advice || !!notes.starHint) || !orderedBlocks && hasConditions || ownerEditor.editing) &&
+  const tempo = (tempoPassages.length > 0 || unlockExample || stageCredit || mainBoardActive && (!!advice || !!notes.starHint) || !orderedBlocks && hasConditions || ownerEditor.canEditCopy && !showBoardAction) &&
     <section className="guide-tempo-card" aria-label="节奏与解锁要点">
-      {ownerEditor.editing ? <div className="owner-page-anchor" data-owner-selected={ownerEditor.active?.kind === "copy" || undefined}>
-        <h3>节奏与解锁要点</h3><OwnerInlineEdit label="编辑攻略文案" onClick={() => ownerEditor.open("copy")} />
-        {canPublishPage && <OwnerInlineEdit label="编辑解锁组别" caption="解锁组别" onClick={() => ownerEditor.open("unlockExample")} />}
+      {ownerEditor.canEditCopy ? <div className="owner-page-anchor" data-owner-selected={ownerEditor.active?.kind === "copy" || undefined}>
+        <h3>节奏与解锁要点</h3>{!showBoardAction && editCopy}
+        {ownerEditor.editing && canPublishPage && <OwnerInlineEdit label="编辑解锁组别" caption="解锁组别" onClick={() => ownerEditor.open("unlockExample")} />}
       </div> : <h3>节奏与解锁要点</h3>}
       {tempoPassages.map(passage => <p key={passage.source}
         data-in-brief={briefActive && (passage.text === quickEntry || passage.text === quickAction) || undefined}
+        data-by-board={showBoardAction && passage.text === quickAction || undefined}
         id={passage.blockId ? "note-" + passage.blockId : undefined}>
         {passage.source === entry && <span className="guide-tempo-tag">进场</span>}{displayTraitNames(passage.text)}
       </p>)}
@@ -929,6 +941,26 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const equipment = <GuideEquipment key={team.id + activeStage} team={shownBoard} data={boardData} roles={shownRoles} selectedPiece={selectedPiece}
     onSelectPiece={selectPiece} guideHref={guideHref} sectionId={section.id} guideStats={!showFlex && !showPlayerBoard} detailView={detailView} />;
   const readerBlocks = { equipment, body: tempo, conditions: hasConditions && <section className="owner-page-conditions" aria-label="定阵条件">{conditions}</section>, stats };
+  const inspector = unit && piece && <section className="guide-inspector" id="guide-piece-detail" aria-labelledby="guide-piece-title">
+    <div className="reader-board-title guide-piece-head">
+      <img src={unit.image} width={52} height={52} alt="" className={"guide-piece-portrait cost-" + unit.cost} />
+      <div>
+        <h3 id="guide-piece-title" ref={pieceTitle} tabIndex={-1}>{unit.name}</h3>
+        <p className="piece-slot">{role && <>{role.label} · </>}{piece.stars} 星 · {unit.cost} 费</p>
+      </div>
+      <button type="button" aria-label="关闭棋子详情" onClick={closePiece}><X size={18} aria-hidden /></button>
+    </div>
+    {!!piece.items.length && <div className="read-items">{piece.items.map((id,i) => {
+      const item = boardData.items.find(entry => entry.id === id);
+      return item ? <a className="guide-item-link" href={itemLink(id, unit.id, guideHref)} key={i}><ItemIcon item={item} size={30} />{item.name}</a> : <span key={i}>{id}</span>;
+    })}</div>}
+    {pieceNote && <p>{pieceNote}</p>}
+    {unit.id === "teemo" && notes.shortcuts.some(link => link.label === "热力与提莫") &&
+      <a href={"#note-" + notes.shortcuts.find(link => link.label === "热力与提莫")!.blockId}>热力与提莫</a>}
+    <UnitDetails embedded unit={unit} traits={boardData.traits} seasonId={boardData.id}
+      defaultAugmented={augment?.unitId === unit.id} wornItems={piece.items} />
+  </section>;
+
   return <>{renderHeader?.(team, detailView ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
     <OwnerEditBar editor={ownerEditor} />
     <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(editBoard)}
@@ -986,7 +1018,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           href={canonicalGuidePath(section, webStageParent, { ownerEdit: "1" })}>返回主盘管理过渡盘</a>}
         {briefActive && <div className="guide-stage-brief" aria-live="polite">
           {quickEntry && <p><b>开局</b>{displayTraitNames(quickEntry)}</p>}
-          {quickAction && quickAction !== quickEntry && <p><b>{shownLevel} 级</b>{displayTraitNames(quickAction)}</p>}
+          {quickAction && quickAction !== quickEntry && <p data-board-action={showBoardAction || undefined}>
+            <b>{shownLevel} 级</b><span>{displayTraitNames(quickAction)}</span>{showBoardAction && editCopy}
+          </p>}
           {nextAlternative && nextAlternative !== quickAction && <p><b>后续</b>{displayTraitNames(nextAlternative)}</p>}
           {isVariantSystem && firstMainBoard && firstMainBoard.id !== team.id && <p><b>变种</b>{selectedBoardLabel}
             <button type="button" onClick={() => pickTeam(firstMainBoard)}>回到主线 · {guideBoardName(firstMainBoard)}</button>
@@ -1000,9 +1034,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         {hasPlayerBoard && <div className="guide-player-board">
           <span>{showPlayerBoard ? "当前显示你的本机站位" : "当前显示官方原盘"}</span>
           <button type="button" className="guide-zoom-trigger" onClick={() => {
-            setOfficialView(showPlayerBoard ? guideHref : undefined);
+            setPlayerView(showPlayerBoard ? undefined : guideHref);
             setPiece(""); setZoomed(false);
-          }}>{showPlayerBoard ? "查看官方原盘" : "切回我的站位"}</button>
+          }}>{showPlayerBoard ? "查看官方原盘" : "查看我的站位"}</button>
         </div>}
         <div className="read-board" data-guide-team-id={team.id} ref={board}><Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
           priorityPortraitUnitIds={detailView ? mobileCoreRoles.flatMap(role => role.units) : undefined}
@@ -1064,27 +1098,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           <div className="stage-options">{stageOptions.map(step => <button type="button" key={step.id} onClick={() => pickTeam(step)}>{step.id === primary.id ? "主阵" : guideBoardName(step)}</button>)}</div>
         </details>}
         {showStage && <div className="stage-excerpt">{notes.stage}</div>}
-        {unit && piece && <section className="guide-inspector" id="guide-piece-detail" aria-labelledby="guide-piece-title">
-          <div className="reader-board-title guide-piece-head">
-            <img src={unit.image} width={52} height={52} alt="" className={"guide-piece-portrait cost-" + unit.cost} />
-            <div>
-              <h3 id="guide-piece-title" ref={pieceTitle} tabIndex={-1}>{unit.name}</h3>
-              <p className="piece-slot">{role && <>{role.label} · </>}{piece.stars} 星 · {unit.cost} 费</p>
-            </div>
-            <button type="button" aria-label="关闭棋子详情" onClick={closePiece}><X size={18} aria-hidden /></button>
-          </div>
-          {!!piece.items.length && <div className="read-items">{piece.items.map((id,i) => {
-            const item = boardData.items.find(entry => entry.id === id);
-            return item ? <a className="guide-item-link" href={itemLink(id, unit.id, guideHref)} key={i}><ItemIcon item={item} size={30} />{item.name}</a> : <span key={i}>{id}</span>;
-          })}</div>}
-          {pieceNote && <p>{pieceNote}</p>}
-          {unit.id === "teemo" && notes.shortcuts.some(link => link.label === "热力与提莫") &&
-            <a href={"#note-" + notes.shortcuts.find(link => link.label === "热力与提莫")!.blockId}>热力与提莫</a>}
-          <UnitDetails embedded unit={unit} traits={boardData.traits} seasonId={boardData.id}
-            defaultAugmented={augment?.unitId === unit.id} wornItems={piece.items} />
-        </section>}
+        {!detailView && inspector}
       </div>
       <aside className="guide-sidebar" aria-label={detailView ? "配装、运营与战绩" : "配装与进场条件"}>
+        {detailView && inspector}
         {detailView && orderedBlocks ? orderedBlocks.map(id => <Fragment key={id}>{readerBlocks[id]}</Fragment>)
           : <>{equipment}{detailView ? <>{tempo}{stats}</> : conditions}</>}
       </aside>

@@ -327,7 +327,7 @@
 }
 
 /* Keep the sample action separate from the link into the guide. */
-.home-jump-select, .home-column-head { display: none; }
+.home-jump-select { display: none; }
 .home-patch-card:has(> .home-patch-mean) .home-patch-card-link { grid-template-columns: minmax(0, 1fr) 6.75rem; }
 .home-patch-card:has(> .home-patch-mean) .home-patch-avatars { grid-column: 1; }
 .home-patch-card > .home-patch-mean {
@@ -348,32 +348,6 @@
 .home-sample-detail button { min-height: 44px; color: var(--accent); cursor: pointer; white-space: nowrap; border: 0; background: transparent; }
 .home-patch-recommendations[data-reader] { gap: 6px; }
 .home-guide-library .season-banner { min-height: 64px; margin-bottom: 6px; }
-@container recommendation-group (min-width: 64rem) {
-  [data-reader] .home-patch-cards { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-  [data-reader] .home-patch-card { min-block-size: 0; }
-  [data-reader] .home-patch-group-head, [data-reader] .home-patch-card .home-patch-card-link {
-    display: grid; align-items: center; grid-template-columns: 8.5rem 12.5rem minmax(0, 1fr) minmax(0, 1.16fr) 7rem;
-    padding: 8px 14px; column-gap: 12px;
-  }
-  [data-reader] .home-patch-group-head { margin: 0; padding-block: 2px 5px; }
-  [data-reader] .home-patch-group-head h2 { grid-column: 1 / 3; }
-  [data-reader] .home-column-head, [data-reader] .home-patch-advice { display: contents; }
-  [data-reader] .home-column-head span { color: var(--muted); font-size: .875rem; }
-  [data-reader] .home-column-head span:last-child { text-align: right; }
-  [data-reader] .home-patch-card .home-patch-avatars { grid-area: 1 / 1; }
-  [data-reader] .home-patch-avatar img { width: 36px; height: 36px; }
-  [data-reader] .home-patch-title { grid-area: 1 / 2; position: relative; }
-  [data-reader] .home-patch-card-copy h3 { font-size: 1.0625rem; text-wrap: balance; }
-  [data-reader] .home-patch-card .home-patch-title { padding-inline-start: 0; }
-  [data-reader] .home-patch-card .home-patch-tier-mark { top: 6px; left: 9.45rem; transform: scale(.74); transform-origin: left top; }
-  [data-reader] .home-patch-card[data-tier] .home-patch-title { padding-left: var(--tier-space); }
-  [data-reader] .home-patch-card-copy > .home-opening { grid-column: 3 / 5; color: var(--text); }
-  [data-reader] .home-patch-advice dt { position: absolute; clip-path: inset(50%); }
-  [data-reader] .home-timing { grid-area: 1 / 3; }
-  [data-reader] .home-upgrade { grid-area: 1 / 4; }
-  [data-reader] .home-patch-card > .home-patch-mean { top: 8px; }
-  .home-guide-library [data-reader] .home-patch-steps { position: relative; margin: -6px 0 0 10.125rem; padding: 0 0 3px; }
-}
 @media (max-width: 580px) {
   .page-shell:has(.home-guide-library) { padding-block-start: 5px; }
   .home-guide-library .season-banner { min-height: 38px; margin-bottom: 0; padding: 4px 10px; }
@@ -399,3 +373,114 @@
 
 .home-patch-card[data-owner-editing] > .home-patch-mean { right: 44px; }
 .home-patch-card[data-owner-editing]:has(> .home-patch-mean) .home-patch-card-link { grid-template-columns: minmax(0,1fr) 9rem; }
+
+.home-guide-library .guide-search-field input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.guide-search-keys { display: none; }
+.home-guide-library .guide-result:has(> a[data-home-selected]),
+.home-guide-library tr:has(a[data-home-selected]),
+.home-guide-library a[data-home-selected] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--panel), var(--accent) 6%);
+}
+.home-guide-library :is(.guide-result, tr) a[data-home-selected] { outline: none; }
+.rec-loadout { display: none; }
+.home-guide-library .home-patch-sample { background: transparent; border: 0; padding-inline: 0; }
+.home-guide-library .home-patch-card > .home-patch-mean { font-variant-numeric: tabular-nums; }
+@media (min-width: 1000px) {
+  .home-guide-library .home-browse-controls { margin-bottom: 8px; }
+  .home-guide-library .home-patch-tabs { gap: 7px; }
+  .home-guide-library .home-patch-tabs a { font-size: 1rem; padding-inline: 12px; }
+  .home-guide-library .home-patch-tabs a[aria-current] { color: var(--text); }
+  .home-guide-library .guide-search-field:has(.guide-search-keys) input:focus { padding-right: 160px; }
+  .guide-search-field:has(input:focus) .guide-search-keys {
+    display: inline-flex; align-items: center; gap: 7px; pointer-events: none;
+    position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: .8rem; white-space: nowrap;
+  }
+  .home-archive-tools { gap: 8px; }
+  .home-guide-library .home-archive-heading { margin-bottom: 4px; }
+  .home-guide-library .home-archive-switch { background: var(--raised); border: none; }
+  .home-guide-library .home-archive-switch a[aria-current] { background: var(--panel); border-color: var(--line); }
+  .home-guide-library .guide-result-title { color: var(--text); font-size: 1.25rem; }
+  .home-guide-library .guide-result { border-radius: 11px; }
+  .home-guide-library .guide-result-main { padding: 16px 18px; gap: 6px; }
+  .home-guide-library .guide-result-main > p { color: var(--text); }
+  .home-guide-library .guide-result:is(:hover,:focus-within) { box-shadow: 0 3px 12px #211a1310; }
+}
+@media (min-width: 1200px) {
+  .home-guide-library .reader-list:has(> .guide-result:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container recommendation-group (min-width: 44rem) {
+  [data-reader] .home-patch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  [data-reader] .home-patch-group-head { margin-block: 8px 10px; }
+  [data-reader] .home-patch-group-head h2 {
+    color: var(--text);
+    padding-inline-start: 10px;
+    border-inline-start: 4px solid var(--accent);
+    line-height: 1.25;
+  }
+  [data-reader] .home-patch-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px #241d1206;
+  }
+  [data-reader] .home-patch-card:is(:hover, :focus-within) {
+    background: var(--panel);
+    border-color: var(--accent);
+    box-shadow: 0 3px 12px #211a1312;
+  }
+  [data-reader] .home-patch-card .home-patch-card-link {
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    grid-template-rows: minmax(38px, auto) auto;
+    padding: 14px 16px;
+    gap: 8px 10px;
+  }
+  [data-reader] .home-patch-title { align-items: center; }
+  [data-reader] .home-patch-card-copy h3 { font-size: 1.125rem; }
+  [data-reader] .home-patch-card > .home-patch-mean { top: 7px; right: 12px; }
+  [data-reader] .home-patch-mean-row b { font-size: 1.375rem; }
+  [data-reader] .home-sample-link { color: var(--muted); }
+  [data-reader] .home-patch-card .home-patch-avatars { gap: 7px; }
+  [data-reader] .home-patch-avatar > img { width: 42px; height: 42px; border-radius: 7px; }
+  [data-reader] .home-patch-avatar > small { font-size: .8125rem; }
+  [data-reader] .rec-loadout {
+    grid-area: 2 / 2;
+    align-self: end;
+    justify-self: end;
+    display: grid;
+    grid-template-columns: repeat(3, 32px);
+    gap: 5px 4px;
+    color: var(--muted);
+    font-size: .8125rem;
+    line-height: 1.25;
+  }
+  .rec-loadout .item-icon { display: block; border-radius: 5px; }
+  .rec-loadout small { grid-column: 1 / -1; text-align: center; font-size: inherit; }
+  [data-reader] .home-patch-card-copy > :is(.home-patch-advice, .home-opening) {
+    color: var(--text);
+    border-top: 1px solid var(--line);
+    margin-top: 2px;
+    padding-top: 10px;
+    line-height: 1.5;
+    gap: 5px 10px;
+    font-size: .9375rem;
+  }
+  [data-reader] .home-patch-advice dt { color: var(--accent); }
+  .home-guide-library [data-reader] .home-patch-steps { margin: auto 16px 0; padding: 0 0 10px; }
+  .home-guide-library [data-reader] .home-patch-steps a { background: var(--raised); padding: 4px 10px; }
+}
+@container recommendation-group (min-width: 68rem) {
+  [data-reader] .home-patch-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Reserve two lines for the name and playstyle on smaller three-column screens. */
+@container recommendation-group (68rem <= width < 81rem) {
+  [data-reader] .home-patch-card .home-patch-card-link { grid-template-rows: minmax(50px, auto) auto; }
+}
+@media (max-width: 580px) {
+  .home-guide-library .owner-home-banner:has(.owner-page-flag) .season-banner { min-height: 54px; padding-inline-end: 106px; }
+  .home-guide-library .owner-home-banner .season-banner-copy { max-width: 100%; }
+  .home-guide-library .owner-home-banner > .owner-page-flag { top: 50%; transform: translateY(-50%); }
+  [data-reader] .home-patch-card-copy p, [data-reader] .home-patch-advice { font-size: .9375rem; }
+}

@@ -18,12 +18,12 @@
 :root {
   color-scheme: light;
   --masthead-height: 64px;
-  --bg: light-dark(#f6f5f0, #101216);
+  --bg: light-dark(#f6f5f1, #101216);
   --panel: light-dark(#fffefa, #191c22);
   --raised: light-dark(#eeece4, #242830);
-  --line: light-dark(#d3d0c5, #30343c);
-  --text: light-dark(#252924, #f2f0eb);
-  --muted: light-dark(#596058, #b0b2ba);
+  --line: light-dark(#dedcd4, #343844);
+  --text: light-dark(#24232d, #f2f0eb);
+  --muted: light-dark(#61616a, #b9bcc6);
   --accent: light-dark(#76531e, #dac594);
   --gold: light-dark(#835a19, #dac594);
   --cost-1: light-dark(#546175, #9ba4b7);

@@ -20,7 +20,7 @@ export function SaveState({
     );
   if (dirty)
     return (
-      <span className="save-state is-dirty" title="修改已留在本浏览器，保存后写入云端">
+      <span className="save-state is-dirty" title="未保存的修改会在刷新或离开后丢失">
         <i aria-hidden />
         {copy ? "副本未保存" : "未保存"}
       </span>

@@ -89,7 +89,11 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   const needsLoad = enabled && !record;
   const localError = feedback?.key === key ? feedback.error : undefined;
   const localStatus = feedback?.key === key ? feedback.status : undefined;
-  const active = enabled && panel?.key === key ? panel : undefined;
+  const canEditCopy = !!(key && canWrite && !previewing && target && "teamId" in target);
+  // A direct pencil click can precede the draft fetch. Keep retry available
+  // until recovery is complete, then resolve any conflicts before editing.
+  const requested = enabled && record && panel?.key === key ? panel : undefined;
+  const active = requested && record?.conflicts?.length ? { ...requested, kind: "compare" as const } : requested;
 
   useEffect(() => {
     if (key && new URLSearchParams(location.search).get("ownerEdit") === "1")
@@ -117,10 +121,14 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
   }, [key, cacheKey, canWrite, legacyPage, legacyHome, needsLoad, query, retry]);
 
   function open(kind: Panel, entry?: string) {
-    if (!enabled || busy || (!canWrite && kind !== "history") || (kind === "review" && !canPublish)) return;
-    if (!editing && kind !== "review" && kind !== "compare" && kind !== "history") return;
+    if (busy || (!canWrite && kind !== "history") || (kind === "review" && !canPublish)) return;
+    if (!enabled) {
+      if (kind !== "copy" || !canEditCopy) return;
+      markEditingInUrl(true);
+      setMode("edit");
+    } else if (!editing && kind !== "review" && kind !== "compare" && kind !== "history") return;
     if (active?.kind !== kind) panelStart.current = record?.working;
-    setPanel({ key, kind: record?.conflicts?.length ? "compare" : kind, entry });
+    setPanel({ key, kind, entry });
   }
 
   function remember(current: PageSnapshot<T>, working: T) {
@@ -256,7 +264,7 @@ export function useOwnerPageEditor<T extends Fields>(target?: OwnerContentTarget
     return JSON.stringify(record.published[name]) === JSON.stringify(record.working[name]) ? [] : [[field, record.working[name]]];
   })) as Partial<T> : undefined;
   return {
-    available: !!key, enabled, editing, canWrite, previewing, active, working, published: record?.published, changed, unsaved,
+    available: !!key, enabled, editing, canWrite, canEditCopy, previewing, active, working, published: record?.published, changed, unsaved,
     pending: pending.map(String),
     importPreviousDraft: record?.legacyKey && legacyPage && !unsaved ? importPreviousDraft : undefined,
     previewFields, authoringMode: canWrite && mode === "edit",
@@ -735,8 +743,8 @@ export function OwnerPageDrawer({ editor, ...props }: ({ editor: Editor<GuideFie
     if (panel.kind === "identity") body = <label>攻略名称<input required maxLength={120} value={fields.title} onChange={event => change({ title: event.target.value })} /></label>;
     if (panel.kind === "board") body = <label>棋盘名称<input required maxLength={120} value={fields.boardTitle} onChange={event => change({ boardTitle: event.target.value })} /></label>;
     if (panel.kind === "copy") body = <>
-      <label>全攻略进场说明<textarea rows={4} maxLength={1800} value={fields.opening} onChange={event => change({ opening: event.target.value })} /></label>
       <label>当前棋盘的运营<textarea rows={7} maxLength={6000} value={fields.notes} onChange={event => change({ notes: event.target.value })} /></label>
+      <label>全攻略进场说明<textarea rows={4} maxLength={1800} value={fields.opening} onChange={event => change({ opening: event.target.value })} /></label>
     </>;
     if (panel.kind === "layout") body = <OrderFields order={fields.blocks ?? [...guideContentBlocks]} labels={guideBlocks}
       onChange={blocks => change({ blocks: blocks as GuideFields["blocks"] })} />;

@@ -227,16 +227,19 @@ async function loadSingleItems({ unitApi, stars, cohort }: GearQuery) {
     if (counts.some((count, index) => count > baseline[index])) throw new Error("MetaTFT item sample exceeds its cohort");
     const mean = placementTotal(counts) / games;
     const rate = games / total;
-    let placementDelta: number | undefined;
+    const row: HeroItemSample = { itemId, games, mean, rate };
     if (total - games >= minGames) {
       // Match the MetaTFT hero page's standard-error adjustment and its cap
       // on the effective wearer count when a single item dominates the cohort.
-      const effective = rate > .85 ? total * (.85 + .1 * rate / 3) : games;
-      const without = (rankTotal - mean * effective) / (total - effective);
+      const capped = rate > .85;
+      const effective = capped ? total * (.85 + .1 * rate / 3) : games;
+      const referenceMean = (rankTotal - mean * effective) / (total - effective);
       const variance = counts.reduce((sum, count, index) => sum + count * (index + 1 - mean) ** 2, 0) / games;
-      placementDelta = mean + 1.282 * Math.sqrt(variance / games) - without;
+      const adjustment = 1.282 * Math.sqrt(variance / games);
+      row.placementDelta = mean + adjustment - referenceMean;
+      row.comparison = { referenceMean, adjustment, capped };
     }
-    rows.push({ itemId, games, mean, rate, placementDelta });
+    rows.push(row);
   }
   return rows.sort((a, b) => b.games - a.games || a.itemId.localeCompare(b.itemId)).slice(0, 6);
 }

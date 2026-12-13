@@ -36,7 +36,7 @@ function compatiblePlayerBackup(team: Team) {
   });
 }
 
-/** 有内容才算草稿：有棋子、写了备注或改过名字。空阵容不提示恢复。 */
+/** 手动切换阵容时，只在当前棋盘有未保存内容时提示。 */
 function meaningful(team: Team) {
   return (
     team.pieces.length > 0 ||

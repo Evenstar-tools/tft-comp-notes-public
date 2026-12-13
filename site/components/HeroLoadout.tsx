@@ -25,7 +25,17 @@ const lockableItems = [...itemMap.values()].filter(item =>
   item.category === "completed" && item.id !== "TFT_Item_ThiefsGloves" && sourceItems[item.id]?.pbeId
 );
 const lockableIds = new Set(lockableItems.map(item => item.id));
-const comparisonHint = "同星级、同为三件装的样本中，带此装备与没带此装备的均名差，按 MetaTFT 口径做样本修正。负数表示名次靠前。";
+const comparisonHint = "同星级三件装，比较带与不带这件装备的均名，按 MetaTFT 口径修正。负数更好。";
+
+function deltaHint(hero: string, stars: number, mean: number | undefined, comparison: HeroItemSample["comparison"], fallback: string) {
+  if (mean === undefined || !comparison) return fallback;
+  const { referenceMean, adjustment, capped } = comparison;
+  return [
+    stars + " 星" + hero + " · 三件装",
+    "携带均名 " + mean.toFixed(3) + " − " + (capped ? "高携带率修正基准 " : "未携带均名 ") + referenceMean.toFixed(3),
+    "样本修正 +" + adjustment.toFixed(3) + " · 负数更好",
+  ].join("\n");
+}
 
 export function HeroLoadout({ unit, items, gearSource, period, sectionId, params, update }: {
   unit: Unit; items: HeroItemSample[]; gearSource: HeroItemSource; period?: string; sectionId?: string;
@@ -122,7 +132,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
           {hasPlacementDelta && column("placementDelta", "名次差")}
           <th scope="col">携带率</th>
         </tr></thead>
-        <tbody>{sampledItems.map(({ itemId, item, games, mean, rate, placementDelta }) => {
+        <tbody>{sampledItems.map(({ itemId, item, games, mean, rate, placementDelta, comparison: detail }) => {
           if (!item) return null;
           const label = itemName(item);
           const lockable = supportsItemLock && lockableIds.has(itemId);
@@ -141,7 +151,8 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
             </div></th>
             <td>{formatGameCount(games)}</td>
             <td>{mean?.toFixed(2) ?? "—"}</td>
-            {hasPlacementDelta && <td>{placementDelta === undefined ? "—" : <HeroItemPlacementDelta value={placementDelta} hint={hint} />}</td>}
+            {hasPlacementDelta && <td>{placementDelta === undefined ? "—" : <HeroItemPlacementDelta
+              value={placementDelta} hint={deltaHint(unit.name, stars, mean, detail, hint)} />}</td>}
             <td>{typeof rate === "number" ? ratio.format(rate) : "—"}</td>
           </tr>;
         })}</tbody>
@@ -152,7 +163,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
             单件装备暂不可用。<button type="button" className="conditional-gear-more" onClick={() => setAttempt(value => value + 1)}>重试</button>
           </div>
           : <p className="hero-loadout-empty" role="status">暂无达到 {gearSource.minGames} 场的单件样本。</p>}
-      {orderBy === "placementDelta" && <p className="hero-loadout-empty">负数表示带这件装备的样本名次更靠前。</p>}
+      {orderBy === "placementDelta" && <p className="hero-loadout-empty">{hint}</p>}
     </section>
     {supportsBuilds && <div className="hero-loadout-builds" id={buildId} ref={builds}>
       <ConditionalGear lockedItems={supportsItemLock ? lockedItems : []} wearer={unit.id} fixedWearer period={period} selectedStars={supportsComparison ? stars : undefined} holdControl={supportsItemLock ?
