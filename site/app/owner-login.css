@@ -33,3 +33,10 @@
   border-radius: 6px;
 }
 .owner-login .helper { margin-block: 8px; }
+
+.owner-login .login-invitation { margin: 18px 0; padding-block: 12px; border-block: 1px solid var(--line); }
+.login-invitation summary { cursor: pointer; font-weight: 600; }
+.owner-login .invitation-link label { display: grid; gap: 8px; }
+.owner-login .invitation-link input { font-weight: 400; }
+.owner-login .invitation-link button { color: var(--accent); background: var(--raised); }
+.owner-login .invitation-link [role=alert] { margin: 0; }

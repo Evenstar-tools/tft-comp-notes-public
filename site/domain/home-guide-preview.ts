@@ -16,7 +16,7 @@ function previewBlocks(blocks: ContentBlock[]): ContentBlock[] {
     children?.length ? { ...block, children: previewBlocks(children) } : block);
 }
 
-// The list and quick-view board only need keys local to a read-only preview.
+// The list only needs keys local to a read-only preview.
 // Guide links keep their original section and team IDs.
 function previewBoard<T extends BoardSetup>(board: T): T {
   return {

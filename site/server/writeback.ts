@@ -2,7 +2,7 @@ import { feishuBoardIssue, isBoardCaption, isBoardScratchTitle, sameGeneratedSec
 import { mixedForms } from "@/domain/team";
 import type { Team } from "@/domain/types";
 import { matchesImageRatio, type PngSize } from "./png-size";
-import { ApiError, database, setting, setSetting } from "./access";
+import { ApiError, database, setting } from "./access";
 import {
   blockText,
   cacheMedia,
@@ -33,20 +33,39 @@ interface Pending {
   insert?: { parentId: string; index: number; revision: number };
   updateToken?: string;
 }
-export async function writeTeam(team: Team, sectionId: string, image: Blob, size: PngSize) {
+export async function writeTeam(team: Team, sectionId: string, image: Blob, size: PngSize, ownerId: string) {
   const issue = feishuBoardIssue(team);
   if (issue) throw new ApiError(400, issue);
   if (mixedForms(team.pieces)) throw new ApiError(400, "请先为阿卡丽选择一种形态并保存");
   const now = Date.now();
   const lockId = crypto.randomUUID();
-  const lock = await database()
+  const leaseMs = 180_000;
+  const db = database();
+  const lock = await db
     .prepare(
       "INSERT INTO settings(key,value) VALUES('feishu_lock',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE CAST(json_extract(settings.value,'$.expires') AS INTEGER)<?",
     )
-    .bind(JSON.stringify({ id: lockId, expires: now + 180000 }), now)
+    .bind(JSON.stringify({ id: lockId, teamId: team.id, expires: now + leaseMs }), now)
     .run();
   if (!lock.meta.changes)
     throw new ApiError(409, "另一项飞书操作正在进行，请稍后重试");
+  // A newer save can win between the API's initial read and acquiring this lock.
+  // Never resume an expired lease, even if no other worker has replaced it yet.
+  // All following writes use changes() to commit only when renewal succeeded.
+  const guarded = async (...writes: ReturnType<typeof db.prepare>[]) => {
+    const at = Date.now();
+    const lease = db.prepare(
+      `UPDATE settings SET value=json_set(value,'$.expires',?)
+       WHERE key='feishu_lock' AND json_extract(value,'$.id')=? AND json_extract(value,'$.expires')>?
+       AND EXISTS (SELECT 1 FROM teams WHERE id=? AND owner_id=? AND revision=?)`,
+    ).bind(at + leaseMs, lockId, at, team.id, ownerId, team.revision);
+    const [result] = await db.batch([lease, ...writes]);
+    if (!result.meta.changes) throw new ApiError(409, "阵容版本已变化或写回已超时，请核对云端版本后重试");
+  };
+  const saveBinding = (binding: Binding) => db.prepare(
+    `INSERT INTO settings(key,value) SELECT ?,? WHERE changes()=1
+     ON CONFLICT(key) DO UPDATE SET value=excluded.value`,
+  ).bind(`binding:${team.id}`, JSON.stringify(binding));
   const jobId = `write:${team.id}:${team.revision}`;
   const caption = team.name.trim().replace(/\s+/g, " ");
   try {
@@ -64,13 +83,31 @@ export async function writeTeam(team: Team, sectionId: string, image: Blob, size
       throw new ApiError(409, "两块生成图文与所选章节不一致。请在飞书确认位置，再选择图文当前所在的章节");
     if (binding && sectionId !== binding.sectionId && section.block_type !== 4)
       throw new ApiError(409, "移动图文后，请选择当前所在的二级阵容标题");
-    const previousJob = await database()
+    const previousJob = await db
       .prepare("SELECT status,detail FROM sync_jobs WHERE id=?")
       .bind(jobId)
       .first<{ status: string; detail: string }>();
     const pending: Pending = previousJob && previousJob.status !== "success"
       ? JSON.parse(previousJob.detail)
       : { clientToken: crypto.randomUUID(), text: caption, sectionId };
+    const lastUnconfirmed = async (): Promise<Pending | undefined> => {
+      const row = await db.prepare(
+        `SELECT status,detail FROM sync_jobs WHERE kind='writeback' AND id GLOB ? AND id<>?
+         ORDER BY updated_at DESC LIMIT 1`,
+      ).bind(`write:${team.id}:*`, jobId).first<{ status: string; detail: string }>();
+      return row && row.status !== "success" ? JSON.parse(row.detail) : undefined;
+    };
+    if (!binding && !pending.insert) {
+      // A lost create response can outlive a save. Replay the original request
+      // with its original revision/token, never infer a binding from the title.
+      const prior = await lastUnconfirmed();
+      if (prior?.insert && !prior.textId) {
+        pending.insert = prior.insert;
+        pending.clientToken = prior.clientToken;
+        pending.text = prior.text;
+        pending.sectionId = prior.sectionId;
+      }
+    }
     if (pending.sectionId !== sectionId && !binding)
       throw new ApiError(409, "上次写入尚未完成，请先选择原阵容标题继续核验");
     // Site corrections can change the reference board without changing the author's revision.
@@ -86,25 +123,17 @@ export async function writeTeam(team: Team, sectionId: string, image: Blob, size
         pending.imageToken = actualToken;
         pending.imageSize = originalSize;
         if (actualText === caption && matchesImageRatio(actualImage, originalSize)) {
-          if (binding.expectedText !== caption || !binding.imageSize) await setSetting(`binding:${team.id}`,
-            JSON.stringify({ ...binding, expectedText: caption, imageSize: pending.imageSize }));
+          await guarded(saveBinding({ ...binding, expectedText: caption, imageSize: pending.imageSize }));
           return { url: `https://my.feishu.cn/docx/${documentId()}`, unchanged: true };
         }
       }
     }
-    const saveJob = async (status: string) => {
-      await database()
-        .prepare(
-          "INSERT INTO sync_jobs(id,kind,status,detail,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status,detail=excluded.detail,updated_at=excluded.updated_at",
-        )
-        .bind(
-          jobId,
-          "writeback",
-          status,
-          JSON.stringify(pending),
-          new Date().toISOString(),
-        )
-        .run();
+    const saveJob = (status: "running" | "failed" | "success", link?: Binding) => {
+      const job = db.prepare(
+        `INSERT INTO sync_jobs(id,kind,status,detail,updated_at) SELECT ?,?,?,?,? WHERE changes()=1
+         ON CONFLICT(id) DO UPDATE SET status=excluded.status,detail=excluded.detail,updated_at=excluded.updated_at`,
+      ).bind(jobId, "writeback", status, JSON.stringify(pending), new Date().toISOString());
+      return link ? guarded(job, saveBinding(link)) : guarded(job);
     };
     // Before captions, the visible marker identified interrupted insertions.
     // Caption-only insertions instead replay the original idempotent create request.
@@ -148,7 +177,6 @@ export async function writeTeam(team: Team, sectionId: string, image: Blob, size
           expectedText: pending.text,
           imageToken: imageBlock.image?.token ?? "",
         };
-        await setSetting(`binding:${team.id}`, JSON.stringify(binding));
       }
     }
     // Recover an existing generated region before applying the new-heading rule.
@@ -168,11 +196,18 @@ export async function writeTeam(team: Team, sectionId: string, image: Blob, size
         !matchesPending &&
         (!isBoardCaption(actualCaption, binding.expectedText, team.id) ||
           (actualImage?.image?.token ?? "") !== binding.imageToken)
-      )
-        throw new ApiError(
-          409,
-          "生成区域在飞书中被修改或删除。为保留修改，已停止覆盖；可复制为新阵容后重新写入。",
-        );
+      ) {
+        // A prior PATCH may be visible despite its lost response. Verify both
+        // blocks and the exact remote content; never reuse its image as this save.
+        const prior = previousJob?.status === "success" ? undefined : await lastUnconfirmed();
+        if (!prior?.imageToken || prior.sectionId !== sectionId || prior.textId !== binding.textId ||
+            prior.imageId !== binding.imageId || prior.text !== actualCaption || prior.imageToken !== actualImage?.image?.token)
+          throw new ApiError(
+            409,
+            "生成区域在飞书中被修改或删除。为保留修改，已停止覆盖；可复制为新阵容后重新写入。",
+          );
+        binding = { ...binding, expectedText: actualCaption, imageToken: prior.imageToken };
+      }
       pending.textId = binding.textId;
       pending.imageId = binding.imageId;
     }
@@ -217,9 +252,10 @@ export async function writeTeam(team: Team, sectionId: string, image: Blob, size
         expectedText: pending.text,
         imageToken: "",
       };
-      await setSetting(`binding:${team.id}`, JSON.stringify(binding));
     }
-    await saveJob("running");
+    // After an insert replay the current save can have a new title.
+    pending.text = caption;
+    await saveJob("running", binding ?? undefined);
     // Older interrupted uploads have no dimensions. If not applied yet, replace
     // that upload so the pixel dimensions always belong to the token being used.
     const attachedToken = doc.blocks.find(block => block.block_id === pending.imageId)?.image?.token;
@@ -297,33 +333,30 @@ export async function writeTeam(team: Team, sectionId: string, image: Blob, size
     )
       throw new ApiError(502, "飞书写回后核验未通过，请重试以继续核验");
     await cacheMedia(pending.imageToken!);
-    await setSetting(
-      `binding:${team.id}`,
-      JSON.stringify({
-        sectionId,
-        textId: pending.textId,
-        imageId: pending.imageId,
-        expectedText: caption,
-        imageToken: pending.imageToken,
-        imageSize: pending.imageSize,
-        team,
-      }),
-    );
-    await saveJob("success");
+    await saveJob("success", {
+      sectionId,
+      textId: pending.textId!,
+      imageId: pending.imageId!,
+      expectedText: caption,
+      imageToken: pending.imageToken!,
+      imageSize: pending.imageSize,
+      team,
+    });
     return {
       url: `https://my.feishu.cn/docx/${documentId()}`,
       revision: readback.revision_id,
     };
   } catch (error) {
-    await database()
+    await db
       .prepare(
-        "UPDATE sync_jobs SET status='failed',updated_at=? WHERE id=? AND status<>'success'",
+        `UPDATE sync_jobs SET status='failed',updated_at=? WHERE id=? AND status<>'success'
+         AND EXISTS (SELECT 1 FROM settings WHERE key='feishu_lock' AND json_extract(value,'$.id')=?)`,
       )
-      .bind(new Date().toISOString(), jobId)
+      .bind(new Date().toISOString(), jobId, lockId)
       .run();
     throw error;
   } finally {
-    await database()
+    await db
       .prepare(
         "DELETE FROM settings WHERE key='feishu_lock' AND json_extract(value,'$.id')=?",
       )

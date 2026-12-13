@@ -105,6 +105,23 @@ test("a patch search matches aliases inside the selected category and keeps old/
   assert.equal(isVersionUpdate({ ...intro, blocks: [{ type: "quote", children: [{ text: "更新预览" }, { text: "待编辑" }] }] }), false);
 });
 
+test("patch details keep equal-cost units in source order and do not discard unpriced objects", () => {
+  const row = unit => ({ unit, name: "更新 " + unit, values: [] });
+  const patch = { groups: {
+    弈子: ["special", "smeech", "zeri", "illaoi", "gwen", "unknown"].map(row),
+    解锁: ["smeech", "illaoi"].map(row),
+  } };
+  const { units } = JSON.parse(readFileSync(new URL("../data/season.json", import.meta.url), "utf8"));
+  const byId = new Map(units.map(unit => [unit.id, unit]));
+  const details = findPatchObjects(patch, "", "更新", byId, "cost");
+  assert.deepEqual(details.map(({ object, cost }) => [object.unit, cost]), [
+    ["illaoi", 2], ["zeri", 5], ["gwen", 5], ["smeech", 7], ["special", undefined], ["unknown", undefined],
+    ["smeech", undefined], ["illaoi", undefined],
+  ]);
+  assert.deepEqual(findPatchObjects(patch, "弈子", "gwen", byId, "cost").map(row => row.cost), [5]);
+  assert.equal(findPatchObjects(patch, "弈子", "", byId)[0].object.unit, "special");
+});
+
 test("patch highlights split leading focus labels and current patch impacts stay concise and valid", () => {
   assert.deepEqual(splitHighlightLine("解锁：史密奇上调至 9 个非唯一羁绊。"), {
     label: "解锁",

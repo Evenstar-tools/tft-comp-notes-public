@@ -79,6 +79,10 @@ async function withPlayerStorage<T>(action: (storage: Storage) => T): Promise<T>
   return locks ? await locks.request(prefix + "write", perform) : perform();
 }
 
+export function readPlayerTeam(id: string, raw = window.localStorage.getItem(prefix + id)) {
+  return readTeam(raw, prefix + id);
+}
+
 export function readPlayerTeams(): Team[] {
   try {
     const storage = window.localStorage;
@@ -208,8 +212,8 @@ export async function importPlayerTeams(
   try {
     return await withPlayerStorage(storage => {
       const written: { key: string; value: string }[] = [];
+      const importedAt = Date.now();
       let copies = 0;
-      const updatedAt = new Date().toISOString();
       try {
         for (const source of teams) {
           let id = source.id;
@@ -220,7 +224,9 @@ export async function importPlayerTeams(
             id, name: copy ? source.name.slice(0, 75) + " · 副本" : source.name,
             category: source.category, notes: source.notes, pieces: source.pieces,
             instrumentPositions: source.instrumentPositions, mainStage: source.mainStage,
-            stages: source.stages, revision: 1, updatedAt,
+            stages: source.stages, revision: 1,
+            // Preserve edit order, but a fast source clock must not hide the next local save.
+            updatedAt: Date.parse(source.updatedAt) > importedAt ? new Date(importedAt - 1).toISOString() : source.updatedAt,
           };
           if (source.posterFormat === "full" || source.posterFormat === "quick") imported.posterFormat = source.posterFormat;
           if (typeof source.webTitle === "string") imported.webTitle = source.webTitle;

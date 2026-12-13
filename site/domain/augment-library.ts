@@ -1,4 +1,6 @@
-import type { Unit } from "./types";
+import type { Item, Unit } from "./types";
+import type { HeroAugment } from "./hero-augments";
+import { itemAliases } from "./roster-import.ts";
 import { unitSearchNames } from "./unit-search.mjs";
 import { isLiveLaunchTransition, isOfficialEdition, sameEdition, type ActivePatchVersion } from "./version-updates.ts";
 import { normalizeRank } from "./rank-scope.mjs";
@@ -234,6 +236,48 @@ export function validAugmentReturn(value: unknown) {
   if (url.pathname === "/augments" && (!url.hash || /^#augment-card-[\w-]+$/.test(url.hash))) return value;
 }
 export const isBronzeAugment = (id: string) => id === "DA_BronzeForLifeI" || id === "DA_BronzeForLifeII";
-export const augmentSearchText = (entry: AugmentEntry, guide?: AugmentGuide, unit?: Unit) =>
-  normalizeAugmentQuery([entry.name, entry.english, entry.effect, keywords[entry.apiName], guide?.title,
-    ...(unit ? unitSearchNames(unit) : [])].filter(Boolean).join(" "));
+
+const kindNames: Record<string, string> = { regular: "通用强化", hero: "英雄专属", trait: "羁绊强化" };
+const searchFields = (values: (string | undefined)[]) => values
+  .filter((value): value is string => !!value).map(normalizeAugmentQuery).join("\n");
+
+export function augmentSearchIndex(entry: AugmentEntry, items: ReadonlyMap<string, Item>, guide?: AugmentGuide,
+  unit?: Unit, hero?: HeroAugment) {
+  const effect = hero?.effect ?? entry.effect;
+  const text = searchFields([entry.name, entry.english, keywords[entry.apiName], guide?.title, effect,
+    hero?.label, hero?.ability, hero?.role, entry.rarity, kindNames[entry.kind], ...entry.rounds,
+    ...(unit ? unitSearchNames(unit) : []),
+    /免费(?:的)?(?:商店)?刷新/.test(effect) ? "免费D 免费刷新" : undefined]);
+  const builds = hero?.gear.map(build => ({
+    build, text: searchFields(build.items.flatMap(id => {
+      const name = items.get(id)?.name;
+      return name ? [name, ...Object.keys(itemAliases).filter(alias => itemAliases[alias] === name)] : [];
+    })),
+  })) ?? [];
+  return { entry, text, builds };
+}
+
+type AugmentIndex = ReturnType<typeof augmentSearchIndex>;
+type CatalogOptions = { q?: string; tier?: string; round?: string; kind?: string };
+export function filterAugments(index: AugmentIndex[], filters: CatalogOptions) {
+  const { q, tier, round, kind } = filters;
+  const terms = q?.split(/[\s，、,]+/).map(normalizeAugmentQuery).filter(Boolean) ?? [];
+  const rows = [];
+  for (const { entry, text, builds } of index) {
+    if (tier && entry.rarity !== tier || round && !entry.rounds.includes(round) || kind && entry.kind !== kind) continue;
+    // Every remaining keyword must match the same build, never a mix of recommended and alternate items.
+    const gearTerms = terms.filter(term => !text.includes(term));
+    const gear = builds.find(candidate => gearTerms.every(term => candidate.text.includes(term)))?.build;
+    if (gearTerms.length && !gear) continue;
+    rows.push({ entry, gear });
+  }
+  return rows;
+}
+
+export function augmentRelaxations(index: AugmentIndex[], filters: CatalogOptions) {
+  return (["round", "tier", "kind", "q"] as const).flatMap(key => {
+    if (!filters[key]) return [];
+    const count = filterAugments(index, { ...filters, [key]: undefined }).length;
+    return count ? [{ key, count }] : [];
+  });
+}

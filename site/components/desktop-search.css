@@ -1,0 +1,17 @@
+.desktop-search-keys, .site-search-trigger kbd, .desktop-result-types { display: none; }
+@media (min-width: 1000px) {
+  .site-search-dialog { width: min(850px, 85vw); }
+  .task-page .site-search-page { width: min(100%, 1100px); margin-inline: auto; }
+  .desktop-search-keys {
+    display: flex; color: var(--muted); font-size: 14px; gap: 20px; background: var(--panel); border-top: 1px solid var(--line);
+    padding: 8px 18px; border-radius: 0 0 10px 10px;
+  }
+  .desktop-result-types { display: flex; align-items: center; flex-wrap: wrap; padding: 10px 16px 0; gap: 6px; }
+  .desktop-result-types button { border: 1px solid transparent; color: var(--muted); min-height: 36px; padding: 5px 12px; background: none; }
+  .desktop-result-types button:is([aria-pressed=true],:hover) { background: var(--raised); border-color: var(--line); color: var(--accent); }
+  .desktop-result-types span { margin-left: 5px; font-variant-numeric: tabular-nums; }
+}
+@media (min-width: 1280px) {
+  .masthead-tools .site-search-trigger { display: flex; align-items: center; gap: 6px; padding-inline: 6px; }
+  .site-search-trigger kbd { display: inline-block; border-radius: 4px; border: 1px solid var(--line); padding: 1px 5px; color: var(--muted); font: 13px/1.45 system-ui; }
+}

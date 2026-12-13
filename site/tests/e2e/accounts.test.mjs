@@ -40,20 +40,25 @@ test("账号：站主与成员登录、退出、一次性邀请及发布权限",
         const panel = member.getByRole("region", { name: "网页攻略", exact: true });
         const openGuide = panel.getByRole("button", { name: "打开 " + guideTitle, exact: true });
         await openGuide.waitFor();
-        assert.equal(await panel.getByRole("link", { name: "去编辑器新建", exact: true }).count(), 0, label);
-        assert.equal(await panel.getByRole("button", { name: "不用编辑器，从阵容库组一篇多棋盘攻略", exact: true }).count(), 0, label);
+        assert.equal(await panel.getByRole("button", { name: "从阵容库新建攻略", exact: true }).count(), 0, label);
         await openGuide.click();
         await panel.getByRole("heading", { name: guideTitle, exact: true }).waitFor();
         const history = panel.getByRole("region", { name: "编辑历史" });
         await history.getByRole("button", { name: "历史", exact: true }).click();
         await history.getByRole("button", { name: /发布/ }).waitFor();
         assert.equal(await member.getByRole("button", { name: "发布上线", exact: true }).count(), 0, label);
-        const { revision } = await api(member, "/api/web-guides?slug=" + encodeURIComponent(publishedSlug));
+        const { revision, draft } = await api(member, "/api/web-guides?slug=" + encodeURIComponent(publishedSlug));
+        const reading = panel.getByRole("region", { name: "攻略草稿" });
+        await reading.getByText(draft.summary, { exact: true }).waitFor();
+        await reading.getByRole("heading", { name: /默认棋盘/ }).waitFor();
+        await reading.getByText(/艾希 · .*主C/).waitFor();
+        await panel.getByRole("region", { name: "发布前检查" }).waitFor();
+        assert.equal(await reading.getByRole("textbox").count(), 0, label);
         await api(member, "/api/web-guides", {
           method: "POST", data: { action: "publish", slug: publishedSlug, revision, confirmWarnings: false }, status: 403,
         });
 
-        await tabs.getByRole("button", { name: "飞书待发布章节" }).click();
+        await tabs.getByRole("button", { name: "飞书预览" }).click();
         await member.getByText("当前身份可以查看，发布、同步和恢复需要「发布」身份。").waitFor();
         assert.equal(await member.getByRole("button", { name: "同步飞书草稿" }).count(), 0);
       }

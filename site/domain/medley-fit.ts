@@ -57,6 +57,17 @@ export type MedleyGuideFit = FitBoard & {
   openingBoard: MedleyBoardPiece[];
 };
 
+export function medleyTransition(fit: MedleyGuideFit) {
+  if (!fit.openingBoard.length) return;
+  const opening = new Set(fit.openingBoard.map(piece => piece.unitId));
+  const final = new Set(fit.finalBoard.map(piece => piece.unitId));
+  return {
+    keep: [...opening].filter(id => final.has(id)),
+    remove: [...opening].filter(id => !final.has(id)),
+    add: [...final].filter(id => !opening.has(id)),
+  };
+}
+
 export type MedleyCatalogVerification = {
   checkedOn: string;
   sources: { label: string; href: string }[];

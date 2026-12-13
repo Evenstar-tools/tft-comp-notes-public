@@ -16,7 +16,6 @@ import {
   sanitizeAnalyticsPayload,
   type AnalyticsPayload,
   type GuideEntrySource,
-  type GuideViewMode,
   type RumRuntimeConfig,
   type SearchResultState,
   type SearchResultType,
@@ -277,26 +276,21 @@ export function trackPageView(pathname?: string, search?: string): string | null
 
 export function trackGuideView(input: {
   guideId: string;
-  mode: GuideViewMode;
-  source?: GuideEntrySource;
   returnTo?: string | null;
 }) {
   if (!isPublicId(input.guideId)) return;
-  const recordedSource = input.mode === "detail" ? consumeGuideEntry(input.guideId) : null;
-  const entrySource =
-    input.source ??
-    resolveGuideEntrySource({
-      recordedSource,
-      returnTo: input.returnTo,
-      referrer: typeof document !== "undefined" ? document.referrer || "" : "",
-      currentHost: typeof window !== "undefined" ? window.location.hostname : "",
-      allowedHosts: runtimeConfig.allowedHosts,
-    });
+  const entrySource = resolveGuideEntrySource({
+    recordedSource: consumeGuideEntry(input.guideId),
+    returnTo: input.returnTo,
+    referrer: typeof document !== "undefined" ? document.referrer || "" : "",
+    currentHost: typeof window !== "undefined" ? window.location.hostname : "",
+    allowedHosts: runtimeConfig.allowedHosts,
+  });
 
   sendAnalyticsEvent({
     name: "guide_view",
     ext1: input.guideId,
-    ext2: input.mode,
+    ext2: "detail",
     ext3: entrySource,
   });
 }

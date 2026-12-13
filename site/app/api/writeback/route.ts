@@ -3,6 +3,7 @@ import { recordAudit } from "@/server/auth/audit";
 import { writeTeam } from "@/server/writeback";
 import { readPngSize } from "@/server/png-size";
 import { readSavedTeam } from "@/server/teams";
+import { mediaStore } from "@/server/runtime-media";
 export async function POST(request: Request) {
   try {
     const user = await requirePermission(request, "publish");
@@ -32,7 +33,13 @@ export async function POST(request: Request) {
       .first<{ body: string; revision: number }>();
     if (!row || row.revision !== revision)
       throw new ApiError(409, "请先保存当前阵容，再更新飞书");
-    const result = await writeTeam(readSavedTeam(row), sectionId, image, size);
+    const team = readSavedTeam(row);
+    if (!sectionId || team.sectionId !== sectionId) throw new ApiError(409, "章节已变化，请先保存所选章节");
+    // Fail before inserting any blocks if the active backend cannot cache this poster.
+    const limit = mediaStore().maxObjectBytes;
+    if (limit && image.size > limit)
+      throw new ApiError(413, `图片超过当前存储上限 ${limit / 1024 / 1024} MiB，请精简一图流后再写回`);
+    const result = await writeTeam(team, sectionId, image, size, user.userId);
     await recordAudit(user, "feishu.writeback", `section:${sectionId}`, "把排阵写回了飞书文档");
     return Response.json(result);
   } catch (error) {

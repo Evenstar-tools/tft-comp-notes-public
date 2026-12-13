@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import catalog from "../data/augment-catalog.json" with { type: "json" };
+import season from "../data/season.json" with { type: "json" };
+import { heroAugmentsById } from "../domain/hero-augments.ts";
+import { augmentRelaxations, augmentSearchIndex, filterAugments } from "../domain/augment-library.ts";
 import { augmentCardId, augmentStatsContext, augmentTableRows, compareAugmentRows, currentAugmentEdition, currentSelectionSnapshot,
   matchSelectionEntry, rankedAugmentBatchMatches, selectionSnapshots, validAugmentReturn } from "../domain/augment-library.ts";
 
@@ -100,4 +104,22 @@ test("identically named variants identify their real selection rounds in the sam
   const box = { name: "盲盒", english: "Blind Box", rarity: "银色", apiName: "Box" };
   const boxes = ["2-1","3-2","4-2"].map(round => ({...box, id: round, rounds: [round]}));
   assert.deepEqual(augmentTableRows(boxes).map(row => row.variantLabel), ["2-1 可选","3-2 可选","4-2 可选"]);
+});
+
+test("equipment aliases must match one hero build, not a mix of alternate loadouts", () => {
+  const items = new Map(season.items.map(item => [item.id, item]));
+  const index = catalog.rows.map(entry => {
+    const hero = heroAugmentsById.get(entry.apiName);
+    const unit = hero && season.units.find(unit => unit.id === hero.unitId);
+    return augmentSearchIndex(entry, items, undefined, unit, hero);
+  });
+  const matches = q => filterAugments(index, { q });
+  assert.equal(matches("安妮 法爆")[0]?.entry.apiName, "DA_Annie19_HeroAugment");
+  assert.equal(matches("凯南 正义")[0]?.gear.label, "六护卫");
+  assert.deepEqual(matches("凯南 蓝霸符 正义"), []);
+  assert.ok(matches("免费D").some(row => row.entry.name === "贸易中心"));
+  assert.deepEqual(matches("免费D"), matches("免费刷新"));
+  const heroCount = matches("英雄专属").length;
+  const relaxed = augmentRelaxations(index, { kind: "hero", round: "3-2" });
+  assert.equal(relaxed.find(option => option.key === "round")?.count, heroCount);
 });

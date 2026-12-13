@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertNoHorizontalOverflow, goto, guidePath, manageTabs, mobile, signIn } from "./support/browser.mjs";
+import { assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
 test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢出", async t => {
@@ -14,6 +14,12 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await guest.locator(".guide-result").first().waitFor();
     await assertNoHorizontalOverflow(guest);
     const archive = guest.getByRole("navigation", { name: "攻略分类" });
+    await archive.getByRole("link", { name: "英雄强化", exact: true }).click();
+    await guest.waitForURL(url => url.searchParams.get("view") === "hero-augments");
+    await archive.getByRole("link", { name: "数据对照", exact: true }).click();
+    await guest.waitForURL(url => url.searchParams.get("sort") === "mean");
+    await archive.getByRole("link", { name: "常规阵容", exact: true }).click();
+    await guest.waitForURL(url => url.searchParams.get("sort") === "category");
     await archive.getByRole("link", { name: "最新", exact: true }).click();
     const latestSelector = ".guide-sections .guide-result-main";
     const latest = guest.locator(latestSelector);
@@ -52,12 +58,19 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     assert.equal(await evelynn.getAttribute("data-core"), "副C");
     const evelynnItems = ["TFT_Item_UnstableConcoction", "TFT_Item_JeweledGauntlet", "TFT_Item_RabadonsDeathcap"];
     assert.deepEqual(await cardItems(evelynn), evelynnItems);
-    await rerollCard.getByRole("button", { name: /快看棋盘/ }).click();
-    const quickEvelynn = rerollCard.locator('.guide-quick-view li[data-unit-id="evelynn"]');
-    await quickEvelynn.getByText("副C · 3 星", { exact: true }).waitFor();
-    assert.deepEqual(await cardItems(quickEvelynn), evelynnItems);
+    const rerollTeam = await rerollCard.locator(".guide-result-main").getAttribute("data-home-board");
+    await evelynn.click();
+    await guest.locator(`[data-guide-team-id="${rerollTeam}"]`).waitFor();
     await assertNoHorizontalOverflow(guest);
+    await guest.goBack();
+    await evelynn.waitFor();
+    assert.equal(await guest.getByRole("searchbox", { name: "搜索阵容" }).inputValue(), "非主流奇亚娜伊芙琳");
 
+    await guest.addInitScript(() => {
+      window.addEventListener("guide-navigation-change", () => {
+        document.documentElement.dataset.homeNavigationReady = "true";
+      }, { once: true });
+    });
     for (const [width, columns] of [[390, 4], [320, 3]]) {
       await guest.setViewportSize({ ...mobile, width });
       await goto(guest, "/?view=tier-wall");
@@ -66,17 +79,61 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       assert.equal(await tierGrid.evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length), columns);
       await assertNoHorizontalOverflow(guest, width);
 
-      await guest.getByRole("link", { name: "神器榜", exact: true }).click();
+      await guest.getByRole("link", { name: "阵容趋势", exact: true }).click();
       await guest.locator("#artifact-trends").waitFor();
       assert.equal(new URL(guest.url()).searchParams.get("view"), "comp-trends");
-      // Old #comp-trends links land on the ranking, which lists at least one artifact.
-      assert.equal(await guest.locator("#comp-trends #artifact-trends .artifact-trend-entry").count() > 0, true);
-      // The comp trend chart is paused; only the artifact ranking remains on this tab.
-      assert.equal(await guest.locator(".comp-trend-panel").count(), 0);
+      assert.ok(await guest.locator("#artifact-trends .artifact-trend-entry").count());
+      const panel = guest.getByRole("region", { name: "阵容趋势" });
+      await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+      const plot = panel.getByRole("slider", { name: /对比阵容走势/ });
+      await plot.waitFor();
+      if (width === 390) {
+        assert.equal(await plot.locator(".trend-curve").count(), 5);
+        await panel.getByRole("button", { name: "前 10 套" }).click();
+        await plot.locator(".trend-curve").nth(9).waitFor();
+        assert.equal(await panel.getByRole("button", { name: "表现分", pressed: true }).count(), 1);
+        const end = panel.locator(".trend-end").last();
+        await end.click();
+        const lastCurve = plot.locator(".trend-curve").last();
+        const endpoint = () => lastCurve.locator("circle").last().evaluate(el => [el.getAttribute("cx"), el.getAttribute("cy")]);
+        const before = await endpoint();
+        await panel.getByRole("button", { name: "实测", exact: true }).click();
+        await panel.getByRole("button", { name: "实测", pressed: true }).waitFor();
+        assert.equal(await plot.locator(".trend-curve").count(), 10);
+        assert.equal(await plot.locator(".trend-curve path[d*='C']").count(), 0);
+        assert.deepEqual(await endpoint(), before);
+        await panel.getByRole("button", { name: "平滑", exact: true }).click();
+        await panel.getByRole("button", { name: "平滑", pressed: true }).waitFor();
+        assert.equal(await panel.locator(".trend-row[aria-expanded=true]").count(), 1);
+        await end.click();
+        await plot.press("ArrowLeft");
+        await panel.locator(".trend-plot-header time").waitFor();
+        await plot.press("Escape");
+        await panel.getByRole("button", { name: "自选阵容" }).click();
+        const dialog = guest.getByRole("dialog", { name: "自选阵容" });
+        await dialog.getByRole("checkbox").first().check();
+        await dialog.locator(".trend-chosen button").first().click();
+        assert.equal(await dialog.locator("input:checked").count(), 0);
+        await dialog.getByRole("checkbox").first().check();
+        await dialog.getByRole("checkbox").nth(1).check();
+        await dialog.getByRole("button", { name: "查看走势" }).click();
+        await plot.locator(".trend-curve").nth(2).waitFor({ state: "detached" });
+        assert.equal(await plot.locator(".trend-curve").count(), 2);
+      }
+      await panel.getByRole("button", { name: "登顶率", exact: true }).click();
+      await panel.getByRole("button", { name: "登顶率", pressed: true }).waitFor();
+      assert.equal(await plot.locator(".trend-curve").count(), width === 390 ? 2 : 5);
+      const firstRow = panel.locator(".trend-row").first();
+      await firstRow.click();
+      const history = panel.locator(".trend-history");
+      assert.equal(await firstRow.locator(".trend-value").innerText(), await history.locator("tbody td[data-active=true]").first().innerText());
+      await assertNoHorizontalOverflow(guest, width);
+      await panel.getByRole("link", { name: "神器榜", exact: true }).click();
+      await guest.waitForURL(url => url.hash === "#artifact-trends");
       assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);
       await assertNoHorizontalOverflow(guest, width);
       const outOfBounds = await guest.locator([
-        ".artifact-trend-header", ".artifact-trend-list",
+        ".comp-trend-header", ".trend-grid", ".trend-history", ".artifact-trend-header", ".artifact-trend-list",
       ].join(",")).evaluateAll(nodes => nodes.filter(node => {
         const rect = node.getBoundingClientRect();
         return rect.left < 0 || rect.right > document.documentElement.clientWidth || node.scrollWidth > node.clientWidth + 1;
@@ -125,9 +182,6 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
 
     const owner = await site.newPage("mobile-owner", { viewport: mobile });
     await signIn(owner);
-    await owner.getByText("暂无已保存的网页草稿。").waitFor();
-    await assertNoHorizontalOverflow(owner);
-    await manageTabs(owner).getByRole("button", { name: "网页攻略" }).click();
     await owner.getByText("还没有网页攻略。").waitFor();
     await assertNoHorizontalOverflow(owner);
   });

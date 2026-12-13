@@ -641,10 +641,12 @@
 .editor-guide-source small {font-size:.75rem;color:var(--muted);white-space:nowrap;}
 .editor-guide-source a {display:inline-flex;align-items:center;min-height:32px;color:var(--accent);font-weight:650;white-space:nowrap;}
 .editor-guide-source > .editor-guide-source-actions {align-items:center;justify-content:flex-end;gap:4px 8px;}
-.editor .tb-publish-board .guide-save-compact {display:none;}
+.editor .tb-publish-guide { order: 4; min-height: 36px; }
+.editor .feishu-menu { border-block-start: 1px solid var(--line); margin-block-start: 4px; }
+.editor .feishu-details { padding-inline: 10px; }
+.editor .feishu-menu .menu-item[aria-expanded=true] > svg:last-child { rotate: .5turn; }
 @media (max-width:760px) {
-  .editor .tb-publish-board .guide-save-full,.editor .tb-publish-board svg {display:none;}
-  .editor .tb-publish-board .guide-save-compact {display:inline;}
+  .editor .editor-toolbar .tb-publish-guide { grid-column: 1 / -1; min-height: 38px; }
   .editor-guide-source {
     display: flex;
     flex-wrap: wrap;
@@ -676,4 +678,20 @@
     font-size: .875rem;
   }
   .editor-guide-source-toggle[aria-expanded="true"] > svg { rotate: .5turn; }
+}
+
+@media (min-width: 921px) {
+  .editor .board-panel .panel-head { flex-wrap: wrap; }
+}
+
+.editor .team-library-search {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-block: 5px;
+  padding: 6px 9px;
+  color: var(--text);
+  background: var(--panel);
+  font-size: 14px;
 }

@@ -4,10 +4,12 @@ export function SaveState({
   busy,
   dirty,
   saved,
+  copy = false,
 }: {
   busy: boolean;
   dirty: boolean;
   saved: boolean;
+  copy?: boolean;
 }) {
   if (busy)
     return (
@@ -20,14 +22,14 @@ export function SaveState({
     return (
       <span className="save-state is-dirty" title="修改已留在本浏览器，保存后写入云端">
         <i aria-hidden />
-        未保存
+        {copy ? "副本未保存" : "未保存"}
       </span>
     );
   if (saved)
     return (
       <span className="save-state is-saved">
         <Check size={12} aria-hidden />
-        已保存
+        {copy ? "副本已保存" : "已保存"}
       </span>
     );
   return null;

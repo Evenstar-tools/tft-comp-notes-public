@@ -575,7 +575,6 @@
   body:has(.library-columns.is-matrix) {height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   body:has(.library-columns.is-matrix)>.site-header {flex:none}
   body:has(.library-columns.is-matrix) .page-shell {display:flex;flex-direction:column;flex:1;min-height:0;width:100%;padding:8px 8px 6px;overflow:hidden}
-  body:has(.library-columns.is-matrix) .site-footer {display:none}
   .page-shell:has(.is-matrix) .library-heading h1 {font-size:21px}
   .page-shell:has(.is-matrix) .library-meta span {display:none}
   .page-shell:has(.is-matrix) .library-notice {font-size:12px;margin:0 0 6px}

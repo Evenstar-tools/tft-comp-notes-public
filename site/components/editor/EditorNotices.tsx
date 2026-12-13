@@ -21,7 +21,7 @@ export function EditorNotices({
   workspace: Pick<EditorWorkspace, "selectedId" | "selected" | "setSelectedId" | "wantedForm" | "setWantedForm">;
   source: EditorSource;
   persistence: Pick<EditorPersistence,
-    "known" | "dirty" | "busy" | "restore" | "discardDraft" | "saveNow" | "publishGuideNow" | "activate" |
+    "known" | "dirty" | "busy" | "restore" | "discardDraft" | "activate" |
     "draftChecked" | "playerGuideCopy" | "run" | "save" | "finishImport" | "pendingOpen" | "setPendingOpen" | "open" |
     "incomingUnitId" | "incomingTeamId" | "incomingTeam" | "pendingTeam" | "saved" | "handledTeam" | "receipt">;
   board: Pick<EditorBoard, "resetGuideBoard" | "resolveForm">;
@@ -29,47 +29,53 @@ export function EditorNotices({
   guidePublished: boolean;
   matchesPublicBoard: boolean;
   pendingLabel: string;
-  priorGuideCopy?: Team | false;
+  priorGuideCopy?: { team: Team; verified: boolean };
 }) {
   const { team, draftTeam, draftRef } = state;
   const { selectedId, selected, setSelectedId, wantedForm, setWantedForm } = workspace;
   const {
-    guideBoardSource, guideTarget, sourceOpen, setSourceOpen, setGuideBoardSource,
+    guideBoardSource, sourceOpen, setSourceOpen, setGuideBoardSource,
     copyQuery, copyError, setRetryCopy, importKey, incomingDraft, handledImport, guideBoardId, comboOrigin,
   } = source;
   const {
-    known, dirty, busy, restore, discardDraft, saveNow, publishGuideNow, activate,
+    known, dirty, busy, restore, discardDraft, activate,
     draftChecked, playerGuideCopy, run, save, finishImport, pendingOpen, setPendingOpen, open,
     incomingUnitId, incomingTeamId, incomingTeam, pendingTeam, saved, handledTeam, receipt,
   } = persistence;
   const { resetGuideBoard, resolveForm } = board;
   return <>
       {guideBoardSource && <div className="editor-guide-source" data-mobile-open={sourceOpen || undefined}>
-        <div className="editor-guide-source-title"><strong>来自{guideBoardSource.title}</strong><small aria-live="polite">{guideTarget
-          ? publishOriginal
-            ? guidePublished ? "已发布到原棋盘" : matchesPublicBoard ? "与当前公开棋盘一致" : known && !dirty ? "云端副本已保存 · " + pendingLabel : pendingLabel
-            : known && !dirty ? "副本已保存到云端" : "云端副本草稿"
-          : ownerMode ? known && !dirty ? "副本已保存到云端" : "云端副本草稿"
-          : known && !dirty ? guideBoardSource.restoredPlayerTeam ? "· 已恢复本机站位" : "已保存在本机"
-          : "本地草稿"}</small></div>
+        <div className="editor-guide-source-title">
+          <strong>{publishOriginal ? "发布到" : "来自"}{guideBoardSource.title}</strong>
+          <small aria-live="polite">{publishOriginal
+            ? guideBoardSource.publishError ? "发布未完成" : guidePublished ? "已发布到原棋盘"
+              : guideBoardSource.target?.boardOverrideConflict ? "原盘有冲突，请核对再发布"
+              : matchesPublicBoard ? "与当前公开棋盘一致" : pendingLabel
+            : ownerMode ? "仅编辑副本"
+            : known && !dirty ? guideBoardSource.restoredPlayerTeam ? "· 已恢复本机站位" : "已保存在本机"
+            : "本地草稿"}</small>
+        </div>
         <button type="button" className="btn ghost editor-guide-source-toggle" aria-label="棋盘来源" aria-expanded={sourceOpen}
           aria-controls="editor-guide-source-actions" onClick={() => setSourceOpen(!sourceOpen)}>棋盘来源<ChevronDown size={16} aria-hidden /></button>
         <div className="editor-guide-source-actions" id="editor-guide-source-actions">
-          {priorGuideCopy && guideBoardSource && <button type="button" className="btn secondary sm" disabled={!!busy} onClick={() => {
-            const source = { ...guideBoardSource, draftId: priorGuideCopy.id, published: undefined };
+          {priorGuideCopy && <button type="button" className="btn secondary sm" disabled={!!busy} onClick={() => {
+            const { team: copy, verified } = priorGuideCopy;
+            if (!verified && !window.confirm(
+              "同名云端阵容「" + copy.name + "」无法核实来源。将它作为「" + guideBoardSource.title +
+              "」的副本继续编辑？发布时会更新这张原棋盘。"
+            )) return;
+            const source = { ...guideBoardSource, draftId: copy.id, published: undefined, publishError: undefined };
             storeGuideBoardSource(source);
             setGuideBoardSource(source);
-            activate(priorGuideCopy, "已带入同名云端副本");
-          }}>使用已存副本</button>}
-          {publishOriginal && <button type="button" className="btn ghost sm" disabled={!!busy || !team.name.trim()} onClick={saveNow}>存云端副本</button>}
-          <a href={guideBoardSource.href}>返回原棋盘</a>
+            activate(copy, "已带入云端副本");
+          }}>{priorGuideCopy.verified ? "使用已存副本" : "核对同名副本"}</button>}
+          {!(publishOriginal && guideBoardSource.publishError) && <a href={guideBoardSource.href}>返回原棋盘</a>}
           {!ownerMode && guideBoardSource.officialBoard && <button type="button" className="btn ghost sm" disabled={!!busy}
             onClick={resetGuideBoard}>重置为官方原盘</button>}
         </div>
       </div>}
       {publishOriginal && guideBoardSource?.publishError && <div className="banner" role="alert">
-        <span>云端副本已保存。「{guideBoardSource.title}」待发布。{guideBoardSource.publishError}</span>
-        <button type="button" className="btn secondary sm" onClick={publishGuideNow} disabled={!!busy}>重试发布</button>
+        <span>{!dirty && "云端副本已保存。"}{guideBoardSource.publishError}</span>
         <a href={guideBoardSource.href} target="_blank" rel="noreferrer">查看最新原盘 ↗</a>
       </div>}
       {copyQuery && copyError && <div className="banner" role="alert">{copyError}<button onClick={() => setRetryCopy(v => v + 1)}>重新读取棋盘</button></div>}

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { apiError, database, requireDatabase, requirePermission, ApiError } from "@/server/access";
 import { validateTeam } from "@/server/validate-team";
 import { listTeams } from "@/server/teams";
@@ -89,7 +90,11 @@ export async function PUT(request: Request) {
             .run()
         : await database()
             .prepare(
-              "UPDATE teams SET body=?,revision=?,updated_at=? WHERE id=? AND owner_id=? AND revision=?",
+              `UPDATE teams SET body=?,revision=?,updated_at=? WHERE id=? AND owner_id=? AND revision=?
+               AND NOT EXISTS (
+                 SELECT 1 FROM settings WHERE key='feishu_lock'
+                 AND json_extract(value,'$.teamId')=teams.id AND json_extract(value,'$.expires')>?
+               )`,
             )
             .bind(
               JSON.stringify(saved),
@@ -98,13 +103,26 @@ export async function PUT(request: Request) {
               team.id,
               user.userId,
               team.revision,
+              Date.now(),
             )
             .run();
-    if (!result.meta.changes)
+    if (!result.meta.changes) {
+      // A request can commit before its response is lost. Acknowledge only that
+      // exact next revision, without writing again or trusting client timestamps.
+      const row = await database().prepare("SELECT body,revision FROM teams WHERE id=? AND owner_id=?")
+        .bind(team.id, user.userId).first<{ body: string; revision: number }>();
+      if (row?.revision === saved.revision) {
+        const existing = JSON.parse(row.body);
+        if (isDeepStrictEqual(existing, { ...saved, updatedAt: existing.updatedAt }))
+          return Response.json({ team: existing });
+      }
+      if (row?.revision === team.revision)
+        throw new ApiError(409, "此阵容正在写回飞书，请保留当前草稿，稍后重试保存。");
       throw new ApiError(
         409,
         "云端阵容已有新版本。请保留当前草稿为副本，或重新载入云端版本。",
       );
+    }
     return Response.json({ team: saved });
   } catch (error) {
     return apiError(error, request);

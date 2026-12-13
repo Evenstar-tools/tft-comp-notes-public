@@ -12,6 +12,18 @@ type BoardExample = Pick<Piece, "position" | "stars" | "items"> & { positioning?
 type HeroGuide = { id: string; title: string; board: string; boardId: string; role?: string; augmentId?: string; group: GuideGroup; example: BoardExample };
 export type HeroGuideIndex = Record<string, HeroGuide[]>;
 
+export function isHeroGuideList(value: unknown): value is HeroGuide[] {
+  return Array.isArray(value) && value.every(guide => {
+    if (!guide || !heroGuideGroups.includes(guide.group)) return false;
+    const { id, title, board, boardId, example } = guide;
+    return [id, title, board, boardId].every(field => typeof field === "string" && field.trim()) &&
+      [guide.role, guide.augmentId, example?.positioning].every(field => field === undefined || typeof field === "string") &&
+      Number.isInteger(example?.position) && example.position >= 0 && example.position < 28 &&
+      Number.isInteger(example.stars) && example.stars > 0 &&
+      Array.isArray(example.items) && example.items.every((item: unknown) => typeof item === "string");
+  });
+}
+
 function boardRoles(section: Section, team: Team, data: Season, transition: boolean) {
   const roles = readingNotes(section, team, data).roles;
   const examples = new Map<string, Piece>();

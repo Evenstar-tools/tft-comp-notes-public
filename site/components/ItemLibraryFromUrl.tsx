@@ -15,7 +15,7 @@ function propsFromUrl(search: string): LibraryProps {
   return {
     itemId: params.item,
     unitId: params.unit,
-    initialView: params.view,
+    initialView: params.parts ? "all" : params.view,
     initialFilters: gearFilters(params),
     openBuilds: params.builds === "1",
     origin: itemGuideOrigin(params.from),

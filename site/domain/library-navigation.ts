@@ -1,4 +1,6 @@
-const heroFilters = new Set(["q", "cost", "trait", "tier", "unit", "unlock", "view", "tab", "augment"]);
+import { heroLibraryUrlKeys } from "./hero-library-url.ts";
+
+const heroFilters = new Set(heroLibraryUrlKeys);
 
 export function validHeroReturn(value: unknown) {
   if (typeof value !== "string" || value.length > 1024 || !/^\/heroes(?:\?|$)/.test(value) || /[\r\n\t\\]/.test(value)) return;

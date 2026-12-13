@@ -85,17 +85,24 @@ export function findPatchObjects(
   category: string,
   query: string,
   units?: ReadonlyMap<string, Unit>,
+  order: "source" | "cost" = "source",
 ) {
   const needle = searchText(query.trim());
   return Object.entries(reference.groups).filter(([name]) => !category || name === category)
-    .flatMap(([name, objects]) => (objects ?? [])
-      .filter(object => {
+    .flatMap(([name, objects]) => {
+      const byCost = order === "cost" && name === "弈子";
+      const rows = (objects ?? []).filter(object => {
         if (!needle) return true;
         const unit = object.unit ? units?.get(object.unit) : undefined;
         return [object.name, object.unit ?? "", ...(object.aliases ?? []), ...object.values.map(([label]) => label),
           ...(unit ? unitSearchNames(unit) : [])].some(value => searchText(value).includes(needle));
-      })
-      .map(object => ({ category: name, object })));
+      }).map(object => {
+        const cost = byCost && object.unit ? units?.get(object.unit)?.cost : undefined;
+        return { category: name, object, cost: cost !== undefined && cost > 0 && Number.isInteger(cost) ? cost : undefined };
+      });
+      // Stable within each cost. Keep special objects after priced units without guessing from names.
+      return byCost ? rows.sort((a, b) => (a.cost ?? Number.MAX_SAFE_INTEGER) - (b.cost ?? Number.MAX_SAFE_INTEGER)) : rows;
+    });
 }
 
 function containsSource(block: ContentBlock, url: string): boolean {

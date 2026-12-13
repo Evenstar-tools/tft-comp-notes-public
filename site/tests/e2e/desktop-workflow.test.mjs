@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import placement from "../../data/guide-placement.json" with { type: "json" };
+import families from "../../data/guide-family-stats.json" with { type: "json" };
+import { goto, assertNoHorizontalOverflow } from "./support/browser.mjs";
+import { withSite } from "./support/server.mjs";
+
+test("攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏恢复全量结果", async t => {
+  await withSite(t, "desktop-workflow", async site => {
+    const page = await site.newPage("reader", { viewport: { width: 1366, height: 768 } });
+    await goto(page, "/manage");
+    await page.locator(".login-invitation summary").click();
+    await page.locator(".invitation-link input").fill("https://example.invalid/invite?token=fake");
+    await page.getByRole("button", { name: "打开邀请" }).click();
+    await page.getByText(/链接不完整/).waitFor();
+    const nav = page.getByRole("navigation", { name: "主要导航" });
+    await nav.getByRole("link", { name: "凑羁绊" }).click();
+    await page.getByRole("searchbox", { name: "搜棋子加手牌" }).waitFor();
+    assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["凑羁绊"]);
+    await nav.getByRole("link", { name: "合奏组合" }).click();
+    await page.getByRole("heading", { name: "合奏组合", exact: true }).waitFor();
+    assert.deepEqual(await nav.locator('a[aria-current="page"]:visible').allTextContents(), ["合奏组合"]);
+
+    await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
+    assert.deepEqual(await page.locator(".patch-group").allTextContents(), ["弈子 · 2 费"]);
+    await page.getByRole("link", { name: "查历次改动" }).click();
+    await page.getByRole("heading", { name: /俄洛伊 · 历次改动/ }).waitFor();
+    await assertNoHorizontalOverflow(page, 1366);
+
+    await goto(page, "/find?q=" + encodeURIComponent("寒冰"));
+    await page.locator("[data-search-result]").first().waitFor();
+    await page.keyboard.press("Control+k");
+    const inline = page.getByRole("searchbox");
+    assert.equal(await inline.count(), 1);
+    assert.equal(await inline.evaluate(input => input === document.activeElement), true);
+    assert.equal(await inline.inputValue(), "寒冰");
+    await inline.press("End");
+    await inline.press("Control+k");
+    assert.deepEqual(await inline.evaluate(input => [input.selectionStart, input.selectionEnd]), [0, 2]);
+
+    await goto(page, "/guides/frontman-ashe?team=lv6");
+    await page.getByRole("button", { name: "对比当前盘" }).click();
+    const dialog = page.getByRole("dialog", { name: "对比阵容" });
+    await dialog.getByLabel("搜索目标盘").fill("主宰寒冰");
+    await dialog.locator(".gc-choices button").filter({ hasText: "主宰寒冰" }).first().click();
+    const target = dialog.getByLabel("目标盘人口和变阵");
+    await target.selectOption(await target.locator("option").filter({ hasText: /^6 人口/ }).first().getAttribute("value"));
+    await dialog.getByText("保留 2 人").waitFor();
+    const currentStats = dialog.getByLabel("主唱寒冰战绩");
+    const targetStats = dialog.getByLabel("主宰寒冰战绩");
+    const core = placement.records.find(row => row.sectionId === "frontman-ashe" && row.conditions?.kind === "core" &&
+      !row.detailOnly && !row.sourcePeriod && row.conditions.population === undefined);
+    const family = families.rows.find(row => row.sectionId === "ocean-ashe-lulu" && !row.trendOnly);
+    for (const [stats, label, sample] of [[currentStats, "核心均名", core], [targetStats, "体系均名", family]]) {
+      assert.deepEqual(await stats.locator("dt").allTextContents(), [label, "前四率", "登顶率", "场次"]);
+      assert.equal(await stats.locator("dd").first().innerText(), sample.mean.toFixed(2));
+      assert.equal(await stats.locator("div").last().getAttribute("title"), sample.games + " 场");
+    }
+    // Dialog button styles must not draw opaque rectangles around the hexes.
+    assert.equal(await dialog.locator(".board-hex").first().evaluate(node =>
+      getComputedStyle(node).backgroundColor), "rgba(0, 0, 0, 0)");
+    const before = await dialog.locator(".gc-stats").allInnerTexts();
+    await target.selectOption(await target.locator("option").filter({ hasText: /^8 人口/ }).first().getAttribute("value"));
+    assert.deepEqual(await dialog.locator(".gc-stats").allInnerTexts(), before);
+    assert.equal(await dialog.getByText(/级结算/).count(), 0);
+    assert.equal(await dialog.locator(".gc-side").last().locator(".board-hex.is-filled").count(), 8);
+    assert.equal(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+    await dialog.getByRole("button", { name: "更换阵容" }).click();
+    const source = dialog.getByRole("region", { name: "当前盘" });
+    await source.getByRole("heading", { name: "主唱寒冰" }).waitFor();
+    assert.equal(await source.getByRole("combobox").count(), 0);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+
+    // The comparison dialog has handled Escape, so page shortcuts are active.
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("dialog", { name: "站内搜索" });
+    await search.getByRole("searchbox").fill("寒冰");
+    const group = search.getByRole("button", { name: /^阵容攻略/ });
+    await group.click();
+    await search.getByRole("searchbox").press("Enter");
+    await page.waitForURL(/\/guides\//);
+    await page.goBack();
+    await search.locator(".desktop-result-types [aria-pressed=true]").filter({ hasText: "阵容攻略" }).waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await search.locator("[data-search-kind]").filter({ hasText: "棋子" }).first().waitFor();
+    await assertNoHorizontalOverflow(page);
+  });
+});

@@ -8,7 +8,8 @@ import { specialItemWearers } from "@/data/special-item-wearers";
 import { boardSearchQuery, type BoardSearchQuery } from "@/domain/board-search-query";
 import type { Publication, Section } from "@/domain/document";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
-import { emblemSnapshot, itemName, itemTerms } from "@/domain/gear-library";
+import { itemName, itemTerms } from "@/domain/gear-library";
+import { emblemSnapshot } from "@/domain/emblem-library";
 import { currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
 import { boardTitle } from "@/domain/guide-families";
 import { currentRecommendationEvidence, guideDirectoryTier, guideFamilyRows, guideTierLabels, recommendationGroup, recommendationTier,

@@ -326,7 +326,7 @@ export const UnitBrowser = memo(function UnitBrowser({
         ) : renderList ? renderList(units) : groups.length ? (
           <div className={"unit-list-scroll" + (onTrayPick ? " editor-unit-tray" : "")}
             data-compact-results={explainSearch && filtered && units.length <= 12 || undefined} ref={listScroll}>
-            {groups.map((group) => {
+            {groups.map((group, index) => {
               const cards = group.units.map(unit => (
                 <UnitCard
                   key={unit.id}
@@ -337,6 +337,7 @@ export const UnitBrowser = memo(function UnitBrowser({
                   matchedTraits={traitMatches?.byUnit.get(unit.id)}
                   onSelect={onTrayPick ?? onSelect}
                   onAdd={onAdd}
+                  deferPortrait={!onAdd && index >= 2}
                   singleAction={!!onTrayPick}
                   onUnlock={onTrayDetails}
                 />

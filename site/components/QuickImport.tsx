@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { itemMap, season, unitMap } from "@/data";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
-import { emptyTeam, usedPopulation } from "@/domain/team";
+import { emptyTeam, instrumentLabels, usedPopulation } from "@/domain/team";
 import { independentDraft, parseRoster } from "@/domain/roster-import";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import type { Team } from "@/domain/types";
@@ -57,9 +57,21 @@ export function QuickImport({ dirty, busy, activeStage, hasStagePieces, allowCat
       accept({ ...draft, sectionId: boardRole ? choice.sectionId : undefined, boardRole });
     } else {
       const name = title.trim() || parsed.name || pieces.slice(0,3).map(piece => unitMap.get(piece.unitId)?.name).join("、") + "阵容";
-      accept(independentDraft({ name: name.slice(0,80), category: blank.category, notes: parsed.notes, pieces }, blank));
+      accept(independentDraft({ name: name.slice(0,80), category: blank.category, notes: parsed.notes, pieces, instrumentPositions: parsed.instrumentPositions }, blank));
     }
   }
+  const compact = mode === "text" && pieces.length >= 4 && !pieces.some(piece =>
+    piece.items.length || piece.stars !== 1 || piece.alternate);
+  const preview = (
+      <ul>{[...pieces].sort((a, b) => a.position - b.position).map(piece => <li key={piece.position}>
+        <span className="quick-unit"><img src={unitMap.get(piece.unitId)?.image} width={23} height={23} alt="" />
+          {unitMap.get(piece.unitId)?.name ?? piece.unitId} · {piece.stars} 星</span>
+        <small>{Math.floor(piece.position / 7) + 1} 排 {piece.position % 7 + 1} 格</small>
+        {piece.items.length > 0 && <small className="quick-gear">{piece.items.map(id => itemMap.get(id)?.name ?? id).join("、")}</small>}
+        {piece.alternate && <small className="quick-gear">替补　{unitMap.get(piece.alternate.unitId)?.name} · {piece.alternate.stars} 星
+          {piece.alternate.items.map(id => "　" + (itemMap.get(id)?.name ?? id))}</small>}
+      </li>)}</ul>
+  );
   return <section className="quick-import" id="quick-import" aria-label="快速导入阵容"
     onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
     <header><h2>快速导入</h2><button className="btn ghost sm" type="button" onClick={onClose}>收起</button></header>
@@ -69,7 +81,7 @@ export function QuickImport({ dirty, busy, activeStage, hasStagePieces, allowCat
     </div>}
     {mode === "text" ? <>
       <label><span className="sr-only">棋子名单或阵容文字</span><textarea rows={3} value={text} maxLength={14000}
-        placeholder="两星提莫、吉格斯、璐璐、小炮" onChange={event => setText(event.target.value)} /></label>
+        placeholder="可连写名单，或填三星寒冰（羊刀、无尽、轻语）、俄洛伊（板甲）" onChange={event => setText(event.target.value)} /></label>
       {pieces.length > 0 && <label>阵容名称<input maxLength={80} value={title} placeholder={parsed.name || "可选，按名单自动命名"} onChange={event => setTitle(event.target.value)} /></label>}
       {!!parsed.errors.length && <ul className="quick-errors" role="alert">{[...new Set(parsed.errors)].map(message => <li key={message}>{message}</li>)}</ul>}
     </> : <>
@@ -87,11 +99,14 @@ export function QuickImport({ dirty, busy, activeStage, hasStagePieces, allowCat
     {incompatible && <p className="quick-errors" role="alert">包含当前赛季没有的棋子或装备。</p>}
     {pieces.length > 0 && <div className="quick-preview">
       <strong role="status">{population} 人口{population !== pieces.length ? ` · ${pieces.length} 枚` : ""}</strong>
-      <ul>{[...pieces].sort((a, b) => a.position - b.position).map(piece => <li key={piece.position}>
-        <span>{unitMap.get(piece.unitId)?.name ?? piece.unitId} · {piece.stars} 星</span>
-        <small>{Math.floor(piece.position / 7) + 1} 排 {piece.position % 7 + 1} 格</small>
-        {piece.items.length > 0 && <small className="quick-gear">{piece.items.map(id => itemMap.get(id)?.name ?? id).join("、")}</small>}
-      </li>)}</ul>
+      {compact ? <details className="quick-lineup"><summary>
+        <span className="quick-portraits">{pieces.map(piece => {
+          const unit = unitMap.get(piece.unitId);
+          return <img key={piece.position} src={unit?.image} width={26} height={26} alt={unit?.name} title={unit?.name} />;
+        })}</span><span>核对站位</span>
+      </summary>{preview}</details> : preview}
+      {mode === "text" && Object.entries(parsed.instrumentPositions ?? {}).map(([id, pos]) =>
+        <small key={id}>{instrumentLabels[id as keyof typeof instrumentLabels]}　{Math.floor(pos / 7) + 1} 排 {pos % 7 + 1} 格</small>)}
       {!!locks.length && <details><summary>解锁条件（{locks.length}）</summary>
         {locks.map(unit => <p key={unit.id}><strong>{unit.name}</strong> {unlockText(unit)}</p>)}
       </details>}

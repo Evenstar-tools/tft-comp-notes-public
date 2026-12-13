@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
-import { jsonPost, request } from "./api";
+import { jsonPost, request, RequestError } from "./api";
+import { InviteLinkForm } from "./InviteLinkForm";
 import "@/app/owner-login.css";
 
 type Invitation = {
@@ -15,19 +16,20 @@ const tokenFromUrl = () => new URLSearchParams(window.location.search).get("toke
 export function InviteAccept() {
   const token = useSyncExternalStore(noSubscription, tokenFromUrl, () => null);
   const [invite, setInvite] = useState<Invitation | null>(null);
-  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [loadError, setLoadError] = useState<"unavailable" | "invalid">();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const ids = { name: useId(), login: useId(), password: useId(), confirm: useId() };
 
   useEffect(() => {
-    if (token === null) return;
+    if (!token) return;
     const controller = new AbortController();
     request<Invitation>("/api/invitations?" + new URLSearchParams({ token }), { cache: "no-store", signal: controller.signal })
       .then(setInvite)
-      .catch(reason => { if (!controller.signal.aborted) setLoadError(reason instanceof Error ? reason.message : "邀请链接无效"); });
+      .catch(reason => { if (!controller.signal.aborted) setLoadError(reason instanceof RequestError && reason.status === 404 ? "invalid" : "unavailable"); });
     return () => controller.abort();
-  }, [token]);
+  }, [token, attempt]);
 
   async function accept(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,8 +52,16 @@ export function InviteAccept() {
     }
   }
 
-  if (loadError) return <section className="empty-state owner-login"><h1>邀请链接不可用</h1><p role="alert">{loadError}</p>
-    <p>请向站主重新要一条链接。</p></section>;
+  if (token === "" || loadError) return <section className="empty-state owner-login">
+    <h1>{!token ? "使用邀请链接" : loadError === "unavailable" ? "暂时无法读取邀请" : "邀请链接不可用"}</h1>
+    {loadError === "unavailable" && <>
+      <p role="alert">没有读到邀请信息，请检查网络后重试。</p>
+      <button type="button" onClick={() => { setLoadError(undefined); setAttempt(n => n + 1); }}>重试读取</button>
+    </>}
+    {loadError === "invalid" && <p role="alert">邀请链接无效、已使用或已过期。已加入的成员可直接登录。</p>}
+    <InviteLinkForm />
+    <a href="/manage">已有账号，前往登录</a>
+  </section>;
   if (!invite) return <section className="empty-state owner-login"><h1>正在读取邀请…</h1></section>;
   return <section className="empty-state owner-login">
     <h1>{invite.reset ? "设置新口令" : "加入云顶之弈阵容笔记"}</h1>
@@ -76,7 +86,7 @@ export function InviteAccept() {
       <input id={ids.confirm} name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
       <button className="primary" type="submit" disabled={submitting}>{submitting ? "正在提交…" : invite.reset ? "保存新口令" : "加入"}</button>
     </form>
-    <p className="helper">账号用英文字母或数字，口令至少 8 位。链接有效至 {new Date(invite.expiresAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}。</p>
+    <p className="helper">账号以英文字母或数字开头，可含点、短横线和下划线。口令至少 8 位。链接有效至 {new Date(invite.expiresAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}。</p>
     {error && <p role="alert">{error}</p>}
   </section>;
 }
