@@ -1,6 +1,18 @@
 "use client";
 
-import type { ComponentProps, SyntheticEvent } from "react";
+import { ChevronDown } from "lucide-react";
+import { useState, type ComponentProps, type ReactNode, type SyntheticEvent } from "react";
+
+export function PatchVersionMenu({ children }: { children: ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
+  return <>
+    <button type="button" className="patch-version-toggle" aria-expanded={expanded}
+      aria-controls="patch-versions" onClick={() => setExpanded(!expanded)}>
+      选择版本<ChevronDown size={15} aria-hidden />
+    </button>
+    <div id="patch-versions">{children}</div>
+  </>;
+}
 
 export function PatchReadingLink({ href, ...props }: ComponentProps<"a"> & { href: string }) {
   function preserveFilters(event: SyntheticEvent<HTMLAnchorElement>) {

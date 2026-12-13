@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { splitSections } from "../domain/document-flow.ts";
 import { activePatchBadge, isVersionUpdate, pbeUpdateEdition, publishedVersionUpdates, versionUpdateLink } from "../domain/version-updates.ts";
-import { currentBuildReference, findPatchObjects, hasPatchUpdateContent, publishedPatchCallouts, splitHighlightLine } from "../domain/patch-reference.ts";
+import { currentBuildReference, findPatchObjects, hasPatchUpdateContent, patchIndexLabel, publishedPatchCallouts, splitHighlightLine } from "../domain/patch-reference.ts";
 import { patchReferences } from "../data/patch-notes.ts";
 import { guideLink, validVersionReturn } from "../domain/guide-reading.ts";
 import { itemGuideOrigin, itemLink } from "../domain/links.ts";
@@ -30,6 +30,17 @@ test("the home badge and update landing use the active build at Beijing midnight
   const live = { ...next, seasonId: "s19-live", updateId: "s19-live-start", metaTftPatch: { patch: "19.1" } };
   assert.equal(activePatchBadge(live), "19.1 · 11/29");
   assert.equal(currentBuildReference(live, patchReferences).id, "s19-live-start");
+});
+
+test("版本目录区分字母版和版内热补，同构建以指定公告为准", () => {
+  const letter = patchReferences.find(patch => patch.id === "ranked-19-1b");
+  const hotfix = patchReferences.find(patch => patch.id === "ranked-19-1b-20261208");
+  const current = { seasonId: letter.edition, build: letter.build, updateId: hotfix.id };
+  assert.equal(patchIndexLabel(letter), "19.1b");
+  assert.equal(patchIndexLabel(hotfix), "19.1b 热补");
+  assert.equal(currentBuildReference(current, [letter, { ...hotfix, build: letter.build }]).id, hotfix.id);
+  assert.equal(currentBuildReference(current, [letter, hotfix]).id, letter.id);
+  assert.equal(patchIndexLabel(patchReferences.find(patch => patch.id === "pbe-6117187")), "19.2");
 });
 
 test("published Feishu briefs stay in their own season and environment after a snapshot is merged", () => {

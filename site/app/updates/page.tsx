@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { DocumentView } from "@/components/DocumentView";
 import { PatchExplorer } from "@/components/PatchExplorer";
-import { PatchReadingLink } from "@/components/PatchReadingLink";
+import { PatchReadingLink, PatchVersionMenu } from "@/components/PatchReadingLink";
 import { LobbyObservation } from "@/components/LobbyObservation";
 import { OwnerAnnouncementEditor } from "@/components/OwnerAnnouncementEditor";
 import { UpdateAnnouncement, type UpdateAnnouncementProps } from "@/components/UpdateAnnouncement";
@@ -61,15 +61,14 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
   const [publication, { entry, q, category, lobby, across }, owner, edits] = await Promise.all([
     publishedSnapshot(), searchParams, currentMember(), publishedAnnouncementEdits(),
   ]);
-  const { versions, activeVersions, intro, introReference, currentBuild, omittedBuildIds } = updateCatalog(publication);
+  const { versions, activeVersions, listedVersions, intro, introReference, currentBuild, omittedBuildIds } = updateCatalog(publication);
   const requested = entry === "introduction" && introReference ? introReference.id : entry;
   const current = requested
     ? versions.find(version => version.id === requested || version.reference?.id === requested)
     : activeVersions.find(version => version.reference?.id === (currentBuild?.id ?? currentPatch.updateId)) ??
       activeVersions.find(version => version.reference) ?? activeVersions[0];
-  const officialVersions = versions.filter(version => isOfficialEdition(version.edition));
-  const pbeArchive = versions.filter(version => !isOfficialEdition(version.edition))
-    .sort((a, b) => (b.reference?.date ?? "").localeCompare(a.reference?.date ?? ""));
+  const officialVersions = listedVersions.filter(version => isOfficialEdition(version.edition));
+  const pbeVersions = listedVersions.filter(version => !isOfficialEdition(version.edition));
   if (requested && !current) {
     if (omittedBuildIds.includes(requested)) redirect("/updates");
     notFound();
@@ -105,12 +104,25 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
   </div>;
   const historyQuery = typeof q === "string" ? q.trim().slice(0, 80) : "";
   const showHistory = (across === "live" || across === "pbe") && !!historyQuery;
-  const renderEdition = (version: (typeof versions)[number]) => <PatchReadingLink key={version.id}
-    href={versionUpdateLink(version.id, { query: q, category })}
-    aria-current={!showHistory && version === current ? "page" : undefined}>
-    {version.reference && <time dateTime={version.reference.date}>{version.reference.date.slice(5).replace("-", ".")}</time>}
-    <span>{edits.get(announcementKey(version.edition, announcementId(version)))?.announcementTitle ?? updateTitle(version.title, version.reference?.date)}</span>
-  </PatchReadingLink>;
+  const selected = listedVersions.find(version => version.reference && version.reference.id === current?.reference?.supersededBy) ?? current;
+  function renderGroup(name: string, entries: typeof versions) {
+    if (!entries.length) return null;
+    return <nav className="patch-editions" aria-label={name + "版本"}>
+      <h2>{name}</h2>
+      {entries.map((version, index) => {
+        const { indexDate, indexLabel } = version;
+        const title = edits.get(announcementKey(version.edition, announcementId(version)))?.announcementTitle ??
+          updateTitle(version.title, version.reference?.date);
+        return <PatchReadingLink key={version.id} title={title}
+          href={versionUpdateLink(version.id, { query: q, category })}
+          aria-current={!showHistory && version === selected ? "page" : undefined}>
+          {indexDate && <time dateTime={indexDate}>{indexDate.slice(5).replace("-", ".")}</time>}
+          <span>{indexLabel}</span>
+          {indexDate && index === 0 && <small>new</small>}
+        </PatchReadingLink>;
+      })}
+    </nav>;
+  }
   const archive = across === "pbe";
   const index = <aside className="patch-index">
     <h1>版本更新</h1>
@@ -123,24 +135,17 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       </select>
       <button type="submit">查历次</button></div>
     </form>}
-    {!!officialVersions.length && <>
-      <nav className="patch-editions patch-editions-desktop" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
-      <details className="patch-editions-mobile">
-        <summary>正式服版本</summary>
-        <nav className="patch-editions" aria-label="正式服版本">{officialVersions.map(renderEdition)}</nav>
-      </details>
-    </>}
-    {!!pbeArchive.length && <details className="patch-archive" open={archive || Boolean(entry && current && pbeArchive.includes(current))}>
-      <summary>PBE 更新归档</summary>
-      <nav className="patch-editions" aria-label="PBE 更新归档">{pbeArchive.map(renderEdition)}</nav>
-    </details>}
+    {!!listedVersions.length && <PatchVersionMenu>
+      {renderGroup("正式服", officialVersions)}
+      {renderGroup("PBE", pbeVersions)}
+    </PatchVersionMenu>}
   </aside>;
   if (showHistory) {
-    const matches = (archive ? pbeArchive : officialVersions).flatMap(version => {
+    const matches = (archive ? pbeVersions : officialVersions).flatMap(version => {
       if (!version.reference) return [];
       const rows = findPatchObjects(version.reference, "", historyQuery, unitMap);
       return rows.length ? [{ version, rows, date: version.reference.date }] : [];
-    }).sort((a, b) => b.date.localeCompare(a.date));
+    });
     return <div className="patch-page"><div className="patch-layout">
       {index}
       <div className="patch-content patch-history">

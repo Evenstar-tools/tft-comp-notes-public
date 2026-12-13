@@ -33,6 +33,9 @@ export interface PatchReference {
   id: string;
   edition: string;
   title: string;
+  indexLabel?: string;
+  /** The same announcement was reissued under a new version. Preserve both build links. */
+  supersededBy?: string;
   date: string;
   dateLabel: string;
   build: string;
@@ -42,6 +45,17 @@ export interface PatchReference {
   observationStats?: { name: string; games: number; mean: number }[];
   impacts?: PatchGuideImpact[];
   groups: Partial<Record<PatchCategory, PatchObject[]>>;
+}
+
+export function patchIndexLabel(patch: PatchReference) {
+  if (patch.indexLabel) return patch.indexLabel;
+  const ranked = /^ranked-(\d+)-(\d+[a-z]?)(-\d{8})?$/.exec(patch.id);
+  if (ranked) {
+    const version = ranked[1] + "." + ranked[2];
+    return ranked[3] ? version + (patch.title.includes("修复") ? " 修复" : " 热补") : version;
+  }
+  return patch.title.match(/^PBE\s+(\d+\.\d+[a-z]?)\b/)?.[1] ??
+    patch.build.match(/^\d+\.\d+(?=\.)/)?.[0] ?? patch.title;
 }
 
 export function hasPatchUpdateContent(patch: PatchReference) {
@@ -55,9 +69,9 @@ export function currentBuildReference(
   current: ActivePatchVersion & { build: string; updateId: string; sourceUrl: string },
   references: readonly PatchReference[],
 ): PatchReference {
-  const match = references.find(reference => sameEdition(reference.edition, current.seasonId) &&
+  const matches = references.filter(reference => sameEdition(reference.edition, current.seasonId) &&
     reference.build.split(".").at(-1) === current.build);
-  if (match) return match;
+  if (matches.length) return matches.find(reference => reference.id === current.updateId) ?? matches[0];
 
   const live = isOfficialEdition(current.seasonId);
   return {
