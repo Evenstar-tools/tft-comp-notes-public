@@ -5219,6 +5219,8 @@
         "swain"
       ],
       "population": 7,
+      "detailOnly": true,
+      "sampleLabel": "三爵士乐 · 巴德三星三件",
       "sampleScope": "3爵士乐 · 巴德三星三件",
       "games": 1983,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Jazz19_2&unit=DA_Bard19-1_3_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
@@ -5269,6 +5271,8 @@
         "swain"
       ],
       "population": 8,
+      "detailOnly": true,
+      "sampleLabel": "巴德三星三件 · 加里奥三星",
       "sampleScope": "巴德三星三件 · 加里奥三星同场",
       "games": 3279,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Bard19-1_3_3&unit=DA_Galio19-1_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
