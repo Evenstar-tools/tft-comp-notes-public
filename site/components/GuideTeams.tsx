@@ -20,7 +20,7 @@ import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlaye
 import { sectionTeams } from "@/domain/document-flow";
 import { guideTraitCounts, allBlocks, boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
-import { placementEvidenceKind } from "@/domain/guide-placement";
+import { placementEvidenceKind, type PlacementRating } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
 import { gravesDoorLayout, guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
@@ -63,6 +63,14 @@ export type GuidePatchAdvice = { teamId: string; note: string; label: string; hr
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const familyStats = familyData as GuideFamilyBatch;
 const sampleScopes = { fixed: "固定终盘", core: "核心样本", lineup: "名单共现", augment: "强化样本" };
+
+// The column heading already says 三星. Keep trait and equipment requirements visible.
+function starRowLabel({ sampleLabel, conditions }: PlacementRating & { sampleLabel: string }) {
+  const label = sampleLabel.replaceAll("三星三件 · ", "（3件）＋").replaceAll("三星三件", "（3件）")
+    .replace(/(?:均|双)?三星$/, "");
+  const names = conditions?.units?.map(unit => unitMap.get(unit.unitId)?.name);
+  return names && names.every(Boolean) && names.join("") === label ? names.join("、") : label;
+}
 
 function GuideVariantList({ id, overflow, currentKey, children }: {
   id: string; overflow: boolean; currentKey?: string; children: ReactNode;
@@ -840,6 +848,8 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const starComparisons = overview && mean !== undefined && !heroGuide && !fixedStatsOnly &&
     !archived && !team.publishedRosterNeedsReview && managedStageStats === undefined
     ? guideStarComparisons(section, currentSystem && !swapCore ? displayedSystemBoards : [team], data.id) : [];
+  const overviewMeanLabel = features.length || systemCore || (starComparisons.length && nativeOverview)
+    ? "体系均名" : starComparisons.length ? meanLabel : "平均名次";
   const sampleAnchorAtOverview = compactFixed || overviewClusterId !== undefined && !matchStats;
   const linkToOverview = placement?.systemSample || starComparisons.length > 0;
   const overviewAnchor = linkToOverview ? sampleId + "-system" : sampleAnchorAtOverview ? sampleId : undefined;
@@ -928,7 +938,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           title={[scope, placement?.systemSample && placement.sampleScope].filter(Boolean).join(" · ")}>MetaTFT · {patch} ↗</a>
       </div>
       {mean !== undefined && <dl className="guide-overview-metrics">
-        <div><dt>{features.length || systemCore ? "体系均名" : "平均名次"}</dt><dd data-tone={tone}>{mean.toFixed(2)} <GuideFeatureBadges features={features} /></dd></div>
+        <div><dt>{overviewMeanLabel}</dt><dd data-tone={tone}>{mean.toFixed(2)} <GuideFeatureBadges features={features} /></dd></div>
         <div><dt>前四率</dt><dd>{topFour ?? "—"}</dd></div>
         <div><dt>登顶率</dt><dd>{win ?? "—"}</dd></div>
       </dl>}
@@ -936,13 +946,14 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         {showPlayerBoard && "官方原盘 · "}{(preferCoreComparison || placement?.systemSample) && placement?.sampleScope ? placement.sampleScope : scope} · {formatGameCount(overview.games)} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
-      {starComparisons.length > 0 && <div className="guide-star-comparisons">
-        <h4>三星成型均名</h4>
-        <dl>{starComparisons.map(sample => <div key={sample.url}>
-          <dt>{sample.sampleLabel}</dt>
-          <dd><strong>{sample.mean.toFixed(2)}</strong><span>{formatGameCount(sample.games)} 场</span></dd>
-        </div>)}</dl>
-      </div>}
+      {starComparisons.length > 0 && <table className="guide-star-comparisons" aria-label="三星成型均名">
+        <thead><tr><th scope="col">三星棋子</th><th scope="col">均名</th><th scope="col">场次</th></tr></thead>
+        <tbody>{starComparisons.map(sample => <tr key={sample.url}>
+          <th scope="row" title={sample.sampleLabel}>{starRowLabel(sample)}</th>
+          <td><strong>{sample.mean.toFixed(2)}</strong></td>
+          <td>{formatGameCount(sample.games)}</td>
+        </tr>)}</tbody>
+      </table>}
     </>}
     {!launchStats && inStage && showMatchStats && !overview && !fixedStatsOnly && <p className="guide-overview-source">当前阶段暂无快览数据。</p>}
     {matchStats && (!inStage || overview || compactFixed ? <details className={"guide-match-details" + (compactFixed ? " guide-fixed-match" : "")}

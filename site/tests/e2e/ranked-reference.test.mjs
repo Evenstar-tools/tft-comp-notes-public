@@ -152,10 +152,12 @@ test("攻略快览直接显示三星成型均名，同路线切换人口保留�
   await withSite(t, "reroll-overview", async site => {
     const guest = await site.newPage("reroll");
     const overview = guest.getByRole("region", { name: "对局表现", exact: true });
-    const comparisons = overview.locator(".guide-star-comparisons");
+    const comparisons = overview.getByRole("table", { name: "三星成型均名" });
     await goto(guest, "/guides/renegade-qiyana-samira?team=lv6");
     await guest.locator(".guide-title-mean").click();
-    await comparisons.getByText(stars.sampleLabel, { exact: true }).waitFor();
+    await comparisons.getByTitle(stars.sampleLabel, { exact: true }).waitFor();
+    assert.deepEqual(await comparisons.getByRole("columnheader").allTextContents(), ["三星棋子", "均名", "场次"]);
+    assert.equal(await comparisons.getByRole("rowheader").innerText(), stars.sampleLabel.replace(/均三星$/, ""));
     assert.equal(await overview.locator("details[open]").count(), 0);
     assert.equal(await comparisons.locator("strong").innerText(), stars.mean.toFixed(2));
     assert.equal((await overview.locator("dd").first().innerText()).trim(), main.mean.toFixed(2));
@@ -163,14 +165,21 @@ test("攻略快览直接显示三星成型均名，同路线切换人口保留�
     await guest.setViewportSize(mobile);
     await guest.getByRole("button", { name: /^八级.*五非主流补齐/ }).first().click();
     await guest.waitForURL(url => url.searchParams.get("team") === "lv8");
-    await comparisons.getByText(stars.sampleLabel, { exact: true }).waitFor();
+    await comparisons.getByTitle(stars.sampleLabel, { exact: true }).waitFor();
     await assertNoHorizontalOverflow(guest);
+    const bard = active.find(row => row.sectionId === "jazz-bard" && row.detailOnly && row.sampleLabel === "巴德三星三件 · 加里奥三星");
+    if (bard) {
+      await goto(guest, "/guides/jazz-bard?team=lv7");
+      const pair = comparisons.getByRole("row", { name: /巴德（3件）＋加里奥/ });
+      assert.equal(await pair.locator("strong").innerText(), bard.mean.toFixed(2));
+      await assertNoHorizontalOverflow(guest);
+    }
     const renata = active.find(row => row.sectionId === "sample-block-0122" && row.detailOnly && row.sampleLabel);
     if (renata) {
       await goto(guest, "/guides/bodyguard-renata?team=lv6-seraphine");
-      await comparisons.getByText(renata.sampleLabel, { exact: true }).waitFor();
+      await comparisons.getByTitle(renata.sampleLabel, { exact: true }).waitFor();
       await goto(guest, "/guides/bodyguard-renata?team=lv6");
-      assert.equal(await comparisons.getByText(renata.sampleLabel, { exact: true }).count(), 0);
+      assert.equal(await comparisons.count(), 0);
     }
   });
 });
