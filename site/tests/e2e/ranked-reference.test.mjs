@@ -139,6 +139,51 @@ test("游客在最新分栏搜到编舞师阿狸拉露恩并看到原生体系�
   });
 });
 
+test("攻略快览直接显示三星成型均名，同路线切换人口保留对照，独立分支不借用", {
+  skip: currentPatch.seasonId !== "s19-live" || placement.sampleStatus === "pending",
+}, async t => {
+  const active = placement.records.filter(row => !row.sourcePeriod && row.conditions?.kind === "core" &&
+    row.conditions.population === undefined && row.games >= placement.minGames);
+  const main = active.find(row => row.sectionId === "renegade-qiyana-samira" && !row.detailOnly);
+  const stars = active.find(row => row.sectionId === "renegade-qiyana-samira" && row.detailOnly &&
+    row.conditions.units?.some(unit => unit.stars === 3));
+  if (!main || !stars) return t.skip("当前批次没有同时达标的核心与三星样本");
+
+  await withSite(t, "reroll-overview", async site => {
+    const guest = await site.newPage("reroll");
+    const overview = guest.getByRole("region", { name: "对局表现", exact: true });
+    const comparisons = overview.getByRole("table", { name: "三星成型均名" });
+    await goto(guest, "/guides/renegade-qiyana-samira?team=lv6");
+    await guest.locator(".guide-title-mean").click();
+    await comparisons.getByTitle(stars.sampleLabel, { exact: true }).waitFor();
+    assert.deepEqual(await comparisons.getByRole("columnheader").allTextContents(), ["三星棋子", "均名", "场次"]);
+    assert.equal(await comparisons.getByRole("rowheader").innerText(), stars.sampleLabel.replace(/均三星$/, ""));
+    assert.equal(await overview.locator("details[open]").count(), 0);
+    assert.equal(await comparisons.locator("strong").innerText(), stars.mean.toFixed(2));
+    assert.equal((await overview.locator("dd").first().innerText()).trim(), main.mean.toFixed(2));
+
+    await guest.setViewportSize(mobile);
+    await guest.getByRole("button", { name: /^八级.*五非主流补齐/ }).first().click();
+    await guest.waitForURL(url => url.searchParams.get("team") === "lv8");
+    await comparisons.getByTitle(stars.sampleLabel, { exact: true }).waitFor();
+    await assertNoHorizontalOverflow(guest);
+    const bard = active.find(row => row.sectionId === "jazz-bard" && row.detailOnly && row.sampleLabel === "巴德三星三件 · 加里奥三星");
+    if (bard) {
+      await goto(guest, "/guides/jazz-bard?team=lv7");
+      const pair = comparisons.getByRole("row", { name: /巴德（3件）＋加里奥/ });
+      assert.equal(await pair.locator("strong").innerText(), bard.mean.toFixed(2));
+      await assertNoHorizontalOverflow(guest);
+    }
+    const renata = active.find(row => row.sectionId === "sample-block-0122" && row.detailOnly && row.sampleLabel);
+    if (renata) {
+      await goto(guest, "/guides/bodyguard-renata?team=lv6-seraphine");
+      await comparisons.getByTitle(renata.sampleLabel, { exact: true }).waitFor();
+      await goto(guest, "/guides/bodyguard-renata?team=lv6");
+      assert.equal(await comparisons.count(), 0);
+    }
+  });
+});
+
 test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和旧棋盘直链仍可查", {
   skip: currentPatch.seasonId !== "s19-live",
 }, async t => {

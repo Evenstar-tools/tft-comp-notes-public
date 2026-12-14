@@ -541,6 +541,22 @@
 .guide-detail-page .guide-overview-metrics :is([data-tone="weak"], [data-tone="limited"]) { color: var(--muted); }
 .guide-detail-page .guide-overview-source { margin: 0 0 6px; color: var(--muted); font-size: .8125rem; }
 
+.guide-detail-page .guide-overview-card { scroll-margin-block-start: calc(var(--masthead-height) + 12px); }
+.guide-star-comparisons {
+  width: 100%;
+  margin: 0 0 6px;
+  border-block-start: 1px solid var(--guide-soft-line);
+  border-spacing: 0;
+  font-size: .875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.guide-star-comparisons :is(th, td) { padding: 2px 0; font-weight: 400; text-align: start; }
+.guide-star-comparisons :is(th, td):not(:first-child) { width: 1%; padding-inline-start: 16px; text-align: end; white-space: nowrap; }
+.guide-star-comparisons thead th, .guide-star-comparisons td:last-child { color: var(--muted); font-size: .8125rem; }
+.guide-star-comparisons thead th { padding-top: 8px; }
+.guide-star-comparisons strong { font-size: 1rem; }
+
 .guide-detail-page .guide-overview-card :is(.guide-match-details, .guide-stage-stats) { margin: 0; border: 0; }
 .guide-detail-page .guide-overview-card :is(.guide-match-details, .guide-stage-stats) > summary {
   min-height: 36px;
@@ -551,7 +567,7 @@
   font-weight: 650;
   cursor: pointer;
 }
-.guide-detail-page .guide-overview-card .guide-overview-source + details {
+.guide-detail-page .guide-overview-card :is(.guide-overview-source, .guide-star-comparisons) + details {
   border-block-start: 1px solid var(--guide-soft-line);
 }
 .guide-detail-page .guide-match-details > .guide-match-stats { margin-block: 0 4px; border: 0; }

@@ -74,6 +74,17 @@ export function guideDetailCorePlacements(section: Section, team: Team, edition:
     record.conditions.coreRoster?.every(id => roster.has(id))).map(record => placementRating(placementBatch, record));
 }
 
+// Only share all-level comparisons across stages of the same guide route.
+export function guideStarComparisons(section: Section, boards: Team[], edition: string) {
+  const seen = new Set<string>();
+  return boards.flatMap(board => guideDetailCorePlacements(section, board, edition))
+    .filter((sample): sample is PlacementRating & { mean: number; sampleLabel: string } => {
+      if (!sample.sampleLabel || sample.mean === undefined || !sample.conditions?.units?.some(unit => unit.stars === 3) || seen.has(sample.url)) return false;
+      seen.add(sample.url);
+      return true;
+    });
+}
+
 export function guideFeaturesForSystem(system: GuideFeatureSystem, mean: number, edition: string): GuideFeature[] {
   if (!sameEdition(edition, currentPatch.seasonId) || placementBatch.build !== currentPatch.build ||
       !placementBatch.edition || !edition.startsWith(placementBatch.edition + ".")) return [];
