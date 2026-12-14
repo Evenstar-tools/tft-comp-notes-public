@@ -1,4 +1,5 @@
 # 本地密钥、缓存、运行数据和过程文件
+/.worktree-deps/
 .env*
 .dev.vars*
 *.pem

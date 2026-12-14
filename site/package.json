@@ -6,6 +6,8 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "deps:worktree": "node scripts/prepare-worktree.mjs",
+    "precheck": "node scripts/prepare-worktree.mjs --if-worktree",
     "dev": "next dev",
     "build": "next build",
     "assets:stage": "node scripts/stage-static-assets.mjs",
