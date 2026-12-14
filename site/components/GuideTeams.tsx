@@ -9,7 +9,7 @@ import { Board } from "./Board";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
-import { guideCorePlacement, guideFeaturesForSystem, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
+import { guideCorePlacement, guideFeaturesForSystem, guideStarComparisons, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
@@ -837,14 +837,18 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     <GuideMatchStats key={team.id} id={sampleId} team={team} teams={displayedSystemBoards} section={section}
       stage={inStage && !fixedStatsOnly} edition={data.id} heroGuide={heroGuide} evidence={matchEvidence}
       view={sampleView} onSelectView={setSampleView} onPickTeam={selectSampleTeam} />;
+  const starComparisons = overview && mean !== undefined && !heroGuide && !fixedStatsOnly &&
+    !archived && !team.publishedRosterNeedsReview && managedStageStats === undefined
+    ? guideStarComparisons(section, currentSystem && !swapCore ? displayedSystemBoards : [team], data.id) : [];
   const sampleAnchorAtOverview = compactFixed || overviewClusterId !== undefined && !matchStats;
-  const overviewAnchor = placement?.systemSample ? sampleId + "-system" : sampleAnchorAtOverview ? sampleId : undefined;
+  const linkToOverview = placement?.systemSample || starComparisons.length > 0;
+  const overviewAnchor = linkToOverview ? sampleId + "-system" : sampleAnchorAtOverview ? sampleId : undefined;
   const localStatsLink = !!matchStats || !!overviewAnchor;
   const headerTools = <>
     {style && <span className="guide-playstyle-tag" title="打法">{style}</span>}
     {overview && mean !== undefined ?
       <a className="guide-title-mean" data-tone={tone} href={localStatsLink ? "#" + (overviewAnchor ?? sampleId) : overview.url}
-        onClick={matchStats && !placement?.systemSample ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
+        onClick={matchStats && !linkToOverview ? openMatchStats : undefined} target={localStatsLink ? undefined : "_blank"}
         rel={localStatsLink ? undefined : "noreferrer"} title={scope + " · " + patch}>
         {meanLabel} <strong>{mean.toFixed(2)}</strong>
       </a> : performance}
@@ -932,6 +936,13 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         {showPlayerBoard && "官方原盘 · "}{(preferCoreComparison || placement?.systemSample) && placement?.sampleScope ? placement.sampleScope : scope} · {formatGameCount(overview.games)} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
+      {starComparisons.length > 0 && <div className="guide-star-comparisons">
+        <h4>三星成型均名</h4>
+        <dl>{starComparisons.map(sample => <div key={sample.url}>
+          <dt>{sample.sampleLabel}</dt>
+          <dd><strong>{sample.mean.toFixed(2)}</strong><span>{formatGameCount(sample.games)} 场</span></dd>
+        </div>)}</dl>
+      </div>}
     </>}
     {!launchStats && inStage && showMatchStats && !overview && !fixedStatsOnly && <p className="guide-overview-source">当前阶段暂无快览数据。</p>}
     {matchStats && (!inStage || overview || compactFixed ? <details className={"guide-match-details" + (compactFixed ? " guide-fixed-match" : "")}
