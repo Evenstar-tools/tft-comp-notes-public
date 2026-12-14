@@ -4404,6 +4404,44 @@
           "qiyana",
           "nasus",
           "samira"
+        ]
+      },
+      "roster": [
+        "ekko",
+        "evelynn",
+        "kennen",
+        "nasus",
+        "qiyana",
+        "samira"
+      ],
+      "population": 6,
+      "sampleScope": "全人口 · 奇亚娜、内瑟斯、莎弥拉同场 · 不限星级",
+      "games": 1235,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1&unit=DA_Nasus19-1&unit=DA_Samira19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        81,
+        137,
+        137,
+        140,
+        170,
+        173,
+        154,
+        243
+      ],
+      "observedOn": "2026-12-14",
+      "mean": 5.05,
+      "topFourRate": 0.4008097165991903,
+      "winRate": 0.06558704453441296
+    },
+    {
+      "sectionId": "renegade-qiyana-samira",
+      "conditions": {
+        "teamId": "9c60581e-2adb-400b-be09-8e04fb2bdef2",
+        "kind": "core",
+        "coreRoster": [
+          "qiyana",
+          "nasus",
+          "samira"
         ],
         "units": [
           {
@@ -4430,22 +4468,24 @@
       ],
       "population": 6,
       "sampleScope": "奇亚娜、内瑟斯、莎弥拉均为三星 · 不限结算人口",
-      "games": 353,
+      "games": 368,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1_3&unit=DA_Nasus19-1_3&unit=DA_Samira19-1_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        34,
-        73,
-        57,
-        46,
-        55,
-        45,
-        25,
-        18
+        36,
+        75,
+        58,
+        49,
+        56,
+        47,
+        28,
+        19
       ],
       "observedOn": "2026-12-14",
-      "mean": 3.96,
-      "topFourRate": 0.5949008498583569,
-      "winRate": 0.09631728045325778
+      "mean": 3.98,
+      "topFourRate": 0.592391304347826,
+      "winRate": 0.09782608695652174,
+      "detailOnly": true,
+      "sampleLabel": "奇亚娜、内瑟斯、莎弥拉均三星"
     },
     {
       "sectionId": "renegade-qiyana-samira",
@@ -5219,6 +5259,8 @@
         "swain"
       ],
       "population": 7,
+      "detailOnly": true,
+      "sampleLabel": "三爵士乐 · 巴德三星三件",
       "sampleScope": "3爵士乐 · 巴德三星三件",
       "games": 1983,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Jazz19_2&unit=DA_Bard19-1_3_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
@@ -5269,6 +5311,8 @@
         "swain"
       ],
       "population": 8,
+      "detailOnly": true,
+      "sampleLabel": "巴德三星三件 · 加里奥三星",
       "sampleScope": "巴德三星三件 · 加里奥三星同场",
       "games": 3279,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Bard19-1_3_3&unit=DA_Galio19-1_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
@@ -5328,7 +5372,9 @@
       "observedOn": "2026-12-14",
       "mean": 4.49,
       "topFourRate": 0.5050415708473377,
-      "winRate": 0.08066513355740315
+      "winRate": 0.08066513355740315,
+      "detailOnly": true,
+      "sampleLabel": "拉克丝三星三件"
     },
     {
       "sectionId": "ionic-prodigy-lux",
@@ -5378,7 +5424,9 @@
       "observedOn": "2026-12-14",
       "mean": 4.33,
       "topFourRate": 0.5518408802369869,
-      "winRate": 0.05374523910283538
+      "winRate": 0.05374523910283538,
+      "detailOnly": true,
+      "sampleLabel": "拉克丝三星三件 · 安妮三星"
     },
     {
       "sectionId": "sample-block-1180",
@@ -6898,6 +6946,48 @@
         ],
         "traits": {
           "beach-pop": 7
+        }
+      },
+      "roster": [
+        "annie",
+        "graves",
+        "nidalee",
+        "renekton",
+        "syndra",
+        "taliyah",
+        "taric",
+        "zac",
+        "zoe"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 天然7海之歌 · 佐伊不限星级 · 无纹章、人口装或重复棋子",
+      "games": 2829,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_3&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Zoe19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        137,
+        261,
+        398,
+        428,
+        460,
+        382,
+        410,
+        353
+      ],
+      "observedOn": "2026-12-14",
+      "mean": 4.9,
+      "topFourRate": 0.432661717921527,
+      "winRate": 0.048427006009190525
+    },
+    {
+      "sectionId": "sample-block-1004",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000001085",
+        "coreRoster": [
+          "zoe"
+        ],
+        "traits": {
+          "beach-pop": 7
         },
         "units": [
           {
@@ -6919,22 +7009,24 @@
       ],
       "population": 9,
       "sampleScope": "天然7海之歌 · 佐伊三星 · 不限结算人口 · 无纹章、人口装或重复棋子",
-      "games": 274,
+      "games": 291,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_3&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&unit=DA_Zoe19-1_3&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         11,
-        23,
-        38,
-        43,
-        57,
-        32,
-        50,
-        20
+        24,
+        39,
+        44,
+        62,
+        36,
+        53,
+        22
       ],
       "observedOn": "2026-12-14",
-      "mean": 4.85,
-      "topFourRate": 0.4197080291970803,
-      "winRate": 0.040145985401459854
+      "mean": 4.9,
+      "topFourRate": 0.4054982817869416,
+      "winRate": 0.037800687285223365,
+      "detailOnly": true,
+      "sampleLabel": "天然7海之歌 · 佐伊三星"
     },
     {
       "sectionId": "sample-block-0275",
@@ -8397,6 +8489,42 @@
           "nasus",
           "renata-glasc",
           "seraphine"
+        ]
+      },
+      "roster": [
+        "jax",
+        "nasus",
+        "renata-glasc",
+        "seraphine"
+      ],
+      "sampleScope": "全人口 · 烈娜塔、内瑟斯、贾克斯、萨勒芬妮同场 · 不限星级",
+      "games": 4209,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1&unit=DA_RenataGlasc19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        497,
+        414,
+        418,
+        460,
+        540,
+        591,
+        621,
+        668
+      ],
+      "observedOn": "2026-12-14",
+      "mean": 4.84,
+      "topFourRate": 0.4250415775718698,
+      "winRate": 0.11808030411023997
+    },
+    {
+      "sectionId": "sample-block-0122",
+      "conditions": {
+        "kind": "core",
+        "teamId": "e7e90230-9e32-438b-8bbe-68fef038874c",
+        "coreRoster": [
+          "jax",
+          "nasus",
+          "renata-glasc",
+          "seraphine"
         ],
         "units": [
           {
@@ -8416,22 +8544,24 @@
         "seraphine"
       ],
       "sampleScope": "烈娜塔、内瑟斯三星 · 贾克斯、萨勒芬妮同场 · 不限结算人口",
-      "games": 1677,
+      "games": 1747,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Nasus19-1_3&unit=DA_RenataGlasc19-1_3&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        219,
-        200,
-        184,
-        226,
-        242,
-        235,
-        206,
-        165
+        229,
+        212,
+        195,
+        229,
+        248,
+        243,
+        216,
+        175
       ],
       "observedOn": "2026-12-14",
-      "mean": 4.45,
-      "topFourRate": 0.49433512224209897,
-      "winRate": 0.13059033989266547
+      "mean": 4.44,
+      "topFourRate": 0.4951345163136806,
+      "winRate": 0.13108185460789926,
+      "detailOnly": true,
+      "sampleLabel": "烈娜塔、内瑟斯双三星"
     },
     {
       "sectionId": "sample-block-0122",
@@ -8901,7 +9031,9 @@
         "ziggs"
       ],
       "population": 6,
-      "build": "6110175"
+      "build": "6110175",
+      "detailOnly": true,
+      "sampleLabel": "三海之歌 · 艾希三星三件"
     },
     {
       "sectionId": "ocean-ashe-lulu",
@@ -10395,8 +10527,10 @@
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&trait=DA_Bodyguard19_3&unit=DA_Tibbers19-1_3_3&unit=DA_Annie19-1&unit=DA_KSante19-1&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Tibbers19-1%26DA_TitansResolve-1&sf%5B0%5D%5Band%5D%5B1%5D%5Bunit_item_unique%5D=DA_Tibbers19-1%26DA_GuinsoosRageblade-1&sf%5B0%5D%5Band%5D%5B2%5D%5Bunit_item_unique%5D=DA_Tibbers19-1%26DA_Deathblade-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "observedOn": "2026-12-14",
       "mean": 6.33,
-      "topFourRate": 0.0,
-      "winRate": 0.0
+      "topFourRate": 0,
+      "winRate": 0,
+      "detailOnly": true,
+      "sampleLabel": "六护卫 · 提伯斯三星指定三件"
     },
     {
       "sectionId": "heartsteel-ksante",
