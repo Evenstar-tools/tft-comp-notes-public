@@ -345,6 +345,7 @@
 .home-sample-detail h3 { margin: 0; font-size: 1.0625rem; }
 .home-sample-detail p { margin: 8px 0 0; }
 .home-sample-detail .home-patch-win-rate { color: inherit; font: inherit; }
+.home-sample-detail summary { margin-top: 8px; color: var(--accent); cursor: pointer; }
 .home-sample-detail button { min-height: 44px; color: var(--accent); cursor: pointer; white-space: nowrap; border: 0; background: transparent; }
 .home-patch-recommendations[data-reader] { gap: 6px; }
 .home-guide-library .season-banner { min-height: 64px; margin-bottom: 6px; }

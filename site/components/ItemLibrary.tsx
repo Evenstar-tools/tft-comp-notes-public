@@ -43,6 +43,19 @@ type HolderOrder = "mean" | "games";
 type ItemView = GearFilters & { holderOrder?: HolderOrder; detailFirst?: boolean };
 const gearPanels = [".gear-index-list", ".gear-wearer-table-scroll"];
 
+// Avoid shipping a JS inflater on every cold visit just to decode a small list.
+async function itemGuideUses(item: string, signal: AbortSignal): Promise<ItemGuideUse[]> {
+  const params = new URLSearchParams({ item });
+  if (typeof DecompressionStream === "function") params.set("packed", "1");
+  const response = await fetch("/api/item-guide-uses?" + params, { signal });
+  if (!response.ok) throw new Error("Item guide uses unavailable");
+  const result = await response.json() as { packed: string } | { uses: ItemGuideUse[] };
+  if ("uses" in result) return result.uses;
+  const bytes = Uint8Array.from(atob(result.packed), character => character.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).json();
+}
+
 const defaultItem = "TFT_Item_RapidFireCannon";
 const initialWearerRows = 12;
 const rankedGroup = (view: ItemGroup) => view === "special" || view === "radiant";
@@ -558,15 +571,11 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   useEffect(() => {
     if (!requestsReady) return;
     const controller = new AbortController();
-    fetch("/api/item-guide-uses?" + new URLSearchParams({ item: item.id }), { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error("Item guide uses unavailable");
-        return await response.json() as { uses: ItemGuideUse[] };
-      }).then(({ uses }) => {
-        if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id, uses });
-      }).catch(() => {
-        if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id });
-      });
+    itemGuideUses(item.id, controller.signal).then(uses => {
+      if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id, uses });
+    }).catch(() => {
+      if (!controller.signal.aborted) setGuideUseResult({ itemId: item.id });
+    });
     return () => controller.abort();
   }, [item.id, requestsReady]);
   const radiant = item.category === "radiant";

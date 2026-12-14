@@ -29,6 +29,20 @@ test("梯队速览：站内切换不重载，直链、刷新和历史返回保�
     }
     await goto(guest, "/");
     await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+    const samples = guest.locator(".home-patch-card .home-patch-mean");
+    const dialog = guest.locator("dialog.home-sample-detail");
+    assert.equal(await dialog.count(), 0);
+    for (const index of [0, 1]) {
+      const button = samples.nth(index);
+      const mean = await button.locator("b").innerText();
+      await button.click();
+      await dialog.waitFor();
+      assert.equal(await dialog.count(), 1);
+      assert.ok((await dialog.innerText()).includes(mean));
+      if (index === 0) await guest.keyboard.press("Escape");
+      else await dialog.getByRole("button", { name: "关闭" }).click();
+      await dialog.waitFor({ state: "detached" });
+    }
     const openedAt = await guest.evaluate(() => performance.timeOrigin);
     const tab = name => guest.getByRole("link", { name, exact: true });
     await tab("梯队速览").click();
