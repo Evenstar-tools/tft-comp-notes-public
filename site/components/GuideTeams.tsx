@@ -339,7 +339,10 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const showMatchStats = mainBoardActive && !showFlex && managedStageStats !== false;
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
   const stageSample = managedStageStats && teamPlacement(team, section, "fixed");
-  const preferredCore = currentSystem?.preferredCore;
+  // A same-level swap can have its own all-level sample while sharing the entry route.
+  const swapCore = detailView && swapIds.has(team.id)
+    ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) : undefined;
+  const preferredCore = swapCore ?? currentSystem?.preferredCore;
   const systemCore = detailView && showMatchStats && managedStageStats === undefined && !fixedStatsOnly &&
     !team.publishedRosterNeedsReview && (!team.publishedRosterChanged || preferredCore?.conditions?.teamId === team.id)
     ? preferredCore : undefined;

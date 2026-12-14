@@ -143,13 +143,19 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     const owner = await site.newPage("owner");
     await signIn(owner);
     await openPencil(owner, path);
-    await owner.getByRole("link", { name: "本版推荐", exact: true }).click();
+    // The edit bar also renders while the owner draft is still loading.
+    const ready = editBar(owner).getByRole("status").filter({ hasText: "与公开版一致" });
+    const tabs = owner.getByRole("navigation", { name: "阵容分栏" });
+    await ready.waitFor();
+    await tabs.getByRole("link", { name: "本版推荐", exact: true }).click();
     await owner.locator(".home-patch-card-link").first().waitFor();
     assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
     await owner.reload();
     await editBar(owner).getByRole("status").waitFor();
     const editDocument = await owner.evaluate(() => performance.timeOrigin);
-    await owner.getByRole("link", { name: "梯队速览", exact: true }).click();
+    await tabs.getByRole("link", { name: "梯队速览", exact: true }).click();
+    await owner.waitForURL(url => url.searchParams.get("view") === "tier-wall" && url.searchParams.get("ownerEdit") === "1");
+    await ready.waitFor();
     const unranked = row(owner, "unranked");
     await unranked.getByRole("heading", { name: /未上榜/ }).waitFor();
     assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
