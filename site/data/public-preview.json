@@ -31355,6 +31355,177 @@
           ]
         },
         {
+          "id": "true-damage-akali-sona-heading-lv8",
+          "type": "heading",
+          "level": 3,
+          "text": "八级 · 五真伤三合奏",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 五真伤三合奏"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv8-1",
+          "type": "text",
+          "text": "二阶段拿经济强化，上最强两星保血。3-1、3-2 各开一轮三合奏，3-2 升七用两星凯南、两星奇亚娜加一星艾克、赛娜凑六星解锁亚索。3-3 找到亚索就开五真伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "二阶段拿经济强化，上最强两星保血。3-1、3-2 各开一轮三合奏，3-2 升七用两星凯南、两星奇亚娜加一星艾克、赛娜凑六星解锁亚索。3-3 找到亚索就开五真伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv8-2",
+          "type": "text",
+          "text": "能赢先用 A 面攒珠光贵气。3-7 还有约 70 血再切 B 面，战斗后回 2 血、加 2 经验。掉血太快就翻回 A 面，搜两星亚索和前排走常规九级。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "能赢先用 A 面攒珠光贵气。3-7 还有约 70 血再切 B 面，战斗后回 2 血、加 2 经验。掉血太快就翻回 A 面，搜两星亚索和前排走常规九级。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv8-3",
+          "type": "text",
+          "text": "4-1 升八，保五真伤，按当局名单凑三合奏。图中是第 11 组，赛娜搭凯隐、内瑟斯。优先合羊刀、无尽给赛娜或亚索，先做无尽比法爆更方便过渡。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "4-1 升八，保五真伤，按当局名单凑三合奏。图中是第 11 组，赛娜搭凯隐、内瑟斯。优先合羊刀、无尽给赛娜或亚索，先做无尽比法爆更方便过渡。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-heading-lv9",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 真伤等琴女",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 真伤等琴女"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv9-1",
+          "type": "text",
+          "text": "4-7 看灵感计数，玩家对战累计触发 20 次再撤合奏换三经纪人。5-1 翻回 A 面，升十后没钱搜牌就留九级，先补两星亚索和前排。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "4-7 看灵感计数，玩家对战累计触发 20 次再撤合奏换三经纪人。5-1 翻回 A 面，升十后没钱搜牌就留九级，先补两星亚索和前排。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv9-2",
+          "type": "text",
+          "text": "七级起，艾克、凯隐、瑟提、妮蔻同场可解锁拉露恩。3-7 凑不齐就等 4-1 升八再换，保住五真伤的回血。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级起，艾克、凯隐、瑟提、妮蔻同场可解锁拉露恩。3-7 凑不齐就等 4-1 升八再换，保住五真伤的回血。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv9-3",
+          "type": "text",
+          "text": "B 面赢一场会扣掉当前 20% 珠光贵气。前排还撑得住就存钱上十，打不过先提质量，别为经验多掉一轮血。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B 面赢一场会扣掉当前 20% 珠光贵气。前排还撑得住就存钱上十，打不过先提质量，别为经验多掉一轮血。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-heading-lv10",
+          "type": "heading",
+          "level": 3,
+          "text": "十级 · 挂机流真伤琴女",
+          "elements": [
+            {
+              "text_run": {
+                "content": "十级 · 挂机流真伤琴女"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv10-1",
+          "type": "text",
+          "text": "三合奏好开、3-7 还有约 70 血才冲十。4-1 升八开五真伤 B 面回 2 血、拿 2 经验，同时挂三合奏。玩家对战攒满 20 次灵感并升十，搜娑娜换赛娜，主打选真伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "三合奏好开、3-7 还有约 70 血才冲十。4-1 升八开五真伤 B 面回 2 血、拿 2 经验，同时挂三合奏。玩家对战攒满 20 次灵感并升十，搜娑娜换赛娜，主打选真伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv10-2",
+          "type": "text",
+          "text": "5-1 翻回 A 面，留钱搜琴女。血多差一轮经济可以等到 5-2。钱不够就停九，先搜两星亚索和前排。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "5-1 翻回 A 面，留钱搜琴女。血多差一轮经济可以等到 5-2。钱不够就停九，先搜两星亚索和前排。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv10-3",
+          "type": "text",
+          "text": "赛娜或亚索先带羊刀、无尽，琴女来了接装。她不普攻，额外攻速和攻击力会转法强，无尽还能让技能暴击。优先留蓝霸符提早开大，缺水滴用头盔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "赛娜或亚索先带羊刀、无尽，琴女来了接装。她不普攻，额外攻速和攻击力会转法强，无尽还能让技能暴击。优先留蓝霸符提早开大，缺水滴用头盔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv10-4",
+          "type": "text",
+          "text": "琴女站三经纪人聚光灯回蓝。K/DA 别凑满 12 星，攒到 320 珠光贵气开真伤阿卡丽换奇亚娜。多余爆发装先给亚索或拉露恩，等阿卡丽来了再转。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "琴女站三经纪人聚光灯回蓝。K/DA 别凑满 12 星，攒到 320 珠光贵气开真伤阿卡丽换奇亚娜。多余爆发装先给亚索或拉露恩，等阿卡丽来了再转。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-lv10-5",
+          "type": "text",
+          "text": "肉装从蕾欧娜或芮尔转给养好的蒙多。拉露恩补重伤和法穿。史密奇解锁了可换永恩，没开就留永恩配亚索。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "肉装从蕾欧娜或芮尔转给养好的蒙多。拉露恩补重伤和法穿。史密奇解锁了可换永恩，没开就留永恩配亚索。"
+              }
+            }
+          ]
+        },
+        {
           "id": "true-damage-akali-loadouts",
           "type": "heading",
           "level": 3,
@@ -31387,6 +31558,42 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 五真伤稳血过渡\n主C：阿卡丽 · 真实伤害。珠光护手、正义之手、蓝霸符。\n主坦：蕾欧娜。石像鬼石板甲、振奋盔甲、冕卫。\n副C：亚索。饮血剑、斯特拉克的挑战护手、泰坦的坚决。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-items-lv8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 五真伤三合奏\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、蓝霸符。\n主坦：蕾欧娜。石像鬼石板甲、振奋盔甲、冕卫。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 五真伤三合奏\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、蓝霸符。\n主坦：蕾欧娜。石像鬼石板甲、振奋盔甲、冕卫。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-items-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 真伤等琴女\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、蓝霸符。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、冕卫。\n功能装：拉露恩。莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 真伤等琴女\n主C：赛娜。鬼索的狂暴之刃、无尽之刃、蓝霸符。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、冕卫。\n功能装：拉露恩。莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-akali-sona-items-lv10",
+          "type": "text",
+          "text": "棋盘配装 · 十级 · 挂机流真伤琴女\n主C：娑娜。鬼索的狂暴之刃、无尽之刃、蓝霸符。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。\n功能装：拉露恩。莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 十级 · 挂机流真伤琴女\n主C：娑娜。鬼索的狂暴之刃、无尽之刃、蓝霸符。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。\n功能装：拉露恩。莫雷洛秘典、虚空之杖。"
               }
             }
           ]
@@ -31568,6 +31775,271 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "50102549-b80e-4c9b-8ba3-a4de5eb1d42b",
+          "name": "十级 · 挂机流真伤琴女",
+          "category": "待分类",
+          "notes": "琴女接赛娜的羊刀、无尽、蓝霸符，主打选真伤。阿卡丽没来就留奇亚娜，别断五真伤。",
+          "revision": 1,
+          "updatedAt": "2026-12-14T03:19:45.493Z",
+          "sectionId": "true-damage-akali",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "66bc2f2e-3d50-4636-8051-edf4d17356e5",
+              "unitId": "dr-mundo",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "cb5b516a-cd0e-4933-957a-94e0a3923216",
+              "unitId": "yone",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f1297ec9-4c01-4da5-a67d-08e8657febec",
+              "unitId": "leona",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2ebb8fbf-59db-40df-a686-6ba493240122",
+              "unitId": "ekko",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f8eb88fb-1fc1-4175-bc8b-dbea52db353b",
+              "unitId": "kennen",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a1588e4a-f5c6-4f00-8cb6-b64ff256dc8f",
+              "unitId": "akali-true-damage",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "efc19826-0cde-4d74-a46d-4e2a10c24ff5",
+              "unitId": "yasuo",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d567784d-6ef0-43a8-a472-093262b05873",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "078377f2-7e61-49e1-baa1-5116b90c34f8",
+              "unitId": "sona",
+              "position": 27,
+              "stars": 1,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_BlueBuff"
+              ]
+            },
+            {
+              "instanceId": "64a6e4e2-2b6c-44eb-95fa-97cdeea8e541",
+              "unitId": "rell",
+              "position": 5,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "traitChoices": {
+            "sonaBand": "true-damage"
+          }
+        },
+        {
+          "id": "36fc3043-ae14-42b9-9bc0-259a61bf31ec",
+          "name": "八级 · 五真伤三合奏",
+          "category": "待分类",
+          "notes": "合奏每局不同。图为第 11 组，赛娜搭凯隐、内瑟斯，4-1 升八开五真伤三合奏。",
+          "revision": 1,
+          "updatedAt": "2026-12-14T03:19:45.493Z",
+          "sectionId": "true-damage-akali",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "252e1642-5e55-47d3-a2d3-894cba1a5770",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "21aec2a1-5f78-456c-aa13-ff2946d2a7c8",
+              "unitId": "nasus",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "77a22ede-f091-45d2-8fd7-aa75d7626df0",
+              "unitId": "ekko",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ebbeede1-b986-49d6-9cb4-d6158a9fdfb2",
+              "unitId": "kennen",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e28ef8f5-f487-48b1-b3ae-affa43a8bd83",
+              "unitId": "kayn",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b5b431d5-d03f-4149-ba14-446a690fca4f",
+              "unitId": "qiyana",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8cf9bcad-619b-4927-9cf6-388df628056c",
+              "unitId": "yasuo",
+              "position": 13,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "fe1b154e-55bf-4a99-946e-07f8e905100f",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_BlueBuff"
+              ]
+            }
+          ],
+          "traitChoices": {
+            "medleyGroup": 11
+          }
+        },
+        {
+          "id": "21b012f6-e74f-4210-8e1d-d8cef5d75d57",
+          "name": "九级 · 真伤等琴女",
+          "category": "待分类",
+          "notes": "灵感不足 20 次先留三合奏，满了再换成图里的三经纪人。肉装等蒙多养起来再转。",
+          "revision": 1,
+          "updatedAt": "2026-12-14T03:19:45.493Z",
+          "sectionId": "true-damage-akali",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "10e7d334-16cf-4598-a4ea-509abc2385d5",
+              "unitId": "dr-mundo",
+              "position": 3,
+              "stars": 1,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "4389be68-34c8-481c-b014-d3689b13f393",
+              "unitId": "yone",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6d03ec0a-1706-4e5e-9e20-49af3672ea7b",
+              "unitId": "leona",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9528b950-6627-4210-a799-f7ad51df6271",
+              "unitId": "ekko",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ba55bb3c-2c1d-4b43-ab13-20a3c5fab96a",
+              "unitId": "kennen",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a3c53ebe-d25a-46ea-8ad0-d7b60c697bb8",
+              "unitId": "qiyana",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "19a1fcea-1791-43b0-a37b-07ae8f8551ce",
+              "unitId": "yasuo",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5c7c752c-dcdf-4d35-8988-ee7699af34a1",
+              "unitId": "alune",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "c62f681c-bed2-48cb-98a9-86d411198bc2",
+              "unitId": "senna",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_BlueBuff"
+              ]
+            }
+          ]
         }
       ],
       "team": {
@@ -31658,9 +32130,64 @@
       },
       "primaryTeamId": "bace6643-9e7b-4b21-9ceb-36e58a535ee4",
       "stageTeamIds": [
-        "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7"
+        "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7",
+        "36fc3043-ae14-42b9-9bc0-259a61bf31ec",
+        "21b012f6-e74f-4210-8e1d-d8cef5d75d57"
       ],
-      "summaryBlockId": "true-damage-akali-start"
+      "summaryBlockId": "true-damage-akali-start",
+      "reroll": {
+        "stages": [
+          {
+            "teamId": "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7",
+            "parentTeamId": "bace6643-9e7b-4b21-9ceb-36e58a535ee4",
+            "name": "八级 · 五真伤稳血过渡",
+            "boardRole": "stage",
+            "notes": ""
+          },
+          {
+            "teamId": "50102549-b80e-4c9b-8ba3-a4de5eb1d42b",
+            "parentTeamId": "bace6643-9e7b-4b21-9ceb-36e58a535ee4",
+            "name": "十级 · 挂机流真伤琴女",
+            "boardRole": "variant",
+            "notes": "",
+            "ownEvidenceOnly": true,
+            "bilibili": {
+              "author": "香菇滑鸡_",
+              "videoId": "BV11aCszzEZp",
+              "startSeconds": 27
+            }
+          },
+          {
+            "teamId": "36fc3043-ae14-42b9-9bc0-259a61bf31ec",
+            "parentTeamId": "50102549-b80e-4c9b-8ba3-a4de5eb1d42b",
+            "name": "八级 · 五真伤三合奏",
+            "boardRole": "stage",
+            "notes": "",
+            "ownEvidenceOnly": true,
+            "bilibili": {
+              "author": "香菇滑鸡_",
+              "videoId": "BV11aCszzEZp",
+              "startSeconds": 142
+            }
+          },
+          {
+            "teamId": "21b012f6-e74f-4210-8e1d-d8cef5d75d57",
+            "parentTeamId": "50102549-b80e-4c9b-8ba3-a4de5eb1d42b",
+            "name": "九级 · 真伤等琴女",
+            "boardRole": "stage",
+            "notes": "",
+            "ownEvidenceOnly": true,
+            "bilibili": {
+              "author": "香菇滑鸡_",
+              "videoId": "BV11aCszzEZp",
+              "startSeconds": 191
+            }
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
     },
     {
       "id": "arcanist-mel-vladimir",
@@ -33011,11 +33538,11 @@
         {
           "id": "true-damage-senna-cap",
           "type": "text",
-          "text": "缺破甲保轻语，有人补破甲可换死刃或羊刀。阿卡丽锁着先用奇亚娜开五真伤。",
+          "text": "优先做两把青龙刀，有秘银黎明就换下无尽。阿卡丽锁着先用奇亚娜开五真伤。",
           "elements": [
             {
               "text_run": {
-                "content": "缺破甲保轻语，有人补破甲可换死刃或羊刀。阿卡丽锁着先用奇亚娜开五真伤。"
+                "content": "优先做两把青龙刀，有秘银黎明就换下无尽。阿卡丽锁着先用奇亚娜开五真伤。"
               }
             }
           ]
@@ -33160,11 +33687,11 @@
         {
           "id": "true-damage-senna-amumu-lv7-tip",
           "type": "text",
-          "text": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。",
+          "text": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。拿到秘银黎明可替无尽，保留双青龙刀。",
           "elements": [
             {
               "text_run": {
-                "content": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。"
+                "content": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。拿到秘银黎明可替无尽，保留双青龙刀。"
               }
             }
           ]
@@ -33221,11 +33748,11 @@
         {
           "id": "true-damage-senna-items-lv7",
           "type": "text",
-          "text": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "text": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+                "content": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -33233,11 +33760,11 @@
         {
           "id": "true-damage-senna-items-lv7-leona",
           "type": "text",
-          "text": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "text": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+                "content": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -33245,11 +33772,11 @@
         {
           "id": "true-damage-senna-items-lv8",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
+          "text": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
+                "content": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
               }
             }
           ]
@@ -33257,11 +33784,11 @@
         {
           "id": "true-damage-senna-items-lv9-mundo",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
+          "text": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
+                "content": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
               }
             }
           ]
@@ -33269,11 +33796,11 @@
         {
           "id": "true-damage-senna-items-lv7-jazz",
           "type": "text",
-          "text": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "text": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+                "content": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -33408,9 +33935,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -33493,9 +34020,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -33567,9 +34094,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ],
@@ -33661,9 +34188,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -33736,9 +34263,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -34234,9 +34761,9 @@
             "position": 27,
             "stars": 3,
             "items": [
-              "TFT_Item_InfinityEdge",
               "TFT_Item_SpearOfShojin",
-              "TFT_Item_LastWhisper"
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_SpearOfShojin"
             ]
           }
         ]
