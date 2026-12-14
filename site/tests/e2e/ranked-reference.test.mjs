@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import currentPatch from "../../data/current-patch.json" with { type: "json" };
@@ -36,12 +37,21 @@ test("装备首屏坏图回退，列表末行滚近后才加载", async t => {
 test("装备页三件套首次展开加载，收起再开保留筛选，直链直接展开", async t => {
   await withSite(t, "items-builds-on-demand", async site => {
     const guest = await site.newPage("items-builds");
+    const usesPath = "/api/item-guide-uses?item=TFT_Item_GuinsoosRageblade";
+    const original = await (await guest.request.get(usesPath)).json();
+    const packed = await (await guest.request.get(usesPath + "&packed=1")).json();
+    assert.deepEqual(JSON.parse(gunzipSync(Buffer.from(packed.packed, "base64"))), original.uses);
+    assert.ok(JSON.stringify(packed).length < JSON.stringify(original).length);
     const itemUrl = "/items?item=TFT_Item_InfinityEdge&unit=katarina";
+    const packedRequest = guest.waitForRequest("**/api/item-guide-uses?item=TFT_Item_InfinityEdge&packed=1");
     await goto(guest, itemUrl);
+    await packedRequest;
     const button = guest.getByRole("button", { name: "查三件套", exact: true });
     const panel = guest.locator(".conditional-gear");
     const stars = panel.getByRole("combobox", { name: "星级" });
     await button.waitFor();
+    const example = guest.locator(".gear-board-uses a[href^='/guides/']").first();
+    const board = await example.getAttribute("href");
     assert.equal(await panel.count(), 0);
 
     await button.click();
@@ -51,7 +61,11 @@ test("装备页三件套首次展开加载，收起再开保留筛选，直链�
     await button.click();
     assert.equal(await stars.inputValue(), "3");
 
+    await guest.addInitScript(() => { window.DecompressionStream = undefined; });
+    const plainRequest = guest.waitForRequest("**/api/item-guide-uses?item=TFT_Item_InfinityEdge");
     await goto(guest, itemUrl + "&builds=1");
+    await plainRequest;
+    assert.equal(await example.getAttribute("href"), board);
     await panel.getByRole("combobox", { name: "英雄" }).waitFor();
     assert.equal(await panel.getByRole("combobox", { name: "英雄" }).inputValue(), "katarina");
   });
