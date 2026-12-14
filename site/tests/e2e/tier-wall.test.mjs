@@ -29,6 +29,20 @@ test("梯队速览：站内切换不重载，直链、刷新和历史返回保�
     }
     await goto(guest, "/");
     await guest.locator('html[data-home-navigation-ready="true"]').waitFor();
+    const samples = guest.locator(".home-patch-card .home-patch-mean");
+    const dialog = guest.locator("dialog.home-sample-detail");
+    assert.equal(await dialog.count(), 0);
+    for (const index of [0, 1]) {
+      const button = samples.nth(index);
+      const mean = await button.locator("b").innerText();
+      await button.click();
+      await dialog.waitFor();
+      assert.equal(await dialog.count(), 1);
+      assert.ok((await dialog.innerText()).includes(mean));
+      if (index === 0) await guest.keyboard.press("Escape");
+      else await dialog.getByRole("button", { name: "关闭" }).click();
+      await dialog.waitFor({ state: "detached" });
+    }
     const openedAt = await guest.evaluate(() => performance.timeOrigin);
     const tab = name => guest.getByRole("link", { name, exact: true });
     await tab("梯队速览").click();
@@ -129,14 +143,23 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     const owner = await site.newPage("owner");
     await signIn(owner);
     await openPencil(owner, path);
-    await owner.getByRole("link", { name: "本版推荐", exact: true }).click();
+    // The edit bar also renders while the owner draft is still loading.
+    const ready = editBar(owner).getByRole("status").filter({ hasText: "与公开版一致" });
+    const tabs = owner.getByRole("navigation", { name: "阵容分栏" });
+    await ready.waitFor();
+    await tabs.getByRole("link", { name: "本版推荐", exact: true }).click();
     await owner.locator(".home-patch-card-link").first().waitFor();
     assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
     await owner.reload();
     await editBar(owner).getByRole("status").waitFor();
-    await owner.getByRole("link", { name: "梯队速览", exact: true }).click();
+    const editDocument = await owner.evaluate(() => performance.timeOrigin);
+    await tabs.getByRole("link", { name: "梯队速览", exact: true }).click();
+    await owner.waitForURL(url => url.searchParams.get("view") === "tier-wall" && url.searchParams.get("ownerEdit") === "1");
+    await ready.waitFor();
     const unranked = row(owner, "unranked");
     await unranked.getByRole("heading", { name: /未上榜/ }).waitFor();
+    assert.equal(new URL(owner.url()).searchParams.get("ownerEdit"), "1");
+    assert.equal(await owner.evaluate(() => performance.timeOrigin), editDocument, "评级工具加载时切换梯队应保留当前编辑页面");
     const [joining, staying] = await names(owner, "unranked");
     assert.ok(joining && staying, "需要至少两套未上榜阵容");
     const automaticT1 = await names(owner, "t1");

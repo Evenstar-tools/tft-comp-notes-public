@@ -1,7 +1,7 @@
 import { itemMap } from "@/data";
 import { GameIconImage } from "./GameIconImage";
 import { ItemIcon } from "./ItemIcon";
-import { useId, useState, type ReactNode } from "react";
+import { Suspense, useId, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
@@ -94,8 +94,64 @@ function RecommendationTierMark({ tier, id, glyphId, defineGlyph }: { tier: Reco
   </svg>;
 }
 
+type RecommendationStats = Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "statsUrl" | "updatedAt" | "spansBuilds">;
+
+function openSample(dialog: HTMLDialogElement | null) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+// Keep the summary and accessible tooltip in the HTML. Only mount the selected
+// dialog, using the very same snapshot as the card (no second network request).
+export function RecommendationSample({ card, stats, labelId, open, onToggle }: {
+  card: RecommendationCard;
+  stats?: RecommendationStats;
+  labelId: string;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+}) {
+  const { rating, title, tier, overviewTier, features, coreMean } = card;
+  if (rating.mean === undefined) return null;
+  const ratingId = labelId + "-mean";
+  const tone = rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle";
+  const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
+  const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
+    rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
+  const meanLabel = features?.length || coreMean === "approved" ? "体系均名" : coreMean ? "核心均名" : "均名";
+  const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
+    formatGameCount(rating.games) + " 场",
+    !coreMean && stats && `${stats.queue} ${stats.patch} · 体系样本`, rating.sampleScope,
+  ].filter(Boolean).join(" · ");
+  const observed = rating.date || (!coreMean && stats?.updatedAt && beijingDateTime.format(new Date(stats.updatedAt)));
+  return <>
+    <button type="button" id={ratingId} className={"home-patch-mean guide-placement " + tone}
+      aria-haspopup="dialog" onClick={() => onToggle(true)}
+      title={sample} aria-label={sample}>
+      <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
+      <span className="home-sample-link">{formatGameCount(rating.games)} 场 ›</span>
+    </button>
+    {open && <dialog ref={openSample} onClose={() => onToggle(false)} className="home-sample-detail" aria-labelledby={labelId + "-sample-title"}>
+      <header><h3 id={labelId + "-sample-title"}>{title}</h3>
+        <form method="dialog"><button type="submit">关闭</button></form>
+      </header>
+      <p><b>{meanLabel} {mean}</b> · {formatGameCount(rating.games)} 场</p>
+      {(topFour || winRate) && <p>{topFour && "前四 " + topFour}{topFour && winRate && " · "}
+        {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}</p>}
+      <p>{coreMean === "approved" ? "核定核心" : coreMean ? "核心样本" : "体系样本"}
+        {observed && " · " + observed}</p>
+      {rating.sampleScope && <p>{rating.sampleScope}</p>}
+      {features?.map(feature => <p key={feature.name}><GuideFeatureBadges features={[feature]} tooltip={false} /> · {feature.holderName ? "由" + feature.holderName + "携带" : "未限定持有人"} · {formatGameCount(feature.games)} 场 · 登顶 {(feature.winRate * 100).toFixed(1)}%</p>)}
+      {(tier || overviewTier) && <p>
+        {tier && <>站主评级 <b>{tier}</b></>}
+        {tier && overviewTier && " · "}
+        {overviewTier && <>梯队 <b>{overviewTier.label}</b></>}
+      </p>}
+      {rating.sampleNote && <details><summary>统计细节</summary><p>{rating.sampleNote}</p></details>}
+    </dialog>}
+  </>;
+}
+
 export function PatchRecommendationList({ stats, cohort, cards, home, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup, tierFilter }: {
-  stats?: Pick<GuideFamilyBatch, "patch" | "queue" | "days" | "statsUrl" | "updatedAt" | "spansBuilds">;
+  stats?: RecommendationStats;
   cohort?: Parameters<typeof homeCohortLabel>[0];
   cards: RecommendationCard[];
   home: string;
@@ -111,6 +167,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
   tierFilter?: { value?: RecommendationTierGroup; change: (value?: RecommendationTierGroup) => void };
 }) {
   const listId = useId();
+  const [sampleId, setSampleId] = useState<string>();
   const [localTier, changeTier] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
   const selectedTierGroup = tierFilter ? tierFilter.value : localTier;
   const setSelectedTierGroup = tierFilter?.change ?? changeTier;
@@ -180,7 +237,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
           data-sort-end>拖入阵容</button>}
         {entries.length > 0 && <div className="home-patch-cards" data-sort-list={reorder ? true : undefined}>
           {entries.map((card, cardIndex) => {
-            const { tier, overviewTier, features, rating, team, title, opening, coreMean, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
+            const { tier, overviewTier, rating, team, title, opening, timing, upgrade, avatars, entryTeamId, stages, conditions, strategy, hit } = card;
             const carry = avatars.find(avatar => avatar.role === "主C")?.unit;
             const loadout = carry && team.pieces.find(piece => piece.unitId === carry.id)?.items
               .flatMap(id => itemMap.get(id) ?? []);
@@ -197,42 +254,6 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
             const note = timing === "" || upgrade === "" ? "" : opening;
             const hasAdvice = Boolean(timing || upgrade) && !copyEditor;
             const ratingId = rating.mean === undefined ? undefined : labelId + "-mean";
-            let placement;
-            if (rating.mean !== undefined) {
-              const tone = rating.mean < 4.5 ? "strong" : rating.mean > 4.5 ? "weak" : "middle";
-              const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
-              const [topFour, winRate] = [rating.topFourRate, rating.winRate].map(rate =>
-                rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined);
-              const meanLabel = features?.length || coreMean === "approved" ? "体系均名" : coreMean ? "核心均名" : "均名";
-              const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
-                formatGameCount(rating.games) + " 场",
-                !coreMean && stats && `${stats.queue} ${stats.patch} · 体系样本`, rating.sampleScope,
-              ].filter(Boolean).join(" · ");
-              const observed = rating.date || (!coreMean && stats?.updatedAt && beijingDateTime.format(new Date(stats.updatedAt)));
-              placement = <>
-              <button type="button" id={ratingId} className={"home-patch-mean guide-placement " + tone}
-                aria-haspopup="dialog" onClick={event => event.currentTarget.closest("article")?.querySelector<HTMLDialogElement>("dialog.home-sample-detail")?.showModal()}
-                title={sample} aria-label={sample}>
-                <span className="home-patch-mean-row"><span className="home-patch-mean-label">{meanLabel}</span> <b>{mean}</b></span>
-                <span className="home-sample-link">{formatGameCount(rating.games)} 场 ›</span>
-              </button>
-              <dialog className="home-sample-detail" aria-labelledby={labelId + "-sample-title"}>
-                <header><h3 id={labelId + "-sample-title"}>{title} · 样本说明</h3>
-                  <form method="dialog"><button type="submit">关闭</button></form>
-                </header>
-                <p><b>{meanLabel} {mean}</b> · {formatGameCount(rating.games)} 场</p>
-                {(topFour || winRate) && <p>{topFour && "前四 " + topFour}{topFour && winRate && " · "}
-                  {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}</p>}
-                <p>{coreMean === "approved" ? "按核定核心条件统计体系表现" : coreMean ? "按核心条件筛选的对局" : "按原生阵容聚类统计，同一体系包含不同终盘"}
-                  {observed && " · " + observed}</p>
-                {rating.sampleScope && <p>{rating.sampleScope}</p>}
-                {rating.sampleNote && <p>{rating.sampleNote}</p>}
-                {features?.map(feature => <p key={feature.name}><GuideFeatureBadges features={[feature]} tooltip={false} /> · {feature.holderName ? "由" + feature.holderName + "携带" : "未限定持有人"} · {formatGameCount(feature.games)} 场 · 登顶 {(feature.winRate * 100).toFixed(1)}%</p>)}
-                {tier && <p>站主评级 <b>{tier}</b>，由站主结合实战判断。</p>}
-                {overviewTier && <p>数据梯队 <b>{overviewTier.label}</b>，按同批阵容数据划分。</p>}
-              </dialog>
-              </>;
-            }
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
             return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorder ? team.id : undefined}
               data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined} data-owner-rating={!!onEditTier || undefined}
@@ -267,11 +288,14 @@ export function PatchRecommendationList({ stats, cohort, cards, home, previousBu
                   {hit && <p className="home-patch-hit">{hit}</p>}
                 </div>
               </a>
-              {placement}
-              {onEditTier && <RecommendationTierEdit title={title} tier={tier} onChange={next => {
-                if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
-                onEditTier(rating.sectionId, team.id, next);
-              }}>{tierMark ?? <Star size={16} aria-hidden />}</RecommendationTierEdit>}
+              {ratingId && <RecommendationSample card={card} stats={stats} labelId={labelId}
+                open={sampleId === id} onToggle={open => setSampleId(open ? id : undefined)} />}
+              {onEditTier && <Suspense fallback={tierMark}>
+                <RecommendationTierEdit title={title} tier={tier} onChange={next => {
+                  if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
+                  onEditTier(rating.sectionId, team.id, next);
+                }}>{tierMark ?? <Star size={16} aria-hidden />}</RecommendationTierEdit>
+              </Suspense>}
               {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
                 onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}

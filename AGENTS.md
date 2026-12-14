@@ -34,6 +34,8 @@
 
 ## 四、提 PR 前必跑门禁（在 `site/` 下按改动范围执行）
 
+Windows 附加工作树按 [同盘依赖准备流程](README.md#windows-附加工作树) 初始化，再运行预览和门禁。
+
 1. `npm run guides:audit -- --all --strict`（涉及攻略／棋盘／配装／文案，要求 **0 错误 0 提示**）
 2. `npm run check`（串行执行 `tsc --noEmit` + 全量单测 + `verify:public` + `data:verify`）
 3. `npm run data:alerts`（涉及数据刷新、体系绑定或推荐规则）

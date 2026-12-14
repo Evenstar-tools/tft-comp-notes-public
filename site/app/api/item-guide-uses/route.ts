@@ -3,12 +3,14 @@ import { readableSection, sectionTeams } from "@/domain/document-flow";
 import type { ItemGuideUse } from "@/domain/gear-library";
 import { guideBoardName, primaryFirst } from "@/domain/guide-reading";
 import { displayGuideName } from "@/domain/trait-names.mjs";
+import { packPublicPagePayload } from "@/server/public-page-payload";
 import { publicGuidePublication } from "@/server/publication";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const itemId = new URL(request.url).searchParams.get("item");
+  const params = new URL(request.url).searchParams;
+  const itemId = params.get("item");
   if (!itemId || !itemMap.has(itemId)) return Response.json({ error: "找不到该装备。" }, { status: 400 });
 
   try {
@@ -28,7 +30,9 @@ export async function GET(request: Request) {
         }
       }
     }
-    return Response.json({ uses }, { headers: { "Cache-Control": "no-store" } });
+    // Old tabs still expect the original JSON. Keep small lists in plain form.
+    const result = params.get("packed") === "1" && uses.length > 2 ? { packed: packPublicPagePayload(uses) } : { uses };
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "暂时无法读取实戴阵容。" }, { status: 503 });
   }

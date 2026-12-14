@@ -10,7 +10,7 @@
 
 ## 本地运行
 
-需要 Node.js 22.13 或以上。在仓库根目录执行：
+需要 Node.js 22.13 或以上。首次在独立检出中运行时进入 `site` 安装依赖。Windows 附加工作树请用下方的专用命令。
 
 ```sh
 cd site
@@ -22,10 +22,18 @@ npm run dev -- --port 5173 --hostname 127.0.0.1
 
 ```sh
 npm run check
-npm run build
+npx next build --webpack
 ```
 
 站主跨设备编辑需要初始化 libSQL 数据库和图片存储，并配置站主登录。所需环境变量见 `site/.env.example`。部署凭据通过 Makers 项目环境变量管理。
+
+### Windows 附加工作树
+
+用 `git worktree add` 新建的开发工作树，在 `site` 下运行 `npm run deps:worktree` 准备依赖，再启动预览或构建。`npm run check` 也会自动执行这一步。主检出、CI 和部署沿用独立安装。定时采集仍使用独立依赖。
+
+Next.js 的 webpack 入口需要相对路径。工作树在 C 盘、依赖实际在 D 盘时，入口会变成无效的 `./D:/…`。脚本检查实际入口，按锁文件和安装配置复用同盘缓存。首次安装在新目录完成，成功后才切换当前工作树的链接。已有独立安装会保留，未知链接会报错并保留原状。
+
+默认缓存位于 `%LOCALAPPDATA%\TftNotes\deps`，跨盘时使用工作树根目录的 `.worktree-deps`。可用 `TFT_WORKTREE_CACHE` 指定同盘缓存位置。**不要在链接共享依赖的目录里运行 `npm ci`**，它会清空链接目标。
 
 ## 仓库维护（单源开发）
 
