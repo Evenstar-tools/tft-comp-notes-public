@@ -32857,11 +32857,11 @@
         {
           "id": "true-damage-senna-cap",
           "type": "text",
-          "text": "缺破甲保轻语，有人补破甲可换死刃或羊刀。阿卡丽锁着先用奇亚娜开五真伤。",
+          "text": "优先做两把青龙刀，有秘银黎明就换下无尽。阿卡丽锁着先用奇亚娜开五真伤。",
           "elements": [
             {
               "text_run": {
-                "content": "缺破甲保轻语，有人补破甲可换死刃或羊刀。阿卡丽锁着先用奇亚娜开五真伤。"
+                "content": "优先做两把青龙刀，有秘银黎明就换下无尽。阿卡丽锁着先用奇亚娜开五真伤。"
               }
             }
           ]
@@ -33006,11 +33006,11 @@
         {
           "id": "true-damage-senna-amumu-lv7-tip",
           "type": "text",
-          "text": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。",
+          "text": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。拿到秘银黎明可替无尽，保留双青龙刀。",
           "elements": [
             {
               "text_run": {
-                "content": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。"
+                "content": "亚索七级可解锁，真实伤害或舞者不同名棋子凑 6 星。A 面打连胜，珠光贵气到 100 就收钱。拿到秘银黎明可替无尽，保留双青龙刀。"
               }
             }
           ]
@@ -33067,11 +33067,11 @@
         {
           "id": "true-damage-senna-items-lv7",
           "type": "text",
-          "text": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "text": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+                "content": "棋盘配装 · 七级 · 真伤制作人赛娜\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -33079,11 +33079,11 @@
         {
           "id": "true-damage-senna-items-lv7-leona",
           "type": "text",
-          "text": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "text": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+                "content": "棋盘配装 · 七级 · 真伤双护卫\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -33091,11 +33091,11 @@
         {
           "id": "true-damage-senna-items-lv8",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
+          "text": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
+                "content": "棋盘配装 · 八级 · 补蕾欧娜厄运小姐\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
               }
             }
           ]
@@ -33103,11 +33103,11 @@
         {
           "id": "true-damage-senna-items-lv9-mundo",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
+          "text": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
+                "content": "棋盘配装 · 九级 · 五真伤补蒙多\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：阿卡丽 · 真实伤害。珠光护手、正义之手、夜之锋刃。"
               }
             }
           ]
@@ -33115,11 +33115,11 @@
         {
           "id": "true-damage-senna-items-lv7-jazz",
           "type": "text",
-          "text": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
+          "text": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。无尽之刃、朔极之矛、最后的轻语。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
+                "content": "棋盘配装 · 七级 · 三真伤爵士\n主C：赛娜。朔极之矛、无尽之刃、朔极之矛。\n主坦：艾克。石像鬼石板甲、狂徒铠甲、振奋盔甲。"
               }
             }
           ]
@@ -33254,9 +33254,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -33339,9 +33339,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -33413,9 +33413,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ],
@@ -33507,9 +33507,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -33582,9 +33582,9 @@
               "position": 27,
               "stars": 3,
               "items": [
-                "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_LastWhisper"
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
               ]
             }
           ]
@@ -34080,9 +34080,9 @@
             "position": 27,
             "stars": 3,
             "items": [
-              "TFT_Item_InfinityEdge",
               "TFT_Item_SpearOfShojin",
-              "TFT_Item_LastWhisper"
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_SpearOfShojin"
             ]
           }
         ]
