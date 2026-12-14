@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { guideActionSummary, primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
+import { guideTraitCounts, guideActionSummary, primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
 import { displayGuideName, displayTraitNames } from "../domain/trait-names.mjs";
 import { comboStarMask, comboTierCounts } from "../domain/combo-tiers.ts";
 import { guideStyleKey, guideWearerQuery, homeGuideFilter, matchOpeningSearch, openingSearch, searchPhaseNote } from "../domain/guide-search.ts";
@@ -65,6 +65,32 @@ test("latest guides keep the limit and rank recorded branches and reviewed strat
   assert.deepEqual(latestGuideActivity(revised, revised.teams), { at: Date.parse(editedAt), branch: undefined });
   assert.deepEqual(latestGuideActivity({ ...revised, strategyUpdatedAt: recordedAt }, revised.teams),
     { at: Date.parse(branchAt), branch: revised.teams[2] });
+});
+
+test("攻略盘按选定的娑娜主打和合奏组计数，不影响普通棋盘", () => {
+  const board = { pieces: ["kennen", "ekko", "yasuo", "akali-true-damage", "sona", "kayn", "nasus"]
+    .map(unitId => ({ unitId, stars: 1, items: [] })) };
+  const levels = team => guideTraitCounts(team, data).filter(t => ["collab", "true-damage"].includes(t.id) && t.active)
+    .map(t => [t.id, t.level]);
+  assert.deepEqual(levels({ ...board, traitChoices: { sonaBand: "true-damage", medleyGroup: 11 } }),
+    [["true-damage", 5], ["collab", 3]]);
+  assert.deepEqual(levels(board), [["true-damage", 3]]);
+});
+
+test("有独立过渡盘的变阵只展示自己的阶段，主阵仍能切到变阵", () => {
+  const primary = teams[1];
+  const variant = { ...teams[0], name: "十级成型" };
+  const early = { ...primary, id: "early", name: "八级过渡" };
+  const section = { primaryTeamId: primary.id, teams: [primary, variant, early], blocks: [], reroll: { stages: [
+    { teamId: variant.id, parentTeamId: primary.id, boardRole: "variant", name: variant.name },
+    { teamId: early.id, parentTeamId: variant.id, boardRole: "stage", name: early.name },
+  ] } };
+  assert.equal(guideRoute(section, section.teams, primary).choices[0].team, variant);
+  for (const board of [early, variant]) {
+    const route = guideRoute(section, section.teams, board);
+    assert.deepEqual(route.phases.map(step => step.team), [early, variant]);
+    assert.equal(rerollHeadingTeam(section, board), variant);
+  }
 });
 
 test("mutually linked stages keep the selected board's heading", () => {

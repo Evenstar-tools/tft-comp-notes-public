@@ -12832,6 +12832,165 @@
       "mean": 3.73,
       "topFourRate": 0.6902912621359223,
       "winRate": 0.0854368932038835
+    },
+    {
+      "sectionId": "true-damage-akali",
+      "conditions": {
+        "kind": "core",
+        "teamId": "50102549-b80e-4c9b-8ba3-a4de5eb1d42b",
+        "coreRoster": [
+          "akali-true-damage",
+          "ekko",
+          "kennen",
+          "sona",
+          "yasuo"
+        ]
+      },
+      "roster": [
+        "akali-true-damage",
+        "alune",
+        "dr-mundo",
+        "ekko",
+        "kennen",
+        "leona",
+        "rell",
+        "sona",
+        "yasuo",
+        "yone"
+      ],
+      "population": 10,
+      "sampleScope": "凯南、艾克、亚索、真伤阿卡丽与娑娜同场 · 仅看成型对局，不限结算人口及装备",
+      "games": 148,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Akali_TrueDamage19-1&unit=DA_Yasuo19-1&unit=DA_Sona19-1&unit=DA_Kennen19-1&unit=DA_Ekko19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "build": "6110175",
+      "placementCounts": [
+        60,
+        17,
+        16,
+        20,
+        11,
+        11,
+        9,
+        4
+      ],
+      "observedOn": "2026-12-14",
+      "mean": 2.96,
+      "topFourRate": 0.7635135135135135,
+      "winRate": 0.40540540540540543
+    },
+    {
+      "sectionId": "true-damage-akali",
+      "conditions": {
+        "kind": "full",
+        "teamId": "36fc3043-ae14-42b9-9bc0-259a61bf31ec",
+        "population": 8
+      },
+      "roster": [
+        "ekko",
+        "kayn",
+        "kennen",
+        "leona",
+        "nasus",
+        "qiyana",
+        "senna",
+        "yasuo"
+      ],
+      "population": 8,
+      "sampleScope": "8级固定名单 · 第 11 组合奏过渡示例 · 不限合奏池、星级和装备 · 无重复棋子",
+      "games": 0,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&unit=DA_Ekko19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&unit=DA_Kayn19-1&unit=DA_Nasus19-1&unit=DA_Leona19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "querySignature": "[8,[\"ekko\",\"kayn\",\"kennen\",\"leona\",\"nasus\",\"qiyana\",\"senna\",\"yasuo\"]]",
+      "build": "6110175",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-14"
+    },
+    {
+      "sectionId": "true-damage-akali",
+      "conditions": {
+        "kind": "full",
+        "teamId": "21b012f6-e74f-4210-8e1d-d8cef5d75d57",
+        "population": 9
+      },
+      "roster": [
+        "alune",
+        "dr-mundo",
+        "ekko",
+        "kennen",
+        "leona",
+        "qiyana",
+        "senna",
+        "yasuo",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9级固定名单 · 奇亚娜与赛娜过渡 · 不限星级和装备 · 无重复棋子",
+      "games": 2,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Kennen19-1&unit=DA_Ekko19-1&unit=DA_Yasuo19-1&unit=DA_Senna19-1&unit=DA_Qiyana19-1&unit=DA_Leona19-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "querySignature": "[9,[\"alune\",\"dr-mundo\",\"ekko\",\"kennen\",\"leona\",\"qiyana\",\"senna\",\"yasuo\",\"yone\"]]",
+      "build": "6110175",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "observedOn": "2026-12-14",
+      "mean": 7,
+      "topFourRate": 0,
+      "winRate": 0
+    },
+    {
+      "sectionId": "true-damage-akali",
+      "conditions": {
+        "kind": "full",
+        "teamId": "50102549-b80e-4c9b-8ba3-a4de5eb1d42b",
+        "population": 10
+      },
+      "roster": [
+        "akali-true-damage",
+        "alune",
+        "dr-mundo",
+        "ekko",
+        "kennen",
+        "leona",
+        "rell",
+        "sona",
+        "yasuo",
+        "yone"
+      ],
+      "population": 10,
+      "sampleScope": "10级固定名单 · 真伤琴女搭配永恩、芮尔 · 不限星级和装备 · 无重复棋子",
+      "games": 4,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Yasuo19-1&unit=DA_Sona19-1&unit=DA_Kennen19-1&unit=DA_Ekko19-1&unit=DA_Leona19-1&unit=DA_Alune19-1&unit=DA_DrMundo19-1&unit=DA_Yone19-1&unit=DA_Rell19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "querySignature": "[10,[\"akali-true-damage\",\"alune\",\"dr-mundo\",\"ekko\",\"kennen\",\"leona\",\"rell\",\"sona\",\"yasuo\",\"yone\"]]",
+      "build": "6110175",
+      "placementCounts": [
+        2,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observedOn": "2026-12-14",
+      "mean": 1.75,
+      "topFourRate": 1,
+      "winRate": 0.5
     }
   ],
   "renataNasusReference": {

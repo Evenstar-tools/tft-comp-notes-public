@@ -39,7 +39,10 @@ export function rerollRoute(section: Section, current: Team) {
   const primary = teams.find(team => team.id === section.primaryTeamId) ?? teams[0];
   const selected = guide.stages.find(stage => stage.teamId === current.id);
   if (selected?.archived) return { stages: [], variants: [], final: current };
-  const finalId = selected && current.id !== section.ownerPrimaryTeamId ? selected.parentTeamId ?? primary?.id : current.id;
+  const hasOwnStages = selected?.boardRole === "variant" && guide.stages.some(stage =>
+    !stage.archived && stage.parentTeamId === current.id && stage.boardRole !== "variant");
+  const finalId = selected && !hasOwnStages && current.id !== section.ownerPrimaryTeamId
+    ? selected.parentTeamId ?? primary?.id : current.id;
   const final = teams.find(team => team.id === finalId) ?? current;
   const branch = guide.stages.filter(stage => !stage.archived && (stage.parentTeamId ?? primary?.id) === final.id)
     .flatMap(stage => {
