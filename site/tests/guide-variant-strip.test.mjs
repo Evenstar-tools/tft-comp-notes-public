@@ -315,14 +315,24 @@ test("other authored branches retain independent cores and choose the best valid
   assert.equal(rankGuideSystems([...zeri, sister])[0], sister);
 });
 
-test("Choreographer Ahri uses the all-level core for recommendations", () => {
+test("Choreographer Ahri keeps Mel as entry and matches the Yuumi swap to its own all-level core", () => {
   const sectionId = "sample-block-0854";
+  const section = publication.sections.find(section => section.id === sectionId);
+  const teams = sectionTeams(section);
+  const [mel, yuumi] = ["lv8-flex", "lv8-yuumi"].map(slug => resolveBoardTeamId(sectionId, slug));
+  assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[yuumi, mel]]);
   const core = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.systemSample && !row.sourcePeriod);
-  assert.deepEqual(core.map(row => row.conditions.teamId), [resolveBoardTeamId(sectionId, "lv8-flex")]);
-  const filters = new URL(core[0].url).searchParams;
-  assert.equal(filters.get("tab"), "units");
-  assert.equal(filters.has("level"), false);
-  assert.deepEqual(filters.getAll("trait"), []);
+  assert.equal(core.length, 2);
+  for (const [id, carry] of [[mel, "mel"], [yuumi, "yuumi"]]) {
+    const sample = core.find(row => row.conditions.teamId === id);
+    assert.deepEqual(sample.conditions.coreRoster, ["ahri", "garen", "leona", carry]);
+    assert.deepEqual(sample.roster, teams.find(team => team.id === id).pieces.map(piece => piece.unitId).sort());
+    const filters = new URL(sample.url).searchParams;
+    assert.equal(filters.get("tab"), "units");
+    assert.equal(filters.has("level"), false);
+    assert.deepEqual(filters.getAll("trait"), []);
+    assert.equal(filters.getAll("unit").at(-1), carry === "yuumi" ? "DA_Yuumi19-1" : "DA_Mel19-1");
+  }
 });
 
 test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mundo", () => {
@@ -336,7 +346,7 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
 
   const original = publication.sections.find(section => section.id === "sample-block-0854");
   assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
-  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech")]);
+  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech"), resolveBoardTeamId(original.id, "lv8-yuumi")]);
   const row = read("guide-family-stats").rows.find(row => row.clusterId === "430001");
   assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
   const fixed = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.conditions?.kind === "full");

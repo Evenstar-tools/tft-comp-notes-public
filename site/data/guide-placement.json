@@ -6204,22 +6204,22 @@
       ],
       "population": 8,
       "sampleScope": "八级结算 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 964,
+      "games": 1126,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Swain19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Lucian19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        10,
+        12,
         6,
-        44,
-        103,
-        156,
-        205,
-        210,
-        230
+        47,
+        115,
+        179,
+        247,
+        245,
+        275
       ],
-      "observedOn": "2026-12-13",
-      "mean": 6.11,
-      "topFourRate": 0.1690871369294606,
-      "winRate": 0.01037344398340249
+      "observedOn": "2026-12-14",
+      "mean": 6.14,
+      "topFourRate": 0.15985790408525755,
+      "winRate": 0.010657193605683837
     },
     {
       "conditions": {
@@ -6244,25 +6244,106 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、梅尔同场 · 结算等级、星级与装备不限",
-      "games": 26005,
+      "games": 29205,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        3284,
-        2480,
-        2937,
-        3228,
-        3591,
-        3554,
-        3656,
-        3275
+        3684,
+        2784,
+        3287,
+        3604,
+        4019,
+        4021,
+        4119,
+        3687
       ],
-      "observedOn": "2026-12-13",
-      "mean": 4.654412612959046,
-      "topFourRate": 0.4587194770236493,
-      "winRate": 0.12628340703710825,
+      "observedOn": "2026-12-14",
+      "mean": 4.659441876391029,
+      "topFourRate": 0.4574216743708269,
+      "winRate": 0.1261427837699024,
       "sectionId": "sample-block-0854",
       "systemSample": true,
-      "totalFinishes": 2068936
+      "totalFinishes": 2335816
+    },
+    {
+      "conditions": {
+        "kind": "core",
+        "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
+        "coreRoster": [
+          "ahri",
+          "garen",
+          "leona",
+          "yuumi"
+        ]
+      },
+      "roster": [
+        "ahri",
+        "galio",
+        "garen",
+        "illaoi",
+        "k-sante",
+        "leona",
+        "lucian",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "阿狸、盖伦、蕾欧娜、悠米同场 · 结算等级、星级与装备不限",
+      "games": 6458,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        762,
+        671,
+        796,
+        860,
+        874,
+        854,
+        894,
+        747
+      ],
+      "sectionId": "sample-block-0854",
+      "systemSample": true,
+      "observedOn": "2026-12-14",
+      "totalFinishes": 2335816,
+      "mean": 4.592753174357386,
+      "topFourRate": 0.47832146175286466,
+      "winRate": 0.11799318674512232
+    },
+    {
+      "sectionId": "sample-block-0854",
+      "population": 8,
+      "roster": [
+        "ahri",
+        "galio",
+        "garen",
+        "illaoi",
+        "k-sante",
+        "leona",
+        "lucian",
+        "yuumi"
+      ],
+      "querySignature": "[8,[\"ahri\",\"galio\",\"garen\",\"illaoi\",\"k-sante\",\"leona\",\"lucian\",\"yuumi\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Galio19-1&unit=DA_Garen19-1&unit=DA_Illaoi19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        24,
+        33,
+        89,
+        225,
+        353,
+        428,
+        492,
+        409
+      ],
+      "games": 2053,
+      "observedOn": "2026-12-14",
+      "mean": 5.99,
+      "topFourRate": 0.18071115440818314,
+      "winRate": 0.011690209449585971
     },
     {
       "sectionId": "sample-block-1020",
