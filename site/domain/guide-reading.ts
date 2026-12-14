@@ -2,13 +2,23 @@ import type { ContentBlock, Section } from "./document";
 import type { Piece, Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
 import { rerollRoute } from "./reroll-stages.ts";
-import { boardPopulation } from "./team.ts";
+import { boardPopulation, traitCounts } from "./team.ts";
+import medley from "../data/medley-groups.json" with { type: "json" };
 import { GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
 import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
 import { displayGuideName } from "./trait-names.mjs";
 import { isHomeOverview } from "./home-view.ts";
 import { searchQueryLimit } from "./guide-search.ts";
+
+/** Resolve the guide's example only. A different game can have another Collab pool and featured band. */
+export function guideTraitCounts(team: Team, data: Season) {
+  const { sonaBand, medleyGroup } = team.traitChoices ?? {};
+  const group = medleyGroup && medley.groups.find(entry => entry.number === medleyGroup);
+  const units = sonaBand ? data.units.map(unit => unit.id === "sona"
+    ? { ...unit, traits: [...unit.traits, sonaBand] } : unit) : data.units;
+  return traitCounts(team.pieces, units, data.traits, data.items, group ? new Set(group.unitIds) : undefined);
+}
 
 export function allBlocks(blocks: ContentBlock[]): ContentBlock[] {
   return blocks.flatMap(block => [block, ...allBlocks(block.children ?? [])]);

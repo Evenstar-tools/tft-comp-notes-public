@@ -92,6 +92,7 @@ export interface Team extends BoardSetup {
   sourceGuide?: SourceGuide;
   comboPlan?: { v: 1; from: string; target: number };
   posterFormat?: "full" | "quick";
+  traitChoices?: { sonaBand?: string; medleyGroup?: number };
   boardRole?: "variant" | "stage";
   guideOnly?: true;
   conditions?: TeamCondition[];

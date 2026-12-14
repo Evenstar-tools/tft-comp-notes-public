@@ -18,7 +18,7 @@ import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
 import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlayerBoard } from "./player-team-storage";
 import { sectionTeams } from "@/domain/document-flow";
-import { allBlocks, boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
+import { guideTraitCounts, allBlocks, boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
 import { placementEvidenceKind } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
@@ -33,7 +33,7 @@ import { posterStageTitle } from "@/domain/poster";
 import { boardStages, readTeamStage, stageLabels } from "@/domain/team-stages";
 import { isOwnerStageParent } from "@/domain/owner-guide-stages";
 import { guidePrimaryOption } from "@/domain/owner-guide-overlays";
-import { boardPopulation, traitCounts, traitGroup, usedPopulation } from "@/domain/team";
+import { boardPopulation, traitGroup, usedPopulation } from "@/domain/team";
 import { displayTraitNames } from "@/domain/trait-names.mjs";
 import { heroAugmentForGuide, heroAugmentCategory, omitRepeatedHeroEntry } from "@/domain/hero-augments";
 import familyData from "@/data/guide-family-stats.json";
@@ -394,7 +394,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const nextPhase = currentPhase && phaseSteps?.[phaseIndex + 1];
   const nextBoard = nextPhase?.team;
   const advice = patchAdvice?.find(entry => entry.teamId === team.id);
-  const entry = detailView ? sourceSummary(section) : undefined;
+  const independentRoute = isVariantSystem && !!systemEntry &&
+    section.reroll?.stages.some(stage => stage.parentTeamId === systemEntry.id && stage.boardRole === "stage" && !stage.archived);
+  const entry = detailView && !independentRoute ? sourceSummary(section) : undefined;
   const blocks = allBlocks(section.blocks);
   const passages: GuidePassage[] = [];
   const seenCopy = new Set<string>();
@@ -426,7 +428,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const otherSiblings = siblings?.filter(option => !routeBoardIds.has(option.teamId));
   const stageOptions = (routeBoardIds.has(primary.id) || separateVariants.some(option => option.id === primary.id)
     ? otherStages : [primary, ...otherStages]).filter(option => option.id !== team.id);
-  const active = (entry: Team) => traitCounts(entry.pieces, boardData.units, boardData.traits, boardData.items).filter(trait => traitGroup(trait) === "已开常规");
+  const active = (entry: Team) => guideTraitCounts(entry, boardData).filter(trait => traitGroup(trait) === "已开常规");
   const counts = active(shownBoard);
   const name = (id: string) => boardData.units.find(unit => unit.id === id)?.name ?? id;
   const diff = (a: Pick<Team, "pieces">, b: Pick<Team, "pieces">) => {
@@ -881,7 +883,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const orderedBlocks = preferredBlocks?.some((id, index) => id !== guideContentBlocks[index]) ? preferredBlocks : undefined;
   const hasConditions = !!(equipmentConditions || referenceConditions || conditionEditor);
   const stageCredit = mainBoardActive && !showFlex ? guideStageCredit(section, team.id) : undefined;
-  const unlockExample = detailView && mainBoardActive
+  const unlockExample = detailView && mainBoardActive && !independentRoute
     ? ownerFields?.unlockExample !== undefined ? ownerFields.unlockExample : section.unlockExample : undefined;
   const tempo = (tempoPassages.length > 0 || unlockExample || stageCredit || mainBoardActive && (!!advice || !!notes.starHint) || !orderedBlocks && hasConditions || ownerEditor.canEditCopy && !showBoardAction) &&
     <section className="guide-tempo-card" aria-label="节奏与解锁要点">

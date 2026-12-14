@@ -1,8 +1,8 @@
 import type { Section } from "./document";
-import { authoredParagraphs, boardLevel, guideBody, guideUnitMatch, readingNotes, sourceSummary, type GuideSearchScope } from "./guide-reading";
+import { guideTraitCounts, authoredParagraphs, boardLevel, guideBody, guideUnitMatch, readingNotes, sourceSummary, type GuideSearchScope } from "./guide-reading";
 import type { GuideFamilyStat } from "./guide-family-stats";
 import { guideBoardBySearchAlias, guideSearchKey, guideStyleKey, guideTraitNames, guideWearerQuery, openingCondition, homeGuideFilter, matchOpeningSearch, openingSearch } from "./guide-search";
-import { traitCounts } from "./team";
+
 import type { Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
 import { displayGuideName } from "./trait-names.mjs";
@@ -131,7 +131,7 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
       ? teams.map(board => entry(board, 2, "guide")) : [];
   }
   if (filter?.kind === "trait") {
-    return teams.filter(board => traitCounts(board.pieces, data.units, data.traits, data.items)
+    return teams.filter(board => guideTraitCounts(board, data)
       .some(trait => filter.ids.includes(trait.id) && trait.active && trait.level === filter.value))
       .map(board => entry(board, 3));
   }
@@ -158,7 +158,7 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
   const itemIds = new Set(data.items.filter(item => itemNames(item.name).some(includes)).map(item => item.id));
   const traitIds = new Set(data.traits.filter(trait => guideTraitNames(trait).some(includes)).map(trait => trait.id));
   const actual = teams.filter(board => board.pieces.some(piece => unitIds.has(piece.unitId) || piece.items?.some(id => itemIds.has(id))) ||
-    (traitIds.size > 0 && traitCounts(board.pieces, data.units, data.traits, data.items).some(trait => trait.active && traitIds.has(trait.id))));
+    (traitIds.size > 0 && guideTraitCounts(board, data).some(trait => trait.active && traitIds.has(trait.id))));
   if (actual.length) return actual.map(board => {
     const holder = board.pieces.find(piece => piece.items?.some(id => itemIds.has(id)));
     const unit = holder && data.units.find(member => member.id === holder.unitId);

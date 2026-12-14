@@ -353,7 +353,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
   "mosher-yasuo-yone": { slug: "mosher-yasuo-yone", boards: {
     "edad46b7-e909-4233-b0c5-79d6899db862": "lv8",
   } },
-  "true-damage-akali": { slug: "true-damage-akali", searchAliases: { "lv9": ["真实伤害亚索", "真伤亚索阿卡丽"] }, boards: {
+  "true-damage-akali": { slug: "true-damage-akali", searchAliases: {
+    "lv9": ["真实伤害亚索", "真伤亚索阿卡丽", "阿卡丽亚索"],
+    "lv10-sona": ["真伤琴女", "挂机流真伤琴女", "真伤娑娜", "挂机流琴女", "阿卡丽亚索琴女", "真伤107"],
+  }, boards: {
+    "36fc3043-ae14-42b9-9bc0-259a61bf31ec": "lv8-sona",
+    "21b012f6-e74f-4210-8e1d-d8cef5d75d57": "lv9-sona",
+    "50102549-b80e-4c9b-8ba3-a4de5eb1d42b": "lv10-sona",
     "bace6643-9e7b-4b21-9ceb-36e58a535ee4": "lv9",
     "9ac0242d-2780-4c8e-856f-9d2a8c9a4bc7": "lv8",
   } },

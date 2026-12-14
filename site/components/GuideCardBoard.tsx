@@ -1,6 +1,6 @@
 import { smallPortrait } from "@/domain/small-portrait.mjs";
-import { guideRoster, type GuideRole } from "@/domain/guide-reading";
-import { traitCounts, traitGroup } from "@/domain/team";
+import { guideTraitCounts, guideRoster, type GuideRole } from "@/domain/guide-reading";
+import { traitGroup } from "@/domain/team";
 import type { Season, Team } from "@/domain/types";
 import { Stars, TraitBadge } from "./Glyphs";
 import { ItemIcon } from "./ItemIcon";
@@ -22,7 +22,7 @@ export function GuideCardBoard({ team, data, roles, chaseTargets, eager, rosterI
 }) {
   const members = guideRoster(team, data, roles);
   const roster = [...members.filter(cardRole), ...members.filter(member => !cardRole(member))];
-  const traits = traitCounts(team.pieces, data.units, data.traits, data.items)
+  const traits = guideTraitCounts(team, data)
     .filter(trait => traitGroup(trait) === "已开常规").slice(0, 3);
   const itemMap = new Map(data.items.map(item => [item.id, item]));
   const lineupLabel = roster.map(member => {
