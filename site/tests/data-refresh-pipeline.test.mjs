@@ -207,6 +207,40 @@ test("Aurora and Ashe tier samples include boards without their optional unit", 
   }
 });
 
+test("reroll averages keep failed rolls while three-star results stay available as detail", () => {
+  const { records } = readJson(join(site, "data", "guide-placement.json"));
+  const cases = [
+    ["renegade-qiyana-samira", ["nasus", "qiyana", "samira"]],
+    ["sample-block-0122", ["jax", "nasus", "renata-glasc", "seraphine"]],
+    ["sample-block-1004", ["zoe"]],
+  ];
+  const samples = cases.map(([section, roster]) => {
+    const rows = records.filter(r => r.sectionId === section && !r.sourcePeriod &&
+      r.conditions?.kind === "core" && r.conditions.population === undefined);
+    const detail = rows.find(r => r.detailOnly && r.conditions.units?.some(u => u.stars === 3));
+    assert.ok(detail?.sampleLabel, section);
+    const main = rows.find(r => !r.detailOnly && r.conditions.teamId === detail.conditions.teamId);
+    assert.deepEqual(main?.conditions.coreRoster.toSorted(), roster, section);
+    assert.equal(main.url, detail.url.replaceAll(/-1_3(?=&|$)/g, "-1"), section);
+    return detail;
+  });
+  const blocked = runIntegrityProbe(`
+def blocked(row):
+    errors = []
+    verify.check_overview_stars(row, "test", errors)
+    return bool(errors)
+print(json.dumps([blocked(r) for r in json.load(sys.stdin)]))
+`, [
+    ...samples,
+    ...samples.map(row => ({ ...row, detailOnly: false })),
+    { queryUrl: "?unit_tier_numitems_unique=DA_Zoe19-1_3_.*" },
+    { url: "?unit=DA_Bard19-1_.%2A_3" },
+    { queryParts: [{ url: "?unit=DA_Draven19-1", excludeUrl: "?unit=DA_Draven19-1_3" }] },
+    { queryParts: [{ url: "?unit=DA_Zoe19-1_2" }, { url: "?unit=DA_Zoe19-1_3" }] },
+  ]);
+  assert.deepEqual(blocked, [false, false, false, true, true, true, true, false, false, false]);
+});
+
 test("the Jazz core query must match all registered trait tiers and no others", () => {
   const placement = readJson(join(site, "data", "guide-placement.json"));
   const row = placement.records.find(row => row.sectionId === "sample-block-0275" && row.systemSample && !row.sourcePeriod);

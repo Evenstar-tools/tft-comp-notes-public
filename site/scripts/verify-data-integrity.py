@@ -1323,6 +1323,35 @@ def check_feature_samples(placement, family_map, errors):
             errors.append(f"data/guide-placement.json 特色样本 {row.get('sectionId')} {name}：{error}")
 
 
+def check_overview_stars(row, path, errors):
+    scope = row.get("conditions") or {}
+    if (row.get("detailOnly") or row.get("referencesAugment") or row.get("featureOf")
+            or scope.get("augmentId") or scope.get("population") is not None):
+        return
+
+    def requires_three_star(url):
+        # Only positive unit filters count. Three items without a star filter is valid.
+        if not isinstance(url, str):
+            return False
+        try:
+            pairs = parse_qsl(urlsplit(url).query)
+        except ValueError:
+            return False  # Invalid URLs are reported by query validation.
+        for key, value in pairs:
+            if key not in ("unit", "unit_tier_numitems_unique"):
+                continue
+            if all((match := EXPLORER_UNIT.fullmatch(token.removesuffix("_.*"))) and match[2] == "3"
+                   for token in value.split(",")):
+                return True
+        return False
+
+    # Mixed star partitions include unfinished rolls. Never count an excludeUrl as an entry condition.
+    parts = query_variants(row)
+    if ((parts and all(isinstance(part, dict) and requires_three_star(part.get("url")) for part in parts))
+            or requires_three_star(row.get("queryUrl"))):
+        errors.append(f"{path}：全人口均名不能要求三星，成型对照请使用 detailOnly")
+
+
 def check_sample_bindings(placement, boards, current, errors):
     by_team = {team_id: (section_id, board) for (section_id, team_id), board in boards.items()}
     s19_pbe = current.get("seasonId") == "s19-pbe"
@@ -1342,6 +1371,8 @@ def check_sample_bindings(placement, boards, current, errors):
         if not isinstance(row, dict) or row.get("sourcePeriod") or row.get("boardObservation"):
             continue
         scope = row.get("conditions") or {}
+        if isinstance(scope, dict):
+            check_overview_stars(row, f"data/guide-placement.json.records[{index}]", errors)
         if not isinstance(scope, dict) or "teamId" not in scope:
             path = f"data/guide-placement.json.records[{index}]"
             if row.get("systemSample"):
@@ -1444,6 +1475,8 @@ def check_sample_bindings(placement, boards, current, errors):
             if not all(isinstance(key, str) for key in (section_id, team_id)) or (section_id, team_id) not in boards:
                 errors.append(f"{path}：样本绑到了其他攻略或不存在的棋盘")
                 continue
+            if name == "patch-recommendation-stats":
+                check_overview_stars(row, path, errors)
             anchors = row.get("anchorIds") or []
             units = board_units(boards[(section_id, team_id)])
             if not isinstance(anchors, list) or any(not isinstance(unit, str) or unit not in units for unit in [row.get("carryId"), *anchors]):
