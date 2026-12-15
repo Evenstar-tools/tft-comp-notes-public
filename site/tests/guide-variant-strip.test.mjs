@@ -115,8 +115,8 @@ test("a trend-only native binding preserves board membership and supplies no com
 
 test("a trend-only link to the last Jax upgrade keeps levels six to nine in one route", () => {
   const section = publication.sections.find(section => section.id === "bodyguard-jax-seraphine");
-  const ids = ["lv6", "lv7", "lv8", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
-  const trend = { ...ahriStat, sectionId: section.id, teamId: ids[3], name: section.title, carryIds: ["jax"], trendOnly: true };
+  const ids = ["lv6", "lv7", "lv8-vi", "lv8", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
+  const trend = { ...ahriStat, sectionId: section.id, teamId: ids[4], name: section.title, carryIds: ["jax"], trendOnly: true };
   const systems = guideSystems(section, { ...ahriFamily, rows: [trend] }, season.id, archivePatch, placement.minGames);
   assert.equal(systems.length, 1);
   assert.equal(systems[0].stat, undefined);
@@ -352,10 +352,10 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
   const sectionId = "choreo-ahri-alune";
   const section = publication.sections.find(section => section.id === sectionId);
   const teams = sectionTeams(section);
-  const [eight, mundo, nidalee] = ["lv8-alune", "lv9-alune", "lv9-nidalee"].map(slug => resolveBoardTeamId(sectionId, slug));
+  const [eight, mundo, nidalee, four] = ["lv8-alune", "lv9-alune", "lv9-nidalee", "lv9-four-choreo"].map(slug => resolveBoardTeamId(sectionId, slug));
   assert.equal(section.primaryTeamId, eight);
-  assert.deepEqual(teams.map(team => team.id), [eight, mundo, nidalee]);
-  assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[nidalee, mundo]]);
+  assert.deepEqual(teams.map(team => team.id), [eight, mundo, nidalee, four]);
+  assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[nidalee, mundo], [four, mundo]]);
 
   const original = publication.sections.find(section => section.id === "sample-block-0854");
   assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
@@ -363,7 +363,7 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
   const row = read("guide-family-stats").rows.find(row => row.clusterId === "430001");
   assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
   const fixed = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.conditions?.kind === "full");
-  assert.deepEqual(fixed.map(row => row.conditions.teamId), [eight, mundo, nidalee]);
+  assert.deepEqual(fixed.map(row => row.conditions.teamId), [eight, mundo, nidalee, four]);
 });
 
 test("Hyperpop keeps one streamlined three-stage route across levels six, eight and nine", () => {

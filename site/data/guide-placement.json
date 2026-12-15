@@ -13339,6 +13339,237 @@
       "mean": 3.97,
       "topFourRate": 0.6551724137931034,
       "winRate": 0.1206896551724138
+    },
+    {
+      "sectionId": "bodyguard-jax-seraphine",
+      "population": 8,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi"
+      ],
+      "querySignature": "[8,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\",\"vi\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "004b4b45-f45e-4b49-a043-d314b2176c96",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        6107,
+        4892,
+        4188,
+        3265,
+        1935,
+        967,
+        431,
+        158
+      ],
+      "games": 21943,
+      "observedOn": "2026-12-15",
+      "mean": 2.79,
+      "topFourRate": 0.840905983685002,
+      "winRate": 0.2783119901563141
+    },
+    {
+      "sectionId": "sample-block-0407",
+      "population": 8,
+      "roster": [
+        "braum",
+        "draven",
+        "illaoi",
+        "kai-sa",
+        "olaf",
+        "swain",
+        "twisted-fate",
+        "vayne"
+      ],
+      "querySignature": "[8,[\"braum\",\"draven\",\"illaoi\",\"kai-sa\",\"olaf\",\"swain\",\"twisted-fate\",\"vayne\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "d4763e18-5131-499e-b203-16eb17b07bad",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Illaoi19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        1564,
+        1541,
+        1174,
+        757,
+        461,
+        287,
+        178,
+        71
+      ],
+      "games": 6033,
+      "observedOn": "2026-12-15",
+      "mean": 2.82,
+      "topFourRate": 0.8347422509530913,
+      "winRate": 0.2592408420354716
+    },
+    {
+      "sectionId": "sample-block-0407",
+      "population": 9,
+      "roster": [
+        "braum",
+        "draven",
+        "illaoi",
+        "kai-sa",
+        "olaf",
+        "swain",
+        "twisted-fate",
+        "vayne",
+        "yuumi"
+      ],
+      "querySignature": "[9,[\"braum\",\"draven\",\"illaoi\",\"kai-sa\",\"olaf\",\"swain\",\"twisted-fate\",\"vayne\",\"yuumi\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "9899baff-f6c1-4cf2-b7e0-4253423a81cc",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Illaoi19-1&unit=DA_Kaisa19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        722,
+        435,
+        158,
+        48,
+        16,
+        5,
+        4,
+        0
+      ],
+      "games": 1388,
+      "observedOn": "2026-12-15",
+      "mean": 1.73,
+      "topFourRate": 0.9819884726224783,
+      "winRate": 0.5201729106628242
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "population": 8,
+      "roster": [
+        "aurora",
+        "ekko",
+        "evelynn",
+        "gragas",
+        "graves",
+        "kennen",
+        "leona",
+        "qiyana"
+      ],
+      "querySignature": "[8,[\"aurora\",\"ekko\",\"evelynn\",\"gragas\",\"graves\",\"kennen\",\"leona\",\"qiyana\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "efe96e8d-1c3c-433e-a1f5-30036b01da0b",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Aurora19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        219,
+        331,
+        301,
+        222,
+        142,
+        78,
+        43,
+        14
+      ],
+      "games": 1350,
+      "observedOn": "2026-12-15",
+      "mean": 3.16,
+      "topFourRate": 0.7948148148148149,
+      "winRate": 0.1622222222222222
+    },
+    {
+      "sectionId": "choreo-ahri-alune",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "alune",
+        "garen",
+        "k-sante",
+        "leona",
+        "malzahar",
+        "nidalee",
+        "viego",
+        "yone"
+      ],
+      "querySignature": "[9,[\"ahri\",\"alune\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"nidalee\",\"viego\",\"yone\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "2b815c27-4f30-48a0-a5ee-9a9d08a6455c",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Nidalee19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        2525,
+        4125,
+        4421,
+        3268,
+        1949,
+        1103,
+        492,
+        176
+      ],
+      "games": 18059,
+      "observedOn": "2026-12-15",
+      "mean": 3.23,
+      "topFourRate": 0.7940085276039648,
+      "winRate": 0.13981948059139487
+    },
+    {
+      "sectionId": "renegade-qiyana-evelynn",
+      "population": 9,
+      "roster": [
+        "aurora",
+        "ekko",
+        "evelynn",
+        "gragas",
+        "graves",
+        "kennen",
+        "leona",
+        "pyke",
+        "qiyana"
+      ],
+      "querySignature": "[9,[\"aurora\",\"ekko\",\"evelynn\",\"gragas\",\"graves\",\"kennen\",\"leona\",\"pyke\",\"qiyana\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ac128e8b-63fb-4935-ac81-072da4602c3b",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Aurora19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Pyke19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        208,
+        107,
+        74,
+        21,
+        13,
+        5,
+        3,
+        0
+      ],
+      "games": 431,
+      "observedOn": "2026-12-15",
+      "mean": 1.96,
+      "topFourRate": 0.951276102088167,
+      "winRate": 0.48259860788863107
     }
   ],
   "renataNasusReference": {
