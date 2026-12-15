@@ -1,3 +1,4 @@
+import { guideBoardMoves } from "./guide-identities";
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow";
 import { guideBoardName, guideFacets, guideRollLevel, primaryFirst, readingNotes } from "./guide-reading";
@@ -49,6 +50,11 @@ type Board = ReturnType<typeof profile>;
 
 function compatible(a: Board, b: Board) {
   if (a.team.id === b.team.id && a.section.id === b.section.id) return true;
+  // Explicitly split guides stay independent even if they share a carry and six units.
+  if (a.section.id !== b.section.id && guideBoardMoves.some(move =>
+    "separateFamily" in move && move.separateFamily &&
+    ((move.from === a.section.id && move.to === b.section.id) || (move.from === b.section.id && move.to === a.section.id))
+  )) return false;
   const rosterChanges = difference(a.roster, b.roster).length;
   if (a.data.id !== b.data.id || a.data.sourceDate !== b.data.sourceDate || a.population !== b.population || a.roster.length !== b.roster.length ||
       rosterChanges > 2 || !a.style || a.style !== b.style) return false;

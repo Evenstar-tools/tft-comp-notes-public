@@ -341,7 +341,7 @@ test("each Ahri board keeps its own operating copy after the Alune split", () =>
     ["f53a", "choreo-ahri-flex-shop"],
     ["eba7", "choreo-ahri-yuumi-entry"],
   ]);
-  const sections = publication.sections.filter(section => ["sample-block-0854", "choreo-ahri-alune"].includes(section.id));
+  const sections = publication.sections.filter(section => ["sample-block-0854", "yuumi-ahri", "choreo-ahri-alune"].includes(section.id));
   for (const section of sections) {
     for (const team of sectionTeams(section)) {
       const { current } = guideBody(section, team);

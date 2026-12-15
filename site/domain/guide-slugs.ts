@@ -299,8 +299,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "2a56c741-65df-4714-8ad9-459dd6ecc00d": "lv8-juggernaut-vayne",
   } },
   "sample-block-0854": { slug: "choreo-ahri", searchAliases: {
-    "lv8-flex": ["编舞狐狸", "爵士阿狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
-    "lv8-yuumi": ["猫咪狐狸", "猫咪阿狸", "悠米阿狸", "阿狸悠米", "编舞阿狸悠米"],
+    "lv8-flex": ["编舞师阿狸", "编舞阿狸", "编舞狐狸", "爵士阿狸", "双编舞阿狸", "阿狸盖伦", "阿狸梅尔", "编舞师阿狸Flex"],
     "lv9-smeech": ["编舞史密奇", "阿狸史密奇"],
   }, boards: {
     "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
@@ -308,6 +307,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "49735d82-74c9-4609-8d0b-828844efeba7": "lv8-yuumi",
     "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
+  } },
+  "yuumi-ahri": { slug: "yuumi-ahri", searchAliases: {
+    "lv8-yuumi": ["猫咪狐狸", "猫咪阿狸", "悠米阿狸", "阿狸悠米", "编舞阿狸悠米", "猫狐", "悠米狐狸"],
+  }, boards: {
+    "49735d82-74c9-4609-8d0b-828844efeba7": "lv8-yuumi",
   } },
   "choreo-ahri-alune": { slug: "choreo-ahri-alune", searchAliases: {
     "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
