@@ -1,3 +1,4 @@
+import { revalidatePublicReads } from "@/server/revalidate-public";
 import { ownerContentMutation, ownerContentTargetFromQuery } from "@/domain/owner-content";
 import { apiError, ApiError, assertCan, requireDatabase, requirePermission } from "@/server/access";
 import { recordAudit } from "@/server/auth/audit";
@@ -29,6 +30,7 @@ export async function PUT(request: Request) {
     if (input.data.publish) assertCan(user, "publish");
     const publication = await ("announcement" in input.data.target ? publishedSnapshot() : ownerContentBasePublication());
     const saved = await saveOwnerContent(publication, input.data, user);
+    if (input.data.publish) revalidatePublicReads();
     const target = ownerContentAuditTarget(input.data.target);
     const label = ownerContentLabel(input.data.target);
     if (input.data.publish) await recordAudit(user, "content.publish", target, `发布了${label}的网页编辑`);

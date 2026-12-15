@@ -1,3 +1,5 @@
+import { markSession } from "@/server/auth/session-hint";
+import { sessionHint } from "@/lib/session-hint";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { can, permissionsOf, roleLabels } from "@/domain/roles";
@@ -34,8 +36,14 @@ function clearCookie(response: NextResponse, name: string, request: Request) {
   response.cookies.set(name, "", { ...ownerCookieOptions(request), maxAge: 0 });
 }
 
-export async function GET() {
-  return NextResponse.json(sessionState(await currentUser()), { headers });
+export async function GET(request: Request) {
+  const user = await currentUser();
+  const response = NextResponse.json(sessionState(user), { headers });
+  const hinted = (await cookies()).get(sessionHint)?.value === "1";
+  if (hinted !== Boolean(user)) {
+    markSession(response, request, Boolean(user));
+  }
+  return response;
 }
 
 // Member login: login name and password. Unknown names still pay for a hash
@@ -92,12 +100,14 @@ export async function POST(request: Request) {
       // A site without a database keeps the signed stateless owner cookie.
       const response = NextResponse.json(sessionState({ userId: "edgeone-owner", displayName: "站主", role: "owner" }), { headers });
       response.cookies.set(ownerCookieName, newOwnerSession(), ownerCookieOptions(request));
+      markSession(response, request, true);
       return response;
     }
     const token = await createSession(user.userId, request.headers.get("user-agent"));
     await recordAudit(user, "login", `user:${user.userId}`, byPassword ? "用账号口令登录" : "用站主口令登录");
     const response = NextResponse.json(sessionState(user), { headers });
     response.cookies.set(sessionCookieName, token, sessionCookieOptions(request));
+    markSession(response, request, true);
     clearCookie(response, ownerCookieName, request);
     return response;
   } catch (error) {
@@ -115,6 +125,7 @@ export async function DELETE(request: Request) {
     });
     const response = NextResponse.json(sessionState(null), { headers });
     clearCookie(response, sessionCookieName, request);
+    markSession(response, request, false);
     clearCookie(response, ownerCookieName, request);
     return response;
   } catch (error) {

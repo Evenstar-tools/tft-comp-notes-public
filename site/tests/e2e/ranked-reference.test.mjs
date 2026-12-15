@@ -9,6 +9,27 @@ import selectionHistory from "../../data/augment-results.json" with { type: "jso
 import { assertNoHorizontalOverflow, goto, mobile } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+test("公开页面与常用搜索复用游客结果，编辑与筛选仍走原请求", async t => {
+  await withSite(t, "public-reads", async site => {
+    const { request } = await site.newPage("guest");
+    const term = encodeURIComponent("艾希");
+    const common = "/api/search/common/" + term;
+    const live = await request.get("/api/search?q=" + term);
+    assert.ok(live.ok());
+    assert.deepEqual(await (await request.get(common)).json(), await live.json());
+    for (const url of [common, "/", "/?view=tier-wall", "/?sort=category", "/guides/ocean-ashe-lulu",
+      "/combos", "/traits/medley", "/updates"]) {
+      const first = await request.get(url);
+      assert.equal(first.status(), 200, url);
+      const repeat = await request.get(url);
+      assert.equal(repeat.headers()["x-nextjs-cache"], "HIT", url);
+    }
+    for (const url of ["/?ownerEdit=1", "/?q=" + term, "/guides/ocean-ashe-lulu?stats=previous"]) {
+      assert.notEqual((await request.get(url)).headers()["x-nextjs-cache"], "HIT", url);
+    }
+  });
+});
+
 test("装备首屏坏图回退，列表末行滚近后才加载", async t => {
   await withSite(t, "gear-thumbnail-fallback", async site => {
     const guest = await site.newPage("thumbnail");
@@ -42,8 +63,16 @@ test("装备页三件套首次展开加载，收起再开保留筛选，直链�
     const packed = await (await guest.request.get(usesPath + "&packed=1")).json();
     assert.deepEqual(JSON.parse(gunzipSync(Buffer.from(packed.packed, "base64"))), original.uses);
     assert.ok(JSON.stringify(packed).length < JSON.stringify(original).length);
+    for (const stars of [2, 3]) {
+      const path = "/api/gear-builds/table/katarina/" + stars;
+      const result = await (await guest.request.get(path)).json();
+      const live = await (await guest.request.get("/api/gear-builds?unit=katarina&view=table&stars=" + stars)).json();
+      assert.deepEqual(result.rows, live.rows);
+      assert.equal(result.rows[0].games, stars * 100);
+      assert.equal((await guest.request.get(path)).headers()["x-nextjs-cache"], "HIT");
+    }
     const itemUrl = "/items?item=TFT_Item_InfinityEdge&unit=katarina";
-    const packedRequest = guest.waitForRequest("**/api/item-guide-uses?item=TFT_Item_InfinityEdge&packed=1");
+    const packedRequest = guest.waitForRequest("**/api/item-guide-uses/TFT_Item_InfinityEdge");
     await goto(guest, itemUrl);
     await packedRequest;
     const button = guest.getByRole("button", { name: "查三件套", exact: true });

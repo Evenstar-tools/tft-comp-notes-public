@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { publicGuidePublication } from "@/server/publication";
+import { renderPublication } from "@/server/render-publication";
 import { packedHomeGuideIndex } from "@/server/home-guide-index";
 import homeGuideTemplate from "@/.home-guides/template.json";
 import type { HomeGuideTemplate } from "@/lib/home-guide-index";
@@ -75,7 +75,7 @@ function HomeFirstView({ filters, fromItem, retry }: { filters: GuideFilters; fr
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<HomeQuery> }) {
-  const publication = publicGuidePublication().then(live => ({ live, failed: false }), error => {
+  const publication = renderPublication().then(live => ({ live, failed: false }), error => {
     console.error("阵容首页读取失败", error instanceof Error ? error.message : "unknown");
     return { live: null, failed: true };
   });

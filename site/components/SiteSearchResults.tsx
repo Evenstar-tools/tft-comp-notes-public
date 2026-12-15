@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import terms from "@/.home-guides/terms.json";
 import type { SiteSearchContext, SiteSearchHit, SiteSearchResponse } from "@/domain/site-search";
 import { formatGameCount } from "@/lib/game-count";
 import { HeroAugmentSearchCard } from "./HeroAugmentSearchCard";
@@ -32,9 +33,11 @@ export function useSiteSearch(query: string, exclude?: string, initial?: SiteSea
         const params = new URLSearchParams({ q: term });
         if (exclude) params.set("exclude", exclude);
         if (includeSeven) params.set("seven", "1");
+        const lookup = !exclude && !includeSeven && terms.includes(term)
+          ? "/api/search/common/" + encodeURIComponent(term) : "/api/search?" + params;
         const response = body
           ? await fetch("/api/search", { method: "POST", body, headers: { "Content-Type": "application/json" }, signal: controller.signal })
-          : await fetch("/api/search?" + params, { signal: controller.signal });
+          : await fetch(lookup, { signal: controller.signal });
         if (!response.ok) throw new Error("Search failed");
         const result: SiteSearchResponse = await response.json();
         if (!controller.signal.aborted) setLoaded({ key, search: { phase: "ready", result } });

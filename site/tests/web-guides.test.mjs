@@ -8,6 +8,7 @@ const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, imp
 const dataModule = source => "data:text/javascript," + encodeURIComponent(source);
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "next/cache") return next(dataModule("export const revalidatePath = () => {};"), context);
     if (specifier === "next/headers") return next(dataModule(
       "export const cookies = () => new Map(Object.entries(globalThis.webGuideTestCookies ?? {}).map(([k, v]) => [k, { value: v }]));",
     ), context);

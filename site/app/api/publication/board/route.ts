@@ -1,3 +1,4 @@
+import { revalidatePublicReads } from "@/server/revalidate-public";
 import { z } from "zod";
 import { ApiError, apiError, requireDatabase, requirePermission } from "@/server/access";
 import { recordAudit } from "@/server/auth/audit";
@@ -57,7 +58,10 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard, confirmWarnings } = parsed.data;
     const result = await publishBoardPositions(publicationId, sectionId, team, user, expectedBoard, confirmWarnings);
-    if (!("warning" in result)) await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘站位");
+    if (!("warning" in result)) {
+      revalidatePublicReads();
+      await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘站位");
+    }
     return Response.json(result, { headers });
   } catch (error) {
     return apiError(error, request);
@@ -72,7 +76,10 @@ export async function PUT(request: Request) {
     if (!parsed.success) throw new ApiError(400, "棋盘格式不正确");
     const { publicationId, sectionId, team, expectedBoard, confirmWarnings } = parsed.data;
     const result = await publishBoardFormation(publicationId, sectionId, team, user, expectedBoard, confirmWarnings);
-    if (!("warning" in result)) await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘阵容");
+    if (!("warning" in result)) {
+      revalidatePublicReads();
+      await recordAudit(user, "board.publish", `guide:${sectionId}/${team.id}`, "发布了棋盘阵容");
+    }
     return Response.json(result, { headers });
   } catch (error) {
     return apiError(error, request);

@@ -1,7 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { goto, inviteAndJoin, editBar, signIn, assertNoHorizontalOverflow, mobile } from "./support/browser.mjs";
-import { withSite } from "./support/server.mjs";
+import { ownerCode, withSite } from "./support/server.mjs";
+
+test("游客不查会话，搜索站主才加载登录配置，退出后不再探测", async t => {
+  await withSite(t, "session-on-demand", async site => {
+    const page = await site.newPage("guest");
+    let reads = 0;
+    page.on("request", req => {
+      if (req.method() === "GET" && new URL(req.url()).pathname === "/api/session") reads++;
+    });
+    await goto(page, "/items");
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("dialog", { name: "站内搜索" });
+    await search.getByRole("searchbox").waitFor();
+    assert.equal(reads, 0);
+    await search.getByRole("searchbox").fill("站主");
+    await search.getByLabel(/口令$/).fill(ownerCode);
+    assert.equal(reads, 1);
+    await search.getByRole("button", { name: "登录", exact: true }).click();
+    await page.waitForURL("**/editor/owner");
+    const tools = page.getByRole("navigation", { name: "编辑工具" });
+    await tools.getByRole("link", { name: "工作区" }).waitFor();
+    await page.context().clearCookies({ name: "tft_check_session" });
+    await goto(page, "/items");
+    await tools.getByLabel("账号与更多").click();
+    assert.doesNotMatch(await page.evaluate(() => document.cookie), /tft_(owner_)?session=/);
+    await tools.getByRole("button", { name: "退出登录" }).click();
+    await page.waitForURL("**/editor");
+    const afterLogout = reads;
+    await goto(page, "/");
+    await page.getByRole("searchbox", { name: "搜索阵容" }).waitFor();
+    assert.equal(reads, afterLogout);
+    assert.doesNotMatch(await page.evaluate(() => document.cookie), /tft_check_session=/);
+  });
+});
 
 test("工作区按身份进入，攻略切盘保留编辑页，另存副本不会绑定发布目标", async t => {
   await withSite(t, "owner-routing", async site => {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Info } from "lucide-react";
 import { itemMap, season } from "@/data";
 import currentPatch from "@/data/current-patch.json";
-import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
+import { gearBuildUrl, gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { itemName } from "@/domain/gear-library";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
 import type { Item, Unit } from "@/domain/types";
@@ -67,7 +67,7 @@ export function EditorGearRecommendations({ unit, items, gearSource, onEquip, on
     }
     const controller = new AbortController();
     const query = new URLSearchParams({ unit: unit.id, stars: String(stars) });
-    fetch("/api/gear-builds?" + query, { signal: controller.signal })
+    fetch(gearBuildUrl(query), { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error("Build samples unavailable");
         const sample: BuildSample = await response.json();

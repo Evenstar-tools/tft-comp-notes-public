@@ -3,6 +3,7 @@
 import { ChevronDown, ClipboardList, LogOut, Moon, SquarePen, Sun, UserRound } from "lucide-react";
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
+import { visitorPathname } from "@/domain/public-read";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { currentGuideNavigation, guideNavigationChange } from "@/domain/guide-navigation";
 import { ownerEditorPath } from "@/domain/links";
@@ -44,7 +45,7 @@ export function SiteNav() {
   const workspace = session?.isOwner && session.databaseConfigured && session.permissions?.includes("draft:write");
   const editorHref = workspace ? ownerEditorPath : "/editor";
   const account = useRef<HTMLDetailsElement>(null);
-  const pathname = usePathname() ?? "/";
+  const pathname = visitorPathname(usePathname() ?? "/");
   const search = useSyncExternalStore(subscribeToGuideNavigation, guideQuery, initialGuideQuery);
   const current = { pathname, search };
   const navigation = useRef<HTMLElement>(null);

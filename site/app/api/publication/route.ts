@@ -1,3 +1,4 @@
+import { revalidatePublicReads } from "@/server/revalidate-public";
 import {
   apiError,
   ApiError,
@@ -111,12 +112,14 @@ export async function POST(request: Request) {
       )
         throw new ApiError(400, "章节选择格式错误");
       const live = await publishSections(body.draftId, body.sectionIds, body.removeIds, user, body.note);
+      revalidatePublicReads();
       await recordAudit(user, "publication.publish", "publication",
         `发布了 ${body.sectionIds.length} 篇攻略${body.removeIds?.length ? `，下线 ${body.removeIds.length} 篇` : ""}`);
       return Response.json({ live });
     }
     if (body.action === "rollback") {
       await restorePublication(body.id, body.expectedCurrentId);
+      revalidatePublicReads();
       await recordAudit(user, "publication.rollback", `snapshot:${body.id}`, "回滚到了一个历史发布版本");
       return Response.json({ live: await livePublication() });
     }

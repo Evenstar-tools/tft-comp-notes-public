@@ -1,3 +1,4 @@
+import { revalidatePublicReads } from "@/server/revalidate-public";
 import { z } from "zod";
 import { webGuideInput } from "@/domain/web-guide";
 import { ApiError, apiError, assertCan, requireDatabase, requirePermission } from "@/server/access";
@@ -56,13 +57,16 @@ export async function POST(request: Request) {
     if (body.action === "save") return Response.json(await saveWebGuide(user, body.guide, body.revision), { headers });
     if (body.action === "delete") {
       await deleteWebGuide(user, body);
+      revalidatePublicReads();
       return Response.json({ deleted: true }, { headers });
     }
     if (body.action === "publish") {
       const section = await publishWebGuide(user, body.slug, body.revision, body.confirmWarnings);
+      revalidatePublicReads();
       return Response.json({ published: section.id }, { headers });
     }
     await unpublishWebGuide(user, body);
+    revalidatePublicReads();
     return Response.json({ unpublished: true }, { headers });
   } catch (error) {
     return apiError(error, request);
