@@ -15,6 +15,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e666d64b-7672-4bb1-8cc4-5861f0ea29f2": "lv8",
     "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d": "lv9",
   } },
+  "yuumi-aurora": { slug: "yuumi-aurora", searchAliases: {
+    "lv8": ["悠米阿萝拉", "悠米阿罗拉", "猫咪阿萝拉", "猫咪兔子", "龙女悠米", "三离子猫咪"],
+    "lv9": ["悠米史密奇", "猫咪史密奇"],
+  }, boards: {
+    "9a1d021b-fea0-4be8-b52c-a2f655ef025a": "lv8",
+    "d4b88104-e034-469d-885d-a78200380294": "lv9",
+  } },
   "swiftstriker-kayle": { slug: "swiftstriker-kayle", searchAliases: {
     "lv8": ["迅击凯尔", "四迅击天使", "炸弹人天使", "迅击鼓手凯尔", "法装天使"],
     "lv9": ["五迅击天使", "泽丽天使", "迅击泽丽"],

@@ -13125,6 +13125,220 @@
       "mean": 1.75,
       "topFourRate": 1,
       "winRate": 0.5
+    },
+    {
+      "sectionId": "yuumi-aurora",
+      "conditions": {
+        "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
+        "kind": "full",
+        "population": 8
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "braum",
+        "pyke",
+        "shyvana",
+        "swain",
+        "varus",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Aurora19-1&unit=DA_Braum19-1&unit=DA_Pyke19-1&unit=DA_Shyvana19-1&unit=DA_Swain19-1&unit=DA_Varus19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "games": 4,
+      "observedOn": "2026-12-15",
+      "mean": 6.25,
+      "topFourRate": 0.25,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "yuumi-aurora",
+      "conditions": {
+        "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
+        "kind": "core",
+        "coreRoster": [
+          "aurora",
+          "shyvana",
+          "yuumi"
+        ],
+        "traits": {
+          "ionic-spark": 3
+        }
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "braum",
+        "pyke",
+        "shyvana",
+        "swain",
+        "varus",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "3 离子 · 悠米、阿萝拉、希瓦娜同场 · 不限结算人口、星级与装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_IonicSpark19_1&unit=DA_Yuumi19-1&unit=DA_Aurora19-1&unit=DA_Shyvana19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "systemSample": true,
+      "placementCounts": [
+        43,
+        52,
+        69,
+        56,
+        68,
+        64,
+        69,
+        91
+      ],
+      "games": 512,
+      "observedOn": "2026-12-15",
+      "totalFinishes": 3009408,
+      "mean": 4.908203125,
+      "topFourRate": 0.4296875,
+      "winRate": 0.083984375
+    },
+    {
+      "sectionId": "yuumi-aurora",
+      "conditions": {
+        "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
+        "kind": "core",
+        "coreRoster": [
+          "aurora",
+          "shyvana",
+          "yuumi"
+        ],
+        "traits": {
+          "ionic-spark": 3
+        },
+        "population": 8
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "braum",
+        "pyke",
+        "shyvana",
+        "swain",
+        "varus",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 3 离子 · 悠米、阿萝拉、希瓦娜同场 · 其余棋子、星级与装备不限",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_IonicSpark19_1&unit=DA_Yuumi19-1&unit=DA_Aurora19-1&unit=DA_Shyvana19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "sampleNote": "核心分层：3 离子 · 悠米、阿萝拉、希瓦娜同场。",
+      "detailOnly": true,
+      "promotionCore": true,
+      "placementCounts": [
+        3,
+        1,
+        12,
+        12,
+        31,
+        39,
+        47,
+        74
+      ],
+      "games": 219,
+      "observedOn": "2026-12-15",
+      "mean": 6.39,
+      "topFourRate": 0.1278538812785388,
+      "winRate": 0.0136986301369863
+    },
+    {
+      "sectionId": "yuumi-aurora",
+      "conditions": {
+        "teamId": "d4b88104-e034-469d-885d-a78200380294",
+        "kind": "full",
+        "population": 9
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "braum",
+        "pyke",
+        "shyvana",
+        "smeech",
+        "swain",
+        "varus",
+        "yuumi"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Annie19-1&unit=DA_Aurora19-1&unit=DA_Braum19-1&unit=DA_Pyke19-1&unit=DA_Shyvana19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Varus19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "games": 1,
+      "observedOn": "2026-12-15",
+      "mean": 1.0,
+      "topFourRate": 1.0,
+      "winRate": 1.0
+    },
+    {
+      "sectionId": "yuumi-aurora",
+      "conditions": {
+        "teamId": "d4b88104-e034-469d-885d-a78200380294",
+        "kind": "core",
+        "coreRoster": [
+          "aurora",
+          "shyvana",
+          "smeech",
+          "yuumi"
+        ],
+        "traits": {
+          "ionic-spark": 3
+        },
+        "population": 9
+      },
+      "roster": [
+        "annie",
+        "aurora",
+        "braum",
+        "pyke",
+        "shyvana",
+        "smeech",
+        "swain",
+        "varus",
+        "yuumi"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 3 离子 · 悠米、阿萝拉、希瓦娜、史密奇同场 · 其余棋子、星级与装备不限",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&trait=DA_IonicSpark19_1&unit=DA_Yuumi19-1&unit=DA_Aurora19-1&unit=DA_Shyvana19-1&unit=DA_Smeech19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
+      "sampleNote": "核心分层：3 离子 · 悠米、阿萝拉、希瓦娜、史密奇同场。",
+      "detailOnly": true,
+      "promotionCore": true,
+      "placementCounts": [
+        7,
+        7,
+        15,
+        9,
+        6,
+        4,
+        6,
+        4
+      ],
+      "games": 58,
+      "observedOn": "2026-12-15",
+      "mean": 3.97,
+      "topFourRate": 0.6551724137931034,
+      "winRate": 0.1206896551724138
     }
   ],
   "renataNasusReference": {
