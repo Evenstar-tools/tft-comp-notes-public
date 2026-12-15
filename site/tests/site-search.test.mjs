@@ -182,7 +182,6 @@ test("equipment lookup collapses to single column and compact footer when no car
   const require = createRequire(import.meta.url);
   const stubs = new Map([
     ["@/lib/game-count", gameCount],
-    ["@/.home-guides/terms.json", { default: [] }],
     ["./HeroAugmentSearchCard", { HeroAugmentSearchCard: () => null }],
     ["./site-search-results.css", {}],
   ]);

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import terms from "@/.home-guides/terms.json";
 import type { SiteSearchContext, SiteSearchHit, SiteSearchResponse } from "@/domain/site-search";
 import { formatGameCount } from "@/lib/game-count";
 import { HeroAugmentSearchCard } from "./HeroAugmentSearchCard";
@@ -33,8 +32,11 @@ export function useSiteSearch(query: string, exclude?: string, initial?: SiteSea
         const params = new URLSearchParams({ q: term });
         if (exclude) params.set("exclude", exclude);
         if (includeSeven) params.set("seven", "1");
-        const lookup = !exclude && !includeSeven && terms.includes(term)
-          ? "/api/search/common/" + encodeURIComponent(term) : "/api/search?" + params;
+        // The CLI also imports this view before generated browser assets exist.
+        const common = !body && !exclude && !includeSeven &&
+          await import("@/.home-guides/terms.json").then(({ default: terms }) => terms.includes(term), () => false);
+        if (controller.signal.aborted) return;
+        const lookup = common ? "/api/search/common/" + encodeURIComponent(term) : "/api/search?" + params;
         const response = body
           ? await fetch("/api/search", { method: "POST", body, headers: { "Content-Type": "application/json" }, signal: controller.signal })
           : await fetch(lookup, { signal: controller.signal });
