@@ -7,6 +7,7 @@ import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading
 import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { guideArchivePlacements, guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards,
   guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
+import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
 import { GUIDE_SECTION_IDS } from "../domain/guide-identities.ts";
 import { usedPopulation } from "../domain/team.ts";
@@ -355,6 +356,7 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
   const [eight, mundo, nidalee, four] = ["lv8-alune", "lv9-alune", "lv9-nidalee", "lv9-four-choreo"].map(slug => resolveBoardTeamId(sectionId, slug));
   assert.equal(section.primaryTeamId, eight);
   assert.deepEqual(teams.map(team => team.id), [eight, mundo, nidalee, four]);
+  for (const swap of teams.slice(2)) assert.equal(rerollHeadingTeam(section, swap).id, eight);
   assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[nidalee, mundo], [four, mundo]]);
 
   const original = publication.sections.find(section => section.id === "sample-block-0854");
