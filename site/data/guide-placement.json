@@ -11166,26 +11166,78 @@
       ],
       "population": 8,
       "sampleScope": "全人口 · 六主宰 · 塔莉垭、悠米同场 · 星级、装备与纹章不限",
-      "games": 701,
+      "games": 819,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        87,
-        77,
-        94,
-        99,
-        97,
-        77,
-        88,
-        82
+        104,
+        86,
+        105,
+        115,
+        113,
+        93,
+        107,
+        96
       ],
       "observedOn": "2026-12-15",
-      "mean": 4.476462196861626,
-      "topFourRate": 0.5092724679029957,
-      "winRate": 0.12410841654778887,
+      "mean": 4.506715506715507,
+      "topFourRate": 0.5006105006105006,
+      "winRate": 0.12698412698412698,
       "sampleNote": "九级补弗拉基米尔的局计入；四大触另算，不并入体系均名。",
       "systemSample": true,
-      "totalFinishes": 673904,
+      "totalFinishes": 777784,
       "allowLowAppearance": true
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "conditions": {
+        "kind": "core",
+        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "coreRoster": [
+          "taliyah",
+          "yuumi"
+        ],
+        "traits": {
+          "juggernaut": 6
+        }
+      },
+      "roster": [
+        "annie",
+        "braum",
+        "ekko",
+        "taliyah",
+        "taric",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "population": 8,
+      "featureOf": {
+        "sectionId": "juggernaut-taliyah",
+        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121"
+      },
+      "feature": {
+        "kind": "artifact",
+        "name": "视界专注",
+        "holder": "taliyah"
+      },
+      "sampleScope": "全人口 · 六主宰 · 塔莉垭携带视界专注、悠米同场",
+      "sampleNote": "塔莉垭本人携带视界专注，星级和另外两件装备不限。",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Taliyah19-1%26DA_Artifact_HorizonFocus-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "games": 3,
+      "observedOn": "2026-12-15",
+      "mean": 3.3333333333333335,
+      "topFourRate": 0.6666666666666666,
+      "winRate": 0.6666666666666666
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
