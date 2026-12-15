@@ -1488,5 +1488,29 @@
       "TFT_Item_GargoyleStoneplate",
       "TFT_Item_WarmogsArmor"
     ]
+  },
+  {
+    "sectionId": "yuumi-aurora",
+    "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
+    "board": "八级 · 三离子悠米",
+    "carryId": "yuumi",
+    "tankId": "shyvana",
+    "anchorIds": [
+      "aurora",
+      "shyvana"
+    ],
+    "traits": {
+      "ionic-spark": 3
+    },
+    "carryItems": [
+      "TFT_Item_JeweledGauntlet",
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_RabadonsDeathcap"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_WarmogsArmor"
+    ]
   }
 ]
