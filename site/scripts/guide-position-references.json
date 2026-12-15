@@ -363,5 +363,46 @@
         "rule": "crowded-frontline"
       }
     ]
+  },
+  {
+    "sectionId": "yuumi-aurora",
+    "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
+    "positions": {
+      "shyvana": 2,
+      "braum": 9,
+      "annie": 10,
+      "swain": 11,
+      "pyke": 14,
+      "yuumi": 21,
+      "varus": 24,
+      "aurora": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
+  },
+  {
+    "sectionId": "yuumi-aurora",
+    "teamId": "d4b88104-e034-469d-885d-a78200380294",
+    "positions": {
+      "shyvana": 2,
+      "braum": 9,
+      "annie": 10,
+      "swain": 11,
+      "pyke": 14,
+      "smeech": 15,
+      "yuumi": 21,
+      "varus": 24,
+      "aurora": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
   }
 ]

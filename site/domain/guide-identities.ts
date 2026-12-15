@@ -64,6 +64,12 @@ export const guideBoardMoves = [
   },
   {
     from: "sample-block-0854",
+    to: "yuumi-ahri",
+    separateFamily: true,
+    teamIds: ["49735d82-74c9-4609-8d0b-828844efeba7"],
+  },
+  {
+    from: "sample-block-0854",
     to: "choreo-ahri-alune",
     teamIds: ["f4ce186b-90a8-44ac-996a-ea5a7e5af056", "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854"],
   },
