@@ -8,11 +8,19 @@ export const publicHomeQueries = {
 export const publicSlug = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 export function publicReadPath(pathname: string, params: URLSearchParams) {
-  const fields = [...params].filter(([key]) => key !== "rum_ignore" && !key.startsWith("utm_"));
+  if (pathname !== "/" && !pathname.startsWith("/guides/") &&
+      pathname !== "/combos" && pathname !== "/traits/medley" && pathname !== "/updates") return;
+  // Some edge URLSearchParams implementations lack Symbol.iterator. Count
+  // every occurrence, including duplicate keys, before sharing a response.
+  if (typeof params?.forEach !== "function") return;
+  let fieldCount = 0;
+  params.forEach((_value, key) => {
+    if (key !== "rum_ignore" && !key.startsWith("utm_")) fieldCount++;
+  });
   if (pathname === "/") {
     for (const [page, query] of Object.entries(publicHomeQueries)) {
       const keys = Object.entries(query);
-      if (fields.length === keys.length && keys.every(([key, value]) => params.get(key) === value)) {
+      if (fieldCount === keys.length && keys.every(([key, value]) => params.get(key) === value)) {
         return "/read/home/" + page;
       }
     }
@@ -21,12 +29,12 @@ export function publicReadPath(pathname: string, params: URLSearchParams) {
   if (pathname.startsWith("/guides/")) {
     const id = pathname.slice("/guides/".length);
     if (!publicSlug.test(id)) return;
-    if (!fields.length) return "/read/guide/" + id;
+    if (!fieldCount) return "/read/guide/" + id;
     const team = params.get("team");
-    if (fields.length === 1 && team && publicSlug.test(team)) return "/read/guide/" + id + "/" + team;
+    if (fieldCount === 1 && team && publicSlug.test(team)) return "/read/guide/" + id + "/" + team;
     return;
   }
-  if (fields.length) return;
+  if (fieldCount) return;
   if (pathname === "/combos") return "/read/tools/combos";
   if (pathname === "/traits/medley") return "/read/tools/medley";
   if (pathname === "/updates") return "/read/tools/updates";

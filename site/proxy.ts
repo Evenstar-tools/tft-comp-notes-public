@@ -2,28 +2,34 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicReadPath } from "@/domain/public-read";
 import { sessionHint } from "@/lib/session-hint";
 
-// EdgeOne supports the edge middleware runtime. Keep Node-only database and
-// authentication code out of the routing decision. A cookie never grants access.
-export function middleware(request: NextRequest) {
+// Public routing is only an optimization. An incompatible host adapter must
+// leave the original route (including its normal authentication checks) usable.
+export function proxy(request: NextRequest) {
   if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
+  try {
+    return routeRead(request);
+  } catch {
+    console.warn("Public read routing unavailable, using the original page");
+    return NextResponse.next();
+  }
+}
+
+function routeRead(request: NextRequest) {
+  const url = new URL(request.url);
   if (request.cookies.has("tft_session") || request.cookies.has("tft_owner_session")) {
     const response = NextResponse.next();
     if (!request.cookies.has(sessionHint)) {
       // One-time migration of existing HttpOnly sessions. Only the API can
       // confirm a valid session, and it clears the signal on expired tokens.
       response.cookies.set(sessionHint, "1", {
-        path: "/", sameSite: "lax", secure: request.nextUrl.protocol === "https:",
+        path: "/", sameSite: "lax", secure: url.protocol === "https:",
       });
       response.headers.set("Cache-Control", "private, no-store");
     }
     return response;
   }
-  const dest = publicReadPath(request.nextUrl.pathname, request.nextUrl.searchParams);
-  if (!dest) return NextResponse.next();
-  const url = request.nextUrl.clone();
-  url.pathname = dest;
-  url.search = "";
-  return NextResponse.rewrite(url);
+  const dest = publicReadPath(url.pathname, url.searchParams);
+  return dest ? NextResponse.rewrite(new URL(dest, request.url)) : NextResponse.next();
 }
 
 export const config = {
