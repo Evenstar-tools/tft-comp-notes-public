@@ -29,7 +29,9 @@ function hasLegacyBoards(section: Section, current: Section) {
       board.name === "8级 · 梅尔盖伦" || board.name === "9级 · 赛娜开锁准备" ||
       (board.name === "九级四古典 · 女枪" && board.pieces.some(piece => piece.unitId === "nunu-willump")))) ||
     (section.id === GUIDE_SECTION_IDS.threeJazzSmeech && section.title !== current.title) ||
-    ((section.id === GUIDE_SECTION_IDS.jazzPykeAurora || section.id === GUIDE_SECTION_IDS.edmZeri) &&
+    (section.id === GUIDE_SECTION_IDS.jazzPykeAurora &&
+      oldTeams.some(board => board.id === "00000000-0000-4000-8000-000000001243")) ||
+    (section.id === GUIDE_SECTION_IDS.edmZeri &&
       oldTeams.some(board => board.id !== ZERI_JAZZ_BOARD_ID && board.pieces.some(piece => piece.unitId === "smeech")));
 }
 
