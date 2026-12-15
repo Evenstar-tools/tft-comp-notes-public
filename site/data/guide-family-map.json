@@ -412,13 +412,13 @@
       "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Frontman19",
       "representativeUnits": [
         "DA_Ashe19",
-        "DA_Galio19",
+        "DA_Braum19",
+        "DA_Elise19",
         "DA_Illaoi19",
         "DA_Renekton19",
-        "DA_Swain19",
+        "DA_Shyvana19",
         "DA_Taric19",
-        "DA_Zac19",
-        "DA_Zoe19"
+        "DA_Yunara19"
       ]
     },
     {
@@ -1030,10 +1030,11 @@
       "representativeUnits": [
         "DA_Ashe19",
         "DA_Bard19",
+        "DA_Braum19",
         "DA_Galio19",
-        "DA_Jax19",
-        "DA_KSante19",
+        "DA_Illaoi19",
         "DA_Renekton19",
+        "DA_Seraphine19_Indie",
         "DA_Taric19"
       ]
     },
