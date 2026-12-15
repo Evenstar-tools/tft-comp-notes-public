@@ -174,10 +174,11 @@ function Block({ block, folded, start = 0, replacement }: { block: ContentBlock;
       );
   }
 }
-export function DocumentView({ section, gameData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo, showCategory = true, hideTitle = false, patchAdvice }: {
+export function DocumentView({ fastFamily, section, gameData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo, showCategory = true, hideTitle = false, patchAdvice }: {
   section: Section; gameData?: Season; publicationId?: string; initialTeam?: string; defaultTeam?: string; initialStage?: BoardStage; initialFlex?: string; returnTo?: string;
   variants?: Record<string, import("@/domain/guide-families").PosterVariant[]>; openPoster?: boolean; initialPosterShare?: import("@/domain/links").PosterShare;
   systems?: import("@/domain/guide-variant-strip").GuideSystem[];
+  fastFamily?: import("@/domain/guide-family-stats").GuideFamilyBatch;
   showCategory?: boolean;
   hideTitle?: boolean;
   patchAdvice?: GuidePatchAdvice[];
@@ -309,7 +310,7 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   }
   return (
     <article className={primary ? "document-view with-guide-board" : "document-view"}>
-      {primary && gameData ? <GuideTeams key={section.id + (section.primaryTeamId ?? "")} section={section} data={gameData} initialTeam={initialTeam} defaultTeam={defaultTeam}
+      {primary && gameData ? <GuideTeams fastFamily={fastFamily} key={section.id + (section.primaryTeamId ?? "")} section={section} data={gameData} initialTeam={initialTeam} defaultTeam={defaultTeam}
         initialStage={initialStage} initialFlex={initialFlex} publicationId={publicationId} returnTo={returnTo} renderHeader={teamHeader} renderNotes={selectedText}
         variants={variants} systems={systems} openPoster={openPoster} initialPosterShare={initialPosterShare} patchAdvice={patchAdvice} /> : !hideTitle && header(sourceSectionTitle(section))}
       {!primary && section.blocks.map((block) => (

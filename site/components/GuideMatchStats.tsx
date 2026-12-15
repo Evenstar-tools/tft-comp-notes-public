@@ -18,13 +18,13 @@ import { GuideDistribution, guideDistributionSamples } from "./GuideDistribution
 import { currentFormationFamilyReference, formationEvidence, GuideFormationFamilyReference, GuideFormationStats } from "./GuideFormationStats";
 import { guideDetailCorePlacements, guideStatsLaunch, PlacementBadge, PlacementMethod, PlacementRates, rankedOceanBoards, teamPlacement } from "./GuidePlacement";
 
-const family = familyData as GuideFamilyBatch;
 const views = [["family", "体系战绩"], ["board", "固定终盘"], ["carry", "核心与装备"]] as const;
 export type MatchStatsView = typeof views[number][0];
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const fixedPercent = new Intl.NumberFormat("zh-CN", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-function FamilyStats({ rows, rare }: {
+function FamilyStats({ family, rows, rare }: {
+  family: GuideFamilyBatch;
   rows: ReturnType<typeof guideFamilyRows>; rare: GuideFamilySmallSample[];
 }) {
   if (!rows.length && !rare.length) return <p className="muted">这张棋盘暂无对应的体系战绩。</p>;
@@ -90,11 +90,12 @@ export function GuideFixedMatchSummary({ rating, team, sectionId, edition, showP
 }
 
 type MatchEvidenceInput = {
+  family?: GuideFamilyBatch;
   team: Team; teams: Team[]; section: Section; edition: string; augmentName?: string; heroGuide: boolean;
   familyRows: ReturnType<typeof guideFamilyRows>; overviewClusterId?: string | number; includeDetailOnly?: boolean;
 };
 
-export function guideMatchEvidence({ team, teams, section, edition, augmentName, heroGuide, familyRows,
+export function guideMatchEvidence({ family = familyData as GuideFamilyBatch, team, teams, section, edition, augmentName, heroGuide, familyRows,
   overviewClusterId, includeDetailOnly }: MatchEvidenceInput) {
   const launch = guideStatsLaunch(edition);
   const matchingFamily = !launch || currentLaunchGuideFamily(family, edition, currentPatch);
@@ -138,7 +139,7 @@ export function guideMatchEvidence({ team, teams, section, edition, augmentName,
   }
   const selected = evidenceFor(team);
   const populatedViews = views.filter(([value]) => selected.groups[value].some(sample => sample.games > 0));
-  return { evidenceFor, selected, populatedViews, launch };
+  return { family, evidenceFor, selected, populatedViews, launch };
 }
 
 export function GuideMatchStats({ id, stage, team, teams, section, edition, heroGuide, evidence, view, onSelectView, onPickTeam }: {
@@ -226,7 +227,7 @@ export function GuideMatchStats({ id, stage, team, teams, section, edition, hero
         {(carry.rows.length > 0 || carry.builds.length > 0 || !launch && !related.length) && <GuideCarryStats {...carry} />}
         <GuideDistribution team={team} sectionId={section.id} ratings={related} edition={edition} heroGuide={heroGuide} view="carry" />
       </>}
-      {activeView === "family" && (reference ? <GuideFormationFamilyReference sample={reference} /> : <FamilyStats rows={rows} rare={rare} />)}
+      {activeView === "family" && (reference ? <GuideFormationFamilyReference sample={reference} /> : <FamilyStats family={evidence.family} rows={rows} rare={rare} />)}
       {alternatives}
     </div>
   </section>;

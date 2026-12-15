@@ -61,7 +61,6 @@ export type GuidePassage = { source: string; text: string; brief: boolean; block
 export type GuidePatchAdvice = { teamId: string; note: string; label: string; href: string };
 
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
-const familyStats = familyData as GuideFamilyBatch;
 const sampleScopes = { fixed: "固定终盘", core: "核心样本", lineup: "名单共现", augment: "强化样本" };
 
 // The column heading already says 三星. Keep trait and equipment requirements visible.
@@ -125,15 +124,17 @@ function GuideVariantList({ id, overflow, currentKey, children }: {
   </ul>;
 }
 
-export function GuideTeams({ section, data, initialTeam, defaultTeam, initialStage, initialFlex, publicationId, returnTo, renderHeader, renderNotes, variants, systems, openPoster, initialPosterShare, patchAdvice }: {
+export function GuideTeams({ fastFamily, section, data, initialTeam, defaultTeam, initialStage, initialFlex, publicationId, returnTo, renderHeader, renderNotes, variants, systems, openPoster, initialPosterShare, patchAdvice }: {
   section: Section; data: Season; initialTeam?: string; defaultTeam?: string; publicationId?: string; returnTo?: string;
   renderHeader?: (team: Team, performance?: ReactNode, owner?: { title?: string; editTitle?: ReactNode }) => ReactNode;
   initialStage?: BoardStage; initialFlex?: string;
   renderNotes?: (team: Team, passages: GuidePassage[], roles: GuideRole[]) => ReactNode;
   variants?: Record<string, PosterVariant[]>; openPoster?: boolean; initialPosterShare?: PosterShare;
   systems?: GuideSystem[];
+  fastFamily?: GuideFamilyBatch;
   patchAdvice?: GuidePatchAdvice[];
 }) {
+  const familyStats: GuideFamilyBatch = fastFamily ?? familyData;
   const teams = primaryFirst(sectionTeams(section), section.primaryTeamId);
   const primary = teams[0];
   const defaultTeamId = defaultTeam ?? section.ownerPrimaryTeamId ?? section.reroll?.entryTeamId ?? primary?.id;
@@ -831,7 +832,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const style = strategy?.styleLabel ?? strategy?.style;
   const overviewClusterId = detailView && !heroGuide ? nativeOverview?.clusterId : undefined;
   const matchEvidence = showMatchStats ? guideMatchEvidence({
-    team, teams: displayedSystemBoards, section, edition: data.id, augmentName: augment?.name, heroGuide, familyRows,
+    family: familyStats, team, teams: displayedSystemBoards, section, edition: data.id, augmentName: augment?.name, heroGuide, familyRows,
     overviewClusterId, includeDetailOnly: detailView,
   }) : undefined;
   const rating = matchEvidence?.selected.rating;

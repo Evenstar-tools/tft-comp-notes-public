@@ -18,7 +18,8 @@ import { heroAugmentCategory } from "@/domain/hero-augments";
 import { isVersionUpdate, sameEdition } from "@/domain/version-updates";
 import { currentPatchRecommendations, homepageCardCopies } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
-import guideFamilyStats from "@/data/guide-family-stats.json";
+import { activeFast } from "@/server/fast-release";
+import baselineFamily from "@/data/guide-family-stats.json";
 import { buildCompOverview, type CompOverview } from "@/domain/comp-overview";
 import { placeOverviewComps, placedTierByBoard } from "@/domain/tier-placements";
 import { homeTab, homeTabs, isHomeOverview } from "@/domain/home-view";
@@ -95,7 +96,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
   publication: Promise<{ live: Publication | null; failed: boolean }>;
   query: HomeQuery; filters: GuideFilters; fromItem?: string;
 }) {
-  const { live, failed } = await publication;
+  const [{ live: base, failed }, fast] = await Promise.all([publication, activeFast()]);
   if (failed) {
     const retry = new URLSearchParams();
     for (const [name, value] of Object.entries(query)) {
@@ -104,6 +105,10 @@ async function HomeContent({ publication, query, filters, fromItem }: {
     }
     return <HomeFirstView filters={filters} fromItem={fromItem} retry={retry.size ? "/?" + retry : "/"} />;
   }
+  // The overview and compressed index are memoized by publication identity.
+  // A fresh batch must not reuse an index rendered for a different batch.
+  const live = fast && base ? { ...base } : base;
+  const guideFamilyStats = fast?.family ?? baselineFamily;
   const showingOverview = isHomeOverview(filters.view);
   const term = showingOverview ? undefined : splitGuideConditions(filters.q ?? "")[0];
   const initialSearch = term && !filters.scope && !guideWearerQuery(term)
@@ -129,11 +134,12 @@ async function HomeContent({ publication, query, filters, fromItem }: {
     <div className="home-library">
       {live && homeSeason && guides.length ? (
         <>
-          <PublishedGuideList index={packedHomeGuideIndex(live, () => {
+          <PublishedGuideList key={fast?.version} index={packedHomeGuideIndex(live, () => {
             const placements = live.ownerHome?.tierPlacements;
             const placed = overview ? placeOverviewComps(overview.comps, overview.unranked, placements) : undefined;
             const placedTiers = overview && placed ? placedTierByBoard(overview.tierByBoard, placed, overview.boardsById, placements) : undefined;
             return {
+              fastFamily: fast?.family, fastVersion: fast?.version,
               sections: regularGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               heroSections: heroGuides.map(section => homeGuidePreview(section, homeSeason, guideDates[section.id])),
               recommendations,

@@ -10,6 +10,7 @@ import { season, unitMap } from "@/data";
 import { augmentArtPath } from "@/data/augment-art";
 import augmentCatalog from "@/data/augment-catalog.json";
 import bundledItems from "@/data/item-art.json";
+import { activeFast } from "@/server/fast-release";
 import familyData from "@/data/guide-family-stats.json";
 import { findPatchObjects, patchGuideImpactLabels, type PatchReference } from "@/domain/patch-reference";
 import { readablePatchIntroduction } from "@/domain/patch-recommendations";
@@ -32,7 +33,6 @@ import "./patch-notes.css";
 
 export const metadata = { title: "版本更新" };
 export const dynamic = "force-dynamic";
-const familyStats = familyData as GuideFamilyBatch;
 const duringLaunch = isLiveLaunchTransition(currentPatch);
 
 function patchImages(patch: PatchReference) {
@@ -58,9 +58,10 @@ function patchImages(patch: PatchReference) {
 }
 
 export default async function VersionUpdates({ searchParams }: { searchParams: Promise<{ entry?: string; q?: string; category?: string; lobby?: string; across?: string }> }) {
-  const [publication, { entry, q, category, lobby, across }, owner, edits] = await Promise.all([
-    publishedSnapshot(), searchParams, currentMember(), publishedAnnouncementEdits(),
+  const [publication, { entry, q, category, lobby, across }, owner, edits, fast] = await Promise.all([
+    publishedSnapshot(), searchParams, currentMember(), publishedAnnouncementEdits(), activeFast(),
   ]);
+  const familyStats: GuideFamilyBatch = fast?.family ?? familyData;
   const { versions, activeVersions, listedVersions, intro, introReference, currentBuild, omittedBuildIds } = updateCatalog(publication);
   const requested = entry === "introduction" && introReference ? introReference.id : entry;
   const current = requested

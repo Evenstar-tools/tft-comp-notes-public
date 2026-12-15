@@ -7,6 +7,8 @@ import type { HomeFields } from "../domain/owner-content";
 import type { HomepageCardCopies, PatchRecommendationBatch } from "../domain/patch-recommendations";
 
 export type HomeGuideIndex = {
+  fastFamily?: import("../domain/fast-release").FastFamily;
+  fastVersion?: string;
   sections: Section[];
   heroSections: Section[];
   recommendations?: PatchRecommendationBatch;

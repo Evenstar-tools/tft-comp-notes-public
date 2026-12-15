@@ -26,6 +26,7 @@ import { guideMainSuggestions } from "@/domain/guide-main-suggestions";
 import type { PlacementBatch } from "@/domain/guide-placement";
 import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
+import { activeFast } from "@/server/fast-release";
 import familyStats from "@/data/guide-family-stats.json";
 import placement from "@/data/guide-placement.json";
 const actionSchema = z.discriminatedUnion("action", [
@@ -70,7 +71,7 @@ export async function GET(request: Request) {
       )
       .all();
     const publicGuides = await publicGuidePublication();
-    const mainReviews = publicGuides ? guideMainSuggestions(publicGuides, familyStats, placement as unknown as PlacementBatch,
+    const mainReviews = publicGuides ? guideMainSuggestions(publicGuides, (await activeFast())?.family ?? familyStats, placement as unknown as PlacementBatch,
       currentPatch, currentPatchRecommendations(publicGuides)?.reviewedRollingPatch) : [];
     return Response.json(
       {

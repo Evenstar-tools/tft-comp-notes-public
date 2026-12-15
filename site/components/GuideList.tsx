@@ -153,8 +153,6 @@ function homeOpening(text: string, title: string, augment?: ReturnType<typeof he
   return (text.match(/^[^。！；\n]+[。！；]?/)?.[0].trim() ?? "").replace(/；$/, "。");
 }
 
-const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } = familyData;
-const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
 export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, patch, fromItem, checkedAt }: {
@@ -166,8 +164,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   checkedAt: number;
 }) {
   const { sections, heroSections, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
-    cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies,
+    cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies, fastFamily, fastVersion,
   } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
+  const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } = fastFamily ?? familyData;
+  const familyStats = homeFamilyStats;
   const overviewTiers = overview?.tierByBoard;
   const overviewFeatures = overview?.featuresByBoard;
   const { session } = useOwnerSession();
@@ -1707,7 +1707,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       placements={tierPlacements} editing={canEditCopy} onMove={moveTier}
       onEditCondition={canEditCopy && !ownerEditor.busy ? teamId => ownerEditor.open("tierCondition", teamId) : undefined} />}
     {showingTrends && <>
-      {!compTrendPanelPaused && <HomeTrends season={season} sections={sections} from={home + "#comp-trends"}
+      {!compTrendPanelPaused && <HomeTrends key={fastVersion} version={fastVersion} season={season} sections={sections} from={home + "#comp-trends"}
         recommended={currentHomeRoutes.map(route => route.familyId)} hasArtifacts={!!artifactRanking} />}
       {artifactRanking && (compTrendPanelPaused
         ? <div id="comp-trends"><ArtifactTrendRanking ranking={artifactRanking} /></div>
