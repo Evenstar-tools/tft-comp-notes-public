@@ -4,7 +4,7 @@ import { copyFile, mkdir, mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { isolateBuild } from "./isolate-build.mjs";
+import { isolateBuild } from "../../../scripts/isolate-build.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";

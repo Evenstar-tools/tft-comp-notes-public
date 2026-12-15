@@ -17,12 +17,12 @@ export default async function config(phase: string): Promise<NextConfig> {
       promisify(execFile)(process.execPath, ["--experimental-strip-types", "scripts/prepare-home-guide-template.mjs"]),
     ]);
   }
+  const distDir = phase === PHASE_PRODUCTION_SERVER
+    ? await (await import("./scripts/isolate-build.mjs")).previewDistDir() : undefined;
   // Next freezes each loaded config. EdgeOne injects its image loader on each load.
   return {
     agentRules: false,
-    // Each browser test starts the production build with a private writable ISR tree.
-    ...(phase === PHASE_PRODUCTION_SERVER && /^runtime-[a-zA-Z0-9]{6}$/.test(process.env.TFT_E2E_BUILD ?? "") &&
-      { distDir: "out/" + process.env.TFT_E2E_BUILD }),
+    ...(distDir && { distDir }),
     serverExternalPackages: ["@libsql/client", "libsql"],
   };
 }
