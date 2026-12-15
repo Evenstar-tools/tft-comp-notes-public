@@ -8,6 +8,17 @@ export type GearBuildCohort = { queue: "PBE" | "1100"; patch: string; bPatch?: s
 const lookupSeason = lookup.set.replace(/^TFTSet(\d+)$/, "s$1");
 const unitIds: Readonly<Record<string, string>> = lookup.units;
 
+export function gearBuildUrl(params: URLSearchParams) {
+  const unit = params.get("unit");
+  const stars = params.get("stars");
+  const view = params.get("view");
+  if (!unit || !stars || !gearBuildUnit(unit) || !/^[123]$/.test(stars) ||
+      (view !== null && view !== "single" && view !== "table") || params.size !== (view === null ? 2 : 3)) {
+    return "/api/gear-builds?" + params;
+  }
+  return "/api/gear-builds/" + [view ?? "top", unit, stars].map(encodeURIComponent).join("/");
+}
+
 export function gearBuildUnit(unitId: string) {
   return Object.hasOwn(unitIds, unitId) ? unitIds[unitId] : undefined;
 }

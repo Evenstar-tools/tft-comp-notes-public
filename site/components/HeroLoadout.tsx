@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { itemMap } from "@/data";
 import itemReference from "@/data/item-reference.json";
 import { maxLockedGearItems } from "@/domain/conditional-gear";
-import { gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
+import { gearBuildUrl, gearBuildCohort, gearBuildUnit } from "@/domain/gear-build-source";
 import { gearHref, gearMatches, itemName } from "@/domain/gear-library";
 import { sortHeroItems, type HeroItemSample, type HeroItemSource } from "@/domain/hero-insights";
 import { heroGearFilters } from "@/domain/hero-library-url";
@@ -54,7 +54,7 @@ export function HeroLoadout({ unit, items, gearSource, period, sectionId, params
   const [result, setResult] = useState<{ key: string; rows: HeroItemSample[] | null }>();
   const query = new URLSearchParams({ unit: unit.id, stars: String(stars), view: "single" });
   if (period) query.set("stats", period);
-  const request = supportsComparison ? "/api/gear-builds?" + query : undefined;
+  const request = supportsComparison ? gearBuildUrl(query) : undefined;
   const requestKey = request + "/" + attempt;
   useEffect(() => {
     if (!request) return;

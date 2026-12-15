@@ -15,13 +15,14 @@ export type MedleyComputation = {
 };
 
 let cachedComputation: MedleyComputation | null = null;
+let cachedSource: Awaited<ReturnType<typeof publicGuidePublication>> = null;
 
 export async function getMedleyFitsForCurrentPublication(): Promise<MedleyComputation> {
   const verification = medleyCatalogVerification(catalog, season.id);
   const publication = verification ? await publicGuidePublication() : null;
   const key = `${season.id}:${publication?.id ?? "none"}:${publication?.publishedAt ?? ""}`;
 
-  if (cachedComputation?.key === key) return cachedComputation;
+  if (cachedSource === publication && cachedComputation?.key === key) return cachedComputation;
 
   const routes = publication ? medleyGuideRoutes(publication.sections, publication.season, season) : [];
   const guideCount = publication ? medleyEligibleGuideCount(publication.sections, publication.season, season) : 0;
@@ -37,5 +38,6 @@ export async function getMedleyFitsForCurrentPublication(): Promise<MedleyComput
       verification,
     },
   };
+  cachedSource = publication;
   return cachedComputation;
 }

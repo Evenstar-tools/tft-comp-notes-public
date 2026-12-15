@@ -1,3 +1,4 @@
+import { markSession } from "@/server/auth/session-hint";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { ApiError, currentUser } from "@/server/access";
@@ -18,7 +19,10 @@ export async function GET(request: Request) {
     if (code !== "ok") target.searchParams.set("feishu", code);
     const response = NextResponse.redirect(target, { headers: { "Cache-Control": "no-store" } });
     response.cookies.set(feishuStateCookie, "", { ...feishuStateCookieOptions(request), maxAge: 0 });
-    if (token) response.cookies.set(sessionCookieName, token, sessionCookieOptions(request));
+    if (token) {
+      response.cookies.set(sessionCookieName, token, sessionCookieOptions(request));
+      markSession(response, request, true);
+    }
     return response;
   };
   if (!feishuLoginEnabled()) return finish("off");

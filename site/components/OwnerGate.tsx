@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { ownerEditorPath } from "@/domain/links";
 import { feishuLoginMessage } from "@/domain/login-messages";
 import { InviteLinkForm } from "./InviteLinkForm";
-import { useOwnerSession } from "./OwnerSession";
+import { useLoginSession } from "./OwnerSession";
 import { jsonPost, request } from "./api";
 import "@/app/owner-login.css";
 
@@ -20,7 +20,7 @@ const returnPath = () => {
 export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHref }: {
   children: ReactNode; fromSearch?: boolean; resumeTitle?: string; readerHref?: string;
 }) {
-  const { session, error: sessionError, refresh } = useOwnerSession();
+  const { session, error: sessionError, refresh } = useLoginSession();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const pathname = usePathname();

@@ -27,12 +27,16 @@ async function prepareHomeGuideTemplate() {
       boards: Object.fromEntries(preview.teams.map(team => [team.id, { pieces: team.pieces, notes: team.notes }])),
     };
   }
+  // The client receives only a bounded set of public game names, never
+  // search history or an author's editable guide index.
+  const terms = [...new Set([...season.units, ...season.traits, ...season.items]
+    .map(entry => entry.name).filter(name => /^[\p{L}\p{N}· ]{1,32}$/u.test(name)))];
   const directory = ".home-guides";
-  const file = directory + "/template.json";
-  const contents = JSON.stringify(templates);
-  if (contents !== await readFile(file, "utf8").catch(() => undefined)) {
-    await mkdir(directory, { recursive: true });
-    await writeFile(file, contents, "utf8");
+  await mkdir(directory, { recursive: true });
+  for (const [name, value] of [["template", templates], ["terms", terms]]) {
+    const file = directory + "/" + name + ".json";
+    const contents = JSON.stringify(value);
+    if (contents !== await readFile(file, "utf8").catch(() => undefined)) await writeFile(file, contents, "utf8");
   }
 }
 

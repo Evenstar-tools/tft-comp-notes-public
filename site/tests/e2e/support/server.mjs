@@ -3,7 +3,8 @@ import { spawn } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { isolateBuild } from "../../../scripts/isolate-build.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
@@ -59,9 +60,10 @@ export async function withSite(t, name, run) {
   const consoleErrors = [];
   const expectedHttpErrors = new WeakMap();
   const processState = {};
-  let browser, child, closed;
+  let browser, child, closed, build;
   const stop = () => child?.kill();
   try {
+    build = await isolateBuild(join(siteDir, ".next"), join(siteDir, "out"));
     const port = await freePort();
     const origin = "http://" + host + ":" + port;
     const log = await open(logFile, "w");
@@ -73,6 +75,7 @@ export async function withSite(t, name, run) {
           NODE_ENV: "production",
           NODE_OPTIONS: "",
           NEXT_TELEMETRY_DISABLED: "1",
+          TFT_E2E_BUILD: basename(build),
           SITE_ORIGIN: origin,
           OWNER_ACCESS_CODE: ownerCode,
           OWNER_SESSION_SECRET: "tft-e2e-local-session-secret",
@@ -180,7 +183,8 @@ export async function withSite(t, name, run) {
       process.off("exit", stop);
       t.signal.removeEventListener("abort", stop);
       await closed;
-      await rm(temp, { recursive: true, force: true, maxRetries: 5 });
+      await Promise.all([temp, build].filter(Boolean).map(path =>
+        rm(path, { recursive: true, force: true, maxRetries: 5 })));
     }
   }
 }

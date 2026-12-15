@@ -46,6 +46,9 @@ test("owner content isolates drafts, verifies authorization and publishes with c
     entries: baseRecommendations.map(row => ({ ...row, status: "conditional", note: "原推荐条件" })) };
   const hooks = registerHooks({
     resolve(specifier, context, next) {
+      if (specifier === "next/cache") return next(module(
+        "export const revalidatePath = (path, type) => globalThis.ownerInvalidations?.push([path, type]);"
+      ), context);
       if (specifier === "next/headers") return next(module(
         `export const cookies = () => new Map(globalThis.ownerContentTestCookie ? [[ "${ownerCookieName}", { value: globalThis.ownerContentTestCookie } ]] : []);`
       ), context);
@@ -248,13 +251,19 @@ test("owner content isolates drafts, verifies authorization and publishes with c
 
         const edit = { target: { home: true }, revision: inherited.revision, baseVersion: inherited.baseVersion,
           fields: { ...inherited.published, cardNotes: {}, recommendations: [excluded] } };
+        globalThis.ownerInvalidations = [];
+        t.after(() => { delete globalThis.ownerInvalidations; });
         const draftResponse = await PUT(request("", { ...edit, publish: false }));
+        assert.deepEqual(globalThis.ownerInvalidations, []);
         assert.equal(draftResponse.status, 200);
         const draftState = await draftResponse.json();
         assert.deepEqual(draftState.draft.recommendations, [excluded]);
         assert.deepEqual((await exportPublishedOwnerEdits(rankedHome)).home.recommendations, homeFields.recommendations);
         const publish = await PUT(request("", { ...edit, revision: draftState.revision, publish: true }));
         assert.equal(publish.status, 200);
+        assert.deepEqual(globalThis.ownerInvalidations, [
+          ["/api/item-guide-uses", "layout"], ["/api/search/common", "layout"], ["/read", "layout"],
+        ]);
         const visitor = await applyPublishedOwnerContent(rankedHome);
         assert.deepEqual(visitor.ownerHome.cardNotes, {});
         assert.equal(currentPatchRecommendations(visitor).entries[0].override, "exclude");

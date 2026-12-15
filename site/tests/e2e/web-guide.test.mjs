@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
 import { asheBoards, guideTitle, openEditorPublish, openManagedGuide, prepareEditorGuide, publishEditorGuide, seedBoard } from "./support/boards.mjs";
 import { api, goto, manageTabs, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
@@ -9,6 +10,17 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     const owner = await site.newPage("owner");
     await signIn(owner);
     const main = await seedBoard(owner);
+    const guest = await site.newPage("guest");
+    const item = main.pieces.find(piece => piece.items.length).items[0];
+    const inPublicEquipment = async () => {
+      const response = await guest.request.get("/api/item-guide-uses/" + item);
+      assert.equal(response.status(), 200);
+      const result = await response.json();
+      const uses = result.uses ?? JSON.parse(gunzipSync(Buffer.from(result.packed, "base64")));
+      return uses.some(row => row.teamId === main.id);
+    };
+    assert.equal(await inPublicEquipment(), false);
+    await goto(guest, "/?sort=latest");
     const variant = await seedBoard(owner, asheBoards[1], { name: "演示八级四主宰" });
     const dialog = await openEditorPublish(owner, main.id);
     await prepareEditorGuide(dialog);
@@ -35,7 +47,7 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     owner.off("request", recordAction);
     assert.deepEqual(actions, ["save", "publish"], "确认已核对的草稿时不重复保存");
 
-    const guest = await site.newPage("guest");
+    assert.equal(await inPublicEquipment(), true, "新发布的棋盘立即进入装备列表");
     for (const team of ["lv6", main.id]) {
       await goto(guest, path + "?team=" + team);
       await guest.getByRole("heading", { name: guideTitle, exact: true }).waitFor();
@@ -141,5 +153,15 @@ test("网页攻略：编辑器校验与发布、短链和 UUID、战绩三态、
     await goto(guest, "/?sort=latest");
     assert.equal(await latestCard.getAttribute("data-home-board"), variant.id);
     await latestCard.getByText("新变阵", { exact: true }).waitFor();
+
+    const entry = (await api(owner, "/api/web-guides")).guides.find(guide => guide.slug === slug);
+    const { revision, updatedAt, publicationId } = entry;
+    await api(owner, "/api/web-guides", { method: "POST", data: { action: "unpublish", slug, revision, updatedAt, publicationId } });
+    assert.equal(await inPublicEquipment(), false, "撤下后装备列表不可继续命中旧盘");
+    await goto(guest, "/?sort=latest");
+    await guest.locator(".guide-result-main").first().waitFor();
+    assert.equal(await guest.locator(`[data-home-board="${variant.id}"]`).count(), 0);
+    const removed = await guest.request.get(path + "?team=lv8");
+    assert.equal(removed.status(), 404);
   });
 });

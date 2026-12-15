@@ -32,9 +32,14 @@ export function useSiteSearch(query: string, exclude?: string, initial?: SiteSea
         const params = new URLSearchParams({ q: term });
         if (exclude) params.set("exclude", exclude);
         if (includeSeven) params.set("seven", "1");
+        // The CLI also imports this view before generated browser assets exist.
+        const common = !body && !exclude && !includeSeven &&
+          await import("@/.home-guides/terms.json").then(({ default: terms }) => terms.includes(term), () => false);
+        if (controller.signal.aborted) return;
+        const lookup = common ? "/api/search/common/" + encodeURIComponent(term) : "/api/search?" + params;
         const response = body
           ? await fetch("/api/search", { method: "POST", body, headers: { "Content-Type": "application/json" }, signal: controller.signal })
-          : await fetch("/api/search?" + params, { signal: controller.signal });
+          : await fetch(lookup, { signal: controller.signal });
         if (!response.ok) throw new Error("Search failed");
         const result: SiteSearchResponse = await response.json();
         if (!controller.signal.aborted) setLoaded({ key, search: { phase: "ready", result } });

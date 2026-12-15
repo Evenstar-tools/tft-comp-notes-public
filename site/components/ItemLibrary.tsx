@@ -45,9 +45,10 @@ const gearPanels = [".gear-index-list", ".gear-wearer-table-scroll"];
 
 // Avoid shipping a JS inflater on every cold visit just to decode a small list.
 async function itemGuideUses(item: string, signal: AbortSignal): Promise<ItemGuideUse[]> {
-  const params = new URLSearchParams({ item });
-  if (typeof DecompressionStream === "function") params.set("packed", "1");
-  const response = await fetch("/api/item-guide-uses?" + params, { signal });
+  const plain = "/api/item-guide-uses?" + new URLSearchParams({ item });
+  const packed = typeof DecompressionStream === "function";
+  let response = await fetch(packed ? "/api/item-guide-uses/" + encodeURIComponent(item) : plain, { signal });
+  if (packed && response.status === 404) response = await fetch(plain, { signal });
   if (!response.ok) throw new Error("Item guide uses unavailable");
   const result = await response.json() as { packed: string } | { uses: ItemGuideUse[] };
   if ("uses" in result) return result.uses;

@@ -1,3 +1,4 @@
+import { markSession } from "@/server/auth/session-hint";
 import { NextResponse } from "next/server";
 import { roleDescriptions, roleLabels } from "@/domain/roles";
 import { apiError, assertSameOrigin, ApiError, requireDatabase } from "@/server/access";
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
       throw error;
     }
     const response = NextResponse.json({ joined: true, displayName: member.displayName }, { headers });
+    markSession(response, request, true);
     response.cookies.set(sessionCookieName, await createSession(member.userId, request.headers.get("user-agent")), sessionCookieOptions(request));
     return response;
   } catch (error) {

@@ -4,7 +4,7 @@ import { Info, LockKeyhole } from "lucide-react";
 import { itemMap, season, traitMap, unitMap } from "@/data";
 import { conditionalGearCohorts, conditionalGearItemNames, conditionalGearRows, conditionalGearSource } from "@/domain/conditional-gear";
 import { itemName } from "@/domain/gear-library";
-import { gearBuildCohort } from "@/domain/gear-build-source";
+import { gearBuildUrl, gearBuildCohort } from "@/domain/gear-build-source";
 import type { Item } from "@/domain/types";
 import { formatGameCount } from "@/lib/game-count";
 import { ItemIcon } from "./ItemIcon";
@@ -66,7 +66,7 @@ export function ConditionalGear({ lockedItems, wearer = "", wearerIds = defaultW
   const query = new URLSearchParams({ unit: unitId, stars: String(stars), view: "table" });
   for (const id of lockedIds) query.append("item", id);
   if (period) query.set("stats", period);
-  const requestUrl = "/api/gear-builds?" + query;
+  const requestUrl = gearBuildUrl(query);
   const requestKey = requestUrl + "/" + attempt;
   useEffect(() => {
     if (!active || mode !== "global" || !unitId || !hasSampleSource) return;
