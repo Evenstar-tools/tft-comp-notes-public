@@ -11520,11 +11520,11 @@
         {
           "id": "sample-block-1091",
           "type": "text",
-          "text": "高经济局才进：七级起战后存 85 金开派克，给术师或射手挂锁子甲开阿利斯塔，4-2 上八，八级搜阿萝拉、牛头两星。",
+          "text": "经济好再玩这套。七级战斗结束时留 85 金开派克，给术师或射手带锁子甲开牛头。4-2 上八搜阿萝拉和牛头。",
           "elements": [
             {
               "text_run": {
-                "content": "高经济局才进：七级起战后存 85 金开派克，给术师或射手挂锁子甲开阿利斯塔，4-2 上八，八级搜阿萝拉、牛头两星。"
+                "content": "经济好再玩这套。七级战斗结束时留 85 金开派克，给术师或射手带锁子甲开牛头。4-2 上八搜阿萝拉和牛头。"
               }
             }
           ]
@@ -11544,11 +11544,36 @@
         {
           "id": "sample-block-1095",
           "type": "text",
-          "text": "八级双两星稳血即存钱上九补芮尔；阿萝拉帽子可换法爆，梅尔拿重伤减抗装。",
+          "text": "阿萝拉和牛头都两星再上九，先补芮尔。牛头扛得住第一轮伤害，再用史密奇换芮尔开三爵士。",
           "elements": [
             {
               "text_run": {
-                "content": "八级双两星稳血即存钱上九补芮尔；阿萝拉帽子可换法爆，梅尔拿重伤减抗装。"
+                "content": "阿萝拉和牛头都两星再上九，先补芮尔。牛头扛得住第一轮伤害，再用史密奇换芮尔开三爵士。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1090-lv9-smeech-heading",
+          "type": "heading",
+          "text": "九级 · 史密奇换芮尔",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 史密奇换芮尔"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "sample-block-1090-lv9-smeech-advice",
+          "type": "text",
+          "text": "上九前留一张卡特琳娜和一张凯隐。九级临时换下牛头和芮尔，同时开出九个非唯一羁绊。解锁后立刻换回牛头和芮尔，买到史密奇再下芮尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "上九前留一张卡特琳娜和一张凯隐。九级临时换下牛头和芮尔，同时开出九个非唯一羁绊。解锁后立刻换回牛头和芮尔，买到史密奇再下芮尔。"
               }
             }
           ]
@@ -11586,6 +11611,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1090-lv9-smeech-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11681,7 +11718,7 @@
           "id": "00000000-0000-4000-8000-000000001242",
           "name": "九级补芮尔",
           "category": "待分类",
-          "notes": "补芮尔开双 R&B。",
+          "notes": "补芮尔开双 R&B。牛头扛不住就留芮尔，别急着换史密奇。",
           "revision": 1,
           "updatedAt": "2026-11-26T01:53:43Z",
           "sectionId": "sample-block-1090",
@@ -11767,7 +11804,116 @@
           "instrumentPositions": {
             "infernalIdol": 2
           },
-          "boardRole": "variant"
+          "boardRole": "stage"
+        },
+        {
+          "id": "ce19a29f-4453-466c-8ed4-b524d8928516",
+          "name": "九级 · 史密奇换芮尔",
+          "category": "待分类",
+          "notes": "史密奇站第二排，等前排先接伤害。派克的装备留着，多出的夜刃或物理装给史密奇。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T06:14:01.702Z",
+          "sectionId": "sample-block-1090",
+          "pieces": [
+            {
+              "instanceId": "7becbddc-c4e6-497d-98cd-24aca8dd43b5",
+              "unitId": "alistar",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ],
+              "position": 5,
+              "alternate": {
+                "instanceId": "af19bc9c-c2b1-4f8b-87dd-4ae93f54f129",
+                "unitId": "kayn",
+                "stars": 1,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "ab1814a3-32fb-47e2-9135-547a9ec60b73",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "32e11425-8f19-44e9-ba72-57196cb29908",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 0
+            },
+            {
+              "instanceId": "90fb07c1-eadd-4a31-a7c3-5d66231530a7",
+              "unitId": "locke",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction"
+              ],
+              "position": 11
+            },
+            {
+              "instanceId": "601edc57-7167-4f91-bb6a-f70183ca9896",
+              "unitId": "pyke",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_UnstableConcoction"
+              ],
+              "position": 13
+            },
+            {
+              "instanceId": "6ba9fad4-50dd-4948-ba00-f177b7a48d83",
+              "unitId": "aurora",
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_PowerGauntlet"
+              ],
+              "position": 27
+            },
+            {
+              "instanceId": "dbc2aaf7-b9c7-443a-a4f7-55911dfcf87e",
+              "unitId": "mel",
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "72907fb4-7be6-4135-8a9b-81cbac957bce",
+              "unitId": "bard",
+              "stars": 2,
+              "items": [],
+              "position": 23
+            },
+            {
+              "instanceId": "e14398a9-8a4e-4504-b6bd-5373690b3812",
+              "unitId": "smeech",
+              "stars": 1,
+              "items": [],
+              "position": 8,
+              "alternate": {
+                "instanceId": "4099fd7b-e11b-4391-a8fd-20dc8356b77a",
+                "unitId": "katarina",
+                "stars": 1,
+                "items": []
+              }
+            }
+          ],
+          "instrumentPositions": {
+            "infernalIdol": 2
+          },
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -11855,8 +12001,58 @@
         }
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000001241",
-      "stageTeamIds": [],
-      "summaryBlockId": "sample-block-1091"
+      "stageTeamIds": [
+        "00000000-0000-4000-8000-000000001242",
+        "ce19a29f-4453-466c-8ed4-b524d8928516"
+      ],
+      "summaryBlockId": "sample-block-1091",
+      "unlockExample": {
+        "title": "九级开史密奇 · 卡特、凯隐换下芮尔、牛头",
+        "lineups": [
+          {
+            "label": "九个非唯一羁绊",
+            "unitIds": [
+              "swain",
+              "galio",
+              "kayn",
+              "katarina",
+              "locke",
+              "pyke",
+              "bard",
+              "mel",
+              "aurora"
+            ]
+          }
+        ]
+      },
+      "reroll": {
+        "entryTeamId": "00000000-0000-4000-8000-000000001241",
+        "stages": [
+          {
+            "teamId": "00000000-0000-4000-8000-000000001241",
+            "name": "八级成型",
+            "notes": "阿萝拉、牛头双两星即存钱上九。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "00000000-0000-4000-8000-000000001242",
+            "name": "九级补芮尔",
+            "notes": "补芮尔开双 R&B。牛头扛不住就留芮尔，别急着换史密奇。",
+            "boardRole": "stage",
+            "parentTeamId": "00000000-0000-4000-8000-000000001241"
+          },
+          {
+            "teamId": "ce19a29f-4453-466c-8ed4-b524d8928516",
+            "name": "九级 · 史密奇换芮尔",
+            "notes": "史密奇站第二排，等前排先接伤害。派克的装备留着，多出的夜刃或物理装给史密奇。",
+            "boardRole": "stage",
+            "parentTeamId": "00000000-0000-4000-8000-000000001242"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
     },
     {
       "id": "sample-block-0235",

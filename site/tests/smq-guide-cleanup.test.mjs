@@ -225,11 +225,28 @@ test("merged links select their retained boards and retired guides are omitted f
   assert.deepEqual(migrateS19GuideSnapshot(preview), preview);
 });
 
+test("Jazz Pyke keeps Rell and only retires the old Smeech board, preserving the new unlock and edits", () => {
+  const pyke = guide("1090");
+  const rell = board(pyke, resolveBoardTeamId(pyke.id, "lv9-rell"));
+  const final = board(pyke, resolveBoardTeamId(pyke.id, "lv9-smeech"));
+  assert.equal(pyke.primaryTeamId, resolveBoardTeamId(pyke.id, "lv8"));
+  assert.deepEqual(final.pieces.map(p => p.unitId).sort(),
+    rell.pieces.map(p => p.unitId === "rell" ? "smeech" : p.unitId).sort());
+  assert.equal(active(final.pieces).find(trait => trait.id === "jazz").level, 3);
+  const unlock = final.pieces.map(piece => piece.alternate ?? piece);
+  assert.deepEqual(unlock.map(p => p.unitId).sort(), [...pyke.unlockExample.lineups[0].unitIds].sort());
+  assert.equal(active(unlock).length, 9);
+
+  const edited = { ...pyke, title: "站主改过的兔牛" };
+  const retired = { ...final, id: "00000000-0000-4000-8000-000000001243" };
+  const migrate = section => migrateS19GuideSnapshot({ ...preview, sections: [section] }).sections[0];
+  assert.equal(migrate(edited).title, edited.title);
+  assert.deepEqual(migrate({ ...pyke, teams: [...pyke.teams, retired] }).teams, pyke.teams);
+});
+
 test("published guide data resolves every section and board reference", () => {
   const boardsByGuide = new Map(preview.sections.map(s => [s.id, new Set(sectionTeams(s).map(t => t.id))]));
   const rerolls = json("../data/s19-reroll-boards.json");
-  const pyke = guide("1090");
-  assert.doesNotMatch(JSON.stringify([pyke, rerolls.find(entry => entry.sectionId === pyke.id)]), /史密奇|smeech/i);
   for (const { sectionId, stages } of rerolls) {
     for (const stage of stages.filter(stage => stage.pieces)) boardsByGuide.get(sectionId).add(stage.teamId);
   }
