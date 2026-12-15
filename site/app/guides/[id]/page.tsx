@@ -26,6 +26,7 @@ import placementBatch from "@/data/guide-placement.json";
 import { readPosterShare, validItemLibraryReturn } from "@/domain/links";
 import { boardStages } from "@/domain/team-stages";
 import { resolveGuideRequest } from "@/domain/legacy-guide-redirects";
+import { publicSlug } from "@/domain/public-read";
 import "./guide-detail.css";
 export const metadata = { title: "阵容笔记" };
 export const dynamic = "force-dynamic";
@@ -37,6 +38,13 @@ export default async function Guide({
 }) {
   const { id } = await params;
   const { team, stage, flex, poster, posterFormat, posterStages, from, stats, ownerEdit } = await searchParams;
+  // Repair only the exact same-site duplicated destination already saved by
+  // a browser after an EdgeOne 308. Never redirect to a caller-supplied URL.
+  if (typeof team === "string" && team.includes(", ")) {
+    const [first] = team.split(", ", 1);
+    const target = "/guides/" + id + "?team=" + first;
+    if (publicSlug.test(id) && publicSlug.test(first) && team === first + ", " + target) redirect(target);
+  }
   const returnTo = validHomeReturn(from) ?? validAugmentReturn(from) ?? validVersionReturn(from) ?? validHeroReturn(from) ?? validItemLibraryReturn(from);
   const initialStage = boardStages.find(option => option === stage);
   const initialFlex = typeof flex === "string" ? flex : undefined;

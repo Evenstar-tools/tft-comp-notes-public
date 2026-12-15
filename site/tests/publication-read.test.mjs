@@ -10,15 +10,18 @@ test("edge query objects without an iterator keep visitor routes usable and priv
     const params = new URLSearchParams(raw);
     return { get: params.get.bind(params), forEach: params.forEach.bind(params) };
   };
-  assert.equal(publicReadPath("/", edge("rum_ignore=1")), "/read/home/home");
-  assert.equal(publicReadPath("/", edge("view=tier-wall&utm_source=x")), "/read/home/tiers");
-  assert.equal(publicReadPath("/guides/ocean-graves", edge("team=lv8-pentakill-rock")), "/read/guide/ocean-graves/lv8-pentakill-rock");
+  const guides = new Set(["juggernaut-graves/lv8-pentakill-rock", "test/a"]);
+  const read = (path, query) => publicReadPath(path, edge(query), guides);
+  assert.equal(read("/", "rum_ignore=1"), "/read/home/home");
+  assert.equal(read("/", "view=tier-wall&utm_source=x"), "/read/home/tiers");
+  assert.equal(read("/guides/ocean-graves", "team=lv8-pentakill-rock"), undefined);
+  assert.equal(read("/guides/juggernaut-graves", "team=lv8-pentakill-rock"), "/read/guide/juggernaut-graves/lv8-pentakill-rock");
   for (const query of ["view=tier-wall&view=comp-trends", "ownerEdit=1", "q=foo", "view=other"]) {
-    assert.equal(publicReadPath("/", edge(query)), undefined);
+    assert.equal(read("/", query), undefined);
   }
-  assert.equal(publicReadPath("/guides/test", edge("team=a&team=b")), undefined);
-  assert.equal(publicReadPath("/items", {}), undefined);
-  assert.equal(publicReadPath("/", {}), undefined);
+  assert.equal(read("/guides/test", "team=a&team=b"), undefined);
+  assert.equal(publicReadPath("/items", {}, guides), undefined);
+  assert.equal(publicReadPath("/", {}, guides), undefined);
 });
 
 test("reads an internally consistent published view and only sends its body when the version changes", async t => {
