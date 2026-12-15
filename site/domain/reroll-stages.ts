@@ -1,5 +1,6 @@
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
+import { boardPopulation } from "./team.ts";
 import type { Team } from "./types";
 
 export function rerollEntryTeamId(section: Section, teamId: string) {
@@ -29,7 +30,13 @@ export function rerollHeadingTeam(section: Section, team: Team) {
   const final = rerollRoute(section, team)?.final;
   if (!final || final.id === team.id) return team;
   // When two stages point to each other, each keeps the selected board's title.
-  return rerollRoute(section, final)?.final.id === team.id ? team : final;
+  const parent = rerollRoute(section, final)?.final;
+  if (parent?.id === team.id) return team;
+  // A same-level swap uses the guide title, not the label of the board it replaces.
+  if (parent && parent.id === section.primaryTeamId && final.id !== parent.id &&
+      section.reroll?.stages.some(entry => entry.teamId === final.id && entry.boardRole === "stage") &&
+      boardPopulation(team) === boardPopulation(final)) return parent;
+  return final;
 }
 
 export function rerollRoute(section: Section, current: Team) {

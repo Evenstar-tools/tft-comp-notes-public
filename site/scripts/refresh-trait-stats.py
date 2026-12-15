@@ -8,13 +8,12 @@ import json
 import os
 import re
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, load_lookup
+from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, explorer_get, explorer_pool, load_lookup
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ENDPOINT = "https://api-hc.metatft.com/tft-explorer-api/traits"
@@ -32,15 +31,7 @@ def load(path):
 
 
 def fetch(url, params=None):
-    import requests
-    from requests.adapters import HTTPAdapter
-    from urllib3.util.retry import Retry
-
-    with requests.Session() as session:
-        session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, backoff_factor=0.6, status_forcelist=[429, 502, 503, 504])))
-        response = session.get(url, params=params, timeout=(7, 30))
-        response.raise_for_status()
-        return response
+    return explorer_get(url, params, timeout=(7, 30))
 
 
 def trait_pin(pin, mapping):
@@ -231,7 +222,7 @@ def main():
     names = {unit["apiName"]: unit["name"] for unit in lookup["units"]}
     jobs = published_scopes(mapping, cohort.set_name).items()
     trait_names = {row["id"]: row["name"] for row in season["traits"]}
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with explorer_pool(max_workers=3) as pool:
         scopes = dict(pool.map(lambda job: guide_scope(job, mapping, names, window, trait_names, cohort.set_name), jobs))
     comparison = None
     if "rank" not in window:

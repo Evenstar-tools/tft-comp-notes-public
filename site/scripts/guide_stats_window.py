@@ -1,6 +1,9 @@
 """The MetaTFT collection scope derived from current-patch.json."""
 import json
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -13,6 +16,47 @@ LOADOUT_GROUP_KEYS = ("sf[0][or][0][unit_item_unique]", "sf[1][!or][0][unit_item
 EXPLORER_ITEM_ALIASES = {"TFT_Emblem_CHANGEME": "天才纹章"}
 ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+|"
                               + "|".join(map(re.escape, EXPLORER_ITEM_ALIASES)) + r")-1")
+
+
+_worker = threading.local()
+
+
+@contextmanager
+def explorer_pool(max_workers):
+    # One keep-alive session per worker, closed after all jobs, including failed batches.
+    sessions = []
+
+    def initialize():
+        _worker.sessions = sessions
+
+    try:
+        with ThreadPoolExecutor(max_workers=max_workers, initializer=initialize) as pool:
+            yield pool
+    finally:
+        for session in sessions:
+            session.close()
+
+
+def explorer_get(url, params, timeout):
+    import requests
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+
+    session = getattr(_worker, "session", None)
+    if session is None:
+        session = requests.Session()
+        session.mount("https://", HTTPAdapter(max_retries=Retry(
+            total=2, backoff_factor=0.6, status_forcelist=[429, 502, 503, 504])))
+        if hasattr(_worker, "sessions"):
+            _worker.sessions.append(session)
+            _worker.session = session
+    try:
+        response = session.get(url, params=params, timeout=timeout)
+        response.raise_for_status()
+        return response
+    finally:
+        if not hasattr(_worker, "sessions"):
+            session.close()
 
 
 def equipped_item_group(pairs, allowed_units):
