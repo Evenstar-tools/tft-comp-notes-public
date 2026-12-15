@@ -346,7 +346,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
 
   return (
     <>
-      <button ref={trigger} className="site-search-trigger" aria-label="站内搜索" title="站内搜索 (Ctrl + K)" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"
+      <button ref={trigger} className="site-search-trigger" aria-label="站内搜索" title="站内搜索 (Ctrl + K)" aria-keyshortcuts={wide ? "Control+k Meta+k" : undefined} aria-haspopup="dialog"
         aria-expanded={open} type="button" onClick={show}><Search size={19} aria-hidden /><kbd>Ctrl K</kbd></button>
       <dialog ref={dialog} className="site-search-dialog" aria-label="站内搜索"
         onCancel={event => { event.preventDefault(); if (!composing.current) close(); }}
