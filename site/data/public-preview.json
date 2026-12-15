@@ -28659,17 +28659,17 @@
     },
     {
       "id": "sample-block-0854",
-      "title": "编舞师阿狸",
+      "title": "爵士狐狸",
       "category": "阵容储备",
       "blocks": [
         {
           "id": "sample-block-1019",
           "type": "text",
-          "text": "八级搜阿狸和两星前排。梅尔来得早就开双法，有两套法装也可以留悠米和俄洛伊。",
+          "text": "梅尔来得早、法装多时，八级搜阿狸配梅尔开双法，卢锡安和加里奥开双爵士。",
           "elements": [
             {
               "text_run": {
-                "content": "八级搜阿狸和两星前排。梅尔来得早就开双法，有两套法装也可以留悠米和俄洛伊。"
+                "content": "梅尔来得早、法装多时，八级搜阿狸配梅尔开双法，卢锡安和加里奥开双爵士。"
               }
             }
           ]
@@ -28732,55 +28732,6 @@
           ]
         },
         {
-          "id": "choreo-ahri-yuumi-eight",
-          "type": "heading",
-          "text": "八级 · 猫咪狐狸",
-          "elements": [
-            {
-              "text_run": {
-                "content": "八级 · 猫咪狐狸"
-              }
-            }
-          ],
-          "level": 3
-        },
-        {
-          "id": "choreo-ahri-yuumi-entry",
-          "type": "bullet",
-          "text": "有两套法装，八级搜牌时把悠米也留着。悠米和前排先两星，阿狸只有一星也能存钱上九。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "有两套法装，八级搜牌时把悠米也留着。悠米和前排先两星，阿狸只有一星也能存钱上九。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "choreo-ahri-yuumi-items",
-          "type": "bullet",
-          "text": "青龙刀、帽子、法爆先给两星的那张。阿狸两星后接输出装，悠米带青龙刀、鬼书和虚空之杖，优先做虚空之杖减魔抗。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "青龙刀、帽子、法爆先给两星的那张。阿狸两星后接输出装，悠米带青龙刀、鬼书和虚空之杖，优先做虚空之杖减魔抗。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "choreo-ahri-yuumi-medley",
-          "type": "bullet",
-          "text": "合奏第 28 组用塔里克、玛尔扎哈、俄洛伊过渡，阿狸来了换塔里克。第 2 组留悠米，第 32 组留盖伦、加里奥，第 40 组留奎桑提、阿狸。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "合奏第 28 组用塔里克、玛尔扎哈、俄洛伊过渡，阿狸来了换塔里克。第 2 组留悠米，第 32 组留盖伦、加里奥，第 40 组留奎桑提、阿狸。"
-              }
-            }
-          ]
-        },
-        {
           "id": "choreo-ahri-flex-nine",
           "type": "heading",
           "text": "九级 · 三编舞史密奇",
@@ -28796,11 +28747,11 @@
         {
           "id": "choreo-ahri-flex-shop",
           "type": "bullet",
-          "text": "梅尔分支拉九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双舞者。佛耶戈没来可先留卢锡安。",
+          "text": "上九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双舞者。佛耶戈没来可先留卢锡安。",
           "elements": [
             {
               "text_run": {
-                "content": "梅尔分支拉九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双舞者。佛耶戈没来可先留卢锡安。"
+                "content": "上九后先上妮蔻与卢锡安凑双安可和九个非唯一羁绊解锁史密奇（盖伦专属不计）；史密奇到手换下妮蔻，再把卢锡安换佛耶戈开三编舞与双舞者。佛耶戈没来可先留卢锡安。"
               }
             }
           ]
@@ -28838,18 +28789,6 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 三编舞史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。"
-              }
-            }
-          ]
-        },
-        {
-          "id": "choreo-ahri-yuumi-loadout",
-          "type": "text",
-          "text": "棋盘配装 · 八级 · 猫咪狐狸\n主C：阿狸。朔极之矛、灭世者的死亡之帽、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。",
-          "elements": [
-            {
-              "text_run": {
-                "content": "棋盘配装 · 八级 · 猫咪狐狸\n主C：阿狸。朔极之矛、灭世者的死亡之帽、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。"
               }
             }
           ]
@@ -28943,7 +28882,7 @@
           "id": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
           "name": "九级 · 三编舞史密奇",
           "category": "待分类",
-          "notes": "梅尔分支上九，先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双舞者。",
+          "notes": "上九后先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双舞者。",
           "revision": 2,
           "updatedAt": "2026-12-04T06:00:00.000000+00:00",
           "sectionId": "sample-block-0854",
@@ -29035,86 +28974,6 @@
               "position": 27
             }
           ]
-        },
-        {
-          "id": "49735d82-74c9-4609-8d0b-828844efeba7",
-          "name": "八级 · 猫咪狐狸",
-          "category": "待分类",
-          "notes": "悠米、俄洛伊换下梅尔、斯维因，开双安可和双大触。阿狸和悠米谁先两星，谁先拿输出装。",
-          "revision": 1,
-          "updatedAt": "2026-12-14T02:14:33.481Z",
-          "sectionId": "sample-block-0854",
-          "boardRole": "stage",
-          "pieces": [
-            {
-              "instanceId": "8e44f74f-c420-416d-8f96-2bf5de3e1a45",
-              "unitId": "garen",
-              "position": 2,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "a0b3219e-eda3-41ad-9fcf-9f1e4cc14383",
-              "unitId": "galio",
-              "position": 3,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "0b7b0221-68da-4adc-9d97-4fa70a90603c",
-              "unitId": "leona",
-              "position": 4,
-              "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
-              ]
-            },
-            {
-              "instanceId": "ce70ebb9-491b-496c-88b0-61c7a0fb4ca2",
-              "unitId": "k-sante",
-              "position": 7,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "75a3a8c0-5c9c-41f4-a3ef-5bf5643cd1ce",
-              "unitId": "illaoi",
-              "position": 9,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "7cb4575e-1ba2-4c52-bb2f-deb0264ad519",
-              "unitId": "yuumi",
-              "position": 21,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ]
-            },
-            {
-              "instanceId": "75477be9-ce08-488d-9500-fe4023e89513",
-              "unitId": "lucian",
-              "position": 24,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "43aa15f1-c0fc-486a-b765-c0901774f174",
-              "unitId": "ahri",
-              "position": 27,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SpearOfShojin",
-                "TFT_Item_RabadonsDeathcap",
-                "TFT_Item_JeweledGauntlet"
-              ]
-            }
-          ]
         }
       ],
       "team": {
@@ -29202,8 +29061,7 @@
       "summaryBlockId": "sample-block-1019",
       "primaryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
       "stageTeamIds": [
-        "1c6360bc-59b9-4134-98d3-3795b30cf53a",
-        "49735d82-74c9-4609-8d0b-828844efeba7"
+        "1c6360bc-59b9-4134-98d3-3795b30cf53a"
       ],
       "reroll": {
         "entryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
@@ -29218,14 +29076,292 @@
             "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
             "parentTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
             "name": "九级 · 三编舞史密奇",
-            "notes": "梅尔分支上九，先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双舞者。",
+            "notes": "上九后先用妮蔻和卢锡安解锁史密奇。史密奇换妮蔻，佛耶戈换卢锡安开三编舞、双舞者。",
             "boardRole": "stage"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
+    },
+    {
+      "id": "yuumi-ahri",
+      "title": "猫咪狐狸",
+      "category": "阵容储备",
+      "blocks": [
+        {
+          "id": "yuumi-ahri-entry",
+          "type": "text",
+          "text": "法装够养两个后排，八级搜阿狸和悠米。留俄洛伊配悠米开双大触。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "法装够养两个后排，八级搜阿狸和悠米。留俄洛伊配悠米开双大触。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "yuumi-ahri-style",
+          "type": "text",
+          "text": "打法：84",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：84"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-yuumi-eight",
+          "type": "heading",
+          "text": "八级 · 猫咪狐狸",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 猫咪狐狸"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "choreo-ahri-yuumi-entry",
+          "type": "bullet",
+          "text": "前期用妮蔻带回蓝装，莉莉娅带肉装。八级悠米和前排先两星，阿狸只有一星也可以存钱上九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前期用妮蔻带回蓝装，莉莉娅带肉装。八级悠米和前排先两星，阿狸只有一星也可以存钱上九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-yuumi-items",
+          "type": "bullet",
+          "text": "青龙刀、帽子、法爆先给两星的那张。阿狸两星后接输出装，悠米带青龙刀、鬼书和虚空之杖，优先做虚空之杖减魔抗。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "青龙刀、帽子、法爆先给两星的那张。阿狸两星后接输出装，悠米带青龙刀、鬼书和虚空之杖，优先做虚空之杖减魔抗。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-yuumi-medley",
+          "type": "bullet",
+          "text": "合奏第 28 组用塔里克、玛尔扎哈、俄洛伊过渡，阿狸来了换塔里克。第 2 组留悠米，第 32 组留盖伦、加里奥，第 40 组留奎桑提、阿狸。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "合奏第 28 组用塔里克、玛尔扎哈、俄洛伊过渡，阿狸来了换塔里克。第 2 组留悠米，第 32 组留盖伦、加里奥，第 40 组留奎桑提、阿狸。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "yuumi-ahri-loadouts",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "choreo-ahri-yuumi-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 猫咪狐狸\n主C：阿狸。朔极之矛、灭世者的死亡之帽、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 猫咪狐狸\n主C：阿狸。朔极之矛、灭世者的死亡之帽、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "guide",
+      "teams": [
+        {
+          "id": "49735d82-74c9-4609-8d0b-828844efeba7",
+          "name": "八级 · 猫咪狐狸",
+          "category": "待分类",
+          "notes": "阿狸和悠米谁先两星，谁先拿输出装。前排还扛不住时，留在八级补蕾欧娜和盖伦。",
+          "revision": 1,
+          "updatedAt": "2026-12-14T02:14:33.481Z",
+          "sectionId": "yuumi-ahri",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "8e44f74f-c420-416d-8f96-2bf5de3e1a45",
+              "unitId": "garen",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a0b3219e-eda3-41ad-9fcf-9f1e4cc14383",
+              "unitId": "galio",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0b7b0221-68da-4adc-9d97-4fa70a90603c",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "ce70ebb9-491b-496c-88b0-61c7a0fb4ca2",
+              "unitId": "k-sante",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "75a3a8c0-5c9c-41f4-a3ef-5bf5643cd1ce",
+              "unitId": "illaoi",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7cb4575e-1ba2-4c52-bb2f-deb0264ad519",
+              "unitId": "yuumi",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "75477be9-ce08-488d-9500-fe4023e89513",
+              "unitId": "lucian",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "43aa15f1-c0fc-486a-b765-c0901774f174",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_RabadonsDeathcap",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "49735d82-74c9-4609-8d0b-828844efeba7",
+        "name": "八级 · 猫咪狐狸",
+        "category": "待分类",
+        "notes": "阿狸和悠米谁先两星，谁先拿输出装。前排还扛不住时，留在八级补蕾欧娜和盖伦。",
+        "revision": 1,
+        "updatedAt": "2026-12-14T02:14:33.481Z",
+        "sectionId": "yuumi-ahri",
+        "boardRole": "stage",
+        "pieces": [
+          {
+            "instanceId": "8e44f74f-c420-416d-8f96-2bf5de3e1a45",
+            "unitId": "garen",
+            "position": 2,
+            "stars": 2,
+            "items": []
           },
           {
+            "instanceId": "a0b3219e-eda3-41ad-9fcf-9f1e4cc14383",
+            "unitId": "galio",
+            "position": 3,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "0b7b0221-68da-4adc-9d97-4fa70a90603c",
+            "unitId": "leona",
+            "position": 4,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "ce70ebb9-491b-496c-88b0-61c7a0fb4ca2",
+            "unitId": "k-sante",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "75a3a8c0-5c9c-41f4-a3ef-5bf5643cd1ce",
+            "unitId": "illaoi",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "7cb4575e-1ba2-4c52-bb2f-deb0264ad519",
+            "unitId": "yuumi",
+            "position": 21,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "75477be9-ce08-488d-9500-fe4023e89513",
+            "unitId": "lucian",
+            "position": 24,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "43aa15f1-c0fc-486a-b765-c0901774f174",
+            "unitId": "ahri",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_RabadonsDeathcap",
+              "TFT_Item_JeweledGauntlet"
+            ]
+          }
+        ]
+      },
+      "summaryBlockId": "yuumi-ahri-entry",
+      "primaryTeamId": "49735d82-74c9-4609-8d0b-828844efeba7",
+      "stageTeamIds": [],
+      "reroll": {
+        "entryTeamId": "49735d82-74c9-4609-8d0b-828844efeba7",
+        "stages": [
+          {
             "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
-            "parentTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
             "name": "八级 · 猫咪狐狸",
-            "notes": "悠米、俄洛伊换下梅尔、斯维因，开双安可和双大触。阿狸和悠米谁先两星，谁先拿输出装。",
+            "notes": "阿狸和悠米谁先两星，谁先拿输出装。前排还扛不住时，留在八级补蕾欧娜和盖伦。",
             "boardRole": "stage",
             "bilibili": {
               "author": "asholley",

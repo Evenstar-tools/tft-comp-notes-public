@@ -6252,22 +6252,22 @@
       ],
       "population": 8,
       "sampleScope": "八级结算 · 固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1139,
+      "games": 1488,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Swain19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Lucian19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         13,
-        6,
-        47,
-        117,
-        181,
-        249,
-        251,
-        275
+        7,
+        55,
+        134,
+        239,
+        335,
+        346,
+        359
       ],
-      "observedOn": "2026-12-14",
-      "mean": 6.14,
-      "topFourRate": 0.16066725197541704,
-      "winRate": 0.01141352063213345
+      "observedOn": "2026-12-15",
+      "mean": 6.2,
+      "topFourRate": 0.14045698924731181,
+      "winRate": 0.008736559139784945
     },
     {
       "conditions": {
@@ -6292,25 +6292,25 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、梅尔同场 · 结算等级、星级与装备不限",
-      "games": 29365,
+      "games": 36755,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        3703,
-        2800,
-        3304,
-        3628,
-        4041,
-        4044,
-        4140,
-        3705
+        4651,
+        3501,
+        4124,
+        4555,
+        5030,
+        5088,
+        5116,
+        4690
       ],
-      "observedOn": "2026-12-14",
-      "mean": 4.659152051762302,
-      "topFourRate": 0.4575174527498723,
-      "winRate": 0.1261025029797378,
+      "observedOn": "2026-12-15",
+      "mean": 4.659366072643178,
+      "topFourRate": 0.4579240919602775,
+      "winRate": 0.12654060672017411,
       "sectionId": "sample-block-0854",
       "systemSample": true,
-      "totalFinishes": 2349088
+      "totalFinishes": 2986512
     },
     {
       "conditions": {
@@ -6335,28 +6335,28 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、悠米同场 · 结算等级、星级与装备不限",
-      "games": 6458,
+      "games": 14230,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        762,
-        671,
-        796,
-        860,
-        874,
-        854,
-        894,
-        747
+        1747,
+        1503,
+        1849,
+        1906,
+        1890,
+        1822,
+        1892,
+        1621
       ],
-      "sectionId": "sample-block-0854",
+      "sectionId": "yuumi-ahri",
       "systemSample": true,
-      "observedOn": "2026-12-14",
-      "totalFinishes": 2335816,
-      "mean": 4.592753174357386,
-      "topFourRate": 0.47832146175286466,
-      "winRate": 0.11799318674512232
+      "observedOn": "2026-12-15",
+      "totalFinishes": 2986512,
+      "mean": 4.5339423752635275,
+      "topFourRate": 0.49226985242445537,
+      "winRate": 0.12276879831342234
     },
     {
-      "sectionId": "sample-block-0854",
+      "sectionId": "yuumi-ahri",
       "population": 8,
       "roster": [
         "ahri",
@@ -6378,20 +6378,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Galio19-1&unit=DA_Garen19-1&unit=DA_Illaoi19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        24,
-        33,
-        89,
-        225,
-        353,
-        428,
-        492,
-        409
+        61,
+        63,
+        214,
+        540,
+        819,
+        981,
+        1156,
+        995
       ],
-      "games": 2053,
-      "observedOn": "2026-12-14",
-      "mean": 5.99,
-      "topFourRate": 0.18071115440818314,
-      "winRate": 0.011690209449585971
+      "games": 4829,
+      "observedOn": "2026-12-15",
+      "mean": 6.01,
+      "topFourRate": 0.18181818181818182,
+      "winRate": 0.012632014909919238
     },
     {
       "sectionId": "sample-block-1020",
@@ -8737,20 +8737,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Galio19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_Viego19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CEMERALD%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        100,
+        123,
+        150,
+        205,
+        148,
         131,
-        170,
-        118,
-        109,
-        66,
-        42,
-        11
+        84,
+        45,
+        13
       ],
-      "games": 747,
-      "observedOn": "2026-12-14",
+      "games": 899,
+      "observedOn": "2026-12-15",
       "mean": 3.57,
-      "topFourRate": 0.6947791164658634,
-      "winRate": 0.13386880856760375
+      "topFourRate": 0.696329254727475,
+      "winRate": 0.13681868743047831
     },
     {
       "sectionId": "juggernaut-trickshot-vayne",
