@@ -3,6 +3,10 @@ declare module "*/.home-guides/template.json" {
   const template: import("./home-guide-index").HomeGuideTemplate;
   export default template;
 }
+declare module "*/.home-guides/routes.json" {
+  const routes: string[];
+  export default routes;
+}
 declare module "*/.home-guides/terms.json" {
   const terms: string[];
   export default terms;

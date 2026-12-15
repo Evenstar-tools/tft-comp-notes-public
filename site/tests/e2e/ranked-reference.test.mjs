@@ -17,7 +17,13 @@ test("公开页面与常用搜索复用游客结果，编辑与筛选仍走原�
     const live = await request.get("/api/search?q=" + term);
     assert.ok(live.ok());
     assert.deepEqual(await (await request.get(common)).json(), await live.json());
-    for (const url of [common, "/", "/?view=tier-wall", "/?sort=category", "/guides/ocean-ashe-lulu",
+    const canonical = "/guides/juggernaut-graves?team=lv8-pentakill-rock";
+    for (const old of ["/guides/ocean-graves?team=lv8-pentakill-rock", canonical + ",%20" + canonical]) {
+      const result = await request.get(old, { maxRedirects: 0 });
+      assert.equal(result.headers().location, canonical);
+      assert.equal(result.headers()["x-nextjs-cache"], undefined, old);
+    }
+    for (const url of [common, "/", "/?view=tier-wall", "/?sort=category", "/guides/ocean-ashe-lulu", canonical,
       "/combos", "/traits/medley", "/updates"]) {
       const first = await request.get(url);
       assert.equal(first.status(), 200, url);
