@@ -62,7 +62,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   const [undo, setUndo] = useState<{ next: string; previous: SearchVisit }>();
   const attempt = useRef(0);
   const trigger = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement & { finishEarlySearch?: () => boolean }>(null);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const restore = useRef<SearchVisit | undefined>(undefined);
@@ -97,11 +97,20 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   useLayoutEffect(() => {
     const layer = dialog.current;
     if (!layer) return;
-    if (open && !layer.open) {
+    if (layer.finishEarlySearch) {
+      const submitted = layer.finishEarlySearch();
+      if (layer.open) {
+        show(input.current?.value ?? "", submitted);
+        return;
+      }
+    }
+    if (open) {
       const bottom = trigger.current?.closest("header")?.getBoundingClientRect().bottom ?? 0;
       layer.style.setProperty("--site-search-top", Math.max(bottom + 12, 20) + "px");
-      layer.showModal();
-      input.current?.focus({ preventScroll: true });
+      if (!layer.open) {
+        layer.showModal();
+        input.current?.focus({ preventScroll: true });
+      }
     } else if (!open && layer.open) {
       layer.close();
       trigger.current?.focus({ preventScroll: true });
@@ -157,9 +166,10 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     return () => window.clearTimeout(timer);
   }, [open, inline, isComposing, visit?.query, visit?.exclude, search]);
 
-  function show() {
+  function show(query = "", submitted = false) {
     if (open) return;
-    const next = { query: "", top: window.scrollY };
+    const next: SearchVisit = { query, top: window.scrollY };
+    if (submitted && query.trim()) next.submission = { attempt: ++attempt.current };
     originTop.current = next.top;
     priorContext.current = undefined;
     restoredSearchKey.current = null;
@@ -347,8 +357,8 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   return (
     <>
       <button ref={trigger} className="site-search-trigger" aria-label="站内搜索" title="站内搜索 (Ctrl + K)" aria-keyshortcuts={wide ? "Control+k Meta+k" : undefined} aria-haspopup="dialog"
-        aria-expanded={open} type="button" onClick={show}><Search size={19} aria-hidden /><kbd>Ctrl K</kbd></button>
-      <dialog ref={dialog} className="site-search-dialog" aria-label="站内搜索"
+        aria-expanded={open} type="button" onClick={() => show()}><Search size={19} aria-hidden /><kbd>Ctrl K</kbd></button>
+      <dialog ref={dialog} suppressHydrationWarning className="site-search-dialog" aria-label="站内搜索"
         onCancel={event => { event.preventDefault(); if (!composing.current) close(); }}
         onClick={event => { if (event.target === event.currentTarget) close(); }}
         onKeyDown={handleSearchKeys}>

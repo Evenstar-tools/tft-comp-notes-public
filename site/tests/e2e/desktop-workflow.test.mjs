@@ -5,6 +5,42 @@ import families from "../../data/guide-family-stats.json" with { type: "json" };
 import { goto, assertNoHorizontalOverflow } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+test("首屏脚本未到时，第一次打开站内搜索和输入阵容都能保留", async t => {
+  await withSite(t, "first-search", async site => {
+    for (const overlay of [true, false]) {
+      const page = await site.newPage(overlay ? "header" : "guides", {
+        viewport: overlay ? { width: 1366, height: 768 } : { width: 390, height: 844 },
+      });
+      const { promise, resolve } = Promise.withResolvers();
+      await page.route("**/_next/static/**/*.js*", async route => {
+        await promise;
+        await route.continue();
+      });
+      const query = "兔牛史密奇";
+      const dialog = page.getByRole("dialog", { name: "站内搜索" });
+      const field = overlay ? dialog.getByRole("searchbox") : page.getByRole("searchbox", { name: "搜索阵容" });
+      try {
+        await page.goto(overlay ? "/" : "/?sort=category", { waitUntil: "commit" });
+        if (overlay) await page.getByRole("button", { name: "站内搜索" }).click();
+        await field.fill(query);
+      } finally {
+        resolve();
+      }
+      const scope = overlay ? dialog : page;
+      await scope.locator('a[href*="/guides/jazz-pyke-aurora?team=lv9-smeech"]:visible').first().waitFor();
+      assert.equal(await field.inputValue(), query);
+      assert.ok(await field.evaluate(node => document.activeElement === node));
+      if (overlay) {
+        await field.press("Escape");
+        await dialog.waitFor({ state: "hidden" });
+        await page.keyboard.press("Control+k");
+        await dialog.waitFor();
+        assert.equal(await field.inputValue(), "");
+      }
+    }
+  });
+});
+
 test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面搜索只打开当前分类，窄屏恢复全量结果", async t => {
   await withSite(t, "desktop-workflow", async site => {
     const page = await site.newPage("reader", { viewport: { width: 1366, height: 768 } });
