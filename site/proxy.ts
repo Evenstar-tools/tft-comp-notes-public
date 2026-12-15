@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { publicReadPath } from "@/domain/public-read";
 import { sessionHint } from "@/lib/session-hint";
+import routes from "@/.home-guides/routes.json";
+
+const guideRoutes = new Set(routes);
 
 // Public routing is only an optimization. An incompatible host adapter must
 // leave the original route (including its normal authentication checks) usable.
@@ -28,7 +31,7 @@ function routeRead(request: NextRequest) {
     }
     return response;
   }
-  const dest = publicReadPath(url.pathname, url.searchParams);
+  const dest = publicReadPath(url.pathname, url.searchParams, guideRoutes);
   return dest ? NextResponse.rewrite(new URL(dest, request.url)) : NextResponse.next();
 }
 

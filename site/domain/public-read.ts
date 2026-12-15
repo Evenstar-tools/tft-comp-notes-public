@@ -7,7 +7,7 @@ export const publicHomeQueries = {
 
 export const publicSlug = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
-export function publicReadPath(pathname: string, params: URLSearchParams) {
+export function publicReadPath(pathname: string, params: URLSearchParams, guideRoutes: ReadonlySet<string>) {
   if (pathname !== "/" && !pathname.startsWith("/guides/") &&
       pathname !== "/combos" && pathname !== "/traits/medley" && pathname !== "/updates") return;
   // Some edge URLSearchParams implementations lack Symbol.iterator. Count
@@ -29,10 +29,10 @@ export function publicReadPath(pathname: string, params: URLSearchParams) {
   if (pathname.startsWith("/guides/")) {
     const id = pathname.slice("/guides/".length);
     if (!publicSlug.test(id)) return;
-    if (!fieldCount) return "/read/guide/" + id;
     const team = params.get("team");
-    if (fieldCount === 1 && team && publicSlug.test(team)) return "/read/guide/" + id + "/" + team;
-    return;
+    if (fieldCount && (fieldCount !== 1 || !team || !publicSlug.test(team))) return;
+    const key = team ? id + "/" + team : id;
+    return guideRoutes.has(key) ? "/read/guide/" + key : undefined;
   }
   if (fieldCount) return;
   if (pathname === "/combos") return "/read/tools/combos";
