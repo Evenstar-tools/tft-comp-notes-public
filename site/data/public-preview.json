@@ -2889,7 +2889,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "霞来得早、场面能连胜才走四国风。",
+                "content": "三阶段选秀前有霞，物理装合适、能连胜攒钱才玩四国风。霞来得晚或连败掉血，留在八级玩男枪薇恩。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -2901,7 +2901,7 @@
             }
           ],
           "level": 0,
-          "text": "霞来得早、场面能连胜才走四国风。"
+          "text": "三阶段选秀前有霞，物理装合适、能连胜攒钱才玩四国风。霞来得晚或连败掉血，留在八级玩男枪薇恩。"
         },
         {
           "id": "sample-block-0324",
@@ -3109,7 +3109,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "八级先搜两星霞和前排，缺李青就留四心之钢过渡。",
+                "content": "八级先搜两星霞和前排，李青没解锁就留四心之钢。能连胜再存钱升九，前排扛不住就继续在八级补质量。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -3121,7 +3121,7 @@
             }
           ],
           "level": 0,
-          "text": "八级先搜两星霞和前排，缺李青就留四心之钢过渡。"
+          "text": "八级先搜两星霞和前排，李青没解锁就留四心之钢。能连胜再存钱升九，前排扛不住就继续在八级补质量。"
         },
         {
           "id": "sample-block-0272",
@@ -3294,7 +3294,7 @@
           "id": "00000000-0000-4000-8000-000000000104",
           "name": "九人口四国风 · 霞悟空",
           "category": "连胜",
-          "notes": "终盘位置与配装参照来源。四费主力两星，五费一星即可先上。",
+          "notes": "霞来得早、物理装合适，能连胜攒钱再上九。八级前排还扛不住，先搜两星霞和前排。",
           "revision": 2,
           "updatedAt": "2026-11-19T15:32:50.305Z",
           "sectionId": "sample-block-0214",
@@ -3462,7 +3462,7 @@
         "id": "00000000-0000-4000-8000-000000000104",
         "name": "九人口四国风 · 霞悟空",
         "category": "连胜",
-        "notes": "终盘位置与配装参照来源。四费主力两星，五费一星即可先上。",
+        "notes": "霞来得早、物理装合适，能连胜攒钱再上九。八级前排还扛不住，先搜两星霞和前排。",
         "revision": 2,
         "updatedAt": "2026-11-19T15:32:50.305Z",
         "sectionId": "sample-block-0214",
@@ -9153,7 +9153,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "德莱文、布隆来得早且有青龙刀或无尽就进。两星韦鲁斯带输出装、俄洛伊带肉，交装前各留一张。",
+                "content": "德莱文、布隆来得早，能合青龙刀或无尽就可以玩。韦鲁斯带输出装，俄洛伊带肉装，转装前各留一张。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -9165,7 +9165,7 @@
             }
           ],
           "level": 0,
-          "text": "德莱文、布隆来得早且有青龙刀或无尽就进。两星韦鲁斯带输出装、俄洛伊带肉，交装前各留一张。"
+          "text": "德莱文、布隆来得早，能合青龙刀或无尽就可以玩。韦鲁斯带输出装，俄洛伊带肉装，转装前各留一张。"
         },
         {
           "id": "sample-block-0082",
@@ -9273,7 +9273,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "七级先搜德莱文、布隆两星，卡 50 金追三，卡莎顺留。调音台先补布隆的生命。",
+                "content": "七级先搜两星德莱文和布隆，卡 50 金一起追三，卡莎来得多再追。不同名的摇滚或花式射手合计 5 星解锁薇恩，买到再下韦鲁斯。八级有崔斯特开四花式，没来先用悠米。",
                 "text_element_style": {
                   "bold": true,
                   "inline_code": false,
@@ -9285,7 +9285,7 @@
             }
           ],
           "level": 0,
-          "text": "七级先搜德莱文、布隆两星，卡 50 金追三，卡莎顺留。调音台先补布隆的生命。"
+          "text": "七级先搜两星德莱文和布隆，卡 50 金一起追三，卡莎来得多再追。不同名的摇滚或花式射手合计 5 星解锁薇恩，买到再下韦鲁斯。八级有崔斯特开四花式，没来先用悠米。"
         },
         {
           "id": "sample-block-0286",
@@ -9333,7 +9333,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "德莱文三星就拉八补悠米，布隆差一两张才多留一轮。七级起不同名摇滚或花式射手合计 5 星开薇恩，买到才换韦鲁斯。",
+                "content": "德莱文三星、布隆能扛住就升八。没来崔斯特，先上悠米开四大触。崔斯特来了可以换悠米，和卡莎、德莱文、薇恩开四花式。",
                 "text_element_style": {
                   "bold": true,
                   "inline_code": false,
@@ -9345,7 +9345,57 @@
             }
           ],
           "level": 0,
-          "text": "德莱文三星就拉八补悠米，布隆差一两张才多留一轮。七级起不同名摇滚或花式射手合计 5 星开薇恩，买到才换韦鲁斯。"
+          "text": "德莱文三星、布隆能扛住就升八。没来崔斯特，先上悠米开四大触。崔斯特来了可以换悠米，和卡莎、德莱文、薇恩开四花式。"
+        },
+        {
+          "id": "sample-block-0407-lv8-twisted-fate-heading",
+          "type": "heading",
+          "text": "八级 · 四花式德莱文",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 四花式德莱文"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "sample-block-0407-lv8-twisted-fate-advice",
+          "type": "text",
+          "text": "七级追德莱文和布隆，卡莎来得多再追。八级薇恩换韦鲁斯，崔斯特换悠米开四花式。没转职也能玩，有大触转优先给卡莎。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级追德莱文和布隆，卡莎来得多再追。八级薇恩换韦鲁斯，崔斯特换悠米开四花式。没转职也能玩，有大触转优先给卡莎。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-0407-lv9-yuumi-heading",
+          "type": "heading",
+          "text": "九级 · 四花式四大触",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 四花式四大触"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "sample-block-0407-lv9-yuumi-advice",
+          "type": "text",
+          "text": "德莱文和布隆都三星、场面能稳住再升九。没转职就让崔斯特和悠米一起上。已经有大触转，九级可以补芮尔加前排。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "德莱文和布隆都三星、场面能稳住再升九。没转职就让崔斯特和悠米一起上。已经有大触转，九级可以补芮尔加前排。"
+              }
+            }
+          ]
         },
         {
           "id": "sample-block-0531",
@@ -9460,6 +9510,30 @@
           ],
           "level": 0,
           "text": "棋盘配装 · 七级慢搜\n主C：德莱文。朔极之矛、无尽之刃、死亡之刃。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：卡莎。最后的轻语。\n功能装：卡莎。轻语给德莱文和其他物理输出破甲。\n功能装：俄洛伊。俄洛伊自疗能延长前排日炎的重伤覆盖。\n结算 13 局"
+        },
+        {
+          "id": "sample-block-0407-lv8-twisted-fate-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四花式德莱文\n主C：德莱文。朔极之矛、无尽之刃、死亡之刃。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：卡莎。最后的轻语。\n功能装：卡莎。轻语给德莱文和其他物理输出破甲。\n功能装：俄洛伊。俄洛伊自疗能延长前排日炎的重伤覆盖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四花式德莱文\n主C：德莱文。朔极之矛、无尽之刃、死亡之刃。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：卡莎。最后的轻语。\n功能装：卡莎。轻语给德莱文和其他物理输出破甲。\n功能装：俄洛伊。俄洛伊自疗能延长前排日炎的重伤覆盖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-0407-lv9-yuumi-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 四花式四大触\n主C：德莱文。朔极之矛、无尽之刃、死亡之刃。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：卡莎。最后的轻语。\n功能装：卡莎。轻语给德莱文和其他物理输出破甲。\n功能装：俄洛伊。俄洛伊自疗能延长前排日炎的重伤覆盖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 四花式四大触\n主C：德莱文。朔极之矛、无尽之刃、死亡之刃。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：卡莎。最后的轻语。\n功能装：卡莎。轻语给德莱文和其他物理输出破甲。\n功能装：俄洛伊。俄洛伊自疗能延长前排日炎的重伤覆盖。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
@@ -9468,7 +9542,7 @@
           "id": "00000000-0000-4000-8000-000000000013",
           "name": "七级慢搜",
           "category": "待分类",
-          "notes": "德莱文、布隆一起 D，卡莎顺带拿",
+          "notes": "七级追德莱文、布隆三星，卡莎顺带留。八级有崔斯特开四花式，没来用悠米。",
           "revision": 2,
           "updatedAt": "2026-11-19T15:38:01.258Z",
           "sectionId": "sample-block-0407",
@@ -9540,7 +9614,7 @@
           "id": "00000000-0000-4000-8000-000000000029",
           "name": "八级成型",
           "category": "待分类",
-          "notes": "薇恩换韦鲁斯，补悠米开四酷炫",
+          "notes": "薇恩换韦鲁斯。没来崔斯特就补悠米开四大触，先稳住血量。",
           "revision": 2,
           "updatedAt": "2026-11-19T15:37:43.355Z",
           "sectionId": "sample-block-0407",
@@ -9614,13 +9688,180 @@
               ]
             }
           ]
+        },
+        {
+          "id": "d4763e18-5131-499e-b203-16eb17b07bad",
+          "name": "八级 · 四花式德莱文",
+          "category": "待分类",
+          "notes": "德莱文、布隆追三，卡莎顺手追。有大触转给卡莎，四花式和四大触可以一起开。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T03:14:00.783Z",
+          "sectionId": "sample-block-0407",
+          "pieces": [
+            {
+              "instanceId": "465c0e1f-1fc8-41d3-88ec-c1241be7d33c",
+              "unitId": "illaoi",
+              "position": 16,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "2d825114-ee1c-4de7-aa27-ea476a0f9b1e",
+              "unitId": "braum",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "2be28b9f-2115-4aa5-a666-a889c72c7dfc",
+              "unitId": "swain",
+              "position": 18,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "781a9aa0-ecdc-4602-9eea-f7aa10e23c14",
+              "unitId": "olaf",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2f9e2777-930e-4a30-9c2c-b7135c2d135d",
+              "unitId": "vayne",
+              "position": 24,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "fb314dea-e525-4975-b91e-f882b0252ab1",
+              "unitId": "draven",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "f529ea63-5535-4bef-995e-47384e0886a8",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "07fbc58c-3e49-41ae-b1c2-1bcd2fbc4ab3",
+              "unitId": "kai-sa",
+              "position": 23,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "9899baff-f6c1-4cf2-b7e0-4253423a81cc",
+          "name": "九级 · 四花式四大触",
+          "category": "待分类",
+          "notes": "崔斯特和悠米一起上，没转职也能开四花式、四大触。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T03:14:00.783Z",
+          "sectionId": "sample-block-0407",
+          "pieces": [
+            {
+              "instanceId": "23c9cbad-43f3-4399-b3ec-f500e341f298",
+              "unitId": "illaoi",
+              "position": 16,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "9a876ccc-6a4b-4ec3-aa82-3b7f12c9e169",
+              "unitId": "braum",
+              "position": 3,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "518d37db-759b-447c-aba0-0454f3d618a4",
+              "unitId": "swain",
+              "position": 18,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4491474b-8d6c-4746-aaf9-0e30e1984ed7",
+              "unitId": "olaf",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "df502a37-4f85-4448-a2ac-550d156d2cd5",
+              "unitId": "vayne",
+              "position": 24,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "777dfed1-5d2c-4d9a-9eca-66fca73e64a8",
+              "unitId": "draven",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_Deathblade"
+              ]
+            },
+            {
+              "instanceId": "15393d85-8182-4bf2-aafd-1e7ffdf4461f",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "91f4880f-3608-441b-bdc7-8d0eae32607a",
+              "unitId": "kai-sa",
+              "position": 23,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "ab63f1eb-d362-40b9-85c0-e6c5d74d45ed",
+              "unitId": "yuumi",
+              "position": 25,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
         }
       ],
       "team": {
         "id": "00000000-0000-4000-8000-000000000013",
         "name": "七级慢搜",
         "category": "待分类",
-        "notes": "德莱文、布隆一起 D，卡莎顺带拿",
+        "notes": "七级追德莱文、布隆三星，卡莎顺带留。八级有崔斯特开四花式，没来用悠米。",
         "revision": 2,
         "updatedAt": "2026-11-19T15:38:01.258Z",
         "sectionId": "sample-block-0407",
@@ -9690,8 +9931,11 @@
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000000029",
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000000013"
-      ]
+        "00000000-0000-4000-8000-000000000013",
+        "d4763e18-5131-499e-b203-16eb17b07bad",
+        "9899baff-f6c1-4cf2-b7e0-4253423a81cc"
+      ],
+      "summaryBlockId": "sample-block-0005"
     },
     {
       "id": "sample-block-0327",
@@ -29383,11 +29627,11 @@
         {
           "id": "choreo-ahri-alune-summary",
           "type": "text",
-          "text": "法装和坦装来得早就能进。七级解锁拉露恩，八级找齐阿狸、拉露恩和两星前排，稳血后升九。",
+          "text": "法装和坦装来得早可以玩。七级解锁拉露恩，八级找齐阿狸、拉露恩和两星前排，稳血后升九。",
           "elements": [
             {
               "text_run": {
-                "content": "法装和坦装来得早就能进。七级解锁拉露恩，八级找齐阿狸、拉露恩和两星前排，稳血后升九。"
+                "content": "法装和坦装来得早可以玩。七级解锁拉露恩，八级找齐阿狸、拉露恩和两星前排，稳血后升九。"
               }
             }
           ]
@@ -29457,11 +29701,11 @@
         {
           "id": "ahri-alune-lv9",
           "type": "bullet",
-          "text": "八级双 C 和前排两星后存钱上九，补蒙多开三经纪人。",
+          "text": "双 C 和前排两星再升九。缺前排补蒙多开三经纪人，前排站得住就留佛耶戈，补奈德丽开四编舞。",
           "elements": [
             {
               "text_run": {
-                "content": "八级双 C 和前排两星后存钱上九，补蒙多开三经纪人。"
+                "content": "双 C 和前排两星再升九。缺前排补蒙多开三经纪人，前排站得住就留佛耶戈，补奈德丽开四编舞。"
               }
             }
           ]
@@ -29504,6 +29748,31 @@
                     "url": "https://tftacademy.com/tierlist/comps/set-19-ahri-alune"
                   }
                 }
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-lv9-four-choreo-heading",
+          "type": "heading",
+          "text": "九级 · 奈德丽换蒙多",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 奈德丽换蒙多"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "choreo-ahri-alune-lv9-four-choreo-advice",
+          "type": "text",
+          "text": "盖伦和蕾欧娜都两星、前排扛得住，九级就补奈德丽，保留佛耶戈开四编舞。聚光灯先给阿狸，剩余法装给奈德丽。若前排先倒，留蒙多，换下佛耶戈。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "盖伦和蕾欧娜都两星、前排扛得住，九级就补奈德丽，保留佛耶戈开四编舞。聚光灯先给阿狸，剩余法装给奈德丽。若前排先倒，留蒙多，换下佛耶戈。"
               }
             }
           ]
@@ -29553,6 +29822,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 奈德丽换佛耶戈\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "choreo-ahri-alune-lv9-four-choreo-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 奈德丽换蒙多\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 奈德丽换蒙多\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
               }
             }
           ]
@@ -29646,7 +29927,7 @@
           "id": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
           "name": "九级 · 补蒙多",
           "category": "待分类",
-          "notes": "八级双 C 和前排两星后存钱上九，补蒙多医生开三经纪人。",
+          "notes": "九级缺前排补蒙多。前排能扛，留佛耶戈，补奈德丽开四编舞。",
           "revision": 1,
           "updatedAt": "2026-12-04T06:00:00.000000+00:00",
           "sectionId": "choreo-ahri-alune",
@@ -29819,6 +30100,95 @@
               ]
             }
           ]
+        },
+        {
+          "id": "2b815c27-4f30-48a0-a5ee-9a9d08a6455c",
+          "name": "九级 · 奈德丽换蒙多",
+          "category": "待分类",
+          "notes": "保留佛耶戈，奈德丽换蒙多开四编舞。前排扛不住就留蒙多，改换佛耶戈。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T03:14:00.783Z",
+          "sectionId": "choreo-ahri-alune",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "4d5e0548-644f-4696-9982-a7e0ba4dceab",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "5c139ace-829e-49cf-8bb7-21105d701a66",
+              "unitId": "nidalee",
+              "position": 5,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "c7fe6fbc-473b-4bb8-99cc-98d1cb12971b",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "fcc941fe-5734-4fd3-a665-24ff3ca45be5",
+              "unitId": "k-sante",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c58cde14-28d5-4db8-9e36-d3431743c223",
+              "unitId": "viego",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "eab4a4d9-a580-4ddc-82e0-9a75e990fc7a",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b5f977c2-4397-43d2-b0ec-47913fcde560",
+              "unitId": "malzahar",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "24a05753-ab5e-4a85-8567-47248313c005",
+              "unitId": "alune",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_JeweledGauntlet"
+              ]
+            },
+            {
+              "instanceId": "fc56b4b3-5df6-4e61-844f-a6d823a66b01",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
         }
       ],
       "team": {
@@ -29907,7 +30277,8 @@
       "primaryTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
       "stageTeamIds": [
         "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
-        "bf115920-cb06-4b4b-beaf-81a9895b16aa"
+        "bf115920-cb06-4b4b-beaf-81a9895b16aa",
+        "2b815c27-4f30-48a0-a5ee-9a9d08a6455c"
       ],
       "reroll": {
         "entryTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
@@ -29922,7 +30293,7 @@
             "teamId": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854",
             "parentTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
             "name": "9级 · 补蒙多",
-            "notes": "八级稳血后上九补蒙多医生开三经纪人。",
+            "notes": "九级缺前排补蒙多。前排能扛，留佛耶戈，补奈德丽开四编舞。",
             "boardRole": "stage"
           },
           {
@@ -29931,6 +30302,13 @@
             "name": "九级 · 奈德丽换佛耶戈",
             "notes": "蒙多留场，摸到奈德丽换佛耶戈。保留三编舞、三经纪人和双天才。",
             "boardRole": "stage"
+          },
+          {
+            "teamId": "2b815c27-4f30-48a0-a5ee-9a9d08a6455c",
+            "name": "九级 · 奈德丽换蒙多",
+            "notes": "保留佛耶戈，奈德丽换蒙多开四编舞。前排扛不住就留蒙多，改换佛耶戈。",
+            "boardRole": "stage",
+            "parentTeamId": "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854"
           }
         ],
         "advice": {},
@@ -33010,11 +33388,11 @@
         {
           "id": "renegade-qiyana-evelynn-start",
           "type": "text",
-          "text": "奇亚娜、酒桶来牌多，能合夜之锋刃和坦装就进。两张都少或已有同行，先用现有两星打工。",
+          "text": "奇亚娜、酒桶来牌多，能合夜刃和肉装就可以玩。两张都少或已有同行，先用现有两星打工。",
           "elements": [
             {
               "text_run": {
-                "content": "奇亚娜、酒桶来牌多，能合夜之锋刃和坦装就进。两张都少或已有同行，先用现有两星打工。"
+                "content": "奇亚娜、酒桶来牌多，能合夜刃和肉装就可以玩。两张都少或已有同行，先用现有两星打工。"
               }
             }
           ]
@@ -33088,11 +33466,11 @@
         {
           "id": "renegade-qiyana-evelynn-split-positions",
           "type": "text",
-          "text": "奇亚娜和伊芙琳从同侧切后排，奎桑提单站另一侧牵制。看对面主C的位置整盘镜像。",
+          "text": "奇亚娜和伊芙琳同侧切后排，奎桑提或蕾欧娜站另一侧牵制。根据对面主 C 的位置镜像。",
           "elements": [
             {
               "text_run": {
-                "content": "奇亚娜和伊芙琳从同侧切后排，奎桑提单站另一侧牵制。看对面主C的位置整盘镜像。"
+                "content": "奇亚娜和伊芙琳同侧切后排，奎桑提或蕾欧娜站另一侧牵制。根据对面主 C 的位置镜像。"
               }
             }
           ]
@@ -33137,11 +33515,61 @@
         {
           "id": "renegade-qiyana-evelynn-plan-lv8",
           "type": "text",
-          "text": "伊芙琳差得多就上八补男枪、阿萝拉。额外物理装给两星男枪，多的法装给阿萝拉。",
+          "text": "八级补阿萝拉，物理装给两星男枪，法装给阿萝拉。酒桶、伊芙琳和蕾欧娜合计能到七星，再用蕾欧娜换奎桑提。",
           "elements": [
             {
               "text_run": {
-                "content": "伊芙琳差得多就上八补男枪、阿萝拉。额外物理装给两星男枪，多的法装给阿萝拉。"
+                "content": "八级补阿萝拉，物理装给两星男枪，法装给阿萝拉。酒桶、伊芙琳和蕾欧娜合计能到七星，再用蕾欧娜换奎桑提。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-lv8-leona-heading",
+          "type": "heading",
+          "text": "八级 · 七星 K/DA",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 七星 K/DA"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "renegade-qiyana-evelynn-lv8-leona-advice",
+          "type": "text",
+          "text": "先算酒桶、伊芙琳和蕾欧娜的总星级。能开七星 K/DA 再下奎桑提，凑不够先留两星奎桑提。蕾欧娜接替他站另一侧，让奇亚娜和伊芙琳一起切后排。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "先算酒桶、伊芙琳和蕾欧娜的总星级。能开七星 K/DA 再下奎桑提，凑不够先留两星奎桑提。蕾欧娜接替他站另一侧，让奇亚娜和伊芙琳一起切后排。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-lv9-leona-heading",
+          "type": "heading",
+          "text": "九级 · 七星补派克",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 七星补派克"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "renegade-qiyana-evelynn-lv9-leona-advice",
+          "type": "text",
+          "text": "七级起打完一场还剩 85 金就能解锁派克。八级稳住再上九，保留蕾欧娜开七星 K/DA，凑不够七星就继续用奎桑提。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级起打完一场还剩 85 金就能解锁派克。八级稳住再上九，保留蕾欧娜开七星 K/DA，凑不够七星就继续用奎桑提。"
               }
             }
           ]
@@ -33245,6 +33673,30 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 补派克\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-lv8-leona-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 七星 K/DA\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 七星 K/DA\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-lv9-leona-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 七星补派克\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 七星补派克\n主C：奇亚娜。夜之锋刃、死亡之刃、正义之手。\n主坦：古拉加斯。石像鬼石板甲、振奋盔甲、冕卫。\n副C：伊芙琳。正义之手、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -33393,7 +33845,7 @@
           "id": "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
           "name": "八级 · 四非主流",
           "category": "待分类",
-          "notes": "伊芙琳离三星还远就先上八。补格雷福斯和阿萝拉开四非主流，额外物理装给两星格雷福斯。",
+          "notes": "八级补阿萝拉。换上蕾欧娜能开七星 K/DA，就换下奎桑提。",
           "revision": 1,
           "updatedAt": "2026-12-04T23:25:03Z",
           "sectionId": "renegade-qiyana-evelynn",
@@ -33463,6 +33915,173 @@
               "instanceId": "a8f8576c-f7c9-4952-ab3c-fe034cf9aa81",
               "unitId": "aurora",
               "position": 21,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "efe96e8d-1c3c-433e-a1f5-30036b01da0b",
+          "name": "八级 · 七星 K/DA",
+          "category": "待分类",
+          "notes": "酒桶三星、伊芙琳和蕾欧娜各两星，正好七星。蕾欧娜换奎桑提，和凯南开双护卫。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T03:14:00.783Z",
+          "sectionId": "renegade-qiyana-evelynn",
+          "pieces": [
+            {
+              "instanceId": "59bd25fe-4d1e-4790-924e-fa5c1da19f39",
+              "unitId": "gragas",
+              "position": 1,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "59690502-7467-4641-8148-c326af2d3bd8",
+              "unitId": "leona",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "a3b1123d-64d7-4cfc-a4d8-3441aa569d54",
+              "unitId": "qiyana",
+              "position": 0,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Deathblade",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "edd95261-13a1-42f9-9d7c-852cd574d797",
+              "unitId": "evelynn",
+              "position": 14,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "52d91d87-5177-457b-aa91-ce852e57acd4",
+              "unitId": "ekko",
+              "position": 20,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "9367e217-5b3f-4aed-a397-7663f8cdf1b3",
+              "unitId": "kennen",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6bb0b7fe-957f-45fc-97d9-538c482922dc",
+              "unitId": "graves",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3b8e7a76-bebe-4aae-8d6b-f7db3a954f0e",
+              "unitId": "aurora",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "ac128e8b-63fb-4935-ac81-072da4602c3b",
+          "name": "九级 · 七星补派克",
+          "category": "待分类",
+          "notes": "七星 K/DA 留蕾欧娜，九级补派克开五非主流。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T03:34:12.184Z",
+          "sectionId": "renegade-qiyana-evelynn",
+          "pieces": [
+            {
+              "instanceId": "23f377e4-0c1d-407d-a255-16c66c9d54e9",
+              "unitId": "gragas",
+              "position": 1,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "b33065d3-2dda-4927-b06f-42feb988845b",
+              "unitId": "leona",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b60eaa28-bd0e-4d61-a23f-c86bc6e20f94",
+              "unitId": "qiyana",
+              "position": 0,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Deathblade",
+                "TFT_Item_UnstableConcoction"
+              ]
+            },
+            {
+              "instanceId": "6de81ac3-9900-4bd8-971a-0bebea369125",
+              "unitId": "evelynn",
+              "position": 14,
+              "stars": 2,
+              "items": [
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "c6b67f2e-94eb-4fb8-9e52-db6cd6054e0e",
+              "unitId": "ekko",
+              "position": 20,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "36ae11bc-f34c-4c33-977f-fe07281aacb7",
+              "unitId": "kennen",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "710e9b9f-e3c5-4849-9147-fa87b54e6bb7",
+              "unitId": "graves",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "78c82aaa-e200-4fa6-8eee-0dcdf2eb9d24",
+              "unitId": "aurora",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "98d70602-75ad-4d1e-ab2e-523445bef0cd",
+              "unitId": "pyke",
+              "position": 8,
               "stars": 2,
               "items": []
             }
@@ -33626,9 +34245,60 @@
       "stageTeamIds": [
         "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
         "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
+        "efe96e8d-1c3c-433e-a1f5-30036b01da0b",
+        "ac128e8b-63fb-4935-ac81-072da4602c3b",
         "c94b8687-91d0-4454-b124-c3b0e191d04c"
       ],
-      "summaryBlockId": "renegade-qiyana-evelynn-start"
+      "summaryBlockId": "renegade-qiyana-evelynn-start",
+      "reroll": {
+        "entryTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+        "stages": [
+          {
+            "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
+            "name": "六级 · 三追目标",
+            "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
+            "name": "七级 · 补男枪",
+            "notes": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+            "boardRole": "stage",
+            "parentTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0"
+          },
+          {
+            "teamId": "595c947b-8eb0-4e81-bdcb-9ca1142638f1",
+            "name": "八级 · 四非主流",
+            "notes": "八级补阿萝拉。换上蕾欧娜能开七星 K/DA，就换下奎桑提。",
+            "boardRole": "stage",
+            "parentTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0"
+          },
+          {
+            "teamId": "efe96e8d-1c3c-433e-a1f5-30036b01da0b",
+            "name": "八级 · 七星 K/DA",
+            "notes": "酒桶三星、伊芙琳和蕾欧娜各两星，正好七星。蕾欧娜换奎桑提，和凯南开双护卫。",
+            "boardRole": "stage",
+            "parentTeamId": "595c947b-8eb0-4e81-bdcb-9ca1142638f1"
+          },
+          {
+            "teamId": "ac128e8b-63fb-4935-ac81-072da4602c3b",
+            "name": "九级 · 七星补派克",
+            "notes": "七星 K/DA 留蕾欧娜，九级补派克开五非主流。",
+            "boardRole": "stage",
+            "parentTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0"
+          },
+          {
+            "teamId": "c94b8687-91d0-4454-b124-c3b0e191d04c",
+            "name": "九级 · 补派克",
+            "notes": "八级稳住再上九。七级起高血有钱时可以先解锁派克，九级补上开五非主流。",
+            "boardRole": "stage",
+            "parentTeamId": "ac128e8b-63fb-4935-ac81-072da4602c3b"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
     },
     {
       "id": "true-damage-senna",
@@ -40380,11 +41050,36 @@
         {
           "id": "bodyguard-jax-seraphine-lv7-plan",
           "type": "text",
-          "text": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，别为了芬妮一张卡一直搜。",
+          "text": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，芬妮差得多不用等。八级先找蔚，没来就解锁吸血鬼。",
           "elements": [
             {
               "text_run": {
-                "content": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，别为了芬妮一张卡一直搜。"
+                "content": "七级补蕾欧娜开六护卫。贾克斯和内瑟斯三星就存钱上八，芬妮差得多不用等。八级先找蔚，没来就解锁吸血鬼。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv8-vi-heading",
+          "type": "heading",
+          "text": "八级 · 优先补蔚",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 优先补蔚"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv8-vi-advice",
+          "type": "text",
+          "text": "贾克斯和内瑟斯三星后升八，有蔚直接上。没来蔚，前两排只留内瑟斯解锁吸血鬼，解锁后恢复站位。八级能连胜就存钱升九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "贾克斯和内瑟斯三星后升八，有蔚直接上。没来蔚，前两排只留内瑟斯解锁吸血鬼，解锁后恢复站位。八级能连胜就存钱升九。"
               }
             }
           ]
@@ -40404,11 +41099,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv8-plan",
           "type": "text",
-          "text": "八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。芬妮带鬼书和虚空之杖，技能打到谁，吸血鬼就能让谁沉醉。",
+          "text": "没来蔚，八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼。解锁后立刻恢复站位。芬妮带鬼书和虚空之杖，帮吸血鬼挂沉醉。",
           "elements": [
             {
               "text_run": {
-                "content": "八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。芬妮带鬼书和虚空之杖，技能打到谁，吸血鬼就能让谁沉醉。"
+                "content": "没来蔚，八级把前两排的棋子撤到后排，只留内瑟斯解锁吸血鬼。解锁后立刻恢复站位。芬妮带鬼书和虚空之杖，帮吸血鬼挂沉醉。"
               }
             }
           ]
@@ -40416,11 +41111,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-heading",
           "type": "heading",
-          "text": "九级 · 补蔚",
+          "text": "九级 · 蔚和吸血鬼",
           "elements": [
             {
               "text_run": {
-                "content": "九级 · 补蔚"
+                "content": "九级 · 蔚和吸血鬼"
               }
             }
           ]
@@ -40428,11 +41123,11 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-plan",
           "type": "text",
-          "text": "九级补蔚，和贾克斯开双电子。吸血鬼别下，芬妮继续给对面挂减益。",
+          "text": "八级用蔚，升九补吸血鬼。先开了吸血鬼，九级就补蔚。多余的肉装给蔚，法装给吸血鬼。",
           "elements": [
             {
               "text_run": {
-                "content": "九级补蔚，和贾克斯开双电子。吸血鬼别下，芬妮继续给对面挂减益。"
+                "content": "八级用蔚，升九补吸血鬼。先开了吸血鬼，九级就补蔚。多余的肉装给蔚，法装给吸血鬼。"
               }
             }
           ]
@@ -40488,11 +41183,23 @@
         {
           "id": "bodyguard-jax-seraphine-lv9-gear",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "text": "棋盘配装 · 九级 · 蔚和吸血鬼\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+                "content": "棋盘配装 · 九级 · 蔚和吸血鬼\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bodyguard-jax-seraphine-lv8-vi-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 优先补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 优先补蔚\n主C：贾克斯。朔极之矛、泰坦的坚决、饮血剑。\n主坦：内瑟斯。冕卫、振奋盔甲、狂徒铠甲。\n副C：萨勒芬妮。朔极之矛、虚空之杖、莫雷洛秘典。"
               }
             }
           ]
@@ -40638,10 +41345,90 @@
           "boardRole": "stage"
         },
         {
+          "id": "004b4b45-f45e-4b49-a043-d314b2176c96",
+          "name": "八级 · 优先补蔚",
+          "category": "慢搜阵容",
+          "notes": "八级先补蔚，和贾克斯开双电子。没来蔚就解锁吸血鬼。",
+          "revision": 1,
+          "updatedAt": "2026-12-15T03:14:00.783Z",
+          "sectionId": "bodyguard-jax-seraphine",
+          "pieces": [
+            {
+              "instanceId": "e1a70490-d082-484d-a2b3-7d376546f0f8",
+              "unitId": "nasus",
+              "position": 1,
+              "stars": 3,
+              "items": [
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "c638db12-3987-4f2d-9102-4e61129aacfa",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c7bc3671-4837-4751-84e5-2258d65fcd49",
+              "unitId": "lillia",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "301fa45a-f5e4-4b56-9c56-6fe7d7c476c1",
+              "unitId": "kennen",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "26fc07e6-3d70-4692-8f38-bd5e39145768",
+              "unitId": "k-sante",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8398591e-95d7-4867-b5ab-29a3f5fc1610",
+              "unitId": "vi",
+              "position": 6,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "44e62470-060e-4a7a-9e61-88a38f8a9674",
+              "unitId": "jax",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_Bloodthirster"
+              ]
+            },
+            {
+              "instanceId": "8a72a95e-3e92-478f-b836-5f691e96c091",
+              "unitId": "seraphine",
+              "position": 21,
+              "stars": 3,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
           "id": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
           "name": "八级 · 补吸血鬼",
           "category": "慢搜阵容",
-          "notes": "吸血鬼和内瑟斯开双古典。芬妮用鬼书挂灼烧、重伤，用虚空之杖破魔抗，帮吸血鬼挂沉醉。",
+          "notes": "八级没来蔚，前两排只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。",
           "revision": 2,
           "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
@@ -40719,9 +41506,9 @@
         },
         {
           "id": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
-          "name": "九级 · 补蔚",
+          "name": "九级 · 蔚和吸血鬼",
           "category": "慢搜阵容",
-          "notes": "多出来的肉装给蔚，法装给吸血鬼。",
+          "notes": "九级把蔚和吸血鬼补齐。肉装给蔚，法装给吸血鬼。",
           "revision": 2,
           "updatedAt": "2026-12-13T02:58:35.981Z",
           "sectionId": "bodyguard-jax-seraphine",
@@ -40873,10 +41660,53 @@
       "primaryTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
       "stageTeamIds": [
         "8c724790-6c71-4a8f-a970-94a2250ea0ea",
+        "004b4b45-f45e-4b49-a043-d314b2176c96",
         "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
         "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d"
       ],
-      "summaryBlockId": "bodyguard-jax-seraphine-intro"
+      "summaryBlockId": "bodyguard-jax-seraphine-intro",
+      "reroll": {
+        "entryTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+        "stages": [
+          {
+            "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+            "name": "六级 · 武器芬妮",
+            "notes": "贾克斯拿输出装，内瑟斯拿肉装。两人三星就升七找蕾欧娜。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "8c724790-6c71-4a8f-a970-94a2250ea0ea",
+            "name": "七级 · 六护卫",
+            "notes": "蕾欧娜没来，先留两星前排，别把升八的钱搜光。",
+            "boardRole": "stage",
+            "parentTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee"
+          },
+          {
+            "teamId": "004b4b45-f45e-4b49-a043-d314b2176c96",
+            "name": "八级 · 优先补蔚",
+            "notes": "八级先补蔚，和贾克斯开双电子。没来蔚就解锁吸血鬼。",
+            "boardRole": "stage",
+            "parentTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee"
+          },
+          {
+            "teamId": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+            "name": "八级 · 补吸血鬼",
+            "notes": "八级没来蔚，前两排只留内瑟斯解锁吸血鬼，解锁后把前排摆回去。",
+            "boardRole": "stage",
+            "parentTeamId": "004b4b45-f45e-4b49-a043-d314b2176c96"
+          },
+          {
+            "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+            "name": "九级 · 蔚和吸血鬼",
+            "notes": "九级把蔚和吸血鬼补齐。肉装给蔚，法装给吸血鬼。",
+            "boardRole": "stage",
+            "parentTeamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
     },
     {
       "id": "pentakill-mordekaiser",

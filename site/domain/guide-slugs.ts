@@ -9,11 +9,13 @@ const jaxSeraphineAlias = "护卫贾克斯";
 const guideSlugs: Record<string, GuideSlugs> = {
   "bodyguard-jax-seraphine": { slug: "bodyguard-jax-seraphine", alias: jaxSeraphineAlias, searchAliases: {
     "lv6": [jaxSeraphineAlias, "贾克斯芬妮", "芬妮武器", "护卫武器芬妮", "护卫贾克斯芬妮", "贾克斯萨勒芬妮", "Jax Seraphine Reroll"],
+    "lv8-vi": ["武器芬妮蔚", "武器芬妮补蔚", "八级武器蔚"],
   }, boards: {
     "ffb93b66-c3cc-4630-8cf4-fef7a19055ee": "lv6",
     "8c724790-6c71-4a8f-a970-94a2250ea0ea": "lv7",
     "e666d64b-7672-4bb1-8cc4-5861f0ea29f2": "lv8",
     "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d": "lv9",
+    "004b4b45-f45e-4b49-a043-d314b2176c96": "lv8-vi",
   } },
   "yuumi-aurora": { slug: "yuumi-aurora", searchAliases: {
     "lv8": ["悠米阿萝拉", "悠米阿罗拉", "猫咪阿萝拉", "猫咪兔子", "龙女悠米", "三离子猫咪"],
@@ -113,9 +115,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000099": "lv7-ahri",
     "00000000-0000-4000-8000-000000000118": "lv6-original",
   } },
-  "sample-block-0407": { slug: "showoff-draven", boards: {
+  "sample-block-0407": { slug: "showoff-draven", searchAliases: {
+    "lv7": ["赌德莱文", "大触德莱文", "德莱文布隆", "赌德莱文布隆"],
+    "lv8-twisted-fate": ["4射德莱文", "四射德莱文", "四花式德莱文", "大触四射", "大触德莱文卡牌", "四花式大触德莱文"],
+    "lv9-yuumi": ["九级大触德莱文"],
+  }, boards: {
     "00000000-0000-4000-8000-000000000013": "lv7",
     "00000000-0000-4000-8000-000000000029": "lv8",
+    "d4763e18-5131-499e-b203-16eb17b07bad": "lv8-twisted-fate",
+    "9899baff-f6c1-4cf2-b7e0-4253423a81cc": "lv9-yuumi",
   } },
   "choreographer-draven-viego": { slug: "choreographer-draven-viego", searchAliases: { "lv7": ["德莱文佛爷", "佛爷德莱文", "德莱文佛耶戈", "佛耶戈德莱文", "琴吹唯德莱文", "琴吹唯"] }, boards: {
     "00000000-0000-4000-8000-000000001177": "lv7",
@@ -324,10 +332,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
     "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
     "lv9-nidalee": ["阿狸奈德丽", "阿狸豹女", "天才豹女", "编舞狐狸天才豹女"],
+    "lv9-four-choreo": ["四编舞阿狸", "四编舞豹女", "阿狸奈德丽佛耶戈", "阿狸四编舞"],
   }, boards: {
     "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
     "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854": "lv9-alune",
     "bf115920-cb06-4b4b-beaf-81a9895b16aa": "lv9-nidalee",
+    "2b815c27-4f30-48a0-a5ee-9a9d08a6455c": "lv9-four-choreo",
   } },
   "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"], "lv9-smeech-vlad": ["史密奇卡牌", "吸血鬼卡牌", "爵士史密奇卡牌", "崔斯特弗拉基米尔"] }, boards: {
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",
@@ -382,11 +392,14 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "lv6": ["奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
     "lv7-graves": ["奇亚娜七级", "七级奇亚娜寡妇"],
     "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇", "Renegade Reroll", "Renegade Qiyana Evelynn"],
+    "lv8-leona": ["奇亚娜日女", "奇亚娜蕾欧娜", "七星KDA奇亚娜"],
   }, boards: {
     "3ef809aa-be66-4eb0-872f-b44a9255cce0": "lv6",
     "2d07dc6c-5546-494e-94c4-dc5e8eb9f978": "lv7-graves",
     "595c947b-8eb0-4e81-bdcb-9ca1142638f1": "lv8",
     "c94b8687-91d0-4454-b124-c3b0e191d04c": "lv9",
+    "ac128e8b-63fb-4935-ac81-072da4602c3b": "lv9-leona",
+    "efe96e8d-1c3c-433e-a1f5-30036b01da0b": "lv8-leona",
   } },
   "renegade-qiyana-samira": { slug: "renegade-qiyana-samira", searchAliases: { "lv6": ["非主流奇亚娜", "赌奇亚娜莎弥拉"] }, boards: {
     "9c60581e-2adb-400b-be09-8e04fb2bdef2": "lv6",
