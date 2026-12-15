@@ -4,12 +4,11 @@ import json
 import os
 import re
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
-from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, explorer_request, scoped_url
+from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, explorer_get, explorer_pool, explorer_request, scoped_url
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 BATCH = DATA / "guide-placement.json"
@@ -105,17 +104,11 @@ def install_board_queries(batch, records):
 
 def fetch_counts(url, set_name):
     exact, params, units, trait_groups = explorer_request(url, set_name)
-    import requests
-    from requests.adapters import HTTPAdapter
-    from urllib3.util.retry import Retry
-    with requests.Session() as session:
-        session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, backoff_factor=0.5, status_forcelist=[429, 502, 503, 504])))
-        response = session.get(BASE + ("exact_units_traits2" if exact else "total"), params=params, timeout=(8, 25))
-        response.raise_for_status()
-        payload = response.json()
-        if payload.get("filter_adjustment"):
-            raise ValueError(f"Source adjusted the requested filters: {url}")
-        rows = payload["data"]
+    endpoint = BASE + ("exact_units_traits2" if exact else "total")
+    payload = explorer_get(endpoint, params, timeout=(8, 25)).json()
+    if payload.get("filter_adjustment"):
+        raise ValueError(f"Source adjusted the requested filters: {url}")
+    rows = payload["data"]
     if not isinstance(rows, list) or (not exact and len(rows) > 1):
         raise ValueError(f"Invalid aggregate: {url}")
     counts = [0] * 8
@@ -195,6 +188,39 @@ def combined_counts(parts, snapshots):
             raise ValueError(f"An excluded sample exceeds its containing sample: {part['url']}")
         counts = [total + keep - remove for total, keep, remove in zip(counts, included, excluded)]
     return counts
+
+
+def collect_counts(pool, rows, window, set_name):
+    # Reuse identical filters across routes, keeping repeated parameters and all constraints.
+    groups = {}
+    for row in rows:
+        for url in sample_query_urls(row, window):
+            key = tuple(sorted(parse_qsl(urlsplit(url).query, keep_blank_values=True)))
+            groups.setdefault(key, set()).add(url)
+    snapshots = {}
+
+    def collect(keys):
+        urls = [min(groups[key]) for key in keys]
+        for key, counts in zip(keys, pool.map(lambda url: fetch_counts(url, set_name), urls)):
+            for alias in groups[key]:
+                snapshots[alias] = counts
+
+    collect(groups)
+    # Confirm unexpected zeros once before deciding whether to retain a same-scope sample.
+    # Repeat the entire compound query so exclusions still use the same observation.
+    retry = set()
+    for row in rows:
+        if not (row.get("games") or any(row.get("placementCounts", []))):
+            continue
+        parts = scoped_query_parts(row, window) if "queryParts" in row else None
+        counts = combined_counts(parts, snapshots) if parts else snapshots[scoped_url(row["url"], window)]
+        if not any(counts):
+            retry.update(sample_query_urls(row, window))
+    if retry:
+        keys = [key for key, aliases in groups.items() if not retry.isdisjoint(aliases)]
+        collect(keys)
+        print(f"Rechecked {len(keys)} queries after zero results.")
+    return snapshots
 
 
 def query_result(sample, url, status, observed_on, games, **identity):
@@ -388,15 +414,13 @@ def main():
     # A native cluster has a separately replayable Explorer baseline for comparing its feature.
     feature_refs = [row["featureReference"] for row in records if "featureReference" in row]
     sample_rows = records + feature_refs
-    system_cores = [row for row in records if is_system_core(row)]
-    urls = list(dict.fromkeys([
-        *(url for row in system_cores for url in sample_query_urls(row, window)),
-        *([core] if core else []),
-        *(url for row in sample_rows + comparisons + formation for url in sample_query_urls(row, window)),
-    ]))
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        overall = pool.submit(fetch_total_finishes, cohort.set_name, window) if system_cores else None
-        snapshots = dict(zip(urls, pool.map(lambda url: fetch_counts(url, cohort.set_name), urls)))
+    jobs = sorted(sample_rows, key=is_system_core, reverse=True)
+    if core:
+        jobs.append(batch["renataNasusReference"])
+    jobs.extend(comparisons + formation)
+    with explorer_pool(max_workers=4) as pool:
+        overall = pool.submit(fetch_total_finishes, cohort.set_name, window) if any(map(is_system_core, records)) else None
+        snapshots = collect_counts(pool, jobs, window, cohort.set_name)
         total_finishes = overall.result() if overall else None
     anchor_games = sum(snapshots[core]) if core else 0
     empty_anchor = core is not None and anchor_games == 0
