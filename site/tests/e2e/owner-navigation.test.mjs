@@ -11,6 +11,8 @@ test("游客不查会话，搜索站主才加载登录配置，退出后不再�
       if (req.method() === "GET" && new URL(req.url()).pathname === "/api/session") reads++;
     });
     await goto(page, "/items");
+    // The static shell can load before React installs the desktop shortcut.
+    await page.locator(".site-search-trigger[aria-keyshortcuts]").waitFor();
     await page.keyboard.press("Control+k");
     const search = page.getByRole("dialog", { name: "站内搜索" });
     await search.getByRole("searchbox").waitFor();
