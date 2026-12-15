@@ -3447,7 +3447,89 @@
       "observedOn": "2026-12-15",
       "mean": 2.99,
       "topFourRate": 0.8362238864800946,
-      "winRate": 0.16554986204178163
+      "winRate": 0.16554986204178163,
+      "sourcePeriod": {
+        "patch": "Ranked 19.1c",
+        "window": "旧棋盘 · 近 30 天"
+      }
+    },
+    {
+      "sectionId": "sample-block-1090",
+      "population": 9,
+      "roster": [
+        "alistar",
+        "aurora",
+        "bard",
+        "galio",
+        "locke",
+        "mel",
+        "pyke",
+        "rell",
+        "swain"
+      ],
+      "querySignature": "[9,[\"alistar\",\"aurora\",\"bard\",\"galio\",\"locke\",\"mel\",\"pyke\",\"rell\",\"swain\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "00000000-0000-4000-8000-000000001242",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        883,
+        1478,
+        1246,
+        836,
+        477,
+        230,
+        106,
+        47
+      ],
+      "games": 5303,
+      "observedOn": "2026-12-15",
+      "mean": 2.98,
+      "topFourRate": 0.8378276447293984,
+      "winRate": 0.1665095229115595
+    },
+    {
+      "sectionId": "sample-block-1090",
+      "population": 9,
+      "roster": [
+        "alistar",
+        "aurora",
+        "bard",
+        "galio",
+        "locke",
+        "mel",
+        "pyke",
+        "smeech",
+        "swain"
+      ],
+      "querySignature": "[9,[\"alistar\",\"aurora\",\"bard\",\"galio\",\"locke\",\"mel\",\"pyke\",\"smeech\",\"swain\"]]",
+      "build": "6110175",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ce19a29f-4453-466c-8ed4-b524d8928516",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        208,
+        214,
+        137,
+        84,
+        22,
+        8,
+        4,
+        2
+      ],
+      "games": 679,
+      "observedOn": "2026-12-15",
+      "mean": 2.33,
+      "topFourRate": 0.946980854197349,
+      "winRate": 0.30633284241531666
     },
     {
       "conditions": {
@@ -4102,36 +4184,6 @@
       "mean": 5.49,
       "topFourRate": 0.30439520523065744,
       "winRate": 0.021915486136336117
-    },
-    {
-      "roster": [
-        "alistar",
-        "aurora",
-        "bard",
-        "galio",
-        "locke",
-        "mel",
-        "pyke",
-        "rell",
-        "swain"
-      ],
-      "population": 9,
-      "games": 5278,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&queue=1100&patch=19.1&b_patch=c&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
-      "placementCounts": [
-        877,
-        1473,
-        1238,
-        833,
-        476,
-        229,
-        106,
-        46
-      ],
-      "observedOn": "2026-12-15",
-      "mean": 2.98,
-      "topFourRate": 0.8376278893520273,
-      "winRate": 0.16616142478211443
     },
     {
       "sectionId": "sample-block-0219",

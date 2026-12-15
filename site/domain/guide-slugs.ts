@@ -137,9 +137,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000054": "lv6-jazz",
     "00000000-0000-4000-8000-000000000122": "lv8-zac-vi",
   } },
-  "sample-block-1090": { slug: "jazz-pyke-aurora", searchAliases: { "lv8": ["牛牛阿萝拉"] }, boards: {
+  "sample-block-1090": { slug: "jazz-pyke-aurora", searchAliases: {
+    "lv8": ["牛牛阿萝拉"],
+    "lv9-smeech": ["派克兔牛史密奇", "爵士派克史密奇", "兔牛史密奇", "派克史密奇"],
+  }, boards: {
     "00000000-0000-4000-8000-000000001241": "lv8",
     "00000000-0000-4000-8000-000000001242": "lv9-rell",
+    "ce19a29f-4453-466c-8ed4-b524d8928516": "lv9-smeech",
   } },
   "sample-block-0235": { slug: "edm-zeri", searchAliases: { "95-lv9": ["双电子泽丽 95"] }, boards: {
     "00000000-0000-4000-8000-000000000003": "95-lv8",
