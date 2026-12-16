@@ -1080,7 +1080,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           priorityPortraitUnitIds={detailView ? mobileCoreRoles.flatMap(role => role.units) : undefined}
           onCell={(_, picked, trigger) => selectPiece(picked?.instanceId === selectedPiece ? "" : picked?.instanceId ?? "", trigger)} />
           {leftLayout && <div className="guide-corner-hint" role="status">
-            {targetLeft ? "左二留空让牛头前顶" : "牛头右二，洛克右三"} · 兔子站 H4，左右都能闪
+            {targetLeft ? "牛头左二，洛克左三" : "牛头右二，洛克右三"} · 兔子站 H4，左右都能闪
           </div>}
         </div>
         <div className="guide-board-footer">

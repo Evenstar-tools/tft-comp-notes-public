@@ -216,14 +216,16 @@ test("开门只调整男枪薇恩八九级原班人马的格位，换人后不�
   assert.equal(gravesDoorLayout(section.id, section.teams[2]), undefined);
 });
 
-test("兔牛三盘换边给牛头留出 E2，兔子守 H4，保留装备、替补与原盘", () => {
+test("兔牛三盘换边时牛头洛克站前排同侧二三格，兔子守 H4，保留装备、替补与原盘", () => {
   const section = preview.sections.find(row => row.id === "sample-block-1090");
   const positions = team => Object.fromEntries(team.pieces.map(piece => [piece.unitId, piece.position]));
   for (const team of section.teams) {
     const original = structuredClone(team);
+    const right = positions(team);
+    assert.deepEqual([right.alistar, right.locke, right.aurora], [5, 4, 24]);
     const left = auroraLeftLayout(section.id, team);
     assert.deepEqual(positions(left), {
-      swain: 5, pyke: 4, galio: 3, locke: 2, alistar: 8, bard: 27, mel: 21, aurora: 24,
+      swain: 5, pyke: 4, galio: 3, locke: 2, alistar: 1, bard: 27, mel: 21, aurora: 24,
       ...(positions(team).rell === 10 && { rell: 10 }),
       ...(positions(team).smeech === 8 && { smeech: 12 }),
     });
