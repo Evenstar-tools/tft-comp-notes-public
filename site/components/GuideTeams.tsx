@@ -14,6 +14,9 @@ import { guideCorePlacement, guideFeaturesForSystem, guideStarComparisons, guide
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
+import { QiyanaMedleys } from "./QiyanaMedleys";
+import { hasQiyanaFormations, qiyanaFormation } from "@/domain/qiyana-guide";
+import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { GuideBoardZoom } from "./GuideBoardZoom";
 import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor } from "./OwnerPageEditor";
@@ -126,7 +129,7 @@ function GuideVariantList({ id, overflow, currentKey, children }: {
   </ul>;
 }
 
-export function GuideTeams({ section, data, initialTeam, defaultTeam, initialStage, initialFlex, publicationId, returnTo, renderHeader, renderNotes, variants, systems, openPoster, initialPosterShare, patchAdvice }: {
+export function GuideTeams({ section: source, data, initialTeam, defaultTeam, initialStage, initialFlex, publicationId, returnTo, renderHeader, renderNotes, variants, systems, openPoster, initialPosterShare, patchAdvice }: {
   section: Section; data: Season; initialTeam?: string; defaultTeam?: string; publicationId?: string; returnTo?: string;
   renderHeader?: (team: Team, performance?: ReactNode, owner?: { title?: string; editTitle?: ReactNode }) => ReactNode;
   initialStage?: BoardStage; initialFlex?: string;
@@ -135,9 +138,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   systems?: GuideSystem[];
   patchAdvice?: GuidePatchAdvice[];
 }) {
-  const teams = primaryFirst(sectionTeams(section), section.primaryTeamId);
-  const primary = teams[0];
-  const defaultTeamId = defaultTeam ?? section.ownerPrimaryTeamId ?? section.reroll?.entryTeamId ?? primary?.id;
+  const savedTeams = primaryFirst(sectionTeams(source), source.primaryTeamId);
+  const initialBoard = savedTeams[0];
+  const defaultTeamId = defaultTeam ?? source.ownerPrimaryTeamId ?? source.reroll?.entryTeamId ?? initialBoard?.id;
   const [selectedTeam, setTeam] = useState(initialTeam);
   const [selectedStage, setSelectedStage] = useState(initialStage);
   const [selectedFlex, setSelectedFlex] = useState(initialFlex);
@@ -168,18 +171,26 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const cloudWriter = cloudOwner && session.permissions?.includes("draft:write");
   const currentEdition = sameEdition(data.id, season.id);
   const canReadPlayerTeams = !!publicationId && currentEdition && !cloudOwner && (!!session || !!sessionError);
-  const editBoard = teams.find(entry => entry.id === (selectedTeam ?? defaultTeamId)) ?? primary;
+  const editBoard = savedTeams.find(entry => entry.id === (selectedTeam ?? defaultTeamId)) ?? initialBoard;
   const editStage = editBoard?.mainStage ?? "late";
   const editStageActive = !selectedStage || selectedStage === editStage ||
     selectedStage === "late" || !editBoard?.stages?.[selectedStage]?.pieces.length;
-  const editFlex = editBoard && editStageActive && guideFlexPreview(section.id, editBoard, data);
+  const editFlex = editBoard && editStageActive && guideFlexPreview(source.id, editBoard, data);
   const canEditTarget = editBoard && cloudOwner && publicationId && currentEdition && editStageActive &&
-    (!editFlex || selectedFlex !== editFlex.id) && !section.webStageParents?.[editBoard.id];
+    (!editFlex || selectedFlex !== editFlex.id) && !source.webStageParents?.[editBoard.id];
   const canPublishPage = session?.permissions?.includes("publish");
-  const ownerEditor = useOwnerPageEditor<GuideFields>(canEditTarget ? { sectionId: section.id, teamId: editBoard.id } : undefined);
+  const ownerEditor = useOwnerPageEditor<GuideFields>(canEditTarget ? { sectionId: source.id, teamId: editBoard.id } : undefined);
+  const [spread, setSpread] = useState(false);
+  const [mirrored, setMirrored] = useState(false);
+  const formations = detailView && currentEdition && !ownerEditor.editing && editStageActive &&
+    editBoard && hasQiyanaFormations(source.id, editBoard);
+  const section = useMemo(() => formations ? qiyanaFormation(source, spread, mirrored) : source,
+    [source, formations, spread, mirrored]);
+  const teams = section === source ? savedTeams : primaryFirst(sectionTeams(section), section.primaryTeamId);
+  const primary = teams[0];
   const ownerFields = ownerEditor.previewFields;
   const previewPrimary = teams.find(entry => entry.id === ownerFields?.primaryTeamId);
-  const team = previewPrimary ?? editBoard;
+  const team = previewPrimary ?? (section === source ? editBoard : teams.find(t => t.id === editBoard.id) ?? editBoard);
   useEffect(() => {
     if (!canReadPlayerTeams) return;
     function refreshPlayerTeams() {
@@ -267,7 +278,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const guideHref = publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined;
   const webStageParent = section.webStageParents?.[team.id];
   const canEditPositions = canEditTarget && ownerEditor.editing;
-  const boardFields = team === editBoard ? ownerFields : undefined;
+  const boardFields = team.id === editBoard.id ? ownerFields : undefined;
   const publicBoardName = boardFields?.boardTitle ?? team.ownerBoardTitle;
   const ownerEditTitle = ownerEditor.editing && <OwnerInlineEdit label="编辑阵容名称" onClick={() => ownerEditor.open("identity")} />;
   const isVariantSystem = !!variantDisplay && variantDisplay.ordered.length >= 2 && !!currentSystem &&
@@ -279,7 +290,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     showFlex && flexPreview ? flexPreview.incoming.name + "替" + flexPreview.outgoing.name : "");
   const sourceGuide = guideHref && { sectionId: section.id, teamId: team.id, href: guideHref, title: editorTitle };
   const localTeam = canReadPlayerTeams && sourceGuide ? findPlayerGuideTeam(playerTeams, sourceGuide) : undefined;
-  const hasPlayerBoard = !!localTeam && !samePlayerBoard(localTeam, officialBoard);
+  const hasPlayerBoard = !!localTeam && !samePlayerBoard(localTeam, formations ? editBoard : officialBoard);
   const showPlayerBoard = hasPlayerBoard && playerView === guideHref;
   const leftLayout = detailView && mainBoardActive && !showPlayerBoard && !showFlex && !ownerEditor.editing
     ? auroraLeftLayout(section.id, officialBoard) : undefined;
@@ -919,7 +930,9 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
         id={passage.blockId ? "note-" + passage.blockId : undefined}>
         {passage.source === entry && <span className="guide-tempo-tag">进场</span>}{displayTraitNames(passage.text)}
       </p>)}
-      {unlockExample && <section className="guide-unlock-example" aria-label={unlockExample.title}>
+      {unlockExample && (section.id === GUIDE_SECTION_IDS.qiyanaEvelynn
+        ? <QiyanaMedleys example={unlockExample} />
+        : <section className="guide-unlock-example" aria-label={unlockExample.title}>
         <h4>{unlockExample.title}</h4>
         {unlockExample.lineups.map(({ label, unitIds }, index) => <ul key={index} role="list" aria-label={label}>
           {unitIds.map(id => {
@@ -930,7 +943,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             </li>;
           })}
         </ul>)}
-      </section>}
+      </section>)}
       {mainBoardActive && notes.starHint && <p className="star-hint">{notes.starHint}</p>}
       {mainBoardActive && advice && <p className="guide-patch-advice">
         <a className="guide-tempo-tag" href={advice.href}>{advice.label}</a>{displayTraitNames(advice.note)}
@@ -1065,6 +1078,12 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
           {mobileCoreRoles.map(role => <span key={role.label + ":" + role.units.join(",")}>
             <b>{role.label}</b> {role.units.map(name).join("、")}
           </span>)}
+        </div>}
+        {formations && mainBoardActive && !showPlayerBoard && !showFlex && <div className="qiyana-positions" role="group" aria-label="奇亚娜站位">
+          <button type="button" aria-pressed={!spread} onClick={() => { setSpread(false); setPiece(""); }}>开门</button>
+          <button type="button" aria-pressed={spread} onClick={() => { setSpread(true); setPiece(""); }}>平铺</button>
+          <span role="status">{spread ? "没看准对手，先平铺前排" : mirrored ? "双 C 切右侧，左侧拉人" : "双 C 切左侧，右侧拉人"}</span>
+          <button type="button" aria-pressed={mirrored} onClick={() => { setMirrored(value => !value); setPiece(""); }}>左右镜像</button>
         </div>}
         {hasPlayerBoard && <div className="guide-player-board">
           <span>{showPlayerBoard ? "当前显示你的本机站位" : "当前显示官方原盘"}</span>

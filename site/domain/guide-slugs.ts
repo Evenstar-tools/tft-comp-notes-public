@@ -393,7 +393,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "86805d25-91a4-4fc1-89fc-ae4d92b5022d": "lv8",
   } },
   "renegade-qiyana-evelynn": { slug: "renegade-qiyana-evelynn", searchAliases: {
-    "lv6": ["奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
+    "lv6": ["合奏奇亚娜", "合奏赌狗", "奇亚娜伊芙琳", "奇亚娜寡妇", "奇亚娜酒桶", "奇亚娜寡妇酒桶", "酒桶三追"],
     "lv7-graves": ["奇亚娜七级", "七级奇亚娜寡妇"],
     "lv8": ["四非主流奇亚娜伊芙琳", "八级奇亚娜寡妇", "Renegade Reroll", "Renegade Qiyana Evelynn"],
     "lv8-leona": ["奇亚娜日女", "奇亚娜蕾欧娜", "七星KDA奇亚娜"],
