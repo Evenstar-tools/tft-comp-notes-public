@@ -219,7 +219,7 @@ test("攻略快览直接显示三星成型均名，同路线切换人口保留�
   });
 });
 
-test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和旧棋盘直链仍可查", {
+test("骑熊安妮优先使用达标的七离子核心，不足时回退原生体系，旧棋盘直链仍可查", {
   skip: currentPatch.seasonId !== "s19-live",
 }, async t => {
   const sectionId = "sample-block-0466";
@@ -231,8 +231,11 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
   const native = [...familyStats.rows, ...(familyStats.smallSamples ?? [])]
     .find(sample => sample.sectionId === sectionId && sample.heroAugment);
   assert.ok(core && native, "当前快照应同时有高离子核心和骑熊原生体系");
-  const rated = core.games >= placement.minGames;
-  const mean = rated ? core.mean.toFixed(2) : undefined;
+  // Fast updates can bring the native family over the display threshold before the daily core.
+  const useCore = core.games >= placement.minGames;
+  const sample = useCore ? core : native;
+  const rated = sample.games >= placement.minGames;
+  const mean = rated ? sample.mean.toFixed(2) : undefined;
 
   await withSite(t, "high-ionic-rider-annie", async site => {
     const guest = await site.newPage("rider-annie-guest");
@@ -243,7 +246,7 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
     const archiveRating = archiveCard.locator(".guide-placement");
     await archiveCard.waitFor();
     if (rated) {
-      await archiveRating.getByText("体系均名", { exact: true }).waitFor();
+      await archiveRating.getByText(useCore ? "体系均名" : "均名", { exact: true }).waitFor();
       assert.equal(await archiveRating.locator("strong").textContent(), mean);
     } else {
       assert.equal(await archiveRating.locator("strong").count(), 0);
@@ -254,7 +257,8 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
     await goto(guest, "/?view=tier-wall");
     const tierCard = guest.locator('.comp-tier-row[data-tier="hero-augment"] .comp-tier-tile')
       .filter({ has: guest.locator(`a[href^="${guide}?"]`) });
-    const belowFloor = core.totalFinishes > 0 && core.games * 8 / core.totalFinishes < 0.01 && !core.allowLowAppearance;
+    const total = useCore ? core.totalFinishes : familyStats.totalFinishes;
+    const belowFloor = total > 0 && sample.games * 8 / total < 0.01 && !(useCore && core.allowLowAppearance);
     if (!rated || belowFloor) {
       await guest.locator(".comp-tier-row .comp-tier-tile").first().waitFor();
       assert.equal(await guest.locator(`.comp-tier-tile a[href^="${guide}?"]`).count(), 0);
@@ -269,9 +273,9 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
 
     const overview = guest.getByRole("region", { name: "对局表现", exact: true });
     if (rated) {
-      await overview.getByText("体系均名", { exact: true }).waitFor();
+      await overview.getByText(useCore ? "体系均名" : "平均名次", { exact: true }).waitFor();
       assert.equal((await overview.locator(".guide-overview-metrics dd").first().innerText()).trim(), mean);
-      assert.equal(await overview.locator(".guide-overview-head a").getAttribute("href"), core.url);
+      assert.equal(await overview.locator(".guide-overview-head a").getAttribute("href"), sample.url);
     } else {
       assert.equal(await overview.locator(".guide-overview-metrics dd").count(), 0);
     }
