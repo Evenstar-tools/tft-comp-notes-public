@@ -1,16 +1,16 @@
 import { guideCorePlacement } from "@/components/GuidePlacement";
 import currentPatch from "@/data/current-patch.json";
-import families from "@/data/guide-family-stats.json";
+import baselineFamily from "@/data/guide-family-stats.json";
 import placements from "@/data/guide-placement.json";
 import type { Section } from "@/domain/document";
 import type { ComparisonStats } from "@/domain/guide-compare";
-import { familyRosterMatches } from "@/domain/guide-family-stats";
+import { familyRosterMatches, type GuideFamilyBatch } from "@/domain/guide-family-stats";
 import { allowsWebGuideStats, placementEvidenceKind } from "@/domain/guide-placement";
 import { guideSystems } from "@/domain/guide-variant-strip";
 import { heroAugmentCategory, heroAugmentForGuide } from "@/domain/hero-augments";
 import type { Team } from "@/domain/types";
 
-export function comparisonStats(edition: string, reviewedRollingPatch?: string) {
+export function comparisonStats(edition: string, reviewedRollingPatch?: string, families: GuideFamilyBatch = baselineFamily) {
   return (section: Section, teams: Team[]) => {
     const results = new Map<string, ComparisonStats>();
     const hero = section.category === heroAugmentCategory || heroAugmentForGuide(section);

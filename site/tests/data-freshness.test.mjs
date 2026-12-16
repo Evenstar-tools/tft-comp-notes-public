@@ -93,7 +93,7 @@ test("GET bypasses caches and reevaluates the same build on every request", asyn
   const clock = t.mock.method(Date, "now", () => 0);
   for (const checkedAt of [0, Date.parse("2100-01-01T00:00:00Z")]) {
     clock.mock.mockImplementation(() => checkedAt);
-    const response = GET();
+    const response = await GET();
     const expected = checkDataFreshness(undefined, checkedAt);
     assert.equal(response.status, expected.ok ? 200 : 503);
     assert.equal(response.headers.get("Cache-Control"), "no-store");

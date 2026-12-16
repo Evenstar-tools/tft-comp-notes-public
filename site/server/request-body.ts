@@ -1,4 +1,4 @@
-import { ApiError } from "./access";
+import { ApiError } from "./access-error.ts";
 
 export const bodyLimits = {
   session: 4 * 1024,

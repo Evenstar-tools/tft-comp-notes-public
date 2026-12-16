@@ -42,7 +42,7 @@ import { publicGuidePublication } from "./publication";
 
 const limit = 6;
 const duringLaunch = isLiveLaunchTransition(currentPatch);
-const familyStats = familyData as GuideFamilyBatch;
+const bundledFamilies = familyData as GuideFamilyBatch;
 const emblemRows = emblemSnapshot.emblems;
 const chinaDate = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric" });
 const key = guideSearchKey;
@@ -86,7 +86,7 @@ export function siteSearchGuideIndex(live: Publication | null) {
   return searchGuides(live);
 }
 
-function buildSearchGuideIndex(live: Publication) {
+function buildSearchGuideIndex(live: Publication, familyStats = bundledFamilies) {
   const recommendations = currentPatchRecommendations(live);
   const timings = new Map(homepageCardCopies(live)?.authored.map(row => [row.sectionId + ":" + row.teamId, row.timing]));
   const withFamilies = currentRecommendationEvidence(familyStats, live.season.id, currentPatch, recommendations?.reviewedRollingPatch);
@@ -121,6 +121,7 @@ function buildSearchGuideIndex(live: Publication) {
 
 type SearchGuide = ReturnType<typeof buildSearchGuideIndex>[number];
 type Context = {
+  familyStats: GuideFamilyBatch;
   guides: SearchGuide[];
   extra: ReturnType<typeof siteSearchIntent>;
   exclusion?: string;
@@ -225,7 +226,7 @@ function boardResults(query: string, request: BoardSearchQuery, context: Context
       const advice = rules.find(rule => rule?.advice && !rule.excluded)?.advice?.(board, data, guide);
       return { ...guideHit(guide, board, detail), advice };
     }
-    return { ...boardHit(team), evidence: boardSearchEvidence(guide.section, team, data.id, family),
+    return { ...boardHit(team), evidence: boardSearchEvidence(guide.section, team, data.id, family, context.familyStats),
       variants: options.length > 1 ? options.slice(1).map(boardHit) : undefined };
   });
   if (hits.length) return { ...result, groups: [{ kind: "guides", title: request.group ? `${searchStrategies[request.group]} 阵容` : "阵容攻略", hits }] };
@@ -335,7 +336,7 @@ function openingTip(guide: SearchGuide, board: Team, data: Publication["season"]
 
 function gearRoutes(item: Item, context: Context, sampled: ReadonlySet<string>, qualified: ReadonlySet<string>, currentBatch: boolean) {
   const publication = context.live;
-  const familyReady = publication && currentRecommendationEvidence(familyStats, publication.season.id, currentPatch,
+  const familyReady = publication && currentRecommendationEvidence(context.familyStats, publication.season.id, currentPatch,
     currentPatchRecommendations(publication)?.reviewedRollingPatch);
   const terminalsReady = Boolean(currentBatch && publication && familyReady && currentSearchPlacements(publication.season.id));
   const backups = new Map<string, string>();
@@ -470,15 +471,18 @@ const gearFollowup = new RegExp(`^(?:那(?:就|只看|再看|看)?|再看|只看
 export async function performSiteSearch(input: string, exclude?: string, publication?: Publication | null,
   { previous, includeSeven }: { previous?: SiteSearchContext; includeSeven?: boolean } = {},
 ): Promise<SiteSearchResponse> {
-  const live = publication === undefined ? await publicGuidePublication().catch(() => null) : publication;
-  const result = searchPublication(input, exclude, live, previous, includeSeven);
+  const [live, fast] = await Promise.all([
+    publication === undefined ? publicGuidePublication().catch(() => null) : publication,
+    process.env.TFT_FAST_RELEASE_TOKEN ? import("./fast-release").then(m => m.activeFast()) : undefined,
+  ]);
+  const result = searchPublication(input, exclude, live, previous, includeSeven, fast?.family);
   if (live || result.invalid || !result.query) return result;
   return { ...result, unavailable: true, relaxed: undefined,
     answer: result.groups.length ? "攻略暂时无法读取，以下仅为资料。" : "攻略暂时无法读取，请稍后重试。" };
 }
 
 function searchPublication(input: string, exclude: string | undefined, live: Publication | null,
-  previous?: SiteSearchContext, includeSeven?: boolean): SiteSearchResponse {
+  previous?: SiteSearchContext, includeSeven?: boolean, fastFamily?: GuideFamilyBatch): SiteSearchResponse {
   const query = input.trim().slice(0, searchQueryLimit);
   const extra = siteSearchIntent(query);
   const term = key(extra.text);
@@ -494,7 +498,8 @@ function searchPublication(input: string, exclude: string | undefined, live: Pub
   const include = includeSeven ?? (inherited && previous?.includeSeven === true);
   const lowCosts = extra.lowCosts || Boolean(inherited && previous?.lowCosts);
   const context: Context = {
-    guides: searchGuides(live), extra: { ...extra, lowCosts }, live, exclusion, level, includeSeven: include,
+    familyStats: fastFamily ?? bundledFamilies,
+    guides: live && fastFamily ? buildSearchGuideIndex(live, fastFamily) : searchGuides(live), extra: { ...extra, lowCosts }, live, exclusion, level, includeSeven: include,
   };
 
   // A registered board name may include a level that would otherwise be parsed as a filter.

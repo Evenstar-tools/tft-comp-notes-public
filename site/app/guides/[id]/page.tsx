@@ -19,7 +19,9 @@ import { guideMainLevel, guideMainTeam, validVersionReturn } from "@/domain/guid
 import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import { patchRecommendationLabels } from "@/domain/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
-import familyStats from "@/data/guide-family-stats.json";
+import { fastGuideFamily } from "@/domain/fast-release";
+import { activeFast } from "@/server/fast-release";
+import baselineFamily from "@/data/guide-family-stats.json";
 import placementBatch from "@/data/guide-placement.json";
 import { readPosterShare, validItemLibraryReturn } from "@/domain/links";
 import { boardStages } from "@/domain/team-stages";
@@ -47,7 +49,7 @@ export default async function Guide({
   const initialStage = boardStages.find(option => option === stage);
   const initialFlex = typeof flex === "string" ? flex : undefined;
   const posterShare = readPosterShare(posterFormat, posterStages);
-  const live = await renderPublication().catch(() => undefined);
+  const [live, fast] = await Promise.all([renderPublication().catch(() => undefined), activeFast()]);
   if (live === undefined) return <GuideUnavailable />;
   const linkParams = {
     ...(ownerEdit === "1" && { ownerEdit: "1" }),
@@ -70,6 +72,7 @@ export default async function Guide({
   const preferred = family?.lead.section.id === section.id ? family.lead.team : undefined;
   const variants = Object.fromEntries((family?.boards ?? []).filter(b => b.section.id === section.id)
     .map(b => [b.team.id, familyVariants(family!, b.team.id)]));
+  const familyStats = fast?.family ?? baselineFamily;
   const recommendations = currentPatchRecommendations(live);
   const systemsFor = (candidate: typeof section) => {
     const teams = sectionTeams(candidate);
@@ -106,6 +109,7 @@ export default async function Guide({
     href: versionUpdateLink(currentPatch.updateId, { anchor: entry.sources?.length ? "patch-recommendations" : undefined }),
   }));
   const guideDocument: GuideDocumentPayload = {
+    fastFamily: fast && fastGuideFamily(fast.family, section.id),
     section, gameData: section.gameData ? undefined : live.season, publicationId: live.id,
     initialTeam: teamId, defaultTeam: selection.teamId, initialStage, initialFlex,
     variants, systems: selection.systems, openPoster: poster === "1", returnTo,

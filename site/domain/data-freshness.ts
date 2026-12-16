@@ -197,7 +197,20 @@ export function readDataSample(id: ModuleId, data: Snapshot = MODULES[id].data, 
 const builtDataSamples = moduleIds.map(id => readDataSample(id));
 const builtReceipts = new Map(moduleIds.map(id => [id, moduleReceipt(id)]));
 
-export function checkDataFreshness(samples: readonly DataSample[] = builtDataSamples, now = Date.now()) {
+export function checkFastFreshness(family: Snapshot, trends: Snapshot, now = Date.now()) {
+  const replacements = new Map<ModuleId, Snapshot>([["guide-family-stats", family], ["comp-trends", trends]]);
+  const receipts = new Map(builtReceipts);
+  const samples = builtDataSamples.map(sample => {
+    const data = replacements.get(sample.id);
+    if (!data) return sample;
+    receipts.set(sample.id, moduleReceipt(sample.id, data));
+    return readDataSample(sample.id, data);
+  });
+  return checkDataFreshness(samples, now, receipts);
+}
+
+export function checkDataFreshness(samples: readonly DataSample[] = builtDataSamples, now = Date.now(),
+  receipts = samples === builtDataSamples ? builtReceipts : undefined) {
   const byId = new Map(samples.map(sample => [sample.id, sample]));
   const failures: string[] = [];
   const pending: string[] = [];
@@ -205,7 +218,7 @@ export function checkDataFreshness(samples: readonly DataSample[] = builtDataSam
   const modules = moduleIds.map(id => {
     const { limitHours } = MODULES[id];
     const sample = byId.get(id);
-    const receipt = samples === builtDataSamples ? builtReceipts.get(id) : undefined;
+    const receipt = receipts?.get(id);
     if (sample?.pending) {
       const elapsed = (now - Date.parse(sample.launchAt ?? "")) / HOUR_MS;
       const expired = !Number.isFinite(elapsed) || elapsed >= 12;

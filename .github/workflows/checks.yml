@@ -66,6 +66,17 @@ jobs:
           npx next build --webpack
           echo "domain-tests · Node $(node --version) · 生产构建 $((SECONDS-start)) 秒" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish verified main to the optional runtime branch or fast channel
+        if: >-
+          ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+              github.repository == 'Evenstar-tools/tft-comp-notes-public' && vars.TFT_RUNTIME_BRANCH == 'edge-runtime' }}
+        env:
+          TFT_RUNTIME_BRANCH: ${{ vars.TFT_RUNTIME_BRANCH }}
+          TFT_RUNTIME_PUSH_TOKEN: ${{ secrets.TFT_RUNTIME_PUSH_TOKEN }}
+          TFT_FAST_RELEASE_TOKEN: ${{ secrets.TFT_FAST_RELEASE_TOKEN }}
+        run: |
+          MAIN_TITLE="$(git log -1 --format=%s)" node --experimental-strip-types scripts/promote-runtime.mjs
+
   e2e:
     name: e2e
     runs-on: ubuntu-latest

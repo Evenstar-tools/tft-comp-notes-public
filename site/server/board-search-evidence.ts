@@ -12,7 +12,7 @@ import type { Team } from "@/domain/types";
 import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
 
 const placement = placementData as PlacementBatch;
-const families: GuideFamilyBatch = familyData as GuideFamilyBatch;
+const bundledFamilies: GuideFamilyBatch = familyData as GuideFamilyBatch;
 const duringLaunch = isLiveLaunchTransition(currentPatch);
 
 export function currentSearchPlacements(edition: string) {
@@ -50,7 +50,7 @@ export function fixedSearchSample(section: Section, board: Team, edition: string
   return { games, mean, winRate, href: url, note: sampleScope, source: `MetaTFT · ${patch} · ${window}`, scope, roster: roster.join(",") };
 }
 
-export function boardSearchEvidence(section: Section, board: Team, edition: string, family?: GuideFamilySmallSample): BoardSearchCondition[] {
+export function boardSearchEvidence(section: Section, board: Team, edition: string, family?: GuideFamilySmallSample, families = bundledFamilies): BoardSearchCondition[] {
   const evidence: BoardSearchCondition[] = [];
   if (family && (!duringLaunch || family.games >= 100)) evidence.push({ label: "体系样本", games: family.games, mean: family.mean ?? undefined, href: family.url,
     source: `MetaTFT · ${families.patch}${families.spansBuilds ? " · 跨热补" : ""}` });
