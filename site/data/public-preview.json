@@ -11554,6 +11554,43 @@
           ]
         },
         {
+          "id": "sample-block-1090-positioning",
+          "type": "heading",
+          "text": "通用对位",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用对位"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "sample-block-1090-aurora-line",
+          "type": "text",
+          "text": "阿萝拉最多闪烁 4 格，默认站底排正中（H4），换边时不用动。开技能时，侧翼和底角主 C 站成一条线，她有机会一起扫到。对面前排挤成一排，她也可能横着扫前排。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阿萝拉最多闪烁 4 格，默认站底排正中（H4），换边时不用动。开技能时，侧翼和底角主 C 站成一条线，她有机会一起扫到。对面前排挤成一排，她也可能横着扫前排。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1090-corner",
+          "type": "text",
+          "text": "对面主 C 在哪边，牛头和洛克就站前排同侧的第二格、第三格。看牛头砸谁，底角主 C 离被砸的目标不超过 3 格就能被击飞。巴德去另一侧底角挂鬼书和虚空杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "对面主 C 在哪边，牛头和洛克就站前排同侧的第二格、第三格。看牛头砸谁，底角主 C 离被砸的目标不超过 3 格就能被击飞。巴德去另一侧底角挂鬼书和虚空杖。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-1090-lv9-smeech-heading",
           "type": "heading",
           "text": "九级 · 史密奇换芮尔",
@@ -11594,11 +11631,11 @@
         {
           "id": "sample-block-1098",
           "type": "text",
-          "text": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "text": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、圣盾使的誓约、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、饮血剑。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                "content": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、圣盾使的誓约、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、饮血剑。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11606,11 +11643,11 @@
         {
           "id": "sample-block-1099",
           "type": "text",
-          "text": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "text": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                "content": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11618,11 +11655,11 @@
         {
           "id": "sample-block-1090-lv9-smeech-gear",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "text": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                "content": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11645,31 +11682,31 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_WarmogsArmor"
               ],
-              "position": 3
+              "position": 5
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001245",
               "unitId": "galio",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001246",
               "unitId": "swain",
               "stars": 2,
               "items": [],
-              "position": 5
+              "position": 1
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001247",
               "unitId": "locke",
               "stars": 2,
               "items": [],
-              "position": 8
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001248",
@@ -11677,9 +11714,10 @@
               "stars": 1,
               "items": [
                 "TFT_Item_GuardianAngel",
-                "TFT_Item_UnstableConcoction"
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Bloodthirster"
               ],
-              "position": 13
+              "position": 2
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001249",
@@ -11690,28 +11728,28 @@
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 21
+              "position": 24
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001250",
               "unitId": "mel",
               "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 27
+              "items": [],
+              "position": 23
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001251",
               "unitId": "bard",
               "stars": 2,
-              "items": [],
-              "position": 23
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 21
             }
           ],
           "instrumentPositions": {
-            "infernalIdol": 2
+            "infernalIdol": 0
           }
         },
         {
@@ -11732,28 +11770,32 @@
                 "TFT_Item_WarmogsArmor",
                 "TFT_Item_Redemption"
               ],
-              "position": 3
+              "position": 5
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001253",
               "unitId": "galio",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001254",
               "unitId": "swain",
               "stars": 2,
               "items": [],
-              "position": 5
+              "position": 1
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001255",
               "unitId": "locke",
               "stars": 2,
-              "items": [],
-              "position": 8
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction"
+              ],
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001256",
@@ -11761,9 +11803,10 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage",
                 "TFT_Item_UnstableConcoction"
               ],
-              "position": 13
+              "position": 2
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001257",
@@ -11774,24 +11817,24 @@
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 21
+              "position": 24
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001258",
               "unitId": "mel",
               "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 27
+              "items": [],
+              "position": 23
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001259",
               "unitId": "bard",
               "stars": 2,
-              "items": [],
-              "position": 23
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 21
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001260",
@@ -11802,7 +11845,7 @@
             }
           ],
           "instrumentPositions": {
-            "infernalIdol": 2
+            "infernalIdol": 0
           },
           "boardRole": "stage"
         },
@@ -11810,7 +11853,7 @@
           "id": "ce19a29f-4453-466c-8ed4-b524d8928516",
           "name": "九级 · 史密奇换芮尔",
           "category": "待分类",
-          "notes": "史密奇站第二排，等前排先接伤害。派克的装备留着，多出的夜刃或物理装给史密奇。",
+          "notes": "派克的装备留着，多出的夜刃或物理装给史密奇。",
           "revision": 1,
           "updatedAt": "2026-12-15T06:14:01.702Z",
           "sectionId": "sample-block-1090",
@@ -11837,14 +11880,14 @@
               "unitId": "galio",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 3
             },
             {
               "instanceId": "32e11425-8f19-44e9-ba72-57196cb29908",
               "unitId": "swain",
               "stars": 2,
               "items": [],
-              "position": 0
+              "position": 1
             },
             {
               "instanceId": "90fb07c1-eadd-4a31-a7c3-5d66231530a7",
@@ -11855,7 +11898,7 @@
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_UnstableConcoction"
               ],
-              "position": 11
+              "position": 4
             },
             {
               "instanceId": "601edc57-7167-4f91-bb6a-f70183ca9896",
@@ -11866,7 +11909,7 @@
                 "TFT_Item_SteraksGage",
                 "TFT_Item_UnstableConcoction"
               ],
-              "position": 13
+              "position": 2
             },
             {
               "instanceId": "6ba9fad4-50dd-4948-ba00-f177b7a48d83",
@@ -11877,24 +11920,24 @@
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 27
+              "position": 24
             },
             {
               "instanceId": "dbc2aaf7-b9c7-443a-a4f7-55911dfcf87e",
               "unitId": "mel",
               "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 25
+              "items": [],
+              "position": 23
             },
             {
               "instanceId": "72907fb4-7be6-4135-8a9b-81cbac957bce",
               "unitId": "bard",
               "stars": 2,
-              "items": [],
-              "position": 23
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 21
             },
             {
               "instanceId": "e14398a9-8a4e-4504-b6bd-5373690b3812",
@@ -11911,7 +11954,7 @@
             }
           ],
           "instrumentPositions": {
-            "infernalIdol": 2
+            "infernalIdol": 0
           },
           "boardRole": "stage"
         }
@@ -11931,31 +11974,31 @@
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
+              "TFT_Item_FrozenHeart",
+              "TFT_Item_WarmogsArmor"
             ],
-            "position": 3
+            "position": 5
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001245",
             "unitId": "galio",
             "stars": 2,
             "items": [],
-            "position": 1
+            "position": 3
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001246",
             "unitId": "swain",
             "stars": 2,
             "items": [],
-            "position": 5
+            "position": 1
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001247",
             "unitId": "locke",
             "stars": 2,
             "items": [],
-            "position": 8
+            "position": 4
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001248",
@@ -11963,9 +12006,10 @@
             "stars": 1,
             "items": [
               "TFT_Item_GuardianAngel",
-              "TFT_Item_UnstableConcoction"
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_Bloodthirster"
             ],
-            "position": 13
+            "position": 2
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001249",
@@ -11976,28 +12020,28 @@
               "TFT_Item_RabadonsDeathcap",
               "TFT_Item_PowerGauntlet"
             ],
-            "position": 21
+            "position": 24
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001250",
             "unitId": "mel",
             "stars": 2,
-            "items": [
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_StatikkShiv"
-            ],
-            "position": 27
+            "items": [],
+            "position": 23
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001251",
             "unitId": "bard",
             "stars": 2,
-            "items": [],
-            "position": 23
+            "items": [
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
+            ],
+            "position": 21
           }
         ],
         "instrumentPositions": {
-          "infernalIdol": 2
+          "infernalIdol": 0
         }
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000001241",
@@ -12044,7 +12088,7 @@
           {
             "teamId": "ce19a29f-4453-466c-8ed4-b524d8928516",
             "name": "九级 · 史密奇换芮尔",
-            "notes": "史密奇站第二排，等前排先接伤害。派克的装备留着，多出的夜刃或物理装给史密奇。",
+            "notes": "派克的装备留着，多出的夜刃或物理装给史密奇。",
             "boardRole": "stage",
             "parentTeamId": "00000000-0000-4000-8000-000000001242"
           }

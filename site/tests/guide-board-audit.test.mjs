@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { gravesDoorLayout } from "../domain/guide-execution.ts";
+import { auroraLeftLayout, gravesDoorLayout } from "../domain/guide-execution.ts";
 import { boardNeighbors } from "../domain/board-layout.ts";
 import { traitCounts } from "../domain/team.ts";
 import { sectionTeams } from "../domain/document-flow.ts";
@@ -214,6 +214,26 @@ test("开门只调整男枪薇恩八九级原班人马的格位，换人后不�
     assert.equal(gravesDoorLayout(section.id, { ...team, pieces }), undefined);
   }
   assert.equal(gravesDoorLayout(section.id, section.teams[2]), undefined);
+});
+
+test("兔牛三盘换边时牛头洛克站前排同侧二三格，兔子守 H4，保留装备、替补与原盘", () => {
+  const section = preview.sections.find(row => row.id === "sample-block-1090");
+  const positions = team => Object.fromEntries(team.pieces.map(piece => [piece.unitId, piece.position]));
+  for (const team of section.teams) {
+    const original = structuredClone(team);
+    const right = positions(team);
+    assert.deepEqual([right.alistar, right.locke, right.aurora], [5, 4, 24]);
+    const left = auroraLeftLayout(section.id, team);
+    assert.deepEqual(positions(left), {
+      swain: 5, pyke: 4, galio: 3, locke: 2, alistar: 1, bard: 27, mel: 21, aurora: 24,
+      ...(positions(team).rell === 10 && { rell: 10 }),
+      ...(positions(team).smeech === 8 && { smeech: 12 }),
+    });
+    assert.deepEqual(left.pieces.map((piece, i) => ({ ...piece, position: original.pieces[i].position })), original.pieces);
+    assert.deepEqual(team, original);
+    assert.equal(auroraLeftLayout(section.id, left), undefined);
+    assert.equal(auroraLeftLayout("other", team), undefined);
+  }
 });
 
 test("featured guides pass on the combined public boards and retain roles, routes and catalog parity", () => {
