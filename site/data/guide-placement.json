@@ -8672,7 +8672,11 @@
       "observedOn": "2026-12-16",
       "mean": 4.26,
       "topFourRate": 0.6176470588235294,
-      "winRate": 0.058823529411764705
+      "winRate": 0.058823529411764705,
+      "sourcePeriod": {
+        "patch": "Ranked 19.2",
+        "window": "旧棋盘 · 近 30 天"
+      }
     },
     {
       "sectionId": "juggernaut-trickshot-vayne",
@@ -13334,6 +13338,44 @@
       "mean": 1.75,
       "topFourRate": 1.0,
       "winRate": 0.5
+    },
+    {
+      "sectionId": "juggernaut-trickshot-vayne",
+      "population": 8,
+      "roster": [
+        "braum",
+        "draven",
+        "olaf",
+        "pyke",
+        "twisted-fate",
+        "vayne",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[8,[\"braum\",\"draven\",\"olaf\",\"pyke\",\"twisted-fate\",\"vayne\",\"yorick\",\"zac\"]]",
+      "build": "6144448",
+      "conditions": {
+        "kind": "full",
+        "teamId": "f0f82999-ddbc-47e7-b111-9199774b1400",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        1,
+        2,
+        1,
+        3,
+        1,
+        3,
+        8
+      ],
+      "games": 19,
+      "observedOn": "2026-12-16",
+      "mean": 6.21,
+      "topFourRate": 0.21052631578947367,
+      "winRate": 0.0
     }
   ],
   "renataNasusReference": {
