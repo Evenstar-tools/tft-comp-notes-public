@@ -118,15 +118,15 @@ export function SiteNav() {
         <a className="task-desktop-tool" href="/traits/medley" aria-current={isCurrent("/traits/medley") ? "page" : undefined}>合奏组合</a>
         {!onTraitPage && <a className="combo-tool-link" href="/combos">史密奇解锁</a>}
         <a className="task-editor-link" href={editorHref} aria-current={pathname === editorHref ? "page" : undefined}>
-          {workspace ? "工作区" : "编辑器"}
+          编辑器
         </a>
       </nav>
       <div className="masthead-tools">
         {pathname !== "/find" && <SiteSearchOverlay />}
         <nav className="studio-nav" aria-label="编辑工具">
-          <a className="studio-primary" href={editorHref} aria-label={workspace ? "工作区" : "阵容编辑器"}
+          <a className="studio-primary" href={editorHref} aria-label="阵容编辑器"
             aria-current={pathname === editorHref ? "page" : undefined}>
-            <SquarePen size={16} aria-hidden /><span className="studio-action-label">{workspace ? "工作区" : "编辑器"}</span>
+            <SquarePen size={16} aria-hidden /><span className="studio-action-label">编辑器</span>
           </a>
           {session?.isOwner && <>
             <a href="/manage" className="studio-manage" aria-label="发布管理" title="发布管理" aria-current={isCurrent("/manage") ? "page" : undefined}>

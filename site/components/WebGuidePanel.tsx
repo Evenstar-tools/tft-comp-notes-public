@@ -434,7 +434,7 @@ export function WebGuidePanel({ query, onQuery, drafts, hasSuggestions, onView }
       阵容库暂时无法读取，已选棋盘仍可编辑。{libraryError}
       <button type="button" onClick={() => setLibraryAttempt(n => n + 1)}>重试阵容库</button>
     </p> : !library ? <p className="helper" role="status">正在读取阵容库…</p>
-      : !library.length ? <p className="helper">阵容库为空，请先在工作区排阵并保存到云端。</p>
+      : !library.length ? <p className="helper">阵容库为空，请先在编辑器排阵并保存到云端。</p>
       : <div className="guide-add-tools">
       <label className="web-guide-add">搜索阵容库
         <input type="search" value={boardSearch} placeholder="阵容名、英雄或人口" onChange={event => setBoardSearch(event.target.value)} />

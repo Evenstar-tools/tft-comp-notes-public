@@ -72,7 +72,7 @@ export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gea
   const conditionCount = conditions.length + sharedConditions.length + (context?.reference?.rows.length ?? 0);
   const draftBoardVersion = guideTarget && boardContentVersion(readTeamStage(draftTeam, "late"));
   const guidePublished = !!guideBoardSource?.published && guideBoardSource.published === draftBoardVersion;
-  const matchesPublicBoard = !!draftBoardVersion && draftBoardVersion === guideTarget?.expectedBoard && !guideTarget.boardOverrideConflict;
+  const matchesPublicBoard = !!draftBoardVersion && draftBoardVersion === (guideBoardSource?.importedVersion ?? guideTarget?.expectedBoard) && !guideTarget?.boardOverrideConflict;
   const offerOriginalPublish = publishOriginal && (!!guideBoardSource?.publishError || (!matchesPublicBoard && !guidePublished));
   const pendingLabel = canEditShared && draftTeam.guideConditions !== undefined ? "当前棋盘及整套攻略条件待发布" : "当前棋盘待发布";
   const board = useEditorBoard(state, workspace, guideBoardSource, persistence);
@@ -126,7 +126,7 @@ export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gea
           </div>
         </div>
       </MatrixDialog>}
-      <h1 className="sr-only">阵容构建器</h1>
+      <h1 className="sr-only">阵容编辑器</h1>
       <EditorNotices ownerMode={ownerMode} params={params} state={state} workspace={workspace}
         source={source} persistence={persistence} board={board} publishOriginal={publishOriginal}
         guidePublished={guidePublished} matchesPublicBoard={matchesPublicBoard} pendingLabel={pendingLabel} />
