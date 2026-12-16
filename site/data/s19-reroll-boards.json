@@ -148,7 +148,7 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000070",
         "name": "9级 · 女枪替位",
-        "notes": "厄斐琉斯没开就先用女枪，前排仍由悟空或两星蒙多扛。女枪和霞隔一格，迦娜在另一边。女枪拿剩余物理装。",
+        "notes": "19.1c 加强了猴子的治疗，升到两星就给肉装单顶。盲僧站第二排拿窃贼手套。霞和女枪分站两角开双制作人，风女带青龙刀和鬼书。",
         "parentTeamId": "00000000-0000-4000-8000-000000000104",
         "boardRole": "variant",
         "roles": [
@@ -189,16 +189,18 @@
             ]
           },
           {
-            "unitId": "dr-mundo",
-            "position": 5,
-            "stars": 1,
-            "items": []
-          },
-          {
             "unitId": "k-sante",
             "position": 8,
             "stars": 2,
             "items": []
+          },
+          {
+            "unitId": "lee-sin",
+            "position": 9,
+            "stars": 1,
+            "items": [
+              "TFT_Item_ThiefsGloves"
+            ]
           },
           {
             "unitId": "leona",
@@ -207,29 +209,30 @@
             "items": []
           },
           {
-            "unitId": "lee-sin",
+            "unitId": "dr-mundo",
             "position": 11,
             "stars": 1,
-            "items": [
-              "TFT_Item_SteraksGage",
-              "TFT_Item_TitansResolve",
-              "TFT_Item_Bloodthirster"
-            ]
+            "items": []
+          },
+          {
+            "unitId": "miss-fortune",
+            "position": 21,
+            "stars": 1,
+            "items": []
           },
           {
             "unitId": "alune",
-            "position": 21,
+            "position": 23,
             "stars": 2,
             "items": []
           },
           {
             "unitId": "janna",
-            "position": 23,
+            "position": 25,
             "stars": 1,
             "items": [
               "TFT_Item_Morellonomicon",
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_RabadonsDeathcap"
+              "TFT_Item_SpearOfShojin"
             ]
           },
           {
@@ -241,12 +244,6 @@
               "TFT_Item_InfinityEdge",
               "TFT_Item_SpearOfShojin"
             ]
-          },
-          {
-            "unitId": "miss-fortune",
-            "position": 25,
-            "stars": 1,
-            "items": []
           }
         ]
       },
@@ -461,8 +458,8 @@
       },
       {
         "teamId": "00000000-0000-4000-8000-000000000015",
-        "name": "10级上限 · 补女枪",
-        "notes": "十级补女枪，放在霞对侧，拉露恩向前挪一排。前排沿用九级质量，霞留主装，女枪捡剩余物理装。",
+        "name": "10级上限 · 月男女枪",
+        "notes": "九级已有女枪就补月男，已有月男就补女枪。女枪站霞对角接剩余物理装，拉露恩往前挪一排。",
         "parentTeamId": "00000000-0000-4000-8000-000000000104",
         "boardRole": "stage",
         "roles": [
@@ -4541,7 +4538,7 @@
         "parentTeamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
         "name": "八级 · 五杀爵士",
         "boardRole": "stage",
-        "notes": "八级用凯尔、约里克稳血，九级补心之钢开第九羁绊。",
+        "notes": "八级搜两星凯尔和约里克。九级临时挂凯隐，检查史密奇解锁进度。",
         "ownEvidenceOnly": true
       },
       {
@@ -4585,12 +4582,14 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000007",
         "positions": {
-          "elise": 7,
-          "tibbers": 8,
-          "annie": 10,
+          "elise": 9,
+          "tibbers": 11,
+          "annie": 17,
+          "leona": 4,
           "shyvana": 3,
-          "leona": 5,
-          "gwen": 13
+          "aurora": 18,
+          "jinx": 27,
+          "gwen": 10
         },
         "stoneplateHolder": "shyvana",
         "originalPositions": {
@@ -4622,12 +4621,15 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000031",
         "positions": {
-          "elise": 7,
-          "tibbers": 8,
-          "annie": 9,
+          "elise": 9,
+          "tibbers": 11,
+          "annie": 17,
+          "leona": 4,
           "shyvana": 3,
-          "leona": 5,
-          "gwen": 13
+          "gwen": 10,
+          "aurora": 18,
+          "miss-fortune": 21,
+          "jinx": 27
         },
         "stoneplateHolder": "shyvana",
         "originalPositions": {
@@ -5312,7 +5314,7 @@
         "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
         "name": "九级 · 五杀铁男",
         "boardRole": "variant",
-        "notes": "",
+        "notes": "九级上豹女开三编舞，铁男站第三排。两星接羊刀、饮血和夜刃。",
         "reference": {
           "name": "DataTFT · 五杀乐队莫德凯撒",
           "url": "https://jcc.datatft.com/team-builder/BVi3BbBwBmCeGDVfFYaGUCHVe3BeBaBZVjU3BfBoBpYUebVYs19"
@@ -5323,7 +5325,7 @@
         "name": "八级 · 凯尔过渡",
         "parentTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
         "boardRole": "stage",
-        "notes": ""
+        "notes": "不同名的五杀弈子凑九星开铁男。约里克先接肉装，凯尔带羊刀过渡。"
       }
     ]
   }
