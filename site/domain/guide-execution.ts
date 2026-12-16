@@ -30,6 +30,22 @@ export function gravesDoorLayout(sectionId: string, team: Team) {
   };
 }
 
+// 兔牛用右底角原盘作起点。左侧要空出 E2，牛头从 F2 前顶，不能整盘镜像。
+const auroraCorners = new Map<string, [right: number, left: number]>([
+  ["swain", [1, 5]], ["pyke", [2, 4]], ["galio", [3, 3]], ["locke", [4, 2]],
+  ["alistar", [5, 8]], ["bard", [21, 27]], ["mel", [23, 21]], ["aurora", [24, 24]],
+  ["rell", [10, 10]], ["smeech", [8, 12]],
+]);
+
+export function auroraLeftLayout(sectionId: string, team: Team): Team | undefined {
+  if (sectionId !== GUIDE_SECTION_IDS.jazzPykeAurora || team.instrumentPositions?.infernalIdol !== 0) return;
+  const roster = new Set(team.pieces.map(piece => piece.unitId));
+  if (roster.size !== team.pieces.length || (roster.has("rell") && roster.has("smeech")) ||
+    roster.size !== (roster.has("rell") || roster.has("smeech") ? 9 : 8) ||
+    team.pieces.some(piece => auroraCorners.get(piece.unitId)?.[0] !== piece.position)) return;
+  return { ...team, pieces: team.pieces.map(piece => ({ ...piece, position: auroraCorners.get(piece.unitId)![1] })) };
+}
+
 export function reviewedGuidePhases(sectionId: string, teams: Team[], data: Season) {
   if (sectionId !== eveGuide) return;
   const labels = [

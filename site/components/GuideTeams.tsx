@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Columns2, ImageDown, Maximize2, 
 import { formatGameCount } from "@/lib/game-count";
 import "./guide-compare.css";
 import { Board } from "./Board";
+import { GuideCornerSwitch } from "./GuideCornerSwitch";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
@@ -23,7 +24,7 @@ import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs"
 import { placementEvidenceKind, type PlacementRating } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
-import { gravesDoorLayout, guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
+import { auroraLeftLayout, gravesDoorLayout, guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
 import { conditionFromReader, guideConditionsAnchor, guideEquipmentConditions, guideReferenceConditions, sharedConditionBoard } from "@/domain/guide-equipment-conditions";
 import { authoredDirectoryRoute, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
 import { boardTraitLink } from "@/domain/trait-performance";
@@ -156,6 +157,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const [posterHistoryKey, setPosterHistoryKey] = useState(0);
   const [playerTeams, setPlayerTeams] = useState<Team[]>([]);
   const [playerView, setPlayerView] = useState<string>();
+  const [targetLeft, setTargetLeft] = useState(false);
   const detailView = !!publicationId;
   const board = useRef<HTMLDivElement>(null);
   const matchDetails = useRef<HTMLDetailsElement>(null);
@@ -279,12 +281,18 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
   const localTeam = canReadPlayerTeams && sourceGuide ? findPlayerGuideTeam(playerTeams, sourceGuide) : undefined;
   const hasPlayerBoard = !!localTeam && !samePlayerBoard(localTeam, officialBoard);
   const showPlayerBoard = hasPlayerBoard && playerView === guideHref;
+  const leftLayout = detailView && mainBoardActive && !showPlayerBoard && !showFlex && !ownerEditor.editing
+    ? auroraLeftLayout(section.id, officialBoard) : undefined;
   const shownBoard = showPlayerBoard && localTeam ? {
     ...officialBoard, pieces: localTeam.pieces, instrumentPositions: localTeam.instrumentPositions,
-  } : officialBoard;
+  } : targetLeft && leftLayout ? leftLayout : officialBoard;
   const boardData = showPlayerBoard ? season : data;
   const doorLayout = detailView && mainBoardActive && !showPlayerBoard && !showFlex && gravesDoorLayout(section.id, shownBoard);
-  const posterBoard = showFlex || hasPlayerBoard ? shownBoard : team;
+  const posterBoard = showFlex || hasPlayerBoard || leftLayout ? shownBoard : team;
+  // 完整一图流还会从章节里取后续人口，跟随当前对位。
+  const posterSection = showPoster && targetLeft && leftLayout ? {
+    ...section, teams: sectionTeams(section).map(entry => auroraLeftLayout(section.id, entry) ?? entry),
+  } : section;
   const stageTeams = teams.filter(entry => guideBoardKind(section, entry, primary) === "过渡")
     .sort((a, b) => boardLevel(section, a) - boardLevel(section, b));
   const route = guideRoute(section, teams, team);
@@ -794,7 +802,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
     {smeechHref && <a className="guide-zoom-trigger guide-smeech-link" href={smeechHref}>史密奇解锁 <ArrowUpRight size={14} aria-hidden /></a>}
   </>;
   const copyBoard = sourceGuide && currentEdition && !ownerEditor.enabled &&
-    <GuideEditorLink team={officialBoard} title={editorTitle} href={sourceGuide.href}
+    <GuideEditorLink team={leftLayout ? shownBoard : officialBoard} title={editorTitle} href={sourceGuide.href}
       playerTeam={showPlayerBoard ? localTeam : undefined} sourceGuide={sourceGuide} owner={!!cloudWriter} secondary={!!editOriginal}
       sharedConditions={conditionContext.guideRows} focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} />;
   const boardActions = <div className="guide-board-actions" data-owner={cloudWriter || undefined}>
@@ -1065,9 +1073,16 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
             setPiece(""); setZoomed(false);
           }}>{showPlayerBoard ? "查看官方原盘" : "查看我的站位"}</button>
         </div>}
-        <div className="read-board" data-guide-team-id={team.id} ref={board}><Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
+        <div className="read-board" data-guide-team-id={team.id} ref={board}>
+          {leftLayout && <GuideCornerSwitch key={team.id} board={board} current={shownBoard} other={targetLeft ? officialBoard : leftLayout} left={targetLeft}
+            onChange={left => { setTargetLeft(left); setPiece(""); }} />}
+          <Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
           priorityPortraitUnitIds={detailView ? mobileCoreRoles.flatMap(role => role.units) : undefined}
-          onCell={(_, picked, trigger) => selectPiece(picked?.instanceId === selectedPiece ? "" : picked?.instanceId ?? "", trigger)} /></div>
+          onCell={(_, picked, trigger) => selectPiece(picked?.instanceId === selectedPiece ? "" : picked?.instanceId ?? "", trigger)} />
+          {leftLayout && <div className="guide-corner-hint" role="status">
+            {targetLeft ? "左二留空让牛头前顶" : "牛头右二，洛克右三"} · 兔子站 H4，左右都能闪
+          </div>}
+        </div>
         <div className="guide-board-footer">
           <ul className="read-traits" aria-label="已激活常规羁绊">{counts.map(trait => {
             const label = <><b>{trait.level}{trait.countMode === "stars" && "星"}</b>{trait.name}</>;
@@ -1143,7 +1158,7 @@ export function GuideTeams({ section, data, initialTeam, defaultTeam, initialSta
       </div>
     </div>
     {comparing && <GuideCompareDialog start={team.id} onClose={() => setComparing(false)} />}
-    {showPoster && <GuidePoster key={posterHistoryKey} section={section} team={posterBoard} playerBoard={showPlayerBoard} data={boardData} variants={posterVariants} initialShare={posterShare}
+    {showPoster && <GuidePoster key={posterHistoryKey} section={posterSection} team={posterBoard} playerBoard={showPlayerBoard} data={boardData} variants={posterVariants} initialShare={posterShare}
       boardLink={publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined}
       pickVariant={(v, format) => { const next = teams.find(t => t.id === v.teamId);
         if (next && v.sectionId === section.id) pickTeam(next);

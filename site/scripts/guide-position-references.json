@@ -404,5 +404,76 @@
         "unitId": "pyke"
       }
     ]
+  },
+  {
+    "sectionId": "sample-block-1090",
+    "teamId": "00000000-0000-4000-8000-000000001241",
+    "positions": {
+      "swain": 1,
+      "pyke": 2,
+      "galio": 3,
+      "locke": 4,
+      "alistar": 5,
+      "bard": 21,
+      "mel": 23,
+      "aurora": 24
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-1090",
+    "teamId": "00000000-0000-4000-8000-000000001242",
+    "positions": {
+      "swain": 1,
+      "pyke": 2,
+      "galio": 3,
+      "locke": 4,
+      "alistar": 5,
+      "rell": 10,
+      "bard": 21,
+      "mel": 23,
+      "aurora": 24
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-1090",
+    "teamId": "ce19a29f-4453-466c-8ed4-b524d8928516",
+    "positions": {
+      "swain": 1,
+      "pyke": 2,
+      "galio": 3,
+      "locke": 4,
+      "alistar": 5,
+      "smeech": 8,
+      "bard": 21,
+      "mel": 23,
+      "aurora": 24
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
   }
 ]

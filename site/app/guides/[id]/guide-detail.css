@@ -329,6 +329,41 @@
 
 .guide-detail-page .guide-player-board { margin-top: 8px; }
 
+.guide-corner-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 640px;
+  margin: 0 auto 12px;
+  padding-inline: 4px;
+  color: #e5e2f0;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.guide-corner-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  min-height: 36px;
+  font: inherit;
+  color: #e5e2f0;
+  background: #37394f;
+  border: 1px solid #646680;
+  border-radius: 8px;
+}
+.guide-corner-switch button:hover, .guide-corner-switch button:focus-visible { border-color: #ffe3a1; }
+.guide-corner-switch button[aria-pressed="true"] { background: #ffe3a1; color: #38280f; border-color: #ffe3a1; }
+.guide-corner-hint {
+  color: #e5e2f0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(.75rem, 2.9vw, .875rem);
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
 /* The playing surface stays dark in both themes so cost borders, stars and gear share one contrast scale. */
 .guide-detail-page .reader-play > .read-board {
   --board-edge: #51556b;
