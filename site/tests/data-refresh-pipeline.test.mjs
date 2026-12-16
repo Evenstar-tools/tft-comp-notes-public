@@ -83,8 +83,7 @@ function withCurrentQueryScope(url, current, days = current.patchWindowDays) {
   const source = new URL(url);
   const { patch, bPatch } = current.metaTftPatch;
   source.searchParams.set("patch", patch);
-  if (bPatch) source.searchParams.set("b_patch", bPatch);
-  else source.searchParams.delete("b_patch");
+  source.searchParams.set("b_patch", bPatch ?? "");
   if (current.queue) source.searchParams.set("queue", current.queue);
   if (days !== undefined) source.searchParams.set("days", days);
   if (current.tierFilter) source.searchParams.set("rank", String(current.tierFilter));
@@ -558,12 +557,22 @@ test("release reconciliation rejects missing samples and stale data within the s
   assert.ok(errors.some(error => error.includes("data/hero-stats.json：采样时间倒退")));
 });
 
+// Early in a patch a mapped comp may still be below the display threshold.
+// Use its real board and cluster identity with a deterministic distribution.
+function ratedNative(family, matches) {
+  const row = [...family.rows, ...(family.smallSamples ?? [])].find(matches);
+  assert.ok(row, "Expected a reviewed native binding");
+  return { ...row, places: [0, 0, 0, 200, 0, 0, 0, 0], games: 200, mean: 4, topFourRate: 1, winRate: 0 };
+}
+
 test("native conditional equipment is checked against the current family and its holder baseline", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-family-stats.json");
   const family = readJson(file);
-  const { sectionId, teamId, clusterId } = family.rows.find(row => row.carryIds.includes("ezreal") &&
-    row.sectionId === "sample-block-0254");
+  const ezreal = ratedNative(family, row => row.carryIds.includes("ezreal") && row.sectionId === "sample-block-0254");
+  const { sectionId, teamId, clusterId } = ezreal;
+  family.rows = [...family.rows.filter(row => row.clusterId !== clusterId), ezreal];
+  family.smallSamples = (family.smallSamples ?? []).filter(row => row.clusterId !== clusterId);
   const sourceUrl = `https://api-hc.metatft.com/tft-comps-api/comp_details?comp=${clusterId}&cluster_id=${family.model}`;
   const item = { itemId: "DA_Artifact_LudensTempest", unitId: "ezreal", games: 177, mean: 4.0847 };
   const sample = { sectionId, teamId, clusterId, observedAt: family.updatedAt, sourceUrl,
@@ -739,11 +748,11 @@ test("homepage counting applies the 4.40 cutoff after choosing the approved Qiya
   const family = readJson(join(site, "data", "guide-family-stats.json"));
   const placement = readJson(join(site, "data", "guide-placement.json"));
   // Pin the means across the 4.40 line so the case does not drift with each data refresh.
-  const native = sections.map(id => family.rows.find(row => row.sectionId === id));
+  const native = sections.map(id => ratedNative(family, row => row.sectionId === id));
   const cores = sections.map(id => placement.records.find(row => row.sectionId === id && row.systemSample && !row.sourcePeriod));
   assert.ok(native.every(Boolean) && cores.every(Boolean));
   native.forEach((row, index) => { native[index] = { ...row, mean: 4.45 }; });
-  cores.forEach((row, index) => { cores[index] = { ...row, mean: 4.3 }; });
+  cores.forEach((row, index) => { cores[index] = { ...row, games: 200, mean: 4.3, winRate: 0.1, topFourRate: 0.5 }; });
   assert.deepEqual(native.map(homeRecommendationEligible), [false, false]);
   assert.deepEqual(cores.map(homeRecommendationEligible), [true, true]);
   assert.equal(cores[0].conditions.teamId, native[0].landingTeamId);
@@ -842,8 +851,7 @@ test("the homepage counts approved system cores with the current native cohort a
   const excludedAlias = { ...jhinAdvice, teamId: jhin.sharedTeamIds[0], override: "exclude" };
   assert.equal(lowCount(check([...manual, excludedAlias])), undefined);
 
-  const hero = family.rows.find(row => row.heroAugment && row.games >= 100 && row.mean <= 4.40);
-  assert.ok(hero);
+  const hero = ratedNative(family, row => row.heroAugment && !row.trendOnly && row.sectionId !== "sample-block-0466");
   writeCohort([...kept, hero]);
   assert.match(lowCount(check([])), /仅 3 套/);
   assert.equal(lowCount(check(manual.slice(0, 1))), undefined);

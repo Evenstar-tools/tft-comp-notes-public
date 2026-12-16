@@ -37516,11 +37516,11 @@
         {
           "id": "juggernaut-taliyah-level-nine",
           "type": "bullet",
-          "text": "",
+          "text": "拿到视界专注就给岩雀，搭配青龙刀和鬼书，法爆留给悠米。",
           "elements": [
             {
               "text_run": {
-                "content": ""
+                "content": "拿到视界专注就给岩雀，搭配青龙刀和鬼书，法爆留给悠米。"
               }
             }
           ]
@@ -37769,7 +37769,14 @@
           "maracas": 20
         },
         "revision": 1,
-        "updatedAt": "2026-11-29T06:02:33.269Z"
+        "updatedAt": "2026-11-29T06:02:33.269Z",
+        "guideConditions": [
+          {
+            "kind": "option",
+            "itemId": "DA_Artifact_HorizonFocus",
+            "recipientId": "taliyah"
+          }
+        ]
       },
       "teams": [
         {
@@ -37852,7 +37859,14 @@
             "maracas": 20
           },
           "revision": 1,
-          "updatedAt": "2026-11-29T06:02:33.269Z"
+          "updatedAt": "2026-11-29T06:02:33.269Z",
+          "guideConditions": [
+            {
+              "kind": "option",
+              "itemId": "DA_Artifact_HorizonFocus",
+              "recipientId": "taliyah"
+            }
+          ]
         },
         {
           "id": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
@@ -43140,7 +43154,7 @@
     }
   ],
   "season": {
-    "id": "s19-live-19.1.0.6110175",
+    "id": "s19-live-19.2.0.6144448",
     "title": "S19 棱彩音乐盛典",
     "sourceDate": "2026-12-03",
     "units": [

@@ -208,7 +208,8 @@ test("梯队速览：站主把未上榜阵容拖进梯队、换位、拖回，�
     assert.deepEqual(await names(phone, "t1"), draftT1);
     await assertNoHorizontalOverflow(phone);
     const heroes = await names(phone, "hero-augment");
-    await drag(phone, staying, row(phone, "hero-augment").locator("li").first(), { touch: true });
+    const heroRow = row(phone, "hero-augment");
+    await drag(phone, staying, heroes.length ? heroRow.locator("li").first() : heroRow, { touch: true });
     assert.deepEqual(await names(phone, "hero-augment"), [staying, ...heroes]);
     await assertNoHorizontalOverflow(phone);
     await editBar(phone).getByRole("button", { name: "发布", exact: true }).click();

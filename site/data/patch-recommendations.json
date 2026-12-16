@@ -1,7 +1,7 @@
 {
   "seasonId": "s19-live",
-  "build": "6110175",
-  "reviewedAt": "2026-12-13T14:30:28.714Z",
+  "build": "6144448",
+  "reviewedAt": "2026-12-16T04:55:52.373Z",
   "entries": [
     {
       "sectionId": "sample-block-1020",
@@ -111,7 +111,7 @@
       "override": "exclude",
       "note": "弓、大剑做羊刀无尽配前排肉装，八级搜金克丝龙女。稳血即上九，原盘零换牌直接解锁史密奇。",
       "sources": [
-        "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19-DA_Mel19"
+        "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19-DA_Yuumi19"
       ]
     },
     {

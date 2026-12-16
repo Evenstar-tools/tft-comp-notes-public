@@ -1,8 +1,8 @@
 {
-  "patch": "19.1",
+  "patch": "19.2",
   "set": "TFTSet19",
-  "source": "https://api-hc.metatft.com/tft-stat-api/units?queue=1100&patch=19.1",
-  "lookupRelease": "rls-19.1.0.6064718.Set19.Shipping.live",
+  "source": "https://api-hc.metatft.com/tft-stat-api/units?queue=1100&patch=19.2",
+  "lookupRelease": "rls-19.2.0.6144448.Set19.Shipping.live",
   "units": {
     "ahri": "DA_19_Ahri",
     "akali-kda": "DA_AkaliKDA19",
