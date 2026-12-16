@@ -220,7 +220,7 @@ test("featured guides pass on the combined public boards and retain roles, route
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 68, errors: 0, warnings: 0, waived: 14 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 68, errors: 0, warnings: 0, waived: 15 });
   const catalog = buildFamilyCatalog(preview);
   const selected = new Map();
   const roleOrder = ["主C", "主坦", "副C"];

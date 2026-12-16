@@ -5,7 +5,7 @@ import { can } from "@/domain/roles";
 import { listTeams } from "@/server/teams";
 import { editorLoadout } from "../editor-loadout";
 
-export const metadata = { title: "站主工作区" };
+export const metadata = { title: "阵容编辑器" };
 export const dynamic = "force-dynamic";
 
 export default async function OwnerEditorPage() {

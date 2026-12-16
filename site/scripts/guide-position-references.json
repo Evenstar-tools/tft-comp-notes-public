@@ -404,5 +404,24 @@
         "unitId": "pyke"
       }
     ]
+  },
+  {
+    "sectionId": "choreo-ahri-alune",
+    "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+    "positions": {
+      "viego": 1,
+      "k-sante": 2,
+      "garen": 3,
+      "leona": 4,
+      "yone": 20,
+      "malzahar": 21,
+      "alune": 24,
+      "ahri": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
   }
 ]

@@ -5,6 +5,7 @@ import { boardContentVersion, publishedBoardContent, type BoardPublishResult } f
 import { unitMap } from "@/data";
 import { comboRequirements } from "@/domain/smeech-solver";
 import { emptyTeam, mixedForms } from "@/domain/team";
+import { teamBoardSchema } from "@/domain/team-board-schema";
 import { independentDraft } from "@/domain/roster-import";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
 import type { Team } from "@/domain/types";
@@ -137,9 +138,13 @@ export function useEditorPersistence({
       : incoming;
     let source: GuideBoardSource | undefined;
     if (guide && board) {
-      if (ownerMode && guide.target) draft.pieces = board.pieces;
+      // Keep valid instance IDs. Legacy boards need the UUIDs from independentDraft
+      // for saving, but optimistic concurrency must still compare the original IDs.
+      const bound = ownerMode && guide.target;
+      if (bound && teamBoardSchema.safeParse({ pieces: board.pieces }).success) draft.pieces = board.pieces;
       source = {
         draftId: draft.id, title: guide.title, href: guide.href,
+        importedVersion: bound && draft.pieces !== board.pieces ? boardContentVersion(draft) : undefined,
         target: ownerMode && guide.target ? { ...guide.target, expectedBoard: boardContentVersion(board), boardOverrideConflict: guide.team.boardOverrideConflict } : undefined,
         conditionContext: guide.conditionContext, sharedConditions: guide.sharedConditions, sourceGuide: guide.sourceGuide,
         ...(!ownerMode && {
@@ -256,7 +261,7 @@ export function useEditorPersistence({
       setGuideBoardSource(source);
     }
     function published(id: string, publishedTeam: Team) {
-      const source = { ...guideBoardSource!, publishError: undefined,
+      const source = { ...guideBoardSource!, publishError: undefined, importedVersion: undefined,
         target: { ...guideTarget!, publicationId: id, expectedBoard: boardContentVersion(publishedTeam), boardOverrideConflict: undefined },
         published: boardContentVersion(board),
       };

@@ -10,6 +10,7 @@ export type GuideConditionContext = {
 };
 export type GuideBoardSource = {
   draftId: string; title: string; href: string; target?: GuideBoardTarget; published?: string; sharedConditions?: TeamCondition[]; conditionContext?: GuideConditionContext;
+  importedVersion?: string;
   publishError?: string; sourceGuide?: SourceGuide; officialBoard?: BoardSetup;
 };
 

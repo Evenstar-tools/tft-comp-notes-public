@@ -58,7 +58,7 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
   if (session?.isOwner && !session.permissions?.includes("draft:write") && (fromSearch || pathname === ownerEditorPath)) {
     if (fromSearch) return <a className="text-link" href="/manage">查看网页草稿</a>;
     return <section className="empty-state owner-login">
-      <h1>只读工作区</h1>
+      <h1>只读编辑器</h1>
       <p>当前账号可查看草稿和历史。个人排阵可以保存到本机。</p>
       <p><a href="/manage">查看网页草稿</a>　<a href="/editor">使用本机编辑器</a></p>
     </section>;
@@ -67,7 +67,7 @@ export function OwnerGate({ children, fromSearch = false, resumeTitle, readerHre
   const canSignIn = session && (session.loginConfigured || session.memberLogin);
   return (
     <section className={fromSearch ? "owner-login owner-login-in-search" : "empty-state owner-login"}>
-      {fromSearch ? <h2>登录</h2> : <h1>{resumeTitle ?? (pathname === "/manage" ? "发布管理" : "工作区")}</h1>}
+      {fromSearch ? <h2>登录</h2> : <h1>{resumeTitle ?? (pathname === "/manage" ? "发布管理" : "阵容编辑器")}</h1>}
       {!session ? (
         sessionError ? <button type="button" onClick={() => void refresh()}>重新读取登录状态</button> : <p>正在读取登录状态…</p>
       ) : canSignIn ? <>

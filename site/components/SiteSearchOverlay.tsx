@@ -338,7 +338,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
           <button type="button" onClick={clearConditions}>清除条件</button>}
       </div>}
       {ownerSearch ? <OwnerGate fromSearch>
-        <a className="text-link" href={ownerEditorPath}>进入站主工作区</a>
+        <a className="text-link" href={ownerEditorPath}>进入阵容编辑器</a>
       </OwnerGate> : search.phase === "idle" ? <div className="site-search-examples" aria-label="搜索示例">
         {examples.map(({ label, query }) => <button key={query} type="button" onClick={() => {
           submit(query);

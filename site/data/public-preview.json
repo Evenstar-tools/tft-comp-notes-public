@@ -29989,11 +29989,11 @@
         {
           "id": "choreo-ahri-alune-loadout",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。",
+          "text": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、强袭者的链枷。\n主坦：蕾欧娜。狂徒铠甲、振奋盔甲、冕卫。\n副坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：拉露恩。朔极之矛、莫雷洛秘典、虚空之杖。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副坦：盖伦。斯特拉克的挑战护手。\n副C：拉露恩。朔极之矛、莫雷洛秘典、珠光护手。"
+                "content": "棋盘配装 · 八级 · 阿狸拉露恩\n主C：阿狸。朔极之矛、珠光护手、强袭者的链枷。\n主坦：蕾欧娜。狂徒铠甲、振奋盔甲、冕卫。\n副坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：拉露恩。朔极之矛、莫雷洛秘典、虚空之杖。"
               }
             }
           ]
@@ -30048,73 +30048,75 @@
           "boardRole": "stage",
           "pieces": [
             {
-              "instanceId": "alune8-garen",
+              "instanceId": "cd7f73a1-9601-42fe-9c36-cdbb03e606de",
               "unitId": "garen",
-              "position": 1,
-              "stars": 2,
-              "items": [
-                "TFT_Item_SteraksGage"
-              ]
-            },
-            {
-              "instanceId": "alune8-leona",
-              "unitId": "leona",
               "position": 3,
               "stars": 2,
               "items": [
+                "TFT_Item_SteraksGage",
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
+                "TFT_Item_Crownguard"
               ]
             },
             {
-              "instanceId": "alune8-ksante",
+              "instanceId": "58b1a2c9-5b63-42d9-a7c3-039ea355748c",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "470e4f04-b01b-4c35-8e71-0ce7734b7cf9",
               "unitId": "k-sante",
-              "position": 5,
+              "position": 2,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "alune8-viego",
+              "instanceId": "f8dc3ef3-bd58-4b05-959d-dee03893a3ab",
               "unitId": "viego",
-              "position": 7,
+              "position": 1,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "alune8-yone",
+              "instanceId": "1ad10bb4-7222-416f-841f-250dcb3ff93b",
               "unitId": "yone",
-              "position": 13,
+              "position": 20,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "alune8-malzahar",
+              "instanceId": "e883f0a8-2339-41b6-bee6-5a75dd87df2a",
               "unitId": "malzahar",
               "position": 21,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "alune8-alune",
+              "instanceId": "fa045ed8-1e62-4bfc-89af-95aff1f9b2f6",
               "unitId": "alune",
               "position": 24,
               "stars": 2,
               "items": [
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_Morellonomicon",
-                "TFT_Item_JeweledGauntlet"
+                "TFT_Item_StatikkShiv"
               ]
             },
             {
-              "instanceId": "alune8-ahri",
+              "instanceId": "c76af2d3-7bcf-49b6-a21d-3da068c66c61",
               "unitId": "ahri",
               "position": 27,
               "stars": 2,
               "items": [
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
+                "TFT_Item_PowerGauntlet"
               ]
             }
           ]
@@ -30398,73 +30400,75 @@
         "boardRole": "stage",
         "pieces": [
           {
-            "instanceId": "alune8-garen",
+            "instanceId": "cd7f73a1-9601-42fe-9c36-cdbb03e606de",
             "unitId": "garen",
-            "position": 1,
-            "stars": 2,
-            "items": [
-              "TFT_Item_SteraksGage"
-            ]
-          },
-          {
-            "instanceId": "alune8-leona",
-            "unitId": "leona",
             "position": 3,
             "stars": 2,
             "items": [
+              "TFT_Item_SteraksGage",
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
+              "TFT_Item_Crownguard"
             ]
           },
           {
-            "instanceId": "alune8-ksante",
+            "instanceId": "58b1a2c9-5b63-42d9-a7c3-039ea355748c",
+            "unitId": "leona",
+            "position": 4,
+            "stars": 2,
+            "items": [
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption",
+              "TFT_Item_Crownguard"
+            ]
+          },
+          {
+            "instanceId": "470e4f04-b01b-4c35-8e71-0ce7734b7cf9",
             "unitId": "k-sante",
-            "position": 5,
+            "position": 2,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "alune8-viego",
+            "instanceId": "f8dc3ef3-bd58-4b05-959d-dee03893a3ab",
             "unitId": "viego",
-            "position": 7,
+            "position": 1,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "alune8-yone",
+            "instanceId": "1ad10bb4-7222-416f-841f-250dcb3ff93b",
             "unitId": "yone",
-            "position": 13,
+            "position": 20,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "alune8-malzahar",
+            "instanceId": "e883f0a8-2339-41b6-bee6-5a75dd87df2a",
             "unitId": "malzahar",
             "position": 21,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "alune8-alune",
+            "instanceId": "fa045ed8-1e62-4bfc-89af-95aff1f9b2f6",
             "unitId": "alune",
             "position": 24,
             "stars": 2,
             "items": [
               "TFT_Item_SpearOfShojin",
               "TFT_Item_Morellonomicon",
-              "TFT_Item_JeweledGauntlet"
+              "TFT_Item_StatikkShiv"
             ]
           },
           {
-            "instanceId": "alune8-ahri",
+            "instanceId": "c76af2d3-7bcf-49b6-a21d-3da068c66c61",
             "unitId": "ahri",
             "position": 27,
             "stars": 2,
             "items": [
               "TFT_Item_SpearOfShojin",
               "TFT_Item_JeweledGauntlet",
-              "TFT_Item_RabadonsDeathcap"
+              "TFT_Item_PowerGauntlet"
             ]
           }
         ]
