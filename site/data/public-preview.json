@@ -37516,11 +37516,11 @@
         {
           "id": "juggernaut-taliyah-level-nine",
           "type": "bullet",
-          "text": "拿到视界专注就给岩雀，搭配青龙刀和鬼书，法爆留给悠米。",
+          "text": "法爆和帽子留给悠米。岩雀有视界专注时，另外两件配青龙刀和鬼书。",
           "elements": [
             {
               "text_run": {
-                "content": "拿到视界专注就给岩雀，搭配青龙刀和鬼书，法爆留给悠米。"
+                "content": "法爆和帽子留给悠米。岩雀有视界专注时，另外两件配青龙刀和鬼书。"
               }
             }
           ]
@@ -37643,11 +37643,11 @@
         {
           "id": "juggernaut-taliyah-lv8-loadout",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n悠米第三件也可再补一把大天使之杖。",
+          "text": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n悠米第三件也可再补一把大天使之杖。"
+                "content": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -37655,11 +37655,11 @@
         {
           "id": "juggernaut-taliyah-lv9-mel-loadout",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
+          "text": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。\n弗拉基米尔接余下法装。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
+                "content": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。\n弗拉基米尔接余下法装。"
               }
             }
           ]
@@ -37703,8 +37703,8 @@
             "stars": 1,
             "items": [
               "TFT_Item_SpearOfShojin",
-              "TFT_Item_JeweledGauntlet",
-              "TFT_Item_RabadonsDeathcap"
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
             ]
           },
           {
@@ -37724,9 +37724,9 @@
             "position": 27,
             "stars": 2,
             "items": [
-              "TFT_Item_ArchangelsStaff",
-              "TFT_Item_HextechGunblade",
-              "TFT_Item_JeweledGauntlet"
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
             ]
           },
           {
@@ -37793,8 +37793,8 @@
               "stars": 1,
               "items": [
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
               ]
             },
             {
@@ -37814,9 +37814,9 @@
               "position": 27,
               "stars": 2,
               "items": [
-                "TFT_Item_ArchangelsStaff",
-                "TFT_Item_HextechGunblade",
-                "TFT_Item_JeweledGauntlet"
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
@@ -37882,8 +37882,8 @@
               "stars": 2,
               "items": [
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
               ]
             },
             {
@@ -37903,9 +37903,9 @@
               "position": 27,
               "stars": 2,
               "items": [
-                "TFT_Item_ArchangelsStaff",
-                "TFT_Item_HextechGunblade",
-                "TFT_Item_JeweledGauntlet"
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
