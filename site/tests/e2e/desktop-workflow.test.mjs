@@ -100,7 +100,7 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
     await ashe.waitFor();
     await assertNoHorizontalOverflow(page, 1366);
 
-    await goto(page, "/updates?q=" + encodeURIComponent("俄洛伊"));
+    await goto(page, "/updates?entry=ranked-19-1c&q=" + encodeURIComponent("俄洛伊"));
     const versions = page.locator(".patch-editions");
     for (const group of await versions.all()) {
       const dates = await group.locator("time").evaluateAll(nodes => nodes.map(node => node.dateTime));
@@ -141,6 +141,11 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
       !row.detailOnly && !row.sourcePeriod && row.conditions.population === undefined);
     const family = families.rows.find(row => row.sectionId === "ocean-ashe-lulu" && !row.trendOnly);
     for (const [stats, label, sample] of [[currentStats, "核心均名", core], [targetStats, "体系均名", family]]) {
+      if (sample.games < placement.minGames) {
+        assert.equal(await stats.count(), 0);
+        await dialog.getByText("暂无本版体系数据", { exact: true }).first().waitFor();
+        continue;
+      }
       assert.deepEqual(await stats.locator("dt").allTextContents(), [label, "前四率", "登顶率", "场次"]);
       assert.equal(await stats.locator("dd").first().innerText(), sample.mean.toFixed(2));
       assert.equal(await stats.locator("div").last().getAttribute("title"), sample.games + " 场");

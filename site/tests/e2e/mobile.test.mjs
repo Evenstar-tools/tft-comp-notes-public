@@ -166,6 +166,8 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await goto(guest, "/heroes?unit=katarina");
     const builds = guest.locator(".conditional-gear");
     await builds.getByRole("heading", { name: "三件套", exact: true }).waitFor();
+    // The default equipment lock comes from live guide data. Compare the unfiltered fixture.
+    for (const lock of await builds.getByRole("button", { name: /^取消锁定/ }).all()) await lock.click();
     await builds.getByRole("cell", { name: "200", exact: true }).waitFor();
     const singles = guest.getByRole("region", { name: "单件装备" });
     const stars = guest.getByRole("combobox", { name: "星级" });

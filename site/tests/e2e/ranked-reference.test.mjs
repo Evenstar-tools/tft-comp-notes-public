@@ -228,9 +228,11 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
   const guide = "/guides/rider-annie";
   const core = placement.records.find(sample => sample.sectionId === sectionId && sample.systemSample &&
     !sample.sourcePeriod && sample.conditions?.teamId === mainId);
-  const native = familyStats.rows.find(sample => sample.sectionId === sectionId && sample.heroAugment);
+  const native = [...familyStats.rows, ...(familyStats.smallSamples ?? [])]
+    .find(sample => sample.sectionId === sectionId && sample.heroAugment);
   assert.ok(core && native, "当前快照应同时有高离子核心和骑熊原生体系");
-  const mean = core.mean.toFixed(2);
+  const rated = core.games >= placement.minGames;
+  const mean = rated ? core.mean.toFixed(2) : undefined;
 
   await withSite(t, "high-ionic-rider-annie", async site => {
     const guest = await site.newPage("rider-annie-guest");
@@ -239,8 +241,13 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
     await goto(guest, "/?view=hero-augments");
     const archiveCard = guest.locator(`#guide-card-${sectionId}`);
     const archiveRating = archiveCard.locator(".guide-placement");
-    await archiveRating.getByText("体系均名", { exact: true }).waitFor();
-    assert.equal(await archiveRating.locator("strong").textContent(), mean);
+    await archiveCard.waitFor();
+    if (rated) {
+      await archiveRating.getByText("体系均名", { exact: true }).waitFor();
+      assert.equal(await archiveRating.locator("strong").textContent(), mean);
+    } else {
+      assert.equal(await archiveRating.locator("strong").count(), 0);
+    }
     assert.equal(new URL(await archiveCard.locator(".guide-result-main").getAttribute("href"), site.origin)
       .searchParams.get("team"), "lv8-seven-ionic");
 
@@ -248,7 +255,7 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
     const tierCard = guest.locator('.comp-tier-row[data-tier="hero-augment"] .comp-tier-tile')
       .filter({ has: guest.locator(`a[href^="${guide}?"]`) });
     const belowFloor = core.totalFinishes > 0 && core.games * 8 / core.totalFinishes < 0.01 && !core.allowLowAppearance;
-    if (belowFloor) {
+    if (!rated || belowFloor) {
       await guest.locator(".comp-tier-row .comp-tier-tile").first().waitFor();
       assert.equal(await guest.locator(`.comp-tier-tile a[href^="${guide}?"]`).count(), 0);
       await goto(guest, "/?view=hero-augments");
@@ -261,15 +268,26 @@ test("骑熊安妮的七离子主线优先显示体系核心，原生战绩和�
     await hasBoard(mainId);
 
     const overview = guest.getByRole("region", { name: "对局表现", exact: true });
-    await overview.getByText("体系均名", { exact: true }).waitFor();
-    assert.equal((await overview.locator(".guide-overview-metrics dd").first().innerText()).trim(), mean);
-    assert.equal(await overview.locator(".guide-overview-head a").getAttribute("href"), core.url);
+    if (rated) {
+      await overview.getByText("体系均名", { exact: true }).waitFor();
+      assert.equal((await overview.locator(".guide-overview-metrics dd").first().innerText()).trim(), mean);
+      assert.equal(await overview.locator(".guide-overview-head a").getAttribute("href"), core.url);
+    } else {
+      assert.equal(await overview.locator(".guide-overview-metrics dd").count(), 0);
+    }
     await overview.getByText("对局数据", { exact: true }).click();
     await overview.getByRole("button", { name: /^体系战绩/ }).click();
-    const source = overview.locator(".guide-family-result-head a");
-    await source.waitFor();
-    assert.equal(await source.getAttribute("href"), native.url);
-    assert.equal(await overview.locator(".guide-family-metrics dd").first().textContent(), native.mean.toFixed(2));
+    if (native.games >= placement.minGames) {
+      const source = overview.locator(".guide-family-result-head a");
+      await source.waitFor();
+      assert.equal(await source.getAttribute("href"), native.url);
+      assert.equal(await overview.locator(".guide-family-metrics dd").first().textContent(), native.mean.toFixed(2));
+    } else {
+      const source = overview.getByRole("link", { name: /骑熊安妮/ });
+      assert.equal(await source.getAttribute("href"), native.url);
+      assert.ok((await source.innerText()).includes(native.games + " 场"));
+      assert.equal(await overview.locator(".guide-family-metrics dd").count(), 0);
+    }
 
     const comparison = guest.getByRole("region", { name: "上人口与补卡对照", exact: true });
     for (const [name, id] of [["梅尔", "3668cf87-59d4-444c-ac9a-c3da39ea816a"], ["斯维因", "5fbffcf8-a789-40e9-848c-7d039e389b20"]]) {

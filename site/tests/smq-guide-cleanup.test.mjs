@@ -115,7 +115,7 @@ test("guide entry boards follow the playable level and retain the family results
   const seven = vr.stages.find(stage => stage.teamId === vr.entryTeamId);
   assert.equal(usedPopulation(seven.pieces), 7);
   assert.ok(seven.pieces.some(piece => piece.unitId === "amumu"));
-  assert.equal(map.rows.find(row => row.clusterId === "430004")?.teamId, viego.primaryTeamId);
+  assert.equal(map.rows.find(row => row.sectionId === viego.id && row.carryIds.includes("viego"))?.teamId, viego.primaryTeamId);
 
   const renata = guide("0122");
   const sixGuards = board(renata, "0044");
@@ -137,8 +137,10 @@ test("guide entry boards follow the playable level and retain the family results
   assert.deepEqual(steady.pieces.map(piece => piece.unitId).sort(),
     ["gnar", "locke", "olaf", "pyke", "shyvana", "swain", "vayne", "yorick"]);
   assert.equal(active(steady.pieces).find(trait => trait.id === "frontman").level, 2);
-  const variantBinding = map.rows.find(row => row.clusterId === "430036");
-  const variant = sectionTeams(vayne).find(team => team.id === variantBinding.teamId);
+  const variant = sectionTeams(vayne).find(team => team.pieces.some(piece => piece.unitId === "samira") &&
+    team.pieces.some(piece => piece.unitId === "shyvana"));
+  // The 19.2 Rock cluster represents the Yorick line. Never reuse it for this variant.
+  assert.ok(!map.rows.some(row => row.teamId === anchor.id && row.sharedTeamIds?.includes(variant.id)));
   assert.equal(variant.boardRole, "variant");
   assert.equal(active(variant.pieces).find(trait => trait.id === "rock").level, 7);
   assert.deepEqual(variant.pieces.map(piece => piece.unitId).sort(),
@@ -286,7 +288,7 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
   const currentPatch = json("../data/current-patch.json");
   for (const [suffix, clusterId, status, group] of [
     ["0235", "429055", "conditional", "fast9"],
-    ["0214", "430022", "conditional", "fast9"],
+    ["0214", bindings.rows.find(row => row.sectionId === "sample-block-0214" && row.carryIds.includes("xayah")).clusterId, "conditional", "fast9"],
   ]) {
     const section = guide(suffix);
     const team = section.team;
@@ -308,8 +310,10 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
       assert.ok(!before.nativeBindings.some(matchesZeri));
       assert.ok(!before.nativeStats.some(matchesZeri));
       const trendIdentity = ({ clusterId, trendOnly }) => [clusterId, trendOnly];
-      assert.deepEqual(bindings.rows.filter(matchesZeri).map(trendIdentity), [["430053", true]]);
-      assert.deepEqual([...families.rows, ...(families.smallSamples ?? [])].filter(matchesZeri).map(trendIdentity), [["430053", true]]);
+      const zeri = bindings.rows.find(matchesZeri);
+      assert.ok(zeri.representativeUnits.includes("DA_Zeri19") && zeri.representativeUnits.includes("DA_Jax19"));
+      assert.deepEqual(bindings.rows.filter(matchesZeri).map(trendIdentity), [[zeri.clusterId, true]]);
+      assert.deepEqual([...families.rows, ...(families.smallSamples ?? [])].filter(matchesZeri).map(trendIdentity), [[zeri.clusterId, true]]);
       assert.deepEqual(guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section)), []);
       assert.ok(archived?.points.some(point => point.clusterId === clusterId));
       if (!currentPatch.launchTransition) {
@@ -435,7 +439,9 @@ test("Jazz Jinx shares one native rating from the fast-eight landing to the nine
   const picks = json("../data/patch-recommendations.json");
   const [family] = guideFamilyRows(batch, preview.season.id, section.id, teams);
   const pick = picks.entries.find(entry => entry.sectionId === section.id);
-  assert.equal(family.stat.clusterId, "430007");
+  const binding = json("../data/guide-family-map.json").rows.find(row => row.sectionId === section.id);
+  assert.ok(binding.representativeUnits.includes("DA_Jinx19"));
+  assert.equal(family.stat.clusterId, binding.clusterId);
   assert.equal(family.team.id, anchor.id);
   assert.deepEqual(family.boards.map(team => team.id), [landing.id, anchor.id]);
   assert.equal(usedPopulation(landing.pieces), 8);
