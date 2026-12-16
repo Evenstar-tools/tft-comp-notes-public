@@ -37492,11 +37492,11 @@
         {
           "id": "juggernaut-taliyah-unlock-taliyah",
           "type": "bullet",
-          "text": "让 1–5 费各一名站进海之歌乐器强化格打一轮解锁岩雀，五费优先用蔚。",
+          "text": "让 1–5 费各一名棋子站进海之歌乐器强化格打一轮，解锁岩雀。五费谁先来就用谁。",
           "elements": [
             {
               "text_run": {
-                "content": "让 1–5 费各一名站进海之歌乐器强化格打一轮解锁岩雀，五费优先用蔚。"
+                "content": "让 1–5 费各一名棋子站进海之歌乐器强化格打一轮，解锁岩雀。五费谁先来就用谁。"
               }
             }
           ]
@@ -37528,11 +37528,11 @@
         {
           "id": "juggernaut-taliyah-position",
           "type": "text",
-          "text": "六主宰没搜齐时，用四主宰加两星打工卡稳血。",
+          "text": "六主宰没凑齐时，先用四主宰加两星打工卡稳血。第六个主宰不挑人，八级用艾克就行。",
           "elements": [
             {
               "text_run": {
-                "content": "六主宰没搜齐时，用四主宰加两星打工卡稳血。"
+                "content": "六主宰没凑齐时，先用四主宰加两星打工卡稳血。第六个主宰不挑人，八级用艾克就行。"
               }
             }
           ]
@@ -37553,11 +37553,11 @@
         {
           "id": "juggernaut-taliyah-mel-copy",
           "type": "text",
-          "text": "八级稳血再上九。弗拉基米尔和安妮开双法，蔚换下艾克保六主宰。",
+          "text": "八级稳血再上九，补吸血鬼，和安妮开双法。第六个主宰用谁都行，不用专门搜蔚。",
           "elements": [
             {
               "text_run": {
-                "content": "八级稳血再上九。弗拉基米尔和安妮开双法，蔚换下艾克保六主宰。"
+                "content": "八级稳血再上九，补吸血鬼，和安妮开双法。第六个主宰用谁都行，不用专门搜蔚。"
               }
             }
           ]
@@ -37694,12 +37694,12 @@
         "sectionId": "juggernaut-taliyah",
         "name": "八级 · 六主宰成型",
         "category": "高费阵容",
-        "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+        "notes": "安妮站砂槌右边。岩雀一星先拿法装，扎克两星再拿肉装。第六个主宰先用艾克，其他主宰也行。",
         "pieces": [
           {
             "instanceId": "7ef5e87f-7a9e-4055-9992-6b66512a0b22",
             "unitId": "taliyah",
-            "position": 27,
+            "position": 18,
             "stars": 1,
             "items": [
               "TFT_Item_SpearOfShojin",
@@ -37710,7 +37710,7 @@
           {
             "instanceId": "f98f622f-37a9-443d-bc02-328f7e062431",
             "unitId": "zac",
-            "position": 5,
+            "position": 4,
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
@@ -37721,7 +37721,7 @@
           {
             "instanceId": "aef52139-feb4-4554-8043-ab62afbe2e70",
             "unitId": "yuumi",
-            "position": 26,
+            "position": 27,
             "stars": 2,
             "items": [
               "TFT_Item_ArchangelsStaff",
@@ -37739,34 +37739,34 @@
           {
             "instanceId": "ed1c3233-49f3-4b34-83a3-f8d90aa87813",
             "unitId": "yorick",
-            "position": 1,
+            "position": 9,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "39e98c96-2726-492c-931a-53f503bac476",
             "unitId": "taric",
-            "position": 8,
+            "position": 21,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "90a9f93c-50db-407c-8190-ce28553c9f89",
             "unitId": "annie",
-            "position": 10,
+            "position": 11,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "5353ac44-6397-4479-9096-dd24ae2e8619",
             "unitId": "ekko",
-            "position": 12,
+            "position": 17,
             "stars": 2,
             "items": []
           }
         ],
         "instrumentPositions": {
-          "maracas": 20
+          "maracas": 10
         },
         "revision": 1,
         "updatedAt": "2026-11-29T06:02:33.269Z",
@@ -37784,12 +37784,12 @@
           "sectionId": "juggernaut-taliyah",
           "name": "八级 · 六主宰成型",
           "category": "高费阵容",
-          "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+          "notes": "安妮站砂槌右边。岩雀一星先拿法装，扎克两星再拿肉装。第六个主宰先用艾克，其他主宰也行。",
           "pieces": [
             {
               "instanceId": "7ef5e87f-7a9e-4055-9992-6b66512a0b22",
               "unitId": "taliyah",
-              "position": 27,
+              "position": 18,
               "stars": 1,
               "items": [
                 "TFT_Item_SpearOfShojin",
@@ -37800,7 +37800,7 @@
             {
               "instanceId": "f98f622f-37a9-443d-bc02-328f7e062431",
               "unitId": "zac",
-              "position": 5,
+              "position": 4,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -37811,7 +37811,7 @@
             {
               "instanceId": "aef52139-feb4-4554-8043-ab62afbe2e70",
               "unitId": "yuumi",
-              "position": 26,
+              "position": 27,
               "stars": 2,
               "items": [
                 "TFT_Item_ArchangelsStaff",
@@ -37829,34 +37829,34 @@
             {
               "instanceId": "ed1c3233-49f3-4b34-83a3-f8d90aa87813",
               "unitId": "yorick",
-              "position": 1,
+              "position": 9,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "39e98c96-2726-492c-931a-53f503bac476",
               "unitId": "taric",
-              "position": 8,
+              "position": 21,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "90a9f93c-50db-407c-8190-ce28553c9f89",
               "unitId": "annie",
-              "position": 10,
+              "position": 11,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "5353ac44-6397-4479-9096-dd24ae2e8619",
               "unitId": "ekko",
-              "position": 12,
+              "position": 17,
               "stars": 2,
               "items": []
             }
           ],
           "instrumentPositions": {
-            "maracas": 20
+            "maracas": 10
           },
           "revision": 1,
           "updatedAt": "2026-11-29T06:02:33.269Z",
@@ -37873,12 +37873,12 @@
           "sectionId": "juggernaut-taliyah",
           "name": "九级 · 双法吸血鬼",
           "category": "高费阵容",
-          "notes": "九级上弗拉基米尔，与安妮开双法。蔚换下艾克维持六主宰。",
+          "notes": "吸血鬼站到砂槌右边，安妮挪到第三排最左边。蔚来了可以换艾克，没来就留艾克。",
           "pieces": [
             {
               "instanceId": "8f6c5380-a3aa-4838-a64b-c09dcf18fe05",
               "unitId": "taliyah",
-              "position": 27,
+              "position": 18,
               "stars": 2,
               "items": [
                 "TFT_Item_SpearOfShojin",
@@ -37900,7 +37900,7 @@
             {
               "instanceId": "7c9e3db8-c3a2-4021-9456-eccb5dc55b18",
               "unitId": "yuumi",
-              "position": 26,
+              "position": 27,
               "stars": 2,
               "items": [
                 "TFT_Item_ArchangelsStaff",
@@ -37911,35 +37911,35 @@
             {
               "instanceId": "68e3c39e-a664-4bed-ad8b-c8d70655c3d5",
               "unitId": "braum",
-              "position": 0,
+              "position": 3,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "0d431d4e-e08c-4550-8a51-cbfa0f10986e",
               "unitId": "yorick",
-              "position": 1,
+              "position": 9,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "ad971167-43b1-45cb-a4b6-3f2922843fe2",
               "unitId": "taric",
-              "position": 2,
+              "position": 21,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "f9390057-baf1-4137-990f-0547b67f8bb8",
               "unitId": "annie",
-              "position": 3,
+              "position": 14,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "72147b26-0737-4aed-9188-e7b820d92678",
               "unitId": "vi",
-              "position": 13,
+              "position": 17,
               "stars": 2,
               "items": [
                 "TFT_Item_ThiefsGloves"
@@ -37948,7 +37948,7 @@
             {
               "instanceId": "f917ed83-103c-4d8a-b8cb-98f713f0de8e",
               "unitId": "vladimir",
-              "position": 19,
+              "position": 11,
               "stars": 1,
               "items": [
                 "TFT_Item_BlueBuff",
@@ -37964,7 +37964,7 @@
             }
           ],
           "instrumentPositions": {
-            "maracas": 20
+            "maracas": 10
           },
           "revision": 1,
           "updatedAt": "2026-11-29T06:02:33.269Z",

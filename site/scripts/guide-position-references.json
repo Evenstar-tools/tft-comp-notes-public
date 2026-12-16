@@ -326,23 +326,34 @@
   },
   {
     "sectionId": "juggernaut-taliyah",
+    "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+    "positions": {
+      "braum": 3,
+      "zac": 4,
+      "yorick": 9,
+      "annie": 11,
+      "ekko": 17,
+      "taliyah": 18,
+      "taric": 21,
+      "yuumi": 27
+    },
+    "checks": []
+  },
+  {
+    "sectionId": "juggernaut-taliyah",
     "teamId": "6c5640b7-20cc-42c4-936b-9e6f90573ec2",
     "positions": {
-      "braum": 0,
-      "yorick": 1,
-      "taric": 2,
-      "annie": 3,
+      "braum": 3,
       "zac": 4,
-      "vi": 13,
-      "vladimir": 19,
-      "yuumi": 26,
-      "taliyah": 27
+      "yorick": 9,
+      "vladimir": 11,
+      "annie": 14,
+      "vi": 17,
+      "taliyah": 18,
+      "taric": 21,
+      "yuumi": 27
     },
-    "checks": [
-      {
-        "rule": "crowded-frontline"
-      }
-    ]
+    "checks": []
   },
   {
     "sectionId": "pentakill-mordekaiser",
