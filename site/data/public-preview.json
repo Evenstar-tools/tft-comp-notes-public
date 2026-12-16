@@ -33580,15 +33580,83 @@
       "title": "非主流奇亚娜伊芙琳",
       "category": "慢搜阵容",
       "kind": "guide",
+      "unlockExample": {
+        "title": "优先合奏",
+        "lineups": [
+          {
+            "label": "奇亚娜、酒桶，六级补纳尔",
+            "medleyGroup": 12,
+            "unitIds": [
+              "qiyana",
+              "gragas",
+              "gnar"
+            ]
+          },
+          {
+            "label": "奇亚娜、酒桶，六级补纳尔",
+            "medleyGroup": 14,
+            "unitIds": [
+              "qiyana",
+              "gragas",
+              "gnar"
+            ]
+          },
+          {
+            "label": "奇亚娜、奎桑提，七级补蜘蛛",
+            "medleyGroup": 40,
+            "unitIds": [
+              "qiyana",
+              "k-sante",
+              "elise"
+            ]
+          },
+          {
+            "label": "伊芙琳、凯南，六级补瑟提",
+            "medleyGroup": 3,
+            "unitIds": [
+              "evelynn",
+              "kennen",
+              "sett"
+            ]
+          },
+          {
+            "label": "伊芙琳、凯南，六级补纳尔",
+            "medleyGroup": 10,
+            "unitIds": [
+              "evelynn",
+              "kennen",
+              "gnar"
+            ]
+          },
+          {
+            "label": "伊芙琳、奎桑提，七级补拉克丝",
+            "medleyGroup": 15,
+            "unitIds": [
+              "evelynn",
+              "k-sante",
+              "lux"
+            ]
+          },
+          {
+            "label": "伊芙琳、凯南，六级补拉克丝",
+            "medleyGroup": 36,
+            "unitIds": [
+              "evelynn",
+              "kennen",
+              "lux"
+            ]
+          }
+        ]
+      },
       "blocks": [
         {
           "id": "renegade-qiyana-evelynn-start",
           "type": "text",
-          "text": "奇亚娜、酒桶来牌多，能合夜刃和肉装就可以玩。两张都少或已有同行，先用现有两星打工。",
+          "text": "当局合奏里有奇亚娜或伊芙琳，还能配上前排搭档，最适合定阵。奇亚娜和酒桶来得多，能合夜刃和肉装再追。",
           "elements": [
             {
               "text_run": {
-                "content": "奇亚娜、酒桶来牌多，能合夜刃和肉装就可以玩。两张都少或已有同行，先用现有两星打工。"
+                "content": "当局合奏里有奇亚娜或伊芙琳，还能配上前排搭档，最适合定阵。奇亚娜和酒桶来得多，能合夜刃和肉装再追。"
               }
             }
           ]
@@ -33650,11 +33718,35 @@
         {
           "id": "renegade-qiyana-evelynn-slow-roll",
           "type": "bullet",
-          "text": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。",
+          "text": "3-2 升六，卡 50 金追奇亚娜和酒桶。七级伊芙琳来得多、血量稳再追三。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。"
+                "content": "3-2 升六，卡 50 金追奇亚娜和酒桶。七级伊芙琳来得多、血量稳再追三。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-medley-core",
+          "type": "bullet",
+          "text": "固定奇亚娜、凯南、艾克三真伤，加上酒桶、伊芙琳两张 K/DA。七级还有两个自由位，八级有三个。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "固定奇亚娜、凯南、艾克三真伤，加上酒桶、伊芙琳两张 K/DA。七级还有两个自由位，八级有三个。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-medley-flex",
+          "type": "bullet",
+          "text": "凯南、伊芙琳和拉克丝同组，六级补拉克丝，开三合奏还能和艾克开两天才。合奏叠攻击力和法强，对战玩家时每触发七次灵感还会送一张合奏弈子，帮你追三。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "凯南、伊芙琳和拉克丝同组，六级补拉克丝，开三合奏还能和艾克开两天才。合奏叠攻击力和法强，对战玩家时每触发七次灵感还会送一张合奏弈子，帮你追三。"
               }
             }
           ]
@@ -33662,11 +33754,11 @@
         {
           "id": "renegade-qiyana-evelynn-split-positions",
           "type": "text",
-          "text": "奇亚娜和伊芙琳同侧切后排，奎桑提或蕾欧娜站另一侧牵制。根据对面主 C 的位置镜像。",
+          "text": "没看准对手先平铺。确定对面主 C 在哪边后，再开门让奇亚娜和伊芙琳同侧切入，另一侧拉走前排。",
           "elements": [
             {
               "text_run": {
-                "content": "奇亚娜和伊芙琳同侧切后排，奎桑提或蕾欧娜站另一侧牵制。根据对面主 C 的位置镜像。"
+                "content": "没看准对手先平铺。确定对面主 C 在哪边后，再开门让奇亚娜和伊芙琳同侧切入，另一侧拉走前排。"
               }
             }
           ]
@@ -33686,11 +33778,11 @@
         {
           "id": "renegade-qiyana-evelynn-plan-lv7",
           "type": "text",
-          "text": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+          "text": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。",
           "elements": [
             {
               "text_run": {
-                "content": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。"
+                "content": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。"
               }
             }
           ]
@@ -33903,7 +33995,7 @@
           "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
           "name": "六级 · 三追目标",
           "category": "待分类",
-          "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+          "notes": "先搜两星奇亚娜和酒桶。能开三合奏就换下奎桑提，开不出就留他护住前排。",
           "revision": 1,
           "updatedAt": "2026-12-04T23:25:03Z",
           "sectionId": "renegade-qiyana-evelynn",
@@ -33968,7 +34060,7 @@
           "id": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
           "name": "七级 · 补男枪",
           "category": "待分类",
-          "notes": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+          "notes": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。",
           "revision": 1,
           "updatedAt": "2026-12-06T14:56:29Z",
           "sectionId": "renegade-qiyana-evelynn",
@@ -34376,7 +34468,7 @@
         "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
         "name": "六级 · 三追目标",
         "category": "待分类",
-        "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+        "notes": "先搜两星奇亚娜和酒桶。能开三合奏就换下奎桑提，开不出就留他护住前排。",
         "revision": 1,
         "updatedAt": "2026-12-04T23:25:03Z",
         "sectionId": "renegade-qiyana-evelynn",
@@ -34452,13 +34544,13 @@
           {
             "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
             "name": "六级 · 三追目标",
-            "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+            "notes": "先搜两星奇亚娜和酒桶。能开三合奏就换下奎桑提，开不出就留他护住前排。",
             "boardRole": "stage"
           },
           {
             "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
             "name": "七级 · 补男枪",
-            "notes": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+            "notes": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。",
             "boardRole": "stage",
             "parentTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0"
           },
