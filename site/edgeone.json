@@ -5,6 +5,18 @@
   "nodeVersion": "22.17.1",
   "headers": [
     {
+      "source": "/items",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, s-maxage=300, must-revalidate" }]
+    },
+    {
+      "source": "/heroes",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, s-maxage=300, must-revalidate" }]
+    },
+    {
+      "source": "/traits",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, s-maxage=300, must-revalidate" }]
+    },
+    {
       "source": "/assets/*",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
     }

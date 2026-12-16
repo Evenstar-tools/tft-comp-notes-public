@@ -7,7 +7,7 @@ import { visitorPathname } from "@/domain/public-read";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { currentGuideNavigation, guideNavigationChange } from "@/domain/guide-navigation";
 import { ownerEditorPath } from "@/domain/links";
-import { useOwnerSession } from "./OwnerSession";
+import { rememberSessionCheck, useOwnerSession } from "./OwnerSession";
 import { SiteSearchOverlay } from "./SiteSearchOverlay";
 import { request } from "./api";
 
@@ -58,6 +58,7 @@ export function SiteNav() {
     setSignOutError("");
     try {
       await request("/api/session", { method: "DELETE" });
+      rememberSessionCheck(false);
       window.location.assign("/editor");
     } catch {
       setSignOutError("退出失败，请重试。");

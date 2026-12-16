@@ -1,5 +1,11 @@
 // Available before the first Next build in a fresh checkout.
-declare module "*/.gear-index/item-wearers.json" {
-  const snapshot: import("../data/item-wearers").WearerSnapshot;
-  export default snapshot;
+declare module "*/.gear-index/index.json" {
+  const index: {
+    defaultItem: string;
+    standard: import("../data/item-wearers").WearerSnapshot;
+    special: import("../data/item-wearers").WearerSnapshot;
+    parts: Record<string, string>;
+    emblemIds: string[];
+  };
+  export default index;
 }

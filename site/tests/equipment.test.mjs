@@ -8,6 +8,7 @@ import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
 import { statPeriodLabel } from "../domain/stat-periods.ts";
 import { itemGuideOrigin, itemLink } from "../domain/links.ts";
+import { splitGearIndex } from "../scripts/prepare-gear-index.mjs";
 
 const { items, units } = JSON.parse(readFileSync(new URL("../data/season.json", import.meta.url), "utf8"));
 const catalog = new Map(items.map(item => [item.id, item]));
@@ -18,6 +19,27 @@ const spatula = "TFT_Item_Spatula";
 const slayer = "TFT_Item_MadredsBloodrazor";
 const blade = "TFT_Item_Deathblade";
 const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
+
+test("装备首页只带默认装备，按需分组无遗漏且不改变英雄原始样本", () => {
+  const load = name => JSON.parse(readFileSync(new URL("../data/" + name + ".json", import.meta.url), "utf8"));
+  const standard = load("item-wearers");
+  const special = load("special-item-wearers");
+  const emblems = load("emblem-stats").emblems;
+  const { index, chunks } = splitGearIndex(standard, special, load("special-equipment").items, emblems);
+  assert.deepEqual(index.emblemIds, Object.keys(emblems));
+  assert.deepEqual(Object.keys(index.standard.items), Object.hasOwn(standard.items, index.defaultItem) ? [index.defaultItem] : []);
+  assert.deepEqual(index.special.items, {});
+  for (const [kind, snapshot] of Object.entries({ standard, special })) {
+    const restored = { ...index[kind].items };
+    for (const [id, key] of Object.entries(index.parts)) {
+      if (key.startsWith("standard-") === (kind === "standard")) restored[id] = chunks[key][id];
+    }
+    const expected = load(kind === "standard" ? "item-wearers" : "special-item-wearers");
+    assert.deepEqual(snapshot, expected);
+    for (const item of Object.values(expected.items)) for (const row of item.rows) delete row.placementDelta;
+    assert.deepEqual({ ...index[kind], items: restored }, expected);
+  }
+});
 
 test("同日同补丁切换段位时，英雄和装备的归档选项能区分两份快照", () => {
   const emerald = { id: "new", label: "正式服 19.1c · 12/13", channel: "ranked",

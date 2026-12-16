@@ -5,7 +5,7 @@ import Updates, { metadata as updates } from "@/app/updates/page";
 import { requirePublicRead } from "@/server/render-publication";
 
 export const dynamic = "force-static";
-export const revalidate = 600;
+export const revalidate = 300;
 export function generateStaticParams() { return []; }
 type Props = { params: Promise<{ tool: string }> };
 

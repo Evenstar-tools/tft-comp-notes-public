@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
-import { filterGear, gearGroups, gearHref, type GearFilters, type GearGroup } from "@/domain/gear-library";
-import { filterEmblems } from "@/domain/emblem-library";
+import { itemMap } from "@/data";
+import { emblemMatches, filterGear, gearGroups, gearHref, type GearFilters, type GearGroup } from "@/domain/gear-library";
+import { emblemItemId } from "@/domain/links";
+import gearIndex from "@/.gear-index/index.json";
 import "./gear-category-nav.css";
 
 const categories = Object.keys(gearGroups) as GearGroup[];
@@ -27,7 +29,9 @@ export function GearCategoryEmpty({ current, filters, hrefFor, onNavigate, onCle
   const reverse = !!filters.wearer && current !== "component" && current !== "craft";
   const matches = !reverse && filters.query.trim() ? categories.flatMap(group => {
     if (group === current || group === "all") return [];
-    const count = group === "emblems" ? filterEmblems(filters.query).length : filterGear(group, filters.query).length;
+    const count = group === "emblems"
+      ? gearIndex.emblemIds.filter(id => itemMap.has(emblemItemId(id)) && emblemMatches(id, filters.query)).length
+      : filterGear(group, filters.query).length;
     return count ? [{ group, count }] : [];
   }) : [];
   return <div className="gear-category-empty">
