@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { gravesDoorLayout } from "../domain/guide-execution.ts";
+import { auroraLeftLayout, gravesDoorLayout } from "../domain/guide-execution.ts";
 import { boardNeighbors } from "../domain/board-layout.ts";
 import { traitCounts } from "../domain/team.ts";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { guideBody, guideFacets, guidePlaystyle, guideRollLevel, guideRoster, guideUnitMatch, isBoardLoadout, readingNotes, sourceSummary } from "../domain/guide-reading.ts";
+import { hasQiyanaFormations, qiyanaFormation, qiyanaMedleyMembers } from "../domain/qiyana-guide.ts";
 import { heroAugmentForGuide } from "../domain/hero-augments.ts";
 import { allGuideIds, auditGuideBoard, auditGuideCopy, auditGuidePublication, featuredGuideIds, prepareAuditPublication } from "../scripts/audit-guide-boards.mjs";
 import guidePositionReferences from "../scripts/guide-position-references.json" with { type: "json" };
@@ -198,6 +199,36 @@ test("reviewed screenshot positions are preserved and a moved piece cannot keep 
   assert.ok(issues.some(issue => issue.rule === "stoneplate-crowded" && issue.severity === "error"));
 });
 
+test("奇亚娜两种站位和镜像保留六到九级的装备与额外棋子，避开站主改盘", () => {
+  const source = preview.sections.find(s => s.id === "renegade-qiyana-evelynn");
+  const flat = qiyanaFormation(source, true, false);
+  const right = qiyanaFormation(source, false, true);
+  const positions = board => Object.fromEntries(board.pieces.map(p => [p.unitId, p.position]));
+  assert.deepEqual(positions(source.team), { qiyana: 0, gragas: 1, "k-sante": 6, kennen: 13, evelynn: 14, ekko: 20 });
+  assert.deepEqual(positions(right.team), { qiyana: 6, gragas: 5, "k-sante": 0, kennen: 7, evelynn: 20, ekko: 14 });
+  for (const [i, team] of source.teams.entries()) {
+    const tank = team.pieces.some(p => p.unitId === "leona") ? "leona" : "k-sante";
+    const row = ["qiyana", "gragas", tank, "evelynn", "kennen", "ekko"];
+    assert.deepEqual(flat.teams[i].pieces, team.pieces.map(p => row.includes(p.unitId)
+      ? { ...p, position: row.indexOf(p.unitId) } : p));
+  }
+  const revised = structuredClone(source.team);
+  revised.pieces.find(p => p.unitId === "ekko").position = 19;
+  assert.equal(hasQiyanaFormations(source.id, revised), false);
+});
+
+test("合奏推荐按当局名单认人，三张重点牌均在同组", () => {
+  const rows = preview.sections.find(s => s.id === "renegade-qiyana-evelynn").unlockExample.lineups;
+  assert.deepEqual(rows.map(row => row.medleyGroup).sort((a,b) => a-b), [3, 10, 12, 14, 15, 36, 40]);
+  for (const row of rows) {
+    const members = qiyanaMedleyMembers(row);
+    assert.deepEqual(members.slice(0, 3), row.unitIds);
+    assert.equal(new Set(members).size, members.length);
+    assert.doesNotMatch(row.label, /第.*组/);
+  }
+  assert.deepEqual(rows.find(r => r.medleyGroup === 36).unitIds, ["evelynn", "kennen", "lux"]);
+});
+
 test("开门只调整男枪薇恩八九级原班人马的格位，换人后不套用", () => {
   const section = preview.sections.find(row => row.id === "juggernaut-graves");
   for (const team of section.teams.slice(0, 2)) {
@@ -214,6 +245,26 @@ test("开门只调整男枪薇恩八九级原班人马的格位，换人后不�
     assert.equal(gravesDoorLayout(section.id, { ...team, pieces }), undefined);
   }
   assert.equal(gravesDoorLayout(section.id, section.teams[2]), undefined);
+});
+
+test("兔牛三盘换边时牛头洛克站前排同侧二三格，兔子守 H4，保留装备、替补与原盘", () => {
+  const section = preview.sections.find(row => row.id === "sample-block-1090");
+  const positions = team => Object.fromEntries(team.pieces.map(piece => [piece.unitId, piece.position]));
+  for (const team of section.teams) {
+    const original = structuredClone(team);
+    const right = positions(team);
+    assert.deepEqual([right.alistar, right.locke, right.aurora], [5, 4, 24]);
+    const left = auroraLeftLayout(section.id, team);
+    assert.deepEqual(positions(left), {
+      swain: 5, pyke: 4, galio: 3, locke: 2, alistar: 1, bard: 27, mel: 21, aurora: 24,
+      ...(positions(team).rell === 10 && { rell: 10 }),
+      ...(positions(team).smeech === 8 && { smeech: 12 }),
+    });
+    assert.deepEqual(left.pieces.map((piece, i) => ({ ...piece, position: original.pieces[i].position })), original.pieces);
+    assert.deepEqual(team, original);
+    assert.equal(auroraLeftLayout(section.id, left), undefined);
+    assert.equal(auroraLeftLayout("other", team), undefined);
+  }
 });
 
 test("featured guides pass on the combined public boards and retain roles, routes and catalog parity", () => {

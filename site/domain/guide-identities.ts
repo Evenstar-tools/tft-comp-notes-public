@@ -44,6 +44,8 @@ export const GUIDE_SECTION_IDS = {
   kdaNeeko: "sample-block-0464",
   /** K/DA伊芙琳&卡莎 */
   kdaEvelynn: "sample-block-0764",
+  /** 非主流奇亚娜伊芙琳 */
+  qiyanaEvelynn: "renegade-qiyana-evelynn",
 } as const;
 
 export const AD_GRAVES_BOARD_IDS = [

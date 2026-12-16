@@ -11554,6 +11554,43 @@
           ]
         },
         {
+          "id": "sample-block-1090-positioning",
+          "type": "heading",
+          "text": "通用对位",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用对位"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "sample-block-1090-aurora-line",
+          "type": "text",
+          "text": "阿萝拉最多闪烁 4 格，默认站底排正中（H4），换边时不用动。开技能时，侧翼和底角主 C 站成一条线，她有机会一起扫到。对面前排挤成一排，她也可能横着扫前排。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阿萝拉最多闪烁 4 格，默认站底排正中（H4），换边时不用动。开技能时，侧翼和底角主 C 站成一条线，她有机会一起扫到。对面前排挤成一排，她也可能横着扫前排。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample-block-1090-corner",
+          "type": "text",
+          "text": "对面主 C 在哪边，牛头和洛克就站前排同侧的第二格、第三格。看牛头砸谁，底角主 C 离被砸的目标不超过 3 格就能被击飞。巴德去另一侧底角挂鬼书和虚空杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "对面主 C 在哪边，牛头和洛克就站前排同侧的第二格、第三格。看牛头砸谁，底角主 C 离被砸的目标不超过 3 格就能被击飞。巴德去另一侧底角挂鬼书和虚空杖。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-1090-lv9-smeech-heading",
           "type": "heading",
           "text": "九级 · 史密奇换芮尔",
@@ -11594,11 +11631,11 @@
         {
           "id": "sample-block-1098",
           "type": "text",
-          "text": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "text": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、圣盾使的誓约、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、饮血剑。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                "content": "棋盘配装 · 八级成型\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、圣盾使的誓约、狂徒铠甲。\n副C：派克。夜之锋刃、正义之手、饮血剑。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11606,11 +11643,11 @@
         {
           "id": "sample-block-1099",
           "type": "text",
-          "text": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "text": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、正义之手，有余装补斯特拉克的挑战护手或饮血剑。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                "content": "棋盘配装 · 九级补芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11618,11 +11655,11 @@
         {
           "id": "sample-block-1090-lv9-smeech-gear",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
+          "text": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：梅尔。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
+                "content": "棋盘配装 · 九级 · 史密奇换芮尔\n主C：阿萝拉。朔极之矛、灭世者的死亡之帽、强袭者的链枷，链枷可换珠光护手。\n主坦：阿利斯塔。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：派克。夜之锋刃、斯特拉克的挑战护手、正义之手。\n副C：洛克。夜之锋刃、珠光护手、正义之手。\n功能装：巴德。莫雷洛秘典、虚空之杖，补重伤与魔抗击碎。"
               }
             }
           ]
@@ -11645,31 +11682,31 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_WarmogsArmor",
-                "TFT_Item_Redemption"
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_WarmogsArmor"
               ],
-              "position": 3
+              "position": 5
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001245",
               "unitId": "galio",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001246",
               "unitId": "swain",
               "stars": 2,
               "items": [],
-              "position": 5
+              "position": 1
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001247",
               "unitId": "locke",
               "stars": 2,
               "items": [],
-              "position": 8
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001248",
@@ -11677,9 +11714,10 @@
               "stars": 1,
               "items": [
                 "TFT_Item_GuardianAngel",
-                "TFT_Item_UnstableConcoction"
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Bloodthirster"
               ],
-              "position": 13
+              "position": 2
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001249",
@@ -11690,28 +11728,28 @@
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 21
+              "position": 24
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001250",
               "unitId": "mel",
               "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 27
+              "items": [],
+              "position": 23
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001251",
               "unitId": "bard",
               "stars": 2,
-              "items": [],
-              "position": 23
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 21
             }
           ],
           "instrumentPositions": {
-            "infernalIdol": 2
+            "infernalIdol": 0
           }
         },
         {
@@ -11732,28 +11770,32 @@
                 "TFT_Item_WarmogsArmor",
                 "TFT_Item_Redemption"
               ],
-              "position": 3
+              "position": 5
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001253",
               "unitId": "galio",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 3
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001254",
               "unitId": "swain",
               "stars": 2,
               "items": [],
-              "position": 5
+              "position": 1
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001255",
               "unitId": "locke",
               "stars": 2,
-              "items": [],
-              "position": 8
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction"
+              ],
+              "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001256",
@@ -11761,9 +11803,10 @@
               "stars": 2,
               "items": [
                 "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage",
                 "TFT_Item_UnstableConcoction"
               ],
-              "position": 13
+              "position": 2
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001257",
@@ -11774,24 +11817,24 @@
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 21
+              "position": 24
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001258",
               "unitId": "mel",
               "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 27
+              "items": [],
+              "position": 23
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001259",
               "unitId": "bard",
               "stars": 2,
-              "items": [],
-              "position": 23
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 21
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001260",
@@ -11802,7 +11845,7 @@
             }
           ],
           "instrumentPositions": {
-            "infernalIdol": 2
+            "infernalIdol": 0
           },
           "boardRole": "stage"
         },
@@ -11810,7 +11853,7 @@
           "id": "ce19a29f-4453-466c-8ed4-b524d8928516",
           "name": "九级 · 史密奇换芮尔",
           "category": "待分类",
-          "notes": "史密奇站第二排，等前排先接伤害。派克的装备留着，多出的夜刃或物理装给史密奇。",
+          "notes": "派克的装备留着，多出的夜刃或物理装给史密奇。",
           "revision": 1,
           "updatedAt": "2026-12-15T06:14:01.702Z",
           "sectionId": "sample-block-1090",
@@ -11837,14 +11880,14 @@
               "unitId": "galio",
               "stars": 2,
               "items": [],
-              "position": 1
+              "position": 3
             },
             {
               "instanceId": "32e11425-8f19-44e9-ba72-57196cb29908",
               "unitId": "swain",
               "stars": 2,
               "items": [],
-              "position": 0
+              "position": 1
             },
             {
               "instanceId": "90fb07c1-eadd-4a31-a7c3-5d66231530a7",
@@ -11855,7 +11898,7 @@
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_UnstableConcoction"
               ],
-              "position": 11
+              "position": 4
             },
             {
               "instanceId": "601edc57-7167-4f91-bb6a-f70183ca9896",
@@ -11866,7 +11909,7 @@
                 "TFT_Item_SteraksGage",
                 "TFT_Item_UnstableConcoction"
               ],
-              "position": 13
+              "position": 2
             },
             {
               "instanceId": "6ba9fad4-50dd-4948-ba00-f177b7a48d83",
@@ -11877,24 +11920,24 @@
                 "TFT_Item_RabadonsDeathcap",
                 "TFT_Item_PowerGauntlet"
               ],
-              "position": 27
+              "position": 24
             },
             {
               "instanceId": "dbc2aaf7-b9c7-443a-a4f7-55911dfcf87e",
               "unitId": "mel",
               "stars": 2,
-              "items": [
-                "TFT_Item_Morellonomicon",
-                "TFT_Item_StatikkShiv"
-              ],
-              "position": 25
+              "items": [],
+              "position": 23
             },
             {
               "instanceId": "72907fb4-7be6-4135-8a9b-81cbac957bce",
               "unitId": "bard",
               "stars": 2,
-              "items": [],
-              "position": 23
+              "items": [
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 21
             },
             {
               "instanceId": "e14398a9-8a4e-4504-b6bd-5373690b3812",
@@ -11911,7 +11954,7 @@
             }
           ],
           "instrumentPositions": {
-            "infernalIdol": 2
+            "infernalIdol": 0
           },
           "boardRole": "stage"
         }
@@ -11931,31 +11974,31 @@
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
+              "TFT_Item_FrozenHeart",
+              "TFT_Item_WarmogsArmor"
             ],
-            "position": 3
+            "position": 5
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001245",
             "unitId": "galio",
             "stars": 2,
             "items": [],
-            "position": 1
+            "position": 3
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001246",
             "unitId": "swain",
             "stars": 2,
             "items": [],
-            "position": 5
+            "position": 1
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001247",
             "unitId": "locke",
             "stars": 2,
             "items": [],
-            "position": 8
+            "position": 4
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001248",
@@ -11963,9 +12006,10 @@
             "stars": 1,
             "items": [
               "TFT_Item_GuardianAngel",
-              "TFT_Item_UnstableConcoction"
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_Bloodthirster"
             ],
-            "position": 13
+            "position": 2
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001249",
@@ -11976,28 +12020,28 @@
               "TFT_Item_RabadonsDeathcap",
               "TFT_Item_PowerGauntlet"
             ],
-            "position": 21
+            "position": 24
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001250",
             "unitId": "mel",
             "stars": 2,
-            "items": [
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_StatikkShiv"
-            ],
-            "position": 27
+            "items": [],
+            "position": 23
           },
           {
             "instanceId": "00000000-0000-4000-8000-000000001251",
             "unitId": "bard",
             "stars": 2,
-            "items": [],
-            "position": 23
+            "items": [
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
+            ],
+            "position": 21
           }
         ],
         "instrumentPositions": {
-          "infernalIdol": 2
+          "infernalIdol": 0
         }
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000001241",
@@ -12044,7 +12088,7 @@
           {
             "teamId": "ce19a29f-4453-466c-8ed4-b524d8928516",
             "name": "九级 · 史密奇换芮尔",
-            "notes": "史密奇站第二排，等前排先接伤害。派克的装备留着，多出的夜刃或物理装给史密奇。",
+            "notes": "派克的装备留着，多出的夜刃或物理装给史密奇。",
             "boardRole": "stage",
             "parentTeamId": "00000000-0000-4000-8000-000000001242"
           }
@@ -33584,15 +33628,83 @@
       "title": "非主流奇亚娜伊芙琳",
       "category": "慢搜阵容",
       "kind": "guide",
+      "unlockExample": {
+        "title": "优先合奏",
+        "lineups": [
+          {
+            "label": "奇亚娜、酒桶，六级补纳尔",
+            "medleyGroup": 12,
+            "unitIds": [
+              "qiyana",
+              "gragas",
+              "gnar"
+            ]
+          },
+          {
+            "label": "奇亚娜、酒桶，六级补纳尔",
+            "medleyGroup": 14,
+            "unitIds": [
+              "qiyana",
+              "gragas",
+              "gnar"
+            ]
+          },
+          {
+            "label": "奇亚娜、奎桑提，七级补蜘蛛",
+            "medleyGroup": 40,
+            "unitIds": [
+              "qiyana",
+              "k-sante",
+              "elise"
+            ]
+          },
+          {
+            "label": "伊芙琳、凯南，六级补瑟提",
+            "medleyGroup": 3,
+            "unitIds": [
+              "evelynn",
+              "kennen",
+              "sett"
+            ]
+          },
+          {
+            "label": "伊芙琳、凯南，六级补纳尔",
+            "medleyGroup": 10,
+            "unitIds": [
+              "evelynn",
+              "kennen",
+              "gnar"
+            ]
+          },
+          {
+            "label": "伊芙琳、奎桑提，七级补拉克丝",
+            "medleyGroup": 15,
+            "unitIds": [
+              "evelynn",
+              "k-sante",
+              "lux"
+            ]
+          },
+          {
+            "label": "伊芙琳、凯南，六级补拉克丝",
+            "medleyGroup": 36,
+            "unitIds": [
+              "evelynn",
+              "kennen",
+              "lux"
+            ]
+          }
+        ]
+      },
       "blocks": [
         {
           "id": "renegade-qiyana-evelynn-start",
           "type": "text",
-          "text": "奇亚娜、酒桶来牌多，能合夜刃和肉装就可以玩。两张都少或已有同行，先用现有两星打工。",
+          "text": "当局合奏里有奇亚娜或伊芙琳，还能配上前排搭档，最适合定阵。奇亚娜和酒桶来得多，能合夜刃和肉装再追。",
           "elements": [
             {
               "text_run": {
-                "content": "奇亚娜、酒桶来牌多，能合夜刃和肉装就可以玩。两张都少或已有同行，先用现有两星打工。"
+                "content": "当局合奏里有奇亚娜或伊芙琳，还能配上前排搭档，最适合定阵。奇亚娜和酒桶来得多，能合夜刃和肉装再追。"
               }
             }
           ]
@@ -33654,11 +33766,35 @@
         {
           "id": "renegade-qiyana-evelynn-slow-roll",
           "type": "bullet",
-          "text": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。",
+          "text": "3-2 升六，卡 50 金追奇亚娜和酒桶。七级伊芙琳来得多、血量稳再追三。",
           "elements": [
             {
               "text_run": {
-                "content": "3-2 升六补两星稳血，再卡 50 金追奇亚娜和酒桶。七级有伊芙琳数量、血量也稳才追第三张。"
+                "content": "3-2 升六，卡 50 金追奇亚娜和酒桶。七级伊芙琳来得多、血量稳再追三。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-medley-core",
+          "type": "bullet",
+          "text": "固定奇亚娜、凯南、艾克三真伤，加上酒桶、伊芙琳两张 K/DA。七级还有两个自由位，八级有三个。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "固定奇亚娜、凯南、艾克三真伤，加上酒桶、伊芙琳两张 K/DA。七级还有两个自由位，八级有三个。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "renegade-qiyana-evelynn-medley-flex",
+          "type": "bullet",
+          "text": "凯南、伊芙琳和拉克丝同组，六级补拉克丝，开三合奏还能和艾克开两天才。合奏叠攻击力和法强，对战玩家时每触发七次灵感还会送一张合奏弈子，帮你追三。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "凯南、伊芙琳和拉克丝同组，六级补拉克丝，开三合奏还能和艾克开两天才。合奏叠攻击力和法强，对战玩家时每触发七次灵感还会送一张合奏弈子，帮你追三。"
               }
             }
           ]
@@ -33666,11 +33802,11 @@
         {
           "id": "renegade-qiyana-evelynn-split-positions",
           "type": "text",
-          "text": "奇亚娜和伊芙琳同侧切后排，奎桑提或蕾欧娜站另一侧牵制。根据对面主 C 的位置镜像。",
+          "text": "没看准对手先平铺。确定对面主 C 在哪边后，再开门让奇亚娜和伊芙琳同侧切入，另一侧拉走前排。",
           "elements": [
             {
               "text_run": {
-                "content": "奇亚娜和伊芙琳同侧切后排，奎桑提或蕾欧娜站另一侧牵制。根据对面主 C 的位置镜像。"
+                "content": "没看准对手先平铺。确定对面主 C 在哪边后，再开门让奇亚娜和伊芙琳同侧切入，另一侧拉走前排。"
               }
             }
           ]
@@ -33690,11 +33826,11 @@
         {
           "id": "renegade-qiyana-evelynn-plan-lv7",
           "type": "text",
-          "text": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+          "text": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。",
           "elements": [
             {
               "text_run": {
-                "content": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。"
+                "content": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。"
               }
             }
           ]
@@ -33907,7 +34043,7 @@
           "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
           "name": "六级 · 三追目标",
           "category": "待分类",
-          "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+          "notes": "先搜两星奇亚娜和酒桶。能开三合奏就换下奎桑提，开不出就留他护住前排。",
           "revision": 1,
           "updatedAt": "2026-12-04T23:25:03Z",
           "sectionId": "renegade-qiyana-evelynn",
@@ -33972,7 +34108,7 @@
           "id": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
           "name": "七级 · 补男枪",
           "category": "待分类",
-          "notes": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+          "notes": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。",
           "revision": 1,
           "updatedAt": "2026-12-06T14:56:29Z",
           "sectionId": "renegade-qiyana-evelynn",
@@ -34380,7 +34516,7 @@
         "id": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
         "name": "六级 · 三追目标",
         "category": "待分类",
-        "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+        "notes": "先搜两星奇亚娜和酒桶。能开三合奏就换下奎桑提，开不出就留他护住前排。",
         "revision": 1,
         "updatedAt": "2026-12-04T23:25:03Z",
         "sectionId": "renegade-qiyana-evelynn",
@@ -34456,13 +34592,13 @@
           {
             "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
             "name": "六级 · 三追目标",
-            "notes": "六级先把奇亚娜和酒桶搜到两星。奇亚娜先追三，酒桶一起留；伊芙琳有对子或来得多再留牌。",
+            "notes": "先搜两星奇亚娜和酒桶。能开三合奏就换下奎桑提，开不出就留他护住前排。",
             "boardRole": "stage"
           },
           {
             "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
             "name": "七级 · 补男枪",
-            "notes": "七级补格雷福斯稳血。伊芙琳差得多就上八补阿萝拉。",
+            "notes": "七级优先凑三合奏，凑不齐就补男枪稳血。伊芙琳差得多，直接上八补阿萝拉。",
             "boardRole": "stage",
             "parentTeamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0"
           },
@@ -37496,11 +37632,11 @@
         {
           "id": "juggernaut-taliyah-unlock-taliyah",
           "type": "bullet",
-          "text": "让 1–5 费各一名站进海之歌乐器强化格打一轮解锁岩雀，五费优先用蔚。",
+          "text": "让 1–5 费各一名棋子站进海之歌乐器强化格打一轮，解锁岩雀。五费谁先来就用谁。",
           "elements": [
             {
               "text_run": {
-                "content": "让 1–5 费各一名站进海之歌乐器强化格打一轮解锁岩雀，五费优先用蔚。"
+                "content": "让 1–5 费各一名棋子站进海之歌乐器强化格打一轮，解锁岩雀。五费谁先来就用谁。"
               }
             }
           ]
@@ -37520,11 +37656,11 @@
         {
           "id": "juggernaut-taliyah-level-nine",
           "type": "bullet",
-          "text": "拿到视界专注就给岩雀，搭配青龙刀和鬼书，法爆留给悠米。",
+          "text": "法装优先给岩雀和悠米。悠米先做蓝霸符、法爆，第三件看散件，不用等帽子。岩雀有视界专注时，另外两件配青龙刀和鬼书。",
           "elements": [
             {
               "text_run": {
-                "content": "拿到视界专注就给岩雀，搭配青龙刀和鬼书，法爆留给悠米。"
+                "content": "法装优先给岩雀和悠米。悠米先做蓝霸符、法爆，第三件看散件，不用等帽子。岩雀有视界专注时，另外两件配青龙刀和鬼书。"
               }
             }
           ]
@@ -37532,11 +37668,11 @@
         {
           "id": "juggernaut-taliyah-position",
           "type": "text",
-          "text": "六主宰没搜齐时，用四主宰加两星打工卡稳血。",
+          "text": "六主宰没凑齐时，先用四主宰加两星打工卡稳血。第六个主宰不挑人，八级用艾克就行。",
           "elements": [
             {
               "text_run": {
-                "content": "六主宰没搜齐时，用四主宰加两星打工卡稳血。"
+                "content": "六主宰没凑齐时，先用四主宰加两星打工卡稳血。第六个主宰不挑人，八级用艾克就行。"
               }
             }
           ]
@@ -37557,11 +37693,11 @@
         {
           "id": "juggernaut-taliyah-mel-copy",
           "type": "text",
-          "text": "八级稳血再上九。弗拉基米尔和安妮开双法，蔚换下艾克保六主宰。",
+          "text": "八级稳血再上九，补吸血鬼，和安妮开双法。第六个主宰不用专门搜蔚。吸血鬼拿剩下的回蓝装、法爆、大天使，也可以直接带偷偷。如果吸血鬼先到两星，悠米还没满装，后续法装可以先给他。",
           "elements": [
             {
               "text_run": {
-                "content": "八级稳血再上九。弗拉基米尔和安妮开双法，蔚换下艾克保六主宰。"
+                "content": "八级稳血再上九，补吸血鬼，和安妮开双法。第六个主宰不用专门搜蔚。吸血鬼拿剩下的回蓝装、法爆、大天使，也可以直接带偷偷。如果吸血鬼先到两星，悠米还没满装，后续法装可以先给他。"
               }
             }
           ]
@@ -37647,11 +37783,11 @@
         {
           "id": "juggernaut-taliyah-lv8-loadout",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n悠米第三件也可再补一把大天使之杖。",
+          "text": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n悠米第三件也可再补一把大天使之杖。"
+                "content": "棋盘配装 · 八级 · 六主宰成型\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。"
               }
             }
           ]
@@ -37659,11 +37795,11 @@
         {
           "id": "juggernaut-taliyah-lv9-mel-loadout",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。",
+          "text": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。\n弗拉基米尔接余下法装。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、珠光护手、灭世者的死亡之帽。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。大天使之杖、海克斯科技枪刃、珠光护手。\n弗拉基米尔接余下法装。\n悠米第三件也可再补一把大天使之杖。"
+                "content": "棋盘配装 · 九级 · 双法吸血鬼\n主C：塔莉垭。朔极之矛、莫雷洛秘典、虚空之杖。\n主坦：扎克。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。蓝霸符、珠光护手、灭世者的死亡之帽。\n弗拉基米尔接余下法装。"
               }
             }
           ]
@@ -37698,23 +37834,23 @@
         "sectionId": "juggernaut-taliyah",
         "name": "八级 · 六主宰成型",
         "category": "高费阵容",
-        "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+        "notes": "安妮站砂槌右边。岩雀一星先拿法装，扎克两星再拿肉装。第六个主宰先用艾克，其他主宰也行。",
         "pieces": [
           {
             "instanceId": "7ef5e87f-7a9e-4055-9992-6b66512a0b22",
             "unitId": "taliyah",
-            "position": 27,
+            "position": 18,
             "stars": 1,
             "items": [
               "TFT_Item_SpearOfShojin",
-              "TFT_Item_JeweledGauntlet",
-              "TFT_Item_RabadonsDeathcap"
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_StatikkShiv"
             ]
           },
           {
             "instanceId": "f98f622f-37a9-443d-bc02-328f7e062431",
             "unitId": "zac",
-            "position": 5,
+            "position": 4,
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
@@ -37725,12 +37861,12 @@
           {
             "instanceId": "aef52139-feb4-4554-8043-ab62afbe2e70",
             "unitId": "yuumi",
-            "position": 26,
+            "position": 27,
             "stars": 2,
             "items": [
-              "TFT_Item_ArchangelsStaff",
-              "TFT_Item_HextechGunblade",
-              "TFT_Item_JeweledGauntlet"
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
             ]
           },
           {
@@ -37743,34 +37879,34 @@
           {
             "instanceId": "ed1c3233-49f3-4b34-83a3-f8d90aa87813",
             "unitId": "yorick",
-            "position": 1,
+            "position": 9,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "39e98c96-2726-492c-931a-53f503bac476",
             "unitId": "taric",
-            "position": 8,
+            "position": 21,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "90a9f93c-50db-407c-8190-ce28553c9f89",
             "unitId": "annie",
-            "position": 10,
+            "position": 11,
             "stars": 2,
             "items": []
           },
           {
             "instanceId": "5353ac44-6397-4479-9096-dd24ae2e8619",
             "unitId": "ekko",
-            "position": 12,
+            "position": 17,
             "stars": 2,
             "items": []
           }
         ],
         "instrumentPositions": {
-          "maracas": 20
+          "maracas": 10
         },
         "revision": 1,
         "updatedAt": "2026-11-29T06:02:33.269Z",
@@ -37788,23 +37924,23 @@
           "sectionId": "juggernaut-taliyah",
           "name": "八级 · 六主宰成型",
           "category": "高费阵容",
-          "notes": "岩雀一星先接法装，扎克两星接肉。六主宰没质量就先上四主宰，血量稳住再升九。",
+          "notes": "安妮站砂槌右边。岩雀一星先拿法装，扎克两星再拿肉装。第六个主宰先用艾克，其他主宰也行。",
           "pieces": [
             {
               "instanceId": "7ef5e87f-7a9e-4055-9992-6b66512a0b22",
               "unitId": "taliyah",
-              "position": 27,
+              "position": 18,
               "stars": 1,
               "items": [
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
               ]
             },
             {
               "instanceId": "f98f622f-37a9-443d-bc02-328f7e062431",
               "unitId": "zac",
-              "position": 5,
+              "position": 4,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -37815,12 +37951,12 @@
             {
               "instanceId": "aef52139-feb4-4554-8043-ab62afbe2e70",
               "unitId": "yuumi",
-              "position": 26,
+              "position": 27,
               "stars": 2,
               "items": [
-                "TFT_Item_ArchangelsStaff",
-                "TFT_Item_HextechGunblade",
-                "TFT_Item_JeweledGauntlet"
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
@@ -37833,34 +37969,34 @@
             {
               "instanceId": "ed1c3233-49f3-4b34-83a3-f8d90aa87813",
               "unitId": "yorick",
-              "position": 1,
+              "position": 9,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "39e98c96-2726-492c-931a-53f503bac476",
               "unitId": "taric",
-              "position": 8,
+              "position": 21,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "90a9f93c-50db-407c-8190-ce28553c9f89",
               "unitId": "annie",
-              "position": 10,
+              "position": 11,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "5353ac44-6397-4479-9096-dd24ae2e8619",
               "unitId": "ekko",
-              "position": 12,
+              "position": 17,
               "stars": 2,
               "items": []
             }
           ],
           "instrumentPositions": {
-            "maracas": 20
+            "maracas": 10
           },
           "revision": 1,
           "updatedAt": "2026-11-29T06:02:33.269Z",
@@ -37877,17 +38013,17 @@
           "sectionId": "juggernaut-taliyah",
           "name": "九级 · 双法吸血鬼",
           "category": "高费阵容",
-          "notes": "九级上弗拉基米尔，与安妮开双法。蔚换下艾克维持六主宰。",
+          "notes": "吸血鬼站到砂槌右边，安妮挪到第三排最左边。蔚来了可以换艾克，没来就留艾克。",
           "pieces": [
             {
               "instanceId": "8f6c5380-a3aa-4838-a64b-c09dcf18fe05",
               "unitId": "taliyah",
-              "position": 27,
+              "position": 18,
               "stars": 2,
               "items": [
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_JeweledGauntlet",
-                "TFT_Item_RabadonsDeathcap"
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
               ]
             },
             {
@@ -37904,46 +38040,46 @@
             {
               "instanceId": "7c9e3db8-c3a2-4021-9456-eccb5dc55b18",
               "unitId": "yuumi",
-              "position": 26,
+              "position": 27,
               "stars": 2,
               "items": [
-                "TFT_Item_ArchangelsStaff",
-                "TFT_Item_HextechGunblade",
-                "TFT_Item_JeweledGauntlet"
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
               ]
             },
             {
               "instanceId": "68e3c39e-a664-4bed-ad8b-c8d70655c3d5",
               "unitId": "braum",
-              "position": 0,
+              "position": 3,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "0d431d4e-e08c-4550-8a51-cbfa0f10986e",
               "unitId": "yorick",
-              "position": 1,
+              "position": 9,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "ad971167-43b1-45cb-a4b6-3f2922843fe2",
               "unitId": "taric",
-              "position": 2,
+              "position": 21,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "f9390057-baf1-4137-990f-0547b67f8bb8",
               "unitId": "annie",
-              "position": 3,
+              "position": 14,
               "stars": 2,
               "items": []
             },
             {
               "instanceId": "72147b26-0737-4aed-9188-e7b820d92678",
               "unitId": "vi",
-              "position": 13,
+              "position": 17,
               "stars": 2,
               "items": [
                 "TFT_Item_ThiefsGloves"
@@ -37952,8 +38088,8 @@
             {
               "instanceId": "f917ed83-103c-4d8a-b8cb-98f713f0de8e",
               "unitId": "vladimir",
-              "position": 19,
-              "stars": 1,
+              "position": 11,
+              "stars": 2,
               "items": [
                 "TFT_Item_BlueBuff",
                 "TFT_Item_JeweledGauntlet",
@@ -37968,7 +38104,7 @@
             }
           ],
           "instrumentPositions": {
-            "maracas": 20
+            "maracas": 10
           },
           "revision": 1,
           "updatedAt": "2026-11-29T06:02:33.269Z",
