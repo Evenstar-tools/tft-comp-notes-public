@@ -2,7 +2,7 @@ import { itemMap } from "@/data";
 import { publicItemGuideUses } from "@/server/item-guide-uses";
 
 export const dynamic = "force-static";
-export const revalidate = 600;
+export const revalidate = 300;
 
 // Generate on first read, never from a build worker's repository-only copy.
 export function generateStaticParams() { return []; }

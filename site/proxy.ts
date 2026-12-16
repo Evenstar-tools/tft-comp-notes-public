@@ -35,10 +35,8 @@ function routeRead(request: NextRequest) {
   return dest ? NextResponse.rewrite(new URL(dest, request.url)) : NextResponse.next();
 }
 
+// Match only pages that can actually be rewritten. A catch-all with cookie
+// predicates still puts static library requests in the edge routing path.
 export const config = {
-  matcher: [
-    "/", "/guides/:id", "/combos", "/traits/medley", "/updates",
-    { source: "/((?!api/|_next/|.*\\..*).*)", has: [{ type: "cookie", key: "tft_session" }], missing: [{ type: "cookie", key: "tft_check_session" }] },
-    { source: "/((?!api/|_next/|.*\\..*).*)", has: [{ type: "cookie", key: "tft_owner_session" }], missing: [{ type: "cookie", key: "tft_check_session" }] },
-  ],
+  matcher: ["/", "/guides/:id", "/combos", "/traits/medley", "/updates"],
 };

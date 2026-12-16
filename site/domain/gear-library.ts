@@ -19,7 +19,7 @@ export type GearFilters = { query: string; order: GearOrder; excluded: readonly 
 export const maxExcludedWearers = 4;
 export type GearPageParams = {
   q?: string; order?: string; sort?: string; exclude?: string; wearer?: string;
-  item?: string; view?: string; unit?: string; trait?: string; from?: string; builds?: string; parts?: string;
+  item?: string; view?: string; unit?: string; trait?: string; from?: string; builds?: string; parts?: string; stats?: string;
 };
 export type ItemGuideUse = {
   sectionId: string; teamId: string; title: string; boardName: string; unitId: string; boardUnitIds: string[];

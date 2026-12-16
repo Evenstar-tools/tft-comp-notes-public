@@ -4,7 +4,7 @@ import { publicHomeQueries } from "@/domain/public-read";
 import { requirePublicRead } from "@/server/render-publication";
 
 export const dynamic = "force-static";
-export const revalidate = 600;
+export const revalidate = 300;
 export function generateStaticParams() { return []; }
 
 export default async function PublicHome({ params }: { params: Promise<{ view: string }> }) {

@@ -23,8 +23,8 @@ export function useStatPeriod() {
 
 // For statically rendered pages: reads ?stats= after mount instead of through
 // useSearchParams, which would force the whole page to render on the client.
-export function useClientStatPeriod() {
-  const [id, setId] = useState<string | null>(null);
+export function useClientStatPeriod(initialId?: string) {
+  const [id, setId] = useState<string | null>(initialId ?? null);
   useEffect(() => {
     const read = () => setId(new URLSearchParams(window.location.search).get("stats"));
     read();
