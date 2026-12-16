@@ -106,12 +106,12 @@
       ],
       "sampleScope": "五离子火花 · 格温三件装备 · 希瓦娜和金克丝同场 · 不限结算人口",
       "sampleNote": "五离子火花，格温三件装备，希瓦娜和金克丝同场。",
-      "games": 91,
+      "games": 95,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_IonicSpark19_2&unit=DA_Gwen19-1_.%2A_3&unit=DA_Jinx19-1&unit=DA_Shyvana19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        15,
-        16,
-        16,
+        17,
+        17,
+        17,
         20,
         12,
         5,
@@ -119,9 +119,9 @@
         2
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.47,
-      "topFourRate": 0.7362637362637363,
-      "winRate": 0.16483516483516483
+      "mean": 3.4,
+      "topFourRate": 0.7473684210526316,
+      "winRate": 0.17894736842105263
     },
     {
       "sectionId": "sample-block-0051",
@@ -180,22 +180,22 @@
       ],
       "population": 8,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 392,
+      "games": 399,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        5,
-        7,
+        6,
+        8,
         28,
         37,
-        83,
-        91,
-        80,
-        61
+        84,
+        92,
+        81,
+        63
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.77,
-      "topFourRate": 0.19642857142857142,
-      "winRate": 0.012755102040816327
+      "mean": 5.76,
+      "topFourRate": 0.19799498746867167,
+      "winRate": 0.015037593984962405
     },
     {
       "sectionId": "sample-block-0275",
@@ -632,21 +632,21 @@
       "sampleNote": "三名核心棋子同场，星级、装备和羁绊档位不限。",
       "placementCounts": [
         54,
-        38,
+        39,
         24,
         33,
         48,
-        47,
+        48,
         55,
-        58
+        59
       ],
-      "games": 357,
+      "games": 360,
       "observedOn": "2026-12-16",
-      "mean": 4.775910364145658,
-      "topFourRate": 0.4173669467787115,
-      "winRate": 0.15126050420168066,
+      "mean": 4.780555555555556,
+      "topFourRate": 0.4166666666666667,
+      "winRate": 0.15,
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-0420",
@@ -738,15 +738,15 @@
         7,
         16,
         22,
-        15,
+        16,
         13,
         1
       ],
-      "games": 85,
+      "games": 86,
       "observedOn": "2026-12-16",
-      "mean": 4.74,
-      "topFourRate": 0.4,
-      "winRate": 0.03529411764705882
+      "mean": 4.76,
+      "topFourRate": 0.3953488372093023,
+      "winRate": 0.03488372093023256
     },
     {
       "roster": [
@@ -840,7 +840,7 @@
         "yorick"
       ],
       "population": 8,
-      "games": 12,
+      "games": 13,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&unit=DA_Yorick19-1&unit=DA_Locke19-1&unit=DA_Viego19-1&unit=DA_Olaf19-1&unit=DA_Mordekaiser19-1&unit=DA_Kayle19-1&unit=DA_Karthus19-1&unit=DA_Gnar19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
@@ -849,12 +849,12 @@
         2,
         2,
         3,
-        1,
+        2,
         3
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.83,
-      "topFourRate": 0.25,
+      "mean": 5.92,
+      "topFourRate": 0.23076923076923078,
       "winRate": 0.0
     },
     {
@@ -1578,24 +1578,24 @@
       "population": 7,
       "sampleScope": "全人口 · 萨勒芬妮同场 · K/DA 任意激活档",
       "systemSample": true,
-      "games": 1276,
+      "games": 1296,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6%2CDA_KDA19_7&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        290,
-        207,
-        136,
-        134,
-        116,
+        297,
+        211,
+        137,
+        137,
+        117,
         108,
-        125,
-        160
+        126,
+        163
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.9427899686520376,
-      "topFourRate": 0.6010971786833855,
-      "winRate": 0.22727272727272727,
+      "mean": 3.9328703703703702,
+      "topFourRate": 0.6033950617283951,
+      "winRate": 0.22916666666666666,
       "sampleNote": "K/DA 须激活，萨勒芬妮星级、装备件数和纹章佩戴人不限。",
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-0367",
@@ -1631,22 +1631,22 @@
       ],
       "population": 7,
       "sampleScope": "全人口 · 萨勒芬妮三件装（含本人携带 K/DA 纹章）· K/DA 任意激活档",
-      "games": 180,
+      "games": 184,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Seraphine19_Indie-1_.%2A_3&trait=DA_KDA19_1%2CDA_KDA19_2%2CDA_KDA19_3%2CDA_KDA19_4%2CDA_KDA19_5%2CDA_KDA19_6%2CDA_KDA19_7&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Seraphine19_Indie-1%26DA_KDA19_Emblem-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        31,
-        31,
+        32,
+        32,
         19,
-        11,
+        12,
         10,
         26,
         22,
-        30
+        31
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.411111111111111,
-      "topFourRate": 0.5111111111111111,
-      "winRate": 0.17222222222222222,
+      "mean": 4.396739130434782,
+      "topFourRate": 0.5163043478260869,
+      "winRate": 0.17391304347826086,
       "sampleNote": "萨勒芬妮本人携带 K/DA 纹章并带满三件，星级不限。",
       "featureOf": {
         "sectionId": "sample-block-0367",
@@ -1690,22 +1690,22 @@
       "sampleScope": "8级结算 · 4古典乐 · 烬两星三格装备、锤石两星 · 其余棋子不限 · 无纹章或额外人口",
       "sampleLabel": "8级核心均名",
       "detailOnly": true,
-      "games": 236,
+      "games": 240,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&emblem_count=0&tactician_item_count=0&duplicate_unit_count=0&trait=DA_Virtuosos19_2&unit=DA_Jhin19-1_2_3&unit=DA_Thresh19-1_2&level=8&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
         2,
         17,
         37,
-        41,
-        49,
+        43,
+        51,
         57,
         32
       ],
       "observedOn": "2026-12-16",
       "mean": 5.75,
-      "topFourRate": 0.24152542372881355,
-      "winRate": 0.00423728813559322
+      "topFourRate": 0.2375,
+      "winRate": 0.004166666666666667
     },
     {
       "conditions": {
@@ -1728,22 +1728,22 @@
       ],
       "population": 8,
       "sampleScope": "八级结算 · 固定八张 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 318,
+      "games": 324,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&trait=DA_Virtuosos19_2&trait=DA_Jazz19_1&unit=DA_Lucian19-1&unit=DA_Nasus19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Jhin19-1&unit=DA_Thresh19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
         1,
         18,
         40,
-        49,
-        62,
+        51,
+        64,
         78,
-        69
+        71
       ],
       "observedOn": "2026-12-16",
       "mean": 6.08,
-      "topFourRate": 0.18867924528301888,
-      "winRate": 0.0031446540880503146
+      "topFourRate": 0.18518518518518517,
+      "winRate": 0.0030864197530864196
     },
     {
       "conditions": {
@@ -2688,19 +2688,22 @@
       ],
       "population": 9,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 0,
+      "games": 1,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Graves19-1&unit=DA_Aurora19-1&unit=DA_Qiyana19-1&unit=DA_Vi19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&unit=DA_Evelynn19-1&unit=DA_Taric19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         0,
-        0,
+        1,
         0,
         0,
         0,
         0,
         0
       ],
-      "observedOn": "2026-12-16"
+      "observedOn": "2026-12-16",
+      "mean": 3.0,
+      "topFourRate": 1.0,
+      "winRate": 0.0
     },
     {
       "conditions": {
@@ -2790,7 +2793,7 @@
       ],
       "population": 8,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 11,
+      "games": 12,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Yorick19-1&unit=DA_Locke19-1&unit=DA_Viego19-1&unit=DA_Olaf19-1&unit=DA_Kayle19-1&unit=DA_Karthus19-1&unit=DA_Gnar19-1&unit=DA_Mordekaiser19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
@@ -2799,12 +2802,12 @@
         1,
         2,
         3,
-        1,
+        2,
         3
       ],
       "observedOn": "2026-12-16",
-      "mean": 6.0,
-      "topFourRate": 0.18181818181818182,
+      "mean": 6.08,
+      "topFourRate": 0.16666666666666666,
       "winRate": 0.0
     },
     {
@@ -3302,7 +3305,7 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定名单 · 星级不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 344,
+      "games": 347,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&trait=DA_DemonVision19_1&trait=DA_Jazz19_1&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Swain19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         4,
@@ -3310,14 +3313,14 @@
         29,
         50,
         67,
-        48,
-        79,
+        50,
+        80,
         53
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.58,
-      "topFourRate": 0.2819767441860465,
-      "winRate": 0.011627906976744186
+      "mean": 5.59,
+      "topFourRate": 0.27953890489913547,
+      "winRate": 0.011527377521613832
     },
     {
       "conditions": {
@@ -3387,8 +3390,8 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        23,
-        43,
+        25,
+        45,
         27,
         16,
         16,
@@ -3396,11 +3399,11 @@
         1,
         2
       ],
-      "games": 133,
+      "games": 137,
       "observedOn": "2026-12-16",
-      "mean": 2.91,
-      "topFourRate": 0.8195488721804511,
-      "winRate": 0.17293233082706766
+      "mean": 2.87,
+      "topFourRate": 0.8248175182481752,
+      "winRate": 0.18248175182481752
     },
     {
       "sectionId": "sample-block-1090",
@@ -3468,22 +3471,22 @@
       ],
       "population": 8,
       "sampleScope": "八张核心同场 · 结算等级、星级与装备不限",
-      "games": 790,
+      "games": 802,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Swain19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        73,
-        124,
-        136,
-        121,
-        114,
-        69,
-        90,
+        75,
+        126,
+        138,
+        122,
+        116,
+        71,
+        91,
         63
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.22,
-      "topFourRate": 0.5746835443037974,
-      "winRate": 0.09240506329113925
+      "mean": 4.21,
+      "topFourRate": 0.5748129675810474,
+      "winRate": 0.09351620947630923
     },
     {
       "conditions": {
@@ -3507,22 +3510,22 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定名单 · 星级与装备不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 221,
+      "games": 224,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&trait=DA_Jazz19_2&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Galio19-1&unit=DA_Jinx19-1&unit=DA_Lucian19-1&unit=DA_Mel19-1&unit=DA_Shyvana19-1&unit=DA_Smeech19-1&unit=DA_Yuumi19-1&duplicate_unit_count=0&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         23,
         40,
-        51,
-        46,
+        52,
+        47,
         35,
         20,
-        6,
+        7,
         0
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.52,
-      "topFourRate": 0.7239819004524887,
-      "winRate": 0.10407239819004525
+      "mean": 3.53,
+      "topFourRate": 0.7232142857142857,
+      "winRate": 0.10267857142857142
     },
     {
       "conditions": {
@@ -3545,22 +3548,22 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定名单 · 星级与装备不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 334,
+      "games": 341,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&trait=DA_Jazz19_1&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Galio19-1&unit=DA_Jinx19-1&unit=DA_Lucian19-1&unit=DA_Mel19-1&unit=DA_Shyvana19-1&unit=DA_Yuumi19-1&duplicate_unit_count=0&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         3,
         4,
         17,
         41,
-        61,
-        70,
+        65,
+        72,
         69,
-        69
+        70
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.95,
-      "topFourRate": 0.19461077844311378,
-      "winRate": 0.008982035928143712
+      "mean": 5.94,
+      "topFourRate": 0.1906158357771261,
+      "winRate": 0.008797653958944282
     },
     {
       "conditions": {
@@ -3628,22 +3631,22 @@
       ],
       "population": 8,
       "sampleScope": "八张指定棋子同场（含加里奥、梅尔、悠米） · 结算等级、星级与装备不限",
-      "games": 907,
+      "games": 922,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Annie19-1&unit=DA_Braum19-1&unit=DA_Galio19-1&unit=DA_Jinx19-1&unit=DA_Lucian19-1&unit=DA_Mel19-1&unit=DA_Shyvana19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         86,
         92,
-        128,
-        140,
-        149,
         131,
-        98,
-        83
+        141,
+        153,
+        135,
+        100,
+        84
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.51,
-      "topFourRate": 0.49173098125689085,
-      "winRate": 0.09481808158765159
+      "mean": 4.53,
+      "topFourRate": 0.4880694143167028,
+      "winRate": 0.09327548806941431
     },
     {
       "sectionId": "juggernaut-graves",
@@ -3670,7 +3673,7 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定名单 · 星级与装备不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 210,
+      "games": 216,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&trait=DA_Juggernaut19_2&trait=DA_OceanSong19_1&trait=DA_DemonVision19_1&trait=DA_Renegade19_1&unit=DA_Gnar19-1&unit=DA_Graves19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Taric19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&duplicate_unit_count=0&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         2,
@@ -3678,14 +3681,14 @@
         9,
         22,
         33,
-        49,
-        45,
-        48
+        51,
+        47,
+        50
       ],
       "observedOn": "2026-12-16",
-      "mean": 6.09,
-      "topFourRate": 0.16666666666666666,
-      "winRate": 0.009523809523809525
+      "mean": 6.12,
+      "topFourRate": 0.16203703703703703,
+      "winRate": 0.009259259259259259
     },
     {
       "sectionId": "juggernaut-graves",
@@ -3713,22 +3716,22 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定名单 · 星级与装备不限 · 无重复弈子 · 纹章与人口装不限",
-      "games": 415,
+      "games": 427,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&trait=DA_Juggernaut19_2&trait=DA_OceanSong19_1&trait=DA_DemonVision19_1&trait=DA_Renegade19_1&unit=DA_Gnar19-1&unit=DA_Graves19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Taric19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&duplicate_unit_count=0&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        42,
-        86,
-        92,
-        70,
-        51,
-        47,
-        18,
+        44,
+        87,
+        96,
+        72,
+        52,
+        48,
+        19,
         9
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.63,
-      "topFourRate": 0.6987951807228916,
-      "winRate": 0.10120481927710843
+      "mean": 3.62,
+      "topFourRate": 0.7002341920374707,
+      "winRate": 0.10304449648711944
     },
     {
       "sectionId": "juggernaut-graves",
@@ -3755,22 +3758,22 @@
       ],
       "population": 5,
       "sampleScope": "五张核心同场 · 4 主宰 · 结算等级、星级与装备不限",
-      "games": 1256,
+      "games": 1287,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_2&unit=DA_Graves19-1&unit=DA_Pyke19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        136,
-        204,
-        204,
-        172,
-        153,
-        158,
-        120,
-        109
+        140,
+        208,
+        209,
+        176,
+        156,
+        163,
+        123,
+        112
       ],
       "observedOn": "2026-12-16",
       "mean": 4.2,
-      "topFourRate": 0.5700636942675159,
-      "winRate": 0.10828025477707007
+      "topFourRate": 0.5695415695415695,
+      "winRate": 0.10878010878010878
     },
     {
       "sectionId": "sample-block-1180",
@@ -3900,22 +3903,22 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 双电子 · 泽丽两星与蒙多同场",
-      "games": 226,
+      "games": 231,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&trait=DA_EDM19_1&unit=DA_Zeri19-1_2&unit=DA_DrMundo19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         17,
         21,
         27,
-        29,
+        31,
         39,
-        37,
+        39,
         33,
-        23
+        24
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.81,
-      "topFourRate": 0.415929203539823,
-      "winRate": 0.0752212389380531
+      "mean": 4.83,
+      "topFourRate": 0.4155844155844156,
+      "winRate": 0.0735930735930736
     },
     {
       "sectionId": "sample-block-0235",
@@ -3935,23 +3938,23 @@
       "population": 9,
       "sampleScope": "全人口 · 双电子 · 泽丽同场 · 星级、装备与纹章不限",
       "systemSample": true,
-      "games": 701,
+      "games": 717,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_EDM19_1&unit=DA_Zeri19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        164,
-        99,
-        69,
-        57,
-        68,
-        59,
+        170,
         100,
-        85
+        70,
+        59,
+        68,
+        61,
+        101,
+        88
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.095577746077033,
-      "topFourRate": 0.5549215406562055,
-      "winRate": 0.23395149786019973,
-      "totalFinishes": 18968
+      "mean": 4.0906555090655505,
+      "topFourRate": 0.5564853556485355,
+      "winRate": 0.23709902370990238,
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-0275",
@@ -3988,25 +3991,25 @@
       ],
       "population": 9,
       "sampleScope": "全人口 · 3 五杀、2–4 爵士 · 凯尔、梅尔、约里克同场 · 史密奇、星级、装备与纹章不限",
-      "games": 1116,
+      "games": 1136,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Pentakill19_1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        87,
-        146,
-        194,
-        164,
-        187,
-        143,
-        110,
-        85
+        88,
+        150,
+        197,
+        167,
+        190,
+        145,
+        112,
+        87
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.354838709677419,
-      "topFourRate": 0.5295698924731183,
-      "winRate": 0.07795698924731183,
+      "mean": 4.354753521126761,
+      "topFourRate": 0.5299295774647887,
+      "winRate": 0.07746478873239436,
       "sampleNote": "八级以双爵士稳血，三爵士与史密奇成型局保留在全人口样本内。",
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "conditions": {
@@ -4046,25 +4049,25 @@
       ],
       "population": 8,
       "sampleScope": "全人口 · 至少 2 爵士、3 摇滚恶魔 · 阿萝拉、阿利斯塔同场 · 星级、装备与纹章不限",
-      "games": 834,
+      "games": 847,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_DemonVision19_1%2CDA_DemonVision19_2%2CDA_DemonVision19_3%2CDA_DemonVision19_4&unit=DA_Alistar19-1&unit=DA_Aurora19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        82,
-        126,
-        138,
-        124,
-        116,
-        72,
-        102,
+        84,
+        129,
+        140,
+        125,
+        118,
+        74,
+        103,
         74
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.270983213429257,
-      "topFourRate": 0.5635491606714629,
-      "winRate": 0.09832134292565947,
+      "mean": 4.260920897284533,
+      "topFourRate": 0.564344746162928,
+      "winRate": 0.09917355371900827,
       "sectionId": "sample-block-1090",
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "roster": [
@@ -4078,7 +4081,7 @@
         "swain"
       ],
       "population": 8,
-      "games": 356,
+      "games": 359,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alistar19-1&unit=DA_Aurora19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Pyke19-1&unit=DA_Swain19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         4,
@@ -4086,14 +4089,14 @@
         30,
         52,
         69,
-        51,
-        80,
+        53,
+        81,
         55
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.57,
-      "topFourRate": 0.28370786516853935,
-      "winRate": 0.011235955056179775
+      "mean": 5.58,
+      "topFourRate": 0.28133704735376047,
+      "winRate": 0.011142061281337047
     },
     {
       "sectionId": "sample-block-0219",
@@ -4115,22 +4118,22 @@
       ],
       "population": 8,
       "sampleScope": "8级固定8人 · 3迅击鼓手三摇滚恶魔洛克 · 纹章与人口装不限 · 无重复棋子",
-      "games": 392,
+      "games": 399,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=8&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        5,
-        7,
+        6,
+        8,
         28,
         37,
-        83,
-        91,
-        80,
-        61
+        84,
+        92,
+        81,
+        63
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.77,
-      "topFourRate": 0.19642857142857142,
-      "winRate": 0.012755102040816327
+      "mean": 5.76,
+      "topFourRate": 0.19799498746867167,
+      "winRate": 0.015037593984962405
     },
     {
       "sectionId": "sample-block-0219",
@@ -4153,22 +4156,22 @@
       ],
       "population": 9,
       "sampleScope": "9级固定9人 · 补芮尔上限 · 纹章与人口装不限 · 无重复棋子",
-      "games": 106,
+      "games": 109,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Kayle19-1&unit=DA_Locke19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Swain19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
-        14,
+        15,
         35,
         28,
-        12,
-        9,
+        13,
+        10,
         4,
         3
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.89,
-      "topFourRate": 0.7358490566037735,
-      "winRate": 0.009433962264150943
+      "mean": 3.9,
+      "topFourRate": 0.7247706422018348,
+      "winRate": 0.009174311926605505
     },
     {
       "sectionId": "true-damage-akali",
@@ -4196,22 +4199,22 @@
       ],
       "population": 9,
       "sampleScope": "五真实伤害五核同场 · 阿卡丽·真实伤害、亚索、艾克、凯南、赛娜 · 不限结算人口",
-      "games": 151,
+      "games": 155,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Akali_TrueDamage19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         28,
         21,
         30,
         17,
-        21,
-        12,
+        23,
+        14,
         11,
         11
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.77,
-      "topFourRate": 0.6357615894039735,
-      "winRate": 0.18543046357615894
+      "mean": 3.82,
+      "topFourRate": 0.6193548387096774,
+      "winRate": 0.18064516129032257
     },
     {
       "sectionId": "true-damage-akali",
@@ -4278,7 +4281,7 @@
       ],
       "population": 9,
       "sampleScope": "4法师 · 梅尔、弗拉基米尔与芮尔同场",
-      "games": 5,
+      "games": 6,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Arcanist19_2&unit=DA_Mel19-1&unit=DA_Vladimir19-1&unit=DA_Rell19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
@@ -4288,12 +4291,12 @@
         0,
         1,
         0,
-        3
+        4
       ],
       "observedOn": "2026-12-16",
-      "mean": 6.2,
-      "topFourRate": 0.2,
-      "winRate": 0.2
+      "mean": 6.5,
+      "topFourRate": 0.16666666666666666,
+      "winRate": 0.16666666666666666
     },
     {
       "sectionId": "arcanist-mel-vladimir",
@@ -4629,10 +4632,10 @@
       ],
       "population": 7,
       "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 88,
+      "games": 89,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        17,
+        18,
         15,
         12,
         12,
@@ -4642,9 +4645,9 @@
         6
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.9,
-      "topFourRate": 0.6363636363636364,
-      "winRate": 0.19318181818181818
+      "mean": 3.87,
+      "topFourRate": 0.6404494382022472,
+      "winRate": 0.20224719101123595
     },
     {
       "sectionId": "true-damage-senna",
@@ -4686,10 +4689,10 @@
       ],
       "population": 7,
       "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 88,
+      "games": 89,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        17,
+        18,
         15,
         12,
         12,
@@ -4699,9 +4702,9 @@
         6
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.9,
-      "topFourRate": 0.6363636363636364,
-      "winRate": 0.19318181818181818
+      "mean": 3.87,
+      "topFourRate": 0.6404494382022472,
+      "winRate": 0.20224719101123595
     },
     {
       "sectionId": "true-damage-senna",
@@ -4744,10 +4747,10 @@
       ],
       "population": 8,
       "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 88,
+      "games": 89,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        17,
+        18,
         15,
         12,
         12,
@@ -4757,9 +4760,9 @@
         6
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.9,
-      "topFourRate": 0.6363636363636364,
-      "winRate": 0.19318181818181818
+      "mean": 3.87,
+      "topFourRate": 0.6404494382022472,
+      "winRate": 0.20224719101123595
     },
     {
       "sectionId": "true-damage-senna",
@@ -5074,10 +5077,10 @@
       ],
       "population": 9,
       "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 88,
+      "games": 89,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        17,
+        18,
         15,
         12,
         12,
@@ -5087,9 +5090,9 @@
         6
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.9,
-      "topFourRate": 0.6363636363636364,
-      "winRate": 0.19318181818181818
+      "mean": 3.87,
+      "topFourRate": 0.6404494382022472,
+      "winRate": 0.20224719101123595
     },
     {
       "sectionId": "true-damage-senna",
@@ -5724,11 +5727,11 @@
       "population": 8,
       "sampleScope": "全人口 · 5 天才 · 拉克丝、玛尔扎哈同场 · 星级、装备与纹章不限",
       "systemSample": true,
-      "games": 137,
+      "games": 138,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Lux19-1&unit=DA_Malzahar19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         13,
-        15,
+        16,
         22,
         21,
         14,
@@ -5737,10 +5740,10 @@
         13
       ],
       "observedOn": "2026-12-16",
-      "totalFinishes": 18968,
-      "mean": 4.547445255474453,
-      "topFourRate": 0.5182481751824818,
-      "winRate": 0.0948905109489051
+      "totalFinishes": 19328,
+      "mean": 4.528985507246377,
+      "topFourRate": 0.5217391304347826,
+      "winRate": 0.09420289855072464
     },
     {
       "sectionId": "ionic-prodigy-lux",
@@ -6161,12 +6164,12 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、梅尔同场 · 结算等级、星级与装备不限",
-      "games": 208,
+      "games": 209,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Mel19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         21,
         11,
-        19,
+        20,
         30,
         28,
         25,
@@ -6174,12 +6177,12 @@
         35
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.110576923076923,
-      "topFourRate": 0.3894230769230769,
-      "winRate": 0.10096153846153846,
+      "mean": 5.100478468899522,
+      "topFourRate": 0.3923444976076555,
+      "winRate": 0.10047846889952153,
       "sectionId": "sample-block-0854",
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "conditions": {
@@ -6204,25 +6207,25 @@
       ],
       "population": 8,
       "sampleScope": "阿狸、盖伦、蕾欧娜、悠米同场 · 结算等级、星级与装备不限",
-      "games": 755,
+      "games": 779,
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        121,
-        98,
-        79,
+        126,
+        101,
+        80,
+        100,
         96,
         93,
-        90,
-        90,
-        88
+        92,
+        91
       ],
       "sectionId": "yuumi-ahri",
       "systemSample": true,
       "observedOn": "2026-12-16",
-      "totalFinishes": 18968,
-      "mean": 4.340397350993378,
-      "topFourRate": 0.5218543046357615,
-      "winRate": 0.16026490066225166
+      "totalFinishes": 19328,
+      "mean": 4.33632862644416,
+      "topFourRate": 0.5224646983311938,
+      "winRate": 0.16174582798459564
     },
     {
       "sectionId": "yuumi-ahri",
@@ -6250,17 +6253,17 @@
         4,
         1,
         7,
-        25,
-        45,
-        54,
+        27,
+        47,
+        55,
         57,
-        60
+        63
       ],
-      "games": 253,
+      "games": 261,
       "observedOn": "2026-12-16",
-      "mean": 6.15,
-      "topFourRate": 0.14624505928853754,
-      "winRate": 0.015810276679841896
+      "mean": 6.14,
+      "topFourRate": 0.14942528735632185,
+      "winRate": 0.01532567049808429
     },
     {
       "sectionId": "sample-block-1020",
@@ -6911,22 +6914,22 @@
       "sampleNote": "核心分层：3五杀、2–4爵士，凯尔、梅尔、约里克同场。",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 430,
+      "games": 437,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Pentakill19_1&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        6,
         7,
+        8,
         31,
         42,
-        87,
-        98,
-        87,
-        72
+        88,
+        99,
+        88,
+        74
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.79,
-      "topFourRate": 0.2,
-      "winRate": 0.013953488372093023
+      "mean": 5.78,
+      "topFourRate": 0.20137299771167047,
+      "winRate": 0.016018306636155607
     },
     {
       "sectionId": "sample-block-0275",
@@ -6961,22 +6964,22 @@
       "sampleNote": "核心分层：3五杀 + 3爵士 + 史密奇、凯尔、梅尔、约里克同场（不限外挂与纹章）",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 90,
+      "games": 91,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&trait=DA_Pentakill19_1&trait=DA_Jazz19_2&unit=DA_Kayle19-1&unit=DA_Mel19-1&unit=DA_Yorick19-1&unit=DA_Smeech19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         7,
         18,
         24,
-        18,
+        19,
         18,
         3,
         2,
         0
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.43,
-      "topFourRate": 0.7444444444444445,
-      "winRate": 0.07777777777777778
+      "mean": 3.44,
+      "topFourRate": 0.7472527472527473,
+      "winRate": 0.07692307692307693
     },
     {
       "sectionId": "sample-block-0338",
@@ -7308,7 +7311,7 @@
       "mean": 3.9375,
       "topFourRate": 0.5625,
       "winRate": 0.25,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-1020",
@@ -7944,23 +7947,23 @@
       ],
       "sampleScope": "崔斯特、弗拉基米尔同场 · 不限结算人口、星级与装备 · 无重复棋子",
       "systemSample": true,
-      "games": 54,
+      "games": 57,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        12,
+        13,
         5,
-        5,
+        6,
         11,
-        8,
+        9,
         5,
         4,
         4
       ],
       "observedOn": "2026-12-16",
-      "totalFinishes": 18968,
-      "mean": 3.9074074074074074,
-      "topFourRate": 0.6111111111111112,
-      "winRate": 0.2222222222222222
+      "totalFinishes": 19328,
+      "mean": 3.8596491228070176,
+      "topFourRate": 0.6140350877192983,
+      "winRate": 0.22807017543859648
     },
     {
       "sectionId": "sample-block-1180",
@@ -7981,12 +7984,12 @@
         "vladimir"
       ],
       "sampleScope": "崔斯特、弗拉基米尔、史密奇、派克同场 · 不限结算人口、星级与装备 · 无重复棋子",
-      "games": 1,
+      "games": 2,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -7994,9 +7997,9 @@
         0
       ],
       "observedOn": "2026-12-16",
-      "mean": 1.0,
+      "mean": 2.0,
       "topFourRate": 1.0,
-      "winRate": 1.0,
+      "winRate": 0.5,
       "sampleNote": "四名核心棋子都已上场，用于看后期成型表现。",
       "detailOnly": true,
       "sampleLabel": "四卡成型对照"
@@ -8211,22 +8214,22 @@
       ],
       "population": 10,
       "sampleScope": "全人口解锁参考 · 3合奏、娑娜与史密奇同场 · 含幸存者偏差 · 纹章、人口装不限",
-      "games": 72,
+      "games": 78,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Collab19_1&unit=DA_Sona19-1&unit=DA_Smeech19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        44,
-        11,
+        47,
+        12,
         4,
         0,
         2,
         2,
-        7,
+        9,
         2
       ],
       "observedOn": "2026-12-16",
-      "mean": 2.29,
-      "topFourRate": 0.8194444444444444,
-      "winRate": 0.6111111111111112
+      "mean": 2.36,
+      "topFourRate": 0.8076923076923077,
+      "winRate": 0.6025641025641025
     },
     {
       "sectionId": "sample-block-0327",
@@ -8260,23 +8263,23 @@
       "sampleScope": "全人口 · 至少 3 海之歌 · 艾希、雷克顿同场 · 星级与装备不限",
       "sampleNote": "装备表现另按配装对照样本统计。",
       "systemSample": true,
-      "games": 190,
+      "games": 196,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&trait=DA_OceanSong19_1%2CDA_OceanSong19_2%2CDA_OceanSong19_3&unit=DA_Renekton19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        5,
+        6,
         18,
-        32,
+        33,
         21,
-        26,
+        30,
         32,
         32,
         24
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.0473684210526315,
-      "topFourRate": 0.4,
-      "winRate": 0.02631578947368421,
-      "totalFinishes": 18968
+      "mean": 5.01530612244898,
+      "topFourRate": 0.3979591836734694,
+      "winRate": 0.030612244897959183,
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-0122",
@@ -8500,17 +8503,17 @@
         1,
         6,
         7,
-        8,
+        9,
         18,
-        12,
+        14,
         17,
-        10
+        11
       ],
-      "games": 79,
+      "games": 83,
       "observedOn": "2026-12-16",
-      "mean": 5.41,
-      "topFourRate": 0.27848101265822783,
-      "winRate": 0.012658227848101266
+      "mean": 5.43,
+      "topFourRate": 0.27710843373493976,
+      "winRate": 0.012048192771084338
     },
     {
       "sectionId": "sample-block-0854",
@@ -8570,29 +8573,29 @@
       "population": 8,
       "sampleScope": "全人口 · 薇恩、德莱文、纳尔同场 · 排除三星德莱文",
       "systemSample": true,
-      "games": 231,
+      "games": 236,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Vayne19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
+        32,
         31,
         30,
-        29,
         28,
         31,
         28,
-        17,
-        37
+        18,
+        38
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.45021645021645,
-      "topFourRate": 0.5108225108225108,
-      "winRate": 0.1341991341991342,
+      "mean": 4.444915254237288,
+      "topFourRate": 0.5127118644067796,
+      "winRate": 0.13559322033898305,
       "queryParts": [
         {
           "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1&unit=DA_Gnar19-1&unit=DA_Vayne19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
           "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Draven19-1_3&unit=DA_Gnar19-1&unit=DA_Vayne19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
         }
       ],
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "juggernaut-trickshot-vayne",
@@ -8733,16 +8736,16 @@
         0,
         0,
         3,
-        2,
-        12,
+        3,
+        13,
         20,
         21,
         25
       ],
-      "games": 83,
+      "games": 85,
       "observedOn": "2026-12-16",
-      "mean": 6.55,
-      "topFourRate": 0.060240963855421686,
+      "mean": 6.51,
+      "topFourRate": 0.07058823529411765,
       "winRate": 0.0
     },
     {
@@ -8808,19 +8811,19 @@
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3_3&unit=DA_Lulu19-1&unit=DA_Annie19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         19,
-        46,
+        47,
         54,
-        69,
-        64,
-        62,
-        39,
+        71,
+        65,
+        63,
+        40,
         21
       ],
-      "games": 374,
+      "games": 380,
       "observedOn": "2026-12-16",
       "mean": 4.5,
-      "topFourRate": 0.5026737967914439,
-      "winRate": 0.05080213903743316,
+      "topFourRate": 0.5026315789473684,
+      "winRate": 0.05,
       "roster": [
         "annie",
         "ashe",
@@ -8868,19 +8871,19 @@
       "detailOnly": true,
       "placementCounts": [
         37,
-        80,
+        81,
         82,
-        83,
-        77,
-        73,
-        50,
+        85,
+        78,
+        74,
+        51,
         30
       ],
-      "games": 512,
+      "games": 518,
       "observedOn": "2026-12-16",
-      "mean": 4.27,
-      "topFourRate": 0.55078125,
-      "winRate": 0.072265625
+      "mean": 4.28,
+      "topFourRate": 0.5501930501930502,
+      "winRate": 0.07142857142857142
     },
     {
       "sectionId": "ocean-ashe-lulu",
@@ -8910,19 +8913,19 @@
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3&unit=DA_Lulu19-1_3&unit=DA_Annie19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         19,
-        42,
+        43,
         51,
-        63,
-        56,
-        52,
-        35,
+        65,
+        57,
+        54,
+        36,
         17
       ],
-      "games": 335,
+      "games": 342,
       "observedOn": "2026-12-16",
-      "mean": 4.42,
-      "topFourRate": 0.5223880597014925,
-      "winRate": 0.056716417910447764,
+      "mean": 4.43,
+      "topFourRate": 0.52046783625731,
+      "winRate": 0.05555555555555555,
       "roster": [
         "annie",
         "ashe",
@@ -8968,19 +8971,19 @@
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_OceanSong19_1&unit=DA_Ashe19-1_3&unit=DA_Lulu19-1_3&unit=DA_Annie19-1_3&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         19,
-        42,
+        43,
         50,
-        59,
-        50,
-        39,
-        29,
+        61,
+        51,
+        41,
+        30,
         10
       ],
-      "games": 298,
+      "games": 305,
       "observedOn": "2026-12-16",
-      "mean": 4.21,
-      "topFourRate": 0.5704697986577181,
-      "winRate": 0.06375838926174497,
+      "mean": 4.23,
+      "topFourRate": 0.5672131147540984,
+      "winRate": 0.06229508196721312,
       "roster": [
         "annie",
         "ashe",
@@ -9155,8 +9158,8 @@
       "sampleScope": "全人口 · 艾希、萨勒芬妮、俄洛伊、雷克顿同场",
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
+        2,
         1,
-        0,
         6,
         5,
         1,
@@ -9164,11 +9167,11 @@
         6,
         7
       ],
-      "games": 30,
+      "games": 32,
       "observedOn": "2026-12-16",
-      "mean": 5.53,
-      "topFourRate": 0.4,
-      "winRate": 0.03333333333333333,
+      "mean": 5.28,
+      "topFourRate": 0.4375,
+      "winRate": 0.0625,
       "roster": [
         "ashe",
         "braum",
@@ -9213,8 +9216,8 @@
       "sampleLabel": "艾希三件装",
       "detailOnly": true,
       "placementCounts": [
+        2,
         1,
-        0,
         6,
         5,
         1,
@@ -9222,11 +9225,11 @@
         5,
         6
       ],
-      "games": 28,
+      "games": 30,
       "observedOn": "2026-12-16",
-      "mean": 5.39,
-      "topFourRate": 0.42857142857142855,
-      "winRate": 0.03571428571428571
+      "mean": 5.13,
+      "topFourRate": 0.4666666666666667,
+      "winRate": 0.06666666666666667
     },
     {
       "sectionId": "frontman-ashe",
@@ -9250,8 +9253,8 @@
       "sampleScope": "艾希三星三件，萨勒芬妮、俄洛伊、雷克顿同场 · 不限人口",
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1_3_3&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1&unit=DA_Renekton19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
+        2,
         1,
-        0,
         6,
         5,
         1,
@@ -9259,11 +9262,11 @@
         5,
         3
       ],
-      "games": 25,
+      "games": 27,
       "observedOn": "2026-12-16",
-      "mean": 5.08,
-      "topFourRate": 0.48,
-      "winRate": 0.04,
+      "mean": 4.81,
+      "topFourRate": 0.5185185185185185,
+      "winRate": 0.07407407407407407,
       "roster": [
         "ashe",
         "braum",
@@ -9302,8 +9305,8 @@
       "sampleScope": "艾希与俄洛伊三星，萨勒芬妮、雷克顿同场 · 不限人口和装备",
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Ashe19-1_3&unit=DA_Seraphine19_Indie-1&unit=DA_Illaoi19-1_3&unit=DA_Renekton19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
+        2,
         1,
-        0,
         6,
         5,
         1,
@@ -9311,11 +9314,11 @@
         6,
         4
       ],
-      "games": 26,
+      "games": 28,
       "observedOn": "2026-12-16",
-      "mean": 5.23,
-      "topFourRate": 0.46153846153846156,
-      "winRate": 0.038461538461538464,
+      "mean": 4.96,
+      "topFourRate": 0.5,
+      "winRate": 0.07142857142857142,
       "roster": [
         "ashe",
         "braum",
@@ -9421,17 +9424,17 @@
         3,
         6,
         13,
-        26,
+        27,
         37,
-        54,
+        57,
         45,
         56
       ],
-      "games": 240,
+      "games": 244,
       "observedOn": "2026-12-16",
-      "mean": 5.96,
-      "topFourRate": 0.2,
-      "winRate": 0.0125
+      "mean": 5.95,
+      "topFourRate": 0.20081967213114754,
+      "winRate": 0.012295081967213115
     },
     {
       "sectionId": "choreo-ahri-alune",
@@ -9459,18 +9462,18 @@
       "placementCounts": [
         9,
         8,
-        14,
+        15,
         21,
         8,
-        8,
+        9,
         3,
         3
       ],
-      "games": 74,
+      "games": 76,
       "observedOn": "2026-12-16",
-      "mean": 3.84,
-      "topFourRate": 0.7027027027027027,
-      "winRate": 0.12162162162162163
+      "mean": 3.86,
+      "topFourRate": 0.6973684210526315,
+      "winRate": 0.11842105263157894
     },
     {
       "sectionId": "choreo-ahri-alune",
@@ -9678,21 +9681,21 @@
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Aurora19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Graves19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "querySignature": "[8,[\"aurora\",\"ekko\",\"evelynn\",\"gragas\",\"graves\",\"k-sante\",\"kennen\",\"qiyana\"]]",
       "build": "6144448",
-      "games": 139,
+      "games": 144,
       "placementCounts": [
-        24,
-        46,
+        25,
+        48,
         26,
+        18,
         17,
-        16,
         4,
         4,
         2
       ],
       "observedOn": "2026-12-16",
-      "mean": 2.95,
-      "topFourRate": 0.8129496402877698,
-      "winRate": 0.17266187050359713
+      "mean": 2.94,
+      "topFourRate": 0.8125,
+      "winRate": 0.1736111111111111
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
@@ -9756,23 +9759,23 @@
       "sampleScope": "全人口 · 奇亚娜、伊芙琳、古拉加斯同场",
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "sampleNote": "星级、装备和结算人口不限。",
-      "games": 835,
+      "games": 853,
       "placementCounts": [
-        128,
-        172,
-        127,
-        96,
-        89,
-        83,
-        69,
-        71
+        129,
+        179,
+        129,
+        99,
+        90,
+        84,
+        71,
+        72
       ],
       "systemSample": true,
       "observedOn": "2026-12-16",
-      "totalFinishes": 18968,
-      "mean": 3.8694610778443113,
-      "topFourRate": 0.6263473053892216,
-      "winRate": 0.1532934131736527
+      "totalFinishes": 19328,
+      "mean": 3.865181711606096,
+      "topFourRate": 0.6283704572098476,
+      "winRate": 0.15123094958968347
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
@@ -9807,21 +9810,21 @@
       "sampleScope": "全人口 · 奇亚娜、伊芙琳双三星 · 古拉加斯同场",
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1_3&unit=DA_Evelynn19-1_3&unit=DA_Gragas19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "sampleNote": "优先追伊芙琳三星，奇亚娜跟追。",
-      "games": 592,
+      "games": 610,
       "placementCounts": [
-        119,
-        157,
-        108,
-        71,
-        57,
-        46,
-        18,
-        16
+        120,
+        164,
+        110,
+        74,
+        58,
+        47,
+        20,
+        17
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.14,
-      "topFourRate": 0.768581081081081,
-      "winRate": 0.20101351351351351,
+      "mean": 3.15,
+      "topFourRate": 0.7672131147540984,
+      "winRate": 0.19672131147540983,
       "detailOnly": true,
       "sampleLabel": "奇亚娜、伊芙琳双三星"
     },
@@ -9853,14 +9856,14 @@
       "population": 6,
       "sampleScope": "全人口 · 伊芙琳二星 · 奇亚娜、古拉加斯同场",
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Qiyana19-1&unit=DA_Evelynn19-1_2&unit=DA_Gragas19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
-      "games": 222,
+      "games": 223,
       "placementCounts": [
         7,
         11,
         16,
         24,
         31,
-        37,
+        38,
         49,
         47
       ],
@@ -9868,8 +9871,8 @@
       "detailOnly": true,
       "observedOn": "2026-12-16",
       "mean": 5.72,
-      "topFourRate": 0.26126126126126126,
-      "winRate": 0.03153153153153153
+      "topFourRate": 0.2600896860986547,
+      "winRate": 0.03139013452914798
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
@@ -9902,21 +9905,21 @@
       ],
       "population": 6,
       "build": "6144448",
-      "games": 433,
+      "games": 440,
       "placementCounts": [
         72,
-        93,
-        68,
-        58,
+        94,
+        69,
+        61,
         48,
-        36,
-        34,
+        37,
+        35,
         24
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.65,
-      "topFourRate": 0.6720554272517321,
-      "winRate": 0.16628175519630484
+      "mean": 3.66,
+      "topFourRate": 0.6727272727272727,
+      "winRate": 0.16363636363636364
     },
     {
       "sectionId": "bodyguard-tibbers",
@@ -10691,22 +10694,22 @@
       "sampleNote": "核心分层：8级结算五真伤五核同场（不限外挂与纹章）",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 60,
+      "games": 62,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&unit=DA_Akali_TrueDamage19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         4,
         9,
         15,
         8,
-        11,
-        9,
+        12,
+        10,
         3,
         1
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.95,
-      "topFourRate": 0.6,
-      "winRate": 0.06666666666666667
+      "mean": 4.0,
+      "topFourRate": 0.5806451612903226,
+      "winRate": 0.06451612903225806
     },
     {
       "sectionId": "true-damage-akali",
@@ -10871,17 +10874,17 @@
       ],
       "population": 6,
       "sampleScope": "全人口 · 贾克斯、萨勒芬妮同场 · 排除烈娜塔",
-      "games": 1072,
+      "games": 1092,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_RenataGlasc19&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        236,
-        171,
-        111,
-        120,
-        95,
+        243,
+        175,
+        112,
+        122,
+        97,
         90,
-        108,
-        141
+        109,
+        144
       ],
       "observedOn": "2026-12-16",
       "queryParts": [
@@ -10890,12 +10893,12 @@
           "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Jax19-1&unit=DA_Seraphine19_Indie-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
         }
       ],
-      "mean": 4.001865671641791,
-      "topFourRate": 0.5951492537313433,
-      "winRate": 0.22014925373134328,
+      "mean": 3.98992673992674,
+      "topFourRate": 0.5970695970695971,
+      "winRate": 0.22252747252747251,
       "sampleNote": "贾克斯与萨勒芬妮同场，扣除烈娜塔同场的对局；不要求内瑟斯，避免只留下芬妮三星的对局。",
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "juggernaut-taliyah",
@@ -10940,8 +10943,57 @@
       "winRate": 0.10810810810810811,
       "sampleNote": "九级补弗拉基米尔的局计入；四大触另算，不并入体系均名。",
       "systemSample": true,
-      "totalFinishes": 18968,
+      "totalFinishes": 19328,
       "allowLowAppearance": true
+    },
+    {
+      "sectionId": "juggernaut-taliyah",
+      "conditions": {
+        "kind": "core",
+        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
+        "coreRoster": [
+          "taliyah",
+          "yuumi"
+        ],
+        "traits": {
+          "juggernaut": 6
+        }
+      },
+      "roster": [
+        "annie",
+        "braum",
+        "ekko",
+        "taliyah",
+        "taric",
+        "yorick",
+        "yuumi",
+        "zac"
+      ],
+      "population": 8,
+      "featureOf": {
+        "sectionId": "juggernaut-taliyah",
+        "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121"
+      },
+      "feature": {
+        "kind": "artifact",
+        "name": "视界专注",
+        "holder": "taliyah"
+      },
+      "sampleScope": "全人口 · 六主宰 · 塔莉垭携带视界专注、悠米同场",
+      "sampleNote": "塔莉垭本人携带视界专注，星级和另外两件装备不限。",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Juggernaut19_3&unit=DA_Taliyah19-1&unit=DA_Yuumi19-1&sf%5B0%5D%5Band%5D%5B0%5D%5Bunit_item_unique%5D=DA_Taliyah19-1%26DA_Artifact_HorizonFocus-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "games": 0,
+      "observedOn": "2026-12-16"
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
@@ -10960,7 +11012,7 @@
       ],
       "population": 6,
       "sampleScope": "6级结算 · 固定6人名单 · 无重复棋子",
-      "games": 55,
+      "games": 56,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=6&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
@@ -10970,11 +11022,11 @@
         1,
         3,
         20,
-        30
+        31
       ],
       "observedOn": "2026-12-16",
-      "mean": 7.4,
-      "topFourRate": 0.01818181818181818,
+      "mean": 7.41,
+      "topFourRate": 0.017857142857142856,
       "winRate": 0.0
     },
     {
@@ -11084,15 +11136,15 @@
         0,
         1,
         7,
-        24,
+        25,
         24,
         24,
         23
       ],
-      "games": 103,
+      "games": 104,
       "observedOn": "2026-12-16",
-      "mean": 6.28,
-      "topFourRate": 0.07766990291262135,
+      "mean": 6.27,
+      "topFourRate": 0.07692307692307693,
       "winRate": 0.0
     },
     {
@@ -11415,31 +11467,31 @@
       },
       "sampleScope": "全人口 · 五天才与玛尔扎哈同场 · 阿木木本人携带天才纹章",
       "sampleNote": "原生体系 430011 用于梯队。特色按五天才与玛尔扎哈同场的 Explorer 基准作同口径对照。",
-      "games": 83,
+      "games": 84,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Malzahar19-1&unit=DA_Amumu19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Amumu19-1%26TFT_Emblem_CHANGEME-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "featureReference": {
         "label": "五天才玛尔扎哈 · 特色基准",
         "sampleScope": "全人口 · 五天才与玛尔扎哈同场 · 装备不限",
-        "games": 217,
+        "games": 219,
         "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Malzahar19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
         "placementCounts": [
           27,
-          27,
+          28,
           32,
           26,
-          22,
+          23,
           30,
           30,
           23
         ],
         "observedOn": "2026-12-16",
-        "mean": 4.447004608294931,
-        "topFourRate": 0.5161290322580645,
-        "winRate": 0.12442396313364056
+        "mean": 4.438356164383562,
+        "topFourRate": 0.5159817351598174,
+        "winRate": 0.1232876712328767
       },
       "placementCounts": [
         13,
-        13,
+        14,
         15,
         7,
         7,
@@ -11448,9 +11500,9 @@
         8
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.120481927710843,
-      "topFourRate": 0.5783132530120482,
-      "winRate": 0.1566265060240964
+      "mean": 4.095238095238095,
+      "topFourRate": 0.5833333333333334,
+      "winRate": 0.15476190476190477
     },
     {
       "sectionId": "sample-block-1020",
@@ -11495,7 +11547,7 @@
       "topFourRate": 0.2727272727272727,
       "winRate": 0.09090909090909091,
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-1020",
@@ -11526,7 +11578,7 @@
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Kaisa19-1&unit=DA_Braum19-1&unit=DA_Gragas19-1&unit=DA_Draven19-1&unit=DA_Olaf19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         14,
-        9,
+        10,
         10,
         6,
         11,
@@ -11534,11 +11586,11 @@
         6,
         5
       ],
-      "games": 69,
+      "games": 70,
       "observedOn": "2026-12-16",
-      "mean": 3.93,
-      "topFourRate": 0.5652173913043478,
-      "winRate": 0.2028985507246377
+      "mean": 3.9,
+      "topFourRate": 0.5714285714285714,
+      "winRate": 0.2
     },
     {
       "sectionId": "sample-block-1020",
@@ -11567,7 +11619,7 @@
       "sampleScope": "全人口 · 卡莎、德莱文、布隆、古拉加斯、阿木木同场",
       "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Kaisa19-1&unit=DA_Braum19-1&unit=DA_Gragas19-1&unit=DA_Draven19-1&unit=DA_Amumu19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        14,
+        15,
         21,
         18,
         9,
@@ -11576,11 +11628,11 @@
         7,
         20
       ],
-      "games": 123,
+      "games": 124,
       "observedOn": "2026-12-16",
-      "mean": 4.46,
-      "topFourRate": 0.5040650406504065,
-      "winRate": 0.11382113821138211
+      "mean": 4.43,
+      "topFourRate": 0.5080645161290323,
+      "winRate": 0.12096774193548387
     },
     {
       "sectionId": "sample-block-1020",
@@ -11778,13 +11830,13 @@
       ],
       "population": 8,
       "sampleScope": "7 离子 · 安妮带法装、无坦装 · 不限星级、装备件数和结算人口",
-      "games": 22,
+      "games": 23,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Annie19-1%26DA_ArchangelsStaff-1%2CDA_Annie19-1%26DA_ArchangelsStaffRadiant-1%2CDA_Annie19-1%26DA_Artifact_BlightingJewel-1%2CDA_Annie19-1%26DA_Artifact_HorizonFocus-1%2CDA_Annie19-1%26DA_Artifact_LichBane-1%2CDA_Annie19-1%26DA_Artifact_Manazane-1%2CDA_Annie19-1%26DA_BlueBuff-1%2CDA_Annie19-1%26DA_BlueBuffRadiant-1%2CDA_Annie19-1%26DA_HextechGunblade-1%2CDA_Annie19-1%26DA_HextechGunbladeRadiant-1%2CDA_Annie19-1%26DA_JeweledGauntlet-1%2CDA_Annie19-1%26DA_JeweledGauntletRadiant-1%2CDA_Annie19-1%26DA_Morellonomicon-1%2CDA_Annie19-1%26DA_MorellonomiconRadiant-1%2CDA_Annie19-1%26DA_NashorsTooth-1%2CDA_Annie19-1%26DA_NashorsToothRadiant-1%2CDA_Annie19-1%26DA_RabadonsDeathcap-1%2CDA_Annie19-1%26DA_RabadonsDeathcap_Radiant-1%2CDA_Annie19-1%26DA_SpearOfShojin-1%2CDA_Annie19-1%26DA_SpearOfShojinRadiant-1%2CDA_Annie19-1%26DA_VoidStaff-1%2CDA_Annie19-1%26DA_VoidStaffRadiant-1&sf%5B1%5D%5B%21or%5D%5B0%5D%5Bunit_item_unique%5D=DA_Annie19-1%26DA_AdaptiveHelm-1%2CDA_Annie19-1%26DA_AdaptiveHelm_Radiant-1%2CDA_Annie19-1%26DA_Artifact_DeathsDefiance-1%2CDA_Annie19-1%26DA_Artifact_EternalPact-1%2CDA_Annie19-1%26DA_Artifact_LightshieldCrest-1%2CDA_Annie19-1%26DA_BrambleVest-1%2CDA_Annie19-1%26DA_BrambleVestRadiant-1%2CDA_Annie19-1%26DA_Crownguard-1%2CDA_Annie19-1%26DA_CrownguardRadiant-1%2CDA_Annie19-1%26DA_DragonsClaw-1%2CDA_Annie19-1%26DA_DragonsClawRadiant-1%2CDA_Annie19-1%26DA_Evenshroud-1%2CDA_Annie19-1%26DA_EvenshroudRadiant-1%2CDA_Annie19-1%26DA_GargoyleStoneplate-1%2CDA_Annie19-1%26DA_GargoyleStoneplate_Radiant-1%2CDA_Annie19-1%26DA_IonicSpark-1%2CDA_Annie19-1%26DA_IonicSparkRadiant-1%2CDA_Annie19-1%26DA_ProtectorsVow-1%2CDA_Annie19-1%26DA_ProtectorsVowRadiant-1%2CDA_Annie19-1%26DA_SpiritVisage-1%2CDA_Annie19-1%26DA_SpiritVisage_Radiant-1%2CDA_Annie19-1%26DA_SteadfastHeart-1%2CDA_Annie19-1%26DA_SteadfastHeartRadiant-1%2CDA_Annie19-1%26DA_SunfireCape-1%2CDA_Annie19-1%26DA_SunfireCape_Radiant-1%2CDA_Annie19-1%26DA_TitansResolve-1%2CDA_Annie19-1%26DA_TitansResolve_Radiant-1%2CDA_Annie19-1%26DA_WarmogsArmor-1%2CDA_Annie19-1%26DA_WarmogsArmorRadiant-1&trait=DA_IonicSpark19_3&unit=DA_Annie19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
         4,
         2,
-        2,
+        3,
         4,
         4,
         3,
@@ -11793,10 +11845,10 @@
       "systemSample": true,
       "sampleNote": "按七离子结算归组。安妮至少带一件法装，排除安妮实戴坦装。",
       "observedOn": "2026-12-16",
-      "totalFinishes": 18968,
-      "mean": 4.7272727272727275,
-      "topFourRate": 0.4090909090909091,
-      "winRate": 0.045454545454545456
+      "totalFinishes": 19328,
+      "mean": 4.695652173913044,
+      "topFourRate": 0.43478260869565216,
+      "winRate": 0.043478260869565216
     },
     {
       "sectionId": "sample-block-0466",
@@ -12075,20 +12127,20 @@
       "sampleScope": "8级结算 · 固定名单 · 不限强化、星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_AkaliKDA19-1&unit=DA_Ekko19-1&unit=DA_Evelynn19-1&unit=DA_Gragas19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Neeko19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        16,
+        17,
         13,
         7,
-        8,
+        9,
         4,
         1,
         1,
         0
       ],
-      "games": 50,
+      "games": 52,
       "observedOn": "2026-12-16",
       "mean": 2.56,
-      "topFourRate": 0.88,
-      "winRate": 0.32
+      "topFourRate": 0.8846153846153846,
+      "winRate": 0.3269230769230769
     },
     {
       "sectionId": "sample-block-0020",
@@ -12142,24 +12194,24 @@
         "mordekaiser"
       ],
       "sampleScope": "全人口 · 5五杀 · 莫德凯撒在场 · 不限星级和装备 · 无重复棋子",
-      "games": 129,
+      "games": 132,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         13,
         18,
         14,
-        20,
         21,
-        16,
-        14,
+        21,
+        17,
+        15,
         13
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.449612403100775,
-      "topFourRate": 0.5038759689922481,
-      "winRate": 0.10077519379844961,
+      "mean": 4.4772727272727275,
+      "topFourRate": 0.5,
+      "winRate": 0.09848484848484848,
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -12184,21 +12236,21 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
-      "games": 19,
+      "games": 21,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         1,
         3,
-        3,
+        4,
         6,
-        1,
+        2,
         3,
         2
       ],
       "observedOn": "2026-12-16",
       "mean": 5.05,
-      "topFourRate": 0.3684210526315789,
+      "topFourRate": 0.38095238095238093,
       "winRate": 0.0
     },
     {
@@ -12223,22 +12275,22 @@
         "mordekaiser"
       ],
       "sampleScope": "全人口 · 5五杀 · 莫德凯撒三格装备 · 不限星级 · 无重复棋子",
-      "games": 101,
+      "games": 104,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         12,
         15,
         13,
-        17,
+        18,
         16,
-        10,
-        8,
+        11,
+        9,
         10
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.21,
-      "topFourRate": 0.5643564356435643,
-      "winRate": 0.1188118811881188,
+      "mean": 4.25,
+      "topFourRate": 0.5576923076923077,
+      "winRate": 0.11538461538461539,
       "detailOnly": true,
       "sampleLabel": "铁男三件装"
     },
@@ -12301,24 +12353,24 @@
         "yone"
       ],
       "sampleScope": "全人口 · 7心之钢 · 厄斐琉斯、永恩同场 · 不限星级和装备 · 无重复棋子",
-      "games": 432,
+      "games": 441,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        49,
-        47,
-        55,
         51,
-        74,
+        48,
+        57,
+        53,
+        75,
         57,
         51,
-        48
+        49
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.548611111111111,
-      "topFourRate": 0.4675925925925926,
-      "winRate": 0.11342592592592593,
+      "mean": 4.526077097505669,
+      "topFourRate": 0.47392290249433106,
+      "winRate": 0.11564625850340136,
       "systemSample": true,
-      "totalFinishes": 18968
+      "totalFinishes": 19328
     },
     {
       "sectionId": "sample-block-1181",
@@ -12349,24 +12401,24 @@
         "yone"
       ],
       "sampleScope": "全人口 · 7心之钢 · 厄斐琉斯三格装备，永恩同场 · 不限星级 · 无重复棋子",
-      "games": 375,
+      "games": 382,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1_.%2A_3&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        48,
-        46,
-        51,
-        43,
-        62,
+        50,
+        47,
+        52,
+        44,
+        63,
         47,
         40,
-        38
+        39
       ],
       "observedOn": "2026-12-16",
       "detailOnly": true,
       "sampleLabel": "厄斐琉斯三件",
-      "mean": 4.38,
-      "topFourRate": 0.5013333333333333,
-      "winRate": 0.128
+      "mean": 4.36,
+      "topFourRate": 0.5052356020942408,
+      "winRate": 0.13089005235602094
     },
     {
       "sectionId": "sample-block-1181",
@@ -12388,12 +12440,12 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 80,
+      "games": 81,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         8,
-        17,
+        18,
         13,
         17,
         11,
@@ -12401,8 +12453,8 @@
         6
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.67,
-      "topFourRate": 0.475,
+      "mean": 4.65,
+      "topFourRate": 0.48148148148148145,
       "winRate": 0.0
     },
     {
@@ -12424,7 +12476,7 @@
       ],
       "population": 8,
       "sampleScope": "8 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 63,
+      "games": 64,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
@@ -12434,11 +12486,11 @@
         8,
         11,
         15,
-        20
+        21
       ],
       "observedOn": "2026-12-16",
-      "mean": 6.44,
-      "topFourRate": 0.14285714285714285,
+      "mean": 6.47,
+      "topFourRate": 0.140625,
       "winRate": 0.0
     },
     {
@@ -12553,21 +12605,21 @@
       ],
       "population": 8,
       "sampleScope": "8 级结算 · 7心之钢 · 厄斐琉斯、永恩同场 · 不限星级和装备 · 无重复棋子",
-      "games": 153,
+      "games": 156,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Aphelios19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         1,
         7,
-        12,
-        31,
+        13,
+        32,
         29,
         34,
-        39
+        40
       ],
       "observedOn": "2026-12-16",
-      "mean": 6.21,
-      "topFourRate": 0.13071895424836602,
+      "mean": 6.2,
+      "topFourRate": 0.1346153846153846,
       "winRate": 0.0
     },
     {
@@ -12601,22 +12653,22 @@
       ],
       "population": 8,
       "sampleScope": "全人口 · 4–5 迅击 · 凯尔、约里克、洛克、巴德、吉格斯同场 · 星级、装备与纹章不限",
-      "games": 157,
+      "games": 162,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Kayle19-1&unit=DA_Yorick19-1&unit=DA_Bard19-1&unit=DA_Ziggs19-1&unit=DA_Locke19-1&trait=DA_Swiftstriker19_3%2CDA_Swiftstriker19_4&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        12,
+        13,
         18,
-        24,
+        26,
         35,
-        22,
+        24,
         23,
         17,
         6
       ],
       "observedOn": "2026-12-16",
-      "mean": 4.3,
-      "topFourRate": 0.5668789808917197,
-      "winRate": 0.07643312101910828
+      "mean": 4.27,
+      "topFourRate": 0.5679012345679012,
+      "winRate": 0.08024691358024691
     },
     {
       "sectionId": "swiftstriker-kayle",
@@ -12637,22 +12689,22 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定8人名单 · 4 迅击 · 无重复棋子",
-      "games": 28,
+      "games": 29,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Kayle19-1&unit=DA_Yorick19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Olaf19-1&unit=DA_Locke19-1&unit=DA_Ziggs19-1&level=8&trait=DA_Swiftstriker19_3&duplicate_unit_count=0&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         1,
         0,
         0,
         5,
-        5,
+        6,
         8,
         5,
         4
       ],
       "observedOn": "2026-12-16",
-      "mean": 5.75,
-      "topFourRate": 0.21428571428571427,
-      "winRate": 0.03571428571428571
+      "mean": 5.72,
+      "topFourRate": 0.20689655172413793,
+      "winRate": 0.034482758620689655
     },
     {
       "sectionId": "swiftstriker-kayle",
@@ -12674,22 +12726,22 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定9人名单 · 5 迅击 · 无重复棋子",
-      "games": 60,
+      "games": 61,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&unit=DA_Kayle19-1&unit=DA_Yorick19-1&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Olaf19-1&unit=DA_Locke19-1&unit=DA_Ziggs19-1&unit=DA_Zeri19-1&level=9&trait=DA_Swiftstriker19_4&duplicate_unit_count=0&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         2,
         11,
         13,
         19,
-        5,
+        6,
         7,
         3,
         0
       ],
       "observedOn": "2026-12-16",
-      "mean": 3.78,
-      "topFourRate": 0.75,
-      "winRate": 0.03333333333333333
+      "mean": 3.8,
+      "topFourRate": 0.7377049180327869,
+      "winRate": 0.03278688524590164
     },
     {
       "sectionId": "true-damage-akali",
@@ -12917,7 +12969,7 @@
       ],
       "games": 2,
       "observedOn": "2026-12-16",
-      "totalFinishes": 18968,
+      "totalFinishes": 19328,
       "mean": 7.0,
       "topFourRate": 0.0,
       "winRate": 0.0
@@ -13075,20 +13127,20 @@
       "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        29,
+        30,
         38,
-        23,
+        24,
         23,
         17,
         6,
         3,
         1
       ],
-      "games": 140,
+      "games": 142,
       "observedOn": "2026-12-16",
-      "mean": 2.97,
-      "topFourRate": 0.8071428571428572,
-      "winRate": 0.20714285714285716
+      "mean": 2.96,
+      "topFourRate": 0.8098591549295775,
+      "winRate": 0.2112676056338028
     },
     {
       "sectionId": "sample-block-0407",
@@ -13117,16 +13169,16 @@
         14,
         16,
         7,
-        3,
+        4,
         2,
         4,
         0
       ],
-      "games": 63,
+      "games": 64,
       "observedOn": "2026-12-16",
-      "mean": 2.79,
-      "topFourRate": 0.8571428571428571,
-      "winRate": 0.2698412698412698
+      "mean": 2.83,
+      "topFourRate": 0.84375,
+      "winRate": 0.265625
     },
     {
       "sectionId": "sample-block-0407",
@@ -13230,19 +13282,19 @@
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Alune19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Malzahar19-1&unit=DA_Nidalee19-1&unit=DA_Viego19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         13,
+        17,
+        21,
         16,
-        20,
-        15,
         8,
         5,
         1,
         1
       ],
-      "games": 79,
+      "games": 82,
       "observedOn": "2026-12-16",
       "mean": 3.16,
-      "topFourRate": 0.810126582278481,
-      "winRate": 0.16455696202531644
+      "topFourRate": 0.8170731707317073,
+      "winRate": 0.15853658536585366
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
@@ -13290,7 +13342,7 @@
     "placementCounts": [
       3,
       3,
-      6,
+      7,
       0,
       1,
       4,
@@ -13364,10 +13416,10 @@
             1,
             18,
             40,
-            49,
-            62,
+            51,
+            64,
             78,
-            69
+            71
           ],
           "observedOn": "2026-12-16"
         },
@@ -13380,8 +13432,8 @@
             1,
             17,
             39,
-            42,
-            51,
+            44,
+            53,
             59,
             30
           ],
@@ -13407,7 +13459,7 @@
             23,
             23,
             17,
-            21,
+            22,
             22,
             24,
             23
@@ -13423,7 +13475,7 @@
             19,
             20,
             13,
-            13,
+            14,
             14,
             3,
             4
@@ -13782,7 +13834,7 @@
             3,
             4,
             5,
-            9,
+            10,
             5,
             6
           ],
@@ -13793,5 +13845,5 @@
   ],
   "formationComparisons": [],
   "date": "2026-12-16",
-  "fullUpdatedAt": "2026-12-16T04:57:03+00:00"
+  "fullUpdatedAt": "2026-12-16T05:01:56+00:00"
 }

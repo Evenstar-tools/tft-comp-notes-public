@@ -159,8 +159,8 @@ test("本机阵容：备份还原定阵条件，双标签只更新阵容库列�
   await withSite(t, "editor-recovery", async site => {
     const first = await site.newPage("guest");
     const second = await first.context().newPage();
-    const boards = ["juggernaut-taliyah", "heartsteel-ksante"].map(id =>
-      preview.sections.find(section => section.id === id).teams.find(team => team.conditions?.length || team.guideConditions?.length));
+    const boards = [["juggernaut-taliyah", "conditions"], ["heartsteel-ksante", "guideConditions"]].map(([id, field]) =>
+      preview.sections.find(section => section.id === id).teams.find(team => team[field]?.length));
     assert.ok(boards[0].conditions && boards[1].guideConditions);
     const open = async page => {
       await goto(page, "/editor");
