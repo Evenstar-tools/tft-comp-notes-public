@@ -5,13 +5,13 @@
   "patch": "19.2",
   "build": "6144448",
   "days": 30,
-  "updatedAt": "2026-12-17T07:19:36.845Z",
+  "updatedAt": "2026-12-17T13:19:52.350Z",
   "model": 431,
   "rankedScope": "international",
   "source": "MetaTFT",
   "sourceUrl": "https://www.metatft.com/comps?rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
   "statsUrl": "https://api-hc.metatft.com/tft-comps-api/comps_stats?queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER&permit_filter_adjustment=false",
-  "totalFinishes": 234104,
+  "totalFinishes": 295952,
   "rows": [
     {
       "clusterId": "431010",
@@ -29,19 +29,19 @@
         "2d07dc6c-5546-494e-94c4-dc5e8eb9f978": "[7,[\"ekko\",\"evelynn\",\"gragas\",\"graves\",\"k-sante\",\"kennen\",\"qiyana\"]]"
       },
       "places": [
-        1755,
-        1977,
-        1655,
-        1417,
-        1319,
-        1163,
-        1024,
-        1029
+        2161,
+        2519,
+        2114,
+        1872,
+        1697,
+        1526,
+        1324,
+        1299
       ],
-      "games": 11339,
-      "mean": 3.996384160860746,
-      "winRate": 0.1547755533997707,
-      "topFourRate": 0.600052914719111
+      "games": 14512,
+      "mean": 4.019432194046306,
+      "winRate": 0.14891124586549062,
+      "topFourRate": 0.5971609702315325
     },
     {
       "clusterId": "431005",
@@ -59,19 +59,47 @@
       "trendOnly": true,
       "url": "https://www.metatft.com/comps#DA_Bodyguard19-DA_Jax19-DA_Seraphine19_Indie",
       "places": [
-        3307,
-        2270,
-        1705,
-        1648,
-        1488,
-        1496,
-        1658,
-        1931
+        4187,
+        2926,
+        2201,
+        2137,
+        1952,
+        1995,
+        2211,
+        2586
       ],
-      "games": 15503,
-      "mean": 4.065277688189383,
-      "winRate": 0.2133135522157002,
-      "topFourRate": 0.576017544991292
+      "games": 20195,
+      "mean": 4.114137162664026,
+      "winRate": 0.2073285466699678,
+      "topFourRate": 0.5670215399851448
+    },
+    {
+      "clusterId": "431032",
+      "sourceName": "Heavenscale Xayah Leona",
+      "name": "四国风霞",
+      "sectionId": "sample-block-0214",
+      "teamId": "00000000-0000-4000-8000-000000000104",
+      "aliases": [
+        "国风悟空霞"
+      ],
+      "carryIds": [
+        "xayah"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Leona19",
+      "places": [
+        1212,
+        752,
+        689,
+        737,
+        684,
+        745,
+        797,
+        747
+      ],
+      "games": 6363,
+      "mean": 4.270941379852271,
+      "winRate": 0.19047619047619047,
+      "topFourRate": 0.5327675624705328
     },
     {
       "clusterId": "431013",
@@ -98,47 +126,19 @@
         "00000000-0000-4000-8000-000000001262": "[9,[\"gnar\",\"graves\",\"olaf\",\"pyke\",\"taric\",\"twisted-fate\",\"vayne\",\"yorick\",\"zac\"]]"
       },
       "places": [
-        1997,
-        3041,
-        2996,
-        2725,
-        2470,
-        2242,
-        1926,
-        1852
+        2488,
+        3773,
+        3763,
+        3438,
+        3127,
+        2816,
+        2448,
+        2341
       ],
-      "games": 19249,
-      "mean": 4.26344225674061,
-      "winRate": 0.10374564912462986,
-      "topFourRate": 0.5589381266559301
-    },
-    {
-      "clusterId": "431032",
-      "sourceName": "Heavenscale Xayah Leona",
-      "name": "四国风霞",
-      "sectionId": "sample-block-0214",
-      "teamId": "00000000-0000-4000-8000-000000000104",
-      "aliases": [
-        "国风悟空霞"
-      ],
-      "carryIds": [
-        "xayah"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Leona19",
-      "places": [
-        958,
-        599,
-        512,
-        579,
-        534,
-        585,
-        631,
-        581
-      ],
-      "games": 4979,
-      "mean": 4.268527816830689,
-      "winRate": 0.19240811407913236,
-      "topFourRate": 0.5318337015464952
+      "games": 24194,
+      "mean": 4.276680168636852,
+      "winRate": 0.10283541373894355,
+      "topFourRate": 0.5564189468463255
     },
     {
       "clusterId": "431022",
@@ -154,45 +154,19 @@
       ],
       "url": "https://www.metatft.com/comps#DA_Illbeats19-DA_Draven19",
       "places": [
-        1427,
-        1218,
-        890,
-        836,
-        843,
-        956,
-        1119,
-        1017
+        1887,
+        1580,
+        1188,
+        1095,
+        1131,
+        1252,
+        1455,
+        1285
       ],
-      "games": 8306,
-      "mean": 4.309776065494823,
-      "winRate": 0.17180351553094148,
-      "topFourRate": 0.5262460871659042
-    },
-    {
-      "clusterId": "431016",
-      "sourceName": "Lillia Hero Augment",
-      "name": "K/DA毒舞莉莉娅",
-      "sectionId": "sample-block-0020",
-      "teamId": "00000000-0000-4000-8000-000000000091",
-      "carryIds": [
-        "lillia"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Lillia19_HeroAugment",
-      "heroAugment": true,
-      "places": [
-        40,
-        32,
-        31,
-        21,
-        25,
-        21,
-        33,
-        33
-      ],
-      "games": 236,
-      "mean": 4.351694915254237,
-      "winRate": 0.1694915254237288,
-      "topFourRate": 0.5254237288135594
+      "games": 10873,
+      "mean": 4.287961004322634,
+      "winRate": 0.17354915846592478,
+      "topFourRate": 0.528832888807137
     },
     {
       "clusterId": "431000",
@@ -206,19 +180,19 @@
       ],
       "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Ashe19-DA_Annie19",
       "places": [
-        551,
-        1096,
-        1121,
-        1002,
-        952,
-        843,
-        769,
-        620
+        704,
+        1442,
+        1436,
+        1326,
+        1215,
+        1083,
+        995,
+        773
       ],
-      "games": 6954,
-      "mean": 4.3536094334196145,
-      "winRate": 0.07923497267759563,
-      "topFourRate": 0.542134023583549
+      "games": 8974,
+      "mean": 4.337196344996657,
+      "winRate": 0.07844885223980388,
+      "topFourRate": 0.5469133051036327
     },
     {
       "clusterId": "431026",
@@ -242,45 +216,19 @@
       ],
       "url": "https://www.metatft.com/comps#DA_Juggernaut19-DA_Vayne19-DA_TwistedFate19",
       "places": [
-        316,
-        350,
-        368,
-        350,
-        322,
-        283,
-        284,
-        300
+        383,
+        439,
+        444,
+        418,
+        399,
+        362,
+        348,
+        362
       ],
-      "games": 2573,
-      "mean": 4.3591138748542555,
-      "winRate": 0.12281383598911776,
-      "topFourRate": 0.5378935095219588
-    },
-    {
-      "clusterId": "431030",
-      "sourceName": "Elise Hero Augment",
-      "name": "咬痕伊莉丝",
-      "sectionId": "sample-block-0273",
-      "teamId": "00000000-0000-4000-8000-000000000103",
-      "carryIds": [
-        "elise"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Elise19_HeroAugment",
-      "heroAugment": true,
-      "places": [
-        19,
-        22,
-        34,
-        47,
-        37,
-        39,
-        21,
-        12
-      ],
-      "games": 231,
-      "mean": 4.393939393939394,
-      "winRate": 0.08225108225108226,
-      "topFourRate": 0.5281385281385281
+      "games": 3155,
+      "mean": 4.3625990491283675,
+      "winRate": 0.12139461172741679,
+      "topFourRate": 0.533755942947702
     },
     {
       "clusterId": "431007",
@@ -298,19 +246,45 @@
         "0fefbce5-45df-4a09-b2ea-60978adafe14": "[9,[\"bard\",\"galio\",\"kayle\",\"locke\",\"mel\",\"olaf\",\"smeech\",\"swain\",\"yorick\"]]"
       },
       "places": [
-        1191,
-        2140,
-        2643,
-        2610,
-        2481,
-        2143,
-        1694,
-        1265
+        1510,
+        2679,
+        3195,
+        3207,
+        2995,
+        2615,
+        2086,
+        1548
       ],
-      "games": 16167,
-      "mean": 4.396672233562194,
-      "winRate": 0.07366858415290406,
-      "topFourRate": 0.530958124574751
+      "games": 19835,
+      "mean": 4.382757751449458,
+      "winRate": 0.07612805646584321,
+      "topFourRate": 0.5339551298210234
+    },
+    {
+      "clusterId": "431016",
+      "sourceName": "Lillia Hero Augment",
+      "name": "K/DA毒舞莉莉娅",
+      "sectionId": "sample-block-0020",
+      "teamId": "00000000-0000-4000-8000-000000000091",
+      "carryIds": [
+        "lillia"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Lillia19_HeroAugment",
+      "heroAugment": true,
+      "places": [
+        46,
+        38,
+        39,
+        27,
+        33,
+        29,
+        39,
+        40
+      ],
+      "games": 291,
+      "mean": 4.3951890034364265,
+      "winRate": 0.15807560137457044,
+      "topFourRate": 0.5154639175257731
     },
     {
       "clusterId": "431017",
@@ -334,125 +308,45 @@
         "00000000-0000-4000-8000-000000000017": "[7,[\"alune\",\"amumu\",\"braum\",\"ekko\",\"lux\",\"malzahar\",\"neeko\"]]"
       },
       "places": [
-        392,
-        408,
-        365,
-        361,
-        345,
-        339,
-        378,
-        361
+        498,
+        507,
+        453,
+        448,
+        457,
+        431,
+        475,
+        450
       ],
-      "games": 2949,
-      "mean": 4.421837911156324,
-      "winRate": 0.13292641573414718,
-      "topFourRate": 0.5174635469650729
+      "games": 3719,
+      "mean": 4.425652057004571,
+      "winRate": 0.1339069642376983,
+      "topFourRate": 0.5125033611185803
     },
     {
-      "clusterId": "431028",
-      "sourceName": "Olaf Hero Augment",
-      "name": "远程奥拉夫",
-      "sectionId": "sample-block-0281",
-      "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+      "clusterId": "431030",
+      "sourceName": "Elise Hero Augment",
+      "name": "咬痕伊莉丝",
+      "sectionId": "sample-block-0273",
+      "teamId": "00000000-0000-4000-8000-000000000103",
       "carryIds": [
-        "olaf"
+        "elise"
       ],
-      "url": "https://www.metatft.com/comps#DA_Olaf19_HeroAugment",
+      "url": "https://www.metatft.com/comps#DA_Elise19_HeroAugment",
       "heroAugment": true,
       "places": [
-        32,
-        49,
-        73,
-        80,
-        45,
-        60,
+        23,
+        29,
+        44,
+        52,
+        40,
         53,
-        36
+        28,
+        16
       ],
-      "games": 428,
-      "mean": 4.469626168224299,
-      "winRate": 0.07476635514018691,
-      "topFourRate": 0.5467289719626168
-    },
-    {
-      "clusterId": "431029",
-      "sourceName": "Sett Hero Augment",
-      "name": "飞拳瑟提",
-      "sectionId": "sample-block-0258",
-      "teamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
-      "carryIds": [
-        "sett"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Sett19_HeroAugment",
-      "heroAugment": true,
-      "places": [
-        34,
-        51,
-        41,
-        54,
-        67,
-        58,
-        41,
-        29
-      ],
-      "games": 375,
-      "mean": 4.472,
-      "winRate": 0.09066666666666667,
-      "topFourRate": 0.48
-    },
-    {
-      "clusterId": "431008",
-      "sourceName": "Mosher Amumu",
-      "name": "六舞者佛耶戈",
-      "sectionId": "sample-block-0243",
-      "teamId": "3356f4a8-25be-44b1-a0bf-702e866cfa63",
-      "carryIds": [
-        "viego",
-        "briar"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Amumu19",
-      "places": [
-        364,
-        399,
-        370,
-        365,
-        395,
-        430,
-        377,
-        330
-      ],
-      "games": 3030,
-      "mean": 4.477227722772278,
-      "winRate": 0.12013201320132014,
-      "topFourRate": 0.49438943894389437
-    },
-    {
-      "clusterId": "431015",
-      "name": "五真伤赛娜",
-      "sectionId": "true-damage-senna",
-      "teamId": "152e1480-2d40-47d0-a9c4-293a5818bd06",
-      "carryIds": [
-        "senna"
-      ],
-      "sourceName": "TrueDamage Senna Amumu",
-      "url": "https://www.metatft.com/comps#DA_TrueDamage19-DA_Senna19-DA_Amumu19",
-      "boardSignatures": {
-        "152e1480-2d40-47d0-a9c4-293a5818bd06": "[8,[\"akali-true-damage\",\"amumu\",\"ekko\",\"kennen\",\"senna\",\"xayah\",\"yasuo\",\"yone\"]]"
-      },
-      "places": [
-        601,
-        517,
-        450,
-        433,
-        441,
-        499,
-        530,
-        550
-      ],
-      "games": 4021,
-      "mean": 4.482964436707287,
-      "winRate": 0.14946530713752798,
-      "topFourRate": 0.49763740363093756
+      "games": 285,
+      "mean": 4.431578947368421,
+      "winRate": 0.08070175438596491,
+      "topFourRate": 0.519298245614035
     },
     {
       "clusterId": "431034",
@@ -469,89 +363,99 @@
         "00000000-0000-4000-8000-000000001241": "[8,[\"alistar\",\"aurora\",\"bard\",\"galio\",\"locke\",\"mel\",\"pyke\",\"swain\"]]"
       },
       "places": [
-        964,
-        1562,
-        1532,
-        1445,
-        1372,
-        1267,
-        1198,
-        1302
+        1204,
+        1937,
+        1913,
+        1788,
+        1670,
+        1548,
+        1461,
+        1595
       ],
-      "games": 10642,
-      "mean": 4.48487126479985,
-      "winRate": 0.09058447660214246,
-      "topFourRate": 0.5171020484871265
+      "games": 13116,
+      "mean": 4.467368100030497,
+      "winRate": 0.09179627935346142,
+      "topFourRate": 0.5216529429704179
     },
     {
-      "clusterId": "431006",
-      "sourceName": "OceanSong Zac Yuumi",
-      "name": "七海洋扎克男枪",
-      "sectionId": "sample-block-0251",
-      "teamId": "00000000-0000-4000-8000-000000000076",
-      "aliases": [
-        "海洋岩雀",
-        "海洋扎克",
-        "海之歌扎克"
-      ],
+      "clusterId": "431029",
+      "sourceName": "Sett Hero Augment",
+      "name": "飞拳瑟提",
+      "sectionId": "sample-block-0258",
+      "teamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
       "carryIds": [
-        "graves",
-        "taliyah"
+        "sett"
       ],
-      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Yuumi19",
-      "landingTeamId": "00000000-0000-4000-8000-000000000075",
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000075"
-      ],
+      "url": "https://www.metatft.com/comps#DA_Sett19_HeroAugment",
+      "heroAugment": true,
       "places": [
-        321,
-        437,
-        421,
-        439,
-        449,
-        410,
-        397,
-        343
+        42,
+        60,
+        58,
+        65,
+        84,
+        70,
+        54,
+        36
       ],
-      "games": 3217,
-      "mean": 4.4892757227230335,
-      "winRate": 0.09978240596829344,
-      "topFourRate": 0.5029530618588747
+      "games": 469,
+      "mean": 4.481876332622601,
+      "winRate": 0.08955223880597014,
+      "topFourRate": 0.47974413646055436
     },
     {
-      "clusterId": "431009",
-      "sourceName": "KDA Ahri Alune",
-      "name": "编舞师阿狸拉露恩",
-      "sectionId": "choreo-ahri-alune",
-      "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "landingTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "aliases": [
-        "阿狸拉露恩",
-        "编舞阿狸拉露恩",
-        "天才阿狸"
-      ],
+      "clusterId": "431008",
+      "sourceName": "Mosher Amumu",
+      "name": "六舞者佛耶戈",
+      "sectionId": "sample-block-0243",
+      "teamId": "3356f4a8-25be-44b1-a0bf-702e866cfa63",
       "carryIds": [
-        "ahri",
-        "alune"
+        "viego",
+        "briar"
       ],
-      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Alune19",
+      "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Amumu19",
+      "places": [
+        447,
+        502,
+        458,
+        465,
+        487,
+        539,
+        473,
+        413
+      ],
+      "games": 3784,
+      "mean": 4.4844080338266386,
+      "winRate": 0.11812896405919662,
+      "topFourRate": 0.49471458773784355
+    },
+    {
+      "clusterId": "431015",
+      "name": "五真伤赛娜",
+      "sectionId": "true-damage-senna",
+      "teamId": "152e1480-2d40-47d0-a9c4-293a5818bd06",
+      "carryIds": [
+        "senna"
+      ],
+      "sourceName": "TrueDamage Senna Amumu",
+      "url": "https://www.metatft.com/comps#DA_TrueDamage19-DA_Senna19-DA_Amumu19",
       "boardSignatures": {
-        "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "[8,[\"ahri\",\"alune\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"viego\",\"yone\"]]"
+        "152e1480-2d40-47d0-a9c4-293a5818bd06": "[8,[\"akali-true-damage\",\"amumu\",\"ekko\",\"kennen\",\"senna\",\"xayah\",\"yasuo\",\"yone\"]]"
       },
       "places": [
-        1680,
-        1499,
-        1879,
-        1846,
-        1834,
-        1754,
-        1743,
-        1534
+        770,
+        637,
+        555,
+        566,
+        552,
+        646,
+        658,
+        702
       ],
-      "games": 13769,
-      "mean": 4.493136756481952,
-      "winRate": 0.12201321809862735,
-      "topFourRate": 0.5014162248529305
+      "games": 5086,
+      "mean": 4.488989382618954,
+      "winRate": 0.1513959889893826,
+      "topFourRate": 0.49705072748721985
     },
     {
       "clusterId": "431025",
@@ -575,19 +479,143 @@
         "00000000-0000-4000-8000-000000000031": "[9,[\"annie\",\"aurora\",\"elise\",\"gwen\",\"jinx\",\"leona\",\"miss-fortune\",\"shyvana\",\"tibbers\"]]"
       },
       "places": [
-        1241,
-        995,
-        1035,
-        1174,
-        1218,
+        1554,
         1268,
-        1217,
-        970
+        1353,
+        1508,
+        1562,
+        1608,
+        1538,
+        1218
       ],
-      "games": 9118,
-      "mean": 4.497587190173284,
-      "winRate": 0.13610440886159245,
-      "topFourRate": 0.4874972581706515
+      "games": 11609,
+      "mean": 4.492118184167456,
+      "winRate": 0.1338616590576277,
+      "topFourRate": 0.4895339822551469
+    },
+    {
+      "clusterId": "431006",
+      "sourceName": "OceanSong Zac Yuumi",
+      "name": "七海洋扎克男枪",
+      "sectionId": "sample-block-0251",
+      "teamId": "00000000-0000-4000-8000-000000000076",
+      "aliases": [
+        "海洋岩雀",
+        "海洋扎克",
+        "海之歌扎克"
+      ],
+      "carryIds": [
+        "graves",
+        "taliyah"
+      ],
+      "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Yuumi19",
+      "landingTeamId": "00000000-0000-4000-8000-000000000075",
+      "sharedTeamIds": [
+        "00000000-0000-4000-8000-000000000075"
+      ],
+      "places": [
+        402,
+        525,
+        539,
+        537,
+        568,
+        515,
+        511,
+        434
+      ],
+      "games": 4031,
+      "mean": 4.51401637310841,
+      "winRate": 0.09972711485983626,
+      "topFourRate": 0.49689903249813944
+    },
+    {
+      "clusterId": "431027",
+      "trendOnly": true,
+      "sourceName": "Renekton Hero Augment Zac",
+      "name": "救生员鳄鱼",
+      "sectionId": "sample-block-0171",
+      "teamId": "00000000-0000-4000-8000-000000000002",
+      "carryIds": [
+        "renekton",
+        "ashe"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Zac19",
+      "heroAugment": true,
+      "places": [
+        15,
+        17,
+        14,
+        24,
+        22,
+        22,
+        12,
+        16
+      ],
+      "games": 142,
+      "mean": 4.514084507042254,
+      "winRate": 0.1056338028169014,
+      "topFourRate": 0.49295774647887325
+    },
+    {
+      "clusterId": "431028",
+      "sourceName": "Olaf Hero Augment",
+      "name": "远程奥拉夫",
+      "sectionId": "sample-block-0281",
+      "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
+      "carryIds": [
+        "olaf"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Olaf19_HeroAugment",
+      "heroAugment": true,
+      "places": [
+        39,
+        57,
+        87,
+        100,
+        54,
+        77,
+        64,
+        47
+      ],
+      "games": 525,
+      "mean": 4.514285714285714,
+      "winRate": 0.07428571428571429,
+      "topFourRate": 0.539047619047619
+    },
+    {
+      "clusterId": "431009",
+      "sourceName": "KDA Ahri Alune",
+      "name": "编舞师阿狸拉露恩",
+      "sectionId": "choreo-ahri-alune",
+      "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+      "landingTeamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
+      "aliases": [
+        "阿狸拉露恩",
+        "编舞阿狸拉露恩",
+        "天才阿狸"
+      ],
+      "carryIds": [
+        "ahri",
+        "alune"
+      ],
+      "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Alune19",
+      "boardSignatures": {
+        "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "[8,[\"ahri\",\"alune\",\"garen\",\"k-sante\",\"leona\",\"malzahar\",\"viego\",\"yone\"]]"
+      },
+      "places": [
+        2022,
+        1768,
+        2227,
+        2222,
+        2229,
+        2131,
+        2130,
+        1877
+      ],
+      "games": 16606,
+      "mean": 4.515476333855233,
+      "winRate": 0.12176321811393473,
+      "topFourRate": 0.4961459713356618
     },
     {
       "clusterId": "431021",
@@ -604,19 +632,19 @@
         "309fc538-9e63-43f5-a1b6-1472c320f278": "[7,[\"braum\",\"draven\",\"gnar\",\"gragas\",\"kai-sa\",\"olaf\",\"yorick\"]]"
       },
       "places": [
-        446,
-        376,
-        291,
-        290,
-        294,
-        309,
-        390,
-        441
+        545,
+        464,
+        344,
+        362,
+        366,
+        396,
+        481,
+        546
       ],
-      "games": 2837,
-      "mean": 4.5163905534014805,
-      "winRate": 0.1572083186464575,
-      "topFourRate": 0.4945364821995065
+      "games": 3504,
+      "mean": 4.535958904109589,
+      "winRate": 0.1555365296803653,
+      "topFourRate": 0.4894406392694064
     },
     {
       "clusterId": "431014",
@@ -636,47 +664,19 @@
         "00000000-0000-4000-8000-000000001251": "[9,[\"annie\",\"braum\",\"galio\",\"jinx\",\"lucian\",\"mel\",\"shyvana\",\"smeech\",\"yuumi\"]]"
       },
       "places": [
-        1033,
-        1451,
-        1689,
-        1924,
-        1871,
-        1738,
-        1543,
-        1250
+        1307,
+        1806,
+        2107,
+        2336,
+        2311,
+        2132,
+        1860,
+        1501
       ],
-      "games": 12499,
-      "mean": 4.582926634130731,
-      "winRate": 0.08264661172893832,
-      "topFourRate": 0.48779902392191377
-    },
-    {
-      "clusterId": "431027",
-      "trendOnly": true,
-      "sourceName": "Renekton Hero Augment Zac",
-      "name": "救生员鳄鱼",
-      "sectionId": "sample-block-0171",
-      "teamId": "00000000-0000-4000-8000-000000000002",
-      "carryIds": [
-        "renekton",
-        "ashe"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_Zac19",
-      "heroAugment": true,
-      "places": [
-        12,
-        14,
-        10,
-        19,
-        17,
-        21,
-        9,
-        14
-      ],
-      "games": 116,
-      "mean": 4.586206896551724,
-      "winRate": 0.10344827586206896,
-      "topFourRate": 0.47413793103448276
+      "games": 15360,
+      "mean": 4.554622395833333,
+      "winRate": 0.08509114583333334,
+      "topFourRate": 0.49192708333333335
     },
     {
       "clusterId": "431002",
@@ -690,19 +690,19 @@
       ],
       "url": "https://www.metatft.com/comps#DA_Trickshot19-DA_Amumu19",
       "places": [
-        222,
-        173,
-        135,
-        118,
-        117,
-        159,
-        192,
-        235
+        280,
+        220,
+        169,
+        146,
+        162,
+        190,
+        229,
+        289
       ],
-      "games": 1351,
-      "mean": 4.595114729829755,
-      "winRate": 0.16432272390821615,
-      "topFourRate": 0.47964470762398226
+      "games": 1685,
+      "mean": 4.555489614243323,
+      "winRate": 0.1661721068249258,
+      "topFourRate": 0.4836795252225519
     },
     {
       "clusterId": "431004",
@@ -719,45 +719,19 @@
         "00000000-0000-4000-8000-000000000034"
       ],
       "places": [
-        1529,
-        1511,
-        1884,
-        1903,
-        2015,
-        1959,
-        1874,
-        1627
+        1999,
+        1931,
+        2318,
+        2347,
+        2491,
+        2391,
+        2299,
+        2029
       ],
-      "games": 14302,
-      "mean": 4.599216892742274,
-      "winRate": 0.10690812473779891,
-      "topFourRate": 0.47734582575863516
-    },
-    {
-      "clusterId": "431012",
-      "sourceName": "Renekton Hero Augment KSante",
-      "name": "救生员鳄鱼 · 扎克三追",
-      "sectionId": "sample-block-0171",
-      "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
-      "carryIds": [
-        "renekton"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_KSante19",
-      "heroAugment": true,
-      "places": [
-        20,
-        71,
-        79,
-        108,
-        106,
-        99,
-        71,
-        44
-      ],
-      "games": 598,
-      "mean": 4.688963210702341,
-      "winRate": 0.033444816053511704,
-      "topFourRate": 0.46488294314381273
+      "games": 17805,
+      "mean": 4.567761864644763,
+      "winRate": 0.11227183375456333,
+      "topFourRate": 0.4827295703454086
     },
     {
       "clusterId": "431031",
@@ -771,19 +745,131 @@
       "sourceName": "KDA Ahri Leona",
       "url": "https://www.metatft.com/comps#DA_KDA19-DA_19_Ahri-DA_Leona19",
       "places": [
-        263,
-        184,
-        213,
-        221,
-        255,
-        269,
-        294,
-        265
+        344,
+        230,
+        268,
+        288,
+        315,
+        332,
+        360,
+        340
       ],
-      "games": 1964,
-      "mean": 4.695010183299389,
-      "winRate": 0.13391038696537677,
-      "topFourRate": 0.4485743380855397
+      "games": 2477,
+      "mean": 4.669761808639484,
+      "winRate": 0.13887767460637868,
+      "topFourRate": 0.4561970125151393
+    },
+    {
+      "clusterId": "431012",
+      "sourceName": "Renekton Hero Augment KSante",
+      "name": "救生员鳄鱼 · 扎克三追",
+      "sectionId": "sample-block-0171",
+      "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+      "carryIds": [
+        "renekton"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Renekton19_HeroAugment-DA_KSante19",
+      "heroAugment": true,
+      "places": [
+        23,
+        83,
+        101,
+        129,
+        125,
+        118,
+        83,
+        56
+      ],
+      "games": 718,
+      "mean": 4.693593314763231,
+      "winRate": 0.03203342618384401,
+      "topFourRate": 0.467966573816156
+    },
+    {
+      "clusterId": "431043",
+      "sourceName": "Kennen Hero Augment Leona",
+      "name": "电能凯南",
+      "sectionId": "sample-block-0064",
+      "teamId": "00000000-0000-4000-8000-000000000012",
+      "sharedTeamIds": [
+        "00000000-0000-4000-8000-000000000045"
+      ],
+      "carryIds": [
+        "kennen"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Kennen19_HeroAugment-DA_Leona19",
+      "heroAugment": true,
+      "places": [
+        16,
+        14,
+        17,
+        20,
+        31,
+        24,
+        17,
+        18
+      ],
+      "games": 157,
+      "mean": 4.694267515923567,
+      "winRate": 0.10191082802547771,
+      "topFourRate": 0.4267515923566879
+    },
+    {
+      "clusterId": "431018",
+      "sourceName": "DemonVision Vayne Yorick",
+      "name": "五摇滚薇恩",
+      "sectionId": "sample-block-0338",
+      "teamId": "00000000-0000-4000-8000-000000000078",
+      "aliases": [
+        "摇滚薇恩约里克"
+      ],
+      "carryIds": [
+        "vayne"
+      ],
+      "url": "https://www.metatft.com/comps#DA_DemonVision19-DA_Vayne19-DA_Yorick19",
+      "boardSignatures": {
+        "00000000-0000-4000-8000-000000000078": "[9,[\"camille\",\"gnar\",\"locke\",\"olaf\",\"pyke\",\"swain\",\"varus\",\"vayne\",\"yorick\"]]"
+      },
+      "places": [
+        65,
+        111,
+        109,
+        129,
+        145,
+        163,
+        105,
+        103
+      ],
+      "games": 930,
+      "mean": 4.72258064516129,
+      "winRate": 0.06989247311827956,
+      "topFourRate": 0.44516129032258067
+    },
+    {
+      "clusterId": "431024",
+      "name": "爵士乐巴德",
+      "sectionId": "jazz-bard",
+      "teamId": "6308c680-360d-4afe-8326-bdd5b4622582",
+      "carryIds": [
+        "bard"
+      ],
+      "landingTeamId": "adc7fda0-b310-467b-98dd-3bd0134610cf",
+      "sourceName": "Swiftstriker Bard",
+      "url": "https://www.metatft.com/comps#DA_Swiftstriker19-DA_Bard19",
+      "places": [
+        299,
+        332,
+        353,
+        313,
+        375,
+        384,
+        452,
+        377
+      ],
+      "games": 2885,
+      "mean": 4.725476603119584,
+      "winRate": 0.10363951473136915,
+      "topFourRate": 0.4495667244367418
     },
     {
       "clusterId": "431020",
@@ -803,76 +889,52 @@
         "00000000-0000-4000-8000-000000000064"
       ],
       "places": [
-        440,
-        484,
-        490,
-        492,
-        533,
-        623,
-        554,
-        563
+        549,
+        599,
+        597,
+        631,
+        682,
+        786,
+        746,
+        714
       ],
-      "games": 4179,
-      "mean": 4.697535295525245,
-      "winRate": 0.10528834649437664,
-      "topFourRate": 0.4560899736779134
+      "games": 5304,
+      "mean": 4.736425339366516,
+      "winRate": 0.10350678733031674,
+      "topFourRate": 0.4479638009049774
     },
     {
-      "clusterId": "431018",
-      "sourceName": "DemonVision Vayne Yorick",
-      "name": "五摇滚薇恩",
-      "sectionId": "sample-block-0338",
-      "teamId": "00000000-0000-4000-8000-000000000078",
-      "aliases": [
-        "摇滚薇恩约里克"
+      "clusterId": "431019",
+      "trendOnly": true,
+      "sourceName": "GlitterBomb Kobuko",
+      "name": "高能流行芬妮&炸弹",
+      "sectionId": "sample-block-0420",
+      "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
+      "sharedTeamIds": [
+        "00000000-0000-4000-8000-000000000042"
       ],
       "carryIds": [
-        "vayne"
+        "ziggs",
+        "teemo"
       ],
-      "url": "https://www.metatft.com/comps#DA_DemonVision19-DA_Vayne19-DA_Yorick19",
+      "url": "https://www.metatft.com/comps#DA_GlitterBomb19-DA_Kobuko19",
       "boardSignatures": {
-        "00000000-0000-4000-8000-000000000078": "[9,[\"camille\",\"gnar\",\"locke\",\"olaf\",\"pyke\",\"swain\",\"varus\",\"vayne\",\"yorick\"]]"
+        "d83f9ed7-b171-45c7-ab38-22840c872813": "[8,[\"garen\",\"kobuko\",\"lulu\",\"seraphine\",\"swain\",\"teemo\",\"tristana\",\"ziggs\"]]"
       },
       "places": [
-        56,
-        90,
-        83,
-        109,
-        119,
-        138,
-        86,
-        79
+        920,
+        546,
+        542,
+        614,
+        657,
+        763,
+        893,
+        1054
       ],
-      "games": 760,
-      "mean": 4.707894736842105,
-      "winRate": 0.07368421052631578,
-      "topFourRate": 0.44473684210526315
-    },
-    {
-      "clusterId": "431024",
-      "name": "爵士乐巴德",
-      "sectionId": "jazz-bard",
-      "teamId": "6308c680-360d-4afe-8326-bdd5b4622582",
-      "carryIds": [
-        "bard"
-      ],
-      "landingTeamId": "adc7fda0-b310-467b-98dd-3bd0134610cf",
-      "sourceName": "Swiftstriker Bard",
-      "url": "https://www.metatft.com/comps#DA_Swiftstriker19-DA_Bard19",
-      "places": [
-        247,
-        265,
-        272,
-        254,
-        301,
-        306,
-        351,
-        309
-      ],
-      "games": 2305,
-      "mean": 4.719739696312365,
-      "winRate": 0.10715835140997831,
-      "topFourRate": 0.4503253796095445
+      "games": 5989,
+      "mean": 4.782100517615628,
+      "winRate": 0.15361496076139589,
+      "topFourRate": 0.4378026381699783
     },
     {
       "clusterId": "431045",
@@ -894,81 +956,19 @@
         "edad46b7-e909-4233-b0c5-79d6899db862": "[8,[\"briar\",\"camille\",\"garen\",\"k-sante\",\"kayn\",\"viego\",\"yasuo\",\"yone\"]]"
       },
       "places": [
-        22,
-        38,
-        46,
-        49,
-        47,
-        47,
-        41,
-        45
+        29,
+        45,
+        58,
+        56,
+        55,
+        61,
+        48,
+        60
       ],
-      "games": 335,
-      "mean": 4.764179104477612,
-      "winRate": 0.06567164179104477,
-      "topFourRate": 0.4626865671641791
-    },
-    {
-      "clusterId": "431019",
-      "trendOnly": true,
-      "sourceName": "GlitterBomb Kobuko",
-      "name": "高能流行芬妮&炸弹",
-      "sectionId": "sample-block-0420",
-      "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000042"
-      ],
-      "carryIds": [
-        "ziggs",
-        "teemo"
-      ],
-      "url": "https://www.metatft.com/comps#DA_GlitterBomb19-DA_Kobuko19",
-      "boardSignatures": {
-        "d83f9ed7-b171-45c7-ab38-22840c872813": "[8,[\"garen\",\"kobuko\",\"lulu\",\"seraphine\",\"swain\",\"teemo\",\"tristana\",\"ziggs\"]]"
-      },
-      "places": [
-        768,
-        457,
-        429,
-        494,
-        530,
-        627,
-        735,
-        869
-      ],
-      "games": 4909,
-      "mean": 4.777755143613771,
-      "winRate": 0.15644734161743737,
-      "topFourRate": 0.4375636585862701
-    },
-    {
-      "clusterId": "431043",
-      "sourceName": "Kennen Hero Augment Leona",
-      "name": "电能凯南",
-      "sectionId": "sample-block-0064",
-      "teamId": "00000000-0000-4000-8000-000000000012",
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000045"
-      ],
-      "carryIds": [
-        "kennen"
-      ],
-      "url": "https://www.metatft.com/comps#DA_Kennen19_HeroAugment-DA_Leona19",
-      "heroAugment": true,
-      "places": [
-        12,
-        12,
-        12,
-        18,
-        26,
-        19,
-        16,
-        16
-      ],
-      "games": 131,
-      "mean": 4.793893129770993,
-      "winRate": 0.0916030534351145,
-      "topFourRate": 0.4122137404580153
+      "games": 412,
+      "mean": 4.79126213592233,
+      "winRate": 0.0703883495145631,
+      "topFourRate": 0.4563106796116505
     },
     {
       "clusterId": "431046",
@@ -991,19 +991,19 @@
         "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039": "[9,[\"galio\",\"pyke\",\"rell\",\"samira\",\"smeech\",\"swain\",\"vayne\",\"vladimir\",\"yone\"]]"
       },
       "places": [
-        88,
-        77,
-        74,
-        86,
-        87,
-        109,
-        111,
-        120
+        106,
+        102,
+        94,
+        96,
+        118,
+        125,
+        136,
+        159
       ],
-      "games": 752,
-      "mean": 4.832446808510638,
-      "winRate": 0.11702127659574468,
-      "topFourRate": 0.4321808510638298
+      "games": 936,
+      "mean": 4.85042735042735,
+      "winRate": 0.11324786324786325,
+      "topFourRate": 0.4252136752136752
     },
     {
       "clusterId": "431056",
@@ -1020,19 +1020,19 @@
         "00000000-0000-4000-8000-000000000105": "[9,[\"bard\",\"dr-mundo\",\"galio\",\"gragas\",\"jax\",\"leona\",\"nunu-willump\",\"vi\",\"zeri\"]]"
       },
       "places": [
-        1668,
-        1004,
-        742,
-        805,
-        959,
-        1226,
-        1684,
-        2172
+        2102,
+        1241,
+        958,
+        1015,
+        1184,
+        1525,
+        2086,
+        2696
       ],
-      "games": 10260,
-      "mean": 4.91588693957115,
-      "winRate": 0.16257309941520467,
-      "topFourRate": 0.4112085769980507
+      "games": 12807,
+      "mean": 4.900288904505349,
+      "winRate": 0.16412899195752323,
+      "topFourRate": 0.4150855001171235
     },
     {
       "clusterId": "431023",
@@ -1046,19 +1046,19 @@
       "url": "https://www.metatft.com/comps#DA_Annie19_HeroAugment",
       "heroAugment": true,
       "places": [
-        28,
-        33,
-        57,
-        61,
-        71,
-        74,
-        68,
-        50
+        34,
+        40,
+        75,
+        83,
+        88,
+        97,
+        75,
+        64
       ],
-      "games": 442,
-      "mean": 4.9411764705882355,
-      "winRate": 0.06334841628959276,
-      "topFourRate": 0.40497737556561086
+      "games": 556,
+      "mean": 4.910071942446043,
+      "winRate": 0.06115107913669065,
+      "topFourRate": 0.4172661870503597
     },
     {
       "clusterId": "431059",
@@ -1079,19 +1079,19 @@
         "bace6643-9e7b-4b21-9ceb-36e58a535ee4": "[9,[\"akali-true-damage\",\"dr-mundo\",\"ekko\",\"kennen\",\"leona\",\"miss-fortune\",\"senna\",\"yasuo\",\"yone\"]]"
       },
       "places": [
-        93,
-        61,
-        64,
-        78,
-        115,
-        97,
-        158,
-        180
+        113,
+        73,
+        85,
+        103,
+        136,
+        124,
+        198,
+        237
       ],
-      "games": 846,
-      "mean": 5.226950354609929,
-      "winRate": 0.1099290780141844,
-      "topFourRate": 0.34988179669030733
+      "games": 1069,
+      "mean": 5.268475210477082,
+      "winRate": 0.10570626753975679,
+      "topFourRate": 0.3498596819457437
     },
     {
       "clusterId": "431042",
@@ -1113,19 +1113,19 @@
         "00000000-0000-4000-8000-000000000050": "[8,[\"ezreal\",\"galio\",\"jhin\",\"k-sante\",\"lucian\",\"nasus\",\"sett\",\"yuumi\"]]"
       },
       "places": [
-        33,
-        50,
-        52,
-        60,
-        75,
-        104,
-        110,
-        106
+        37,
+        64,
+        72,
+        72,
+        94,
+        127,
+        128,
+        132
       ],
-      "games": 590,
-      "mean": 5.332203389830508,
-      "winRate": 0.05593220338983051,
-      "topFourRate": 0.3305084745762712
+      "games": 726,
+      "mean": 5.307162534435261,
+      "winRate": 0.05096418732782369,
+      "topFourRate": 0.33746556473829203
     },
     {
       "clusterId": "431061",
@@ -1138,19 +1138,19 @@
       ],
       "url": "https://www.metatft.com/comps#DA_KDA19-DA_Kaisa19",
       "places": [
-        30,
-        32,
-        26,
+        34,
         43,
+        39,
         53,
-        72,
+        67,
         86,
-        83
+        103,
+        107
       ],
-      "games": 425,
-      "mean": 5.4282352941176475,
-      "winRate": 0.07058823529411765,
-      "topFourRate": 0.30823529411764705
+      "games": 532,
+      "mean": 5.407894736842105,
+      "winRate": 0.06390977443609022,
+      "topFourRate": 0.3176691729323308
     },
     {
       "clusterId": "431039",
@@ -1164,19 +1164,19 @@
       "sourceName": "OceanSong Ashe Taric",
       "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Ashe19-DA_Taric19",
       "places": [
-        36,
-        55,
-        62,
-        68,
-        74,
-        79,
-        120,
-        189
+        46,
+        59,
+        82,
+        84,
+        89,
+        98,
+        154,
+        222
       ],
-      "games": 683,
-      "mean": 5.563689604685212,
-      "winRate": 0.0527086383601757,
-      "topFourRate": 0.3235724743777452
+      "games": 834,
+      "mean": 5.55515587529976,
+      "winRate": 0.05515587529976019,
+      "topFourRate": 0.3249400479616307
     }
   ],
   "smallSamples": [],
@@ -1197,6 +1197,7 @@
       ],
       "sourceCarries": [
         "格雷福斯",
+        "阿萝拉",
         "派克"
       ]
     }
