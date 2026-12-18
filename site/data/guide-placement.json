@@ -2291,22 +2291,22 @@
       ],
       "population": 9,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1510,
+      "games": 1514,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Wukong19-1&unit=DA_DrMundo19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_LeeSin19-1&unit=DA_Alune19-1&unit=DA_Janna19-1&unit=DA_Xayah19-1&unit=DA_MissFortune19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         286,
-        268,
-        293,
+        269,
+        294,
         283,
-        187,
+        189,
         131,
         52,
         10
       ],
       "observedOn": "2026-12-18",
       "mean": 3.31,
-      "topFourRate": 0.7483443708609272,
-      "winRate": 0.18940397350993377
+      "topFourRate": 0.7476882430647291,
+      "winRate": 0.18890356671070013
     },
     {
       "conditions": {
@@ -2363,7 +2363,7 @@
       ],
       "population": 9,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 45,
+      "games": 46,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Wukong19-1&unit=DA_Shyvana19-1&unit=DA_Elise19-1&unit=DA_LeeSin19-1&unit=DA_Gwen19-1&unit=DA_Janna19-1&unit=DA_Lux19-1&unit=DA_Xayah19-1&unit=DA_Jinx19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         9,
@@ -2372,13 +2372,13 @@
         10,
         6,
         2,
-        1,
+        2,
         0
       ],
       "observedOn": "2026-12-18",
-      "mean": 3.22,
-      "topFourRate": 0.8,
-      "winRate": 0.2
+      "mean": 3.3,
+      "topFourRate": 0.782608695652174,
+      "winRate": 0.1956521739130435
     },
     {
       "conditions": {
@@ -13623,6 +13623,344 @@
       "mean": 6.42,
       "topFourRate": 0.16,
       "winRate": 0.0
+    },
+    {
+      "sectionId": "jazz-xayah",
+      "conditions": {
+        "kind": "full",
+        "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+        "population": 8
+      },
+      "roster": [
+        "bard",
+        "galio",
+        "illaoi",
+        "lucian",
+        "wukong",
+        "xayah",
+        "yone",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Xayah19-1&unit=DA_Wukong19-1&unit=DA_Galio19-1&unit=DA_Lucian19-1&unit=DA_Yone19-1&unit=DA_Illaoi19-1&unit=DA_Yuumi19-1&unit=DA_Bard19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        1,
+        0,
+        2,
+        5,
+        5,
+        4,
+        9
+      ],
+      "games": 26,
+      "observedOn": "2026-12-18",
+      "mean": 6.35,
+      "topFourRate": 0.11538461538461539,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "jazz-xayah",
+      "conditions": {
+        "kind": "full",
+        "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+        "population": 9
+      },
+      "roster": [
+        "galio",
+        "illaoi",
+        "lucian",
+        "rell",
+        "smeech",
+        "wukong",
+        "xayah",
+        "yone",
+        "yuumi"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Xayah19-1&unit=DA_Wukong19-1&unit=DA_Galio19-1&unit=DA_Lucian19-1&unit=DA_Yone19-1&unit=DA_Illaoi19-1&unit=DA_Yuumi19-1&unit=DA_Smeech19-1&unit=DA_Rell19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        5,
+        11,
+        17,
+        24,
+        15,
+        11,
+        2,
+        2
+      ],
+      "games": 87,
+      "observedOn": "2026-12-18",
+      "mean": 3.97,
+      "topFourRate": 0.6551724137931034,
+      "winRate": 0.05747126436781609
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "conditions": {
+        "kind": "full",
+        "teamId": "80fbdbf5-0353-4628-b0b1-165b36196084",
+        "population": 9
+      },
+      "roster": [
+        "galio",
+        "illaoi",
+        "janna",
+        "jinx",
+        "lee-sin",
+        "lucian",
+        "miss-fortune",
+        "wukong",
+        "xayah"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Xayah19-1&unit=DA_Wukong19-1&unit=DA_Janna19-1&unit=DA_LeeSin19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Lucian19-1&unit=DA_Jinx19-1&unit=DA_MissFortune19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        1,
+        1,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "games": 5,
+      "observedOn": "2026-12-18",
+      "mean": 3.6,
+      "topFourRate": 0.8,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "jazz-xayah",
+      "conditions": {
+        "kind": "core",
+        "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+        "coreRoster": [
+          "xayah",
+          "wukong"
+        ],
+        "traits": {
+          "gu-feng": 2,
+          "jazz": 3
+        }
+      },
+      "roster": [
+        "bard",
+        "galio",
+        "illaoi",
+        "lucian",
+        "wukong",
+        "xayah",
+        "yone",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 霞、孙悟空同场 · 2国风3爵士乐",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heavenscale19_1&trait=DA_Jazz19_2&unit=DA_Xayah19-1&unit=DA_Wukong19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "systemSample": true,
+      "placementCounts": [
+        46,
+        48,
+        63,
+        64,
+        56,
+        54,
+        40,
+        41
+      ],
+      "games": 412,
+      "observedOn": "2026-12-18",
+      "totalFinishes": 413952,
+      "mean": 4.366504854368932,
+      "topFourRate": 0.5364077669902912,
+      "winRate": 0.11165048543689321
+    },
+    {
+      "sectionId": "jazz-xayah",
+      "conditions": {
+        "kind": "core",
+        "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+        "population": 8,
+        "coreRoster": [
+          "xayah",
+          "wukong"
+        ],
+        "traits": {
+          "gu-feng": 2,
+          "jazz": 3
+        }
+      },
+      "roster": [
+        "bard",
+        "galio",
+        "illaoi",
+        "lucian",
+        "wukong",
+        "xayah",
+        "yone",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "8级 · 霞、孙悟空同场 · 2国风3爵士乐",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&trait=DA_Heavenscale19_1&trait=DA_Jazz19_2&unit=DA_Xayah19-1&unit=DA_Wukong19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "promotionCore": true,
+      "detailOnly": true,
+      "sampleNote": "霞、孙悟空同场，2国风、3爵士乐。",
+      "placementCounts": [
+        1,
+        4,
+        2,
+        8,
+        21,
+        19,
+        22,
+        33
+      ],
+      "games": 110,
+      "observedOn": "2026-12-18",
+      "mean": 6.22,
+      "topFourRate": 0.13636363636363635,
+      "winRate": 0.00909090909090909
+    },
+    {
+      "sectionId": "jazz-xayah",
+      "conditions": {
+        "kind": "core",
+        "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+        "population": 9,
+        "coreRoster": [
+          "xayah",
+          "wukong"
+        ],
+        "traits": {
+          "gu-feng": 2,
+          "jazz": 3
+        }
+      },
+      "roster": [
+        "galio",
+        "illaoi",
+        "lucian",
+        "rell",
+        "smeech",
+        "wukong",
+        "xayah",
+        "yone",
+        "yuumi"
+      ],
+      "population": 9,
+      "sampleScope": "9级 · 霞、孙悟空同场 · 2国风3爵士乐",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&trait=DA_Heavenscale19_1&trait=DA_Jazz19_2&unit=DA_Xayah19-1&unit=DA_Wukong19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "promotionCore": true,
+      "detailOnly": true,
+      "sampleNote": "霞、孙悟空同场，2国风、3爵士乐。",
+      "placementCounts": [
+        17,
+        25,
+        52,
+        53,
+        30,
+        32,
+        18,
+        7
+      ],
+      "games": 234,
+      "observedOn": "2026-12-18",
+      "mean": 4.1,
+      "topFourRate": 0.6282051282051282,
+      "winRate": 0.07264957264957266
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "conditions": {
+        "kind": "core",
+        "teamId": "80fbdbf5-0353-4628-b0b1-165b36196084",
+        "coreRoster": [
+          "xayah",
+          "wukong"
+        ],
+        "traits": {
+          "gu-feng": 4,
+          "hitmaker": 4
+        }
+      },
+      "roster": [
+        "galio",
+        "illaoi",
+        "janna",
+        "jinx",
+        "lee-sin",
+        "lucian",
+        "miss-fortune",
+        "wukong",
+        "xayah"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 霞、孙悟空同场 · 4国风4制作人",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heavenscale19_3&trait=DA_Hitmaker19_2&unit=DA_Xayah19-1&unit=DA_Wukong19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        142,
+        91,
+        89,
+        90,
+        52,
+        41,
+        24,
+        13
+      ],
+      "games": 542,
+      "observedOn": "2026-12-18",
+      "mean": 3.19,
+      "topFourRate": 0.7601476014760148,
+      "winRate": 0.26199261992619927
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "conditions": {
+        "kind": "core",
+        "teamId": "00000000-0000-4000-8000-000000000090",
+        "coreRoster": [
+          "xayah",
+          "wukong"
+        ],
+        "traits": {
+          "gu-feng": 4,
+          "ionic-spark": 5
+        }
+      },
+      "roster": [
+        "elise",
+        "gwen",
+        "janna",
+        "jinx",
+        "lee-sin",
+        "lux",
+        "shyvana",
+        "wukong",
+        "xayah"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 霞、孙悟空同场 · 4国风5离子火花",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Heavenscale19_3&trait=DA_IonicSpark19_2&unit=DA_Xayah19-1&unit=DA_Wukong19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        45,
+        46,
+        30,
+        37,
+        29,
+        13,
+        7,
+        6
+      ],
+      "games": 213,
+      "observedOn": "2026-12-18",
+      "mean": 3.26,
+      "topFourRate": 0.7417840375586855,
+      "winRate": 0.2112676056338028
     }
   ],
   "renataNasusReference": {
