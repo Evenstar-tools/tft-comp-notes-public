@@ -13592,6 +13592,87 @@
       "observedOn": "2026-12-18",
       "mean": 6.42,
       "topFourRate": 0.16,
+      "winRate": 0.0,
+      "sourcePeriod": {
+        "patch": "Ranked 19.2",
+        "window": "旧棋盘 · 近 30 天"
+      }
+    },
+    {
+      "sectionId": "juggernaut-trickshot-vayne",
+      "population": 9,
+      "roster": [
+        "braum",
+        "draven",
+        "olaf",
+        "pyke",
+        "samira",
+        "twisted-fate",
+        "vayne",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[9,[\"braum\",\"draven\",\"olaf\",\"pyke\",\"samira\",\"twisted-fate\",\"vayne\",\"yorick\",\"zac\"]]",
+      "build": "6144448",
+      "conditions": {
+        "kind": "full",
+        "teamId": "f0f82999-ddbc-47e7-b111-9199774b1400",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_Samira19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        1,
+        3,
+        5,
+        1,
+        1,
+        4,
+        0,
+        0
+      ],
+      "games": 15,
+      "observedOn": "2026-12-18",
+      "mean": 3.67,
+      "topFourRate": 0.6666666666666666,
+      "winRate": 0.06666666666666667
+    },
+    {
+      "sectionId": "juggernaut-trickshot-vayne",
+      "population": 8,
+      "roster": [
+        "braum",
+        "draven",
+        "olaf",
+        "pyke",
+        "twisted-fate",
+        "vayne",
+        "yorick",
+        "zac"
+      ],
+      "querySignature": "[8,[\"braum\",\"draven\",\"olaf\",\"pyke\",\"twisted-fate\",\"vayne\",\"yorick\",\"zac\"]]",
+      "build": "6144448",
+      "conditions": {
+        "kind": "full",
+        "teamId": "ec6aa6c4-de92-4201-8e08-81c935a8709c",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Braum19-1&unit=DA_Draven19-1&unit=DA_Olaf19-1&unit=DA_Pyke19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&unit=DA_Zac19-1&queue=1100&patch=19.2&b_patch=&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        1,
+        3,
+        5,
+        4,
+        8,
+        15,
+        18
+      ],
+      "games": 54,
+      "observedOn": "2026-12-18",
+      "mean": 6.44,
+      "topFourRate": 0.16666666666666666,
       "winRate": 0.0
     },
     {

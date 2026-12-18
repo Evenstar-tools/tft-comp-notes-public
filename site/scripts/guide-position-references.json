@@ -356,26 +356,6 @@
     "checks": []
   },
   {
-    "sectionId": "pentakill-mordekaiser",
-    "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
-    "positions": {
-      "garen": 1,
-      "rell": 2,
-      "yorick": 3,
-      "viego": 5,
-      "olaf": 6,
-      "mordekaiser": 7,
-      "mel": 21,
-      "karthus": 24,
-      "nidalee": 27
-    },
-    "checks": [
-      {
-        "rule": "crowded-frontline"
-      }
-    ]
-  },
-  {
     "sectionId": "yuumi-aurora",
     "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
     "positions": {
@@ -545,6 +525,345 @@
       {
         "rule": "melee-flank",
         "unitId": "gwen"
+      }
+    ]
+  },
+  {
+    "sectionId": "pentakill-mordekaiser",
+    "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+    "positions": {
+      "garen": 2,
+      "rell": 10,
+      "yorick": 11,
+      "olaf": 12,
+      "mordekaiser": 14,
+      "viego": 20,
+      "mel": 21,
+      "karthus": 25,
+      "nidalee": 27
+    },
+    "checks": []
+  },
+  {
+    "sectionId": "choreo-ahri-alune",
+    "teamId": "2b815c27-4f30-48a0-a5ee-9a9d08a6455c",
+    "positions": {
+      "viego": 1,
+      "k-sante": 2,
+      "garen": 3,
+      "leona": 4,
+      "yone": 20,
+      "malzahar": 21,
+      "nidalee": 22,
+      "alune": 24,
+      "ahri": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "yuumi-ahri",
+    "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
+    "positions": {
+      "k-sante": 0,
+      "illaoi": 1,
+      "garen": 2,
+      "galio": 3,
+      "leona": 4,
+      "lucian": 21,
+      "yuumi": 25,
+      "ahri": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "bodyguard-jax-seraphine",
+    "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
+    "positions": {
+      "nasus": 2,
+      "k-sante": 3,
+      "lillia": 4,
+      "kennen": 6,
+      "jax": 14,
+      "seraphine": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "bodyguard-jax-seraphine",
+    "teamId": "8c724790-6c71-4a8f-a970-94a2250ea0ea",
+    "positions": {
+      "nasus": 2,
+      "k-sante": 3,
+      "lillia": 4,
+      "leona": 5,
+      "kennen": 6,
+      "jax": 14,
+      "seraphine": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "bodyguard-jax-seraphine",
+    "teamId": "e666d64b-7672-4bb1-8cc4-5861f0ea29f2",
+    "positions": {
+      "nasus": 2,
+      "k-sante": 3,
+      "lillia": 4,
+      "leona": 5,
+      "kennen": 6,
+      "jax": 14,
+      "vladimir": 17,
+      "seraphine": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "bodyguard-jax-seraphine",
+    "teamId": "004b4b45-f45e-4b49-a043-d314b2176c96",
+    "positions": {
+      "nasus": 2,
+      "k-sante": 3,
+      "lillia": 4,
+      "leona": 5,
+      "kennen": 6,
+      "jax": 14,
+      "seraphine": 21,
+      "vi": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "bodyguard-jax-seraphine",
+    "teamId": "3bb4bba6-3b41-4833-8c1a-6cc2a7d6fd7d",
+    "positions": {
+      "nasus": 2,
+      "k-sante": 3,
+      "lillia": 4,
+      "leona": 5,
+      "kennen": 6,
+      "jax": 14,
+      "vladimir": 17,
+      "seraphine": 21,
+      "vi": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "swiftstriker-kayle",
+    "teamId": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
+    "positions": {
+      "yorick": 1,
+      "locke": 2,
+      "swain": 3,
+      "galio": 5,
+      "olaf": 6,
+      "kayle": 21,
+      "ziggs": 23,
+      "bard": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "swiftstriker-kayle",
+    "teamId": "82cc69cc-89fa-4012-aa58-f2e94d2ec884",
+    "positions": {
+      "yorick": 1,
+      "locke": 2,
+      "swain": 3,
+      "galio": 5,
+      "olaf": 6,
+      "kayle": 21,
+      "ziggs": 23,
+      "zeri": 25,
+      "bard": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "teamId": "e0b040c0-33fd-4518-ad07-ee92367599af",
+    "positions": {
+      "olaf": 1,
+      "yorick": 2,
+      "braum": 3,
+      "zac": 4,
+      "draven": 21,
+      "gnar": 23,
+      "twisted-fate": 26,
+      "vayne": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0307",
+    "teamId": "00000000-0000-4000-8000-000000000007",
+    "positions": {
+      "shyvana": 3,
+      "leona": 4,
+      "elise": 9,
+      "gwen": 10,
+      "tibbers": 11,
+      "annie": 17,
+      "aurora": 18,
+      "jinx": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "gwen"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0307",
+    "teamId": "00000000-0000-4000-8000-000000000031",
+    "positions": {
+      "shyvana": 3,
+      "leona": 4,
+      "elise": 9,
+      "gwen": 10,
+      "tibbers": 11,
+      "annie": 17,
+      "aurora": 18,
+      "miss-fortune": 21,
+      "jinx": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "gwen"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0307",
+    "teamId": "c8b89ed3-59c9-407e-8991-26889b30a106",
+    "positions": {
+      "shyvana": 3,
+      "tibbers": 4,
+      "annie": 9,
+      "gwen": 10,
+      "vi": 11,
+      "jax": 17,
+      "nunu-willump": 18,
+      "miss-fortune": 21,
+      "jinx": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "gwen"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0275",
+    "teamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
+    "positions": {
+      "yorick": 2,
+      "galio": 3,
+      "locke": 4,
+      "swain": 5,
+      "olaf": 6,
+      "smeech": 14,
+      "kayle": 21,
+      "mel": 24,
+      "bard": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "teamId": "f0f82999-ddbc-47e7-b111-9199774b1400",
+    "positions": {
+      "olaf": 1,
+      "yorick": 2,
+      "braum": 3,
+      "zac": 4,
+      "pyke": 10,
+      "draven": 21,
+      "samira": 23,
+      "twisted-fate": 26,
+      "vayne": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
+      }
+    ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "teamId": "ec6aa6c4-de92-4201-8e08-81c935a8709c",
+    "positions": {
+      "olaf": 1,
+      "yorick": 2,
+      "braum": 3,
+      "zac": 4,
+      "pyke": 10,
+      "draven": 21,
+      "twisted-fate": 26,
+      "vayne": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "pyke"
       }
     ]
   }

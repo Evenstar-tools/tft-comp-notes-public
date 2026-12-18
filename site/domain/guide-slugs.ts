@@ -93,7 +93,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "0dd45d5d-496c-459b-9db2-8e05355bd6c2": "95-lv9",
     "cae04fb7-8a61-4ef2-8e86-b716e0b2fd13": "95-lv10",
   } },
-  "sample-block-0764": { slug: "kda-evelynn", boards: {
+  "sample-block-0764": { slug: "kda-evelynn", searchAliases: { "lv7": ["寡妇卡莎", "卡莎寡妇", "KDA寡妇", "100%的风头归我"] }, boards: {
     "00000000-0000-4000-8000-000000000025": "lv9-akali",
     "00000000-0000-4000-8000-000000000043": "lv7",
     "00000000-0000-4000-8000-000000000057": "lv8-leona",
@@ -252,13 +252,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e37e7094-74df-4839-a1ca-e9005bbee85f": "lv9-heartsteel",
     "fa42ec77-c55b-45ac-89ca-822d172ae052": "lv8-seven-heartsteel",
   } },
-  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温"] }, boards: {
+  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温", "五离子金克丝", "七离子拆五离子", "五离子金克斯"] }, boards: {
     "00000000-0000-4000-8000-000000000007": "lv8",
     "00000000-0000-4000-8000-000000000031": "lv9",
     "c8b89ed3-59c9-407e-8991-26889b30a106": "lv9-five-ionic-gwen",
   } },
   "pentakill-mordekaiser": { slug: "pentakill-mordekaiser", searchAliases: {
-    "lv9": ["五杀铁男", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],
+    "lv9": ["五杀铁男", "编舞铁男", "五杀三编舞", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],
   }, boards: {
     "09c6f57b-7de3-4a88-a5ad-487a47204fc9": "lv9",
     "624ae249-b175-4512-9039-30f53e4c1aa6": "lv8",
@@ -345,10 +345,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "49735d82-74c9-4609-8d0b-828844efeba7": "lv8-yuumi",
   } },
   "choreo-ahri-alune": { slug: "choreo-ahri-alune", searchAliases: {
-    "lv8-alune": ["阿狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
+    "lv8-alune": ["阿狸拉露恩", "编舞狐狸", "编舞狐狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
     "lv9-alune": ["九级阿狸拉露恩", "阿狸拉露恩蒙多", "三经纪阿狸"],
     "lv9-nidalee": ["阿狸奈德丽", "阿狸豹女", "天才豹女", "编舞狐狸天才豹女"],
-    "lv9-four-choreo": ["四编舞阿狸", "四编舞豹女", "阿狸奈德丽佛耶戈", "阿狸四编舞"],
+    "lv9-four-choreo": ["四编舞阿狸", "四编舞狐狸", "四编舞豹女", "阿狸奈德丽佛耶戈", "阿狸四编舞"],
   }, boards: {
     "f4ce186b-90a8-44ac-996a-ea5a7e5af056": "lv8-alune",
     "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854": "lv9-alune",
@@ -453,11 +453,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "9583ca20-c0b0-4922-8990-b2f8bebd28be": "lv10",
   } },
   "juggernaut-trickshot-vayne": { slug: "juggernaut-trickshot-vayne", searchAliases: {
-    "lv8": ["四主宰薇恩", "四花式薇恩", "主宰花式薇恩", "4主宰4花式VN", "4主宰4花式薇恩", "84薇恩", "主宰花式VN"],
-    "lv9-pyke": ["九级派克薇恩", "四主宰四花式派克"],
+    "lv8": ["四主宰薇恩", "四主宰VN", "四花式薇恩", "主宰花式薇恩", "4主宰4花式VN", "4主宰4花式薇恩", "84薇恩", "主宰花式VN"],
+    "lv8-pyke": ["派克薇恩", "派克副C薇恩"],
+    "lv9-pyke": ["九级派克薇恩", "莎弥拉薇恩", "四主宰四花式派克"],
     "lv9-vi": ["四主宰花式蔚"],
   }, boards: {
     "e0b040c0-33fd-4518-ad07-ee92367599af": "lv8",
+    "ec6aa6c4-de92-4201-8e08-81c935a8709c": "lv8-pyke",
     "f0f82999-ddbc-47e7-b111-9199774b1400": "lv9-pyke",
     "f477a01a-7cb2-42e6-ad33-0f4e6363f761": "lv9-vi",
   } },
