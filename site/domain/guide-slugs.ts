@@ -56,7 +56,19 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001202": "lv7",
     "00000000-0000-4000-8000-000000001203": "lv9-nidalee",
   } },
-  "sample-block-0214": { slug: "guofeng-xayah", boards: {
+  "jazz-xayah": { slug: "jazz-xayah", searchAliases: {
+    "lv8": ["爵士国风", "国风爵士", "2国风3爵士", "爵士霞", "两国风霞"],
+    "lv9-smeech": ["爵士国风史密奇", "国风史密奇"],
+  }, boards: {
+    "c0a97a32-a345-41f5-b26e-b8b201b0e21f": "lv8",
+    "d8a93948-f865-4f52-95e7-5e9d62286dbd": "lv9-smeech",
+  } },
+  "sample-block-0214": { slug: "guofeng-xayah", searchAliases: {
+    "lv9-miss-fortune": ["4国风", "4国风霞", "四国风九五", "国风女枪"],
+    "lv9-ionic-jinx": ["五离子四国风", "离子国风"],
+    "lv9-hitmaker": ["四制作人国风", "4国风4制作人"],
+  }, boards: {
+    "80fbdbf5-0353-4628-b0b1-165b36196084": "lv9-hitmaker",
     "00000000-0000-4000-8000-000000000015": "95-lv10",
     "00000000-0000-4000-8000-000000000037": "95-lv8",
     "00000000-0000-4000-8000-000000000070": "lv9-miss-fortune",

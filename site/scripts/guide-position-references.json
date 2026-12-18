@@ -505,5 +505,47 @@
         "unitId": "pyke"
       }
     ]
+  },
+  {
+    "sectionId": "jazz-xayah",
+    "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+    "positions": {
+      "wukong": 3,
+      "illaoi": 15,
+      "galio": 16,
+      "yone": 19,
+      "lucian": 21,
+      "yuumi": 25,
+      "xayah": 27,
+      "rell": 18,
+      "smeech": 20
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0214",
+    "teamId": "00000000-0000-4000-8000-000000000090",
+    "positions": {
+      "wukong": 4,
+      "lee-sin": 20,
+      "janna": 21,
+      "xayah": 27,
+      "shyvana": 2,
+      "elise": 16,
+      "gwen": 10,
+      "lux": 23,
+      "jinx": 25
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "gwen"
+      }
+    ]
   }
 ]

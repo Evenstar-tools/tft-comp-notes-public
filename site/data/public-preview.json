@@ -2879,6 +2879,447 @@
       "updateEdition": "s19-pbe-19.1.0.5973071"
     },
     {
+      "id": "jazz-xayah",
+      "title": "爵士国风霞",
+      "category": "高费阵容",
+      "blocks": [
+        {
+          "id": "jazz-xayah-intro",
+          "type": "text",
+          "text": "蓝霸符或青龙刀配无尽，3-5 还没来霞，八级走爵士国风。三阶段早来霞又能连胜，改走四国风。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "蓝霸符或青龙刀配无尽，3-5 还没来霞，八级走爵士国风。三阶段早来霞又能连胜，改走四国风。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-style",
+          "type": "text",
+          "text": "打法：84",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：84"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-credit",
+          "type": "text",
+          "text": "B站：手刃猫咪",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "手刃猫咪",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-ops",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-xayah-carry",
+          "type": "text",
+          "text": "两星卢锡安先带霞装，留一张替换。霞优先蓝霸符，队友能破甲就把轻语换强袭者的链枷，前排多带巨杀。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "两星卢锡安先带霞装，留一张替换。霞优先蓝霸符，队友能破甲就把轻语换强袭者的链枷，前排多带巨杀。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-position",
+          "type": "text",
+          "text": "悟空单顶聚怪，其他近战退到第三排，让悟空第一轮多偷双抗。缺板甲可做冰甲，悠米拿虚空之杖和鬼书。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "悟空单顶聚怪，其他近战退到第三排，让悟空第一轮多偷双抗。缺板甲可做冰甲，悠米拿虚空之杖和鬼书。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-8h",
+          "type": "heading",
+          "text": "八级 · 巴德三爵士",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 巴德三爵士"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-xayah-8",
+          "type": "text",
+          "text": "霞一星先上，队友累计打出 25,000 伤害解锁悟空。先用两星布隆扛，霞和悟空两星就停搜，留钱上九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "霞一星先上，队友累计打出 25,000 伤害解锁悟空。先用两星布隆扛，霞和悟空两星就停搜，留钱上九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-9h",
+          "type": "heading",
+          "text": "九级 · 史密奇芮尔",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 史密奇芮尔"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-xayah-9",
+          "type": "text",
+          "text": "九级先下巴德，临时上卡特琳娜和内瑟斯，开九个非唯一羁绊打一轮。买到史密奇后用他和芮尔换下两张临时牌，战士装从李青转给史密奇。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级先下巴德，临时上卡特琳娜和内瑟斯，开九个非唯一羁绊打一轮。买到史密奇后用他和芮尔换下两张临时牌，战士装从李青转给史密奇。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-swap",
+          "type": "text",
+          "text": "缺卡特琳娜就借佛耶戈和盖伦，开舞者、编舞师。手上凑不齐这两组就留巴德，李青已解锁时先替史密奇拿战士装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "缺卡特琳娜就借佛耶戈和盖伦，开舞者、编舞师。手上凑不齐这两组就留巴德，李青已解锁时先替史密奇拿战士装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-items",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-xayah-gear8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 巴德三爵士\n主C：霞。蓝霸符、无尽之刃、最后的轻语。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：悠米。虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 巴德三爵士\n主C：霞。蓝霸符、无尽之刃、最后的轻语。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：悠米。虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-xayah-gear9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 史密奇芮尔\n主C：霞。蓝霸符、无尽之刃、最后的轻语。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n功能装：悠米。虚空之杖、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 史密奇芮尔\n主C：霞。蓝霸符、无尽之刃、最后的轻语。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：史密奇。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n功能装：悠米。虚空之杖、莫雷洛秘典。"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "guide",
+      "primaryTeamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+      "stageTeamIds": [
+        "d8a93948-f865-4f52-95e7-5e9d62286dbd"
+      ],
+      "summaryBlockId": "jazz-xayah-intro",
+      "team": {
+        "id": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+        "name": "八级 · 巴德三爵士",
+        "category": "高费阵容",
+        "notes": "霞一星先上，队友累计打出 25,000 伤害解锁悟空。先用两星布隆扛，霞和悟空两星就停搜，留钱上九。",
+        "revision": 1,
+        "updatedAt": "2026-12-18T03:14:08.234Z",
+        "sectionId": "jazz-xayah",
+        "pieces": [
+          {
+            "instanceId": "3ee6b940-02a1-41dd-8763-9b47d2a2b1db",
+            "unitId": "wukong",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_Redemption"
+            ]
+          },
+          {
+            "instanceId": "a83f6bf7-fcdb-4fb3-9f48-7b5918d74aac",
+            "unitId": "illaoi",
+            "position": 15,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "81c85adc-a69c-4196-b08e-ec60387fa490",
+            "unitId": "galio",
+            "position": 16,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "382ee915-b57b-4f45-ad7a-f3249d9a2f96",
+            "unitId": "yone",
+            "position": 19,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "ca2ff6fb-69a5-43c9-9217-d86f37a632fb",
+            "unitId": "lucian",
+            "position": 21,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "d0ef084a-6feb-48fb-9b09-dae85c0e8171",
+            "unitId": "yuumi",
+            "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_Morellonomicon"
+            ]
+          },
+          {
+            "instanceId": "2188304c-99a6-4049-935c-021e4ab61672",
+            "unitId": "xayah",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_LastWhisper"
+            ]
+          },
+          {
+            "instanceId": "5dcea24e-f04a-44ff-818c-67ab0f06f1af",
+            "unitId": "bard",
+            "position": 23,
+            "stars": 2,
+            "items": []
+          }
+        ]
+      },
+      "teams": [
+        {
+          "id": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+          "name": "八级 · 巴德三爵士",
+          "category": "高费阵容",
+          "notes": "霞一星先上，队友累计打出 25,000 伤害解锁悟空。先用两星布隆扛，霞和悟空两星就停搜，留钱上九。",
+          "revision": 1,
+          "updatedAt": "2026-12-18T03:14:08.234Z",
+          "sectionId": "jazz-xayah",
+          "pieces": [
+            {
+              "instanceId": "3ee6b940-02a1-41dd-8763-9b47d2a2b1db",
+              "unitId": "wukong",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "a83f6bf7-fcdb-4fb3-9f48-7b5918d74aac",
+              "unitId": "illaoi",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "81c85adc-a69c-4196-b08e-ec60387fa490",
+              "unitId": "galio",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "382ee915-b57b-4f45-ad7a-f3249d9a2f96",
+              "unitId": "yone",
+              "position": 19,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ca2ff6fb-69a5-43c9-9217-d86f37a632fb",
+              "unitId": "lucian",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d0ef084a-6feb-48fb-9b09-dae85c0e8171",
+              "unitId": "yuumi",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "2188304c-99a6-4049-935c-021e4ab61672",
+              "unitId": "xayah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "5dcea24e-f04a-44ff-818c-67ab0f06f1af",
+              "unitId": "bard",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+          "name": "九级 · 史密奇芮尔",
+          "category": "高费阵容",
+          "notes": "九级先下巴德，临时上卡特琳娜和内瑟斯，开九个非唯一羁绊打一轮。买到史密奇后用他和芮尔换下两张临时牌，战士装从李青转给史密奇。",
+          "revision": 1,
+          "updatedAt": "2026-12-18T03:14:08.234Z",
+          "sectionId": "jazz-xayah",
+          "pieces": [
+            {
+              "instanceId": "483d8451-3001-4f31-9c32-e20a601f7eec",
+              "unitId": "wukong",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "316301e4-b6de-4fd0-b91b-91d58c2a485f",
+              "unitId": "illaoi",
+              "position": 15,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f37a3c95-3906-4e65-814c-48cfd812688c",
+              "unitId": "galio",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "cc74b269-9d26-4f7f-b6ae-e3df87fd67f6",
+              "unitId": "yone",
+              "position": 19,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4e0c2bee-803c-473d-8a4f-2575b0a0ef4b",
+              "unitId": "lucian",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ba5aa6bc-ff07-462f-8d76-cc8855ddcb45",
+              "unitId": "yuumi",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "badcfb3b-0914-42a2-ab79-20ec8a91bc4a",
+              "unitId": "xayah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "f6741e95-6bfe-4059-97a9-ab9153329e69",
+              "unitId": "rell",
+              "position": 18,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "2c8567a2-0a6e-4853-b1a7-c93257358c9c",
+              "unitId": "smeech",
+              "position": 20,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ]
+    },
+    {
       "id": "sample-block-0214",
       "title": "四国风霞",
       "category": "连胜成型阵容",
@@ -2886,182 +3327,95 @@
         {
           "id": "sample-block-0434",
           "type": "text",
+          "text": "三阶段早来霞、场面能连胜才走四国风。3-5 还没霞，或打不出玩家伤害解锁李青，转爵士国风。",
           "elements": [
             {
               "text_run": {
-                "content": "三阶段选秀前有霞，物理装合适、能连胜攒钱才玩四国风。霞来得晚或连败掉血，留在八级玩男枪薇恩。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "三阶段早来霞、场面能连胜才走四国风。3-5 还没霞，或打不出玩家伤害解锁李青，转爵士国风。"
               }
             }
-          ],
-          "level": 0,
-          "text": "三阶段选秀前有霞，物理装合适、能连胜攒钱才玩四国风。霞来得晚或连败掉血，留在八级玩男枪薇恩。"
+          ]
         },
         {
           "id": "sample-block-0324",
           "type": "text",
+          "text": "打法：95",
           "elements": [
             {
               "text_run": {
-                "content": "打法：速九运营",
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "guofeng-credit",
+          "type": "text",
+          "text": "B站：手刃猫咪",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "手刃猫咪",
                 "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
+                  "bold": true
                 }
               }
             }
-          ],
-          "level": 0,
-          "text": "打法：速九运营"
+          ]
         },
         {
           "id": "sample-block-0745",
           "type": "heading",
+          "text": "通用运营",
           "elements": [
             {
               "text_run": {
-                "content": "过渡与解锁",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "通用运营"
               }
             }
           ],
-          "level": 3,
-          "text": "过渡与解锁"
+          "level": 3
         },
         {
           "id": "sample-block-0106",
           "type": "text",
+          "text": "卢锡安代拿蓝霸符和无尽，缺眼泪用青龙刀。霞一星就上场做任务，女枪带轻语后霞补强袭者的链枷，打高血量前排换巨杀。",
           "elements": [
             {
               "text_run": {
-                "content": "卢锡安代持霞装，霞一星先上做任务，两星再转装。孙悟空两星再接布隆的肉装。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "卢锡安代拿蓝霸符和无尽，缺眼泪用青龙刀。霞一星就上场做任务，女枪带轻语后霞补强袭者的链枷，打高血量前排换巨杀。"
               }
             }
-          ],
-          "level": 0,
-          "text": "卢锡安代持霞装，霞一星先上做任务，两星再转装。孙悟空两星再接布隆的肉装。"
+          ]
         },
         {
           "id": "sample-block-0461",
           "type": "text",
+          "text": "霞在场时，队友累计打出 25,000 伤害开悟空，赚 25 金利息开迦娜，对玩家造成 40 伤害开李青。",
           "elements": [
             {
               "text_run": {
-                "content": "霞在场时，累计 25,000 伤害开悟空、赚 25 金利息开迦娜、打玩家 40 伤害开李青。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "霞在场时，队友累计打出 25,000 伤害开悟空，赚 25 金利息开迦娜，对玩家造成 40 伤害开李青。"
               }
             }
-          ],
-          "level": 0,
-          "text": "霞在场时，累计 25,000 伤害开悟空、赚 25 金利息开迦娜、打玩家 40 伤害开李青。"
+          ]
         },
         {
-          "id": "sample-block-0533",
-          "type": "heading",
-          "elements": [
-            {
-              "text_run": {
-                "content": "",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 3,
-          "text": ""
-        },
-        {
-          "id": "sample-block-0358",
+          "id": "guofeng-scroll",
           "type": "text",
+          "text": "血量只够再输两轮时才考虑异兽绘卷。选完即使拆掉四国风，连败两场仍会出局。",
           "elements": [
             {
               "text_run": {
-                "content": "",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "血量只够再输两轮时才考虑异兽绘卷。选完即使拆掉四国风，连败两场仍会出局。"
               }
             }
-          ],
-          "level": 0,
-          "text": ""
-        },
-        {
-          "id": "sample-block-0259",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 0,
-          "text": ""
-        },
-        {
-          "id": "sample-block-0237",
-          "type": "text",
-          "elements": [
-            {
-              "text_run": {
-                "content": "",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            }
-          ],
-          "level": 0,
-          "text": ""
+          ]
         },
         {
           "id": "sample-block-0824",
@@ -3086,42 +3440,51 @@
         {
           "id": "sample-block-0099",
           "type": "text",
+          "text": "七级打野时凑四名不同的心之钢或天才解锁拉露恩。八级用两星布隆带肉，悟空两星接装；李青、迦娜来得慢就保留心之钢。",
           "elements": [
             {
               "text_run": {
-                "content": "七级上四名不同的心之钢或天才开拉露恩，两星永恩或拉露恩上场开厄斐琉斯。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "七级打野时凑四名不同的心之钢或天才解锁拉露恩。八级用两星布隆带肉，悟空两星接装；李青、迦娜来得慢就保留心之钢。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "guofeng-main",
+          "type": "heading",
+          "text": "九级 · 三经纪人女枪",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 三经纪人女枪"
               }
             }
           ],
-          "level": 0,
-          "text": "七级上四名不同的心之钢或天才开拉露恩，两星永恩或拉露恩上场开厄斐琉斯。"
+          "level": 3
         },
         {
           "id": "sample-block-0350",
           "type": "text",
+          "text": "四阶段一星霞能赢就存钱上九，连败先在八级搜两星霞和悟空。蒙多、女枪来得早就上场叠成长，缺女枪先用厄斐琉斯。",
           "elements": [
             {
               "text_run": {
-                "content": "八级先搜两星霞和前排，李青没解锁就留四心之钢。能连胜再存钱升九，前排扛不住就继续在八级补质量。",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "四阶段一星霞能赢就存钱上九，连败先在八级搜两星霞和悟空。蒙多、女枪来得早就上场叠成长，缺女枪先用厄斐琉斯。"
               }
             }
-          ],
-          "level": 0,
-          "text": "八级先搜两星霞和前排，李青没解锁就留四心之钢。能连胜再存钱升九，前排扛不住就继续在八级补质量。"
+          ]
+        },
+        {
+          "id": "guofeng-pivot",
+          "type": "text",
+          "text": "法装多且格温已开，转五离子。物理装多，七级让霞带满三件解锁金克丝，九级可开四制作人。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "法装多且格温已开，转五离子。物理装多，七级让霞带满三件解锁金克丝，九级可开四制作人。"
+              }
+            }
+          ]
         },
         {
           "id": "sample-block-0272",
@@ -3194,6 +3557,18 @@
           "text": "各棋盘配装"
         },
         {
+          "id": "guofeng-mf-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 三经纪人女枪\n主C：霞。蓝霸符、无尽之刃、强袭者的链枷。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：厄运小姐。最后的轻语、无尽之刃、朔极之矛。\n副C：李青。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：迦娜。蓝霸符、珠光护手、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 三经纪人女枪\n主C：霞。蓝霸符、无尽之刃、强袭者的链枷。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：厄运小姐。最后的轻语、无尽之刃、朔极之矛。\n副C：李青。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：迦娜。蓝霸符、珠光护手、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-0191",
           "type": "text",
           "elements": [
@@ -3243,58 +3618,206 @@
         {
           "id": "sample-block-0409",
           "type": "text",
+          "text": "棋盘配装 · 八人口霞 · 四心之钢过渡\n主C：霞。蓝霸符、无尽之刃、最后的轻语。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：蕾欧娜。日炎斗篷。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 八人口霞 · 四心之钢过渡",
-                "text_element_style": {
-                  "bold": true,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            },
-            {
-              "text_run": {
-                "content": "\n主C：霞。最后的轻语、无尽之刃、朔极之矛。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：霞。轻语施加护甲击碎，技能羽毛另有固定减甲。\n功能装：蕾欧娜。日炎斗篷先补前排重伤。\n",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "strikethrough": false,
-                  "underline": false
-                }
-              }
-            },
-            {
-              "text_run": {
-                "content": "结算 0 局",
-                "text_element_style": {
-                  "bold": false,
-                  "inline_code": false,
-                  "italic": false,
-                  "link": {
-                    "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&unit=DA_KSante19-1&unit=DA_Sett19-1&unit=DA_Leona19-1&unit=DA_Yone19-1&unit=DA_Braum19-1&unit=DA_Ezreal19-1&unit=DA_Lucian19-1&unit=DA_Xayah19-1"
-                  },
-                  "strikethrough": false,
-                  "underline": false
-                }
+                "content": "棋盘配装 · 八人口霞 · 四心之钢过渡\n主C：霞。蓝霸符、无尽之刃、最后的轻语。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：蕾欧娜。日炎斗篷。"
               }
             }
-          ],
-          "level": 0,
-          "text": "棋盘配装 · 八人口霞 · 四心之钢过渡\n主C：霞。最后的轻语、无尽之刃、朔极之矛。\n主坦：布隆。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：霞。轻语施加护甲击碎，技能羽毛另有固定减甲。\n功能装：蕾欧娜。日炎斗篷先补前排重伤。\n结算 0 局"
+          ]
+        },
+        {
+          "id": "guofeng-producer-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 四制作人\n主C：霞。蓝霸符、无尽之刃、强袭者的链枷。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：厄运小姐。最后的轻语、无尽之刃、朔极之矛。\n副C：李青。饮血剑、夜之锋刃、斯特拉克的挑战护手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 四制作人\n主C：霞。蓝霸符、无尽之刃、强袭者的链枷。\n主坦：孙悟空。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：厄运小姐。最后的轻语、无尽之刃、朔极之矛。\n副C：李青。饮血剑、夜之锋刃、斯特拉克的挑战护手。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
       "teams": [
         {
+          "id": "00000000-0000-4000-8000-000000000070",
+          "name": "九级 · 三经纪人女枪",
+          "category": "连胜",
+          "notes": "女枪拿轻语跟霞打同侧，奎桑提贴悟空嘲讽，帮他撑到第二次施法。蒙多先两星就给他余下的肉装。",
+          "revision": 1,
+          "updatedAt": "2026-12-18T03:14:08.234Z",
+          "sectionId": "sample-block-0214",
+          "pieces": [
+            {
+              "instanceId": "36ddab54-612c-4b55-9feb-295e609e7fb6",
+              "unitId": "wukong",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "bcb21a62-6c07-449e-a501-b34ed1345ecc",
+              "unitId": "lee-sin",
+              "position": 20,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "018c6bab-ec37-4a48-af81-86cde86532fc",
+              "unitId": "janna",
+              "position": 21,
+              "stars": 1,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "e2a47f01-9b54-4083-b099-2011291e7ffd",
+              "unitId": "xayah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "8d31cee7-1e57-4916-ab60-1e0213019872",
+              "unitId": "dr-mundo",
+              "position": 2,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "b0c41c91-5464-4922-8821-5e04baea757c",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "569c3d6c-2132-41dc-9d08-1b2fd9d026de",
+              "unitId": "leona",
+              "position": 16,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "dc9dac23-1115-44b9-ac7f-35492b930986",
+              "unitId": "alune",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "832b7d40-eb80-4e2c-b9d0-845660846df9",
+              "unitId": "miss-fortune",
+              "position": 25,
+              "stars": 1,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000037",
+          "name": "八人口霞 · 四心之钢过渡",
+          "category": "连胜",
+          "notes": "七级打野时凑四名不同的心之钢或天才解锁拉露恩。八级用两星布隆带肉，悟空两星接装；李青、迦娜来得慢就保留心之钢。",
+          "revision": 2,
+          "updatedAt": "2026-11-19T15:33:09.874Z",
+          "sectionId": "sample-block-0214",
+          "pieces": [
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000305",
+              "unitId": "k-sante",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000605",
+              "unitId": "sett",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000923",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000269",
+              "unitId": "yone",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000000743",
+              "unitId": "braum",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000001069",
+              "unitId": "ezreal",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000001028",
+              "unitId": "lucian",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "00000000-0000-4000-8000-000000001009",
+              "unitId": "xayah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ]
+        },
+        {
           "id": "00000000-0000-4000-8000-000000000104",
           "name": "九人口四国风 · 霞悟空",
           "category": "连胜",
-          "notes": "霞来得早、物理装合适，能连胜攒钱再上九。八级前排还扛不住，先搜两星霞和前排。",
+          "notes": "两星永恩或两星拉露恩上场解锁厄斐琉斯。女枪没来就先用厄斐琉斯，霞自己带轻语。",
           "revision": 2,
           "updatedAt": "2026-11-19T15:32:50.305Z",
           "sectionId": "sample-block-0214",
@@ -3378,51 +3901,22 @@
                 "TFT_Item_SpearOfShojin"
               ]
             }
-          ]
+          ],
+          "boardRole": "variant"
         },
         {
-          "id": "00000000-0000-4000-8000-000000000037",
-          "name": "八人口霞 · 四心之钢过渡",
+          "id": "80fbdbf5-0353-4628-b0b1-165b36196084",
+          "name": "九级 · 四制作人",
           "category": "连胜",
-          "notes": "本站八级过渡。霞在场推进国风三项条件，上两星永恩还能开厄斐琉斯。",
-          "revision": 2,
-          "updatedAt": "2026-11-19T15:33:09.874Z",
+          "notes": "七级让霞带满三件解锁金克丝。物理装够养第二个输出再开四制作人，女枪带轻语；凑不齐第二套就留三经纪人。",
+          "revision": 1,
+          "updatedAt": "2026-12-18T03:14:08.234Z",
           "sectionId": "sample-block-0214",
           "pieces": [
             {
-              "instanceId": "00000000-0000-4000-8000-000000000305",
-              "unitId": "k-sante",
-              "position": 1,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000605",
-              "unitId": "sett",
-              "position": 2,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000923",
-              "unitId": "leona",
-              "position": 3,
-              "stars": 2,
-              "items": [
-                "TFT_Item_RedBuff"
-              ]
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000269",
-              "unitId": "yone",
+              "instanceId": "f9af3c54-93b9-41d8-9725-963dc28bf1d6",
+              "unitId": "wukong",
               "position": 4,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000000743",
-              "unitId": "braum",
-              "position": 5,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
@@ -3431,78 +3925,90 @@
               ]
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000001069",
-              "unitId": "ezreal",
+              "instanceId": "7020359d-6c58-4e89-9283-762e281f02e6",
+              "unitId": "lee-sin",
+              "position": 20,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "df550b75-a096-4b85-acaf-5767988abda8",
+              "unitId": "janna",
               "position": 21,
-              "stars": 2,
+              "stars": 1,
               "items": []
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000001028",
-              "unitId": "lucian",
-              "position": 25,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "00000000-0000-4000-8000-000000001009",
+              "instanceId": "da88fbbd-7e41-4b43-a354-9cfad7762dae",
               "unitId": "xayah",
               "position": 27,
               "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "49e1f904-383c-4779-abed-1a287e5467af",
+              "unitId": "illaoi",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "904a24bb-70c4-4713-8eea-331c1312a1e4",
+              "unitId": "galio",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c9042e85-6bcc-4f12-b48a-ed1dd23d7dfc",
+              "unitId": "lucian",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f568b152-09c8-4eb4-bd99-c3ca02232e06",
+              "unitId": "jinx",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0b04691f-4610-4b2c-81b4-3b59455e5c93",
+              "unitId": "miss-fortune",
+              "position": 25,
+              "stars": 1,
               "items": [
                 "TFT_Item_LastWhisper",
                 "TFT_Item_InfinityEdge",
                 "TFT_Item_SpearOfShojin"
               ]
             }
-          ]
+          ],
+          "boardRole": "variant"
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000104",
-        "name": "九人口四国风 · 霞悟空",
+        "id": "00000000-0000-4000-8000-000000000070",
+        "name": "九级 · 三经纪人女枪",
         "category": "连胜",
-        "notes": "霞来得早、物理装合适，能连胜攒钱再上九。八级前排还扛不住，先搜两星霞和前排。",
-        "revision": 2,
-        "updatedAt": "2026-11-19T15:32:50.305Z",
+        "notes": "女枪拿轻语跟霞打同侧，奎桑提贴悟空嘲讽，帮他撑到第二次施法。蒙多先两星就给他余下的肉装。",
+        "revision": 1,
+        "updatedAt": "2026-12-18T03:14:08.234Z",
         "sectionId": "sample-block-0214",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000190",
-            "unitId": "k-sante",
-            "position": 1,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000976",
-            "unitId": "dr-mundo",
-            "position": 2,
-            "stars": 1,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000619",
-            "unitId": "leona",
-            "position": 3,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001044",
-            "unitId": "lee-sin",
-            "position": 4,
-            "stars": 1,
-            "items": [
-              "TFT_Item_SteraksGage",
-              "TFT_Item_TitansResolve",
-              "TFT_Item_Bloodthirster"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000825",
+            "instanceId": "36ddab54-612c-4b55-9feb-295e609e7fb6",
             "unitId": "wukong",
-            "position": 5,
+            "position": 4,
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
@@ -3511,35 +4017,71 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000819",
-            "unitId": "alune",
-            "position": 21,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000265",
-            "unitId": "aphelios",
-            "position": 23,
-            "stars": 1,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000353",
-            "unitId": "janna",
-            "position": 25,
+            "instanceId": "bcb21a62-6c07-449e-a501-b34ed1345ecc",
+            "unitId": "lee-sin",
+            "position": 20,
             "stars": 1,
             "items": [
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_RabadonsDeathcap"
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_SteraksGage"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000852",
+            "instanceId": "018c6bab-ec37-4a48-af81-86cde86532fc",
+            "unitId": "janna",
+            "position": 21,
+            "stars": 1,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_Morellonomicon"
+            ]
+          },
+          {
+            "instanceId": "e2a47f01-9b54-4083-b099-2011291e7ffd",
             "unitId": "xayah",
             "position": 27,
             "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_PowerGauntlet"
+            ]
+          },
+          {
+            "instanceId": "8d31cee7-1e57-4916-ab60-1e0213019872",
+            "unitId": "dr-mundo",
+            "position": 2,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "b0c41c91-5464-4922-8821-5e04baea757c",
+            "unitId": "k-sante",
+            "position": 11,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "569c3d6c-2132-41dc-9d08-1b2fd9d026de",
+            "unitId": "leona",
+            "position": 16,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "dc9dac23-1115-44b9-ac7f-35492b930986",
+            "unitId": "alune",
+            "position": 23,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "832b7d40-eb80-4e2c-b9d0-845660846df9",
+            "unitId": "miss-fortune",
+            "position": 25,
+            "stars": 1,
             "items": [
               "TFT_Item_LastWhisper",
               "TFT_Item_InfinityEdge",
@@ -3548,7 +4090,7 @@
           }
         ]
       },
-      "primaryTeamId": "00000000-0000-4000-8000-000000000104",
+      "primaryTeamId": "00000000-0000-4000-8000-000000000070",
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000037"
       ],
