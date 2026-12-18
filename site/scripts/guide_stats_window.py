@@ -188,6 +188,14 @@ def scoped_url(url, window):
     return urlunsplit(parts._replace(query=urlencode([*filters, *window.items()])))
 
 
+def equipped_carry_id(value):
+    """One holder, any star level, all three non-empty item counts in a single OR filter."""
+    unit = value.partition("-")[0]
+    if re.fullmatch(r"[A-Za-z0-9_]+", unit) and value == ",".join(f"{unit}-1_.*_{n}" for n in (1, 2, 3)):
+        return unit
+    return None
+
+
 def explorer_request(url, set_name):
     pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     exact = ("tab", "comps") in pairs
@@ -207,6 +215,9 @@ def explorer_request(url, set_name):
                 trait_groups.append(set(value.split(",")))
         elif key == "augment" and re.fullmatch(r"[A-Za-z0-9_]+", value) and sum(k == key for k, _ in pairs) == 1:
             params.append((key, value))
+        elif key == "unit" and not exact and (holder := equipped_carry_id(value)):
+            units.add(holder)
+            params.append(("unit_tier_numitems_unique", value))
         elif key == "unit" and re.fullmatch(r"[A-Za-z0-9_]+-1(?:_[1-4](?:_[0-3])?|_\.\*_[0-3])?", value):
             units.add(value.rsplit("-", 1)[0])
             suffix = value.rsplit("-", 1)[1]

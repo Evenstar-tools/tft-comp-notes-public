@@ -317,6 +317,29 @@ test("trait partitions reject overlapping tiers, incomplete queries, and a misma
   }
 });
 
+test("Jazz Twisted Fate requires any one to three items on the carry, without locking Vladimir or level", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-placement.json");
+  const batch = readJson(file);
+  const row = batch.records.find(r => r.systemSample && !r.sourcePeriod && r.conditions?.equippedCarry === "twisted-fate");
+  const url = new URL(row.url);
+  const units = [1, 2, 3].map(n => "DA_TwistedFate19-1_.*_" + n);
+  assert.deepEqual(url.searchParams.getAll("unit"), [units.join(",")]);
+  assert.deepEqual(url.searchParams.getAll("trait"), ["DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3"]);
+  assert.equal(url.searchParams.has("level"), false);
+  assert.equal(url.searchParams.get("duplicate_unit_count"), "0");
+  assert.deepEqual(row.conditions.coreRoster, ["twisted-fate"]);
+  for (const changed of [units.slice(1), [...units, "DA_TwistedFate19-1_.*_0"], [units[0], units[1], "DA_Vladimir19-1_.*_3"]]) {
+    url.searchParams.set("unit", changed.join(","));
+    row.url = url.href;
+    writeFileSync(file, JSON.stringify(batch));
+    const result = run(cwd, "--verify");
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    assert.ok(JSON.parse(result.stdout).errors.some(error => error.includes(row.conditions.teamId) &&
+      error.includes("须放开装备件数")), result.stdout);
+  }
+});
+
 test("an approved carry loadout uses the complete role lists and keeps other system queries equipment-free", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-placement.json");

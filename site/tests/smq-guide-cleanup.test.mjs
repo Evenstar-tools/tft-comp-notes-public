@@ -279,7 +279,7 @@ test("published guide data resolves every section and board reference", () => {
   assert.equal(jazzJhin.games, jazzJhin.placementCounts.reduce((sum, count) => sum + count, 0));
 });
 
-test("Zeri uses the reviewed EDM system sample and Xayah retains her native family", () => {
+test("Zeri and Xayah use their native families without a competing EDM core", () => {
   const batch = json("../data/guide-placement.json");
   const families = json("../data/guide-family-stats.json");
   const bindings = json("../data/guide-family-map.json");
@@ -309,24 +309,18 @@ test("Zeri uses the reviewed EDM system sample and Xayah retains her native fami
       const matchesZeri = row => row.sectionId === section.id && row.teamId === team.id;
       assert.ok(!before.nativeBindings.some(matchesZeri));
       assert.ok(!before.nativeStats.some(matchesZeri));
-      const trendIdentity = ({ clusterId, trendOnly }) => [clusterId, trendOnly];
       const zeri = bindings.rows.find(matchesZeri);
       assert.ok(zeri.representativeUnits.includes("DA_Zeri19") && zeri.representativeUnits.includes("DA_Jax19"));
-      assert.deepEqual(bindings.rows.filter(matchesZeri).map(trendIdentity), [[zeri.clusterId, true]]);
-      assert.deepEqual([...families.rows, ...(families.smallSamples ?? [])].filter(matchesZeri).map(trendIdentity), [[zeri.clusterId, true]]);
-      assert.deepEqual(guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section)), []);
+      assert.ok(!zeri.trendOnly);
+      const visible = guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section));
+      assert.deepEqual(visible.map(({ stat }) => stat.clusterId), [zeri.clusterId]);
       assert.ok(archived?.points.some(point => point.clusterId === clusterId));
       if (!currentPatch.launchTransition) {
         assert.equal(pick.override, "pin");
         if (currentPatch.seasonId === "s19-live") assert.equal(pick.position, 1);
       }
       const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
-      const system = records.find(row => row.systemSample);
-      assert.equal(system?.conditions.population, undefined);
-      const filters = new URL(system.url).searchParams;
-      assert.deepEqual(filters.getAll("unit"), ["DA_Zeri19-1"]);
-      assert.equal(filters.get("trait"), "DA_EDM19_1");
-      assert.equal(filters.get("level"), null);
+      assert.ok(!records.some(row => row.systemSample && !row.sourcePeriod));
       const traitLevels = Object.fromEntries(active(team.pieces).map(trait => [trait.id, trait.level]));
       const sample = findPlacement({ ...batch, records }, team.pieces.map(piece => piece.unitId), usedPopulation(team.pieces), {
         edition: preview.season.id, teamId: team.id, traitLevels, pieces: team.pieces,
