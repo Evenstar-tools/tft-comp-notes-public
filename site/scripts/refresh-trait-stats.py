@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_item_group, explorer_get, explorer_pool, load_lookup
+from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_carry_id, equipped_item_group, explorer_get, explorer_pool, load_lookup
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ENDPOINT = "https://api-hc.metatft.com/tft-explorer-api/traits"
@@ -138,6 +138,10 @@ def guide_scope(job, mapping, names, window, trait_names, set_name):
     labels = [level + "级结算" for level in levels]
     labels.extend(BOARD_FILTERS[k][0] if v == "0" else BOARD_FILTERS[k][1] + " " + v for k, v in restrictions)
     for unit in units:
+        if (holder := equipped_carry_id(unit)):
+            params.append(("unit_tier_numitems_unique", unit))
+            labels.append(names[holder] + "至少1件装备")
+            continue
         match = re.fullmatch(r"(.*)-1(?:_(\d|\.\*)(?:_(\d))?)?", unit)
         if not match or match[1] not in names or (match[2] == ".*" and not match[3]):
             raise ValueError(f"Unknown guide unit filter {unit}")

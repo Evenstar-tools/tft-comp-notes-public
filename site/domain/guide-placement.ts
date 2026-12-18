@@ -77,6 +77,7 @@ export interface PlacementRecord {
       tiers: { level: number; traits?: Record<string, number>; additionalUnits?: string[]; excludeUnits?: string[] }[];
     };
     units?: SampleUnit[];
+    equippedCarry?: string;
     carryLoadout?: { unitId: string; includeItems: string[]; excludeItems: string[] };
     augmentId?: string;
   };
