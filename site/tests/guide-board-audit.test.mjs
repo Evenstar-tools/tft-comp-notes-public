@@ -271,7 +271,13 @@ test("featured guides pass on the combined public boards and retain roles, route
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 68, errors: 0, warnings: 0, waived: 15 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 68, errors: 0, warnings: 0, waived: 22 });
+  const ionic = publication.sections.find(section => section.id === "sample-block-0307");
+  for (const team of sectionTeams(ionic)) {
+    const gwen = team.pieces.find(piece => piece.unitId === "gwen");
+    const ring = boardNeighbors(gwen.position);
+    assert.equal(team.pieces.filter(piece => ring.includes(piece.position)).length, 6, team.name);
+  }
   const catalog = buildFamilyCatalog(preview);
   const selected = new Map();
   const roleOrder = ["主C", "主坦", "副C"];

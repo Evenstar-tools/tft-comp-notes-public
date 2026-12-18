@@ -204,7 +204,7 @@
       "sourceName": "Heavenscale Xayah Leona",
       "name": "四国风霞",
       "sectionId": "sample-block-0214",
-      "teamId": "00000000-0000-4000-8000-000000000104",
+      "teamId": "00000000-0000-4000-8000-000000000070",
       "aliases": [
         "国风悟空霞"
       ],
@@ -222,6 +222,9 @@
         "DA_MissFortune19",
         "DA_Wukong19",
         "DA_Xayah19"
+      ],
+      "sharedTeamIds": [
+        "00000000-0000-4000-8000-000000000104"
       ]
     },
     {
@@ -952,7 +955,6 @@
       "carryIds": [
         "zeri"
       ],
-      "trendOnly": true,
       "sourceName": "Swiftstriker Leona",
       "url": "https://www.metatft.com/comps#DA_Swiftstriker19-DA_Leona19",
       "representativeUnits": [

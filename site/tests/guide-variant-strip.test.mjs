@@ -116,7 +116,7 @@ test("a trend-only native binding preserves board membership and supplies no com
 
 test("a trend-only link to the last Jax upgrade keeps levels six to nine in one route", () => {
   const section = publication.sections.find(section => section.id === "bodyguard-jax-seraphine");
-  const ids = ["lv6", "lv7", "lv8-vi", "lv8", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
+  const ids = ["lv6", "lv7", "lv8", "lv8-vi", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
   const trend = { ...ahriStat, sectionId: section.id, teamId: ids[4], name: section.title, carryIds: ["jax"], trendOnly: true };
   const systems = guideSystems(section, { ...ahriFamily, rows: [trend] }, season.id, archivePatch, placement.minGames);
   assert.equal(systems.length, 1);

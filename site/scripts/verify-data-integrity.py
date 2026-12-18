@@ -10,7 +10,7 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_item_group, explorer_request
+from guide_stats_window import ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_carry_id, equipped_item_group, explorer_request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -823,6 +823,13 @@ def core_query(url, placement_window, core, unit_filters, population, source_ids
         raise ValueError("来源查询的结算等级与核心样本不一致")
     parsed_units = {}
     for token in query.get("unit", []):
+        holder = equipped_carry_id(token)
+        if holder and source_ids.get(holder) in unit_filters:
+            uid = source_ids[holder]
+            if uid in parsed_units or unit_filters[uid] != (None, "equipped"):
+                raise ValueError("带装主 C 与核心声明不一致")
+            parsed_units[uid] = (None, "equipped")
+            continue
         match = EXPLORER_UNIT.fullmatch(token)
         unit_id = source_ids.get(match[1]) if match else None
         if not unit_id or unit_id in parsed_units or (match[2] == ".*" and match[3] is None):
@@ -1028,6 +1035,13 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
         errors.append(f"{path}：核心样本的棋子星级或装数声明无效")
         return
     unit_filters.update({unit["unitId"]: (unit.get("stars"), unit.get("items")) for unit in declared})
+    if "equippedCarry" in scope:
+        holder = scope["equippedCarry"]
+        if (not isinstance(holder, str) or holder not in core or not row.get("systemSample")
+                or declared or "queryParts" in row or "carryLoadout" in scope):
+            errors.append(f"{path}：带装主 C 须为单次全人口查询中的核心棋子，不另锁星级和装数")
+            return
+        unit_filters[holder] = (None, "equipped")
     parts = row.get("queryParts", [{"url": row.get("url")}])
     if not isinstance(parts, list) or not parts or any(
             not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
@@ -1098,12 +1112,14 @@ def query_variants(record):
     return record.get("queryParts", [{"url": record.get("url")}])
 
 
-def disallow_system_equipment(url, *, carry_loadout=False):
+def disallow_system_equipment(url, *, carry_loadout=False, equipped=False):
     pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     for key, value in pairs:
         if key in {"emblem_count", "tactician_item_count"} or (key.endswith("[unit_item_unique]") and not carry_loadout):
             raise ValueError("体系均名须放开装备条件，另用特色样本")
         if key == "unit":
+            if equipped and equipped_carry_id(value):
+                continue
             for token in value.split(","):
                 if (match := EXPLORER_UNIT.fullmatch(token)) and match[3] is not None:
                     raise ValueError("体系均名须放开装备件数")
@@ -1401,11 +1417,11 @@ def check_sample_bindings(placement, boards, current, errors):
             errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
         if row.get("systemSample"):
             try:
-                carry_loadout = "carryLoadout" in scope
-                disallow_system_equipment(row["url"], carry_loadout=carry_loadout)
-                for part in query_variants(row):
+                disallow_system_equipment(row["url"], carry_loadout="carryLoadout" in scope,
+                                          equipped="equippedCarry" in scope)
+                for part in row.get("queryParts", []):
                     for url in part.values():
-                        disallow_system_equipment(url, carry_loadout=carry_loadout)
+                        disallow_system_equipment(url)
             except (ValueError, TypeError, KeyError, AttributeError) as error:
                 errors.append(f"{path}：{error}")
         units = board_units(board)
