@@ -64,7 +64,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "d8a93948-f865-4f52-95e7-5e9d62286dbd": "lv9-smeech",
   } },
   "sample-block-0214": { slug: "guofeng-xayah", searchAliases: {
-    "lv9-miss-fortune": ["4国风", "4国风霞", "四国风九五", "国风女枪"],
+    "lv9-miss-fortune": ["4国风", "4国风霞", "四国风九五", "国风女枪", "国风霞女枪", "四国风女枪"],
     "lv9-ionic-jinx": ["五离子四国风", "离子国风"],
     "lv9-hitmaker": ["四制作人国风", "4国风4制作人"],
   }, boards: {
