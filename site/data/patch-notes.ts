@@ -87,6 +87,44 @@ const december8Hotfix: PatchReference = {
 
 export const patchReferences: PatchReference[] = [
   {
+    id: "ranked-19-2b-20261218",
+    edition: "s19-live",
+    title: "S19 正式服 19.2b 热补（12/18）",
+    date: "2026-12-19",
+    dateLabel: "国际服实装已确认 · 北京时间",
+    build: "6179554",
+    source: {
+      name: "Riot 19.2 热补公告",
+      url: "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/#mid-patch-updates",
+    },
+    highlights: [
+      "削弱两张主流二费赌狗核心：安妮护盾下调至 300/350/475（法强），贾克斯技能强化攻击伤害下调至 190/285/450（法强）。",
+      "修复三项问题：史密奇解锁条件重新计入节奏布鲁斯，修复洛克对战悠米和德莱文时的偶发崩溃，以及双人模式支援后的隐形乐器道具。",
+    ],
+    observation: [
+      "1 月 6 日前不再有常规补丁，本次 19.2b 针对过强的两费赌狗前排和主 C 降温，高费运营与 AOE 阵容的容错空间有所回升。",
+      "安妮三星护盾减少 50 点法强收益，前排单顶承伤变脆；贾克斯全星级爆发小幅回落，对后排补伤害的要求更高。",
+    ],
+    impacts: [
+      { sectionId: "ocean-ashe-lulu", direction: "nerf", note: "安妮护盾从 325/375/525 降到 300/350/475。前排承伤缩短，更依赖早做肉装和艾希尽快清场。" },
+      { sectionId: "sample-block-0466", direction: "nerf", note: "安妮全星级护盾下调，三星前排容错略有回落，离子前排仍需配齐续航肉装。" },
+      { sectionId: "bodyguard-tibbers", direction: "nerf", note: "安妮护盾值下调，前期保血和献祭前排的抗压空间小幅收窄。" },
+      { sectionId: "bodyguard-jax-seraphine", direction: "nerf", note: "贾克斯技能伤害从 200/300/480 降到 190/285/450，中后期更需要萨勒芬妮补足法系输出。" },
+      { sectionId: "sample-block-0122", direction: "nerf", note: "贾克斯强化普攻伤害下调，四保镖体系更看烈娜塔持续输出和前排星级。" },
+    ],
+    groups: {
+      "弈子": [
+        { name: "安妮", unit: "annie", values: [["护盾（法强）", "325/375/525", "300/350/475"]] },
+        { name: "贾克斯", unit: "jax", values: [["技能强化攻击伤害（法强）", "200/300/480", "190/285/450"]] },
+      ],
+      "修复": [
+        { name: "史密奇", unit: "smeech", values: [["解锁条件", "19.2 首日未计入节奏布鲁斯", "重新计入节奏布鲁斯"]] },
+        { name: "洛克", unit: "locke", values: [["对战悠米与德莱文时", "偶发服务器崩溃", "修复"]] },
+        { name: "双人模式", values: [["支援后己方棋盘", "出现不可选中的隐形海滩流行乐器道具", "修复"]] },
+      ],
+    },
+  },
+  {
     id: "ranked-19-2",
     edition: "s19-live",
     title: "S19 正式服 19.2",

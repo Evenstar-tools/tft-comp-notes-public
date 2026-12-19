@@ -44066,7 +44066,7 @@
     }
   ],
   "season": {
-    "id": "s19-live-19.2.0.6144448",
+    "id": "s19-live-19.2.0.6179554",
     "title": "S19 棱彩音乐盛典",
     "sourceDate": "2026-12-03",
     "units": [
@@ -44511,15 +44511,15 @@
           "anni",
           "an"
         ],
-        "ability": "获得持续4秒的325/375/525/700护盾。释放一道锥形火焰，造成80/120/180/305魔法伤害和持续4秒的1%灼烧和重伤。",
+        "ability": "获得持续4秒的300/350/475/700护盾。释放一道锥形火焰，造成80/120/180/305魔法伤害和持续4秒的1%灼烧和重伤。",
         "splashImage": "/assets/datatft/annie-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919001&race=&job=&cost=&role=&q=#unit",
         "abilityName": "就是我们点的火",
         "mana": "20/80",
         "abilitySource": {
-          "label": "MetaTFT PBE 19.1.0.6045507",
-          "url": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json",
-          "updatedAt": "2026-11-28"
+          "label": "Riot 19.2 热补公告（12/18）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/#mid-patch-updates",
+          "updatedAt": "2026-12-19"
         }
       },
       {
@@ -44689,16 +44689,15 @@
           "jiakesi",
           "jks"
         ],
-        "ability": "重击当前目标，造成 200/300/480 魔法伤害，并回复相当于本次伤害 20% 的生命值。获得 15% 攻速，持续到战斗结束。\n电子舞曲升级：向最近的 2 名敌人发射光束，造成 50/75/115 魔法伤害。每穿透一名敌人，伤害降低 40%。",
+        "ability": "重击当前目标，造成 190/285/450 魔法伤害，并回复相当于本次伤害 20% 的生命值。获得 15% 攻速，持续到战斗结束。\n电子舞曲升级：向最近的 2 名敌人发射光束，造成 50/75/115 魔法伤害。每穿透一名敌人，伤害降低 40%。",
         "splashImage": "/assets/datatft/jax-splash.jpg",
         "imageSource": "https://www.datatft.com/database/unit?id=919024&race=&job=&cost=&role=&q=#unit",
         "abilityName": "瞬间上头",
         "mana": "0/30",
         "abilitySource": {
-          "label": "MetaTFT PBE 5995286",
-          "url": "https://www.metatft.com/new-set#Units",
-          "updatedAt": "2026.11.19",
-          "note": "据当前英文说明翻译"
+          "label": "Riot 19.2 热补公告（12/18）",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/#mid-patch-updates",
+          "updatedAt": "2026-12-19"
         }
       },
       {
