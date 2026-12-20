@@ -12492,7 +12492,7 @@
       "sectionId": "sample-block-1181",
       "conditions": {
         "kind": "core",
-        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
+        "teamId": "af08f384-3f33-4469-a0b4-25ce8f6f105c",
         "coreRoster": [
           "aphelios",
           "yone"
@@ -12582,6 +12582,43 @@
       "sectionId": "sample-block-1181",
       "conditions": {
         "kind": "fixed",
+        "teamId": "af08f384-3f33-4469-a0b4-25ce8f6f105c",
+        "population": 9
+      },
+      "roster": [
+        "alune",
+        "aphelios",
+        "ezreal",
+        "k-sante",
+        "kayn",
+        "leona",
+        "nunu-willump",
+        "sett",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 1093,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Nunu19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        67,
+        162,
+        209,
+        180,
+        200,
+        150,
+        87,
+        38
+      ],
+      "observedOn": "2026-12-20",
+      "mean": 4.16,
+      "topFourRate": 0.565416285452882,
+      "winRate": 0.06129917657822507
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "fixed",
         "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
         "population": 9
       },
@@ -12598,22 +12635,22 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1661,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 1764,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_DrMundo19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         75,
-        171,
-        261,
-        324,
-        289,
-        244,
-        200,
-        97
+        185,
+        275,
+        349,
+        303,
+        263,
+        212,
+        102
       ],
       "observedOn": "2026-12-20",
-      "mean": 4.56,
-      "topFourRate": 0.5003010234798314,
-      "winRate": 0.04515352197471403
+      "mean": 4.57,
+      "topFourRate": 0.5011337868480725,
+      "winRate": 0.04251700680272109
     },
     {
       "sectionId": "sample-block-1181",
@@ -12634,22 +12671,22 @@
       ],
       "population": 8,
       "sampleScope": "8 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1603,
+      "games": 1685,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         2,
         8,
-        41,
-        112,
-        204,
-        357,
-        457,
-        422
+        42,
+        116,
+        213,
+        373,
+        494,
+        437
       ],
       "observedOn": "2026-12-20",
-      "mean": 6.44,
-      "topFourRate": 0.10168434185901434,
-      "winRate": 0.0012476606363069245
+      "mean": 6.45,
+      "topFourRate": 0.09970326409495549,
+      "winRate": 0.0011869436201780415
     },
     {
       "sectionId": "sample-block-1181",
@@ -13955,6 +13992,150 @@
       "mean": 3.29,
       "topFourRate": 0.7771084337349398,
       "winRate": 0.1746987951807229
+    },
+    {
+      "sectionId": "yuumi-ahri",
+      "population": 9,
+      "roster": [
+        "ahri",
+        "galio",
+        "garen",
+        "illaoi",
+        "k-sante",
+        "leona",
+        "lucian",
+        "smeech",
+        "yuumi"
+      ],
+      "querySignature": "[9,[\"ahri\",\"galio\",\"garen\",\"illaoi\",\"k-sante\",\"leona\",\"lucian\",\"smeech\",\"yuumi\"]]",
+      "build": "6179554",
+      "conditions": {
+        "kind": "full",
+        "teamId": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Galio19-1&unit=DA_Garen19-1&unit=DA_Illaoi19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Smeech19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        809,
+        1068,
+        1329,
+        1097,
+        710,
+        444,
+        187,
+        80
+      ],
+      "games": 5724,
+      "observedOn": "2026-12-20",
+      "mean": 3.4,
+      "topFourRate": 0.7517470300489169,
+      "winRate": 0.14133473095737248
+    },
+    {
+      "sectionId": "sample-block-0064",
+      "population": 7,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine"
+      ],
+      "querySignature": "[7,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\"]]",
+      "build": "6179554",
+      "conditions": {
+        "kind": "full",
+        "teamId": "691aac6f-de98-44de-bd17-8b1cc1779941",
+        "population": 7
+      },
+      "sampleScope": "固定名单 · 凯南带夜刃、法爆或科技枪至少一件 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_JeweledGauntlet-1&sf%5B0%5D%5Bor%5D%5B2%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_HextechGunblade-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        2,
+        5,
+        5,
+        7,
+        12,
+        10,
+        6
+      ],
+      "games": 47,
+      "observedOn": "2026-12-20"
+    },
+    {
+      "sectionId": "sample-block-0064",
+      "population": 8,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi"
+      ],
+      "querySignature": "[8,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\",\"vi\"]]",
+      "build": "6179554",
+      "conditions": {
+        "kind": "full",
+        "teamId": "4f7859cb-1ea7-4bfb-bbb4-69facba23a91",
+        "population": 8
+      },
+      "sampleScope": "固定名单 · 凯南带夜刃、法爆或科技枪至少一件 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_JeweledGauntlet-1&sf%5B0%5D%5Bor%5D%5B2%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_HextechGunblade-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        6,
+        8,
+        2,
+        6,
+        2,
+        0,
+        0,
+        0
+      ],
+      "games": 24,
+      "observedOn": "2026-12-20"
+    },
+    {
+      "sectionId": "sample-block-0064",
+      "population": 9,
+      "roster": [
+        "jax",
+        "k-sante",
+        "kennen",
+        "leona",
+        "lillia",
+        "nasus",
+        "seraphine",
+        "vi",
+        "zeri"
+      ],
+      "querySignature": "[9,[\"jax\",\"k-sante\",\"kennen\",\"leona\",\"lillia\",\"nasus\",\"seraphine\",\"vi\",\"zeri\"]]",
+      "build": "6179554",
+      "conditions": {
+        "kind": "full",
+        "teamId": "32cda38e-af7a-4586-8da5-6ab3c2310bc9",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 凯南带夜刃、法爆或科技枪至少一件 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Lillia19-1&unit=DA_Nasus19-1&unit=DA_Seraphine19_Indie-1&unit=DA_Vi19-1&unit=DA_Zeri19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_EdgeOfNight-1&sf%5B0%5D%5Bor%5D%5B1%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_JeweledGauntlet-1&sf%5B0%5D%5Bor%5D%5B2%5D%5Bunit_item_unique%5D=DA_Kennen19-1%26DA_HextechGunblade-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        3,
+        2,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "games": 8,
+      "observedOn": "2026-12-20"
     }
   ],
   "renataNasusReference": {

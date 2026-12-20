@@ -584,6 +584,26 @@
     ]
   },
   {
+    "sectionId": "yuumi-ahri",
+    "teamId": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
+    "positions": {
+      "garen": 2,
+      "galio": 3,
+      "leona": 4,
+      "k-sante": 0,
+      "illaoi": 1,
+      "yuumi": 25,
+      "lucian": 21,
+      "ahri": 27,
+      "smeech": 13
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
     "sectionId": "bodyguard-jax-seraphine",
     "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
     "positions": {
