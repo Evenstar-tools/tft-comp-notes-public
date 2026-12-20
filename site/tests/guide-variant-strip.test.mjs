@@ -170,6 +170,9 @@ const family = {
       clusterId: "430003", teamId: "d78a44d5-edd8-4481-8efb-35333087cd33", heroAugment: true,
     }),
     row("sample-block-0064", "0012", "电能凯南", 4.38, { heroAugment: true, landingTeamId: id("0045") }),
+    row("sample-block-0064", "vi", "六护卫凯南芬妮", 4.44, {
+      clusterId: "431003", heroAugment: true, teamId: resolveBoardTeamId("sample-block-0064", "lv8-vi"),
+    }),
     row(pentakillKayle, "0019", "五杀天使", 4.42, { landingTeamId: id("0064") }),
   ],
 };
@@ -342,7 +345,9 @@ test("Jazz Ahri and Yuumi Ahri have separate entries, boards and all-level sampl
     assert.deepEqual(sample.conditions.coreRoster, ["ahri", "garen", "leona", carry]);
     assert.deepEqual(sample.roster, teams.find(team => team.id === id).pieces.map(piece => piece.unitId).sort());
     if (carry === "yuumi") {
-      assert.equal(teams.length, 1);
+      const nine = resolveBoardTeamId(sectionId, "lv9-smeech");
+      assert.deepEqual(teams.find(team => team.id === nine).pieces.map(piece => piece.unitId).sort(), [...sample.roster, "smeech"].sort());
+      assert.ok(records.some(row => row.sectionId === sectionId && row.conditions.teamId === nine && row.conditions.kind === "full"));
       assert.ok(records.some(row => row.sectionId === sectionId && row.conditions.teamId === id && row.conditions.kind === "full"));
     }
     const filters = new URL(sample.url).searchParams;
@@ -493,7 +498,11 @@ test("Viego keeps the six-Slayer board at level seven when moving to and from th
 
 test("Kennen opens the authored five-level reroll board within its system", () => {
   const { systems } = guide("sample-block-0064");
-  assert.equal(systems.length, 1);
+  assert.equal(systems.length, 2);
+  const branch = ["lv7-seraphine", "lv8-vi", "lv9-zeri"].map(slug => resolveBoardTeamId("sample-block-0064", slug));
+  assert.deepEqual([...systems[1].boardIds].sort(), branch.sort());
+  assert.equal(systems[1].stat.clusterId, "431003");
+  assert.equal(systems[1].stat.heroAugment, true);
   assert.equal(systems[0].teamId, id("0040"));
   assert(systems[0].boardIds.includes(id("0045")));
   assert.equal(systems[0].stat.name, "电能凯南");

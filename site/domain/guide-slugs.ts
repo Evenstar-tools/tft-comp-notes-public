@@ -233,7 +233,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000000103": "lv8",
     "b2559fb0-7e2a-411d-a273-0877484997e9": "lv9-ionic",
   } },
-  "sample-block-0064": { slug: "electric-kennen", searchAliases: { "lv8-6-bodyguard": ["六保镖凯南"] }, boards: {
+  "sample-block-0064": { slug: "electric-kennen", searchAliases: {
+    "lv8-6-bodyguard": ["六保镖凯南"],
+    "lv8-vi": ["六保镖输出凯南", "六护卫芬妮凯南", "凯南芬妮蔚"],
+  }, boards: {
+    "691aac6f-de98-44de-bd17-8b1cc1779941": "lv7-seraphine",
+    "4f7859cb-1ea7-4bfb-bbb4-69facba23a91": "lv8-vi",
+    "32cda38e-af7a-4586-8da5-6ab3c2310bc9": "lv9-zeri",
     "00000000-0000-4000-8000-000000000012": "lv8-6-bodyguard",
     "00000000-0000-4000-8000-000000000040": "lv5",
     "00000000-0000-4000-8000-000000000045": "lv8",
@@ -252,10 +258,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e37e7094-74df-4839-a1ca-e9005bbee85f": "lv9-heartsteel",
     "fa42ec77-c55b-45ac-89ca-822d172ae052": "lv8-seven-heartsteel",
   } },
-  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温", "五离子金克丝", "七离子拆五离子", "五离子金克斯"] }, boards: {
+  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温", "五离子金克丝", "七离子拆五离子", "五离子金克斯", "五离子芮尔", "五离子奎桑提"] }, boards: {
     "00000000-0000-4000-8000-000000000007": "lv8",
     "00000000-0000-4000-8000-000000000031": "lv9",
     "c8b89ed3-59c9-407e-8991-26889b30a106": "lv9-five-ionic-gwen",
+    "85073a6d-b61a-4174-8d1d-f44a780bbedd": "lv9-leona-mundo",
+    "d064f9da-fa61-49fb-8771-d839beab61b9": "lv9-jax-vi",
   } },
   "pentakill-mordekaiser": { slug: "pentakill-mordekaiser", searchAliases: {
     "lv9": ["五杀铁男", "编舞铁男", "五杀三编舞", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],
@@ -340,9 +348,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
   } },
   "yuumi-ahri": { slug: "yuumi-ahri", searchAliases: {
+    "lv9-smeech": ["猫咪狐狸史密奇", "猫狐九级", "悠米阿狸史密奇"],
     "lv8-yuumi": ["猫咪狐狸", "猫咪阿狸", "悠米阿狸", "阿狸悠米", "编舞阿狸悠米", "猫狐", "悠米狐狸"],
   }, boards: {
     "49735d82-74c9-4609-8d0b-828844efeba7": "lv8-yuumi",
+    "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9": "lv9-smeech",
   } },
   "choreo-ahri-alune": { slug: "choreo-ahri-alune", searchAliases: {
     "lv8-alune": ["阿狸拉露恩", "编舞狐狸", "编舞狐狸拉露恩", "编舞阿狸拉露恩", "八级阿狸拉露恩", "双经纪阿狸", "天才阿狸"],
@@ -362,9 +372,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "74823877-3731-4b5b-8271-3d48df5ea911": "lv10-rakan",
   } },
   "sample-block-1181": { slug: "heartsteel-aphelios", searchAliases: {
-    "95-lv9": ["心之钢月男永恩", "七心之钢月男永恩", "七钢亚飞永恩", "七心之钢亚飞", "心之钢亚飞永恩", "七钢月男", "月男 95", "亚飞 95", "三心之钢三经纪月男 95"],
-    "lv9-nunu": ["七心之钢努努月男", "努努月男永恩", "七钢努努亚飞"],
+    "95-lv9": ["七钢蒙多月男", "七钢补蒙多"],
+    "lv9-ez-nunu": ["七钢补努努", "七心之钢努努月男", "七钢努努亚飞", "心之钢月男永恩", "七心之钢月男永恩", "七钢亚飞永恩", "七心之钢亚飞", "心之钢亚飞永恩", "七钢月男", "月男 95", "亚飞 95", "三心之钢三经纪月男 95"],
+    "lv9-nunu": ["心之钢转努努", "努努月男永恩", "七钢双前排"],
   }, boards: {
+    "af08f384-3f33-4469-a0b4-25ce8f6f105c": "lv9-ez-nunu",
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
     "db0d4b33-b66d-41bb-9e62-1aa357e06d0b": "lv9-nunu",

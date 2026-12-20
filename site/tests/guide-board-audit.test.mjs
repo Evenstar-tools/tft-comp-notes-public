@@ -271,7 +271,7 @@ test("featured guides pass on the combined public boards and retain roles, route
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 68, errors: 0, warnings: 0, waived: 22 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 71, errors: 0, warnings: 0, waived: 23 });
   const ionic = publication.sections.find(section => section.id === "sample-block-0307");
   for (const team of sectionTeams(ionic)) {
     const gwen = team.pieces.find(piece => piece.unitId === "gwen");
@@ -398,6 +398,7 @@ test("each Ahri board keeps its own operating copy after the Alune split", () =>
     ["208f", "choreo-ahri-flex-entry"],
     ["f53a", "choreo-ahri-flex-shop"],
     ["eba7", "choreo-ahri-yuumi-entry"],
+    ["6ee9", "yuumi-ahri-smeech-unlock"],
   ]);
   const sections = publication.sections.filter(section => ["sample-block-0854", "yuumi-ahri", "choreo-ahri-alune"].includes(section.id));
   for (const section of sections) {
