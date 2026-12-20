@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tft-comp-notes",
+  "compatibility_date": "2026-12-20",
+  "main": "./cloudflare-worker.mjs",
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": false
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}

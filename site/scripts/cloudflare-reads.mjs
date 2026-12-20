@@ -1,0 +1,61 @@
+// Build public reads from the same Worker that will serve fallback requests.
+// No production database or session data belongs in the static assets.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { unstable_dev } from "wrangler";
+import { publicHomeQueries, publicReadPath } from "../domain/public-read.ts";
+
+const json = async file => JSON.parse(await readFile(file, "utf8"));
+const guides = new Set(await json(".home-guides/routes.json"));
+const terms = await json(".home-guides/terms.json");
+const config = "dist/server/wrangler.json";
+const built = await json(config);
+if (process.env.DATABASE_URL || built.vars?.DATABASE_URL) throw Error("请在无数据库的公开构建环境运行");
+const worker = await unstable_dev("dist/server/" + built.main, {
+  config, ip: "127.0.0.1", port: 0, inspectorPort: 0, local: true, persist: false,
+  vars: { TFT_RENDERING: "1" }, envFiles: [], logLevel: "error",
+  experimental: { disableDevRegistry: true, disableExperimentalWarning: true, watch: false, showInteractiveDevSession: false },
+});
+
+let saved = 0;
+async function save(input, name, term) {
+  const res = await worker.fetch(input, { redirect: "manual" });
+  if (!res.ok || res.headers.has("set-cookie")) throw Error(input + " unexpected status or cookie: " + res.status);
+  const text = await res.text();
+  if (name.endsWith(".json")) {
+    const result = JSON.parse(text);
+    if (term ? result.query !== term || !Array.isArray(result.groups) : !result.boards?.length) throw Error(input);
+  } else if (!text.includes("</html>") || text.includes("NEXT_REDIRECT") || text.includes("NEXT_HTTP_ERROR_FALLBACK;404")) {
+    throw Error(input + " missing public HTML");
+  }
+  const filename = "dist/client/_tft/" + name;
+  await mkdir(dirname(filename), { recursive: true });
+  await writeFile(filename, text);
+  saved++;
+}
+
+try {
+  await save("/api/guides/catalog", "catalog.json");
+  for (const [i, term] of terms.entries()) {
+    await save("/api/search/common/" + encodeURIComponent(term), "search/" + i + ".json", term);
+  }
+  const pages = ["/combos", "/traits/medley", "/updates"];
+  for (const query of Object.values(publicHomeQueries)) pages.push("/?" + new URLSearchParams(query));
+  for (const route of guides) {
+    const [id, team] = route.split("/");
+    pages.push("/guides/" + id + (team ? "?team=" + team : ""));
+  }
+  async function render(page) {
+    const url = new URL(page, "http://localhost");
+    const dest = publicReadPath(url.pathname, url.searchParams, guides);
+    if (!dest) throw Error("Unexpected public path " + page);
+    await save(page, dest.slice(1) + ".html");
+  }
+  // Bound the number of simultaneous HTML streams on small build machines.
+  for (let i = 0; i < pages.length; i += 10) {
+    await Promise.all(pages.slice(i, i + 10).map(render));
+  }
+  console.log("Cloudflare public reads:", saved);
+} finally {
+  await worker.stop();
+}
