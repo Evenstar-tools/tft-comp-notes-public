@@ -4553,7 +4553,22 @@
   },
   {
     "sectionId": "sample-block-0307",
-    "stages": [],
+    "stages": [
+      {
+        "teamId": "85073a6d-b61a-4174-8d1d-f44a780bbedd",
+        "parentTeamId": "c8b89ed3-59c9-407e-8991-26889b30a106",
+        "name": "九级 · 蕾欧娜蒙多",
+        "boardRole": "stage",
+        "notes": "蕾欧娜已经两星，蒙多先来就留她开双经纪人。"
+      },
+      {
+        "teamId": "d064f9da-fa61-49fb-8771-d839beab61b9",
+        "parentTeamId": "c8b89ed3-59c9-407e-8991-26889b30a106",
+        "name": "九级 · 贾克斯蔚",
+        "boardRole": "stage",
+        "notes": "贾克斯和蔚都两星了，可以搭努努开双电子。"
+      }
+    ],
     "edits": [
       {
         "teamId": "00000000-0000-4000-8000-000000000007",
