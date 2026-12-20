@@ -12492,7 +12492,7 @@
       "sectionId": "sample-block-1181",
       "conditions": {
         "kind": "core",
-        "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
+        "teamId": "af08f384-3f33-4469-a0b4-25ce8f6f105c",
         "coreRoster": [
           "aphelios",
           "yone"
@@ -12582,6 +12582,43 @@
       "sectionId": "sample-block-1181",
       "conditions": {
         "kind": "fixed",
+        "teamId": "af08f384-3f33-4469-a0b4-25ce8f6f105c",
+        "population": 9
+      },
+      "roster": [
+        "alune",
+        "aphelios",
+        "ezreal",
+        "k-sante",
+        "kayn",
+        "leona",
+        "nunu-willump",
+        "sett",
+        "yone"
+      ],
+      "population": 9,
+      "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 1093,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Nunu19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        67,
+        162,
+        209,
+        180,
+        200,
+        150,
+        87,
+        38
+      ],
+      "observedOn": "2026-12-20",
+      "mean": 4.16,
+      "topFourRate": 0.565416285452882,
+      "winRate": 0.06129917657822507
+    },
+    {
+      "sectionId": "sample-block-1181",
+      "conditions": {
+        "kind": "fixed",
         "teamId": "83cebafb-502e-4f5d-8a17-db9871730b44",
         "population": 9
       },
@@ -12598,22 +12635,22 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1661,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_DrMundo19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 1764,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_DrMundo19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         75,
-        171,
-        261,
-        324,
-        289,
-        244,
-        200,
-        97
+        185,
+        275,
+        349,
+        303,
+        263,
+        212,
+        102
       ],
       "observedOn": "2026-12-20",
-      "mean": 4.56,
-      "topFourRate": 0.5003010234798314,
-      "winRate": 0.04515352197471403
+      "mean": 4.57,
+      "topFourRate": 0.5011337868480725,
+      "winRate": 0.04251700680272109
     },
     {
       "sectionId": "sample-block-1181",
@@ -12634,22 +12671,22 @@
       ],
       "population": 8,
       "sampleScope": "8 级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 1603,
+      "games": 1685,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Aphelios19-1&unit=DA_Ezreal19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Sett19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         2,
         8,
-        41,
-        112,
-        204,
-        357,
-        457,
-        422
+        42,
+        116,
+        213,
+        373,
+        494,
+        437
       ],
       "observedOn": "2026-12-20",
-      "mean": 6.44,
-      "topFourRate": 0.10168434185901434,
-      "winRate": 0.0012476606363069245
+      "mean": 6.45,
+      "topFourRate": 0.09970326409495549,
+      "winRate": 0.0011869436201780415
     },
     {
       "sectionId": "sample-block-1181",
