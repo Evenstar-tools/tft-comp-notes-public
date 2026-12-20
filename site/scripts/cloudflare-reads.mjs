@@ -3,6 +3,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { unstable_dev } from "wrangler";
+import { libraryReads } from "../domain/cloudflare-reads.mjs";
 import { publicHomeQueries, publicReadPath } from "../domain/public-read.ts";
 
 const json = async file => JSON.parse(await readFile(file, "utf8"));
@@ -39,6 +40,7 @@ try {
   for (const [i, term] of terms.entries()) {
     await save("/api/search/common/" + encodeURIComponent(term), "search/" + i + ".json", term);
   }
+  for (const [path, key] of libraryReads) await save(path, "library/" + key + ".html");
   const pages = ["/combos", "/traits/medley", "/updates"];
   for (const query of Object.values(publicHomeQueries)) pages.push("/?" + new URLSearchParams(query));
   for (const route of guides) {

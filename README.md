@@ -2,7 +2,9 @@
 
 [公开版本](https://github.com/Evenstar-tools/tft-comp-notes-public/releases) · [问题反馈](https://github.com/Evenstar-tools/tft-comp-notes-public/issues)
 
-本仓库是项目后续开发、代码评审和 EdgeOne 发布的入口。Makers 生产分支为 `main`，日常验收走本地预览。构建根目录为 `site`，框架预设为 Next，Node.js 使用 22.17.1，安装命令为 `npm ci`，构建命令为 `npm run build`，输出目录为 `.next`。
+云顶笔记公开版使用 Cloudflare Workers 和静态资源，生产分支为 `main`。构建和验收命令见[单源发布与验收](site/docs/双站发布.md#cloudflare-公开版)。
+
+EdgeOne 保留为回退环境。Makers 原生产分支为 `main`，日常验收走本地预览。构建根目录为 `site`，框架预设为 Next，Node.js 使用 22.17.1，安装命令为 `npm ci`，构建命令为 `npm run build`，输出目录为 `.next`。
 
 这是一个社区阵容工具，包含棋盘编辑器、英雄图鉴、羁绊与装备速查，以及按需配置的飞书发布集成。普通阵容编辑器支持匿名使用，阵容保存在当前浏览器。代码位于 `site/`。
 

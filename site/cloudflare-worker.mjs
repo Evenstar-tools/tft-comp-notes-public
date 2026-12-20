@@ -1,5 +1,6 @@
 import handler from "vinext/server/fetch-handler";
 import { publicReadPath } from "./domain/public-read.ts";
+import { libraryRead, searchRead } from "./domain/cloudflare-reads.mjs";
 import routes from "./.home-guides/routes.json";
 import terms from "./.home-guides/terms.json";
 
@@ -14,9 +15,11 @@ function snapshot(request) {
       headers.has("next-router-state-tree") || headers.get("accept")?.includes("text/x-component") ||
       /(?:^|;\s*)tft_(?:owner_)?session=/.test(headers.get("cookie") ?? "")) return;
   const url = new URL(request.url);
-  const index = searches.get(url.pathname);
+  const index = searchRead(url, searches);
   if (index !== undefined) return "/_tft/search/" + index + ".json";
   if (url.pathname === "/api/guides/catalog") return "/_tft/catalog.json";
+  const library = libraryRead(url);
+  if (library) return "/_tft/library/" + library + ".html";
   const dest = publicReadPath(url.pathname, url.searchParams, guides);
   if (dest) return "/_tft" + dest + ".html";
 }
