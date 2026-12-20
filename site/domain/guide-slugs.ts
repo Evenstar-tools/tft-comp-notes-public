@@ -252,10 +252,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "e37e7094-74df-4839-a1ca-e9005bbee85f": "lv9-heartsteel",
     "fa42ec77-c55b-45ac-89ca-822d172ae052": "lv8-seven-heartsteel",
   } },
-  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温", "五离子金克丝", "七离子拆五离子", "五离子金克斯"] }, boards: {
+  "sample-block-0307": { slug: "ionic-jinx", searchAliases: { "lv9-five-ionic-gwen": ["五离子格温", "离子火花格温", "五离子金克丝", "七离子拆五离子", "五离子金克斯", "五离子芮尔", "五离子奎桑提"] }, boards: {
     "00000000-0000-4000-8000-000000000007": "lv8",
     "00000000-0000-4000-8000-000000000031": "lv9",
     "c8b89ed3-59c9-407e-8991-26889b30a106": "lv9-five-ionic-gwen",
+    "85073a6d-b61a-4174-8d1d-f44a780bbedd": "lv9-leona-mundo",
+    "d064f9da-fa61-49fb-8771-d839beab61b9": "lv9-jax-vi",
   } },
   "pentakill-mordekaiser": { slug: "pentakill-mordekaiser", searchAliases: {
     "lv9": ["五杀铁男", "编舞铁男", "五杀三编舞", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],

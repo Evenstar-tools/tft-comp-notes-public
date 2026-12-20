@@ -271,7 +271,7 @@ test("featured guides pass on the combined public boards and retain roles, route
   const publication = prepareAuditPublication(preview);
   const report = auditGuidePublication(publication, recommendations);
   assert.deepEqual(report.guides.map(guide => guide.sectionId), featuredGuideIds);
-  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 68, errors: 0, warnings: 0, waived: 22 });
+  assert.deepEqual(report.summary, { guides: featuredGuideIds.length, boards: 70, errors: 0, warnings: 0, waived: 22 });
   const ionic = publication.sections.find(section => section.id === "sample-block-0307");
   for (const team of sectionTeams(ionic)) {
     const gwen = team.pieces.find(piece => piece.unitId === "gwen");

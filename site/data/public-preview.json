@@ -23066,11 +23066,11 @@
         {
           "id": "sample-block-0307-adjustment",
           "type": "text",
-          "text": "希瓦娜有薄暮，金克丝第三件做破防。没破甲再改轻语。",
+          "text": "前排有薄暮法袍，金克丝第三件选海妖或破防。队里缺破甲就做轻语。",
           "elements": [
             {
               "text_run": {
-                "content": "希瓦娜有薄暮，金克丝第三件做破防。没破甲再改轻语。"
+                "content": "前排有薄暮法袍，金克丝第三件选海妖或破防。队里缺破甲就做轻语。"
               }
             }
           ]
@@ -23091,11 +23091,11 @@
         {
           "id": "sample-block-0268",
           "type": "text",
-          "text": "八级稳血后保留七离子发育，上九先补女枪开双制作人。女枪和努努都有了也可以继续留七离子，别急着下两星牌。",
+          "text": "上九先补女枪开双制作人。金克丝和希瓦娜两星后再找两星格温。格温只有一星，或换完前排扛不住，就保留七离子。",
           "elements": [
             {
               "text_run": {
-                "content": "八级稳血后保留七离子发育，上九先补女枪开双制作人。女枪和努努都有了也可以继续留七离子，别急着下两星牌。"
+                "content": "上九先补女枪开双制作人。金克丝和希瓦娜两星后再找两星格温。格温只有一星，或换完前排扛不住，就保留七离子。"
               }
             }
           ]
@@ -23116,11 +23116,73 @@
         {
           "id": "7759758f-0ae2-49c4-830a-429fcfd3488e",
           "type": "text",
-          "text": "两星五费卡到位再拆五离子。先下蜘蛛、日女和兔子，换蔚、武器和努努。努努跟龙女开两主唱，格温周围仍留六人。",
+          "text": "格温两星，努努、芮尔和奎桑提凑齐后，下伊莉丝、安妮和蕾欧娜。努努跟希瓦娜开双主唱，格温身边围满六人。阿萝拉还没两星、手里也没多余法装，就留两星安妮。",
           "elements": [
             {
               "text_run": {
-                "content": "两星五费卡到位再拆五离子。先下蜘蛛、日女和兔子，换蔚、武器和努努。努努跟龙女开两主唱，格温周围仍留六人。"
+                "content": "格温两星，努努、芮尔和奎桑提凑齐后，下伊莉丝、安妮和蕾欧娜。努努跟希瓦娜开双主唱，格温身边围满六人。阿萝拉还没两星、手里也没多余法装，就留两星安妮。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "c6026b29-98d0-4ee9-8373-696ccd742301",
+          "type": "text",
+          "text": "格温带法爆、正义和鬼书。队里已有重伤，鬼书换夜刃。多余物理装给女枪，偷偷给努努。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "格温带法爆、正义和鬼书。队里已有重伤，鬼书换夜刃。多余物理装给女枪，偷偷给努努。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ff565667-a762-42ca-9aee-627faf2e394d",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 蕾欧娜蒙多",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 蕾欧娜蒙多"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fa43f4de-3da3-44f4-b3eb-049fe1297fce",
+          "type": "text",
+          "text": "蕾欧娜已经两星，蒙多比芮尔先来，就留蕾欧娜开双经纪人。下伊莉丝和阿萝拉，换上努努、蒙多。安妮和阿萝拉谁先两星就留谁。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "蕾欧娜已经两星，蒙多比芮尔先来，就留蕾欧娜开双经纪人。下伊莉丝和阿萝拉，换上努努、蒙多。安妮和阿萝拉谁先两星就留谁。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "68a8bcac-3a88-4d77-a519-31a11654e926",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 贾克斯蔚",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 贾克斯蔚"
+              }
+            }
+          ]
+        },
+        {
+          "id": "81b58be0-c0d2-430d-8322-55c77be208bf",
+          "type": "text",
+          "text": "贾克斯和蔚都两星了，也可以下伊莉丝、蕾欧娜和阿萝拉，换上贾克斯、蔚和努努。没凑齐就继续用七离子，不用专门搜这两张。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "贾克斯和蔚都两星了，也可以下伊莉丝、蕾欧娜和阿萝拉，换上贾克斯、蔚和努努。没凑齐就继续用七离子，不用专门搜这两张。"
               }
             }
           ]
@@ -23165,11 +23227,35 @@
         {
           "id": "5cddd9b2-3836-44ab-979f-40b2c7126eb2",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 五离子格温\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、强袭者的链枷。\n主坦：希瓦娜。石像鬼石板甲、薄暮法袍、狂徒铠甲。\n副C：格温。珠光护手、正义之手、夜之锋刃。\n功能装：安妮。日炎斗篷。",
+          "text": "棋盘配装 · 九级 · 五离子格温\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：希瓦娜。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：格温。珠光护手、正义之手、莫雷洛秘典。",
           "elements": [
             {
               "text_run": {
-                "content": "棋盘配装 · 九级 · 五离子格温\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、强袭者的链枷。\n主坦：希瓦娜。石像鬼石板甲、薄暮法袍、狂徒铠甲。\n副C：格温。珠光护手、正义之手、夜之锋刃。\n功能装：安妮。日炎斗篷。"
+                "content": "棋盘配装 · 九级 · 五离子格温\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：希瓦娜。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：格温。珠光护手、正义之手、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "d98ca1b7-e5d4-431f-a58c-85add77b48b5",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 蕾欧娜蒙多\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：希瓦娜。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：格温。珠光护手、正义之手、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 蕾欧娜蒙多\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：希瓦娜。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：格温。珠光护手、正义之手、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "98902963-e21a-4b91-b2fc-cc4cdfbca806",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 贾克斯蔚\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、强袭者的链枷。\n主坦：希瓦娜。石像鬼石板甲、薄暮法袍、狂徒铠甲。\n副C：格温。珠光护手、正义之手、夜之锋刃。\n功能装：安妮。日炎斗篷。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 贾克斯蔚\n主C：金克丝。鬼索的狂暴之刃、无尽之刃、强袭者的链枷。\n主坦：希瓦娜。石像鬼石板甲、薄暮法袍、狂徒铠甲。\n副C：格温。珠光护手、正义之手、夜之锋刃。\n功能装：安妮。日炎斗篷。"
               }
             }
           ]
@@ -23276,9 +23362,9 @@
           "id": "00000000-0000-4000-8000-000000000031",
           "name": "九人口七离子 · 格温女枪",
           "category": "连胜",
-          "notes": "上九先挂女枪，五费卡还没两星就留七离子。",
-          "revision": 3,
-          "updatedAt": "2026-12-16T15:05:49.380Z",
+          "notes": "上九补女枪开双制作人。格温只有一星，或换完前排扛不住，就留七离子。",
+          "revision": 4,
+          "updatedAt": "2026-12-20T05:22:38.111Z",
           "sectionId": "sample-block-0307",
           "pieces": [
             {
@@ -23361,49 +23447,68 @@
         {
           "id": "c8b89ed3-59c9-407e-8991-26889b30a106",
           "name": "九级 · 五离子格温",
-          "notes": "有两星五费卡再拆五离子。女枪开两制作人，努努和龙女开两主唱。",
+          "notes": "格温两星，努努、芮尔和奎桑提凑齐，再从七离子换成五离子。",
           "category": "连胜",
-          "revision": 2,
-          "updatedAt": "2026-12-16T15:05:49.380Z",
+          "revision": 3,
+          "updatedAt": "2026-12-20T05:22:38.111Z",
           "sectionId": "sample-block-0307",
           "pieces": [
             {
-              "instanceId": "7a97f5d0-8b23-4a22-b78b-6e3b05447938",
-              "unitId": "tibbers",
-              "position": 4,
-              "stars": 2,
-              "items": []
-            },
-            {
-              "instanceId": "07468762-a5a0-4918-af4b-2b103c23dc0b",
-              "unitId": "annie",
-              "position": 9,
-              "stars": 2,
-              "items": [
-                "TFT_Item_RedBuff"
-              ]
-            },
-            {
               "instanceId": "0da5bca2-7c8a-40a5-94a9-b91c19f4690b",
               "unitId": "shyvana",
-              "position": 3,
+              "position": 5,
               "stars": 2,
               "items": [
                 "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_SpectralGauntlet",
+                "TFT_Item_Redemption",
                 "TFT_Item_WarmogsArmor"
               ]
             },
             {
+              "instanceId": "7a97f5d0-8b23-4a22-b78b-6e3b05447938",
+              "unitId": "tibbers",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "20d87a41-b33f-46c9-b2ce-c86337946cda",
+              "unitId": "nunu-willump",
+              "position": 11,
+              "stars": 1,
+              "items": []
+            },
+            {
               "instanceId": "ae222bdd-328d-46b1-a6cc-df1f517b36e1",
               "unitId": "gwen",
-              "position": 10,
+              "position": 12,
               "stars": 2,
               "items": [
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_UnstableConcoction",
-                "TFT_Item_GuardianAngel"
+                "TFT_Item_Morellonomicon"
               ]
+            },
+            {
+              "instanceId": "d6ccc918-70cf-401b-b4ae-91d3fbecfcb5",
+              "unitId": "k-sante",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e73ff662-8e32-456c-8299-76d95ef54a11",
+              "unitId": "rell",
+              "position": 19,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "95757c24-3759-4149-9419-d43b5c0a7a00",
+              "unitId": "aurora",
+              "position": 20,
+              "stars": 2,
+              "items": []
             },
             {
               "instanceId": "97b683ab-7d76-454e-96bd-8fe077676363",
@@ -23420,32 +23525,187 @@
               "items": [
                 "TFT_Item_GuinsoosRageblade",
                 "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "variant"
+        },
+        {
+          "id": "85073a6d-b61a-4174-8d1d-f44a780bbedd",
+          "name": "九级 · 蕾欧娜蒙多",
+          "notes": "蕾欧娜已经两星，蒙多先来就留她开双经纪人。",
+          "category": "连胜",
+          "revision": 1,
+          "updatedAt": "2026-12-20T05:22:38.111Z",
+          "sectionId": "sample-block-0307",
+          "pieces": [
+            {
+              "instanceId": "d690780c-41b8-4171-869d-be39f596757d",
+              "unitId": "shyvana",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "3b7b1cdb-49ac-4cc8-a491-d63d39a6da7d",
+              "unitId": "tibbers",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ff7e3954-ec3b-40f9-a76f-25c6d155a31f",
+              "unitId": "nunu-willump",
+              "position": 11,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "5b4b20f2-0845-4da6-afef-2ec4d70c6e70",
+              "unitId": "gwen",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "0399b791-11ba-4c28-8089-b54f22f9c9f5",
+              "unitId": "leona",
+              "position": 13,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "613d45d4-e861-4104-83eb-9eeb8dbeb785",
+              "unitId": "dr-mundo",
+              "position": 19,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "c06df55f-a114-4c5b-b591-ab6367a3bba8",
+              "unitId": "annie",
+              "position": 20,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8cc558c7-c32c-4921-8eb3-71a1adddc47a",
+              "unitId": "miss-fortune",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "a8414468-9e3b-4195-93b9-462c85034120",
+              "unitId": "jinx",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        },
+        {
+          "id": "d064f9da-fa61-49fb-8771-d839beab61b9",
+          "name": "九级 · 贾克斯蔚",
+          "notes": "贾克斯和蔚都两星了，可以搭努努开双电子。",
+          "category": "连胜",
+          "revision": 1,
+          "updatedAt": "2026-12-20T05:22:38.111Z",
+          "sectionId": "sample-block-0307",
+          "pieces": [
+            {
+              "instanceId": "14f22176-a257-443d-8bc2-a681da9d9736",
+              "unitId": "tibbers",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e4048904-f2ea-421f-b8b1-0d72e776d5d0",
+              "unitId": "annie",
+              "position": 9,
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "ca523144-a49e-4e3a-896a-dcc54473181c",
+              "unitId": "shyvana",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_SpectralGauntlet",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "30b19a8b-408e-4f08-a671-03e77f2e2528",
+              "unitId": "gwen",
+              "position": 10,
+              "stars": 2,
+              "items": [
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "76402a9b-e117-4e20-a624-64ace553400e",
+              "unitId": "miss-fortune",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "59e0e5f1-3713-4199-8c3c-e7728264da9c",
+              "unitId": "jinx",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
                 "TFT_Item_PowerGauntlet"
               ]
             },
             {
-              "instanceId": "469fe847-abaa-4882-8f98-b72b7cebbea0",
+              "instanceId": "abc95dbd-a86b-4ac2-8e4e-f6db01f4053d",
               "unitId": "jax",
               "position": 17,
               "stars": 2,
               "items": []
             },
             {
-              "instanceId": "20d87a41-b33f-46c9-b2ce-c86337946cda",
+              "instanceId": "66a718c5-c78a-4499-a83e-317b4a2523d4",
               "unitId": "nunu-willump",
               "position": 18,
               "stars": 1,
               "items": []
             },
             {
-              "instanceId": "703e0675-b0ec-4e14-8983-2d062ec8e19d",
+              "instanceId": "9ae95378-0aae-4a6c-8fba-8f8c0a48684c",
               "unitId": "vi",
               "position": 11,
               "stars": 2,
               "items": []
             }
           ],
-          "boardRole": "variant"
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -23546,7 +23806,9 @@
       "summaryBlockId": "sample-block-0816",
       "primaryTeamId": "00000000-0000-4000-8000-000000000007",
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000000031"
+        "00000000-0000-4000-8000-000000000031",
+        "85073a6d-b61a-4174-8d1d-f44a780bbedd",
+        "d064f9da-fa61-49fb-8771-d839beab61b9"
       ]
     },
     {
@@ -28645,11 +28907,11 @@
         {
           "id": "kaisa-juggernaut-entry",
           "type": "text",
-          "text": "德莱文和布隆来得多、能做启动装和肉装，七级先开四主宰稳血。",
+          "text": "反曲弓多、阿木木来得早，优先玩卡莎。青龙刀开局、布隆多，可以改玩德莱文。",
           "elements": [
             {
               "text_run": {
-                "content": "德莱文和布隆来得多、能做启动装和肉装，七级先开四主宰稳血。"
+                "content": "反曲弓多、阿木木来得早，优先玩卡莎。青龙刀开局、布隆多，可以改玩德莱文。"
               }
             }
           ]
@@ -28690,11 +28952,11 @@
         {
           "id": "kaisa-amumu-entry",
           "type": "text",
-          "text": "卡莎、阿木木来得多，攻速装和肉装都能做时，七级走卡莎阿木木。",
+          "text": "七级先搜两星卡莎和阿木木。崔斯特没来，先用莎弥拉开四花式。",
           "elements": [
             {
               "text_run": {
-                "content": "卡莎、阿木木来得多，攻速装和肉装都能做时，七级走卡莎阿木木。"
+                "content": "七级先搜两星卡莎和阿木木。崔斯特没来，先用莎弥拉开四花式。"
               }
             }
           ]
