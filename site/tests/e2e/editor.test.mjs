@@ -68,7 +68,7 @@ test("编辑器：选棋、站位、配装、羁绊、快捷键、阶段与变�
   await withSite(t, "editor", async site => {
     const page = await site.newPage("guest", { viewport: desktop });
     await goto(page, "/editor");
-    await page.getByRole("heading", { name: "阵容构建器" }).waitFor();
+    await page.getByRole("heading", { name: "阵容编辑器" }).waitFor();
     const teamName = page.getByRole("textbox", { name: "阵容名称" });
     await teamName.fill(name);
 
@@ -159,12 +159,12 @@ test("本机阵容：备份还原定阵条件，双标签只更新阵容库列�
   await withSite(t, "editor-recovery", async site => {
     const first = await site.newPage("guest");
     const second = await first.context().newPage();
-    const boards = ["juggernaut-taliyah", "heartsteel-ksante"].map(id =>
-      preview.sections.find(section => section.id === id).teams.find(team => team.conditions?.length || team.guideConditions?.length));
+    const boards = [["juggernaut-taliyah", "conditions"], ["heartsteel-ksante", "guideConditions"]].map(([id, field]) =>
+      preview.sections.find(section => section.id === id).teams.find(team => team[field]?.length));
     assert.ok(boards[0].conditions && boards[1].guideConditions);
     const open = async page => {
       await goto(page, "/editor");
-      await page.getByRole("heading", { name: "阵容构建器" }).waitFor();
+      await page.getByRole("heading", { name: "阵容编辑器" }).waitFor();
     };
     const importFile = async (page, file) => {
       await page.locator('input[type=file][aria-label="本机阵容备份文件"]').setInputFiles(file);
@@ -236,7 +236,7 @@ test("本机阵容：备份还原定阵条件，双标签只更新阵容库列�
   });
 });
 
-test("编辑器：游客工作区与站主工作区的入口和操作权限", async t => {
+test("编辑器：游客与站主的入口和操作权限", async t => {
   await withSite(t, "editor-access", async site => {
     const page = await site.newPage("guest");
     await goto(page, "/editor");
@@ -246,7 +246,7 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     }
     await goto(page, "/editor/owner");
     await page.getByLabel(/口令$/).waitFor();
-    assert.equal(await page.getByRole("heading", { name: "阵容构建器" }).count(), 0);
+    assert.equal(await page.getByRole("textbox", { name: "阵容名称" }).count(), 0);
 
     await signIn(page);
     assert.equal((await api(page, "/api/session")).user.role, "owner");
@@ -314,6 +314,27 @@ test("编辑器：游客工作区与站主工作区的入口和操作权限", as
     await page.keyboard.press("Control+z");
     await button("发布当前棋盘").waitFor({ state: "hidden" });
     assert.equal(publications.length, 0);
+
+    // A legacy guide uses non-UUID piece keys. Its saved copy and published
+    // board must share valid IDs without making the untouched import dirty.
+    const path = "/guides/choreo-ahri-alune?team=lv9-alune";
+    await goto(page, path);
+    await button("编辑当前公开棋盘").click();
+    await page.getByText("与当前公开棋盘一致").waitFor();
+    assert.equal(await button("发布当前棋盘").count(), 0);
+    await button("左右镜像").click();
+    await button("发布当前棋盘").click();
+    await page.getByText("云端副本已保存，当前棋盘已发布。").waitFor();
+    assert.equal(publications.length, 1);
+    const { sectionId, team } = publications[0].postDataJSON();
+    const original = preview.sections.find(entry => entry.id === "choreo-ahri-alune").teams.find(entry => entry.name === "九级 · 补蒙多");
+    assert.equal(sectionId, "choreo-ahri-alune");
+    assert.equal(team.id, original.id);
+    const { team: published } = await api(page, "/api/publication/board?section=" + sectionId + "&team=" + team.id);
+    assert.deepEqual(published.pieces, team.pieces);
+    const ahri = original.pieces.find(piece => piece.unitId === "ahri");
+    assert.equal(published.pieces.find(piece => piece.unitId === "ahri").position, ahri.position + 6 - 2 * (ahri.position % 7));
+    assert.equal(await button("发布当前棋盘").count(), 0);
   });
 });
 

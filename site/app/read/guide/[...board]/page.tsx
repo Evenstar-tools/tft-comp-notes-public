@@ -5,7 +5,7 @@ import { requirePublicRead } from "@/server/render-publication";
 
 export { metadata };
 export const dynamic = "force-static";
-export const revalidate = 600;
+export const revalidate = 300;
 export function generateStaticParams() { return []; }
 
 export default async function PublicGuide({ params }: { params: Promise<{ board: string[] }> }) {

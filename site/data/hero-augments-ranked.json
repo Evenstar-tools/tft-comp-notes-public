@@ -1,8 +1,8 @@
 {
-  "edition": "s19-live-19.1.0.6072346",
-  "patch": "19.1c",
+  "edition": "s19-live-19.2.0.6144448",
+  "patch": "19.2",
   "sources": {
-    "effects": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/tft-augments.json",
+    "effects": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/tft-augments.json",
     "skills": "https://www.littlebuddybot.com/en/set/#champions"
   },
   "rows": [
@@ -18,7 +18,7 @@
       "effect": "获得伊莉丝。最强的伊莉丝变为魔法刺客，击杀后可再次噬咬低生命值的敌人。",
       "startingMana": 0,
       "maxMana": 30,
-      "ability": "撕咬当前目标，造成 250/375/600/960 魔法伤害，对坦克多造成 30% 伤害。击杀后短暂不可被选取，跳向 4 格内生命值最低的敌人，再造成 70% 撕咬伤害。"
+      "ability": "撕咬当前目标，造成 250/375/600/960 魔法伤害，对坦克多造成 40% 伤害。击杀后短暂不可被选取，跳向 4 格内生命值最低的敌人，再造成 70% 撕咬伤害。"
     },
     {
       "id": "DA_Kennen19_HeroAugment",
@@ -39,7 +39,7 @@
       "effect": "获得奥拉夫。最强的奥拉夫变为远程物理射手，技能改为单体伤害，每次施放都会强化后续施法。",
       "startingMana": 0,
       "maxMana": 50,
-      "ability": "普攻射程变为 4 格。接下来 3 次攻击投掷火斧，每次造成 155/235/375/640（攻击力加成）+ 15/20/30/50（法强加成）物理伤害。本回合每施法一次，后续施放就多投一把火斧。"
+      "ability": "普攻射程变为 4 格。接下来 3 次攻击投掷火斧，每次造成 165/250/400/680（攻击力加成）+ 15/20/30/50（法强加成）物理伤害。本回合每施法一次，后续施放就多投一把火斧。"
     },
     {
       "id": "DA_Renekton19_HeroAugment",

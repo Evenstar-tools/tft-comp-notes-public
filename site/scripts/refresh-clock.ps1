@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repository = if ($env:TFT_NOTES_REPOSITORY) { $env:TFT_NOTES_REPOSITORY } else { 'Evenstar-tools/tft-comp-notes-public' }
 $taskName = 'TFT Notes - dispatch refresh'
-$times = [ordered]@{'01:17'='fast'; '02:53'='daily'; '07:17'='fast'; '13:17'='fast'; '19:17'='fast'}
+$times = [ordered]@{'00:00'='daily'; '12:00'='fast'}
 $clockDir = Join-Path $env:LOCALAPPDATA 'TftNotes\RefreshClock'
 $installed = Join-Path $clockDir 'refresh-clock.ps1'
 $selector = Join-Path $PSScriptRoot 'select-data-refresh-plan.mjs'
@@ -89,6 +89,8 @@ function Read-LaunchClock([string]$Mode) {
 function Move-OutsideRegularSlot([datetime]$UtcTime) {
     foreach ($time in $times.Keys) {
         $due = $UtcTime.Date.Add([timespan]::Parse($time))
+        # A launch late in the UTC day can overlap tomorrow's midnight slot.
+        if ($due -lt $UtcTime.AddMinutes(-5)) { $due = $due.AddDays(1) }
         $offset = ($UtcTime - $due).TotalMinutes
         if ($offset -ge -4 -and $offset -lt 5) { return $due.AddMinutes(5) }
     }

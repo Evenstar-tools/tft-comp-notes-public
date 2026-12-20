@@ -116,7 +116,7 @@ test("a trend-only native binding preserves board membership and supplies no com
 
 test("a trend-only link to the last Jax upgrade keeps levels six to nine in one route", () => {
   const section = publication.sections.find(section => section.id === "bodyguard-jax-seraphine");
-  const ids = ["lv6", "lv7", "lv8-vi", "lv8", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
+  const ids = ["lv6", "lv7", "lv8", "lv8-vi", "lv9"].map(slug => resolveBoardTeamId(section.id, slug));
   const trend = { ...ahriStat, sectionId: section.id, teamId: ids[4], name: section.title, carryIds: ["jax"], trendOnly: true };
   const systems = guideSystems(section, { ...ahriFamily, rows: [trend] }, season.id, archivePatch, placement.minGames);
   assert.equal(systems.length, 1);
@@ -293,8 +293,12 @@ test("Draven routes keep their boards and share a distinct all-level sample acro
     }
     const records = batch.records.filter(row => row.sectionId === sectionId && row.systemSample && !row.sourcePeriod);
     assert.equal(records.length, 1);
-    const rateCore = board => findPlacement({ ...batch, records }, board.pieces.map(piece => piece.unitId),
+    // Test both sides of the display threshold independently of today's sample count.
+    const rateCore = (board, games = batch.minGames) => findPlacement({
+      ...batch, records: [{ ...records[0], games, mean: 4, winRate: 0, topFourRate: 1 }],
+    }, board.pieces.map(piece => piece.unitId),
       usedPopulation(board.pieces), { edition: season.id, teamId: board.id, pieces: board.pieces });
+    assert.equal(guideHeaderCoreSample(authoredBoards, board => rateCore(board, batch.minGames - 1), batch.minGames), undefined);
     const sample = guideHeaderCoreSample([...authoredBoards].reverse(), rateCore, batch.minGames);
     assert.equal(sample?.systemSample, true);
     assert.equal(sample?.conditions.teamId, original);
@@ -362,7 +366,8 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
   const original = publication.sections.find(section => section.id === "sample-block-0854");
   assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
   assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech")]);
-  const row = read("guide-family-stats").rows.find(row => row.clusterId === "430001");
+  const family = read("guide-family-stats");
+  const row = [...family.rows, ...family.smallSamples].find(row => row.sectionId === sectionId && row.carryIds.includes("alune"));
   assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
   const fixed = read("guide-placement").records.filter(row => row.sectionId === sectionId && row.conditions?.kind === "full");
   assert.deepEqual(fixed.map(row => row.conditions.teamId), [eight, mundo, nidalee, four]);

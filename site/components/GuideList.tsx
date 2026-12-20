@@ -254,6 +254,18 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const selectedGear = gearHits.length === 1 ? gearHits[0] : undefined;
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
+  function changeSearchField(value: string) {
+    changeQuery(selectedGear ? lookupTerm + (value ? " + " + value : "") : value);
+  }
+  useLayoutEffect(() => {
+    const first = (window as Window & { takeGuideSearch?: () => HTMLInputElement | undefined }).takeGuideSearch?.();
+    const field = searchInput.current;
+    if (!first || !field) return;
+    if (first.value !== first.defaultValue) changeSearchField(first.value);
+    if (first !== field && document.activeElement === document.body) {
+      field.focus({ preventScroll: true });
+    }
+  }, []);
   function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort, limit = latestLimit) {
     const link = (filters: GuideFilters) => {
       const href = guideNavigationHref("/", filters, fromItem);
@@ -1628,10 +1640,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
             onKeyDown={handleGuideKey} onBlur={clearGuideSelection}
             onCompositionStart={() => { homeComposingRef.current = true; setHomeComposing(true); }}
             onCompositionEnd={() => { homeComposingRef.current = false; setHomeComposing(false); }}
-            onChange={event => {
-              const value = event.target.value;
-              changeQuery(selectedGear ? lookupTerm + (value ? " + " + value : "") : value);
-            }} />
+            onChange={event => changeSearchField(event.target.value)} />
           {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
           <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}

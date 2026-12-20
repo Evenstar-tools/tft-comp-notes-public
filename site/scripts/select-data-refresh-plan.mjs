@@ -6,8 +6,8 @@ import { refreshCohort } from "./refresh-cohort.mjs";
 const hour = 60 * 60 * 1000;
 const launchOffsets = [12, 8, 4];
 export const regularSchedules = new Map([
-  ...[1, 7, 13, 19].map(at => [`17 ${at} * * *`, "fast"]),
-  ["53 2 * * *", "daily"],
+  ["0 12 * * *", "fast"],  // 20:00 Asia/Shanghai
+  ["0 0 * * *", "daily"],  // 08:00 Asia/Shanghai
 ]);
 
 // The UTC slot stays the same for automatic and exact-slot dispatches.

@@ -121,8 +121,8 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000037",
         "name": "8级过渡",
-        "notes": "布隆居中先吃伤害，日炎蕾欧娜站靠敌方前排密集的一侧。永恩退到第二排，从坦克背后进场。霞、卢锡安分开，霞上场继续做解锁。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000104",
+        "notes": "七级打野时凑四名不同的心之钢或天才解锁拉露恩。八级用两星布隆带肉，悟空两星接装；李青、迦娜来得慢就保留心之钢。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000070",
         "boardRole": "stage",
         "roles": [
           {
@@ -146,10 +146,10 @@
         ]
       },
       {
-        "teamId": "00000000-0000-4000-8000-000000000070",
-        "name": "9级 · 女枪替位",
-        "notes": "厄斐琉斯没开就先用女枪，前排仍由悟空或两星蒙多扛。女枪和霞隔一格，迦娜在另一边。女枪拿剩余物理装。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000104",
+        "teamId": "00000000-0000-4000-8000-000000000104",
+        "name": "9级 · 厄斐琉斯",
+        "notes": "两星永恩或两星拉露恩上场解锁厄斐琉斯。女枪没来就先用厄斐琉斯，霞自己带轻语。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000070",
         "boardRole": "variant",
         "roles": [
           {
@@ -165,14 +165,38 @@
             ]
           },
           {
-            "label": "功能装",
+            "label": "副C",
             "units": [
-              "janna"
+              "janna",
+              "lee-sin"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000090",
+        "name": "九级 · 五离子金克丝",
+        "notes": "三离子过渡，粉丝欢呼满 250 次解锁格温。法装多就把鬼书、虚空之杖给格温，霞带轻语；格温没开就留三经纪人。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000070",
+        "boardRole": "variant",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "xayah"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "wukong"
             ]
           },
           {
             "label": "副C",
             "units": [
+              "gwen",
+              "jinx",
               "lee-sin"
             ]
           }
@@ -180,7 +204,7 @@
         "pieces": [
           {
             "unitId": "wukong",
-            "position": 3,
+            "position": 4,
             "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
@@ -189,72 +213,105 @@
             ]
           },
           {
-            "unitId": "dr-mundo",
-            "position": 5,
-            "stars": 1,
-            "items": []
-          },
-          {
-            "unitId": "k-sante",
-            "position": 8,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "leona",
-            "position": 10,
-            "stars": 2,
-            "items": []
-          },
-          {
             "unitId": "lee-sin",
-            "position": 11,
+            "position": 20,
             "stars": 1,
             "items": [
-              "TFT_Item_SteraksGage",
-              "TFT_Item_TitansResolve",
-              "TFT_Item_Bloodthirster"
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_SteraksGage"
             ]
-          },
-          {
-            "unitId": "alune",
-            "position": 21,
-            "stars": 2,
-            "items": []
           },
           {
             "unitId": "janna",
-            "position": 23,
+            "position": 21,
             "stars": 1,
-            "items": [
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_RabadonsDeathcap"
-            ]
+            "items": []
           },
           {
             "unitId": "xayah",
             "position": 27,
             "stars": 2,
             "items": [
-              "TFT_Item_LastWhisper",
+              "TFT_Item_BlueBuff",
               "TFT_Item_InfinityEdge",
-              "TFT_Item_SpearOfShojin"
+              "TFT_Item_LastWhisper"
             ]
           },
           {
-            "unitId": "miss-fortune",
-            "position": 25,
-            "stars": 1,
+            "unitId": "shyvana",
+            "position": 2,
+            "stars": 2,
             "items": []
+          },
+          {
+            "unitId": "elise",
+            "position": 16,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "unitId": "gwen",
+            "position": 10,
+            "stars": 1,
+            "items": [
+              "TFT_Item_StatikkShiv",
+              "TFT_Item_Morellonomicon",
+              "TFT_Item_RabadonsDeathcap"
+            ]
+          },
+          {
+            "unitId": "lux",
+            "position": 23,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "unitId": "jinx",
+            "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_PowerGauntlet"
+            ]
+          }
+        ]
+      },
+      {
+        "teamId": "80fbdbf5-0353-4628-b0b1-165b36196084",
+        "name": "九级 · 四制作人",
+        "notes": "七级让霞带满三件解锁金克丝。物理装够养第二个输出再开四制作人，女枪带轻语；凑不齐第二套就留三经纪人。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000070",
+        "boardRole": "variant",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "xayah"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "wukong"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "miss-fortune",
+              "lee-sin"
+            ]
           }
         ]
       },
       {
         "teamId": "00000000-0000-4000-8000-000000000112",
         "name": "9级 · 双爵士努努",
-        "notes": "蒙多先两星就带板甲居中，加里奥和努努护两翼。悟空和李青在第二排，霞与迦娜分开。卢锡安先开双爵士。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000104",
+        "archived": true,
+        "notes": "蒙多先两星就接板甲，悟空退一排。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000070",
         "boardRole": "variant",
         "roles": [
           {
@@ -356,114 +413,10 @@
         ]
       },
       {
-        "teamId": "00000000-0000-4000-8000-000000000090",
-        "name": "9级 · 五离子金克丝",
-        "notes": "希瓦娜带肉顶前，悟空带日炎接另一侧。格温从第二排侧翼进场。金克丝和霞分开，先留离子主力已有的装备。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000104",
-        "boardRole": "variant",
-        "roles": [
-          {
-            "label": "主C",
-            "units": [
-              "jinx"
-            ]
-          },
-          {
-            "label": "主坦",
-            "units": [
-              "shyvana"
-            ]
-          },
-          {
-            "label": "功能装",
-            "units": [
-              "wukong"
-            ]
-          },
-          {
-            "label": "副C",
-            "units": [
-              "gwen"
-            ]
-          }
-        ],
-        "pieces": [
-          {
-            "unitId": "wukong",
-            "position": 2,
-            "stars": 2,
-            "items": [
-              "TFT_Item_RedBuff",
-              "TFT_Item_NightHarvester"
-            ]
-          },
-          {
-            "unitId": "shyvana",
-            "position": 4,
-            "stars": 2,
-            "items": [
-              "TFT_Item_Redemption",
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_NightHarvester"
-            ]
-          },
-          {
-            "unitId": "elise",
-            "position": 8,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "lee-sin",
-            "position": 10,
-            "stars": 1,
-            "items": []
-          },
-          {
-            "unitId": "gwen",
-            "position": 12,
-            "stars": 2,
-            "items": [
-              "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_Bloodthirster",
-              "TFT_Item_StatikkShiv"
-            ]
-          },
-          {
-            "unitId": "janna",
-            "position": 21,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "lux",
-            "position": 23,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "xayah",
-            "position": 25,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "unitId": "jinx",
-            "position": 27,
-            "stars": 2,
-            "items": [
-              "TFT_Item_GuinsoosRageblade",
-              "TFT_Item_LastWhisper",
-              "TFT_Item_InfinityEdge"
-            ]
-          }
-        ]
-      },
-      {
         "teamId": "00000000-0000-4000-8000-000000000015",
-        "name": "10级上限 · 补女枪",
-        "notes": "十级补女枪，放在霞对侧，拉露恩向前挪一排。前排沿用九级质量，霞留主装，女枪捡剩余物理装。",
-        "parentTeamId": "00000000-0000-4000-8000-000000000104",
+        "name": "10级 · 补厄斐琉斯",
+        "notes": "已有女枪就补厄斐琉斯，先拿到厄斐琉斯就补女枪。上场两星永恩或两星拉露恩解锁厄斐琉斯。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000070",
         "boardRole": "stage",
         "roles": [
           {
@@ -479,15 +432,11 @@
             ]
           },
           {
-            "label": "功能装",
-            "units": [
-              "janna"
-            ]
-          },
-          {
             "label": "副C",
             "units": [
-              "lee-sin"
+              "miss-fortune",
+              "lee-sin",
+              "janna"
             ]
           }
         ],
@@ -525,9 +474,9 @@
             "position": 11,
             "stars": 1,
             "items": [
-              "TFT_Item_SteraksGage",
-              "TFT_Item_TitansResolve",
-              "TFT_Item_Bloodthirster"
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_SteraksGage"
             ]
           },
           {
@@ -535,9 +484,9 @@
             "position": 23,
             "stars": 1,
             "items": [
-              "TFT_Item_Morellonomicon",
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_RabadonsDeathcap"
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_Morellonomicon"
             ]
           },
           {
@@ -545,9 +494,9 @@
             "position": 27,
             "stars": 2,
             "items": [
-              "TFT_Item_LastWhisper",
+              "TFT_Item_BlueBuff",
               "TFT_Item_InfinityEdge",
-              "TFT_Item_SpearOfShojin"
+              "TFT_Item_PowerGauntlet"
             ]
           },
           {
@@ -566,7 +515,11 @@
             "unitId": "miss-fortune",
             "position": 21,
             "stars": 1,
-            "items": []
+            "items": [
+              "TFT_Item_LastWhisper",
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_SpearOfShojin"
+            ]
           }
         ]
       }
@@ -575,7 +528,7 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000037",
         "originalName": "八人口霞 · 四心之钢过渡",
-        "notes": "布隆居中先吃伤害，日炎蕾欧娜站靠敌方前排密集的一侧。永恩退到第二排，从坦克背后进场。霞、卢锡安分开，霞上场继续做解锁。",
+        "notes": "七级打野时凑四名不同的心之钢或天才解锁拉露恩。八级用两星布隆带肉，悟空两星接装；李青、迦娜来得慢就保留心之钢。",
         "originalPositions": {
           "k-sante": 1,
           "sett": 2,
@@ -600,7 +553,7 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000104",
         "originalName": "九人口四国风 · 霞悟空",
-        "notes": "板甲悟空第一排居中，李青站他身后偏右，霞和迦娜分边。蒙多先两星接肉时，让蒙多顶中间，悟空往旁边让一格。",
+        "notes": "两星永恩或两星拉露恩上场解锁厄斐琉斯。女枪没来就先用厄斐琉斯，霞自己带轻语。",
         "originalPositions": {
           "k-sante": 1,
           "dr-mundo": 2,
@@ -4541,7 +4494,7 @@
         "parentTeamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
         "name": "八级 · 五杀爵士",
         "boardRole": "stage",
-        "notes": "八级用凯尔、约里克稳血，九级补心之钢开第九羁绊。",
+        "notes": "八级搜两星凯尔和约里克。九级临时挂凯隐，检查史密奇解锁进度。",
         "ownEvidenceOnly": true
       },
       {
@@ -4585,12 +4538,14 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000007",
         "positions": {
-          "elise": 7,
-          "tibbers": 8,
-          "annie": 10,
+          "elise": 9,
+          "tibbers": 11,
+          "annie": 17,
+          "leona": 4,
           "shyvana": 3,
-          "leona": 5,
-          "gwen": 13
+          "aurora": 18,
+          "jinx": 27,
+          "gwen": 10
         },
         "stoneplateHolder": "shyvana",
         "originalPositions": {
@@ -4622,12 +4577,15 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000031",
         "positions": {
-          "elise": 7,
-          "tibbers": 8,
-          "annie": 9,
+          "elise": 9,
+          "tibbers": 11,
+          "annie": 17,
+          "leona": 4,
           "shyvana": 3,
-          "leona": 5,
-          "gwen": 13
+          "gwen": 10,
+          "aurora": 18,
+          "miss-fortune": 21,
+          "jinx": 27
         },
         "stoneplateHolder": "shyvana",
         "originalPositions": {
@@ -5045,7 +5003,7 @@
         "name": "九级 · 双法吸血鬼",
         "boardRole": "stage",
         "parentTeamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
-        "notes": "九级上弗拉基米尔，与安妮开双法。蔚换下艾克维持六主宰。",
+        "notes": "吸血鬼站到砂槌右边，安妮挪到第三排最左边。蔚来了可以换艾克，没来就留艾克。",
         "ownEvidenceOnly": true
       },
       {
@@ -5312,7 +5270,7 @@
         "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
         "name": "九级 · 五杀铁男",
         "boardRole": "variant",
-        "notes": "",
+        "notes": "九级上豹女开三编舞，铁男站第三排。两星接羊刀、饮血和夜刃。",
         "reference": {
           "name": "DataTFT · 五杀乐队莫德凯撒",
           "url": "https://jcc.datatft.com/team-builder/BVi3BbBwBmCeGDVfFYaGUCHVe3BeBaBZVjU3BfBoBpYUebVYs19"
@@ -5323,7 +5281,45 @@
         "name": "八级 · 凯尔过渡",
         "parentTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
         "boardRole": "stage",
-        "notes": ""
+        "notes": "不同名的五杀弈子凑九星开铁男。约里克先接肉装，凯尔带羊刀过渡。"
+      }
+    ]
+  },
+  {
+    "sectionId": "jazz-xayah",
+    "stages": [
+      {
+        "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+        "name": "九级 · 史密奇芮尔",
+        "notes": "九级先下巴德，临时上卡特琳娜和内瑟斯，开九个非唯一羁绊打一轮。买到史密奇后用他和芮尔换下两张临时牌，战士装从李青转给史密奇。",
+        "parentTeamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+        "boardRole": "stage",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "xayah"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "wukong"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "smeech"
+            ]
+          },
+          {
+            "label": "功能装",
+            "units": [
+              "yuumi"
+            ]
+          }
+        ]
       }
     ]
   }

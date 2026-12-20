@@ -138,7 +138,7 @@
     },
     "TFT_Item_AdaptiveHelm": {
       "name": "适应性头盔",
-      "description": "从所有来源中获得额外的15%法力值。携带者获得基于其角色定位的一个额外加成：\n\n坦克和战士：获得80护甲和魔抗。\n\n其它角色定位：获得10%物理加成和法术加成。",
+      "description": "从所有来源中获得额外的15%法力值。携带者获得基于其角色定位的一个额外加成：\n\n坦克和战士：获得35护甲和魔抗。\n\n其它角色定位：获得10%物理加成和法术加成。",
       "stats": [
         {
           "label": "魔抗",
@@ -154,7 +154,7 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "pbeId": "DA_AdaptiveHelm",
-      "sourceUrl": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json"
+      "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
     },
     "TFT_Item_ArchangelsStaff": {
       "name": "大天使之杖",
@@ -286,7 +286,7 @@
     },
     "TFT_Item_DragonsClaw": {
       "name": "巨龙之爪",
-      "description": "获得6%最大生命值。每2秒，回复2.5%最大生命值。",
+      "description": "获得9%最大生命值。每2秒，回复2.5%最大生命值。",
       "stats": [
         {
           "label": "魔抗",
@@ -298,7 +298,7 @@
         "TFT_Item_NegatronCloak"
       ],
       "pbeId": "DA_DragonsClaw",
-      "sourceUrl": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json"
+      "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
     },
     "TFT_Item_FrozenHeart": {
       "name": "圣盾使的誓约",
@@ -526,7 +526,7 @@
         },
         {
           "label": "攻速",
-          "value": "+10%"
+          "value": "+15%"
         },
         {
           "label": "暴击率",
@@ -538,7 +538,7 @@
         "TFT_Item_GiantsBelt"
       ],
       "pbeId": "DA_NashorsTooth",
-      "sourceUrl": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json"
+      "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
     },
     "TFT_Item_MadredsBloodrazor": {
       "name": "巨人杀手",
@@ -598,7 +598,7 @@
       "stats": [
         {
           "label": "生命值",
-          "value": "+250"
+          "value": "+300"
         },
         {
           "label": "护甲",
@@ -614,7 +614,7 @@
         "TFT_Item_SparringGloves"
       ],
       "pbeId": "DA_SteadfastHeart",
-      "sourceUrl": "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json"
+      "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
     },
     "TFT_Item_PowerGauntlet": {
       "name": "强袭者的链枷",

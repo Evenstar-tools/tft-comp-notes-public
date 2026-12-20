@@ -170,9 +170,25 @@ test("dispatch is the only refresh trigger and publication requires a verified c
   assert.match(workflow, /scripts\/publish-auto-refresh\.mjs --profile "\$PROFILE" --candidate "\$REVIEW_OUTPUT"/);
 });
 
+test("北京时间仅早八完整日更、晚八快更，手动追加不占档", async () => {
+  for (const [hour, profile] of [[0, "daily"], [12, "fast"]]) {
+    const now = Date.UTC(2026, 11, 2, hour);
+    const key = new Date(now).toISOString().slice(0, 16) + "Z";
+    assert.equal(regularRefreshSlot({ dispatchSlot: "auto", dispatchProfile: profile, now }).key, key);
+    assert.deepEqual(await planRegularSlot({ dispatchSlot: "", dispatchProfile: profile, now }), {});
+  }
+  for (const [time, profile] of [["01:17", "fast"], ["02:53", "daily"], ["07:17", "fast"],
+    ["13:17", "fast"], ["19:17", "fast"]]) {
+    const key = `2026-12-02T${time}Z`;
+    const request = { dispatchProfile: profile, now: Date.parse(key) };
+    assert.equal(regularRefreshSlot({ ...request, dispatchSlot: "auto" }), undefined);
+    assert.throws(() => regularRefreshSlot({ ...request, dispatchSlot: key }), /档位与采集配置不匹配/);
+  }
+});
+
 test("auto and exact dispatches identify the same UTC slot", () => {
-  const slot = "2026-12-02T01:17Z";
-  const now = Date.parse("2026-12-02T01:18:00Z");
+  const slot = "2026-12-02T12:00Z";
+  const now = Date.parse("2026-12-02T12:01:00Z");
   const auto = regularRefreshSlot({ dispatchSlot: "auto", dispatchProfile: "fast", now });
   assert.equal(auto.expired, false);
   assert.equal(auto.key, slot);
@@ -184,16 +200,16 @@ test("auto and exact dispatches identify the same UTC slot", () => {
 });
 
 test("only a claimed UTC slot suppresses the duplicate clock; a preview or a different slot does not", async () => {
-  const slot = regularRefreshSlot({ dispatchSlot: "auto", dispatchProfile: "fast", now: Date.parse("2026-12-02T01:17:04Z") });
+  const slot = regularRefreshSlot({ dispatchSlot: "auto", dispatchProfile: "fast", now: Date.parse("2026-12-02T12:00:04Z") });
   const check = (name, conclusion) => regularSlotClaimed(slot, {
     repository: "example/site", token: "test",
     fetcher: async url => Response.json(url.includes("/workflows/")
       ? { workflow_runs: [{ id: 42 }] }
-      : { jobs: [{ steps: [{ name, conclusion, completed_at: "2026-12-02T01:18:00Z" }] }] }),
+      : { jobs: [{ steps: [{ name, conclusion, completed_at: "2026-12-02T12:01:00Z" }] }] }),
   });
-  assert.equal(await check("Regular refresh slot 2026-12-02T01:17Z", "success"), true);
-  assert.equal(await check("Regular refresh slot 2026-12-02T01:17Z", "skipped"), false);
-  assert.equal(await check("Regular refresh slot 2026-12-01T01:17Z", "success"), false);
+  assert.equal(await check("Regular refresh slot 2026-12-02T12:00Z", "success"), true);
+  assert.equal(await check("Regular refresh slot 2026-12-02T12:00Z", "skipped"), false);
+  assert.equal(await check("Regular refresh slot 2026-12-01T12:00Z", "success"), false);
 });
 
 function regularRun(steps) {
@@ -205,24 +221,25 @@ function regularRun(steps) {
   };
 }
 
-const claimedFastSlot = { name: "Regular refresh slot 2026-12-02T01:17Z", conclusion: "success",
-  completed_at: "2026-12-02T01:18:00Z" };
+const claimedFastSlot = { name: "Regular refresh slot 2026-12-02T12:00Z", conclusion: "success",
+  completed_at: "2026-12-02T12:01:00Z" };
 
 test("自动派发按配置选择当日开放档位，与明确派发共用领取记录", async () => {
   const request = { dispatchSlot: "auto", dispatchProfile: "fast",
-    now: Date.parse("2026-12-02T01:19:00Z") };
-  const explicit = regularRefreshSlot({ ...request, dispatchSlot: "2026-12-02T01:17Z" });
+    now: Date.parse("2026-12-02T12:02:00Z") };
+  const explicit = regularRefreshSlot({ ...request, dispatchSlot: "2026-12-02T12:00Z" });
   assert.deepEqual(await planRegularSlot(request, regularRun([])), { slot: explicit });
   assert.match((await planRegularSlot(request, regularRun([claimedFastSlot]))).notice, /已派采，同一档仅执行一次/);
-  assert.equal(regularRefreshSlot({ ...request, now: Date.parse("2026-12-02T19:18:00Z") }).key, "2026-12-02T19:17Z");
+  assert.equal(regularRefreshSlot({ ...request, now: Date.parse("2026-12-02T12:44:59Z") }).key, "2026-12-02T12:00Z");
   assert.equal(regularRefreshSlot({ ...request, dispatchProfile: "daily",
-    now: Date.parse("2026-12-02T02:54:00Z") }).key, "2026-12-02T02:53Z");
+    now: Date.parse("2026-12-02T00:00:00Z") }).key, "2026-12-02T00:00Z");
 });
 
 test("自动派发在档位外正常跳过，窗口满 45 分钟关闭", async () => {
   for (const [dispatchProfile, at] of [
-    ["fast", "2026-12-02T01:16:59Z"], ["fast", "2026-12-02T02:02:00Z"],
-    ["fast", "2026-12-02T02:54:00Z"], ["daily", "2026-12-02T01:18:00Z"],
+    ["fast", "2026-12-02T11:59:59Z"], ["fast", "2026-12-02T12:45:00Z"],
+    ["fast", "2026-12-02T00:00:00Z"], ["daily", "2026-12-02T12:01:00Z"],
+    ["daily", "2026-12-01T23:59:59Z"], ["daily", "2026-12-02T00:45:00Z"],
   ]) {
     const result = await planRegularSlot({ dispatchSlot: "auto",
       dispatchProfile, now: Date.parse(at) });
@@ -232,9 +249,9 @@ test("自动派发在档位外正常跳过，窗口满 45 分钟关闭", async (
 });
 
 test("过期的明确档位只检查原档领取记录", async () => {
-  const request = { dispatchSlot: "2026-12-02T01:17Z", dispatchProfile: "fast", now: Date.parse("2026-12-02T06:30:00Z") };
+  const request = { dispatchSlot: "2026-12-02T12:00Z", dispatchProfile: "fast", now: Date.parse("2026-12-02T17:30:00Z") };
   assert.match((await planRegularSlot(request, regularRun([claimedFastSlot]))).notice, /已派采/);
-  await assert.rejects(planRegularSlot(request, regularRun([])), /已错过 2026-12-02T01:17Z/);
+  await assert.rejects(planRegularSlot(request, regularRun([])), /已错过 2026-12-02T12:00Z/);
 });
 
 test("refresh refuses linked dependencies even when git reports a clean checkout", t => {
@@ -759,7 +776,7 @@ test("refresh diagnostics distinguish stronger variants from missing comparable 
 });
 
 test("a single interrupted installation can resume its exact slot, but never a data rejection or another recovery", async () => {
-  const request = { dispatchSlot: "2026-12-02T01:17Z", dispatchProfile: "fast", recover: true, now: Date.parse("2026-12-02T01:20:00Z") };
+  const request = { dispatchSlot: "2026-12-02T12:00Z", dispatchProfile: "fast", recover: true, now: Date.parse("2026-12-02T12:03:00Z") };
   const interrupted = { name: "refresh", conclusion: "failure", steps: [claimedFastSlot,
     { name: "Install Playwright Chromium", conclusion: "failure" }] };
   const api = (jobs, status = "completed") => ({ repository: "example/site", token: "test", runId: "9",

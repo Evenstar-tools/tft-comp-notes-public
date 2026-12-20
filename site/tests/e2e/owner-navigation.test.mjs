@@ -23,7 +23,7 @@ test("游客不查会话，搜索站主才加载登录配置，退出后不再�
     await search.getByRole("button", { name: "登录", exact: true }).click();
     await page.waitForURL("**/editor/owner");
     const tools = page.getByRole("navigation", { name: "编辑工具" });
-    await tools.getByRole("link", { name: "工作区" }).waitFor();
+    await tools.getByRole("link", { name: "发布管理" }).waitFor();
     await page.context().clearCookies({ name: "tft_check_session" });
     await goto(page, "/items");
     await tools.getByLabel("账号与更多").click();
@@ -38,14 +38,15 @@ test("游客不查会话，搜索站主才加载登录配置，退出后不再�
   });
 });
 
-test("工作区按身份进入，攻略切盘保留编辑页，另存副本不会绑定发布目标", async t => {
+test("编辑器按身份进入，攻略切盘保留编辑页，另存副本不会绑定发布目标", async t => {
   await withSite(t, "owner-routing", async site => {
     const owner = await site.newPage("owner", { viewport: { width: 1366, height: 768 } });
     const path = "/guides/frontman-ashe?team=lv6";
     await signIn(owner);
     await goto(owner, path);
     const tools = owner.getByRole("navigation", { name: "编辑工具" });
-    assert.equal(await tools.getByRole("link", { name: "工作区" }).getAttribute("href"), "/editor/owner");
+    await tools.getByRole("link", { name: "发布管理" }).waitFor();
+    assert.equal(await tools.getByRole("link", { name: "阵容编辑器" }).getAttribute("href"), "/editor/owner");
     assert.equal(await tools.getByRole("button", { name: "退出登录" }).count(), 0);
     await owner.getByRole("button", { name: "编辑攻略", exact: true }).click();
     await editBar(owner).getByRole("status").filter({ hasText: "与公开版一致" }).waitFor();
@@ -74,7 +75,7 @@ test("工作区按身份进入，攻略切盘保留编辑页，另存副本不�
 
     const { member } = await inviteAndJoin(site, owner, "viewer", "member-read", "只读用户", "只读");
     await goto(member, "/editor/owner");
-    await member.getByRole("heading", { name: "只读工作区" }).waitFor();
+    await member.getByRole("heading", { name: "只读编辑器" }).waitFor();
     await goto(member, path);
     await member.getByRole("button", { name: "预览草稿" }).click();
     await editBar(member).getByRole("status").filter({ hasText: "草稿预览" }).waitFor();

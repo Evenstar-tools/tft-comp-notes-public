@@ -20,7 +20,7 @@
       "category": "support",
       "image": "/assets/items/DA_RanduinsOmen.webp",
       "name": "兰顿之兆",
-      "description": "携带者及1格内的友军获得33护甲和魔抗。",
+      "description": "携带者及1格内的友军获得40护甲和魔抗。",
       "stats": [
         {
           "label": "生命值",
@@ -59,7 +59,7 @@
       "category": "radiant",
       "image": "/assets/items/DA_AdaptiveHelm_Radiant.webp",
       "name": "光明版适应性头盔",
-      "description": "从所有来源中获得额外的30%法力值。携带者获得基于其角色定位的一个额外加成：\n\n坦克和战士：获得80护甲和魔抗。\n\n其它角色定位：获得35%物理加成和法术加成。",
+      "description": "从所有来源中获得额外的30%法力值。携带者获得基于其角色定位的一个额外加成：\n\n坦克和战士：获得85护甲和魔抗。\n\n其它角色定位：获得35%物理加成和法术加成。",
       "stats": [
         {
           "label": "魔抗",
@@ -127,7 +127,7 @@
       "category": "artifact",
       "image": "/assets/items/DA_Artifact_BlightingJewel.webp",
       "name": "枯萎珠宝",
-      "description": "造成魔法伤害时使目标降低3魔抗。目标魔抗为0时，携带者改为获得2法力值。持续伤害对每名目标每0.5秒最多触发一次。",
+      "description": "造成魔法伤害时使目标降低2魔抗。目标魔抗为0时，携带者改为获得2法力值。持续伤害对每名目标每0.5秒最多触发一次。",
       "stats": [
         {
           "label": "法术加成",
@@ -139,7 +139,7 @@
         }
       ],
       "build": "19.1.0.6018196",
-      "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
+      "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
     },
     {
       "id": "DA_Artifact_CappaJuice",
@@ -249,7 +249,7 @@
       "category": "artifact",
       "image": "/assets/items/DA_Artifact_ForbiddenIdol.webp",
       "name": "禁忌雕像",
-      "description": "护盾效果会将其40%的护盾值转化为最大生命值作为替代。",
+      "description": "护盾效果会将其50%的护盾值转化为最大生命值作为替代。",
       "stats": [
         {
           "label": "生命值",
@@ -390,7 +390,7 @@
       "category": "artifact",
       "image": "/assets/items/DA_Artifact_LichBane.webp",
       "name": "巫妖之祸",
-      "description": "每次施放技能后的第一次普攻造成额外魔法伤害。第1至第6阶段分别造成200、200、300、400、500、600伤害，此后保持600。",
+      "description": "每次施放技能后的第一次普攻造成额外魔法伤害。第1至第6阶段分别造成175、175、275、375、475、575伤害，此后保持575。",
       "stats": [
         {
           "label": "法术加成",
@@ -402,7 +402,7 @@
         }
       ],
       "build": "19.1.0.6018196",
-      "sourceUrl": "https://i.redd.it/587f3bw91f3i1.png"
+      "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
     },
     {
       "id": "DA_Artifact_LightshieldCrest",
@@ -521,7 +521,7 @@
         },
         {
           "label": "伤害增幅",
-          "value": "+5%"
+          "value": "+8%"
         }
       ]
     },
@@ -538,15 +538,15 @@
         },
         {
           "label": "护甲",
-          "value": "+10"
+          "value": "+15"
         },
         {
           "label": "魔抗",
-          "value": "+10"
+          "value": "+15"
         },
         {
           "label": "全能吸血",
-          "value": "+20%"
+          "value": "+25%"
         }
       ]
     },
@@ -643,7 +643,7 @@
       "category": "artifact",
       "image": "/assets/items/DA_Artifact_TheIndomitable.webp",
       "name": "顽强不屈",
-      "description": "携带者的移动速度大幅降低。\n\n获得15%最大生命值、不可阻挡效果，并将当前目标拉到近战距离。",
+      "description": "携带者的移动速度大幅降低。每名弈子限带一件。\n\n获得15%最大生命值、不可阻挡效果，并将当前目标拉到近战距离。",
       "stats": [
         {
           "label": "生命值",

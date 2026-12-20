@@ -1,0 +1,51 @@
+.qiyana-positions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+.qiyana-positions button {
+  padding: 6px 12px;
+  color: var(--muted);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font: inherit;
+  font-weight: 600;
+  font-size: .875rem;
+  background: transparent;
+  cursor: pointer;
+}
+.qiyana-positions button:hover { border-color: var(--accent); }
+.qiyana-positions button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.qiyana-positions button:last-child { margin-inline-start: auto; }
+.qiyana-medleys { min-width: 0; margin-top: 4px; container-type: inline-size; }
+.qiyana-medleys h4 { margin: 0; font-size: .9375rem; font-weight: 650; }
+.qiyana-medleys p { margin: 4px 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.qiyana-positions span { margin-inline-start: 6px; color: var(--muted); font-size: .8125rem; }
+.qiyana-medleys .qiyana-members {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  text-align: center;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+.qiyana-members > span { grid-column: 4 / -1; }
+.qiyana-members > b, .qiyana-members > li:nth-child(-n+3) { font-weight: 650; color: var(--text); }
+.qiyana-members > :first-child { color: var(--accent); }
+.qiyana-members > :nth-child(3) { color: light-dark(#186756, #7ddcc2); }
+.qiyana-medleys ul.qiyana-members { border-top: 1px solid var(--guide-soft-line); }
+.qiyana-members > li { display: grid; justify-items: center; gap: 3px; }
+.qiyana-members > li:nth-child(4) { border-inline-start: 1px solid var(--guide-soft-line); }
+.qiyana-members .guide-piece-portrait { width: min(36px, 85%); height: auto; aspect-ratio: 1; }
+@container (max-width: 304px) {
+  .qiyana-medleys .qiyana-members { font-size: .75rem; }
+}
+@media (max-width: 760px) {
+  .qiyana-positions button { min-height: 40px; }
+  .qiyana-positions span { order: 1; flex-basis: 100%; margin: 2px 0 0; }
+}

@@ -56,7 +56,8 @@ for key, recorded in fixture.items():
 families = read('guide-family-map')
 def check(change=None):
     data = copy.deepcopy(batch)
-    a, b = [row for row in data['records'] if 'featureOf' in row]
+    by_holder = {row['feature']['holder']: row for row in data['records'] if row.get('featureOf') and row['feature'].get('holder')}
+    a, b = by_holder['seraphine'], by_holder['amumu']
     if change:
         change(a, b, data)
     errors = []
@@ -193,7 +194,10 @@ test("feature display requires catalog names, their exact filters, and a holder 
   const { loadSite } = await import("../scripts/notes/site.mjs");
   const { data } = await loadSite();
   const { resolveGuideFeature } = await import("../domain/guide-feature-condition.ts");
-  const [kda, prodigy] = data.placement.records.filter(row => row.featureOf);
+  const kda = data.placement.records.find(row => row.feature?.holder === "seraphine");
+  const prodigy = data.placement.records.find(row => row.feature?.holder === "amumu");
+  const horizon = data.placement.records.find(row => row.feature?.holder === "taliyah");
+  assert.deepEqual(resolveGuideFeature(horizon), { name: "视界专注", holderName: "塔莉垭" });
   assert.deepEqual(resolveGuideFeature(prodigy), { name: "天才转", holderName: "阿木木" });
   assert.equal(resolveGuideFeature({ ...kda, feature: { ...kda.feature, name: "有转" } }), undefined);
   assert.equal(resolveGuideFeature({ ...prodigy, feature: { ...prodigy.feature, holder: "malzahar" } }), undefined);

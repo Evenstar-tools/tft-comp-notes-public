@@ -18,7 +18,7 @@ export function GuideEditorLink({ secondary = false, owner = false, conditions, 
   const router = useRouter();
   const label = conditions ? "编辑定阵条件" : !owner ? "带入编辑器" : target ? "编辑当前公开棋盘" : "另存云端副本";
   const help = !owner ? "带入当前棋盘，点保存后才会保留"
-    : target ? "在站主工作区编辑，可发布到当前公开棋盘" : "带入站主工作区，可保存为独立草稿";
+    : target ? "在阵容编辑器编辑，可发布到当前公开棋盘" : "带入阵容编辑器，可保存为独立草稿";
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);

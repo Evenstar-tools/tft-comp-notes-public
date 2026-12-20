@@ -1,19 +1,17 @@
 "use client";
 import { GameIconImage } from "./GameIconImage";
-import { Fragment, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import dynamic from "next/dynamic";
 import { itemMap, season, unitMap, unitLabel } from "@/data";
 import currentPatch from "@/data/current-patch.json";
 import { itemReference } from "@/data/item-reference";
 import type { ItemWearers, WearerSnapshot } from "@/data/item-wearers";
-import itemWearers from "@/.gear-index/item-wearers.json";
-import { specialItemWearers } from "@/data/special-item-wearers";
+import gearIndex from "@/.gear-index/index.json";
 import { guideLink } from "@/domain/guide-reading";
 import { rankedWearerEvidence } from "@/domain/site-search";
 import { compareGearSamples, currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
 import { compareGearWearerSamples, cookware, emblemMatches, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
   type GearFilters, type GearGroup, type GearOrder, type ItemGroup, type ItemGuideUse } from "@/domain/gear-library";
-import { emblemSnapshot, filterEmblems } from "@/domain/emblem-library";
 import { emblemItemId, type itemGuideOrigin } from "@/domain/links";
 import { itemAliases } from "@/domain/roster-import";
 import { withStatPeriod } from "@/domain/stat-periods";
@@ -38,7 +36,8 @@ const ConditionalGear = dynamic(() => import("./ConditionalGear").then(module =>
 type GuideOrigin = NonNullable<ReturnType<typeof itemGuideOrigin>>;
 type ItemBoardUse = { href: string; label: string; holders: Set<string>; unitIds: Set<string>; sectionId: string; title: string };
 type ReverseGearRow = { entry: Item; category: GearGroup; sample: ReturnType<typeof gearWearerStats>; rankedMinimum: number; rate?: number; trait: string };
-type EquipmentStats = { standard: WearerSnapshot; special: WearerSnapshot };
+type EmblemLibrary = typeof import("@/domain/emblem-library");
+type EquipmentStats = { standard: WearerSnapshot; special: WearerSnapshot; emblems?: EmblemLibrary };
 type HolderOrder = "mean" | "games";
 type ItemView = GearFilters & { holderOrder?: HolderOrder; detailFirst?: boolean };
 const gearPanels = [".gear-index-list", ".gear-wearer-table-scroll"];
@@ -57,7 +56,7 @@ async function itemGuideUses(item: string, signal: AbortSignal): Promise<ItemGui
   return new Response(stream).json();
 }
 
-const defaultItem = "TFT_Item_RapidFireCannon";
+const { defaultItem } = gearIndex;
 const initialWearerRows = 12;
 const rankedGroup = (view: ItemGroup) => view === "special" || view === "radiant";
 const isReverseView = (view: ItemGroup, wearer: string) => !!wearer && view !== "component" && view !== "craft";
@@ -73,7 +72,6 @@ const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFracti
 const gearRateLabel = (rate: number) => rate > 0 && rate < 0.0005 ? "<0.1%" : percent.format(rate);
 const isGlossary = (line: string) => /^(?:灼烧|重伤|技能暴击|魔抗击碎|护甲击碎)[：:]/.test(line);
 const duringLaunch = isLiveLaunchTransition(currentPatch);
-const canShowEmblems = !duringLaunch || currentEmblemSnapshot(emblemSnapshot, currentPatch);
 
 function displayCurrentWearers(snapshot: WearerSnapshot): WearerSnapshot {
   if (!duringLaunch) return snapshot;
@@ -83,9 +81,49 @@ function displayCurrentWearers(snapshot: WearerSnapshot): WearerSnapshot {
   ])) };
 }
 
-const currentEquipment: EquipmentStats = {
-  standard: displayCurrentWearers(itemWearers), special: displayCurrentWearers(specialItemWearers),
-};
+const gearParts: Record<string, string> = gearIndex.parts;
+type GearPart = WearerSnapshot["items"];
+
+function useCurrentEquipment(items: Item[], needEmblems: boolean) {
+  const ready = useContext(ItemRequestsReady);
+  const [loaded, setLoaded] = useState<Record<string, GearPart>>({});
+  const [emblems, setEmblems] = useState<EmblemLibrary>();
+  const [failure, setFailure] = useState("");
+  const keys = [...new Set(items.map(item => gearParts[item.id]).filter(key => key && !loaded[key]))].sort();
+  if (needEmblems && !emblems) keys.push("emblems");
+  const missing = keys.join(",");
+  useEffect(() => {
+    if (!ready || !missing || failure === missing) return;
+    let current = true;
+    const groups = missing.split(",");
+    const loadParts = Promise.all(groups.filter(key => key !== "emblems").map(async key => {
+      const part = await import(`../.gear-index/chunks/${key}.json`);
+      return [key, part.default] as const;
+    }));
+    const loadEmblems = groups.includes("emblems") ? import("@/domain/emblem-library") : undefined;
+    Promise.all([loadParts, loadEmblems]).then(([parts, traits]) => {
+      if (!current) return;
+      if (traits) setEmblems(traits);
+      if (parts.length) setLoaded(previous => ({ ...previous, ...Object.fromEntries(parts) }));
+    }).catch(() => {
+      if (current) setFailure(missing);
+    });
+    return () => { current = false; };
+  }, [ready, missing, failure]);
+  const data = useMemo(() => {
+    const standard: GearPart = { ...gearIndex.standard.items };
+    const special: GearPart = {};
+    for (const [key, part] of Object.entries(loaded)) {
+      Object.assign(key.startsWith("standard-") ? standard : special, part);
+    }
+    return {
+      standard: displayCurrentWearers({ ...gearIndex.standard, items: standard }),
+      special: displayCurrentWearers({ ...gearIndex.special, items: special }),
+      emblems: emblems && (!duringLaunch || currentEmblemSnapshot(emblems.emblemSnapshot, currentPatch)) ? emblems : undefined,
+    };
+  }, [loaded, emblems]);
+  return { data: missing ? undefined : data, failed: !!missing && failure === missing, retry: () => setFailure("") };
+}
 
 function itemSampleMinimum(item: Item, snapshot: WearerSnapshot) {
   return gearSampleMinimum(item.category, snapshot.minGames);
@@ -125,8 +163,8 @@ function specificItemFilters(item: Item, filters: GearFilters) {
   return gearMatches(item, filters.query) ? filters : { ...filters, query: "" };
 }
 
-export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origin, openBuilds }: {
-  itemId?: string; unitId?: string; initialView?: string; initialFilters: GearFilters;
+export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initialPeriod, origin, openBuilds }: {
+  itemId?: string; unitId?: string; initialView?: string; initialFilters: GearFilters; initialPeriod?: string;
   origin?: GuideOrigin; openBuilds?: boolean;
 }) {
   const initialGroup = viewFor(initialView, itemId);
@@ -140,13 +178,8 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   const holderOrder = savedFilters.holderOrder ?? "mean";
   const holderSort = { order: holderOrder, onChange: (order: HolderOrder) => setFilters(view => ({ ...view, holderOrder: order })) };
   const filters = Array.isArray(savedFilters.excluded) ? savedFilters : { ...savedFilters, excluded: initialFilters.excluded };
-  const { period, selectPeriod } = useClientStatPeriod();
+  const { period, selectPeriod } = useClientStatPeriod(initialPeriod);
   const archive = useStatArchive<EquipmentStats>(period, "equipment");
-  const equipment = period ? archive.status === "ready" ? archive.data : undefined : currentEquipment;
-  const specialStats = equipment?.special;
-  const archiveMessage = period && !equipment && <p className="gear-empty gear-archive-status" role="status">
-    {archive.status === "loading" ? "读取历史战绩…" : "历史战绩读取失败。"}
-  </p>;
   const itemHref = (...args: Parameters<typeof gearHref>) => periodGearHref(period?.id, ...args);
   const { query, order, excluded } = filters;
   const reverseWearer = unitMap.get(filters.wearer);
@@ -161,6 +194,15 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   const searchBox = useRef<HTMLInputElement>(null);
   const { named, recipes } = searchGear(group, query);
   const visible = [...named, ...recipes.map(result => result.item)];
+  const item = visible.find(entry => entry.id === selected) ?? visible[0];
+  const current = useCurrentEquipment(period ? [] : ranking ? visible : item ? [item] : [],
+    !period && ((reverse && group === "all") || item?.category === "emblem"));
+  const equipment = period ? archive.status === "ready" ? archive.data : undefined : current.data;
+  const specialStats = equipment?.special;
+  const statsMessage = !equipment && <p className="gear-empty gear-archive-status" role="status">
+    {period ? archive.status === "loading" ? "读取历史战绩…" : "历史战绩读取失败。"
+      : current.failed ? <>战绩加载失败。<button className="text-link" onClick={current.retry}>重试</button></> : "读取战绩…"}
+  </p>;
   const reverseRows = reverse ? visible.flatMap<ReverseGearRow>(entry => {
     if (!equipment) return [];
     const snapshot = equipment.special.items[entry.id] ? equipment.special : equipment.standard;
@@ -173,7 +215,8 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
     return [{ entry, category, sample: gearWearerStats(row, minGames), rankedMinimum: minGames,
       rate: row.games >= minGames ? row.rate : undefined, trait: "" }];
   }) : [];
-  if (reverse && group === "all" && !period && canShowEmblems) {
+  if (reverse && group === "all" && !period && equipment?.emblems) {
+    const { filterEmblems, emblemSnapshot } = equipment.emblems;
     for (const [trait, stats] of filterEmblems(query)) {
       const entry = itemMap.get(emblemItemId(trait));
       const holder = stats.holders.find(row => row.unitId === filters.wearer);
@@ -187,21 +230,21 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
   const shownOrder = reverse && !hasWins && (order === "wins" || order === "wins-asc") ? "mean" : order;
   reverseRows.sort((a, b) => compareGearWearerSamples(a.sample, b.sample, shownOrder, 0));
   const reverseGroups: GearGroup[] = group === "all" ? ["completed", "special", "radiant", "emblems"] : [group];
-  const item = visible.find(entry => entry.id === selected) ?? visible[0];
   useLayoutEffect(() => {
     const row = clicked.current;
     clicked.current = null;
     if (row?.element.isConnected) window.scrollBy({ top: row.element.getBoundingClientRect().top - row.top, behavior: "instant" });
   }, [selected]);
+  const initialRankReady = !!equipment && group === initialGroup && selected === itemId;
   useEffect(() => {
-    if (!(rankedGroup(initialGroup) || isReverseView(initialGroup, initialFilters.wearer)) ||
+    if (!initialRankReady || !(rankedGroup(initialGroup) || isReverseView(initialGroup, initialFilters.wearer)) ||
       !itemId || history.state?.gearLibraryVisit?.url === location.href) return;
     const frame = requestAnimationFrame(() => {
       const row = document.querySelector<HTMLElement>(".gear-rank-entry[data-open], .gear-reverse-entry[data-open]");
       if (row && row.getBoundingClientRect().top > window.innerHeight / 2) row.scrollIntoView({ block: "start" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [initialFilters.wearer, initialGroup, itemId]);
+  }, [initialRankReady, initialFilters.wearer, initialGroup, itemId]);
 
   useEffect(() => {
     function restore() {
@@ -379,7 +422,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
     </div>
     {reverse && reverseWearer ? <section className="gear-rank" data-wearer id="gear-rankings" aria-label={reverseWearer.name + "的" + gearGroups[group]}>
       <div className="gear-rank-tools" data-reverse>{search}{rankOrders}</div>
-      {archiveMessage || (reverseRows.length ? <div className="gear-reverse" data-wins={hasWins || undefined} data-rate={hasRate || undefined}>
+      {statsMessage || (reverseRows.length ? <div className="gear-reverse" data-wins={hasWins || undefined} data-rate={hasRate || undefined}>
         <div className="gear-reverse-head" role="group" aria-label="按实戴装备战绩排序">
           <span>装备 <small>{reverseRows.length} 件</small></span>
           <GearSortButton metric="mean" {...sortProps} />
@@ -448,7 +491,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
         onWearer={(event, unit) => openWearer(event, referenceOnly.id, unit)} wearerHref={unit => wearerLink(referenceOnly.id, unit)}
         returnHref={itemHref(group, filters, { item: referenceOnly.id, unit: wearer })} origin={origin} />
       </div>}
-      {archiveMessage || (rankedEntries.length && specialStats ? <>
+      {statsMessage || (rankedEntries.length && specialStats ? <>
         <div className="gear-rank-head" role="group" aria-label="按装备战绩排序">
           <span>装备</span>
           <GearSortButton metric="mean" {...sortProps} />
@@ -520,7 +563,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, origi
       </aside>
       {item && <section className="gear-detail" ref={detail} tabIndex={-1} aria-labelledby="gear-item-name">
         <button type="button" className="gear-back-to-index text-link" onClick={returnToIndex}>返回装备列表</button>
-        {archiveMessage}
+        {statsMessage}
         <ItemReading key={item.id} item={item} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
           onWearer={(event, unit) => openWearer(event, item.id, unit)} wearerHref={unit => wearerLink(item.id, unit)}
           returnHref={itemHref(group, filters, { item: item.id, unit: wearer })}
@@ -548,7 +591,7 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   const snapshot = equipment?.special.items[item.id] ? equipment.special : equipment?.standard;
   // Emblems are keyed by trait and aren't included in archived equipment batches.
   const emblem = item.category === "emblem";
-  const entry = emblem && item.traitId && !period && canShowEmblems ? emblemSnapshot.emblems[item.traitId] : undefined;
+  const entry = emblem && item.traitId && !period ? equipment?.emblems?.emblemSnapshot.emblems[item.traitId] : undefined;
   const stats: Pick<ItemWearers, "totalGames" | "rows"> | undefined = emblem
     ? entry && { totalGames: entry.games, rows: entry.holders }
     : snapshot?.items[item.id];
@@ -586,8 +629,9 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   const known = sampled?.rows.filter(row => !excluded.includes(row.unitId) && unitMap.has(row.unitId) &&
     visibleGearSample(item.category, row.games)) ?? [];
   const suitable = known.some(row => row.mean !== undefined && row.games >= minGames);
-  const [localOrder, setLocalOrder] = useState<HolderOrder>(!inRanking && (radiant || special || emblem) && suitable ? "mean" : "games");
-  const order = holderSort?.order ?? localOrder;
+  const [localOrder, setLocalOrder] = useState<HolderOrder>();
+  const defaultOrder = !inRanking && (radiant || special || emblem) && suitable ? "mean" : "games";
+  const order = holderSort?.order ?? localOrder ?? defaultOrder;
   const setOrder = holderSort?.onChange ?? setLocalOrder;
   const wearerTable = useRef<HTMLDivElement>(null);
   const selectedWearer = wearer ? known.find(row => row.unitId === wearer) : undefined;
