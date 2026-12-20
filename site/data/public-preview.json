@@ -20703,7 +20703,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "2-1 拿凯南专属，能早做蓝霸符再进。",
+                "content": "2-1 拿到凯南专属强化，艾克来得早走真伤。已解锁芬妮、狗头来得多，走六护卫。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -20715,7 +20715,7 @@
             }
           ],
           "level": 0,
-          "text": "2-1 拿凯南专属，能早做蓝霸符再进。"
+          "text": "2-1 拿到凯南专属强化，艾克来得早走真伤。已解锁芬妮、狗头来得多，走六护卫。"
         },
         {
           "id": "sample-block-0066",
@@ -21255,6 +21255,130 @@
               }
             }
           ]
+        },
+        {
+          "id": "ken7-edm-heading",
+          "type": "heading",
+          "text": "七级 · 六护卫芬妮",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级 · 六护卫芬妮"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ken7-edm-advice",
+          "type": "bullet",
+          "text": "拿到凯南专属强化，想走芬妮线要在二阶段选秀前刷新 4 次商店。五级先用四护卫，狗头吃肉装，凯南站第二排抢击杀。凯南三星再拉七，芬妮留两星，不在六级追贾克斯。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "拿到凯南专属强化，想走芬妮线要在二阶段选秀前刷新 4 次商店。五级先用四护卫，狗头吃肉装，凯南站第二排抢击杀。凯南三星再拉七，芬妮留两星，不在六级追贾克斯。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ken8-edm-heading",
+          "type": "heading",
+          "text": "八级 · 芬妮蔚",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级 · 芬妮蔚"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ken8-edm-advice",
+          "type": "bullet",
+          "text": "蔚没来先用烈娜塔和内瑟斯开双古典乐，蔚来了换下烈娜塔。凯南先做法爆和科技枪，进场容易被集火就补夜刃。内瑟斯和蕾欧娜都一星时先搜前排，别急着上九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "蔚没来先用烈娜塔和内瑟斯开双古典乐，蔚来了换下烈娜塔。凯南先做法爆和科技枪，进场容易被集火就补夜刃。内瑟斯和蕾欧娜都一星时先搜前排，别急着上九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ken9-edm-heading",
+          "type": "heading",
+          "text": "九级 · 补泽丽",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 补泽丽"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ken9-edm-advice",
+          "type": "bullet",
+          "text": "八级前排能撑到凯南收割再上九。泽丽站芬妮另一侧吃剩余物理装。没来泽丽时先挂烈娜塔，不拆六护卫。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级前排能撑到凯南收割再上九。泽丽站芬妮另一侧吃剩余物理装。没来泽丽时先挂烈娜塔，不拆六护卫。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kennen-edm-items",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "ken7-edm-items",
+          "type": "text",
+          "text": "棋盘配装 · 七级 · 六护卫芬妮\n主C：凯南。夜之锋刃、珠光护手、海克斯科技枪刃。\n主坦：内瑟斯。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：萨勒芬妮。朔极之矛、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 七级 · 六护卫芬妮\n主C：凯南。夜之锋刃、珠光护手、海克斯科技枪刃。\n主坦：内瑟斯。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：萨勒芬妮。朔极之矛、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ken8-edm-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 芬妮蔚\n主C：凯南。夜之锋刃、珠光护手、海克斯科技枪刃。\n主坦：内瑟斯。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：萨勒芬妮。朔极之矛、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 芬妮蔚\n主C：凯南。夜之锋刃、珠光护手、海克斯科技枪刃。\n主坦：内瑟斯。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：萨勒芬妮。朔极之矛、莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ken9-edm-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 补泽丽\n主C：凯南。夜之锋刃、珠光护手、海克斯科技枪刃。\n主坦：内瑟斯。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：萨勒芬妮。朔极之矛、莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 补泽丽\n主C：凯南。夜之锋刃、珠光护手、海克斯科技枪刃。\n主坦：内瑟斯。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n功能装：萨勒芬妮。朔极之矛、莫雷洛秘典。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
@@ -21473,19 +21597,283 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "691aac6f-de98-44de-bd17-8b1cc1779941",
+          "name": "七级 · 六护卫芬妮",
+          "category": "待分类",
+          "notes": "五级卡利息追凯南，三星再升七。缺蕾欧娜先上烈娜塔。",
+          "revision": 1,
+          "updatedAt": "2026-12-20T04:00:19.200Z",
+          "sectionId": "sample-block-0064",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "1a2b14ac-c5d8-427b-ac56-d1c0a3d0e9df",
+              "unitId": "nasus",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "9b6898be-ffb6-478d-8c1f-a3d9e41968c4",
+              "unitId": "kennen",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "e2195a04-92a6-483c-a47f-b12107c64ebd",
+              "unitId": "lillia",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4d79ad1e-5f74-4cc2-b782-c4bcb1f91493",
+              "unitId": "jax",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "72309aeb-6c93-4515-95f6-3ea759942d33",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d7c21476-8c66-49ea-8087-98d596c57eae",
+              "unitId": "leona",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e2530297-23dc-4ac5-977f-ed6f4f9ded58",
+              "unitId": "seraphine",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4f7859cb-1ea7-4bfb-bbb4-69facba23a91",
+          "name": "八级 · 芬妮蔚",
+          "category": "待分类",
+          "notes": "拿凯南专属，二阶段选秀前刷新 4 次解锁芬妮。凯南三星再升级，蔚没来先挂烈娜塔。",
+          "revision": 1,
+          "updatedAt": "2026-12-20T04:00:19.200Z",
+          "sectionId": "sample-block-0064",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "1c41d203-2d31-4d99-9c14-7271175f6c8f",
+              "unitId": "nasus",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "ed789139-6827-4bd2-807e-b6efe8048d7e",
+              "unitId": "kennen",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "bcbc598b-f5be-484d-88d3-b07e8e3faf96",
+              "unitId": "lillia",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "2e7f08d8-d66a-42f3-bba3-4c74ca9201bf",
+              "unitId": "jax",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "755fdcf2-ad97-4965-aebd-b6d596216fdf",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3ecb8415-18d3-4ae1-af7d-2c652b25d1d7",
+              "unitId": "leona",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "beb4e3f3-99dd-43ff-9bfa-419d715f2588",
+              "unitId": "seraphine",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "d203fe2a-525d-4d2e-ab8f-2909e6140b6f",
+              "unitId": "vi",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "32cda38e-af7a-4586-8da5-6ab3c2310bc9",
+          "name": "九级 · 补泽丽",
+          "category": "待分类",
+          "notes": "稳血后上九，泽丽和贾克斯开双迅击鼓手。物理余装给泽丽。",
+          "revision": 1,
+          "updatedAt": "2026-12-20T04:00:19.200Z",
+          "sectionId": "sample-block-0064",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "d5c8f833-199f-449a-901a-811998dbb98e",
+              "unitId": "nasus",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "f07abd81-7778-4ba0-bab2-cf9b3a128d4a",
+              "unitId": "kennen",
+              "position": 8,
+              "stars": 3,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_HextechGunblade"
+              ]
+            },
+            {
+              "instanceId": "1045999e-80bd-4fe9-8c90-eea5dd2b1c07",
+              "unitId": "lillia",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "eb1e7af8-5efc-44d9-8753-a730762b623b",
+              "unitId": "jax",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "267b0178-1c1b-473e-8100-bf37dd9c3410",
+              "unitId": "k-sante",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "1a960a59-7ec6-4a9d-8631-48297b2c90fe",
+              "unitId": "leona",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8e6b262b-4fb2-456e-96b9-79fb94d9db18",
+              "unitId": "seraphine",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "ca7640bc-4148-4398-a883-0cc0c8b549f7",
+              "unitId": "vi",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "0bc0ab9b-2293-48fa-bf76-0af201cd1b51",
+              "unitId": "zeri",
+              "position": 26,
+              "stars": 1,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000012",
-        "name": "六护卫凯南",
+        "id": "00000000-0000-4000-8000-000000000045",
+        "name": "八级成型｜5 真伤 · 7 星 K/DA 档",
         "category": "待分类",
-        "notes": "五级四护卫双古典乐追凯南，七级开六护卫，八级补阿狸。狗头顶第一波，凯南从第二排找击杀。",
+        "notes": "凯南、莉莉娅在五级追三。三星凯南加二星奇亚娜、二星艾克解锁亚索。凯南绕一侧收割，亚索从另一侧进场。",
         "revision": 1,
-        "updatedAt": "2026-11-20T03:48:50.413Z",
+        "updatedAt": "2026-11-19T16:07:57.587Z",
         "sectionId": "sample-block-0064",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000001025",
+            "instanceId": "00000000-0000-4000-8000-000000000760",
+            "unitId": "lillia",
+            "position": 2,
+            "stars": 3,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_WarmogsArmor",
+              "TFT_Item_RedBuff"
+            ]
+          },
+          {
+            "instanceId": "00000000-0000-4000-8000-000000000862",
+            "unitId": "ekko",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_IonicSpark"
+            ]
+          },
+          {
+            "instanceId": "00000000-0000-4000-8000-000000000728",
+            "unitId": "gragas",
+            "position": 4,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "00000000-0000-4000-8000-000000001000",
             "unitId": "kennen",
             "position": 9,
             "stars": 3,
@@ -21496,58 +21884,36 @@
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000921",
-            "unitId": "lillia",
-            "position": 3,
+            "instanceId": "00000000-0000-4000-8000-000000001002",
+            "unitId": "qiyana",
+            "position": 11,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000570",
-            "unitId": "nasus",
-            "position": 2,
+            "instanceId": "00000000-0000-4000-8000-000000000215",
+            "unitId": "yasuo",
+            "position": 12,
             "stars": 2,
             "items": [
-              "TFT_Item_GargoyleStoneplate",
-              "TFT_Item_WarmogsArmor",
-              "TFT_Item_Redemption"
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_TitansResolve"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000227",
-            "unitId": "jax",
-            "position": 1,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000668",
-            "unitId": "k-sante",
-            "position": 4,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000314",
-            "unitId": "leona",
-            "position": 5,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000917",
-            "unitId": "renata-glasc",
-            "position": 23,
-            "stars": 2,
-            "items": [
-              "TFT_Item_SpearOfShojin",
-              "TFT_Item_Morellonomicon"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000756",
-            "unitId": "ahri",
+            "instanceId": "00000000-0000-4000-8000-000000000919",
+            "unitId": "senna",
             "position": 25,
+            "stars": 2,
+            "items": [
+              "TFT_Item_LastWhisper"
+            ]
+          },
+          {
+            "instanceId": "00000000-0000-4000-8000-000000001023",
+            "unitId": "neeko",
+            "position": 26,
             "stars": 2,
             "items": []
           }
@@ -21555,8 +21921,11 @@
       },
       "primaryTeamId": "00000000-0000-4000-8000-000000000045",
       "stageTeamIds": [
-        "00000000-0000-4000-8000-000000000040"
-      ]
+        "00000000-0000-4000-8000-000000000040",
+        "691aac6f-de98-44de-bd17-8b1cc1779941",
+        "32cda38e-af7a-4586-8da5-6ab3c2310bc9"
+      ],
+      "summaryBlockId": "sample-block-0170"
     },
     {
       "id": "sample-block-0281",
@@ -30193,6 +30562,43 @@
           ]
         },
         {
+          "id": "yuumi-ahri-smeech-heading",
+          "type": "heading",
+          "text": "九级 · 三爵士史密奇",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 三爵士史密奇"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "yuumi-ahri-smeech-unlock",
+          "type": "bullet",
+          "text": "阿狸或悠米两星、盖伦或蕾欧娜能扛住第一轮再上九。保留八级原班，临时上蒙多凑齐 9 个非唯一羁绊。买到史密奇后换下蒙多，开三爵士乐。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阿狸或悠米两星、盖伦或蕾欧娜能扛住第一轮再上九。保留八级原班，临时上蒙多凑齐 9 个非唯一羁绊。买到史密奇后换下蒙多，开三爵士乐。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "yuumi-ahri-smeech-position",
+          "type": "bullet",
+          "text": "史密奇站第二排侧翼，跟阿狸打同侧。没解锁时先留蒙多顶前排，别拆俄洛伊和悠米。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "史密奇站第二排侧翼，跟阿狸打同侧。没解锁时先留蒙多顶前排，别拆俄洛伊和悠米。"
+              }
+            }
+          ]
+        },
+        {
           "id": "yuumi-ahri-loadouts",
           "type": "heading",
           "text": "各棋盘配装",
@@ -30213,6 +30619,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 猫咪狐狸\n主C：阿狸。朔极之矛、珠光护手、强袭者的链枷。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "yuumi-ahri-smeech-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 三爵士史密奇\n主C：阿狸。朔极之矛、珠光护手、强袭者的链枷。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n副C：史密奇。窃贼手套。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 三爵士史密奇\n主C：阿狸。朔极之矛、珠光护手、强袭者的链枷。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：悠米。朔极之矛、莫雷洛秘典、虚空之杖。\n副C：史密奇。窃贼手套。"
               }
             }
           ]
@@ -30296,6 +30714,95 @@
                 "TFT_Item_SpearOfShojin",
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_PowerGauntlet"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
+          "name": "九级 · 三爵士史密奇",
+          "category": "待分类",
+          "notes": "九级先借蒙多开双经纪人，解锁史密奇再换下蒙多。多余的战士装或偷偷留给史密奇。",
+          "revision": 1,
+          "updatedAt": "2026-12-20T04:00:19.200Z",
+          "sectionId": "yuumi-ahri",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "49cfedac-ecb3-4908-a95a-adb9fd2cf368",
+              "unitId": "garen",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b089136f-f502-44d7-97c1-359980c266ec",
+              "unitId": "galio",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "32454cdb-116f-4cd8-956a-f61cb6afae44",
+              "unitId": "leona",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ]
+            },
+            {
+              "instanceId": "dcc2d7b4-f08e-4cb7-8f91-65c3bae358cd",
+              "unitId": "k-sante",
+              "position": 0,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ffce2501-cbb9-4e84-bb0d-d23d396ede20",
+              "unitId": "illaoi",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f72c3ed2-e23b-4bb1-8384-0273c9331788",
+              "unitId": "yuumi",
+              "position": 25,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "b52ba620-0211-433e-81b9-dbf5cc3aedaf",
+              "unitId": "lucian",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "af7a2c9a-a2c2-4368-869d-d6f69574b5ee",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_PowerGauntlet"
+              ]
+            },
+            {
+              "instanceId": "6b21fe77-6acb-4e3d-be68-077ef2c91f5d",
+              "unitId": "smeech",
+              "position": 13,
+              "stars": 1,
+              "items": [
+                "TFT_Item_ThiefsGloves"
               ]
             }
           ]
@@ -30383,7 +30890,9 @@
       },
       "summaryBlockId": "yuumi-ahri-entry",
       "primaryTeamId": "49735d82-74c9-4609-8d0b-828844efeba7",
-      "stageTeamIds": [],
+      "stageTeamIds": [
+        "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9"
+      ],
       "reroll": {
         "entryTeamId": "49735d82-74c9-4609-8d0b-828844efeba7",
         "stages": [
@@ -30397,6 +30906,13 @@
               "videoId": "BV1GECmzmEXt",
               "startSeconds": 74
             }
+          },
+          {
+            "teamId": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
+            "name": "九级 · 三爵士史密奇",
+            "notes": "九级先借蒙多开双经纪人，解锁史密奇再换下蒙多。多余的战士装或偷偷留给史密奇。",
+            "boardRole": "stage",
+            "parentTeamId": "49735d82-74c9-4609-8d0b-828844efeba7"
           }
         ],
         "advice": {},
