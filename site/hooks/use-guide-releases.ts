@@ -57,10 +57,13 @@ export function createdSections(data:Data):Section[] {
     if(!r.created)return [];
     const {category,recordedAt,updatedAt,copy}=r.created;
     const {pieces,notes,conditions}=r.layout;
+    // Created boards have no static placement, even when another guide uses the same units.
+    const sample=r.sample?.build===patch.build&&!r.sample.flex?r.sample:undefined;
     const team:Team={id,sectionId:r.section,name:r.name,category,recordedAt,updatedAt,revision:r.version,
-      pieces,notes,ownerNotes:notes,conditions,mainStage:"late",publishedRosterChanged:true,
-      pilotApplied:{version:r.version,opening:copy.p_open,summary:notes,
-        stats:r.sample?.build===patch.build?sampleLabel(r.sample):"新阵容战绩待更新"}};
+      pieces,notes,ownerNotes:notes,conditions,mainStage:"late",publishedRosterChanged:true,publishedRosterNeedsReview:true,
+      pilotApplied:{version:r.version,opening:copy.p_open,
+        summary:sample?sampleLabel(sample,true):"新阵容战绩待更新",
+        stats:sample?sampleLabel(sample):"新阵容战绩待更新"}};
     return [{id:r.section,title:r.title,category,recordedAt,strategyUpdatedAt:updatedAt,primaryTeamId:id,
       team,teams:[team],ownerOpening:copy.p_open,blocks:["p_open","p_play","p_alt"].filter(key=>copy[key])
         .map(key=>({id:key,type:"text",text:copy[key],elements:[{text_run:{content:copy[key]}}]}))}];

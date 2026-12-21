@@ -166,6 +166,8 @@ try {
     await click("保存并发布");await ready();
     await reader.goto(guest+created);await reader.getByText("爵士金克丝进阶",{exact:true}).first().waitFor();
     await reader.getByText(/八级搜两星布隆/).first().waitFor();
+    await reader.getByRole("status").filter({hasText:"新阵容暂无样本"}).waitFor();
+    assert.equal(await reader.getByText(/名单共现/).count(),0);
     await reader.goto(guest+"/?sort=latest");
     await reader.locator('a[href*="notes-"]').first().waitFor();
     await reader.goto(guest+"/?sort=category");
