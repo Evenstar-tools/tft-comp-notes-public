@@ -27,7 +27,10 @@
     "guides:audit": "node scripts/audit-guide-boards.mjs",
     "guides:recency": "node scripts/refresh-guide-recorded-at.mjs --worktree",
     "notes": "node scripts/notes.mjs",
-    "check": "npm run typecheck && npm test && npm run verify:public && npm run data:verify && node scripts/refresh-guide-recorded-at.mjs --check"
+    "check": "npm run typecheck && npm test && npm run verify:public && npm run data:verify && node scripts/refresh-guide-recorded-at.mjs --check",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build && next typegen && node --experimental-strip-types scripts/cloudflare-reads.mjs",
+    "start:vinext": "wrangler dev --local --config dist/server/wrangler.json"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -50,16 +53,18 @@
     "next-themes": "^0.4.6",
     "pinyin-pro": "3.29.5",
     "radix-ui": "^1.6.7",
-    "react": "19.2.9",
+    "react": "19.3.1",
     "react-day-picker": "^10.0.1",
-    "react-dom": "19.2.9",
+    "react-dom": "19.3.1",
     "react-hook-form": "^7.85.0",
     "react-resizable-panels": "^4.12.2",
     "recharts": "^3.8.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "3.6.0",
     "vaul": "^1.1.2",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "vinext": "1.4.9",
+    "@vinext/cloudflare": "1.5.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.2.1",
@@ -71,10 +76,15 @@
     "eslint-config-next": "16.4.5",
     "json-rpc-2.0": "1.7.1",
     "playwright": "1.62.1",
-    "react-server-dom-webpack": "19.2.9",
+    "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.2.1",
     "tw-animate-css": "^1.4.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "@cloudflare/vite-plugin": "1.72.3",
+    "wrangler": "4.176.0"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
