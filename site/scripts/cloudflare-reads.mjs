@@ -88,7 +88,10 @@ try {
   }
   if (process.env.TFT_POSITION_PREVIEW !== "1") {
     const { writeBoards } = await import("../management/catalog.mjs");
-    await writeBoards(dist + "/client/_tft/source");
+    const catalog = await writeBoards(dist + "/client/_tft/source");
+    const { exportAiGuides } = await import("./ai-guides.mjs");
+    const { currentGuideSeason } = await import("./export-family-catalog.mjs");
+    await exportAiGuides(dist + "/client", catalog, currentGuideSeason);
   }
   console.log("Cloudflare public reads:", saved);
 } finally {

@@ -1,6 +1,15 @@
 User-agent: GPTBot
 Disallow: /
 
+# Bulk public snapshot: https://tftnotes.com/ai/guides.json
+User-agent: ClaudeBot
+Crawl-delay: 5
+Disallow: /items?
+Disallow: /emblems?
+Disallow: /invite
+Disallow: /api/
+Disallow: /_tft/
+
 User-agent: *
 # Parameter combinations of the equipment and emblem pages are client-side
 # views of the same content; crawl the base pages only.
