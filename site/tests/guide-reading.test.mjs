@@ -581,6 +581,21 @@ test("data recommendations use current metrics, not owner order, and shrink nois
   }
 });
 
+test("首页推荐提高前四率权重，千场以下额外折减优势，不抬高负分", () => {
+  const score = (games, rates = {}) => recommendationScore({
+    ...homeRoute("fast8", "steady", 4.3, games).rating, topFourRate: .6, winRate: .15, ...rates,
+  });
+  // Raw advantages: .2 places, 10 pp top four, 2.5 pp wins.
+  const raw = { auto: .27, top4: .10, win: .025 };
+  for (const games of [100, 500, 999, 1000, 1001, 5000]) {
+    const expected = games / (games + 500) * (games < 1000 ? Math.sqrt(games / 1000) : 1);
+    for (const key of Object.keys(raw)) assert.ok(Math.abs(score(games)[key] - raw[key] * expected) < 1e-12);
+  }
+  assert.ok(score(1000).auto > score(1000, { mean: 4.2, topFourRate: .55 }).auto);
+  assert.ok(Math.abs(score(500, { winRate: .1 }).win + .0125) < 1e-12);
+  assert.ok(Math.abs(score(500, { topFourRate: .48 }).top4 + .01) < 1e-12);
+});
+
 test("data recommendations honor vetoes, family deduplication and automatic limits", () => {
   const make = (id, extra = {}) => {
     const route = homeRoute("reroll", String(id), 4 + id / 100, 8000);

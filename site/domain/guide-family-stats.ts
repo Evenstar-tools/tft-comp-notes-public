@@ -346,6 +346,8 @@ export type RecommendationMode = typeof recommendationModes[number]["id"];
 export type DataRecommendationMode = Exclude<RecommendationMode, "manual">;
 
 export const recommendationPriorGames = 500;
+export const recommendationConfidenceGames = 1000;
+export const recommendationWeights = { mean: 0.50, top4: 0.35, win: 0.15 } as const;
 export const dataTierCutoffs = { S: 0.30, "A+": 0.20, A: 0.10 } as const;
 
 // Compare improvements over an even eight-player lobby. Shrink only the
@@ -356,10 +358,16 @@ export function recommendationScore(rating: HomeRecommendationRating) {
   if (topFourRate == null || winRate == null || !Number.isFinite(topFourRate) || !Number.isFinite(winRate)
       || winRate < 0 || winRate > topFourRate || topFourRate > 1) return;
   const weight = games / (games + recommendationPriorGames);
-  const top4 = (topFourRate - 0.5) * weight;
-  const win = (winRate - 0.125) * weight;
-  // Scale 0.4 places, 10 pp of top-four or 5 pp of wins to the same unit.
-  const auto = 0.6 * (4.5 - mean) * weight + 0.25 * 4 * top4 + 0.15 * 8 * win;
+  // Fade out the extra discount smoothly. Shrinking a negative gap would reward a small sample.
+  const confidence = Math.sqrt(Math.min(1, games / recommendationConfidenceGames));
+  const adjust = (gap: number) => gap * weight * (gap > 0 ? confidence : 1);
+  const top4Gap = topFourRate - 0.5;
+  const winGap = winRate - 0.125;
+  // 0.4 places, 10 pp of top-four or 5 pp of wins give the same normalized advantage.
+  const auto = adjust(recommendationWeights.mean * (4.5 - mean) +
+    recommendationWeights.top4 * 4 * top4Gap + recommendationWeights.win * 8 * winGap);
+  const top4 = adjust(top4Gap);
+  const win = adjust(winGap);
   const tier: RecommendationStrengthTier = auto >= dataTierCutoffs.S ? "S" :
     auto >= dataTierCutoffs["A+"] ? "A+" : auto >= dataTierCutoffs.A ? "A" : "B";
   return { auto, top4, win, tier };
