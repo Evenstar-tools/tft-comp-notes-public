@@ -52,6 +52,7 @@ test("首页铅笔：直接点卡片评级并保存、清除和发布", async t 
   await withSite(t, "home-inline-rating", async site => {
     const guest = await site.newPage("guest");
     await goto(guest, "/?rec=manual");
+    await guest.getByRole("button", { name: "综合推荐", pressed: true }).waitFor();
     const rated = guest.locator('.home-patch-card[data-tier^="A"]').first();
     await rated.waitFor();
     const id = await rated.getAttribute("id");
@@ -87,7 +88,7 @@ test("首页铅笔：直接点卡片评级并保存、清除和发布", async t 
     await editBar(owner).getByRole("button", { name: "保存草稿", exact: true }).click();
     await editBar(owner).getByRole("status").filter({ hasText: "云端草稿 · 待发布" }).waitFor();
     await goto(guest, "/?rec=manual");
-    await mark(guest, initialTier).waitFor();
+    await card(guest).getByRole("img", { name: "数据评级 " + initialTier, exact: true }).waitFor();
 
     const phone = await site.newPage("owner-mobile", { viewport: mobile, hasTouch: true });
     await signIn(phone);
@@ -109,11 +110,26 @@ test("首页铅笔：直接点卡片评级并保存、清除和发布", async t 
     assert.equal(await menu(phone).getByRole("button", { name: "无评级", exact: true }).getAttribute("aria-pressed"), "true");
     await menu(phone).getByRole("button", { name: "S+", exact: true }).tap();
     await mark(phone, "S+").waitFor();
+    await phone.getByRole("button", { name: "添加推荐阵容", exact: true }).click();
+    const add = phone.getByRole("dialog", { name: "添加阵容" });
+    await add.getByRole("searchbox").fill("双电子泽丽");
+    await add.getByRole("button", { name: /双电子泽丽/ }).click();
+    await add.getByLabel("推荐分组").selectOption("featured");
+    await add.getByRole("button", { name: "加入推荐草稿" }).click();
+    const featured = page => page.locator(".home-patch-card").filter({ hasText: "双电子泽丽" });
+    await featured(phone).waitFor();
     await editBar(phone).getByRole("button", { name: "发布", exact: true }).click();
     await phone.getByRole("dialog").getByRole("button", { name: "发布到公开站", exact: true }).click();
     await editBar(phone).getByRole("status").filter({ hasText: "已发布" }).waitFor();
 
-    await goto(guest, "/?rec=manual");
+    await goto(guest, "/");
+    await mark(guest, "S+").waitFor();
+    assert.equal(await card(guest).count(), 1);
+    await featured(guest).waitFor();
+    assert.equal(await featured(guest).count(), 1);
+    await guest.getByRole("button", { name: "冲第一" }).click();
+    await mark(guest, "S+").waitFor({ state: "hidden" });
+    await guest.getByRole("button", { name: "综合推荐" }).click();
     await mark(guest, "S+").waitFor();
     assert.equal(await button(guest).count(), 0);
   });

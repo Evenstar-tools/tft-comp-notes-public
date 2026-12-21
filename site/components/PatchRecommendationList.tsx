@@ -173,7 +173,7 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
       <p>自动推荐须满 {homeRecommendationMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
       <p><b>综合推荐</b> 均名 {recommendationWeights.mean * 100}%、前四率 {recommendationWeights.top4 * 100}%、登顶率 {recommendationWeights.win * 100}%。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场额外降权。</p>
       <p><b>稳前四</b> 优先前四率，<b>冲第一</b> 优先登顶率。切换不改变综合评级和实测值。</p>
-      <p><b>站主编排</b> 保留手动补入、顺序和评级。撤下的棋盘也不参加自动推荐。</p>
+      <p>站主补荐只在<b>综合推荐</b>中显示，不占自动名额。重复阵容按站主选盘、顺序和评级展示。撤下的棋盘不参加推荐。</p>
       <details><summary>评分细节</summary>
         <p>均名每优于 4.50 一名加 {recommendationWeights.mean} 分，前四率每高于 50% 一个百分点加 {(recommendationWeights.top4 * 4 / 100).toFixed(3)} 分，登顶率每高于 12.5% 一个百分点加 {(recommendationWeights.win * 8 / 100).toFixed(3)} 分。低于基准相应扣分。</p>
         <p>各模式得分乘以场次 ÷（场次 + {recommendationPriorGames}）。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场时，正分再乘以 √（场次 ÷ {recommendationConfidenceGames}）。</p>
@@ -233,10 +233,10 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
   return <div className="home-patch-recommendations" data-reader={!onEditTier && !onEdit && !onEditCopy && !reorder || undefined}>
     {showMeta && <div className="home-patch-meta">
       {mode && (onModeChange ? <RecommendationModes mode={mode} change={next => { setSampleId(undefined); onModeChange(next); }} />
-        : !previousBuild && <span className="home-rec-fallback">本版样本不足 · 站主编排</span>)}
+        : !previousBuild && <span className="home-rec-fallback">本版样本不足</span>)}
       {updatedSample}
       {showTierFilter && <div className="home-patch-tier-filter" role="group" aria-label="按评级筛选推荐阵容">
-        <span className="home-patch-tier-filter-label">{mode && mode !== "manual" ? "数据评级" : "评级"}</span>
+        <span className="home-patch-tier-filter-label">评级</span>
         <button type="button" aria-pressed={!activeTierGroup} onClick={() => setSelectedTierGroup(undefined)}>全部</button>
         {tierGroups.map(bucket => <button key={bucket} type="button" data-tier={bucket}
           aria-label={"仅看 " + bucket + " 级"} aria-pressed={activeTierGroup === bucket}
