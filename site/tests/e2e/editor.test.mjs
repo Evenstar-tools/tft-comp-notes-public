@@ -90,6 +90,23 @@ test("编辑器：选棋、站位、配装、羁绊、快捷键、阶段与变�
     await piece.getByLabel("搜索装备").fill("反曲之弓");
     await piece.getByRole("button", { name: "反曲之弓", exact: true }).click();
     await expectCell(page, 8, /艾希 2星 装备：反曲之弓/);
+    await page.getByText(/拖动棋子看站位 · MetaTFT/).waitFor();
+    const hints = page.locator(".position-hint");
+    for (const [selector, expected] of [[".board-surface", 27], ["[data-board-item-index]", 0]]) {
+      await cell(page, 8).locator(selector).hover();
+      await page.mouse.down();
+      await cell(page, 21).locator(".board-surface").hover({ force: true, steps: 5 });
+      await page.locator(".board-drag-ghost").waitFor();
+      if (expected) {
+        await cell(page, 21).locator(".position-hint").waitFor();
+        assert.match(await cell(page, 21).getAttribute("aria-label"), /站位率.*历史胜率/);
+      }
+      assert.equal(await hints.count(), expected);
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await hints.first().waitFor({ state: "detached" });
+      await expectCell(page, 8, /艾希 2星 装备：反曲之弓/);
+    }
     await cell(page, 8).click();
     await cell(page, 8).and(page.locator('[data-trait-focus="related"]')).waitFor();
     await beachPop(traits.locator('[data-trait-focus="related"]'), 1).waitFor();

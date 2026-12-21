@@ -30,7 +30,7 @@ function fixture(t, { gitRepository = false } = {}) {
   if (gitRepository) mkdirSync(cwd);
   mkdirSync(join(cwd, "scripts"));
   mkdirSync(join(cwd, "public"));
-  for (const name of ["run-data-refresh.mjs", "verify-data-integrity.py", "guide_stats_window.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
+  for (const name of ["run-data-refresh.mjs", "position-stats.mjs", "verify-data-integrity.py", "guide_stats_window.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
     cpSync(join(site, "scripts", name), join(cwd, "scripts", name));
   }
   mkdirSync(join(cwd, "domain"));
@@ -582,10 +582,10 @@ test("release reconciliation rejects missing samples and stale data within the s
 
 // Early in a patch a mapped comp may still be below the display threshold.
 // Use its real board and cluster identity with a deterministic distribution.
-function ratedNative(family, matches) {
+function ratedNative(family, matches, games = 200) {
   const row = [...family.rows, ...(family.smallSamples ?? [])].find(matches);
   assert.ok(row, "Expected a reviewed native binding");
-  return { ...row, places: [0, 0, 0, 200, 0, 0, 0, 0], games: 200, mean: 4, topFourRate: 1, winRate: 0 };
+  return { ...row, places: [0, 0, 0, games, 0, 0, 0, 0], games, mean: 4, topFourRate: 1, winRate: 0 };
 }
 
 test("native conditional equipment is checked against the current family and its holder baseline", t => {
@@ -766,16 +766,16 @@ test("the gate validates active recommendation overrides and accepts ordinary ad
   assert.equal(run(cwd, "--verify").status, 0);
 });
 
-test("homepage counting applies the 4.40 cutoff after choosing the approved Qiyana and Annie cores", () => {
+test("homepage counting applies the 500-game and 4.40 cutoffs after choosing the approved Qiyana and Annie cores", () => {
   const sections = ["renegade-qiyana-evelynn", "sample-block-0466"];
   const family = readJson(join(site, "data", "guide-family-stats.json"));
   const placement = readJson(join(site, "data", "guide-placement.json"));
   // Pin the means across the 4.40 line so the case does not drift with each data refresh.
-  const native = sections.map(id => ratedNative(family, row => row.sectionId === id));
+  const native = sections.map(id => ratedNative(family, row => row.sectionId === id, 500));
   const cores = sections.map(id => placement.records.find(row => row.sectionId === id && row.systemSample && !row.sourcePeriod));
   assert.ok(native.every(Boolean) && cores.every(Boolean));
   native.forEach((row, index) => { native[index] = { ...row, mean: 4.45 }; });
-  cores.forEach((row, index) => { cores[index] = { ...row, games: 200, mean: 4.3, winRate: 0.1, topFourRate: 0.5 }; });
+  cores.forEach((row, index) => { cores[index] = { ...row, games: 500, mean: 4.3, winRate: 0.1, topFourRate: 0.5 }; });
   assert.deepEqual(native.map(homeRecommendationEligible), [false, false]);
   assert.deepEqual(cores.map(homeRecommendationEligible), [true, true]);
   assert.equal(cores[0].conditions.teamId, native[0].landingTeamId);
@@ -801,8 +801,10 @@ print(json.dumps(results))
     [native, cores.map(row => ({ ...row, sourcePeriod: { patch: "previous" } }))],
     [[{ ...native[0], mean: 4.39 }, native[1]], [{ ...cores[0], mean: 4.41 }, cores[1]]],
     [[{ ...native[0], mean: 4.39 }, native[1]], [{ ...cores[0], games: 99 }, cores[1]]],
+    [[{ ...native[0], mean: 4.39 }, native[1]], [{ ...cores[0], games: 499 }, cores[1]]],
+    [[{ ...native[0], mean: 4.39, games: 499 }, { ...native[1], mean: 4.39 }], []],
   ]]);
-  assert.deepEqual(results.map(warnings => Number(warnings[0]?.match(/仅 (\d+) 套/)?.[1])), [2, 0, 1, 2]);
+  assert.deepEqual(results.map(warnings => Number(warnings[0]?.match(/仅 (\d+) 套/)?.[1])), [2, 0, 1, 2, 1, 1]);
 });
 
 test("the homepage counts approved system cores with the current native cohort and valid overrides", t => {
@@ -833,8 +835,8 @@ test("the homepage counts approved system cores with the current native cohort a
     const row = family.rows.find(entry => entry.sectionId === sectionId && entry.teamId === teamId);
     assert.ok(row, `Missing native route for ${sectionId}/${teamId}`);
     return index === 2
-      ? { ...row, places: [0, 0, 0, 100, 100, 0, 0, 0], games: 200, mean: 4.5, topFourRate: 0.5, winRate: 0 }
-      : { ...row, places: [0, 0, 0, 200, 0, 0, 0, 0], games: 200, mean: 4, topFourRate: 1, winRate: 0 };
+      ? { ...row, places: [0, 0, 0, 250, 250, 0, 0, 0], games: 500, mean: 4.5, topFourRate: 0.5, winRate: 0 }
+      : { ...row, places: [0, 0, 0, 500, 0, 0, 0, 0], games: 500, mean: 4, topFourRate: 1, winRate: 0 };
   });
   writeCohort(kept);
   const placementFile = join(cwd, "data", "guide-placement.json");
@@ -874,7 +876,7 @@ test("the homepage counts approved system cores with the current native cohort a
   const excludedAlias = { ...jhinAdvice, teamId: jhin.sharedTeamIds[0], override: "exclude" };
   assert.equal(lowCount(check([...manual, excludedAlias])), undefined);
 
-  const hero = ratedNative(family, row => row.heroAugment && !row.trendOnly && row.sectionId !== "sample-block-0466");
+  const hero = ratedNative(family, row => row.heroAugment && !row.trendOnly && row.sectionId !== "sample-block-0466", 500);
   writeCohort([...kept, hero]);
   assert.match(lowCount(check([])), /仅 3 套/);
   assert.equal(lowCount(check(manual.slice(0, 1))), undefined);
@@ -1435,6 +1437,7 @@ test("daily dry-run lists every step in order and leaves the checkout unchanged"
   const liveBaseline = snapshot(cwd);
   const ranked = run(cwd, "--profile", "daily", "--archive", "--dry-run");
   assert.equal(ranked.status, 0, ranked.stderr);
+  assert.match(ranked.stdout, /另采 · position-stats/);
   assert.match(ranked.stdout, /archive-stat-period\.mjs --channel ranked --patch 19\.1/);
   assert.deepEqual(snapshot(cwd), liveBaseline);
 });

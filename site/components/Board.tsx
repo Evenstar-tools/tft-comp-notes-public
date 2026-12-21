@@ -14,6 +14,7 @@ import {
   boardNeighbors,
   hexPosition,
 } from "@/domain/board-layout";
+import { positionHints, type PositionStats } from "@/domain/position-stats";
 import { ItemIcon } from "./ItemIcon";
 import { Stars } from "./Glyphs";
 
@@ -52,6 +53,7 @@ export const Board = memo(function Board({
   changedPositions,
   managerSpotlight = false,
   priorityPortraitUnitIds,
+  positionStats,
   verifyReadback = false,
   readOnly = false,
 }: {
@@ -60,6 +62,7 @@ export const Board = memo(function Board({
   changedPositions?: number[];
   managerSpotlight?: boolean;
   priorityPortraitUnitIds?: readonly string[];
+  positionStats?: PositionStats | null;
   verifyReadback?: boolean;
   readOnly?: boolean;
   pieces: Piece[];
@@ -82,6 +85,13 @@ export const Board = memo(function Board({
   onRemove?: (instanceId: string) => void;
 }) {
   const [dragPreview, setDragPreview] = useState<BoardDragPreview | null>(null);
+  const [unitDrag, setUnitDrag] = useState<{ id: string; target: number | null } | null>(null);
+  const samples = unitDrag && positionStats?.units[unitDrag.id];
+  const hints = useMemo(() => samples && positionHints(samples), [samples]);
+  const updated = positionStats?.updated;
+  const sampleDate = useMemo(() => updated && new Date(updated).toLocaleDateString("zh-CN", {
+    month: "numeric", day: "numeric", timeZone: "Asia/Shanghai",
+  }), [updated]);
   const draggingInstrument = useRef(false);
   const dragNote = useRef<HTMLSpanElement>(null);
   const restingNote = useRef<HTMLSpanElement>(null);
@@ -95,6 +105,9 @@ export const Board = memo(function Board({
     : undefined;
   const selectedInstrument = currentInstrument?.[1];
   const byPosition = useMemo(() => new Map(pieces.map(piece => [piece.position, piece])), [pieces]);
+  const landing = unitDrag?.target;
+  const showLegend = hints && (landing == null || (!byPosition.has(landing) && !instruments.has(landing) && !flexByPosition.has(landing)));
+  const hovered = showLegend && landing != null ? hints[landing] : null;
   const selectedPiece = pieces.find((entry) => entry.instanceId === selectedId);
   const selectedUnit = selectedPiece && units.get(selectedPiece.unitId);
   const origin = dragPreview?.source;
@@ -112,6 +125,9 @@ export const Board = memo(function Board({
     if (!dragNote.current || !restingNote.current) return;
     const sourcePiece = source == null ? undefined : byPosition.get(source);
     const draggedPiece = preview?.alternate ? sourcePiece?.alternate : sourcePiece;
+    const id = draggedPiece?.unitId ?? preview?.trayUnitId;
+    setUnitDrag(id && units.has(id) && !preview?.equipment && !instrument
+      ? { id, target: target ?? null } : null);
     const targetPiece = target == null ? undefined : byPosition.get(target);
     const sourceName = draggedPiece && units.get(draggedPiece.unitId)?.name;
     const targetName = targetPiece && units.get(targetPiece.unitId)?.name;
@@ -172,6 +188,10 @@ export const Board = memo(function Board({
               const Alternate = onSwitchAlternate ? "button" : "span";
               const instrument = !piece ? instruments.get(position) : undefined;
               const flexSlot = !piece && !instrument ? flexByPosition.get(position) : undefined;
+              const showHint = hints && !piece && !instrument && !flexSlot;
+              const hint = showHint ? hints[position] : null;
+              const hintLabel = !showHint ? "" : hint
+                ? `，站位率${hint.share}，${hint.samples} 场，${hint.win === "—" ? "样本不足" : "历史胜率" + hint.win}` : "，暂无站位样本";
               const summon = instrument?.id === "infernalIdol" ? instrument : undefined;
               const portrait = unit?.image ?? summon?.image;
               const items = piece?.items.map((id) => itemsById.get(id)) ?? [];
@@ -213,7 +233,7 @@ export const Board = memo(function Board({
                       onMoveInstrument(instrument.id, target);
                     }, slot => !slot.classList.contains("is-filled"));
                   }}
-                  aria-label={`第${row + 1}排第${column + 1}格 ${occupantLabel}${spotlight ? "，经纪人聚光灯" : ""}`}
+                  aria-label={`第${row + 1}排第${column + 1}格 ${occupantLabel}${spotlight ? "，经纪人聚光灯" : ""}${hintLabel}`}
                   title={cellTitle || undefined}
                   aria-pressed={piece || (onMoveInstrument && instrument) ? isSelected : undefined}
                   onClick={event => clickCell(position, piece, event.currentTarget, instrument?.id)}
@@ -244,6 +264,10 @@ export const Board = memo(function Board({
                     ) : flexSlot ? (
                       <span className="board-flex-slot" aria-hidden="true">
                         <span className="board-flex-q">?</span>
+                      </span>
+                    ) : showHint ? (
+                      <span className="position-hint" data-heat={hint?.heat} aria-hidden>
+                        {hint ? <><strong>{hint.share}</strong><span>{hint.win}</span></> : "—"}
                       </span>
                     ) : (
                       <span className="empty-hex">
@@ -317,8 +341,19 @@ export const Board = memo(function Board({
         ))}
       </div>
       {(onMoveInstrument || onMoveEquipment) && <p className="board-instrument-note" role="status">
-        <span ref={restingNote}>{selectedInstrument && `选空格移动${selectedInstrument.name}`}</span>
-        <span ref={dragNote} hidden />
+        <span ref={restingNote}>
+          {selectedInstrument ? "选空格移动" + selectedInstrument.name : positionStats ? (
+            <span title="单英雄历史汇总，来源未标注补丁和段位。单格不足 100 场时隐藏胜率。">
+              拖动棋子看站位 · MetaTFT {sampleDate}
+            </span>
+          ) : positionStats === null ? "站位参考暂不可用" : null}
+        </span>
+        <span ref={dragNote} className="board-action" hidden />
+        {showLegend && <span className="position-legend" data-sampled={hovered ? "" : undefined}>
+          <strong>上 站位率{hovered && " " + hovered.share}</strong>
+          <span>下 历史胜率{hovered && " " + hovered.win}</span>
+          {hovered && <span>{hovered.samples.toLocaleString("zh-CN")} 场</span>}
+        </span>}
       </p>}
       {!data && selectedPiece && selectedUnit && (
         <div className="board-mobile-detail" aria-label="所选棋子详情">

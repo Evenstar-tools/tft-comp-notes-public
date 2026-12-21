@@ -486,6 +486,7 @@ test("the second preflight compares against the committed batch after collection
     mkdirSync(join(site, "domain"));
     copyFileSync(new URL("../domain/rank-scope.mjs", import.meta.url), join(site, "domain", "rank-scope.mjs"));
     copyFileSync(new URL("../scripts/check-auto-refresh.mjs", import.meta.url), script);
+    copyFileSync(new URL("../scripts/position-stats.mjs", import.meta.url), join(site, "scripts", "position-stats.mjs"));
     copyFileSync(new URL("../scripts/run-data-refresh.mjs", import.meta.url), join(site, "scripts", "run-data-refresh.mjs"));
     copyFileSync(new URL("../scripts/refresh-cohort.mjs", import.meta.url), join(site, "scripts", "refresh-cohort.mjs"));
     writeFileSync(join(site, "data", "current-patch.json"), JSON.stringify(current));
@@ -560,7 +561,7 @@ test("the release guard verifies newly archived content and rejects edits to oth
   mkdirSync(join(site, "domain"));
   copyFileSync(new URL("../domain/rank-scope.mjs", import.meta.url), join(site, "domain", "rank-scope.mjs"));
   const writeData = (id, value) => writeFileSync(join(site, "data", id + ".json"), JSON.stringify(value));
-  for (const name of ["check-auto-refresh.mjs", "refresh-cohort.mjs"]) {
+  for (const name of ["check-auto-refresh.mjs", "refresh-cohort.mjs", "position-stats.mjs"]) {
     copyFileSync(new URL("../scripts/" + name, import.meta.url), join(site, "scripts", name));
   }
   const modules = automaticRefreshModules("fast", { archive: true });

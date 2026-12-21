@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { CircleHelp, Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { recommendationModes, recommendationPriorGames, dataTierCutoffs, homeRecommendationCutoff, guideFamilyMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -170,13 +170,14 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
     </button>
     {open && <dialog ref={openSample} onClose={() => setOpen(false)} className="home-sample-detail" aria-labelledby={titleId}>
       <header><h3 id={titleId}>推荐规则</h3><form method="dialog"><button type="submit">关闭</button></form></header>
-      <p>本版体系满 {guideFamilyMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
-      <p><b>综合推荐</b> 按均名、前四率和登顶率综合评级。切换目标只改变选取和排序。</p>
-      <p><b>稳前四</b> 优先看前四率，<b>冲第一</b> 优先看登顶率。小样本会降权，卡片显示实测值。</p>
+      <p>自动推荐须满 {homeRecommendationMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
+      <p><b>综合推荐</b> 均名 {recommendationWeights.mean * 100}%、前四率 {recommendationWeights.top4 * 100}%、登顶率 {recommendationWeights.win * 100}%。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场额外降权。</p>
+      <p><b>稳前四</b> 优先前四率，<b>冲第一</b> 优先登顶率。切换不改变综合评级和实测值。</p>
       <p><b>站主编排</b> 保留手动补入、顺序和评级。撤下的棋盘也不参加自动推荐。</p>
       <details><summary>评分细节</summary>
-        <p>均名每优于 4.50 一名加 0.6 分，前四率每高于 50% 一个百分点加 0.01 分，登顶率每高于 12.5% 一个百分点加 0.012 分。低于基准时相应扣分。</p>
-        <p>各项分差乘以场次 ÷（场次 + {recommendationPriorGames}）。综合分达到 {Object.values(dataTierCutoffs).map(value => value.toFixed(2)).join("、")} 依次评 S、A+、A，其余评 B。</p>
+        <p>均名每优于 4.50 一名加 {recommendationWeights.mean} 分，前四率每高于 50% 一个百分点加 {(recommendationWeights.top4 * 4 / 100).toFixed(3)} 分，登顶率每高于 12.5% 一个百分点加 {(recommendationWeights.win * 8 / 100).toFixed(3)} 分。低于基准相应扣分。</p>
+        <p>各模式得分乘以场次 ÷（场次 + {recommendationPriorGames}）。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场时，正分再乘以 √（场次 ÷ {recommendationConfidenceGames}）。</p>
+        <p>综合分达到 {Object.values(dataTierCutoffs).map(value => value.toFixed(2)).join("、")} 依次评 S、A+、A，其余评 B。</p>
       </details>
     </dialog>}
   </div>;
