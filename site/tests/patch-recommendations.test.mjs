@@ -106,7 +106,7 @@ test("the ninth featured position is sortable and comes before a higher-rated ov
 test("featured has nine independent slots, admits unsampled and hero boards, and claims boards and families first", () => {
   assert.deepEqual(recommendationGroups[0], { id: "featured", label: "推荐" });
   const route = (group, id, mean = 4.1) => ({
-    group, familyId: id, rating: { sectionId: id, teamId: id, name: id, mean, games: 100 },
+    group, familyId: id, rating: { sectionId: id, teamId: id, name: id, mean, games: 500 },
   });
   const regular = [
     ...Array.from({ length: 8 }, (_, index) => route("fast8", `eight-${index}`)),

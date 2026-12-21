@@ -455,7 +455,7 @@ test("recommendations compare a single patch window and use the intended roll pl
   assert.equal(recommendationGroup("慢搜", [4], 8), undefined);
 });
 
-test("archive and homepage use the same sample threshold and exact placement cutoff", () => {
+test("archive tiers retain the 100-game display threshold and exact placement cutoff", () => {
   const row = { games: 100, mean: 4.5 };
   assert.equal(recommendationTier(row), "recommended");
   assert.equal(guideDirectoryTier(row, "review"), "review");
@@ -561,8 +561,12 @@ test("data recommendations use current metrics, not owner order, and shrink nois
   const balanced = route("balanced", 4.02, .57, .15);
   const steady = route("steady", 4.24, .60, .10);
   const winner = { ...route("winner", 4.34, .51, .20), override: "pin", position: 0, decision: { tier: "S+" } };
-  const noisy = route("noisy", 3.8, .68, .25, 100);
+  const noisy = route("noisy", 3.8, .68, .25, 499);
   const pool = [winner, steady, noisy, balanced];
+  for (const mode of ["auto", "top4", "win"]) {
+    assert.deepEqual(selectDataRecommendations([noisy], mode), []);
+    assert.equal(selectDataRecommendations([{ ...noisy, rating: { ...noisy.rating, games: 500 } }], mode).length, 1);
+  }
   const original = structuredClone(pool);
   const first = mode => selectDataRecommendations(pool, mode)[0];
   assert.equal(first("auto").rating.teamId, "balanced");
@@ -574,8 +578,8 @@ test("data recommendations use current metrics, not owner order, and shrink nois
   assert.equal(first("win").rating.winRate, .20);
   pool[2] = route("noisy", 3.8, .68, .25, 6000);
   assert.equal(first("auto").rating.teamId, "noisy");
-  assert.equal(recommendationScore({ ...steady.rating, mean: 4.40, games: 100 }).tier, "B");
-  for (const invalid of [{ games: 99 }, { mean: 4.4001 }, { topFourRate: undefined },
+  assert.equal(recommendationScore({ ...steady.rating, mean: 4.40, games: 500 }).tier, "B");
+  for (const invalid of [{ games: 499 }, { mean: 4.4001 }, { topFourRate: undefined },
     { topFourRate: 1.2 }, { winRate: .7 }, { winRate: null }, { winRate: NaN }]) {
     assert.equal(recommendationScore({ ...steady.rating, ...invalid }), undefined);
   }
@@ -587,7 +591,7 @@ test("首页推荐提高前四率权重，千场以下额外折减优势，不�
   });
   // Raw advantages: .2 places, 10 pp top four, 2.5 pp wins.
   const raw = { auto: .27, top4: .10, win: .025 };
-  for (const games of [100, 500, 999, 1000, 1001, 5000]) {
+  for (const games of [500, 999, 1000, 1001, 5000]) {
     const expected = games / (games + 500) * (games < 1000 ? Math.sqrt(games / 1000) : 1);
     for (const key of Object.keys(raw)) assert.ok(Math.abs(score(games)[key] - raw[key] * expected) < 1e-12);
   }
@@ -618,9 +622,10 @@ test("data recommendations honor vetoes, family deduplication and automatic limi
 });
 
 test("home uses the exact 4.40 cutoff, leaving the archive tier at 4.50 and accepting a short list", () => {
-  const borderline = homeRoute("fast8", "borderline", 4.40, 100);
+  const borderline = homeRoute("fast8", "borderline", 4.40, 500);
   const roundDown = homeRoute("fast8", "rounding", 4.4008);
-  const shortSample = homeRoute("fast8", "short", 4.05, 99);
+  const shortSample = homeRoute("fast8", "short", 4.05, 499);
+  assert.equal(hasHomeRecommendationSample(shortSample.rating), true);
   const weak = homeRoute("reroll", "weak", 4.42);
   const highCap = { ...homeRoute("fast9", "high-cap", 4.85, 10000), rating: { ...homeRoute("fast9", "high-cap", 4.85, 10000).rating, winRate: 0.185 } };
   const best = homeRoute("reroll", "best", 3.91);

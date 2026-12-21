@@ -56,7 +56,7 @@ RECOMMENDATION_GROUPS = REGULAR_GROUPS | {"heroAugment", "featured"}
 RECOMMENDATION_TIERS = {"OP", "S+", "S", "S-", "A+", "A", "A-", "B", "C"}
 RECOMMENDATION_STATUSES = ("recommended", "conditional", "avoid", "review")
 RECOMMENDATION_OVERRIDES = ("pin", "include", "exclude")
-HOME_MIN_GAMES, HOME_CUTOFF = 100, 4.40
+HOME_DISPLAY_MIN_GAMES, HOME_MIN_GAMES, HOME_CUTOFF = 100, 500, 4.40
 HOME_MIN_VISIBLE, HOME_DEFAULT_VISIBLE, HOME_MAX_PER_GROUP, HOME_MAX_HERO = 4, 12, 8, 2
 HOME_MAX_FEATURED = 9
 UTC8 = timezone(timedelta(hours=8))
@@ -746,7 +746,7 @@ def board_population(board):
 
 
 def comparable_home_sample(row):
-    return (type(row.get("games")) is int and row["games"] >= HOME_MIN_GAMES
+    return (type(row.get("games")) is int and row["games"] >= HOME_DISPLAY_MIN_GAMES
             and type(row.get("mean")) in (int, float) and 1 <= row["mean"] <= 8)
 
 
@@ -785,7 +785,8 @@ def qualified_home_guides(families, system_cores, primaries, boards, decisions, 
         if any((section_id, board) in featured for board in keys):
             continue
         is_hero = sections_by_id[section_id].get("category") == "英雄强化阵容"
-        if sample["mean"] > HOME_CUTOFF:
+        # Apply the higher recommendation floor only after selecting the displayed sample.
+        if sample["games"] < HOME_MIN_GAMES or sample["mean"] > HOME_CUTOFF:
             continue
         canonical = (row.get("teamId") or primaries.get(section_id), row.get("landingTeamId"))
         if any((section_id, board) in excluded for board in canonical if isinstance(board, str)):

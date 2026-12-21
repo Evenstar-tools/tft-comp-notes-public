@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { CircleHelp, Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, guideFamilyMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -170,7 +170,7 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
     </button>
     {open && <dialog ref={openSample} onClose={() => setOpen(false)} className="home-sample-detail" aria-labelledby={titleId}>
       <header><h3 id={titleId}>推荐规则</h3><form method="dialog"><button type="submit">关闭</button></form></header>
-      <p>本版体系满 {guideFamilyMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
+      <p>自动推荐须满 {homeRecommendationMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
       <p><b>综合推荐</b> 均名 {recommendationWeights.mean * 100}%、前四率 {recommendationWeights.top4 * 100}%、登顶率 {recommendationWeights.win * 100}%。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场额外降权。</p>
       <p><b>稳前四</b> 优先前四率，<b>冲第一</b> 优先登顶率。切换不改变综合评级和实测值。</p>
       <p><b>站主编排</b> 保留手动补入、顺序和评级。撤下的棋盘也不参加自动推荐。</p>

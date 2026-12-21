@@ -224,6 +224,7 @@ export type HomeRecommendationRating = RecommendationStat |
 
 export type OwnerRecommendationOverride = "pin" | "include" | "exclude";
 
+export const homeRecommendationMinGames = 500;
 export const homeRecommendationCutoff = 4.40;
 export const homeDefaultVisible = 12;
 const homeMaxPerGroup = 8;
@@ -249,7 +250,7 @@ export function hasHomeRecommendationSample({ games, mean }: Partial<HomeRecomme
 export function homeRecommendationEligible(rating: HomeRecommendationRating): rating is RecommendationStat;
 export function homeRecommendationEligible(rating: Partial<HomeRecommendationSample>): boolean;
 export function homeRecommendationEligible(rating: Partial<HomeRecommendationSample>) {
-  return hasHomeRecommendationSample(rating) && rating.mean <= homeRecommendationCutoff;
+  return hasHomeRecommendationSample(rating) && rating.games >= homeRecommendationMinGames && rating.mean <= homeRecommendationCutoff;
 }
 
 export type RecommendationStats = {
