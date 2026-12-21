@@ -4,12 +4,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { automaticRefreshModules } from "./run-data-refresh.mjs";
 import { archiveBatchId, isolationCapacity, refreshCohort } from "./refresh-cohort.mjs";
+import { positionRefreshEnabled, verifyPositions } from "./position-stats.mjs";
 import { rankFromUrl } from "../domain/rank-scope.mjs";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const buildModules = new Set(["guide-family-stats", "comp-trends", "guide-placement", "guide-carry-stats"]);
 const familyPath = "site/data/guide-family-stats.json";
+const positionsPath = "site/data/position-stats.json";
 const manifestPath = "site/data/stats-history.json";
 const archivePath = id => `site/public/stats-history/${id}/`;
 
@@ -76,7 +78,7 @@ export function readPublishedFamily(ref = "HEAD") {
   return committedJson(familyPath, ref);
 }
 
-export function changedDataFiles(status, profile, { archiveId, boardQueries } = {}) {
+export function changedDataFiles(status, profile, { archiveId, boardQueries, positionUpdatedAt } = {}) {
   const archive = archiveId !== undefined;
   if (archive && (typeof archiveId !== "string" ||
       !/^(?:pbe-s[1-9]\d*-\d{4}-\d{2}-\d{2}-\d+\.\d+[a-z]?(?:-\d+)?|ranked-s[1-9]\d*-\d+\.\d+[a-z]?(?:-(?:iron|bronze|silver|gold|platinum|emerald|diamond|master|grandmaster|challenger))*(?:-d[1-9]\d*)?)$/.test(archiveId))) {
@@ -84,6 +86,10 @@ export function changedDataFiles(status, profile, { archiveId, boardQueries } = 
   }
   const allowed = new Set(automaticRefreshModules(profile, { archive, boardQueries: boardQueries === true })
     .map(id => "site/data/" + id + ".json"));
+  if (positionUpdatedAt !== undefined) {
+    if (!positionRefreshEnabled(profile) || !Number.isSafeInteger(positionUpdatedAt)) throw new Error("站位回执无效");
+    allowed.add(positionsPath);
+  }
   if (archive) allowed.add(manifestPath);
   const exports = archive ? new Set(["heroes.json", "equipment.json"].map(name => archivePath(archiveId) + name)) : new Set();
   return status.split("\0").filter(Boolean).map(entry => {
@@ -244,7 +250,13 @@ function verifyArchive(archiveId) {
 export function verifyRefreshChanges(profile, receiptPath) {
   const receipt = readJson(receiptPath);
   const status = git("status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames");
-  const changed = changedDataFiles(status, profile, { archiveId: receipt?.archiveId, boardQueries: receipt?.boardQueries });
+  const changed = changedDataFiles(status, profile, receipt);
+  if (receipt.positionUpdatedAt !== undefined) {
+    const snapshot = readJson(repoUrl(positionsPath));
+    if (!changed.includes(positionsPath) || snapshot.updated !== receipt.positionUpdatedAt) throw new Error("站位回执与产物不符");
+    verifyPositions(snapshot, readJson(dataUrl("conditional-gear-unit-ids.json")),
+      refreshCohort(readJson(dataUrl("current-patch.json"))), committedJson(positionsPath));
+  }
   const summary = JSON.parse(run(process.execPath, ["scripts/run-data-refresh.mjs", "--status", "--json"], site));
   verifyCollectedModules(profile, receipt, summary);
   if (receipt.archiveId !== undefined) verifyArchive(receipt.archiveId);

@@ -16,6 +16,7 @@ type BoardDrag = {
 };
 
 export type BoardDragPreview = {
+  trayUnitId?: string;
   source: number | null; destination: number | null; blocked: boolean; alternate: boolean; equipment: boolean;
 };
 
@@ -29,6 +30,8 @@ export function useBoardDrag(
   const target = useRef<HTMLElement | null>(null);
   const frame = useRef(0);
   const suppressClick = useRef(false);
+  const trayUnit = useRef<string | undefined>(undefined);
+  const trayEnabled = !!onDropUnit;
 
   function showTarget(slot: HTMLElement | null, blocked = false, first = false, fromTray = false) {
     if (slot === target.current && !first) return;
@@ -45,6 +48,7 @@ export function useBoardDrag(
     target.current = slot;
     onPreview?.(source || (fromTray && destination) ? {
       source: source ? Number(sourcePosition) : null,
+      trayUnitId: fromTray ? trayUnit.current : undefined,
       destination: destination ? Number(destination.dataset.boardSlot) : null,
       blocked: !!destination && blocked,
       alternate: source?.dataset.boardAlternateSlot !== undefined,
@@ -78,6 +82,24 @@ export function useBoardDrag(
       reset();
     };
   }, [movable, reset]);
+
+  useEffect(() => {
+    if (!trayEnabled) return;
+    // During dragover the browser protects the data payload. Read it at dragstart.
+    function remember(event: globalThis.DragEvent) {
+      trayUnit.current = event.dataTransfer?.getData("unit-id") || undefined;
+    }
+    function forget() {
+      if (trayUnit.current) reset();
+      trayUnit.current = undefined;
+    }
+    window.addEventListener("dragstart", remember);
+    window.addEventListener("dragend", forget);
+    return () => {
+      window.removeEventListener("dragstart", remember);
+      window.removeEventListener("dragend", forget);
+    };
+  }, [trayEnabled, reset]);
 
   function slotAt(board: HTMLElement, element: Element | null) {
     const alternate = element?.closest<HTMLElement>("[data-board-alternate-slot]");

@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { archiveBatchId, refreshCohort } from "./refresh-cohort.mjs";
+import { positionRefreshEnabled, refreshPositions } from "./position-stats.mjs";
 
 const root = new URL("../", import.meta.url);
 const cwd = fileURLToPath(root);
@@ -232,7 +233,9 @@ async function execute(steps, catalogFile, options) {
       coverageDirectory = await mkdtemp(join(tmpdir(), "tft-board-queries-"));
       coverageFile = join(coverageDirectory, "coverage.json");
     }
-    const baseline = await Promise.all(modules.map(async id => {
+    const withPositions = positionRefreshEnabled(options.profile, options.cohort);
+    const outputs = withPositions ? [...modules, "position-stats"] : modules;
+    const baseline = await Promise.all(outputs.map(async id => {
       const file = new URL(`data/${id}.json`, root);
       return { file, bytes: await readFile(file) };
     }));
@@ -261,13 +264,14 @@ async function execute(steps, catalogFile, options) {
         }
         if (ids[0] === "archive") archived = true;
       }
+      const positionUpdatedAt = withPositions ? await refreshPositions(options.cohort) : undefined;
       if (options.receipt) {
         const archiveId = archived ? archiveBatchId(
           options.cohort, (await readJson("data/hero-stats.json")).date, await readJson("data/stats-history.json"),
         ) : undefined;
         const guidePlacement = coverageFile ? JSON.parse(await readFile(coverageFile, "utf8")) : undefined;
         await writeFile(options.receipt, JSON.stringify({ profile: options.profile, modules: completed, archiveId,
-          guidePlacement,
+          guidePlacement, positionUpdatedAt,
           ...(options["board-queries"] && { boardQueries: true }) }) + "\n",
           { encoding: "utf8", flag: "wx" });
         console.log("本轮采集并通过数据门禁：" + completed.join("、"));
@@ -338,6 +342,9 @@ async function main() {
     console.log("仅预览 · 工作目录 site/");
     for (const [index, { ids, command }] of steps.entries()) {
       console.log(`${index + 1}. ${ids.join(" + ")} · ${command ? commandLine(command) : "人工维护，本轮校验现有快照"}`);
+    }
+    if (positionRefreshEnabled(values.profile, cohort)) {
+      console.log("另采 · position-stats（MetaTFT 站位参考，失败沿用上次）");
     }
     return;
   }
