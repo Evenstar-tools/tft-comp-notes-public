@@ -179,7 +179,7 @@ export function sourceSummary(section: Section) {
 
 export type GuideSearchScope = "all" | "carry" | "unit";
 export type GuideSort = "recommended" | "mean" | "category" | "latest";
-export type GuideFilters = { rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
+export type GuideFilters = { rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
 
 export function parseGuideFilters(values: Record<string, string | string[] | undefined>): GuideFilters {
   const read = (key: keyof GuideFilters) => {
@@ -190,7 +190,7 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   };
   const view = read("view"), sort = read("sort"), cost = read("cost"), scope = read("scope"), style = read("style");
   const oldCategory = read("category");
-  const rating = read("rating");
+  const rating = read("rating"), rec = read("rec");
   const category = oldCategory === "次选成熟阵容" || oldCategory === "次选阵容" || oldCategory === "暂不推荐"
     ? "次选" : oldCategory;
   const archiveTier = category && ["推荐", "次选", "待复核"].includes(category) ? category : undefined;
@@ -202,6 +202,7 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const metric = read("metric"), direction = read("direction");
   const latest = sort === "latest" && !isHomeOverview(view);
   return {
+    ...(rec === "auto" || rec === "top4" || rec === "win" || rec === "manual" ? { rec } : {}),
     ...(rating === "OP" || rating === "S" || rating === "A" || rating === "B" || rating === "C" ? { rating } : {}),
     view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,
     sort: latest ? "latest" : sort === "mean" || sort === "category" ? sort : oldCategory && !archiveTier && !hero ? "category" : undefined,

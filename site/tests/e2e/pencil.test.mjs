@@ -51,7 +51,7 @@ test("攻略铅笔：云端草稿隔离、发布读回及编辑器重发保留�
 test("首页铅笔：直接点卡片评级并保存、清除和发布", async t => {
   await withSite(t, "home-inline-rating", async site => {
     const guest = await site.newPage("guest");
-    await goto(guest, "/");
+    await goto(guest, "/?rec=manual");
     const rated = guest.locator('.home-patch-card[data-tier^="A"]').first();
     await rated.waitFor();
     const id = await rated.getAttribute("id");
@@ -86,7 +86,7 @@ test("首页铅笔：直接点卡片评级并保存、清除和发布", async t 
     assert.equal(await filter.getByRole("button", { name: "全部", exact: true }).getAttribute("aria-pressed"), "true");
     await editBar(owner).getByRole("button", { name: "保存草稿", exact: true }).click();
     await editBar(owner).getByRole("status").filter({ hasText: "云端草稿 · 待发布" }).waitFor();
-    await goto(guest, "/");
+    await goto(guest, "/?rec=manual");
     await mark(guest, initialTier).waitFor();
 
     const phone = await site.newPage("owner-mobile", { viewport: mobile, hasTouch: true });
@@ -113,7 +113,7 @@ test("首页铅笔：直接点卡片评级并保存、清除和发布", async t 
     await phone.getByRole("dialog").getByRole("button", { name: "发布到公开站", exact: true }).click();
     await editBar(phone).getByRole("status").filter({ hasText: "已发布" }).waitFor();
 
-    await goto(guest, "/");
+    await goto(guest, "/?rec=manual");
     await mark(guest, "S+").waitFor();
     assert.equal(await button(guest).count(), 0);
   });
