@@ -43,6 +43,27 @@ test("梯队速览：站内切换不重载，直链、刷新和历史返回保�
       else await dialog.getByRole("button", { name: "关闭" }).click();
       await dialog.waitFor({ state: "detached" });
     }
+    const mode = name => guest.getByRole("button", { name, exact: true });
+    const recommendation = guest.getByRole("group", { name: "推荐方式" });
+    if (await recommendation.count()) {
+      await mode("推荐规则").click();
+      await dialog.getByText("评分细节").click();
+      await guest.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
+      for (const [label, key, text] of [["稳前四", "top4", "前四"], ["冲第一", "win", "登顶"]]) {
+        await mode(label).click();
+        await guest.waitForURL(url => url.searchParams.get("rec") === key);
+        assert.match(await samples.first().innerText(), new RegExp(text + ".*%"));
+        const href = await guest.locator(".home-patch-card-link").first().evaluate(a => a.href);
+        assert.ok(new URL(href).searchParams.get("from").includes("rec=" + key));
+      }
+      await guest.reload();
+      await guest.getByRole("button", { name: "冲第一", pressed: true }).waitFor();
+      await mode("站主编排").click();
+      await guest.waitForURL(url => url.searchParams.get("rec") === "manual");
+      await mode("综合推荐").click();
+      await guest.waitForURL(url => !url.searchParams.has("rec"));
+    }
     const openedAt = await guest.evaluate(() => performance.timeOrigin);
     const tab = name => guest.getByRole("link", { name, exact: true });
     await tab("梯队速览").click();

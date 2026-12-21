@@ -5,7 +5,7 @@ import { guideTraitCounts, guideActionSummary, primaryFirst, matchGuideTeams, so
 import { displayGuideName, displayTraitNames } from "../domain/trait-names.mjs";
 import { comboStarMask, comboTierCounts } from "../domain/combo-tiers.ts";
 import { guideStyleKey, guideWearerQuery, homeGuideFilter, matchOpeningSearch, openingSearch, searchPhaseNote } from "../domain/guide-search.ts";
-import { canRankRecommendations, compareGuideFamilyPerformance, currentFamilyBatch, currentRecommendationEvidence, previousRecommendationDeadline, familyMetricValue, formatRecommendationMean, guideDirectoryTier, guideFamilyRows, hasHomeRecommendationSample, recommendationGroup, recommendationTier, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
+import { canRankRecommendations, compareGuideFamilyPerformance, currentFamilyBatch, currentRecommendationEvidence, previousRecommendationDeadline, familyMetricValue, formatRecommendationMean, guideDirectoryTier, guideFamilyRows, hasHomeRecommendationSample, recommendationGroup, recommendationTier, recommendationScore, selectDataRecommendations, selectRecommendationRoutes } from "../domain/guide-family-stats.ts";
 import { posterShareLink, readPosterShare, validItemLibraryReturn } from "../domain/links.ts";
 import { compactGuideParagraph, compactUtilityCopy, rememberGuideCopy } from "../domain/guide-copy.ts";
 import { heroGuideIndex } from "../domain/hero-guides.ts";
@@ -552,6 +552,55 @@ function homeRoute(group, id, mean, games = 500, sectionId = id) {
   if (mean !== undefined) Object.assign(rating, { mean, games, url: "https://example.com/sample" });
   return { group, familyId: id, rating };
 }
+
+test("data recommendations use current metrics, not owner order, and shrink noisy results", () => {
+  const route = (id, mean, topFourRate, winRate, games = 5000) => {
+    const row = homeRoute("fast8", id, mean, games);
+    return { ...row, rating: { ...row.rating, topFourRate, winRate } };
+  };
+  const balanced = route("balanced", 4.02, .57, .15);
+  const steady = route("steady", 4.24, .60, .10);
+  const winner = { ...route("winner", 4.34, .51, .20), override: "pin", position: 0, decision: { tier: "S+" } };
+  const noisy = route("noisy", 3.8, .68, .25, 100);
+  const pool = [winner, steady, noisy, balanced];
+  const original = structuredClone(pool);
+  const first = mode => selectDataRecommendations(pool, mode)[0];
+  assert.equal(first("auto").rating.teamId, "balanced");
+  assert.equal(first("top4").rating.teamId, "steady");
+  assert.equal(first("win").rating.teamId, "winner");
+  assert.equal(first("auto").dataTier, "S");
+  assert.equal(first("win").dataTier, recommendationScore(winner.rating).tier);
+  assert.deepEqual(pool, original);
+  assert.equal(first("win").rating.winRate, .20);
+  pool[2] = route("noisy", 3.8, .68, .25, 6000);
+  assert.equal(first("auto").rating.teamId, "noisy");
+  assert.equal(recommendationScore({ ...steady.rating, mean: 4.40, games: 100 }).tier, "B");
+  for (const invalid of [{ games: 99 }, { mean: 4.4001 }, { topFourRate: undefined },
+    { topFourRate: 1.2 }, { winRate: .7 }, { winRate: null }, { winRate: NaN }]) {
+    assert.equal(recommendationScore({ ...steady.rating, ...invalid }), undefined);
+  }
+});
+
+test("data recommendations honor vetoes, family deduplication and automatic limits", () => {
+  const make = (id, extra = {}) => {
+    const route = homeRoute("reroll", String(id), 4 + id / 100, 8000);
+    return { ...route, rating: { ...route.rating, topFourRate: .55, winRate: .15 }, ...extra };
+  };
+  const valid = make(1, { systemCore: "approved", guideFamily: "shared", group: "featured", defaultGroup: "fast8" });
+  const chosen = selectDataRecommendations([make(0, { override: "exclude" }), make(0, { decision: { status: "review" } }),
+    make(0, { decision: { status: "avoid" } }), make(0, { systemCore: true }), valid,
+    make(2, { guideFamily: "shared" }), make(3, { relatedFamilyIds: ["1"] })], "auto");
+  assert.deepEqual(chosen.map(row => [row.rating.teamId, row.group]), [["1", "fast8"]]);
+  const many = Array.from({ length: 20 }, (_, i) => make(i, {
+    group: i < 10 ? "reroll" : i < 15 ? "heroAugment" : "fast9", override: "include",
+  }));
+  const limited = selectDataRecommendations(many, "auto");
+  assert.equal(limited.length, 12);
+  assert.equal(limited.filter(row => row.group === "reroll").length, 8);
+  assert.equal(limited.filter(row => row.group === "heroAugment").length, 2);
+  assert.equal(guideNavigationHref("/", parseGuideFilters({ rec: "win", rating: "A" })), "/?rec=win&rating=A");
+  assert.equal(parseGuideFilters({ rec: "unrecognized" }).rec, undefined);
+});
 
 test("home uses the exact 4.40 cutoff, leaving the archive tier at 4.50 and accepting a short list", () => {
   const borderline = homeRoute("fast8", "borderline", 4.40, 100);

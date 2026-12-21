@@ -90,7 +90,7 @@ async function load() {
 }
 
 /** 网站首页「本版推荐」实际选出的卡片：用 react-dom/server 渲染 GuideList 并截取推荐列表入参。 */
-export async function captureHomeRecommendations(site, checkedAt = Date.now()) {
+export async function captureHomeRecommendations(site, checkedAt = Date.now(), initial = {}) {
   const { mod, live, data } = site;
   const [{ createElement }, { renderToStaticMarkup }, { GuideList }] = await Promise.all([
     import("react"), import("react-dom/server"), import(new URL("components/GuideList.tsx", siteRoot).href),
@@ -116,7 +116,7 @@ export async function captureHomeRecommendations(site, checkedAt = Date.now()) {
   const patch = sameEdition(live.season.id, data.currentPatch.seasonId) ? data.currentPatch : undefined;
   globalThis.__notesHomeCaptures = [];
   renderToStaticMarkup(createElement(GuideList, {
-    index, season: homeSeason === current ? undefined : homeSeason, initial: {}, patch, trendsAvailable: true, checkedAt,
+    index, season: homeSeason === current ? undefined : homeSeason, initial, patch, trendsAvailable: true, checkedAt,
   }));
   const [captured] = globalThis.__notesHomeCaptures;
   globalThis.__notesHomeCaptures = [];

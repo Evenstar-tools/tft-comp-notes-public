@@ -39,7 +39,7 @@ test("19.1b homepage honors the eleven board decisions with repository defaults 
     }]),
   });
   async function display(input) {
-    const { cards } = await captureHomeRecommendations(input);
+    const { cards } = await captureHomeRecommendations(input, Date.now(), { rec: "manual" });
     return new Map(cards.map(card => [cardKey(card.rating), card]));
   }
   function assertDecisions(cards) {

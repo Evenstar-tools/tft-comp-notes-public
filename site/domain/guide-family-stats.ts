@@ -224,8 +224,8 @@ export type HomeRecommendationRating = RecommendationStat |
 
 export type OwnerRecommendationOverride = "pin" | "include" | "exclude";
 
-const homeRecommendationCutoff = 4.40;
-const homeDefaultVisible = 12;
+export const homeRecommendationCutoff = 4.40;
+export const homeDefaultVisible = 12;
 const homeMaxPerGroup = 8;
 const homeMaxHeroAugment = 2;
 const homeMaxFeatured = 9;
@@ -246,6 +246,8 @@ export function hasHomeRecommendationSample({ games, mean }: Partial<HomeRecomme
   return games !== undefined && mean !== undefined && recommendationTier({ games, mean }) !== "review";
 }
 
+export function homeRecommendationEligible(rating: HomeRecommendationRating): rating is RecommendationStat;
+export function homeRecommendationEligible(rating: Partial<HomeRecommendationSample>): boolean;
 export function homeRecommendationEligible(rating: Partial<HomeRecommendationSample>) {
   return hasHomeRecommendationSample(rating) && rating.mean <= homeRecommendationCutoff;
 }
@@ -332,6 +334,71 @@ export function recommendationRouteClaims() {
       for (const id of familyIds) families.add(id);
     },
   };
+}
+
+export const recommendationModes = [
+  { id: "auto", label: "综合推荐" },
+  { id: "top4", label: "稳前四" },
+  { id: "win", label: "冲第一" },
+  { id: "manual", label: "站主编排" },
+] as const;
+export type RecommendationMode = typeof recommendationModes[number]["id"];
+export type DataRecommendationMode = Exclude<RecommendationMode, "manual">;
+
+export const recommendationPriorGames = 500;
+export const dataTierCutoffs = { S: 0.30, "A+": 0.20, A: 0.10 } as const;
+
+// Compare improvements over an even eight-player lobby. Shrink only the
+// ranking signal, never the observed figures displayed on a card.
+export function recommendationScore(rating: HomeRecommendationRating) {
+  if (!homeRecommendationEligible(rating)) return;
+  const { mean, games, topFourRate, winRate } = rating;
+  if (topFourRate == null || winRate == null || !Number.isFinite(topFourRate) || !Number.isFinite(winRate)
+      || winRate < 0 || winRate > topFourRate || topFourRate > 1) return;
+  const weight = games / (games + recommendationPriorGames);
+  const top4 = (topFourRate - 0.5) * weight;
+  const win = (winRate - 0.125) * weight;
+  // Scale 0.4 places, 10 pp of top-four or 5 pp of wins to the same unit.
+  const auto = 0.6 * (4.5 - mean) * weight + 0.25 * 4 * top4 + 0.15 * 8 * win;
+  const tier: RecommendationStrengthTier = auto >= dataTierCutoffs.S ? "S" :
+    auto >= dataTierCutoffs["A+"] ? "A+" : auto >= dataTierCutoffs.A ? "A" : "B";
+  return { auto, top4, win, tier };
+}
+
+type DataCandidate = HomeRecommendationCandidate & {
+  guideFamily?: string;
+  systemCore?: boolean | "approved";
+  decision?: { status: string };
+};
+
+export function selectDataRecommendations<T extends DataCandidate>(routes: T[], mode: DataRecommendationMode) {
+  const ranked = routes.flatMap(route => {
+    if (route.override === "exclude" || route.decision?.status === "avoid" || route.decision?.status === "review"
+        || route.systemCore === true) return [];
+    const score = recommendationScore(route.rating);
+    const group = route.defaultGroup ?? route.group;
+    if (!score || group === "featured") return [];
+    return [{ route, group, score }];
+  }).sort((a, b) => b.score[mode] - a.score[mode] || b.score.auto - a.score.auto ||
+    compareHomePerformance(a.route, b.route) || a.route.rating.teamId.localeCompare(b.route.rating.teamId));
+
+  const claims = recommendationRouteClaims();
+  const guides = new Set<string>();
+  const counts = new Map<RecommendationGroup, number>();
+  const selected: (T & { dataTier: RecommendationStrengthTier })[] = [];
+  for (const { route, group, score } of ranked) {
+    if (selected.length === homeDefaultVisible) break;
+    const count = counts.get(group) ?? 0;
+    const guide = route.guideFamily ?? route.rating.sectionId;
+    const boards = [route.rating.teamId];
+    const families = [route.familyId, ...(route.relatedFamilyIds ?? [])];
+    if (count >= homeRecommendationGroupLimit(group) || guides.has(guide) || claims.has(boards, families)) continue;
+    claims.add(boards, families);
+    guides.add(guide);
+    counts.set(group, count + 1);
+    selected.push({ ...route, group, dataTier: score.tier });
+  }
+  return selected;
 }
 
 export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[]) {
