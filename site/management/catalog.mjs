@@ -58,7 +58,8 @@ export async function boardsForBuild() {
 }
 
 export async function writeBoards(dir) {
-  const {list,boards,meta,pub} = await boardsForBuild();
+  const catalog = await boardsForBuild();
+  const {list,boards,meta,pub} = catalog;
   await mkdir(dir,{recursive:true});
   const save=(file,obj)=>writeFile(dir+"/"+file+".json",JSON.stringify(obj),"utf8");
   await Promise.all([save("index",list),save("cohort",meta),
@@ -72,4 +73,5 @@ export async function writeBoards(dir) {
   }
   for(const {id} of season.units)if(/^[\w-]+$/.test(id))await save("hero-"+id,{guides:heroes[id]??[]});
   console.log("Published board sources:",list.length);
+  return catalog;
 }
