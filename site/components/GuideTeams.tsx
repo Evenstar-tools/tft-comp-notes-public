@@ -26,6 +26,8 @@ import { guideTraitCounts, allBlocks, boardLevel, guideActionSummary, guideBoard
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
 import { placementEvidenceKind, type PlacementRating } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
+import { pilot } from "@/domain/position-pilot";
+import { usePublishedPosition } from "@/hooks/use-published-position";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
 import { auroraLeftLayout, gravesDoorLayout, guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
 import { conditionFromReader, guideConditionsAnchor, guideEquipmentConditions, guideReferenceConditions, sharedConditionBoard } from "@/domain/guide-equipment-conditions";
@@ -184,8 +186,9 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const [mirrored, setMirrored] = useState(false);
   const formations = detailView && currentEdition && !ownerEditor.editing && editStageActive &&
     editBoard && hasQiyanaFormations(source.id, editBoard);
-  const section = useMemo(() => formations ? qiyanaFormation(source, spread, mirrored) : source,
-    [source, formations, spread, mirrored]);
+  const live = usePublishedPosition(source, editBoard, detailView && currentEdition && sameEdition(data.id, pilot.season) && !cloudOwner && editStageActive && !selectedFlex);
+  const section = useMemo(() => formations ? qiyanaFormation(source, spread, mirrored) : live.section,
+    [source, live.section, formations, spread, mirrored]);
   const teams = section === source ? savedTeams : primaryFirst(sectionTeams(section), section.primaryTeamId);
   const primary = teams[0];
   const ownerFields = ownerEditor.previewFields;
@@ -1009,7 +1012,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
       defaultAugmented={augment?.unitId === unit.id} wornItems={piece.items} />
   </section>;
 
-  return <>{renderHeader?.(team, detailView ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
+  return <>{live.note && <p role="status">{live.note}</p>}{renderHeader?.(team, detailView && !live.pending ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
     <OwnerEditBar editor={ownerEditor} />
     <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(editBoard)}
       section={section} board={editBoard} data={season} />
@@ -1092,7 +1095,9 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
             setPiece(""); setZoomed(false);
           }}>{showPlayerBoard ? "查看官方原盘" : "查看我的站位"}</button>
         </div>}
-        <div className="read-board" data-guide-team-id={team.id} ref={board}>
+        {live.pending ? <div className="read-board" aria-busy="true" style={{ minHeight: "min(60vw, 390px)" }}>
+          <p role="status">正在核对当前站位…</p>
+        </div> : <div className="read-board" data-guide-team-id={team.id} ref={board}>
           {leftLayout && <GuideCornerSwitch key={team.id} board={board} current={shownBoard} other={targetLeft ? officialBoard : leftLayout} left={targetLeft}
             onChange={left => { setTargetLeft(left); setPiece(""); }} />}
           <Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
@@ -1101,7 +1106,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
           {leftLayout && <div className="guide-corner-hint" role="status">
             {targetLeft ? "牛头左二，洛克左三" : "牛头右二，洛克右三"} · 兔子站 H4，左右都能闪
           </div>}
-        </div>
+        </div>}
         <div className="guide-board-footer">
           <ul className="read-traits" aria-label="已激活常规羁绊">{counts.map(trait => {
             const label = <><b>{trait.level}{trait.countMode === "stars" && "星"}</b>{trait.name}</>;
@@ -1177,13 +1182,13 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
       </div>
     </div>
     {comparing && <GuideCompareDialog start={team.id} onClose={() => setComparing(false)} />}
-    {showPoster && <GuidePoster key={posterHistoryKey} section={posterSection} team={posterBoard} playerBoard={showPlayerBoard} data={boardData} variants={posterVariants} initialShare={posterShare}
+    {!live.pending && showPoster && <GuidePoster key={posterHistoryKey} section={posterSection} team={posterBoard} playerBoard={showPlayerBoard} data={boardData} variants={posterVariants} initialShare={posterShare}
       boardLink={publicationId ? boardViewLink(activeStage, showFlex ? flexPreview?.id : undefined) : undefined}
       pickVariant={(v, format) => { const next = teams.find(t => t.id === v.teamId);
         if (next && v.sectionId === section.id) pickTeam(next);
         else window.location.assign(posterShareLink(guideLink(v.sectionId, v.teamId, returnTo), format));
       }} close={() => setShowPoster(false)} />}
-    {zoomed && <GuideBoardZoom title={detailView ? zoomTitle : section.title} stage={boardTitle} team={shownBoard} data={boardData} roles={shownRoles}
+    {!live.pending && zoomed && <GuideBoardZoom title={detailView ? zoomTitle : section.title} stage={boardTitle} team={shownBoard} data={boardData} roles={shownRoles}
       initialPiece={selectedPiece} guideHref={guideHref} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined}
       onClose={() => setZoomed(false)} onInspect={picked => {
         setZoomed(false);

@@ -10,10 +10,11 @@ const json = async file => JSON.parse(await readFile(file, "utf8"));
 const direct = new Set(await json(".home-guides/routes.json"));
 const guides = cloudflareGuideRoutes(direct);
 const terms = await json(".home-guides/terms.json");
-const config = "dist/server/wrangler.json";
+const dist = process.env.TFT_POSITION_PREVIEW === "1" ? "out/position-preview" : "dist";
+const config = dist + "/server/wrangler.json";
 const built = await json(config);
 if (process.env.DATABASE_URL || built.vars?.DATABASE_URL) throw Error("请在无数据库的公开构建环境运行");
-const worker = await unstable_dev("dist/server/" + built.main, {
+const worker = await unstable_dev(dist + "/server/" + built.main, {
   config, ip: "127.0.0.1", port: 0, inspectorPort: 0, local: true, persist: false,
   vars: { TFT_RENDERING: "1" }, envFiles: [], logLevel: "error",
   experimental: { disableDevRegistry: true, disableExperimentalWarning: true, watch: false, showInteractiveDevSession: false },
@@ -38,7 +39,7 @@ async function save(input, name, term, mayRedirect = false) {
   } else if (!text.includes("</html>") || text.includes("NEXT_REDIRECT") || text.includes("NEXT_HTTP_ERROR_FALLBACK;404")) {
     throw Error(input + " missing public HTML");
   }
-  const filename = "dist/client/_tft/" + name;
+  const filename = dist + "/client/_tft/" + name;
   await mkdir(dirname(filename), { recursive: true });
   await writeFile(filename, text);
   saved++;

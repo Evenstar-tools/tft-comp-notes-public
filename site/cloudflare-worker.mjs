@@ -1,3 +1,4 @@
+import { publicChanges } from "./pilot/public.mjs";
 import { cloudflareGuideRoutes, snapshot } from "./domain/cloudflare-reads.mjs";
 import routes from "./.home-guides/routes.json";
 import terms from "./.home-guides/terms.json";
@@ -7,6 +8,7 @@ const searches = new Map(terms.map((term, i) => ["/api/search/common/" + encodeU
 
 export default {
   async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === "/api/public/changes") return publicChanges(request, env.PUBLISHED);
     if (env.ASSETS && !env.TFT_RENDERING) {
       const path = snapshot(request, env, guides, searches);
       if (path) {

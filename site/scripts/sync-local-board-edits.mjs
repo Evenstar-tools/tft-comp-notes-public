@@ -146,12 +146,21 @@ function writeSnapshot(path, original, snapshot) {
   }
 }
 
-function main() {
+async function main() {
   const { values } = parseArgs({ options: {
-    database: { type: "string" }, "owner-export": { type: "string" }, apply: { type: "boolean" }, help: { type: "boolean" },
+    pilot: { type: "boolean" }, database: { type: "string" }, "owner-export": { type: "string" }, apply: { type: "boolean" }, help: { type: "boolean" },
   } });
   if (values.help) {
+    console.log("node scripts/sync-local-board-edits.mjs --pilot  只读核对本地试点游客入口");
     console.log("node scripts/sync-local-board-edits.mjs (--database <本地 SQLite 路径> | --owner-export <线上发布备份路径>) [--apply]");
+    return;
+  }
+  if (values.pilot) {
+    if (values.apply || values.database || values["owner-export"]) throw Error("试点预检只读取公开变更，不能混用写入或私有来源。");
+    const { inspectBoard } = await import("../pilot/preflight.mjs");
+    const result = await inspectBoard("http://127.0.0.1:19787");
+    console.log(JSON.stringify({ ...result, applied: false }));
+    if (result.status === "conflict") process.exitCode = 2;
     return;
   }
   const online = values["owner-export"];
@@ -179,7 +188,7 @@ function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    main();
+    await main();
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
