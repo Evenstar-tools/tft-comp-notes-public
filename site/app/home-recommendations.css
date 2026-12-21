@@ -21,6 +21,31 @@
 .home-patch-recommendations { display: grid; gap: 14px; }
 .home-patch-groups { display: grid; gap: inherit; }
 .home-patch-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+.home-rec-controls, .home-rec-modes { display: inline-flex; align-items: center; }
+.home-rec-controls { gap: 2px; }
+.home-rec-modes {
+  gap: 2px; padding: 3px; background: var(--raised);
+  border: 1px solid var(--line); border-radius: 8px;
+}
+.home-rec-modes button, .home-rec-info {
+  display: inline-flex; justify-content: center; align-items: center; border: 0; border-radius: 5px;
+  min-height: 30px; padding: 0 10px; background: transparent; color: var(--muted); font-size: .875rem;
+  font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.home-rec-info { min-width: 30px; padding: 0; }
+.home-rec-modes button:hover, .home-rec-info:hover { background: var(--panel); color: var(--accent); }
+.home-rec-modes button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.home-rec-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.home-rec-fallback { color: var(--muted); font-size: .875rem; }
+@media (max-width: 999px) {
+  .home-rec-modes button, .home-rec-info { min-height: 36px; }
+  .home-patch-meta .home-rec-controls { flex-basis: 100%; }
+}
+@media (max-width: 580px) {
+  .home-rec-controls { margin-bottom: 4px; }
+  .home-rec-modes { flex: 1; }
+  .home-rec-modes button { flex: auto; font-size: .8125rem; padding-inline: 3px; }
+}
 .home-patch-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-start: auto; }
 .home-patch-jumps a {
   display: inline-flex; min-height: 30px; align-items: center; padding-inline: 8px; border-radius: 5px;
@@ -385,6 +410,15 @@
   background: color-mix(in srgb, var(--panel), var(--accent) 6%);
 }
 .home-guide-library :is(.guide-result, tr) a[data-home-selected] { outline: none; }
+/* Reserve the whole sample button above the two compact comparison rows. */
+@container recommendation-group (width < 44rem) {
+  .home-patch-card-link:has(.home-rec-comparison) .home-patch-title { min-height: 46px; align-content: flex-start; }
+}
+.home-rec-comparison {
+  grid-area: 2 / 2; display: grid; align-self: center; justify-items: end; gap: 2px;
+  font-variant-numeric: tabular-nums; font-size: .8125rem; color: var(--muted);
+}
+.home-rec-comparison b { color: var(--text); font-weight: 600; }
 .rec-loadout { display: none; }
 .home-guide-library .home-patch-sample { background: transparent; border: 0; padding-inline: 0; }
 .home-guide-library .home-patch-card > .home-patch-mean { font-variant-numeric: tabular-nums; }
@@ -446,6 +480,7 @@
   [data-reader] .home-patch-card .home-patch-avatars { gap: 7px; }
   [data-reader] .home-patch-avatar > img { width: 42px; height: 42px; border-radius: 7px; }
   [data-reader] .home-patch-avatar > small { font-size: .8125rem; }
+  [data-reader] .home-patch-card-link:has(.rec-loadout) .home-rec-comparison { display: none; }
   [data-reader] .rec-loadout {
     grid-area: 2 / 2;
     align-self: end;

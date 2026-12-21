@@ -187,7 +187,7 @@ export function formatBoardStats(board) {
   out.push("", `数据批次：体系 ${batches.family.patch}/${batches.family.build}（模型 ${batches.family.model}）更新于 ${time(batches.family.updatedAt)}；` +
     `逐盘 ${batches.placement.patch}/${batches.placement.build} ${batches.placement.window} 采样 ${batches.placement.date}；主C配装更新于 ${time(batches.carries.updatedAt)}`);
   out.push("", home.onHome
-    ? `首页推荐：已入榜 · ${home.cards.map(card => `${card.group} 组${card.tier ? ` · 评级 ${card.tier}` : ""} · ${card.sample} · 均名 ${card.meanText ?? "—"} · ${card.gamesText ?? "—"} 场`).join("；")}`
+    ? `首页推荐：已入榜 · ${home.cards.map(card => `${card.group} 组${card.tier ? ` · ${card.tierSource === "data" ? "数据" : "站主"}评级 ${card.tier}` : ""} · ${card.sample} · 均名 ${card.meanText ?? "—"} · ${card.gamesText ?? "—"} 场`).join("；")}`
     : "首页推荐：未入榜");
   if (home.decision) {
     const decision = home.decision;
@@ -235,7 +235,7 @@ export function formatHome(home) {
   if (home.previousBuild) out.push("注意：当前批次还没就绪，首页正在用上一版数据。");
   for (const group of home.groups) {
     out.push("", `■ ${group.label}（${group.cards.length} 张）`, table(group.cards, [
-      ["评级", row => row.tier], ["阵容", row => row.title, 24], ["棋盘", row => row.board, 22], ["均名", row => row.meanText],
+      [home.mode === "auto" ? "数据评级" : "站主评级", row => row.tier], ["阵容", row => row.title, 24], ["棋盘", row => row.board, 22], ["均名", row => row.meanText],
       ["场数", row => row.gamesText], ["样本", row => row.sample], ["短链", row => row.url],
     ]));
   }

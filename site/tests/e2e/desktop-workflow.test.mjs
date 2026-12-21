@@ -54,9 +54,34 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
     assert.equal(columns, 3, "桌面首页推荐应一行三套");
 
     const homeSearch = page.getByRole("searchbox", { name: "搜索阵容" });
+    if (await page.getByRole("group", { name: "推荐方式" }).count()) {
+      // A public Worker serves the unfiltered snapshot even on a mode deep link.
+      await page.route("**/?rec=top4", route => route.continue({ url: new URL("/", route.request().url()).href }));
+      // The final slots can change with every batch and differ between modes.
+      await page.getByRole("button", { name: "稳前四" }).click();
+      await page.waitForURL(url => url.searchParams.get("rec") === "top4");
+      const target = await page.locator("article.home-patch-card").last().getAttribute("id");
+      await page.getByRole("button", { name: "综合推荐" }).click();
+      await page.waitForURL(url => !url.searchParams.has("rec"));
+      await goto(page, "/?rec=top4#" + target);
+      await page.getByRole("button", { name: "稳前四", pressed: true }).waitFor();
+      await page.waitForFunction(id => document.getElementById(id)?.getBoundingClientRect().top < innerHeight, target);
+      assert.equal(new URL(page.url()).hash, "#" + target);
+      await page.setViewportSize({ width: 390, height: 844 });
+      const overlaps = await page.locator(".home-patch-card").evaluateAll(cards => cards.some(card => {
+        const mean = card.querySelector(".home-patch-mean");
+        const comparison = card.querySelector(".home-rec-comparison");
+        return mean && comparison && mean.getBoundingClientRect().bottom > comparison.getBoundingClientRect().top;
+      }));
+      assert.equal(overlaps, false, "场次不得压到两项补充数据");
+      await page.setViewportSize({ width: 1366, height: 768 });
+    }
     await homeSearch.fill("寒冰");
     const guides = page.locator("a.guide-result-main:visible");
     await guides.nth(1).waitFor();
+    assert.equal(await homeSearch.inputValue(), "寒冰");
+    assert.equal(new URL(page.url()).hash, "");
+    assert.ok(await homeSearch.evaluate(input => document.activeElement === input));
     for (const [key, index] of [["ArrowDown", 0], ["ArrowDown", 1], ["ArrowUp", 0], ["ArrowDown", 1]]) {
       await homeSearch.press(key);
       assert.deepEqual(await guides.evaluateAll(links => links.flatMap((link, i) =>

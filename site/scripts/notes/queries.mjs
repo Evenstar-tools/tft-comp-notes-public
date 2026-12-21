@@ -396,7 +396,7 @@ export async function homeRecommendations(site) {
       return {
         group: groupLabel(site, card.group),
         groupId: card.group,
-        tier: card.tier,
+        tier: card.tier, tierSource: card.tier ? card.dataMode ? "data" : "owner" : undefined,
         title: mod.traitNames.displayGuideName(card.title),
         sectionId: section?.id,
         teamId: card.team.id,
@@ -425,6 +425,7 @@ export async function homeRecommendations(site) {
       patch: { label: site.data.currentPatch.label, build: site.data.currentPatch.build },
       familyBatch: { patch: site.data.familyStats.patch, updatedAt: site.data.familyStats.updatedAt },
       previousBuild: captured.previousBuild ?? false,
+      mode: captured.mode,
       total: cards.length,
       groups,
       cards,

@@ -34,6 +34,8 @@ test("guest-only reads survive stale cookies, HEAD probes and client-side select
   }
   assert.equal(lookup("/", { method: "HEAD" }), home);
   assert.equal(lookup("/?q=金克丝&sort=mean&direction=asc"), home);
+  assert.equal(lookup("/?rec=win&rating=A"), home);
+  assert.equal(lookup("/?rec=manual&rec=top4"), undefined);
   assert.equal(lookup("/?sort=category&cost=4"), "/_tft/read/home/archive.html");
   assert.equal(lookup("/heroes?unit=jinx"), "/_tft/library/heroes.html");
   assert.equal(lookup("/traits?trait=hyperpop"), "/_tft/library/traits.html");

@@ -65,7 +65,7 @@ export function snapshot(request, env, guides, searches) {
   if (pathname === "/combos") return "/_tft/read/tools/combos.html";
   if (pathname === "/" && publicOnly) {
     // GuideList applies these filters from the address bar using its history navigation logic.
-    for (const key of ["q", "scope", "exclude", "rating", "category", "cost", "style", "limit",
+    for (const key of ["q", "scope", "exclude", "rec", "rating", "category", "cost", "style", "limit",
       "metric", "direction", "fromItem", "layout", "trend"]) {
       if (params.getAll(key).length === 1) params.delete(key);
     }
