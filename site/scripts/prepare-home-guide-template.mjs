@@ -12,7 +12,7 @@ async function prepareHomeGuideTemplate() {
   const { guideSectionWithCurrentNames, isEditorialSection } = await import("../domain/guide-reading.ts");
   const { readableSection, sectionTeams } = await import("../domain/document-flow.ts");
   const { groupGuides } = await import("../domain/guide-families.ts");
-  const { boardPublicSlugFor, guidePublicSlug } = await import("../domain/guide-slugs.ts");
+  const { boardPublicSlugFor, guidePublicSlug, guideBoardSearchAliases } = await import("../domain/guide-slugs.ts");
   const { resolveGuideRequest } = await import("../domain/legacy-guide-redirects.ts");
   const { isVersionUpdate } = await import("../domain/version-updates.ts");
   const snapshot = JSON.parse(await readFile("data/public-preview.json", "utf8"));
@@ -34,22 +34,28 @@ async function prepareHomeGuideTemplate() {
   // concrete public destinations may use ISR. An unqualified family link
   // can redirect to a sibling as rankings change, so resolve it live.
   const routes = [];
+  const guideTerms = [];
   for (const { sections } of groupGuides(publication.sections, publication.season, () => undefined)) {
     for (const section of sections) {
       if (!templates[section.id]) continue;
       const slug = guidePublicSlug(section.id);
+      guideTerms.push(section.title);
       const resolve = team => resolveGuideRequest(slug, team, publication.sections);
       if (sections.length === 1 && resolve()?.section === section) routes.push(slug);
       for (const { id } of sectionTeams(section)) {
         const team = boardPublicSlugFor(section, id);
-        if (resolve(team)?.teamId === id) routes.push(slug + "/" + team);
+        if (resolve(team)?.teamId === id) {
+          routes.push(slug + "/" + team);
+          guideTerms.push(...guideBoardSearchAliases(section.id, id));
+        }
       }
     }
   }
-  // The client receives only a bounded set of public game names, never
+  // Only use published names and authored search aliases, never
   // search history or an author's editable guide index.
   const terms = [...new Set([...season.units, ...season.traits, ...season.items]
-    .map(entry => entry.name).filter(name => /^[\p{L}\p{N}· ]{1,32}$/u.test(name)))];
+    .map(entry => entry.name).concat(guideTerms)
+    .filter(name => typeof name === "string" && /^[\p{L}\p{N}· &＆]{1,32}$/u.test(name)))];
   const directory = ".home-guides";
   await mkdir(directory, { recursive: true });
   for (const [name, value] of [["template", templates], ["terms", terms], ["routes", routes]]) {

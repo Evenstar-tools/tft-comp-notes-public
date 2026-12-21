@@ -52,6 +52,33 @@ test("guest-only reads survive stale cookies, HEAD probes and client-side select
   assert.equal(lookup("/api/hero-guides?unit=jinx"), "/_tft/source/hero-jinx.json");
 });
 
+test("retired boards and stray library filters keep their public reading paths", () => {
+  const legacy = cloudflareGuideRoutes(["hyperpop-ziggs/lv6", "choreo-ahri/lv8-flex"]);
+  for (const [slug, team] of [["hyperpop-ziggs", "lv5"], ["hyperpop-ziggs", "lv9-4-lead"],
+    ["hyperpop-ziggs", "lv6-4-lead"], ["choreo-ahri", "95-lv9"]]) {
+    const req = new Request("https://example.test/guides/" + slug + "?team=" + team + "&from=%2Fitems");
+    assert.equal(snapshot(req, {}, legacy, new Map()), "/_tft/read/guide/" + slug + "/" + team + ".html");
+    assert.ok(!cloudflareGuideRoutes([]).has(slug + "/" + team));
+  }
+  assert.equal(lookup("/?sort=category&view=component"), "/_tft/read/home/archive.html");
+  assert.equal(lookup("/?fromItem=x&unit=jinx&sort=mean&view=all"), "/_tft/read/home/home.html");
+  assert.equal(lookup("/guides/hyperpop-ziggs?team=lv6&from=%2Fitems&view=all&unit=jinx&fromItem=x"),
+    "/_tft/read/guide/hyperpop-ziggs/lv6.html");
+  assert.equal(lookup("/?view=component&view=tier-wall"), undefined);
+  assert.equal(lookup("/guides/hyperpop-ziggs?team=lv5&stage=late"), undefined);
+});
+
+test("only the public editor shell accepts browser-owned combo parameters", () => {
+  const editor = "/editor?combo=x&plan=y&from=%2Fcombos";
+  assert.equal(lookup(editor), "/_tft/read/tools/editor.html");
+  assert.equal(lookup(editor, {method: "HEAD"}), "/_tft/read/tools/editor.html");
+  for (const key of ["team", "copy", "guideBoard", "combo", "_rsc", "ownerEdit", "unknown"]) {
+    assert.equal(lookup(editor + "&" + key + "=a"), undefined, key);
+  }
+  assert.equal(lookup(editor, {headers: {rsc: "1"}}), undefined);
+  assert.equal(lookup(editor, {}, {DATABASE_URL: "configured"}), undefined);
+});
+
 test("actions, Flight, unrecognized and server-dependent parameters still reach the app", () => {
   for (const headers of [{ authorization: "test" }, { rsc: "1" }, { "next-router-state-tree": "[]" },
     { "next-action": "a" }, { accept: "text/x-component" }]) assert.equal(lookup("/", { headers }), undefined);
