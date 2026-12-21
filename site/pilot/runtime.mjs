@@ -38,11 +38,11 @@ export async function compile(ui = true) {
 const types = { ".css": "text/css", ".html": "text/html", ".js": "application/javascript",
   ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml",
   ".woff2": "font/woff2", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".avif": "image/avif" };
-function assets(admin) {
+export function assets(admin, directory) {
   return async request => {
     const path = new URL(request.url).pathname;
-    const root = admin && path === "/index.html" ? "pilot" :
-      admin && ["/app.js", "/app.css"].includes(path) ? output : "out/position-preview/client";
+    const root = directory ?? (admin && path === "/index.html" ? "pilot" :
+      admin && ["/app.js", "/app.css"].includes(path) ? output : "out/position-preview/client");
     const filename = resolve(root, "." + path);
     const mime = types[extname(filename)];
     if (!mime || !filename.startsWith(resolve(root) + sep)) return new Response(null, { status: 404 });

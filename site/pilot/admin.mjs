@@ -7,7 +7,7 @@ const hours = 8;
 const encode = value => new TextEncoder().encode(value);
 const token = () => crypto.randomUUID() + crypto.randomUUID();
 const cookieValue = (id, age) => cookie + "=" + id + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + age;
-function json(data, status = 200, session) {
+export function json(data, status = 200, session) {
   return Response.json(data, { status, headers: {
     "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     ...(session !== undefined && { "Set-Cookie": cookieValue(session, session ? hours * 3600 : 0) }),
@@ -20,7 +20,7 @@ async function opaque(env, value) {
   return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, encode(value)))));
 }
 
-async function body(request) {
+export async function body(request) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" ||
       Number(request.headers.get("content-length")) > 32000) throw new Problem(400, "请求格式不符。");
   const reader = request.body?.getReader();
@@ -77,37 +77,16 @@ async function route(request, env) {
     const html = path === "/" || pilotLink(path + url.search);
     if (!html && path !== "/favicon.svg" && !/^\/(app\.(js|css)|(?:images|assets|art|icons|tft|data|static|media)\/[a-zA-Z0-9_./%-]+\.(?:png|webp|svg|jpg|avif))$/.test(path))
       throw new Problem(404, "目前仅试用爵士金克丝八级盘。");
-    const asset = await env.ASSETS.fetch(new URL(html ? "/index.html" : path, url).href);
-    const headers = new Headers(asset.headers);
-    headers.set("Cache-Control", "private, no-store");
-    headers.set("Referrer-Policy", "no-referrer");
-    headers.set("X-Robots-Tag", "noindex, nofollow");
-    headers.set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' " + env.GUEST_ORIGIN);
-    return new Response(asset.body, { status: asset.status, headers });
+    return serve(request,env,html);
   }
-  const db = env.DB;
-  if (!db || !env.BOARD || !(env.SESSION_SECRET?.length >= 32) || !(env.OWNER_ACCESS_CODE?.length >= 20))
-    throw new Problem(503, "管理站未启用。");
-  if (url.search || !["GET", "POST"].includes(request.method)) throw new Problem(405, "不支持该请求。");
-  if (request.method === "POST") {
-    if (request.headers.get("Origin") !== env.ADMIN_ORIGIN) throw new Problem(403, "请在管理站内操作。");
-    if (path === "/api/login") return login(request, env, db);
-  }
-  const value = (request.headers.get("Cookie") ?? "").split(/;\s*/).find(c => c.startsWith(cookie + "="))?.slice(cookie.length + 1);
-  const id = value && await opaque(env, "session:" + value);
-  const user = id && await db.prepare("SELECT csrf FROM sessions WHERE id=? AND expires>?").bind(id, Date.now()).first();
-  if (request.method === "GET" && path === "/api/session") return json({ signedIn: !!user });
-  if (!user) throw new Problem(401, "请登录管理站。");
+  if(!env.BOARD)throw new Problem(503,"试点未配置。");
+  const auth=await authenticate(request,env);
+  if(auth instanceof Response)return auth;
+  const {user}=auth,db=env.DB;
   const board = JSON.parse(env.BOARD);
   if (request.method === "GET" && path === "/api/pending-sample") return json({ job: await pendingSample(db, board) });
   if (request.method === "GET" && path === "/api/state")
     return json({ ...await state(db, board), csrf: user.csrf, guest: env.GUEST_ORIGIN, writable: env.WRITES_DISABLED !== "1" });
-  if (request.method !== "POST" || request.headers.get("X-CSRF-Token") !== user.csrf)
-    throw new Problem(403, "登录已变更，请重新登录。");
-  if (path === "/api/logout") {
-    await db.prepare("DELETE FROM sessions WHERE id=?").bind(id).run();
-    return json({}, 200, "");
-  }
   if (path === "/api/save" && env.WRITES_DISABLED !== "1") return json(await save(db, board, await body(request)));
   throw new Problem(403, "当前操作未开放。");
 }
@@ -121,3 +100,39 @@ export default {
     }
   },
 };
+
+export async function serve(request,env,html) {
+  const url=new URL(request.url),path=url.pathname;
+    const asset = await env.ASSETS.fetch(new URL(html ? "/index.html" : path, url).href);
+    const headers = new Headers(asset.headers);
+    headers.set("Cache-Control", "private, no-store");
+    headers.set("Referrer-Policy", "no-referrer");
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+    headers.set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' " + env.GUEST_ORIGIN);
+    return new Response(asset.body, { status: asset.status, headers });
+}
+
+export async function authenticate(request,env) {
+  const url=new URL(request.url),path=url.pathname;
+  const db = env.DB;
+  if (!db || !(env.SESSION_SECRET?.length >= 32) || !(env.OWNER_ACCESS_CODE?.length >= 20))
+    throw new Problem(503, "管理站未启用。");
+  if (url.search || !["GET", "POST"].includes(request.method)) throw new Problem(405, "不支持该请求。");
+  if (request.method === "POST") {
+    if (request.headers.get("Origin") !== env.ADMIN_ORIGIN) throw new Problem(403, "请在管理站内操作。");
+    if (path === "/api/login") return login(request, env, db);
+  }
+  const value = (request.headers.get("Cookie") ?? "").split(/;\s*/).find(c => c.startsWith(cookie + "="))?.slice(cookie.length + 1);
+  const id = value && await opaque(env, "session:" + value);
+  const user = id && await db.prepare("SELECT csrf FROM sessions WHERE id=? AND expires>?").bind(id, Date.now()).first();
+  if (request.method === "GET" && path === "/api/session") return json({ signedIn: !!user });
+  if (!user) throw new Problem(401, "请登录管理站。");
+  if (request.method === "GET") return {user};
+  if ( request.headers.get("X-CSRF-Token") !== user.csrf)
+    throw new Problem(403, "登录已变更，请重新登录。");
+  if (path === "/api/logout") {
+    await db.prepare("DELETE FROM sessions WHERE id=?").bind(id).run();
+    return json({}, 200, "");
+  }
+  return {user};
+}

@@ -317,7 +317,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
                   <div className="home-patch-title">
                     <h3 id={labelId + "-title"}>{title}</h3>
                     {shownStrategy && <span id={labelId + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
-                    {pending && <span className="home-patch-strategy">战绩待更新</span>}
+                    {pending && <span className="home-patch-strategy">{team.pilotApplied?.summary ?? "战绩待更新"}</span>}
                     {!pending && overviewTier && !ratingId && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
                   </div>
                   {carry && !!loadout?.length && !edit && <div className="rec-loadout" id={labelId + "-carry"} aria-label={carry.name + "出装 " + loadout.map(item => item.name).join("、")} role="group">

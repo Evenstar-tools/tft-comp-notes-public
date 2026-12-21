@@ -366,7 +366,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const matchingFamily = familyRows.filter(row => row.boards.some(board => board.id === team.id) && familyRosterMatches(row.stat, team));
   const managedStageStats = section.webStageStats?.[team.id];
   const overall = managedStageStats === undefined && !fixedStatsOnly && matchingFamily.length === 1 ? matchingFamily[0].stat : undefined;
-  const showMatchStats = mainBoardActive && !showFlex && managedStageStats !== false;
+  const showMatchStats = !(team.pilotApplied && team.publishedRosterNeedsReview) && mainBoardActive && !showFlex && managedStageStats !== false;
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
   const stageSample = managedStageStats && teamPlacement(team, section, "fixed");
   // A same-level swap can have its own all-level sample while sharing the entry route.
@@ -697,7 +697,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
             {variantCondition && <small className="guide-variant-condition">{displayTraitNames(variantCondition)}</small>}
           </span>
           {current && team.pilotApplied && team.publishedRosterNeedsReview
-            ? <small>战绩待更新</small> : (!launchStats || family || core) && optionStats(sample, scope, source)}
+            ? <small>{team.pilotApplied.summary ?? "战绩待更新"}</small> : (!launchStats || family || core) && optionStats(sample, scope, source)}
         </>;
         const promote = canPublishPage && ownerEditor.editing && ownerEditor.working && board && system !== mainSystem &&
           (guidePrimaryOption(section, board.id) ?? system.boardIds.map(id => guidePrimaryOption(section, id)).find(Boolean));
@@ -1015,7 +1015,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   </section>;
 
   return <>{live.note && <p role="status">{live.note}</p>}{renderHeader?.(team, detailView && !live.pending ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
-    {team.pilotApplied && team.publishedRosterNeedsReview && <p role="status">战绩待更新 · 阵容或定阵条件已调整</p>}
+    {team.pilotApplied && team.publishedRosterNeedsReview && <p role="status">{team.pilotApplied.stats ?? "战绩待更新 · 阵容或定阵条件已调整"}</p>}
     <OwnerEditBar editor={ownerEditor} />
     <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(editBoard)}
       section={section} board={editBoard} data={season} />

@@ -98,7 +98,7 @@ export interface Team extends BoardSetup {
   conditions?: TeamCondition[];
   guideConditions?: TeamCondition[];
   boardOverrideConflict?: true;
-  pilotApplied?: { version: number; opening?: string; rhythm?: string };
+  pilotApplied?: { version: number; opening?: string; rhythm?: string; stats?: string; summary?: string };
   publishedRosterChanged?: true;
   publishedRosterNeedsReview?: true;
 }

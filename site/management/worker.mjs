@@ -1,0 +1,83 @@
+import { WorkerEntrypoint } from "cloudflare:workers";
+import { body, json, authenticate, serve } from "../pilot/admin.mjs";
+import { Problem } from "../pilot/storage.mjs";
+import { manageState, manageSave, context, feed } from "./records.mjs";
+import { collect, queryFor, drain } from "./sample.mjs";
+import schema from "../pilot/schema.sql";
+
+let initialized;
+async function ready(env) {
+  if(!env.DB||!env.SESSION_SECRET||!env.OWNER_ACCESS_CODE) throw new Problem(503,"暂未开放登录。");
+  initialized??=env.DB.batch(schema.split(";").map(s=>s.trim()).filter(Boolean).map(s=>env.DB.prepare(s)))
+    .catch(e=>{initialized=undefined;throw e});
+  await initialized;
+}
+
+// Only this read-only class is bound on the visitor Worker.
+export class PublishedGuides extends WorkerEntrypoint {
+  async releases(edition) {
+    if(this.env.READS_DISABLED==="1"||edition!=="s19-live") throw Error("unavailable");
+    await ready(this.env);
+    return feed(this.env.DB,edition);
+  }
+}
+
+async function source(env,file) {
+  const path="/_tft/source/"+file+".json";
+  const r=env.LOCAL_SOURCE==="1" ? await env.ASSETS.fetch(env.ADMIN_ORIGIN+path) :
+    await fetch(env.GUEST_ORIGIN+path,{redirect:"manual",signal:AbortSignal.timeout(5000),cache:"no-store"});
+  if(!r.ok||!r.headers.get("content-type")?.includes("json")) throw new Problem(503,"公开底稿尚未就绪，请稍后再试。");
+  return r.json();
+}
+
+async function route(req,env,ctx) {
+  const url=new URL(req.url),path=url.pathname;
+  if(url.origin!==env.ADMIN_ORIGIN) throw new Problem(403,"入口无效。");
+  if(req.method==="GET"&&!path.startsWith("/api/")){
+    if(path!=="/"&&!/^\/guides\/[a-zA-Z0-9_-]+\/?$/.test(path)&&!/^\/(favicon.svg|app\.(css|js)|assets\/[\w./%-]+\.(jpg|webp|avif|svg|png))$/.test(path))
+      throw new Problem(404,"找不到该页面。");
+    return serve(req,env,path.startsWith("/guides/")||path==="/");
+  }
+  await ready(env);
+  const auth=await authenticate(req,env);
+  if(auth instanceof Response)return auth;
+  const {user}=auth;
+  if(path==="/api/boards"&&req.method==="GET") return json(await source(env,"index"));
+  const m=/^\/api\/(state|save|retry|check)\/([\w-]{1,110})$/.exec(path);
+  if(!m)throw new Problem(404,"找不到该入口。");
+  const id=m[2], db=env.DB;
+  const b=await source(env,"board-"+id);
+  if(b.id!==id||!b.scope)throw new Problem(409,"公开底稿已更新。");
+  const current=await context(db,b);
+  if(req.method==="GET"&&m[1]==="state")
+    return json({...await manageState(db,current),csrf:user.csrf,guest:env.GUEST_ORIGIN,writable:env.WRITES_DISABLED!=="1"});
+  // Authenticated read-only verification against the deployed cohort. Never publish a fixture.
+  if(req.method==="POST"&&m[1]==="check"){
+    const {current:record}=await manageState(db,current);
+    if(record.conflict)throw new Problem(409,"请先处理底稿冲突。");
+    const query=queryFor(b,record.layout,await source(env,"cohort"));
+    return json(await collect(query));
+  }
+  if(req.method==="POST"&&env.WRITES_DISABLED!=="1"){
+    if(m[1]==="save"){
+      const input=await body(req);
+      const result=await manageSave(db,current,input,input.action==="draft"?null:await source(env,"cohort"));
+      if(result.queued)ctx.waitUntil(drain(db,id));
+      return json(result);
+    }
+    if(m[1]==="retry"){ctx.waitUntil(drain(db,id));return json({ok:true});}
+  }
+  throw new Problem(403,"未开放操作。");
+}
+
+export default {
+  async fetch(req,env,ctx) {
+    try{return await route(req,env,ctx)}
+    catch(e){return e instanceof Problem?json({error:e.message},e.status):json({error:"本次操作未核实，请保留修改后重试。"},503)}
+  },
+  async scheduled(_event,env){
+    if(env.WRITES_DISABLED==="1")return;
+    await ready(env);
+    await drain(env.DB);
+  }
+};

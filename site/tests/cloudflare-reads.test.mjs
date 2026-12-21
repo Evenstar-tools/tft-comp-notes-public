@@ -46,6 +46,10 @@ test("guest-only reads survive stale cookies, HEAD probes and client-side select
   assert.equal(lookup("/api/session"), "/_tft/session.json");
   assert.equal(lookup("/api/session", {}, { DATABASE_URL: "configured" }), undefined);
   assert.equal(lookup("/api/trait-guides"), "/_tft/trait-guides.json");
+  assert.equal(lookup("/read/guide/hyperpop-ziggs/lv6"), "/_tft/read/guide/hyperpop-ziggs/lv6.html");
+  assert.equal(lookup("/api/item-guide-uses?item=TFT_Item_InfinityEdge"), "/_tft/source/uses-TFT_Item_InfinityEdge.json");
+  assert.equal(lookup("/api/item-guide-uses/TFT_Item_InfinityEdge"), "/_tft/source/packed-TFT_Item_InfinityEdge.json");
+  assert.equal(lookup("/api/hero-guides?unit=jinx"), "/_tft/source/hero-jinx.json");
 });
 
 test("actions, Flight, unrecognized and server-dependent parameters still reach the app", () => {

@@ -63,6 +63,26 @@
 .pilot .compare-text b {margin-right:8px;color:var(--text);}
 .pilot .deltas {max-height:120px;overflow:auto;}
 .pilot .deltas span {font-size:13px;overflow-wrap:anywhere;}
+.pilot .board-picker {display:flex; align-items:center; gap:10px;margin:0 auto 0 20px;min-width:0}
+.pilot .board-picker select,.pilot .board-picker input {background:var(--panel);color:var(--text);padding:9px 12px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.pilot .board-picker select {max-width:250px;min-width:0}
+.pilot .board-picker dialog {width:min(580px,94vw);padding:0;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:auto}
+.pilot .board-picker dialog::backdrop {background:#100b0755}
+.pilot .board-picker dialog>div {padding:20px}
+.pilot .board-picker header {display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:12px}
+.pilot .board-picker input {width:100%}
+.pilot .board-picker p {font-size:13px;color:var(--muted);padding:10px 0}
+.pilot .switch-confirm {width:min(510px,94vw);margin:auto;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.pilot .switch-confirm::backdrop {background:#100b0755}
+.pilot .switch-confirm p {margin:10px 0 20px;line-height:1.6}
+.pilot .switch-confirm footer {display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end}
+.pilot .switch-confirm footer>button:first-child {margin-right:auto;color:var(--muted);padding:8px 6px;border:none;background:transparent}
+.pilot .switch-confirm footer>button:first-child:hover {text-decoration:underline;color:var(--text)}
+.pilot .board-menu {max-height:min(50dvh,420px);overflow:auto;overscroll-behavior:contain}
+.pilot .board-menu button {width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;padding:12px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.pilot .board-menu button:is(:hover,[aria-current=true]) {background:var(--raised);color:var(--accent)}
+.pilot .board-menu span {color:var(--muted)}
+@media(max-width:900px){.pilot .pilot-title{display:flex;flex-wrap:wrap;gap:8px}.pilot .board-picker{order:3;margin:0;width:100%}.pilot .board-picker select{flex:1}}
 @media(max-width:1110px) {
  .pilot main,.pilot-head > div{width:calc(100% - 32px);}
  .pilot .pilot-grid {grid-template-columns:minmax(0,1.22fr) minmax(390px,1fr);gap:12px;}

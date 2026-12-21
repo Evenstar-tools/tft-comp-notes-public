@@ -22,6 +22,14 @@ const worker = await unstable_dev(dist + "/server/" + built.main, {
 
 let saved = 0;
 async function save(input, name, term, mayRedirect = false) {
+  try { return await renderRead(input,name,term,mayRedirect); }
+  catch(error) {
+    if (error.cause?.code !== "UND_ERR_SOCKET") throw error;
+    // The local renderer can close a keep-alive socket mid-stream. No file has been written yet.
+    return renderRead(input,name,term,mayRedirect);
+  }
+}
+async function renderRead(input, name, term, mayRedirect) {
   const res = await worker.fetch(input, { redirect: "manual" });
   // A family can redirect to a sibling. Omit its file so the original URL,
   // including the validated return link, reaches the application in that case.
@@ -77,6 +85,10 @@ try {
   // Bound the number of simultaneous HTML streams on small build machines.
   for (let i = 0; i < pages.length; i += 10) {
     await Promise.all(pages.slice(i, i + 10).map(render));
+  }
+  if (process.env.TFT_POSITION_PREVIEW !== "1") {
+    const { writeBoards } = await import("../management/catalog.mjs");
+    await writeBoards(dist + "/client/_tft/source");
   }
   console.log("Cloudflare public reads:", saved);
 } finally {

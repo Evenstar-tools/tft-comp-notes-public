@@ -8,7 +8,14 @@ const searches = new Map(terms.map((term, i) => ["/api/search/common/" + encodeU
 
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname === "/api/public/changes") return publicChanges(request, env.PUBLISHED);
+    const url=new URL(request.url);
+    if(url.pathname==="/api/public/changes"){
+      if(!env.LIVE) return publicChanges(request, env.PUBLISHED);
+      const headers={"Cache-Control":"no-store","Content-Type":"application/json","Access-Control-Allow-Origin":"https://admin.tftnotes.com"};
+      if(request.method!=="GET" || url.search!=="?edition=s19-live")return new Response("{}",{status:400,headers});
+      try {return new Response(await env.LIVE.releases("s19-live"),{headers});}
+      catch {return new Response("{}",{status:503,headers});}
+    }
     if (env.ASSETS && !env.TFT_RENDERING) {
       const path = snapshot(request, env, guides, searches);
       if (path) {

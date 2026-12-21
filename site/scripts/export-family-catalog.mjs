@@ -23,14 +23,15 @@ const resolver = registerHooks({
 });
 const [
   { season }, { sectionTeams }, { guideCatalog }, { guideSectionWithCurrentNames }, { sameEdition },
-  { refreshWebDetails }, { includeRerollBoards }, { migrateS19GuideSnapshot }, { boardInstruments, boardReadbackCell },
+  { refreshWebDetails }, { includeRerollBoards }, { migrateS19GuideSnapshot }, { boardInstruments, boardReadbackCell }, { heroGuideIndex }, { itemUseIndex },
 ] = await Promise.all([
   import("../data/index.ts"), import("../domain/document-flow.ts"), import("../domain/guide-catalog.ts"),
   import("../domain/guide-reading.ts"), import("../domain/version-updates.ts"), import("../server/guide-details.ts"),
   import("../server/reroll-guides.ts"), import("../server/s19-guide-cleanup.ts"), import("../domain/board-instruments.ts"),
+  import("../domain/hero-guides.ts"), import("../domain/item-use-index.ts"),
 ]).finally(() => resolver.deregister());
 
-export { season as currentGuideSeason };
+export { season as currentGuideSeason, heroGuideIndex, itemUseIndex };
 
 export function prepareFamilyPublication(snapshot, current = season) {
   const publication = includeRerollBoards(migrateS19GuideSnapshot(structuredClone(snapshot)), current);

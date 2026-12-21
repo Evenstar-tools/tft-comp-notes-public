@@ -4,7 +4,7 @@ import { itemMap, season, unitLabel, unitMap } from "@/data";
 import { makeItemSearchTerms } from "@/domain/item-search";
 import { ItemIcon } from "@/components/ItemIcon";
 import type { Piece, TeamCondition } from "@/domain/types";
-import { paragraphs, copyKeys, type Sheet } from "@/domain/pilot-content";
+import { paragraphs, type Sheet } from "@/domain/pilot-content";
 
 export const hero = (id: string) => {
   const u = unitMap.get(id);
@@ -20,7 +20,8 @@ const cell = (n:number) => "ABCD"[Math.floor(n/7)] + (n%7+1);
 function describe(rule: TeamCondition) {
   return "itemId" in rule ? [hero(rule.recipientId ?? ""),itemName(rule.itemId),rules[rule.kind]].join(" ") : rule.augmentId;
 }
-export function differences(a: Sheet, b: Sheet): string[] {
+type Fields=Record<string, readonly [string,string]>;
+export function differences(a: Sheet, b: Sheet, fields:Fields=paragraphs): string[] {
   const out: string[] = [];
   for (const p of a.pieces) {
     const q = b.pieces.find(x => x.instanceId === p.instanceId);
@@ -35,17 +36,17 @@ export function differences(a: Sheet, b: Sheet): string[] {
       out.push(title + " " + (before.join("、") || "空位") + " → " + (after.join("、") || "空位"));
     }
   }
-  for (const k of copyKeys) if (a.copy[k] !== b.copy[k]) out.push("修改" + paragraphs[k][1]);
-  if (a.notes !== b.notes) out.push("修改八级盘说明");
+  for (const k of Object.keys(fields)) if (a.copy[k] !== b.copy[k]) out.push("修改" + fields[k][1]);
+  if (a.notes !== b.notes) out.push("修改本盘说明");
   if (JSON.stringify(a.conditions) !== JSON.stringify(b.conditions))
     out.push((a.conditions.map(describe).join("、") || "无条件") + " → " + (b.conditions.map(describe).join("、") || "无条件"));
   return out;
 }
 
-export function CompareText({ from, to }: { from: Sheet; to: Sheet }) {
+export function CompareText({ from, to, fields=paragraphs }: { from: Sheet; to: Sheet; fields?:Fields }) {
   const lines = [
-    ["八级盘说明",from.notes,to.notes],
-    ...copyKeys.map(k=>[paragraphs[k][1],from.copy[k],to.copy[k]]),
+    ["当前棋盘",from.notes,to.notes],
+    ...Object.keys(fields).map(k=>[fields[k][1],from.copy[k],to.copy[k]]),
   ].filter(([,a,b])=>a!==b);
   if (!lines.length) return null;
   return <details className="compare-text"><summary>对照文案修改（{lines.length} 处）</summary>
@@ -55,10 +56,11 @@ export function CompareText({ from, to }: { from: Sheet; to: Sheet }) {
   </details>;
 }
 
-export function Inspector({ sheet, choice, active, onSelect, onChange, onMode, history, blocked, preview }: {
-  sheet: Sheet; choice: string; active: Mode; onSelect: (id:string) => void; onChange: (s:Sheet) => void;
+export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, onChange, onMode, history, blocked, preview }: {
+  fields?:Fields; sheet: Sheet; choice: string; active: Mode; onSelect: (id:string) => void; onChange: (s:Sheet) => void;
   onMode: (tab:Mode) => void; history: ReactNode; blocked:boolean; preview:boolean;
 }) {
+  const noteLabel=fields===paragraphs?"八级盘说明":"本盘说明";
   const [term, setTerm] = useState("");
   const [kind, setKind] = useState<string>(active === "定阵条件" ? "artifact" : "completed");
   const [cost, setCost] = useState(0);
@@ -77,7 +79,7 @@ export function Inspector({ sheet, choice, active, onSelect, onChange, onMode, h
   const allowed = Object.entries(groups).filter(([name])=>!isRule || ["artifact","radiant","emblem","team-size"].includes(name));
   const items = season.items.filter(i=>allowed.some(([k])=>k===i.category) && (normalized
     ? searchTerms(i).some(n=>n?.toLowerCase().includes(normalized)) : i.category===kind));
-  const units = season.units.filter(u=>u.id!=="baron-nashor" && (!cost || u.cost===cost) && [u.name,u.nameEn,...u.aliases].some(n=>n.toLowerCase().includes(normalized)));
+  const units = season.units.filter(u=>(u.id==="baron-nashor")===(p.unitId==="baron-nashor") && (!cost || u.cost===cost) && [u.name,u.nameEn,...u.aliases].some(n=>n.toLowerCase().includes(normalized)));
   const worn = new Set(sheet.pieces.flatMap(x=>[x.unitId,x.alternate?.unitId]));
   function focus(id: string) { setSlot(undefined); setTerm(""); onSelect(id); }
   const tabs = <div className="edit-tabs" aria-label="编辑项目">{modes.map(tab=>
@@ -87,12 +89,12 @@ export function Inspector({ sheet, choice, active, onSelect, onChange, onMode, h
   return <div className="inspect">{tabs}
     {active==="历史" ? history : <fieldset disabled={blocked}>
       {active==="攻略文案" ? <div className="guide-fields">
-        <label>八级盘说明 <small>当前棋盘</small>
-          <textarea aria-label="八级盘说明" maxLength={300} rows={2} value={sheet.notes} onChange={e=>onChange({...sheet,notes:e.target.value})}/>
+        <label>{noteLabel} <small>当前棋盘</small>
+          <textarea aria-label={noteLabel} maxLength={300} rows={2} value={sheet.notes} onChange={e=>onChange({...sheet,notes:e.target.value})}/>
         </label>
         <p>下方段落由本篇攻略的各变阵共用</p>
-        {copyKeys.map(k=><label key={k}>{paragraphs[k][1]}
-          <textarea aria-label={paragraphs[k][1]} maxLength={300} rows={k==="step3"?4:3} value={sheet.copy[k]}
+        {Object.keys(fields).map(k=><label key={k}>{fields[k][1]}
+          <textarea aria-label={fields[k][1]} maxLength={300} rows={k==="step3"?4:3} value={sheet.copy[k]}
             onChange={e=>onChange({...sheet,copy:{...sheet.copy,[k]:e.target.value}})} />
         </label>)}
       </div> : <>

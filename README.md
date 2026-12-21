@@ -27,7 +27,7 @@ npm run check
 npx next build --webpack
 ```
 
-站主跨设备编辑需要初始化 libSQL 数据库和图片存储，并配置站主登录。所需环境变量见 `site/.env.example`。部署凭据通过 Makers 项目环境变量管理。
+[站主管理](site/management/README.md)通过独立 Worker 和 D1 提供跨设备编辑、草稿、发布和换人重采。旧版 libSQL 配置仅供原链路本地使用。
 
 ### Windows 附加工作树
 

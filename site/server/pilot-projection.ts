@@ -22,10 +22,11 @@ export function projectPublication(live: Publication, change: Change, season: Se
   return { ...live, sections: live.sections.map(s => s === section ? updated : s) };
 }
 
-function applySheet(section: Section, team: Team, base: Sheet, sheet: Sheet, data: Season, version:number, pending: boolean): Section {
+export function applySheet(section: Section, team: Team, base: Sheet, sheet: Sheet, data: Season, version:number, pending: boolean,
+  live?:{opening?:string;stats?:string;summary?:string}): Section {
   const update = (t: Team): Team => t.id !== team.id ? t : {
     ...t, pieces: sheet.pieces, notes: sheet.notes, ownerNotes: sheet.notes, conditions: sheet.conditions,
-    pilotApplied: { version, opening: base.copy.opening !== sheet.copy.opening ? sheet.copy.opening : undefined,
+    pilotApplied: { version, opening: base.copy.opening !== sheet.copy.opening ? sheet.copy.opening : undefined, ...live,
       rhythm: base.notes !== sheet.notes ? sheet.notes : undefined }, ...(pending && { publishedRosterChanged: true, publishedRosterNeedsReview: true }),
   };
   const texts = new Map<string,string>();
@@ -33,7 +34,7 @@ function applySheet(section: Section, team: Team, base: Sheet, sheet: Sheet, dat
   if (base.pieces.some((p,i) => p.unitId !== sheet.pieces[i].unitId || p.items.join() !== sheet.pieces[i].items.join())) {
     const prefix = "棋盘配装 · " + team.name;
     const loadout = section.blocks.find(b => b.text?.split("\n")[0] === prefix);
-    if (!loadout) throw Error("找不到棋盘配装。");
+    if (loadout) {
     const name = (id: string) => data.units.find(u => u.id === id)!.name;
     const lines = loadout.text!.split("\n").slice(1);
     // Patch only the changed slot's line. Other lines may carry authored explanations.
@@ -50,6 +51,7 @@ function applySheet(section: Section, team: Team, base: Sheet, sheet: Sheet, dat
       else revised[at] = line;
     });
     texts.set(loadout.id,[prefix,...revised.filter(Boolean)].join("\n"));
+    }
   }
   const blocks = section.blocks.map(b => {
     const text = texts.get(b.id);

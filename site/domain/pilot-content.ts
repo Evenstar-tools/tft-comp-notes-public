@@ -3,7 +3,7 @@ import type { Piece, Team, TeamCondition } from "./types";
 import { mergePublishedBoardContent, type BoardLayout } from "./published-board-layout.ts";
 import { mixedForms, usedPopulation } from "./team.ts";
 
-// The pilot is scoped to a single eight-slot board. Other boards own their own notes and conditions.
+// Field aliases retained for the original local rehearsal. Published guides use their stable block IDs.
 export const paragraphs = {
   opening: ["sample-block-1111", "开局与转阵"],
   step1: ["sample-block-1110-step-1", "七级过渡"],
@@ -16,10 +16,10 @@ export const copyKeys = Object.keys(paragraphs) as CopyKey[];
 export type Sheet = {
   pieces: Piece[];
   notes: string;
-  copy: Record<CopyKey, string>;
+  copy: Record<string, string>;
   conditions: TeamCondition[];
 };
-export type Catalog = { units: string[]; items: Record<string, string> };
+export type Catalog = { units: string[]; items: Record<string, string>; blocked?: number[]; live?: boolean };
 export function isSheet(value: unknown): value is Sheet {
   return !!value && typeof value === "object" && Object.hasOwn(value, "copy");
 }
@@ -44,10 +44,10 @@ function sentence(text: unknown, limit: number) {
 }
 const categories = ["emblem", "artifact", "radiant", "team-size"];
 export function checkedSheet(value: Sheet, base: Sheet, catalog?: Catalog): Sheet {
-  if (!keys(value, ["pieces", "notes", "copy", "conditions"]) || !keys(value.copy, copyKeys) ||
-      !Array.isArray(value.pieces) || value.pieces.length !== base.pieces.length || value.pieces.length !== 8)
-    throw Error("试点只允许编辑这张八级盘。");
-  const taken = new Set<number>(), units = new Set<string>();
+  if (!keys(value, ["pieces", "notes", "copy", "conditions"]) || !keys(value.copy, Object.keys(base.copy)) ||
+      !Array.isArray(value.pieces) || value.pieces.length !== base.pieces.length || !value.pieces.length || value.pieces.length > 28)
+    throw Error("请保留本盘原有的棋子数量。");
+  const taken = new Set<number>(catalog?.blocked), units = new Set<string>();
   const pieces = base.pieces.map(old => {
     const p = value.pieces.find(x => x?.instanceId === old.instanceId);
     if (!p || !keys(p, ["instanceId", "unitId", "position", "stars", "items", "alternate"]) ||
@@ -65,7 +65,7 @@ export function checkedSheet(value: Sheet, base: Sheet, catalog?: Catalog): Shee
     return { instanceId: old.instanceId, unitId: p.unitId, stars: p.stars, items: p.items, position: p.position,
       ...(old.alternate && { alternate: old.alternate }) };
   });
-  if (usedPopulation(pieces) !== 8 || mixedForms(pieces)) throw Error("请保留八人口并且只使用一种阿卡丽形态。");
+  if (usedPopulation(pieces) !== usedPopulation(base.pieces) || mixedForms(pieces)) throw Error("请保留原人口并且只使用一种阿卡丽形态。");
   if (!Array.isArray(value.conditions) || value.conditions.length > 8) throw Error("定阵条件过多。");
   const seen = new Set<string>();
   const conditions = value.conditions.map(row => {
@@ -78,8 +78,9 @@ export function checkedSheet(value: Sheet, base: Sheet, catalog?: Catalog): Shee
     return { kind: row.kind, itemId: row.itemId, recipientId: row.recipientId };
   });
   const copy = {} as Sheet["copy"];
-  for (const k of copyKeys) copy[k] = sentence(value.copy[k], 300);
-  return { pieces, notes: sentence(value.notes, 300), copy, conditions };
+  for (const k of Object.keys(base.copy)) copy[k] = value.copy[k] === base.copy[k] ? base.copy[k] : sentence(value.copy[k], 300);
+  const notes = value.notes === base.notes || (catalog?.live && value.notes === "") ? value.notes : sentence(value.notes, 300);
+  return { pieces, notes, copy, conditions };
 }
 
 // Accept the position-only format used in the original trial and its encrypted backups.
@@ -92,7 +93,7 @@ export function expandSheet(layout: BoardLayout, base: Sheet): Sheet {
   }) };
 }
 export function sameSheet(a: Sheet, b: Sheet) {
-  return a.notes === b.notes && copyKeys.every(k => a.copy[k] === b.copy[k]) && eq(a.conditions,b.conditions) &&
+  return a.notes === b.notes && Object.keys(a.copy).length === Object.keys(b.copy).length && Object.keys(a.copy).every(k => a.copy[k] === b.copy[k]) && eq(a.conditions,b.conditions) &&
     a.pieces.length === b.pieces.length && a.pieces.every(p => {
       const q = b.pieces.find(x => x.instanceId === p.instanceId);
       return q && p.unitId === q.unitId && p.position === q.position && p.stars === q.stars && eq(p.items, q.items) && eq(p.alternate,q.alternate);
@@ -108,7 +109,8 @@ export function mergeSheet(before: Sheet, mine: Sheet, next: Sheet, catalog?: Ca
       return edit;
     };
     const copy = {} as Sheet["copy"];
-    for (const k of copyKeys) copy[k] = pick(before.copy[k], mine.copy[k], next.copy[k]);
+    for (const k of Object.keys(before.copy)) if (!Object.hasOwn(next.copy,k) && before.copy[k] !== mine.copy[k]) return null;
+    for (const k of Object.keys(next.copy)) copy[k] = pick(before.copy[k], mine.copy[k], next.copy[k]);
     return checkedSheet({ pieces: content.pieces, conditions: content.conditions ?? [], copy,
       notes: pick(before.notes, mine.notes, next.notes) }, next, catalog);
   } catch { return null; }
