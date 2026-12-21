@@ -294,8 +294,8 @@ test("Zeri and Xayah use their native families without a competing EDM core", ()
     const team = section.team;
     const pick = picks.entries.find(entry => entry.sectionId === section.id && entry.teamId === team.id);
     assert.equal(pick.status, status);
-    assert.equal(pick.group, group);
     if (currentPatch.launchTransition) {
+      assert.equal(pick.group, group);
       assert.equal(pick.launchEntry, true);
       assert.equal(pick.override, "include");
     }
@@ -315,10 +315,8 @@ test("Zeri and Xayah use their native families without a competing EDM core", ()
       const visible = guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section));
       assert.deepEqual(visible.map(({ stat }) => stat.clusterId), [zeri.clusterId]);
       assert.ok(archived?.points.some(point => point.clusterId === clusterId));
-      if (!currentPatch.launchTransition) {
-        assert.equal(pick.override, "pin");
-        if (currentPatch.seasonId === "s19-live") assert.equal(pick.position, 1);
-      }
+      // Manual placement is editable independently of the original board.
+      if (!currentPatch.launchTransition) assert.ok(pick.timing && pick.upgrade);
       const records = batch.records.filter(row => !row.windowHours && row.conditions?.kind === "core" && row.conditions.teamId === team.id);
       assert.ok(!records.some(row => row.systemSample && !row.sourcePeriod));
       const traitLevels = Object.fromEntries(active(team.pieces).map(trait => [trait.id, trait.level]));

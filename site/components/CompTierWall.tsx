@@ -156,6 +156,7 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
     window.history.replaceState(null, "", url);
   }
   return <section className="comp-overview comp-tier-wall" aria-labelledby="comp-tier-wall-title"
+    data-tier-boards={model&&[...model.comps,...model.unranked??[]].map(c=>[c.teamId,c.placementId??c.teamId,c.tier].join(":")).join(",")}
     data-layout={byCost ? "cost" : undefined} data-dragging={drag ? true : undefined}>
     <header className="comp-overview-header">
       <h2 id="comp-tier-wall-title">梯队速览</h2>

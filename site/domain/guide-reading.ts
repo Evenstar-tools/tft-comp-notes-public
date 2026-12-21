@@ -202,7 +202,7 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const metric = read("metric"), direction = read("direction");
   const latest = sort === "latest" && !isHomeOverview(view);
   return {
-    ...(rec === "auto" || rec === "top4" || rec === "win" || rec === "manual" ? { rec } : {}),
+    ...(rec === "auto" || rec === "top4" || rec === "win" ? { rec } : {}),
     ...(rating === "OP" || rating === "S" || rating === "A" || rating === "B" || rating === "C" ? { rating } : {}),
     view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,
     sort: latest ? "latest" : sort === "mean" || sort === "category" ? sort : oldCategory && !archiveTier && !hero ? "category" : undefined,

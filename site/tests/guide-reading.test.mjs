@@ -619,6 +619,8 @@ test("data recommendations honor vetoes, family deduplication and automatic limi
   assert.equal(limited.filter(row => row.group === "heroAugment").length, 2);
   assert.equal(guideNavigationHref("/", parseGuideFilters({ rec: "win", rating: "A" })), "/?rec=win&rating=A");
   assert.equal(parseGuideFilters({ rec: "unrecognized" }).rec, undefined);
+  assert.equal(parseGuideFilters({ rec: "manual", rating: "A" }).rec, undefined);
+  assert.equal(parseGuideFilters({ rec: "manual", rating: "A" }).rating, "A");
 });
 
 test("home uses the exact 4.40 cutoff, leaving the archive tier at 4.50 and accepting a short list", () => {
@@ -633,6 +635,22 @@ test("home uses the exact 4.40 cutoff, leaving the archive tier at 4.50 and acce
   assert.equal(recommendationTier(roundDown.rating), "recommended");
   assert.equal(recommendationTier(weak.rating), "recommended");
   assert.equal(recommendationTier(highCap.rating), "recommended");
+});
+
+test("combined recommendations keep score order and merge only explicit owner additions", () => {
+  const best = { ...homeRoute("fast8", "best", 4.3), guideFamily: "one" };
+  const next = homeRoute("fast8", "next", 4.1);
+  const unranked = homeRoute("fast8", "no-rates", 3.7);
+  const extra = { ...homeRoute("fast8", "manual"), override: "include" };
+  const pin = { ...homeRoute("fast8", "pin"), override: "pin" };
+  const moved = { ...next, position: 2, override: "include" };
+  const variant = { ...homeRoute("featured", "chosen"), guideFamily: "one", override: "include" };
+  const candidates = [next, unranked, best];
+  assert.deepEqual(selectRecommendationRoutes(candidates, [best, next]), [best, next]);
+  assert.deepEqual(selectRecommendationRoutes([...candidates, extra, pin], [best, next]), [pin, best, next, extra]);
+  assert.deepEqual(selectRecommendationRoutes([best, moved, extra], [best, next]), [best, moved, extra]);
+  assert.deepEqual(selectRecommendationRoutes([...candidates, variant], [best, next]), [variant, next]);
+  assert.deepEqual(selectRecommendationRoutes([unranked, extra], []), [extra]);
 });
 
 test("home selection adds manual recommendations on top of the twelve automatic slots", () => {

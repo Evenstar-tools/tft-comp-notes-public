@@ -54,7 +54,7 @@ export async function boardsForBuild() {
       boards.set(id,{...info,scope,edition,fields,team,base:boardLayout(team),sheet,catalog:rules,shared,build:patch.build});
     }
   }
-  return {list,boards,meta:{patch,ids:lookup.units,itemIds},pub};
+  return {list,boards,rules:catalog,meta:{patch,ids:lookup.units,itemIds},pub};
 }
 
 export async function writeBoards(dir) {
@@ -62,7 +62,11 @@ export async function writeBoards(dir) {
   const {list,boards,meta,pub} = catalog;
   await mkdir(dir,{recursive:true});
   const save=(file,obj)=>writeFile(dir+"/"+file+".json",JSON.stringify(obj),"utf8");
-  await Promise.all([save("index",list),save("cohort",meta),
+  const names=Object.fromEntries(season.units.map(u=>[u.id,u.name]));
+  const aliases=Object.fromEntries(season.units.map(u=>[u.id,u.id.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,20)]));
+  const categories=["八级运营","高费阵容","慢搜阵容","连胜成型阵容","条件定阵阵容","纹章阵容"];
+  await Promise.all([save("authoring",{catalog:catalog.rules,
+    edition:meta.patch.seasonId,build:meta.patch.build,names,aliases,categories}),save("index",list),save("cohort",meta),
     ...Array.from(boards,([id,b])=>save("board-"+id,b))]);
   const uses=itemUseIndex(pub),heroes=heroGuideIndex(pub.sections,season);
   for(const {id} of season.items){

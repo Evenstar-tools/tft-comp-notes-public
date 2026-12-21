@@ -92,9 +92,9 @@ export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, 
         <label>{noteLabel} <small>当前棋盘</small>
           <textarea aria-label={noteLabel} maxLength={300} rows={2} value={sheet.notes} onChange={e=>onChange({...sheet,notes:e.target.value})}/>
         </label>
-        <p>下方段落由本篇攻略的各变阵共用</p>
+        <p>{fields.p_title?"本盘说明与开局必填，运营和装备段落可留空。":"下方段落由本篇攻略的各变阵共用"}</p>
         {Object.keys(fields).map(k=><label key={k}>{fields[k][1]}
-          <textarea aria-label={fields[k][1]} maxLength={300} rows={k==="step3"?4:3} value={sheet.copy[k]}
+          <textarea aria-label={fields[k][1]} maxLength={k==="p_title"?42:k==="p_board"?24:300} rows={k==="p_title"||k==="p_board"?1:k==="step3"?4:3} value={sheet.copy[k]}
             onChange={e=>onChange({...sheet,copy:{...sheet.copy,[k]:e.target.value}})} />
         </label>)}
       </div> : <>
@@ -123,7 +123,7 @@ export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, 
           {!sheet.conditions.length&&<small>尚无本盘条件。选择特殊装备后添加给{hero(p.unitId)}。</small>}</div>}
         <label className="library-search"><Search/><input aria-label={isSwap?"搜索英雄":"搜索装备"} placeholder={isSwap?"搜索英雄名或别名":"搜索装备，如羊刀、无尽"} value={term}
           onChange={e=>{ setTerm(e.target.value);setCost(0);}}/>{term&&<button aria-label="清空搜索" onClick={()=>setTerm("")}><X/></button>}</label>
-        <div className="filter-picks">{isSwap ? [0,1,2,3,4,5,6].map(n=>
+        <div className="filter-picks">{isSwap ? [0,...new Set(season.units.filter(u=>(u.id==="baron-nashor")===(p.unitId==="baron-nashor")).map(u=>u.cost).sort((a,b)=>a-b))].map(n=>
           <button key={n} aria-pressed={n===cost} onClick={()=>setCost(n)}>{n?n+"费":"全部"}</button>)
           : allowed.map(([k,label])=><button key={k} aria-pressed={!term&&kind===k} onClick={()=>{setKind(k);setTerm("")}}>{label}</button>)}</div>
         <p className="choice-help">{isGear ? (p.items[selected]?"点下方装备替换「"+itemName(p.items[selected])+"」":"点击装备填入空位") :

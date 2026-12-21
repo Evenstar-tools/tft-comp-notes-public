@@ -1,0 +1,56 @@
+.pilot .start-guide,.pilot .author a,.pilot .author-row button,.pilot .board-menu em {color:var(--accent);font-weight:650;font-style:normal}
+.pilot .complete-copy {padding:8px;border:0;background:transparent;color:var(--accent);font-weight:600}
+.pilot .author {width:min(780px,96vw);max-height:92dvh;padding:0;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:auto}
+.pilot .author[open] {display:flex;flex-direction:column;overflow:hidden}
+.pilot .author::backdrop {background:#1410086b}
+.author header,.author footer,.author-row,.roster-filter,.home-tabs,.chosen {display:flex;align-items:center;gap:9px}
+.author header,.author footer {padding:14px 24px;justify-content:space-between}
+.author header {border-bottom:1px solid var(--line)}
+.author header h2 {font-size:20px;margin:0}
+.author footer {border-top:1px solid var(--line);background:var(--panel)}
+.author footer>span {margin-right:auto}
+.author small,.author footer>span:not(.issue) {color:var(--muted);font-size:14px}
+.author .issue {margin:0}
+.author-body {overflow:auto;overscroll-behavior:contain;padding:20px 24px;min-height:0}
+.author fieldset {display:grid;gap:14px;padding:0;margin:0;min-width:0;border:0}
+.author label {display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+.pilot .author :is(input,textarea,select) {border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-width:0;width:100%;color:var(--text);background:var(--bg);font:400 15px/1.55 system-ui;resize:vertical}
+.pilot .author button:not(.btn) {background:none;border:0;padding:7px 9px;color:var(--text);border-radius:6px;min-height:36px}
+.pilot .author button:not(.btn):is(:hover,[aria-pressed=true]) {background:color-mix(in srgb,var(--accent) 11%,var(--panel));color:var(--accent)}
+.pilot .author button[aria-pressed=true] {font-weight:650;box-shadow:inset 0 0 0 1px var(--accent)}
+.pilot .author button:disabled {opacity:.52}
+.guide-meta,.home-pick,.home-fields {display:grid;gap:14px;grid-template-columns:1.4fr 1fr 1fr;min-width:0}
+.home-pick {grid-template-columns:1fr 1.4fr}
+.home-fields {grid-template-columns:1fr}
+.author-row {justify-content:space-between}
+.chosen {min-height:48px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;gap:5px}
+.pilot .author .chosen button {border:1px solid var(--line);padding:4px 7px;font-size:14px}
+.chosen img {width:24px;height:24px;border-radius:4px}
+.chosen svg {width:14px}
+.roster-filter input {flex:1}
+.roster {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));min-height:90px;max-height:clamp(155px,35vh,345px);overflow:auto;gap:6px;padding:1px 5px 1px 1px}
+.roster small {grid-column:1/-1}
+.pilot .author .roster button {position:relative;flex-direction:column;padding:6px 1px;gap:4px;font-size:13px;min-height:74px;white-space:normal;line-height:1.2}
+.roster img {width:40px;height:40px;border-radius:7px}
+.roster svg {position:absolute;right:4px;top:4px;color:white;background:var(--accent);border-radius:50%}
+.author .home-history select {width:auto;max-width:65%}
+.author a {display:flex;align-items:center;gap:6px;font-size:14px}
+.home-tabs {margin:18px 0;gap:4px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.home-tabs button {flex:1}
+.pilot .guide-fields textarea[rows="1"] {min-height:42px}
+.pilot .pilot-title h1,.pilot .author-row {overflow-wrap:anywhere}
+@media(max-width:700px) {
+  .pilot-head>div:has(.start-guide)>strong,.pilot-head>div:has(.start-guide)>svg,.pilot-head>div:has(.start-guide)>button svg {display:none}
+  .pilot-head>div:has(.start-guide) {justify-content:space-between;font-size:14px}
+  .pilot-head .start-guide:first-of-type {margin-left:0}
+  .author header,.author footer,.author-body {padding:12px}
+  .author footer,.roster-filter {flex-wrap:wrap}
+  .author footer>span,.roster-filter input {flex:1 0 100%}
+  .author .btn {flex:1;padding:8px}
+  .roster-filter {gap:1px}
+  .pilot .author .roster-filter button,.pilot .home-tabs button:not(.btn) {font-size:13px;padding:6px}
+  .guide-meta,.home-pick {grid-template-columns:1fr 1fr;gap:8px}
+  .guide-meta label:first-child {grid-column:1/-1}
+  .roster {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .author-row,.chosen {font-size:13px}
+}

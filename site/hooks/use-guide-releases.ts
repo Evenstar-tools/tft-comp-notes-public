@@ -9,18 +9,20 @@ import { sameEdition } from "@/domain/version-updates";
 import patch from "@/data/current-patch.json";
 import { applySheet } from "@/server/pilot-projection";
 
+import type { HomeFields } from "@/domain/owner-content";
 type Release = {
+  created?:{category:string;recordedAt:string;updatedAt:string;copy:Sheet["copy"]};
   version:number; section:string; primary?:boolean; title:string; name:string; build:string; base:Sheet; layout:Sheet;
   changed:boolean; sample?:{counts:number[];at:number;patch:string;build:string;flex:boolean};
 };
-type Data = { boards: Record<string,Release>; stories: Record<string,{rev:number;changes:Record<string,[string,string]>}> };
+type Data = { loaded?:boolean; failed?:boolean;home?:{version:number;fields:HomeFields}; boards: Record<string,Release>; stories: Record<string,{rev:number;changes:Record<string,[string,string]>}> };
 const empty:Data={boards:{},stories:{}};
 let request:Promise<Data>|undefined;
 
-export function useGuideReleases():Data {
+export function useGuideReleases(enabled=true):Data {
   const [data,setData]=useState(empty);
   useEffect(()=>{
-    if(process.env.NEXT_PUBLIC_TFT_LIVE_RELEASES!=="1")return;
+    if(!enabled||process.env.NEXT_PUBLIC_TFT_LIVE_RELEASES!=="1")return;
     let active=true;
     const read=()=>{
       request??=fetch("/api/public/changes?edition="+encodeURIComponent(patch.seasonId),{
@@ -31,12 +33,12 @@ export function useGuideReleases():Data {
         if(!value?.boards||!value?.stories)throw Error();
         return value as Data;
       }).finally(()=>{request=undefined});
-      void request.then(value=>{if(active)setData(value)}).catch(()=>{ /* Retain the last verified view or the static guide. */ });
+      void request.then(value=>{if(active)setData({...value,loaded:true})}).catch(()=>{if(active)setData(last=>last.loaded?last:{...last,loaded:true,failed:true})});
     };
     const restore=(e:PageTransitionEvent)=>{if(e.persisted)read()};
     read();window.addEventListener("pageshow",restore);
     return ()=>{active=false;window.removeEventListener("pageshow",restore)};
-  },[]);
+  },[enabled]);
   return data;
 }
 
@@ -48,6 +50,24 @@ export function sampleLabel(sample:NonNullable<Release["sample"]>,compact=false)
   const top=sample.counts.slice(0,4).reduce((a,b)=>a+b,0)*100/n;
   return (compact?"":(sample.flex?"固定英雄":"固定名单")+" · "+sample.patch+" · ")+n+" 场 · 均名 "+mean.toFixed(2)+
     (compact?"":" · 前四 "+top.toFixed(1)+"% · 登顶 "+(100*sample.counts[0]/n).toFixed(1)+"%");
+}
+
+export function createdSections(data:Data):Section[] {
+  return Object.entries(data.boards).flatMap(([id,r]):Section[]=>{
+    if(!r.created)return [];
+    const {category,recordedAt,updatedAt,copy}=r.created;
+    const {pieces,notes,conditions}=r.layout;
+    // Created boards have no static placement, even when another guide uses the same units.
+    const sample=r.sample?.build===patch.build&&!r.sample.flex?r.sample:undefined;
+    const team:Team={id,sectionId:r.section,name:r.name,category,recordedAt,updatedAt,revision:r.version,
+      pieces,notes,ownerNotes:notes,conditions,mainStage:"late",publishedRosterChanged:true,publishedRosterNeedsReview:true,
+      pilotApplied:{version:r.version,opening:copy.p_open,
+        summary:sample?sampleLabel(sample,true):"新阵容战绩待更新",
+        stats:sample?sampleLabel(sample):"新阵容战绩待更新"}};
+    return [{id:r.section,title:r.title,category,recordedAt,strategyUpdatedAt:updatedAt,primaryTeamId:id,
+      team,teams:[team],ownerOpening:copy.p_open,blocks:["p_open","p_play","p_alt"].filter(key=>copy[key])
+        .map(key=>({id:key,type:"text",text:copy[key],elements:[{text_run:{content:copy[key]}}]}))}];
+  });
 }
 
 export function releasedSection(input:Section,data:Data,season:Season) {

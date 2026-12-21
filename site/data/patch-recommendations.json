@@ -6,437 +6,287 @@
     {
       "sectionId": "sample-block-1020",
       "teamId": "00000000-0000-4000-8000-000000001158",
-      "group": "reroll",
-      "tier": "A+",
       "timing": "德莱文、卡莎、布隆来得多，羊刀开多一套攻速装找卡莎装备",
       "upgrade": "七级追三张三星，卡莎没装备张数差得多就不追了，7来卡牌可以挂上吃五条 容易吃到上限",
       "status": "conditional",
-      "override": "exclude",
-      "launchEntry": true,
       "note": "德莱文、卡莎、布隆来得多，物理装和肉装都能做，就停七。七级追三张三星。德莱文拿启动装，卡莎带轻语，布隆接肉装。"
     },
     {
       "sectionId": "sample-block-1020",
       "teamId": "e03d922e-b5be-490c-aaa2-374ec0dc94bd",
-      "group": "reroll",
-      "tier": "A+",
       "timing": "卡莎、阿木木来得多，能做羊刀和前排装。",
       "upgrade": "七级追卡莎、阿木木三星，德莱文牌多且有余装再追。八级补俄洛伊。",
       "status": "recommended",
-      "override": "include",
-      "note": "卡莎、阿木木来得多，能做羊刀和前排装。七级追卡莎、阿木木三星，德莱文牌多且有余装再追。八级补俄洛伊。",
-      "position": 8
+      "note": "卡莎、阿木木来得多，能做羊刀和前排装。七级追卡莎、阿木木三星，德莱文牌多且有余装再追。八级补俄洛伊。"
     },
     {
       "sectionId": "sample-block-0229",
       "teamId": "00000000-0000-4000-8000-000000000017",
-      "group": "reroll",
-      "tier": "B",
       "timing": "开局玛尔扎哈开，以及有机会拿到天才转",
       "upgrade": "追三阿木木单顶，满 6 万伤与 5 乐器八级上大龙",
       "status": "conditional",
-      "override": "exclude",
       "note": "法装顺、玛尔扎哈和阿木木多就停七追双三；开局早来玛尔扎哈且经济好可走两星上人口开大龙。"
     },
     {
       "sectionId": "sample-block-0243",
       "teamId": "3356f4a8-25be-44b1-a0bf-702e866cfa63",
-      "group": "reroll",
-      "tier": "A-",
       "timing": "佛耶戈、贝蕾亚多，能合无尽或饮血。",
       "upgrade": "七级追佛耶戈和贝蕾亚三星，阿木木少就先用约里克。",
       "status": "recommended",
-      "override": "include",
-      "launchEntry": true,
-      "note": "佛耶戈、贝蕾亚多，能合无尽或饮血。七级追佛耶戈和贝蕾亚三星，阿木木少就先用约里克。",
-      "position": 4
+      "note": "佛耶戈、贝蕾亚多，能合无尽或饮血。七级追佛耶戈和贝蕾亚三星，阿木木少就先用约里克。"
     },
     {
       "sectionId": "sample-block-0420",
       "teamId": "00000000-0000-4000-8000-000000000042",
-      "group": "reroll",
-      "tier": "A+",
       "timing": "吉格斯、可酷伯多，有法装。2-4 选秀前刷 4 次开芬妮。",
       "upgrade": "五级追双三。可酷伯少、安妮和璐璐多，转主宰寒冰。",
       "status": "recommended",
-      "override": "include",
-      "launchEntry": true,
-      "note": "吉格斯、可酷伯多，有法装。2-4 选秀前刷 4 次开芬妮。五级追双三。可酷伯少、安妮和璐璐多，转主宰寒冰。",
-      "position": 5
+      "note": "吉格斯、可酷伯多，有法装。2-4 选秀前刷 4 次开芬妮。五级追双三。可酷伯少、安妮和璐璐多，转主宰寒冰。"
     },
     {
       "sectionId": "sample-block-0122",
       "teamId": "00000000-0000-4000-8000-000000000044",
-      "group": "reroll",
-      "tier": "A",
       "timing": "眼泪回蓝装与护甲肉装顺，烈娜塔、狗头来得多。",
       "upgrade": "六级追烈娜塔三星，稳住上八开六护卫。",
       "status": "conditional",
-      "override": "exclude",
-      "launchEntry": true,
       "note": "眼泪回蓝装与护甲肉装顺，烈娜塔、狗头来得多。六级追烈娜塔三星，稳住上八开六护卫。"
     },
     {
       "sectionId": "juggernaut-trickshot-vayne",
       "teamId": "ec6aa6c4-de92-4201-8e08-81c935a8709c",
-      "group": "fast8",
-      "tier": "S-",
       "timing": "反曲弓多能合羊刀、海妖，扎克有肉装。",
       "upgrade": "八级派克副 C，没开用纳尔。卡牌留羊刀、科技枪、法爆，九级补莎弥拉开四花式。",
       "status": "recommended",
-      "override": "include",
-      "note": "反曲弓多能合羊刀、海妖，扎克有肉装。八级派克副 C，没开用纳尔。卡牌留羊刀、科技枪、法爆，九级补莎弥拉开四花式。",
-      "retainWithoutStats": true,
-      "position": 10
+      "note": "反曲弓多能合羊刀、海妖，扎克有肉装。八级派克副 C，没开用纳尔。卡牌留羊刀、科技枪、法爆，九级补莎弥拉开四花式。"
     },
     {
       "sectionId": "sample-block-0338",
       "teamId": "00000000-0000-4000-8000-000000000078",
-      "group": "fast8",
-      "tier": "C",
       "timing": "反曲弓做了羊刀或海妖，七级开薇恩，有转很舒服7摇滚",
       "upgrade": "vn+前排（龙女或者约里克）2星可以上9找派克2星7摇滚",
       "status": "recommended",
-      "override": "exclude",
-      "launchEntry": true,
       "note": "反曲弓做羊刀或海妖，七级不同名摇滚或花式棋子凑 5 星开薇恩。八级找两星薇恩和约里克，派克与希瓦娜到齐再开五摇滚双主唱。"
     },
     {
       "sectionId": "sample-block-1090",
       "teamId": "00000000-0000-4000-8000-000000001241",
-      "group": "fast8",
-      "tier": "S-",
       "timing": "血量高、装备多，七级能留 85 金开派克。",
       "upgrade": "4-5 上八搜两星兔子和牛头。兔子底排居中，牛头对着主 C 站前排边二，洛克边三。",
       "status": "recommended",
-      "override": "include",
-      "launchEntry": true,
-      "note": "血量高、装备多，七级能留 85 金开派克。4-5 上八搜两星兔子和牛头。兔子底排居中，牛头对着主 C 站前排边二，洛克边三。",
-      "position": 4
+      "note": "血量高、装备多，七级能留 85 金开派克。4-5 上八搜两星兔子和牛头。兔子底排居中，牛头对着主 C 站前排边二，洛克边三。"
     },
     {
       "sectionId": "sample-block-1110",
       "teamId": "00000000-0000-4000-8000-000000001252",
-      "group": "fast8",
-      "tier": "A-",
       "timing": "金克丝和龙女来得顺，羊刀、无尽能合。",
       "upgrade": "八级先稳血，上九优先补芮尔。确认史密奇解锁且有战士装，再换三爵士。",
       "status": "conditional",
-      "override": "include",
       "note": "金克丝和龙女来得顺，羊刀、无尽能合。八级先稳血，上九优先补芮尔。确认史密奇解锁且有战士装，再换三爵士。",
       "sources": [
         "https://www.metatft.com/comps#DA_IonicSpark19-DA_Jinx19-DA_Yuumi19"
-      ],
-      "retainWithoutStats": true,
-      "position": 11
+      ]
     },
     {
       "sectionId": "choreo-ahri-alune",
       "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
-      "group": "fast8",
-      "tier": "A+",
       "timing": "法装多，八级拉露恩先两星。",
       "upgrade": "前排谁先两星谁接肉装。阿狸出青龙刀、法爆、破防，或双纳什配法爆。上九补豹女。",
       "status": "conditional",
-      "override": "include",
-      "launchEntry": true,
-      "note": "法装多，八级拉露恩先两星。前排谁先两星谁接肉装。阿狸出青龙刀、法爆、破防，或双纳什配法爆。上九补豹女。",
-      "position": 5
+      "note": "法装多，八级拉露恩先两星。前排谁先两星谁接肉装。阿狸出青龙刀、法爆、破防，或双纳什配法爆。上九补豹女。"
     },
     {
       "sectionId": "juggernaut-taliyah",
       "teamId": "0d46e6e0-95ac-4126-8d1b-508ea1fbe121",
-      "group": "fast8",
-      "tier": "S",
       "timing": "扎克有肉装、岩雀有回蓝装，两星悠米先带法装。",
       "upgrade": "七级开扎克，八级找岩雀。六主宰没凑齐，先用四主宰稳血。",
       "status": "recommended",
-      "override": "include",
-      "launchEntry": true,
-      "note": "扎克有肉装、岩雀有回蓝装，两星悠米先带法装。七级开扎克，八级找岩雀。六主宰没凑齐，先用四主宰稳血。",
-      "position": 6
+      "note": "扎克有肉装、岩雀有回蓝装，两星悠米先带法装。七级开扎克，八级找岩雀。六主宰没凑齐，先用四主宰稳血。"
     },
     {
       "sectionId": "sample-block-0251",
       "teamId": "00000000-0000-4000-8000-000000000076",
-      "group": "fast8",
-      "tier": "A+",
       "timing": "大剑、拳套多做战士/物理装配肉装，七级解锁扎克，先开派克再上8d双2企稳。根据第二套装备选变阵",
       "upgrade": "八级双两星稳血，海之歌顺走七海，战士多转四主宰。",
       "status": "conditional",
-      "override": "exclude",
-      "launchEntry": true,
       "note": "大剑、拳套做物理或战士装配肉装，七级解锁扎克。八级双两星稳血，海之歌顺走七海，战士多转四主宰。"
     },
     {
       "sectionId": "sample-block-0051",
       "teamId": "00000000-0000-4000-8000-000000000059",
-      "group": "fast8",
-      "tier": "S-",
       "timing": "古典开局，有启动装，先做锤石的肉装。",
       "upgrade": "八级搜两星烬和锤石。古典补增伤，吸血鬼能做双纳什配法爆。",
       "status": "recommended",
-      "override": "include",
-      "launchEntry": true,
-      "note": "古典开局，有启动装，先做锤石的肉装。八级搜两星烬和锤石。古典补增伤，吸血鬼能做双纳什配法爆。",
-      "position": 2
+      "note": "古典开局，有启动装，先做锤石的肉装。八级搜两星烬和锤石。古典补增伤，吸血鬼能做双纳什配法爆。"
     },
     {
       "sectionId": "sample-block-0275",
       "teamId": "00000000-0000-4000-8000-000000000014",
-      "group": "fast8",
-      "tier": "S-",
       "timing": "有羊刀和法装，前期用五杀过渡。",
       "upgrade": "八级搜两星凯尔和约里克。上九挂凯隐，确认史密奇解锁再换。",
       "status": "conditional",
-      "override": "include",
-      "launchEntry": true,
-      "retainWithoutStats": true,
-      "note": "有羊刀和法装，前期用五杀过渡。八级搜两星凯尔和约里克。上九挂凯隐，确认史密奇解锁再换。",
-      "position": 1
+      "note": "有羊刀和法装，前期用五杀过渡。八级搜两星凯尔和约里克。上九挂凯隐，确认史密奇解锁再换。"
     },
     {
       "sectionId": "sample-block-0219",
       "teamId": "00000000-0000-4000-8000-000000000064",
-      "group": "fast8",
-      "tier": "A-",
       "timing": "前期有羊刀纳尔过渡 装备偏法系",
       "status": "recommended",
-      "override": "exclude",
-      "launchEntry": true,
       "note": "前期有羊刀和两星法系打工卡就留五杀牌。"
     },
     {
       "sectionId": "medley-sona",
       "teamId": "9583ca20-c0b0-4922-8990-b2f8bebd28be",
-      "group": "fast9",
       "note": "连胜开局、合奏好凑，升十后还有钱搜牌。攒满 20 次灵感再上十找琴女。史密奇稳不住就留在九级补强。",
       "status": "conditional",
-      "override": "include",
-      "launchEntry": true,
-      "position": 3,
       "timing": "连胜开局、合奏好凑，升十后还有钱搜牌。",
       "upgrade": "攒满 20 次灵感再上十找琴女。史密奇稳不住就留在九级补强。"
     },
     {
       "sectionId": "sample-block-0235",
       "teamId": "00000000-0000-4000-8000-000000000105",
-      "group": "fast9",
-      "tier": "S",
       "timing": "血量高、经济好，物理装齐，能上九再走。",
       "upgrade": "八级掉血多就先补强。九级找两星泽丽和蒙多。",
       "status": "conditional",
-      "override": "pin",
-      "launchEntry": true,
-      "note": "血量高、经济好，物理装齐，能上九再走。八级掉血多就先补强。九级找两星泽丽和蒙多。",
-      "position": 1,
-      "pinOrder": 0
+      "note": "血量高、经济好，物理装齐，能上九再走。八级掉血多就先补强。九级找两星泽丽和蒙多。"
     },
     {
       "sectionId": "sample-block-0171",
       "teamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
-      "group": "heroAugment",
       "timing": "2-1 拿到「救生员值班中」，能合饮血或泰坦。",
       "upgrade": "六级先追鳄鱼，再追艾希。七级开扎克，八级补蔚。",
       "status": "recommended",
-      "override": "include",
-      "launchEntry": true,
-      "note": "2-1 拿到「救生员值班中」，能合饮血或泰坦。六级先追鳄鱼，再追艾希。七级开扎克，八级补蔚。",
-      "tier": "A+",
-      "position": 2
+      "note": "2-1 拿到「救生员值班中」，能合饮血或泰坦。六级先追鳄鱼，再追艾希。七级开扎克，八级补蔚。"
     },
     {
       "sectionId": "sample-block-0281",
       "teamId": "79d655ba-08a3-4bab-aa78-d0e79110e2f3",
-      "group": "heroAugment",
       "timing": "2-1 拿远程奥拉夫强化，反曲弓、大棒先做羊刀。",
       "upgrade": "五级追奥拉夫三星，八级上扎克，布隆和格雷福斯到齐开三海之歌。",
       "status": "recommended",
-      "override": "exclude",
-      "launchEntry": true,
       "note": "2-1 拿远程奥拉夫强化，反曲弓、大棒先做羊刀。八级优先补布隆和格雷福斯，少一张就先留纳尔、艾克。"
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
       "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
-      "group": "reroll",
-      "tier": "S",
-      "position": 1,
       "timing": "武器、狗头多，能合青龙刀、泰坦和饮血。",
       "upgrade": "六级追武器、狗头，芬妮带功能装。七级补日女，八级开吸血鬼，九级补蔚。",
       "status": "recommended",
-      "override": "include",
-      "note": "武器、狗头多，能合青龙刀、泰坦和饮血。六级追武器、狗头，芬妮带功能装。七级补日女，八级开吸血鬼，九级补蔚。",
-      "retainWithoutStats": true
+      "note": "武器、狗头多，能合青龙刀、泰坦和饮血。六级追武器、狗头，芬妮带功能装。七级补日女，八级开吸血鬼，九级补蔚。"
     },
     {
       "sectionId": "ocean-ashe-lulu",
       "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
-      "group": "reroll",
-      "tier": "A",
-      "position": 2,
       "timing": "两星炸弹人开，能给璐璐做回蓝装、安妮做肉装。",
       "upgrade": "六级追艾希和璐璐三星，安妮来得多再追。",
       "status": "recommended",
-      "override": "include",
       "note": "两星炸弹人开，能给璐璐做回蓝装、安妮做肉装。六级追艾希和璐璐三星，安妮来得多再追。"
     },
     {
       "sectionId": "renegade-qiyana-evelynn",
       "teamId": "3ef809aa-be66-4eb0-872f-b44a9255cce0",
-      "group": "reroll",
-      "tier": "S-",
-      "position": 3,
       "timing": "合奏有奇亚娜或伊芙琳和前排搭档，能合夜刃。",
       "upgrade": "有奇亚娜合奏可提前升七，靠复制体追二费卡。停七把伊芙琳搜到三星。",
       "status": "recommended",
-      "override": "include",
-      "note": "合奏有奇亚娜或伊芙琳和前排搭档，能合夜刃。有奇亚娜合奏可提前升七，靠复制体追二费卡。停七把伊芙琳搜到三星。",
-      "retainWithoutStats": true
+      "note": "合奏有奇亚娜或伊芙琳和前排搭档，能合夜刃。有奇亚娜合奏可提前升七，靠复制体追二费卡。停七把伊芙琳搜到三星。"
     },
     {
       "sectionId": "sample-block-0367",
       "teamId": "00000000-0000-4000-8000-000000000094",
-      "group": "reroll",
-      "tier": "A",
-      "position": 6,
       "timing": "有 K/DA 转，2-4 选秀前刷 4 次开芬妮。",
       "upgrade": "五级追妮蔻、莉莉娅，六级追芬妮。K/DA 转给芬妮。",
       "status": "conditional",
-      "override": "include",
       "note": "有 K/DA 转，2-4 选秀前刷 4 次开芬妮。五级追妮蔻、莉莉娅，六级追芬妮。K/DA 转给芬妮。"
     },
     {
       "sectionId": "juggernaut-graves",
       "teamId": "00000000-0000-4000-8000-000000001261",
-      "group": "fast8",
-      "tier": "A",
-      "position": 3,
       "timing": "弓多先做薇恩羊刀、轻语，前排留扎克肉装。",
       "upgrade": "八级找两星扎克和一个两星输出。男枪没装备就转四主宰花式薇恩。",
       "status": "recommended",
-      "override": "include",
       "note": "弓多先做薇恩羊刀、轻语，前排留扎克肉装。八级找两星扎克和一个两星输出。男枪没装备就转四主宰花式薇恩。"
     },
     {
       "sectionId": "sample-block-0466",
       "teamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
-      "group": "heroAugment",
-      "position": 1,
       "timing": "2-1 拿到「举高点，提伯斯！我看不到舞台」才玩。",
       "upgrade": "六级追安妮三星，先用两星狗头扛。提伯斯两星后接肉装。",
       "status": "recommended",
-      "override": "include",
       "note": "2-1 拿到「举高点，提伯斯！我看不到舞台」才玩。六级追安妮三星，先用两星狗头扛。提伯斯两星后接肉装。"
     },
     {
       "sectionId": "sample-block-0229",
       "teamId": "0dd45d5d-496c-459b-9db2-8e05355bd6c2",
-      "group": "fast9",
-      "tier": "A",
       "status": "conditional",
-      "override": "exclude",
       "note": "玛尔扎哈早来、经济好可以升九开大龙。"
     },
     {
       "sectionId": "sample-block-1180",
       "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
-      "group": "fast9",
       "status": "conditional",
-      "override": "exclude",
       "note": "早做羊刀、能连胜，七级有机会存 85 金开派克。"
     },
     {
       "sectionId": "pentakill-mordekaiser",
       "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
-      "group": "fast9",
       "status": "conditional",
-      "override": "include",
       "note": "有羊刀和战士装，连胜能上九。五杀凑九星开铁男，凯尔先带羊刀。九级补豹女开三编舞，铁男站第三排。",
       "timing": "有羊刀和战士装，连胜能上九。",
-      "upgrade": "五杀凑九星开铁男，凯尔先带羊刀。九级补豹女开三编舞，铁男站第三排。",
-      "retainWithoutStats": true,
-      "position": 4
+      "upgrade": "五杀凑九星开铁男，凯尔先带羊刀。九级补豹女开三编舞，铁男站第三排。"
     },
     {
       "sectionId": "sample-block-0258",
       "teamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
-      "group": "heroAugment",
       "status": "conditional",
-      "override": "exclude",
       "note": "2-1 拿飞拳强化，有饮血或泰坦散件，五级追瑟提三星。"
     },
     {
       "sectionId": "sample-block-0064",
       "teamId": "00000000-0000-4000-8000-000000000012",
-      "group": "heroAugment",
       "status": "conditional",
-      "override": "exclude",
       "note": "2-1 拿到凯南专属强化，优先合蓝霸符。"
     },
     {
       "sectionId": "yuumi-ahri",
       "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
-      "group": "fast8",
       "timing": "八级找狐狸，悠米比拉露恩先两星。",
       "upgrade": "悠米、阿狸谁先两星谁接输出装，青龙刀法爆破防或双纳什法爆都能用。",
       "status": "conditional",
-      "override": "include",
-      "note": "八级找狐狸，悠米比拉露恩先两星。悠米、阿狸谁先两星谁接输出装，青龙刀法爆破防或双纳什法爆都能用。",
-      "retainWithoutStats": true,
-      "position": 7
+      "note": "八级找狐狸，悠米比拉露恩先两星。悠米、阿狸谁先两星谁接输出装，青龙刀法爆破防或双纳什法爆都能用。"
     },
     {
       "sectionId": "sample-block-0307",
       "teamId": "00000000-0000-4000-8000-000000000007",
-      "group": "fast8",
       "timing": "离子体系用羊刀两星芸阿娜过渡，来牌顺、血量健康能上九。",
       "upgrade": "八级开七离子，九级补女枪。格温两星再拆五离子，优先配努努、芮尔和奎桑提。",
       "status": "conditional",
-      "override": "include",
-      "note": "离子体系用羊刀两星芸阿娜过渡，来牌顺、血量健康能上九。八级开七离子，九级补女枪。格温两星再拆五离子，优先配努努、芮尔和奎桑提。",
-      "retainWithoutStats": true,
-      "position": 8
+      "note": "离子体系用羊刀两星芸阿娜过渡，来牌顺、血量健康能上九。八级开七离子，九级补女枪。格温两星再拆五离子，优先配努努、芮尔和奎桑提。"
     },
     {
       "sectionId": "swiftstriker-kayle",
       "teamId": "d185d4a2-479c-4b24-bfe4-9fe9493c9548",
-      "group": "fast8",
       "timing": "法装多，死歌带启动装过渡。",
       "upgrade": "迅击天使做法爆、帽子、破防，巴德拿启动装和功能装。九级补泽丽。",
       "status": "recommended",
-      "override": "include",
-      "note": "法装多，死歌带启动装过渡。迅击天使做法爆、帽子、破防，巴德拿启动装和功能装。九级补泽丽。",
-      "retainWithoutStats": true,
-      "position": 9
+      "note": "法装多，死歌带启动装过渡。迅击天使做法爆、帽子、破防，巴德拿启动装和功能装。九级补泽丽。"
     },
     {
       "sectionId": "sample-block-0214",
       "teamId": "00000000-0000-4000-8000-000000000070",
-      "group": "fast9",
-      "tier": "B",
       "timing": "三阶段早来霞，能连胜做李青任务。",
       "upgrade": "一星霞能稳就存钱上九找女枪、蒙多，掉血快先搜两星霞和悟空。霞来晚转爵士国风。",
       "status": "conditional",
-      "override": "include",
-      "launchEntry": true,
       "sources": [
         "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Leona19"
       ],
-      "note": "三阶段早来霞，能连胜做李青任务。一星霞能稳就存钱上九找女枪、蒙多，掉血快先搜两星霞和悟空。霞来晚转爵士国风。",
-      "position": 2
+      "note": "三阶段早来霞，能连胜做李青任务。一星霞能稳就存钱上九找女枪、蒙多，掉血快先搜两星霞和悟空。霞来晚转爵士国风。"
     },
     {
       "sectionId": "sample-block-0764",
       "teamId": "00000000-0000-4000-8000-000000000043",
-      "group": "reroll",
       "timing": "有「100%的风头归我」，卡莎和伊芙琳来得多。",
       "upgrade": "七级追两张三费卡双三星，艾克带肉装，八级补日女。有同行抢伊芙琳就别硬玩。",
       "status": "conditional",
-      "override": "include",
-      "note": "有「100%的风头归我」，卡莎和伊芙琳来得多。七级追两张三费卡双三星，艾克带肉装，八级补日女。有同行抢伊芙琳就别硬玩。",
-      "retainWithoutStats": true,
-      "position": 7
+      "note": "有「100%的风头归我」，卡莎和伊芙琳来得多。七级追两张三费卡双三星，艾克带肉装，八级补日女。有同行抢伊芙琳就别硬玩。"
     }
   ]
 }

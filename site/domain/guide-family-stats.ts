@@ -290,6 +290,7 @@ export function recommendationGroup(style: string, carryCosts: number[], rollLev
 }
 
 type HomeRecommendationCandidate = {
+  guideFamily?: string;
   group: RecommendationGroup;
   defaultGroup?: RecommendationGroup;
   familyId: string;
@@ -341,10 +342,9 @@ export const recommendationModes = [
   { id: "auto", label: "综合推荐" },
   { id: "top4", label: "稳前四" },
   { id: "win", label: "冲第一" },
-  { id: "manual", label: "站主编排" },
 ] as const;
 export type RecommendationMode = typeof recommendationModes[number]["id"];
-export type DataRecommendationMode = Exclude<RecommendationMode, "manual">;
+export type DataRecommendationMode = RecommendationMode;
 
 export const recommendationPriorGames = 500;
 export const recommendationConfidenceGames = 1000;
@@ -375,7 +375,6 @@ export function recommendationScore(rating: HomeRecommendationRating) {
 }
 
 type DataCandidate = HomeRecommendationCandidate & {
-  guideFamily?: string;
   systemCore?: boolean | "approved";
   decision?: { status: string };
 };
@@ -410,17 +409,50 @@ export function selectDataRecommendations<T extends DataCandidate>(routes: T[], 
   return selected;
 }
 
-export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[]) {
+function referenceRecommendations<T extends HomeRecommendationCandidate>(regular: T[]) {
+  // Rank the automatic slate before applying owner positions, so a manual addition cannot consume an automatic slot.
+  const automatic: T[] = [];
+  const automaticFamilies = new Set<string>();
+  const automaticBoards = new Set<string>();
+  const automaticGuides = new Set<string>();
+  const automaticCounts = new Map<RecommendationGroup, number>();
+  for (const route of regular.filter(route => homeRecommendationEligible(route.rating)).sort(compareHomePerformance)) {
+    if (automatic.length === homeDefaultVisible) break;
+    const group = route.override ? route.defaultGroup ?? route.group : route.group;
+    const key = group + ":" + route.rating.sectionId;
+    const count = automaticCounts.get(group) ?? 0;
+    if (count >= homeRecommendationGroupLimit(group) || automaticGuides.has(key) ||
+        automaticBoards.has(route.rating.teamId) || automaticFamilies.has(route.familyId)) continue;
+    automatic.push(route);
+    automaticFamilies.add(route.familyId);
+    automaticBoards.add(route.rating.teamId);
+    automaticGuides.add(key);
+    automaticCounts.set(group, count + 1);
+  }
+  return automatic;
+}
+
+export function selectRecommendationRoutes<T extends HomeRecommendationCandidate>(candidates: T[], ranked?: T[]) {
+  // A scored slate has already passed the sample, review, family and capacity checks.
+  // Do not fill it again by raw mean when an editor adds or moves a card.
+  const order = new Map(ranked?.map((route, i) => [route.rating.teamId, i]));
+  const compare = (a: T, b: T) => {
+    if (!ranked || a.override === "pin" || b.override === "pin") return compareHomeRoutes(a, b);
+    return (order.get(a.rating.teamId) ?? ranked.length) - (order.get(b.rating.teamId) ?? ranked.length)
+      || compareHomeRoutes(a, b);
+  };
   const groups: Record<RecommendationGroup, T[]> = { featured: [], reroll: [], fast8: [], fast9: [], heroAugment: [] };
   const claims = recommendationRouteClaims();
-  const guidesByGroup = new Set<string>();
-  const guideKey = (route: T, group = route.group) => group + ":" + route.rating.sectionId;
+  const claimedGuides = new Set<string>();
+  const guideKey = (route: T) => ranked
+    ? route.guideFamily ?? route.rating.sectionId : route.group + ":" + route.rating.sectionId;
   const rank = (a: T, b: T) => homeSelectionPriority(a) - homeSelectionPriority(b) || compareHomeRoutes(a, b);
   const familyIds = (route: T) => [route.familyId, ...(route.relatedFamilyIds ?? [])];
-  const isClaimed = (route: T) => claims.has([route.rating.teamId], familyIds(route));
+  const isClaimed = (route: T) => (ranked && claimedGuides.has(guideKey(route))) ||
+    claims.has([route.rating.teamId], familyIds(route));
   function claim(route: T) {
     groups[route.group].push(route);
-    guidesByGroup.add(guideKey(route));
+    claimedGuides.add(guideKey(route));
     claims.add([route.rating.teamId], familyIds(route));
   }
 
@@ -432,25 +464,7 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
   }
 
   const regular = candidates.filter(route => route.group !== "featured" && route.override !== "exclude" && !isClaimed(route));
-  // Rank the automatic slate before applying owner positions, so a manual addition cannot consume an automatic slot.
-  const automatic: T[] = [];
-  const automaticFamilies = new Set<string>();
-  const automaticBoards = new Set<string>();
-  const automaticGuides = new Set<string>();
-  const automaticCounts = new Map<RecommendationGroup, number>();
-  for (const route of regular.filter(route => homeRecommendationEligible(route.rating)).sort(compareHomePerformance)) {
-    if (automatic.length === homeDefaultVisible) break;
-    const group = route.override ? route.defaultGroup ?? route.group : route.group;
-    const key = guideKey(route, group);
-    const count = automaticCounts.get(group) ?? 0;
-    if (count >= homeRecommendationGroupLimit(group) || automaticGuides.has(key) ||
-        automaticBoards.has(route.rating.teamId) || automaticFamilies.has(route.familyId)) continue;
-    automatic.push(route);
-    automaticFamilies.add(route.familyId);
-    automaticBoards.add(route.rating.teamId);
-    automaticGuides.add(key);
-    automaticCounts.set(group, count + 1);
-  }
+  const automatic = ranked ?? referenceRecommendations(regular);
   const automaticByGuide = new Map(automatic.map(route => [guideKey(route), route]));
   const automaticByBoard = new Map(automatic.map(route => [route.rating.teamId, route]));
   const manual = regular.filter(route => route.override === "pin" || route.override === "include").sort(rank);
@@ -458,16 +472,16 @@ export function selectRecommendationRoutes<T extends HomeRecommendationCandidate
     const key = guideKey(route);
     const auto = automaticByGuide.get(key);
     const sameBoard = automaticByBoard.get(route.rating.teamId);
-    if (isClaimed(route) || guidesByGroup.has(key) ||
+    if (isClaimed(route) || claimedGuides.has(key) ||
         (sameBoard && sameBoard.rating.sectionId !== route.rating.sectionId) ||
-        (auto && route.position === undefined && route.launchOrder === undefined && compareHomeRoutes(auto, route) < 0)) continue;
+        (!ranked && auto && route.position === undefined && route.launchOrder === undefined && compareHomeRoutes(auto, route) < 0)) continue;
     claim(route);
   }
   for (const route of automatic) {
-    if (!isClaimed(route) && !guidesByGroup.has(guideKey(route))) claim(route);
+    if (!isClaimed(route) && !claimedGuides.has(guideKey(route))) claim(route);
   }
   return recommendationGroups.flatMap(({ id }) => {
-    const sorted = groups[id].sort(compareHomeRoutes);
+    const sorted = groups[id].sort(compare);
     const positioned = sorted.filter(route => route.position !== undefined)
       .sort((a, b) => a.position! - b.position!);
     const result = sorted.filter(route => route.position === undefined);

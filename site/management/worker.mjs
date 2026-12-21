@@ -3,6 +3,8 @@ import { body, json, authenticate, serve } from "../pilot/admin.mjs";
 import { Problem } from "../pilot/storage.mjs";
 import { manageState, manageSave, context, feed } from "./records.mjs";
 import { collect, queryFor, drain } from "./sample.mjs";
+import {createGuide,createdList,createdBoard} from "./authored.mjs";
+import { homeState,saveHome } from "./home.mjs";
 import schema from "../pilot/schema.sql";
 
 let initialized;
@@ -42,11 +44,36 @@ async function route(req,env,ctx) {
   const auth=await authenticate(req,env);
   if(auth instanceof Response)return auth;
   const {user}=auth;
-  if(path==="/api/boards"&&req.method==="GET") return json(await source(env,"index"));
+  if(path==="/api/boards"&&req.method==="GET"){
+    const [custom,index]=await Promise.all([createdList(env.DB),source(env,"index")]);
+    const edits=await env.DB.prepare(`SELECT e.scope,e.action,e.layout FROM edits e
+      JOIN (SELECT scope,MAX(rev) AS rev FROM edits WHERE scope LIKE 's19-live/%/%/%' GROUP BY scope) h
+      ON e.scope=h.scope AND e.rev=h.rev`).all();
+    const latest=new Map(edits.results.map(row=>[row.scope.split("/")[2],row]));
+    const names=latest.size?(await source(env,"authoring")).names:{};
+    return json([...index,...custom].map(b=>{
+      const row=latest.get(b.id);
+      if(!row)return b;
+      const {pieces,copy}=JSON.parse(row.layout);
+      return {...b,draft:row.action==="draft",heroes:pieces.map(p=>names[p.unitId]).join(" "),
+        ...(b.created&&{title:copy.p_title,name:copy.p_board})};
+    }));
+  }
+  if(path==="/api/create"&&req.method==="POST"&&env.WRITES_DISABLED!=="1")
+    return json(await createGuide(env.DB,await body(req),await source(env,"authoring")));
+  if(path==="/api/home"){
+    const tiers=await source(env,"tiers");
+    if(req.method==="GET")return json({...await homeState(env.DB),tiers});
+    if(req.method==="POST"&&env.WRITES_DISABLED!=="1"){
+      const [custom,index]=await Promise.all([createdList(env.DB),source(env,"index")]);
+      return json(await saveHome(env.DB,await body(req),[...index,...custom],tiers));
+    }
+  }
   const m=/^\/api\/(state|save|retry|check)\/([\w-]{1,110})$/.exec(path);
   if(!m)throw new Problem(404,"找不到该入口。");
   const id=m[2], db=env.DB;
-  const b=await source(env,"board-"+id);
+  const isNew=await db.prepare("SELECT 1 AS found FROM authored WHERE id=?").bind(id).first();
+  const b=isNew?await createdBoard(db,id,await source(env,"authoring")):await source(env,"board-"+id);
   if(b.id!==id||!b.scope)throw new Problem(409,"公开底稿已更新。");
   const current=await context(db,b);
   if(req.method==="GET"&&m[1]==="state")
