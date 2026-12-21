@@ -1,5 +1,5 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { Problem, published, save, state } from "./storage.mjs";
+import { Problem, published, save, state, pendingSample } from "./storage.mjs";
 import { pilotLink, scope } from "../domain/position-pilot.ts";
 
 const cookie = "__Host-tft_position";
@@ -22,7 +22,7 @@ async function opaque(env, value) {
 
 async function body(request) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" ||
-      Number(request.headers.get("content-length")) > 12000) throw new Problem(400, "请求格式不符。");
+      Number(request.headers.get("content-length")) > 32000) throw new Problem(400, "请求格式不符。");
   const reader = request.body?.getReader();
   if (!reader) throw new Problem(400, "缺少内容。");
   let value = "";
@@ -31,7 +31,7 @@ async function body(request) {
     const { done, value: bytes } = await reader.read();
     if (done) break;
     value += decoder.decode(bytes, { stream: true });
-    if (value.length > 12000) { await reader.cancel(); throw new Problem(413, "请求过大。"); }
+    if (value.length > 32000) { await reader.cancel(); throw new Problem(413, "请求过大。"); }
   }
   try {
     const data = JSON.parse(value + decoder.decode());
@@ -99,6 +99,7 @@ async function route(request, env) {
   if (request.method === "GET" && path === "/api/session") return json({ signedIn: !!user });
   if (!user) throw new Problem(401, "请登录管理站。");
   const board = JSON.parse(env.BOARD);
+  if (request.method === "GET" && path === "/api/pending-sample") return json({ job: await pendingSample(db, board) });
   if (request.method === "GET" && path === "/api/state")
     return json({ ...await state(db, board), csrf: user.csrf, guest: env.GUEST_ORIGIN, writable: env.WRITES_DISABLED !== "1" });
   if (request.method !== "POST" || request.headers.get("X-CSRF-Token") !== user.csrf)

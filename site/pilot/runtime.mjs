@@ -7,7 +7,7 @@ import { candidate } from "./base.mjs";
 
 const output = "out/position-pilot";
 const shared = { bundle: true, format: "esm", target: "es2022", minify: true, platform: "browser",
-  external: ["cloudflare:workers"], logLevel: "error", define: { "process.env.NODE_ENV": '"production"' } };
+  external: ["cloudflare:workers","node:async_hooks"], logLevel: "error", define: { "process.env.NODE_ENV": '"production"' } };
 const origin = { name: "built-site", setup(plugin) {
   plugin.onResolve({ filter: /cloudflare-worker\.mjs$/ }, () => ({ path: "./index.js", external: true }));
 } };
@@ -23,7 +23,7 @@ export async function compile(ui = true) {
   const sources = ["admin", "guest"];
   if (ui) {
     const styles = await Promise.all(["app/globals.css", "app/interface.css", "app/guide-reading.css",
-      "app/season.css", "pilot/app.css"].map(path => readFile(path, "utf8")));
+      "app/season.css", "pilot/app.css", "pilot/inspector.css"].map(path => readFile(path, "utf8")));
     await writeFile(output + "/app.css", styles.join("\n").replace(/^@(import|source) .*?;$/gm, ""));
     await build({ ...shared, entryPoints: ["pilot/app.tsx"], outfile: output + "/app.js", jsx: "automatic" });
   }
@@ -56,7 +56,7 @@ export const guest = "http://127.0.0.1:19787", admin = "http://localhost:19786";
 export async function start({ code, store = false, compiled, board, flags = {}, ui = true, sockets = true } = {}) {
   board ??= await candidate();
   const [owner, reader] = compiled ?? await compile(ui);
-  const common = { modules: true, compatibilityDate: "2026-12-20", outboundService: () => new Response(null, { status: 403 }) };
+  const common = { modules: true, compatibilityFlags: ["nodejs_als"], compatibilityDate: "2026-12-20", outboundService: () => new Response(null, { status: 403 }) };
   // Browser trials use the actual site for application routes such as the player editor.
   // Storage-only tests use the small isolated reader without starting the app server.
   const modulesRoot = resolve("out/position-preview/server");
@@ -77,7 +77,7 @@ export async function start({ code, store = false, compiled, board, flags = {}, 
   }
   const options = convertV4MiniflareOptions({ host: "127.0.0.1", port: sockets ? 19787 : 0,
     workers: [
-      { ...common, name: "guest", ...entry, outboundService: gearStats, bindings: { GUEST_ORIGIN: guest }, serviceBindings: {
+      { ...common, name: "guest", ...entry, outboundService: gearStats, bindings: { GUEST_ORIGIN: guest, ADMIN_ORIGIN: admin }, serviceBindings: {
         PUBLISHED: { name: "owner", entrypoint: "PublishedPositions" }, ASSETS: assets(false),
       } },
       { ...common, name: "owner", script: owner,

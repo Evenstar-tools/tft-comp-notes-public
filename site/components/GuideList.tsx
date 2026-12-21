@@ -1182,8 +1182,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
-      timing: timing && displayTraitNames(timing),
-      upgrade: upgrade && displayTraitNames(upgrade),
+      timing: team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayTraitNames(timing),
+      upgrade: team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
         ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],

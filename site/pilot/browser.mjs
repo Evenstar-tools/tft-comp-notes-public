@@ -64,6 +64,7 @@ async function width(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 try {
+  if (!process.argv.includes("--content-only")) {
   const desktop = await screen(false, true), phone = await screen(true, true);
   const viewer = await screen(false);
   let queries = 0;
@@ -150,9 +151,11 @@ try {
   await button(fresh, "带入编辑器").click();
   await fresh.locator('[data-board-slot="22"][aria-label*="金克丝"]').waitFor();
   await width(fresh);
+  await button(desktop,"历史").click();
   await desktop.locator("aside button").filter({ hasText: "部署底稿" }).click();
   await button(desktop, "确认恢复并发布").click();
   await result(desktop, "已生效");
+  await button(desktop,"装备与星级").click();
   await viewer.reload();
   await visible(viewer, 21);
   assert.deepEqual(await cells(viewer), before);
@@ -182,6 +185,125 @@ try {
   await phone.locator("input[type=password]").waitFor();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed: move, draft, stale session, offline retry, verify, guest fallback, history, other board and search.");
+  }
+  if (process.argv.includes("--content") || process.argv.includes("--content-only")) {
+    const editor = await screen(false,true), reader = await screen(false);
+    const press = async label => button(editor,label).click();
+    const publish = async () => {
+      await press("保存并发布"); await result(editor,"已生效");
+      assert.equal(await editor.locator(".issue").count(),0);
+    };
+    const read = async path => {
+      const response = await fetch(guest + path);
+      assert.equal(response.status,200,path);
+      return response.json();
+    };
+    const latest = async () => (await read(changesPath)).change;
+    const at = async (page,n) => (await cells(page)).find(([slot])=>slot===n)?.[1];
+    const label = "八级留钱搜金克丝，前排两星后再升九。";
+    const opening = "开局先合输出装，金克丝来得早可以转爵士。";
+    await editor.setViewportSize({width:1366,height:768});
+    await width(editor);
+    await press("3 星"); await press("装备槽2");
+    await editor.getByLabel("搜索装备").fill("巨杀");
+    await editor.locator(".library button").filter({hasText:"巨人杀手"}).first().waitFor();
+    await editor.getByLabel("搜索装备").fill("饮血");
+    await editor.locator(".library button").first().click();
+    await editor.keyboard.press("Control+z");
+    assert.match(await button(editor,"装备槽2").innerText(),/无尽/);
+    await editor.locator(".library button").first().click();
+    await press("清空搜索");
+    await width(editor);
+    assert.ok(await editor.locator(".actions").evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+    await shot(editor,"gear-desktop");
+    await press("攻略文案");
+    await editor.getByLabel("八级盘说明").fill(label);
+    await editor.getByLabel("开局与转阵").fill(opening);
+    await shot(editor,"copy-desktop");
+    await press("保存草稿");
+    await result(editor,"草稿已保存");
+    const initial = await latest();
+    assert.ok(!initial?.layout?.copy);
+    await reader.goto(toBoard);await visible(reader,21);
+    assert.equal((await at(reader,21))[1],2);
+    assert.doesNotMatch(await reader.locator("body").innerText(),/八级留钱搜金克丝/);
+    await editor.reload();await result(editor,"未发布草稿");
+    await publish();
+    const first = await latest();
+    assert.equal(first.layout.notes,label);
+    const jinx = first.layout.pieces.find(p=>p.unitId==="jinx");
+    assert.equal(jinx.stars,3);
+    assert.match(jinx.items[1],/Bloodthirster/i);
+    await reader.reload(); await visible(reader,21);
+    const gear = await at(reader,21);
+    assert.equal(gear[1],3);assert.deepEqual(gear[2],jinx.items);
+    assert.match(await reader.locator("body").innerText(),/八级留钱搜金克丝/);
+    assert.doesNotMatch(await reader.locator("body").innerText(),/战绩待更新/);
+    assert.match(await reader.locator("body").innerText(),/补重伤与魔抗击碎/);
+    await press("选择布隆"); await press("换人");
+    await editor.getByLabel("搜索英雄").fill("伊莉丝");
+    await shot(editor,"swap-desktop");
+    await press("换上伊莉丝");
+    await press("定阵条件");
+    await editor.locator(".library button").first().click();
+    await shot(editor,"condition-desktop");
+    await publish();
+    const release = await latest();
+    assert.equal(release.layout.conditions[0].recipientId,"elise");
+    const url = guest+"/?rec=manual";
+    await reader.goto(url);
+    await reader.getByRole("button",{name:"站主编排",pressed:true}).waitFor();
+    const link=reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first();
+    await link.waitFor();
+    const from = new URL(await link.getAttribute("href"),guest).searchParams.get("from");
+    assert.match(from,/rec=manual#guide-card-/);
+    const card=link.locator("xpath=ancestor::article[1]");
+    assert.match(await card.innerText(),/战绩待更新/); assert.match(await card.innerText(),/开局先合输出装/);
+    assert.match(await card.locator(".rec-loadout").getAttribute("aria-label"),/饮血/);
+    await link.click(); await visible(reader,21);
+    assert.deepEqual((await at(reader,1)).slice(0,2),["elise",2]);
+    await result(reader,"战绩待更新");
+    assert.equal(await reader.getByRole("link",{name:"返回阵容列表"}).first().getAttribute("href"),from);
+    await width(reader);
+    await shot(reader,"guest-desktop");
+    const catalog=(await read("/api/guides/catalog")).boards.find(b=>b.teamId===pilot.team);
+    assert.ok(catalog.units.includes("elise")&&!catalog.units.includes("braum"));
+    // This index keeps one example per guide. Jinx still headlines the nine-unit primary board.
+    const example=(await read("/api/hero-guides?unit=elise")).guides.find(g=>g.boardId===pilot.team);
+    const elise=release.layout.pieces.find(p=>p.unitId==="elise");
+    assert.equal(example.example.position,elise.position);
+    assert.equal(example.example.stars,elise.stars);
+    assert.deepEqual(example.example.items,elise.items);
+    const primary=(await read("/api/hero-guides?unit=jinx")).guides.find(g=>g.id===pilot.section);
+    assert.equal(primary.board,"九级史密奇");
+    assert.ok((await read("/api/item-guide-uses?item="+jinx.items[1])).uses.some(u=>u.teamId===pilot.team && u.unitId==="jinx"));
+    assert.ok(!(await read("/api/item-guide-uses?item=TFT_Item_InfinityEdge")).uses.some(u=>u.teamId===pilot.team && u.unitId==="jinx"));
+    await button(reader,"阵容一图流").click();
+    await reader.waitForFunction(()=>document.querySelector(".guide-poster-image")?.naturalWidth>0);
+    await shot(reader,"poster-desktop");
+    await button(reader,"关闭一图流").click();
+    await button(reader,"带入编辑器").click();
+    await reader.locator('[data-board-slot="1"][aria-label*="伊莉丝"]').waitFor();
+    await reader.goto(guest+"/?sort=category");
+    await reader.getByRole("searchbox",{name:"搜索阵容"}).first().fill("伊莉丝+金克丝");
+    await reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first().waitFor();
+    await shot(reader,"search-desktop");
+    await editor.setViewportSize({width:390,height:844});
+    await width(editor);
+    await press("装备与星级");
+    await shot(editor,"gear-mobile");
+    await press("历史");
+    await editor.locator("aside button").filter({hasText:"部署底稿"}).click();
+    await editor.locator(".compare-text summary").click();
+    assert.match(await editor.locator(".compare-text").innerText(),/开局先合输出装/);
+    await press("确认恢复并发布");
+    await result(editor,"已生效");
+    await reader.goto(toBoard);await visible(reader,21);
+    assert.equal((await at(reader,1))[0],"braum");assert.equal((await at(reader,21))[1],2);
+    assert.doesNotMatch(await reader.locator("body").innerText(),/八级留钱搜金克丝|战绩待更新/);
+    assert.deepEqual(errors,[]);
+    console.log("Extended editor, draft, guest, catalog, equipment, hero, export, search, history and recommendation links passed.");
+  }
   if (process.argv.includes("--measure")) {
     for (const mobile of [false, true]) {
       const editor = await screen(mobile, true);

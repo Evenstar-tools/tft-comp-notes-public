@@ -1,6 +1,7 @@
 // Offline export for the isolated trial. Sessions, rate limits and credentials are not portable.
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { checkedSheet, isSheet } from "../domain/pilot-content.ts";
 import { checkedLayout, scope } from "../domain/position-pilot.ts";
 
 const prefix = Buffer.from("TFT-POS-1");
@@ -30,7 +31,9 @@ export async function restoreEmpty(db, path, password) {
   if (await db.prepare("SELECT 1 FROM edits LIMIT 1").first()) throw Error("仅允许恢复到空试点库。");
   const batch = edits.map((r, index) => {
     if (r.scope !== scope || r.rev !== index + 1) throw Error("缺少历史版本。");
-    checkedLayout(JSON.parse(r.layout), JSON.parse(r.source));
+    const source = JSON.parse(r.source);
+    if (isSheet(source)) checkedSheet(JSON.parse(r.layout), source, board.catalog);
+    else checkedLayout(JSON.parse(r.layout), source);
     return db.prepare("INSERT INTO edits(scope,rev,operation,action,source,layout,target,created) VALUES(?,?,?,?,?,?,?,?)")
       .bind(r.scope, r.rev, r.operation, r.action, r.source, r.layout, r.target, r.created);
   });

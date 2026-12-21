@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { prepareFamilyPublication } from "../scripts/export-family-catalog.mjs";
+import { manuscript, checkedSheet } from "../domain/pilot-content.ts";
+import { currentGuideSeason, prepareFamilyPublication } from "../scripts/export-family-catalog.mjs";
 import { boardLayout } from "../domain/published-board-layout.ts";
 import { pilot, scope, checkedLayout } from "../domain/position-pilot.ts";
 import { editionScope } from "../domain/version-updates.ts";
@@ -18,6 +19,10 @@ export async function candidate(snapshot) {
   }
   const base = boardLayout(team);
   checkedLayout(base, base);
-  return { scope, title: section.title, team, base,
-    baseline: JSON.stringify([scope, publication.season.id, team.revision, base]) };
+  const catalog = { units: currentGuideSeason.units.map(u => u.id),
+    items: Object.fromEntries(currentGuideSeason.items.map(i => [i.id, i.category])) };
+  const raw = manuscript(section, team);
+  const sheet = checkedSheet(raw, raw, catalog);
+  return { scope, title: section.title, team, base, sheet, catalog,
+    baseline: JSON.stringify([scope, publication.season.id, team.revision, sheet]) };
 }

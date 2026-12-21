@@ -1,0 +1,90 @@
+/* Desktop editor keeps the board, current hero and save controls together. */
+.pilot main,.pilot-head > div { width:min(1280px,calc(100% - 64px)); }
+.pilot .pilot-title { margin:22px 0 16px; }
+.pilot .pilot-grid { grid-template-columns:minmax(0,1.35fr) minmax(423px,1fr); gap:20px; align-items:start; }
+.pilot .workspace { position:sticky;top:12px; padding:12px 20px 18px; }
+.pilot .board-tools,.pilot .chip-group,.pilot .pick-line,.pilot .inspect-top,.pilot .edit-tabs,.pilot .filter-picks { display:flex; align-items:center; }
+.pilot .board-tools { gap:10px; }
+.pilot .board-tools button[aria-pressed=true] { background:var(--raised);color:var(--accent); }
+.pilot .workspace .read-board { margin:9px 0 12px; }
+.pilot .pending { color:var(--accent); font-size:13px; margin-top:8px; }
+.pilot .inspect { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.pilot .inspect fieldset { min-width:0; margin:0; border:0; padding:16px 18px 12px; }
+.pilot .inspect button { border:0; padding:0; font-weight:500; color:var(--text);background:transparent; }
+.pilot .inspect button:focus-visible,.pilot textarea:focus-visible { outline:2px solid var(--accent);outline-offset:-2px; }
+.pilot .inspect button:hover:not(:disabled) { background:var(--raised); }
+.pilot .inspect button[aria-pressed=true] { color:var(--accent);background:var(--raised);font-weight:650; }
+.pilot .edit-tabs { border-bottom:1px solid var(--line);padding:0 10px;justify-content:space-between; }
+.pilot .edit-tabs button { font-size:14px;white-space:nowrap; height:51px; border-bottom:2px solid transparent; padding:0 7px;gap:4px; }
+.pilot .edit-tabs button[aria-pressed=true] { border-color:var(--accent); background:none; }
+.pilot .pick-line { gap:6px;justify-content:space-between; }
+.pilot .pick-line button { padding:2px; border-radius:8px; border:2px solid transparent; width:12%;max-width:54px; }
+.pilot .pick-line img,.pilot .library img { display:block; object-fit:cover;border-radius:5px; aspect-ratio:1; width:100%; }
+.pilot .pick-line button[aria-pressed=true] { border-color:var(--accent); }
+.pilot .inspect-top{justify-content:space-between;gap:6px; margin:12px 0;}
+.pilot .inspect h2 { font-size:18px; }
+.pilot .inspect small,.pilot .choice-help,.pilot .guide-fields p { color:var(--muted);font-weight:400;font-size:13px; }
+.pilot .chip-group { gap:4px; }
+.pilot .chip-group button,.pilot .rules-list button { font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:6px; }
+.pilot .chip-group button[aria-pressed=true] {border-color:var(--accent);}
+.pilot .gear-slots{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+.pilot .gear-slots>div { display:flex;min-width:0;align-items:stretch;border-radius:7px; border:1px solid var(--line);overflow:hidden; }
+.pilot .gear-slots>div[data-active=true] {border-color:var(--accent);background:var(--raised);}
+.pilot .gear-slots button {font-size:13px;text-align:left;min-height:43px;padding:3px;line-height:1.3;gap:5px; }
+.pilot .gear-slots button:first-child { flex:1;min-width:0; }
+.pilot .gear-slots button:last-child:not(:first-child) {color:var(--muted);width:24px;}
+.pilot .gear-slots button:last-child:not(:first-child):hover {color:var(--accent);background:var(--bg);}
+.pilot .gear-slots .item-icon { flex:none; }
+.pilot .rules-list { display:flex;flex-wrap:wrap;gap:6px; }
+.pilot .library-search { position:relative;display:flex;align-items:center;gap:6px;margin:16px 0 9px; }
+.pilot .library-search > svg {position:absolute;left:11px;color:var(--muted);}
+.pilot .library-search input {padding:8px 34px;font-size:14px; }
+.pilot .library-search button {position:absolute;right:3px;padding:7px; }
+.pilot .filter-picks {justify-content:space-between;gap:2px;flex-wrap:wrap;}
+.pilot .filter-picks button {border-radius:6px;padding:5px 8px;font-size:13px;}
+.pilot .choice-help {margin:10px 0 6px;}
+.pilot .library { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 3px;align-content:start;overflow:auto;max-height:clamp(227px,calc(100dvh - 543px),307px);scrollbar-width:thin;scrollbar-color:var(--muted) var(--raised);overscroll-behavior:contain;padding:1px; }
+.pilot .library button {flex-direction:column; position:relative;justify-content:flex-start;border-radius:7px;font-size:12px;line-height:1.25;gap:5px;padding:6px 2px;min-height:74px; }
+.pilot .library img:not(.item-icon img) {width:36px;height:36px;}
+.pilot .library button svg {position:absolute;right:4px;top:4px;}
+.pilot .library {scrollbar-gutter:stable;}
+.pilot .choice-help { display:flex;gap:8px;justify-content:space-between;align-items:center; }
+.pilot .choice-help small {white-space:nowrap; font-size:12px;}
+.pilot .library p {grid-column:1/-1;font-size:14px;color:var(--muted);padding-block:20px;}
+.pilot .guide-fields {display:grid;gap:12px;max-height:clamp(380px,calc(100dvh - 270px),625px);overflow:auto;scrollbar-width:thin;padding-right:7px; }
+.pilot .guide-fields label {display:block;font-size:14px;font-weight:600; }
+.pilot .guide-fields small {margin-left:10px;}
+.pilot .guide-fields textarea {display:block;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;resize:vertical;min-height:65px;padding:8px 10px;margin-top:5px;width:100%;font:400 14px/1.55 system-ui; }
+.pilot .inspect aside {border:none;}
+.pilot .compare-text {font-size:14px;line-height:1.55;overflow-wrap:anywhere;}
+.pilot aside .compare-text {margin:0 20px 12px;}
+.pilot .compare-text summary {cursor:pointer;padding:6px 0;color:var(--accent);}
+.pilot .compare-text p {padding:0 0 6px;}
+.pilot .compare-text b {margin-right:8px;color:var(--text);}
+.pilot .deltas {max-height:120px;overflow:auto;}
+.pilot .deltas span {font-size:13px;overflow-wrap:anywhere;}
+@media(max-width:1110px) {
+ .pilot main,.pilot-head > div{width:calc(100% - 32px);}
+ .pilot .pilot-grid {grid-template-columns:minmax(0,1.22fr) minmax(390px,1fr);gap:12px;}
+ .pilot .inspect fieldset {padding:12px;}
+ .pilot .filter-picks button {padding:5px;}
+}
+@media(max-width:900px) {
+ .pilot .pilot-grid{grid-template-columns:minmax(0,1fr);}
+ .pilot .workspace{position:static;}
+ .pilot main,.pilot-head > div { width:min(690px,calc(100% - 24px)); }
+ .pilot .pilot-title {margin:14px 0 10px;}
+ .pilot .workspace{ padding:8px 12px 12px; }
+ .pilot .workspace .read-board{margin:6px auto;}
+ .pilot .edit-tabs{padding:0 5px; }
+ .pilot .edit-tabs button{padding:0 4px;font-size:13px; height:44px;}
+ .pilot .edit-tabs svg {display:none;}
+ .pilot .pick-line {gap:2px;}
+ .pilot .pick-line button {padding:1px;}
+ .pilot .gear-slots button {font-size:12px;gap:2px;}
+ .pilot .gear-slots button:last-child:not(:first-child) {width:18px;}
+ .pilot .filter-picks button {font-size:12px;padding:6px 4px;}
+ .pilot .library {max-height:310px;grid-template-columns:repeat(4,minmax(0,1fr));}
+ .pilot .inspect h2 {font-size:16px;}
+ .pilot .guide-fields {max-height:none;}
+}

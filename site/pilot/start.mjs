@@ -24,7 +24,7 @@ try {
   if (!isDeepStrictEqual(saved, change) || !isDeepStrictEqual(change, await published(db))) {
     throw Error("已保存的版本与游客站位不一致，请重新核对后启动。");
   }
-  const status = preflight(board.team, change);
+  const status = preflight(board.team, change, board.sheet);
   if (status === "conflict") console.warn("底稿存在冲突，请在管理站核对两版。暂不将这条改动用于其他棋盘。");
   console.log("云顶笔记 · 隔离副本，仅限本机");
   console.log("管理站", admin + pilot.href);

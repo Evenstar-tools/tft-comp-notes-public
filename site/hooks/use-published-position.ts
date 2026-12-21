@@ -8,7 +8,7 @@ import { changesPath, pilot, projectChange, scope, type Change } from "@/domain/
 type Result = { team: Team; layout?: BoardLayout; note?: string };
 export function usePublishedPosition(source: Section, team: Team | undefined, eligible: boolean) {
   const active = process.env.NEXT_PUBLIC_TFT_POSITION_PILOT === "1" && eligible &&
-    source.id === pilot.section && team?.id === pilot.team ? team : undefined;
+    source.id === pilot.section && team?.id === pilot.team && !team.pilotApplied ? team : undefined;
   const [result, setResult] = useState<Result>();
   useEffect(() => {
     if (!active || result?.team === active) return;

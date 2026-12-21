@@ -423,7 +423,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const currentPhase = phaseIndex >= 0 ? phaseSteps?.[phaseIndex] : undefined;
   const nextPhase = currentPhase && phaseSteps?.[phaseIndex + 1];
   const nextBoard = nextPhase?.team;
-  const advice = patchAdvice?.find(entry => entry.teamId === team.id);
+  const advice = team.pilotApplied && (team.pilotApplied.opening || team.pilotApplied.rhythm || team.publishedRosterNeedsReview)
+    ? undefined : patchAdvice?.find(entry => entry.teamId === team.id);
   const independentRoute = isVariantSystem && !!systemEntry &&
     section.reroll?.stages.some(stage => stage.parentTeamId === systemEntry.id && stage.boardRole === "stage" && !stage.archived);
   const entry = detailView && !independentRoute ? sourceSummary(section) : undefined;
@@ -695,7 +696,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
             {change && <small className="guide-variant-change" title={fullChange}>{change}</small>}
             {variantCondition && <small className="guide-variant-condition">{displayTraitNames(variantCondition)}</small>}
           </span>
-          {(!launchStats || family || core) && optionStats(sample, scope, source)}
+          {current && team.pilotApplied && team.publishedRosterNeedsReview
+            ? <small>战绩待更新</small> : (!launchStats || family || core) && optionStats(sample, scope, source)}
         </>;
         const promote = canPublishPage && ownerEditor.editing && ownerEditor.working && board && system !== mainSystem &&
           (guidePrimaryOption(section, board.id) ?? system.boardIds.map(id => guidePrimaryOption(section, id)).find(Boolean));
@@ -1013,6 +1015,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   </section>;
 
   return <>{live.note && <p role="status">{live.note}</p>}{renderHeader?.(team, detailView && !live.pending ? headerTools : performance, { title: ownerFields?.title, editTitle: ownerEditTitle })}
+    {team.pilotApplied && team.publishedRosterNeedsReview && <p role="status">战绩待更新 · 阵容或定阵条件已调整</p>}
     <OwnerEditBar editor={ownerEditor} />
     <OwnerPageDrawer editor={ownerEditor} kind="guide" scope={section.title + " · " + guideBoardName(editBoard)}
       section={section} board={editBoard} data={season} />
@@ -1097,7 +1100,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         </div>}
         {live.pending ? <div className="read-board" aria-busy="true" style={{ minHeight: "min(60vw, 390px)" }}>
           <p role="status">正在核对当前站位…</p>
-        </div> : <div className="read-board" data-guide-team-id={team.id} ref={board}>
+        </div> : <div className="read-board" data-guide-team-id={team.id} data-pilot-version={team.pilotApplied?.version} ref={board}>
           {leftLayout && <GuideCornerSwitch key={team.id} board={board} current={shownBoard} other={targetLeft ? officialBoard : leftLayout} left={targetLeft}
             onChange={left => { setTargetLeft(left); setPiece(""); }} />}
           <Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback

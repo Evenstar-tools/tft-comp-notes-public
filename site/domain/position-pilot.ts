@@ -1,4 +1,5 @@
 import { boardLayout, sameBoardLayout, type BoardLayout } from "./published-board-layout.ts";
+import { isSheet, mergeSheet, sameSheet, type Sheet } from "./pilot-content.ts";
 import type { Team } from "./types";
 
 export const pilot = {
@@ -62,8 +63,13 @@ export function projectChange(value: Change, team: Team) {
   return reconcile(value.base, value.layout, boardLayout(team));
 }
 
-export function preflight(team: Team, change: Change | null) {
+export function preflight(team: Team, change: Change | null, sheet?: Sheet) {
   if (!change) return "base";
+  if (isSheet(change.base)) {
+    if (!sheet || !isSheet(change.layout) || change.scope !== scope || team.id !== pilot.team) return "conflict";
+    const merged = mergeSheet(change.base, change.layout, sheet);
+    return !merged ? "conflict" : sameSheet(merged, sheet) ? "included" : "overlay";
+  }
   const layout = projectChange(change, team);
   return !layout ? "conflict" : sameBoardLayout(layout, boardLayout(team)) ? "included" : "overlay";
 }

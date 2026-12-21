@@ -98,6 +98,7 @@ export interface Team extends BoardSetup {
   conditions?: TeamCondition[];
   guideConditions?: TeamCondition[];
   boardOverrideConflict?: true;
+  pilotApplied?: { version: number; opening?: string; rhythm?: string };
   publishedRosterChanged?: true;
   publishedRosterNeedsReview?: true;
 }

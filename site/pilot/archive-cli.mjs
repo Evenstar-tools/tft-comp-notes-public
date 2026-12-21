@@ -22,7 +22,7 @@ try {
   } else {
     const saved = await restoreEmpty(db, file, password);
     const recovered = await state(db, saved);
-    const current = preflight(board.team, await published(db));
+    const current = preflight(board.team, await published(db), board.sheet);
     console.log("隔离恢复完成。版本", recovered.revision, "公开版", recovered.current.version, "底稿核对", current);
     if (current === "conflict") process.exitCode = 2;
   }

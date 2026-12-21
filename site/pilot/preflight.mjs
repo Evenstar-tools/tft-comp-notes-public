@@ -10,7 +10,7 @@ export async function inspectBoard(publicOrigin, request = fetch, board = null) 
   const { change } = await response.json();
   if (change !== null && (!change || !Number.isSafeInteger(change.version) || change.version < 1 || change.scope !== scope))
     throw Error("公开变更清单与试点棋盘不匹配。");
-  return { scope, version: change?.version ?? 0, status: preflight(board.team, change) };
+  return { scope, version: change?.version ?? 0, status: preflight(board.team, change, board.sheet) };
 }
 
 // Check the public head again after staging. A newer version requires a fresh comparison.
