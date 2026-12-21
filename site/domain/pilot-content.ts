@@ -78,7 +78,9 @@ export function checkedSheet(value: Sheet, base: Sheet, catalog?: Catalog): Shee
     return { kind: row.kind, itemId: row.itemId, recipientId: row.recipientId };
   });
   const copy = {} as Sheet["copy"];
-  for (const k of Object.keys(base.copy)) copy[k] = value.copy[k] === base.copy[k] ? base.copy[k] : sentence(value.copy[k], 300);
+  for (const k of Object.keys(base.copy)) copy[k] = value.copy[k] === base.copy[k] ||
+    (catalog?.live && ["p_play","p_alt","p_open"].includes(k) && Object.hasOwn(base.copy,"p_title") && value.copy[k] === "")
+    ? value.copy[k] : sentence(value.copy[k], 300);
   const notes = value.notes === base.notes || (catalog?.live && value.notes === "") ? value.notes : sentence(value.notes, 300);
   return { pieces, notes, copy, conditions };
 }

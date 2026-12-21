@@ -24,13 +24,13 @@ let saved = 0;
 async function save(input, name, term, mayRedirect = false) {
   try { return await renderRead(input,name,term,mayRedirect); }
   catch(error) {
-    if (error.cause?.code !== "UND_ERR_SOCKET") throw error;
+    if (error.cause?.code !== "UND_ERR_SOCKET" && error.name!=="TimeoutError") throw error;
     // The local renderer can close a keep-alive socket mid-stream. No file has been written yet.
     return renderRead(input,name,term,mayRedirect);
   }
 }
 async function renderRead(input, name, term, mayRedirect) {
-  const res = await worker.fetch(input, { redirect: "manual" });
+  const res = await worker.fetch(input, { redirect: "manual",signal:AbortSignal.timeout(45000) });
   // A family can redirect to a sibling. Omit its file so the original URL,
   // including the validated return link, reaches the application in that case.
   if (mayRedirect && [307, 308].includes(res.status) && res.headers.has("location")) return;
@@ -56,6 +56,7 @@ async function renderRead(input, name, term, mayRedirect) {
 
 try {
   await save("/api/guides/catalog", "catalog.json");
+  await save("/guides/notes-preview-00000000","read/created.html");
   await save("/api/session", "session.json");
   await save("/api/trait-guides", "trait-guides.json");
   const updates = await save("/updates", "read/tools/updates.html");
@@ -75,12 +76,17 @@ try {
     const [id, team] = route.split("/");
     pages.push("/guides/" + id + (team ? "?team=" + team : ""));
   }
+  let tiers=[];
   async function render(page) {
     const url = new URL(page, "http://localhost");
     const dest = publicReadPath(url.pathname, url.searchParams, guides);
     if (!dest) throw Error("Unexpected public path " + page);
     const family = dest.startsWith("/read/guide/") && !direct.has(dest.slice("/read/guide/".length));
-    await save(page, dest.slice(1) + ".html", undefined, family);
+    const html=await save(page, dest.slice(1) + ".html", undefined, family);
+    if(url.searchParams.get("view")==="tier-wall"){
+      const ids=html.match(/data-tier-boards="([a-z0-9,:-]+)"/)?.[1];
+      if(ids)tiers=ids.split(",").map(s=>s.split(":"));
+    }
   }
   // Bound the number of simultaneous HTML streams on small build machines.
   for (let i = 0; i < pages.length; i += 10) {
@@ -89,6 +95,7 @@ try {
   if (process.env.TFT_POSITION_PREVIEW !== "1") {
     const { writeBoards } = await import("../management/catalog.mjs");
     const catalog = await writeBoards(dist + "/client/_tft/source");
+    await writeFile(dist+"/client/_tft/source/tiers.json",JSON.stringify(tiers));
     const { exportAiGuides } = await import("./ai-guides.mjs");
     const { currentGuideSeason } = await import("./export-family-catalog.mjs");
     await exportAiGuides(dist + "/client", catalog, currentGuideSeason);

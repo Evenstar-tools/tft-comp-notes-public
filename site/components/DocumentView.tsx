@@ -195,7 +195,7 @@ export function DocumentView({ section: originalSection, gameData: originalData,
   hideTitle?: boolean;
   patchAdvice?: GuidePatchAdvice[];
 }) {
-  const changes=useGuideReleases();
+  const changes=useGuideReleases(!originalSection.id.startsWith("notes-"));
   const section=useMemo(()=>releasedSection(originalSection,changes,releaseSeason),[originalSection,changes]);
   const gameData=section===originalSection?originalData:section.gameData??releaseSeason;
   // Shared Cloudflare documents omit the visitor's return URL. Restore it after hydration.
