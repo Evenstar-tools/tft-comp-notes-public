@@ -8,6 +8,8 @@ import { itemReference } from "@/data/item-reference";
 import type { ItemWearers, WearerSnapshot } from "@/data/item-wearers";
 import gearIndex from "@/.gear-index/index.json";
 import { guideLink } from "@/domain/guide-reading";
+import { releasedItemUses, type AtlasReleases } from "@/domain/guide-atlas-releases";
+import { useGuideReleases } from "@/hooks/use-guide-releases";
 import { rankedWearerEvidence } from "@/domain/site-search";
 import { compareGearSamples, currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
 import { compareGearWearerSamples, cookware, emblemMatches, filterGear, gearFilters, gearGroups, gearHref, gearMatches, gearWearerStats, isCookRecipe, itemName, recipeParts, searchGear, selectableWearers,
@@ -167,6 +169,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initi
   itemId?: string; unitId?: string; initialView?: string; initialFilters: GearFilters; initialPeriod?: string;
   origin?: GuideOrigin; openBuilds?: boolean;
 }) {
+  const { boards } = useGuideReleases();
   const initialGroup = viewFor(initialView, itemId);
   const [selected, setSelected] = useState(itemId && itemMap.has(itemId) ? itemId : defaultSelection(initialGroup, initialFilters));
   const [wearer, setWearer] = useState(unitId && unitMap.has(unitId) ? unitId : "");
@@ -461,7 +464,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initi
               <span className="gear-rank-number">{formatGameCount(sample.games)}</span>
             </a></div>
             {open && <div className="gear-rank-detail">
-              <ItemReading item={entry} wearer={reverseWearer.id} filters={filters} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
+              <ItemReading boards={boards} item={entry} wearer={reverseWearer.id} filters={filters} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
                 onRecipe={openItem} onWearer={(event, unit) => openWearer(event, entry.id, unit)}
                 wearerHref={unit => wearerLink(entry.id, unit)} returnHref={itemHref(group, filters, { item: entry.id, unit: wearer })}
                 inRanking origin={origin} />
@@ -485,7 +488,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initi
         <button type="button" aria-pressed={holderOrder === "games"} onClick={() => holderSort.onChange("games")}>常用 · 按场次</button>
         {thresholds.length === 1 && <span>满 {thresholds[0]} 场显示均名</span>}
       </div>}
-      {referenceOnly && <div className="gear-rank-detail"><ItemReading
+      {referenceOnly && <div className="gear-rank-detail"><ItemReading boards={boards}
         item={referenceOnly} wearer={wearer} filters={filters}
         onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
         onWearer={(event, unit) => openWearer(event, referenceOnly.id, unit)} wearerHref={unit => wearerLink(referenceOnly.id, unit)}
@@ -544,7 +547,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initi
               </div>
             </div>
             {open && <div className="gear-rank-detail">
-              <ItemReading item={entry} wearer={wearer} holderSort={holderSort} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
+              <ItemReading boards={boards} item={entry} wearer={wearer} holderSort={holderSort} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
                 onWearer={(event, unit) => openWearer(event, entry.id, unit)} wearerHref={unit => wearerLink(entry.id, unit)}
                 returnHref={itemHref(group, filters, { item: entry.id, unit: wearer })}
                 inRanking origin={origin} />
@@ -564,7 +567,7 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initi
       {item && <section className="gear-detail" ref={detail} tabIndex={-1} aria-labelledby="gear-item-name">
         <button type="button" className="gear-back-to-index text-link" onClick={returnToIndex}>返回装备列表</button>
         {statsMessage}
-        <ItemReading key={item.id} item={item} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
+        <ItemReading boards={boards} key={item.id} item={item} wearer={wearer} filters={filters} onRecipe={openItem} equipment={equipment} period={period?.id} showAllWearers={showAllWearers}
           onWearer={(event, unit) => openWearer(event, item.id, unit)} wearerHref={unit => wearerLink(item.id, unit)}
           returnHref={itemHref(group, filters, { item: item.id, unit: wearer })}
           origin={origin} openBuilds={openBuilds} />
@@ -573,7 +576,8 @@ export function ItemLibrary({ itemId, unitId, initialView, initialFilters, initi
   </>;
 }
 
-function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, wearerHref, equipment, period, showAllWearers, inRanking = false, origin, returnHref, openBuilds = false }: {
+function ItemReading({ boards, item, wearer, filters, holderSort, onRecipe, onWearer, wearerHref, equipment, period, showAllWearers, inRanking = false, origin, returnHref, openBuilds = false }: {
+  boards: AtlasReleases;
   inRanking?: boolean;
   holderSort?: { order: HolderOrder; onChange: (order: HolderOrder) => void };
   openBuilds?: boolean;
@@ -648,7 +652,9 @@ function ItemReading({ item, wearer, filters, holderSort, onRecipe, onWearer, we
   }, [item.id, selectedWearer?.unitId, showAllWearers]);
   const maxWearerGames = known.reduce((max, row) => Math.max(max, row.games), selectedWearer?.games || 1);
   const boardUses = new Map<string, ItemBoardUse>();
-  const relevant = (currentGuideUses?.uses ?? []).filter(use => (!reverse || use.unitId === filters.wearer) && unitMap.has(use.unitId) &&
+  const uses = useMemo(() => currentGuideUses?.uses && releasedItemUses(currentGuideUses.uses, item.id, boards),
+    [currentGuideUses, item.id, boards]);
+  const relevant = (uses ?? []).filter(use => (!reverse || use.unitId === filters.wearer) && unitMap.has(use.unitId) &&
     !(use.sectionId === origin?.sectionId && use.teamId === origin.teamId));
   for (const use of [...relevant.filter(use => use.unitId === wearer), ...relevant.filter(use => use.unitId !== wearer)]) {
     const href = withStatPeriod(guideLink(use.sectionId, use.teamId, reverse ? returnHref : undefined), period);

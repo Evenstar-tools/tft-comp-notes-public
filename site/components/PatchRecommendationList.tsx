@@ -289,7 +289,8 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
             const href = guideLink(rating.sectionId, entryTeamId ?? team.id, back);
             const note = timing === "" || upgrade === "" ? "" : opening;
             const hasAdvice = Boolean(timing || upgrade) && !copyEditor;
-            const ratingId = rating.mean === undefined ? undefined : labelId + "-mean";
+            const pending = team.pilotApplied && team.publishedRosterNeedsReview;
+            const ratingId = pending || rating.mean === undefined ? undefined : labelId + "-mean";
             const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
             return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorder ? team.id : undefined}
               data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined} data-owner-rating={!!onEditTier || undefined}
@@ -297,7 +298,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
               <a href={href} data-home-board={team.id} className="home-patch-card-link"
                 aria-labelledby={labelId + "-title"} aria-describedby={[labelId + "-roles", shownStrategy && labelId + "-strategy",
                   !!loadout?.length && !edit && labelId + "-carry", (hasAdvice || !copyEditor && note) && labelId + "-note", ratingId, tier && labelId + "-tier"].filter(Boolean).join(" ")}>
-                {!onEditTier && tierMark}
+                {!pending && !onEditTier && tierMark}
                 <div className="home-patch-avatars" id={labelId + "-roles"}>
                   {avatars.map(({ unit, role, context }) => <span key={unit.id} className="home-patch-avatar" data-core={role}>
                     <GameIconImage compact defer={group !== jumpGroups[0]?.id || cardIndex >= 6} className={"cost-" + unit.cost} src={unit.image} alt="" title={unit.name}
@@ -316,7 +317,8 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
                   <div className="home-patch-title">
                     <h3 id={labelId + "-title"}>{title}</h3>
                     {shownStrategy && <span id={labelId + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
-                    {overviewTier && !ratingId && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
+                    {pending && <span className="home-patch-strategy">{team.pilotApplied?.summary ?? "战绩待更新"}</span>}
+                    {!pending && overviewTier && !ratingId && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
                   </div>
                   {carry && !!loadout?.length && !edit && <div className="rec-loadout" id={labelId + "-carry"} aria-label={carry.name + "出装 " + loadout.map(item => item.name).join("、")} role="group">
                     {loadout.map((item, i) => <span key={i} title={item.name}><ItemIcon item={item} size={32} defer /></span>)}

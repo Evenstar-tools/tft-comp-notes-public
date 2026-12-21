@@ -1,0 +1,401 @@
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Check, ExternalLink, History, Link2, LogOut, Move, Save, Send, Undo2 } from "lucide-react";
+import { Board } from "@/components/Board";
+import { BrandMark } from "@/components/Glyphs";
+import { BoardPicker, findBoard, type BoardInfo } from "./BoardPicker";
+import { Inspector, differences, CompareText } from "./Inspector";
+import { isSheet, expandSheet, sameSheet, needsSample, mergeSheet, type Sheet, type Catalog } from "@/domain/pilot-content";
+import { movePiece } from "@/domain/team";
+import { boardLayout, type BoardLayout } from "@/domain/published-board-layout";
+import { changesPath, pilot, pilotLink, projectChange, scope } from "@/domain/position-pilot";
+import type { Team } from "@/domain/types";
+
+const online=document.documentElement.hasAttribute("data-manager");
+type Version = { version: number; created?: number; layout: Sheet; conflict?: boolean };
+type Snapshot = {
+  job?:{attempt:number;failed:number;due:number}; sample?:{counts:number[];patch:string};
+  board: { scope:string;href:string;fields?:Record<string,[string,string]>; title: string; team: Team; baseline: string; base: BoardLayout; sheet: Sheet; catalog: Catalog };
+  guest: string; extended?:boolean; revision: number; csrf: string; current: Version; draft: Version | null; versions: Version[]; writable: boolean;
+};
+type Job = { action: "draft" | "publish" | "resolve" | "restore"; operation: string; baseline: string;
+  revision: number; scope: string; layout?: BoardLayout; target?: number };
+const label = (v: number) => v ? "第 " + v + " 版" : "部署底稿";
+const time = (ts?: number) => ts ? new Date(ts).toLocaleString("zh-CN", { hour12: false }) : "";
+const message = (e: unknown) => e instanceof Error ? e.message : "暂时无法连接，请重试。";
+class Failure extends Error {
+  status: number;
+  constructor(status: number, reason: string) { super(reason); this.status = status; }
+}
+async function api(path: string, data?: unknown, csrf?: string) {
+  const res = await fetch("/api/" + path, { cache: "no-store", signal: AbortSignal.timeout(6500),
+    ...data ? { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf ?? "" },
+      body: JSON.stringify(data) } : {} });
+  const result = await res.json();
+  if (!res.ok) throw new Failure(res.status, result.error);
+  return result;
+}
+
+function App() {
+  const [state, setState] = useState<Snapshot>();
+  const [layout, setLayout] = useState<Sheet>();
+  const [selected, select] = useState<string | null>(null);
+  const [undo, setUndo] = useState<Sheet[]>([]);
+  const [focus, setFocus] = useState("");
+  const [tab,setTab] = useState<React.ComponentProps<typeof Inspector>["active"]>("装备与星级");
+  const [editing, setEditing] = useState(false);
+  const [history, setHistory] = useState<Version>();
+  const [hint, setHint] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(true);
+  const [login, setLogin] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const [retry, setRetry] = useState<Job>();
+  const [verify, setVerify] = useState<Version>();
+  const [paste, setPaste] = useState(false);
+  const lock = useRef(false);
+  const [boards,setBoards]=useState<BoardInfo[]>([]);
+  const [missing,setMissing]=useState(false);
+  const boardId=useRef("");
+  const leaving=useRef(false);
+  const switchDialog=useRef<HTMLDialogElement>(null);
+  const [target,setTarget]=useState<BoardInfo>();
+  function navigate(href:string) {
+    leaving.current=true;
+    location.assign(href);
+  }
+  async function readState():Promise<Snapshot>{
+    if(!online)return api("state");
+    if(!boardId.current){
+      const list:BoardInfo[]=await api("boards");
+      const target=findBoard(list, location.pathname+location.search);
+      if(!target && location.pathname!=="/")setMissing(true);
+      setBoards(list);
+      const current=target??list.find(b=>b.primary)??list[0];
+      boardId.current=current.id;
+      if(!target)window.history.replaceState(null,"",current.href);
+    }
+    return api("state/"+boardId.current);
+  }
+  const source = online ? location.pathname+location.search+location.hash : pilotLink(location.pathname + location.search + location.hash) ?? pilot.href;
+
+  function load(s: Snapshot, keep = false) {
+    s.extended = isSheet(s.current.layout) || isSheet(s.draft?.layout);
+    for (const v of [s.current, s.draft, ...s.versions]) {
+      if (v) v.layout = expandSheet(v.layout,s.board.sheet);
+    }
+    setState(s);
+    setLogin(false);
+    setHistory(undefined);
+    setVerify(undefined);
+    setConflict(keep || !!s.current.conflict || !!s.draft?.conflict);
+    if (keep) { setEditing(true); return; }
+    setLayout(s.draft?.layout ?? s.current.layout);
+    setEditing(false);
+    let last:string|null=null;
+    try{if(online)last=sessionStorage.getItem("tft.focus."+s.board.team.id)}catch{}
+    setFocus(old=>old || s.board.sheet.pieces.find(p=>p.instanceId===last)?.instanceId || s.board.sheet.pieces.find(p=>p.unitId==="jinx")?.instanceId || s.board.sheet.pieces[0].instanceId);
+    setUndo([]);
+    select(null);
+  }
+  useEffect(() => {
+    api("session").then(s => s.signedIn ? readState().then(data => load(data)) : setLogin(true)).catch(e => {
+      setLogin(true);
+      if (e.status !== 401) setError(message(e));
+    }).finally(() => setBusy(false));
+  }, []);
+  useEffect(()=>{
+    if(online&&focus&&boardId.current){
+      try{sessionStorage.setItem("tft.focus."+boardId.current,focus)}catch{}
+    }
+  },[focus]);
+  const previous = state?.draft?.layout ?? state?.current.layout;
+  const dirty = !!(layout && previous && !sameSheet(layout, previous));
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (!leaving.current && (dirty || retry)) { e.preventDefault(); e.returnValue = true; } };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, retry]);
+
+  async function run(operation: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setError(""); setBusy(true);
+    try { await operation(); }
+    catch (e) {
+      if (e instanceof Failure && e.status === 401) setLogin(true);
+      setError(e instanceof Failure ? e.message : "暂时无法连接，当前修改已保留。");
+    } finally { lock.current = false; setBusy(false); }
+  }
+  async function check(s: Snapshot, expected: Version) {
+    setHint("已保存，正在核对…");
+    setVerify(expected);
+    try {
+      if(online){
+        const res=await fetch(s.guest+"/api/public/changes?edition=s19-live",{credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(5500)});
+        if(!res.ok)throw Error();
+        const data=await res.json();
+        const change=data.boards[s.board.team.id];
+        const info=boards.find(b=>b.id===s.board.team.id);
+        if(!info||change?.scope!==s.board.scope||change.version!==expected.version)throw Error();
+        const story=data.stories[info.section];
+        const copy=Object.fromEntries(Object.entries(expected.layout.copy).map(([k])=>[k,story?.changes[k]?.[1]??s.board.sheet.copy[k]]));
+        const actual=mergeSheet({...change.base,copy},{...change.layout,copy},{...s.board.sheet,copy},s.board.catalog);
+        if(!actual||!sameSheet(actual,expected.layout))throw Error();
+        setVerify(undefined);setHint("已生效 · 游客数据已核对");return;
+      }
+      const r = await fetch(s.guest + changesPath, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(3200) });
+      const { change } = await r.json();
+      const actual = change && change.scope === scope && (isSheet(change.base)
+        ? mergeSheet(change.base, change.layout, s.board.sheet, s.board.catalog)
+        : projectChange(change, s.board.team));
+      if (!r.ok || !actual || change.version < expected.version) throw Error();
+      if (change.version > expected.version) {
+        const next = await readState();
+        load(next);
+        setVerify(undefined);
+        setHint("已有更新的发布，已载入最新版本。");
+        return;
+      }
+      if (!sameSheet(expandSheet(actual,s.board.sheet), expected.layout)) throw Error();
+      if (isSheet(change.layout)) {
+        const checked = await fetch(s.guest + pilot.href, {credentials:"omit", cache:"no-store",signal:AbortSignal.timeout(5500)});
+        const html = await checked.text();
+        if (!checked.ok || !html.includes('data-pilot-version="' + change.version + '"') || !html.includes("data-read-board-cell=")) throw Error();
+      }
+      setVerify(undefined);
+      setHint("已生效 · 游客版已核对");
+    } catch { setHint("已保存，待核对。无需重复发布。"); }
+  }
+  function submit(action: Job["action"], again?: Job, destination?: string) {
+    if (!state || !layout) return;
+    const positions = boardLayout(layout);
+    const simple = !online && !state.extended && positions.pieces.every(p=>state.board.sheet.pieces.some(x=>x.instanceId===p.instanceId && x.unitId===p.unitId)) &&
+      sameSheet(expandSheet(positions, state.board.sheet), layout);
+    const job = again ?? { action, revision: state.revision, scope:online ? state.board.scope : scope, baseline: state.board.baseline,
+      operation: crypto.randomUUID(), ...(action === "restore" ? { target: history?.version } : { layout: simple ? positions : layout }) };
+    void run(async () => {
+      setHint("正在保存…");
+      setVerify(undefined);
+      setRetry(job);
+      try {
+        const result = await api(online?"save/"+boardId.current:"save", job, state.csrf);
+        if (action !== "draft") setHint("已保存，正在核对…");
+        const s: Snapshot = await readState();
+        setRetry(undefined);
+        load(s);
+        if (s.revision > result.version) { setHint("这次操作已保存，当前显示更新的版本。"); return; }
+        if (action === "draft" && destination) { navigate(destination);return; }
+        if (action === "draft") { setHint(result.unchanged ? "内容未变" : "草稿已保存"); return; }
+        await check(s, s.current);
+      } catch (e) {
+        setHint("");
+        if (e instanceof Failure && e.status < 500 && e.status !== 401) {
+          setRetry(undefined);
+          if (e.status === 409) load(await readState(), true);
+        }
+        throw e;
+      }
+    });
+  }
+
+  function undoLast() {
+    const last = undo.at(-1);
+    if (!last) return;
+    setLayout(last);
+    setUndo(undo.slice(0,-1));
+    select(null);
+    setError(""); setHint(""); setVerify(undefined);
+  }
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      // Leave the browser's native undo history intact inside text and search fields.
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "z" ||
+          event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement ||
+          !!target || !state?.writable || !undo.length || login || busy || history || conflict || retry) return;
+      event.preventDefault();
+      undoLast();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(()=>{
+    if(!online||!state?.job||dirty||busy||retry||history||conflict)return;
+    let active=true;
+    const timer=setTimeout(async()=>{
+      try{
+        const next=await readState();
+        if(!active)return;
+        if(next.revision!==state.revision||next.board.baseline!==state.board.baseline){
+          load(next);setHint("已载入最新版本，请核对修改。");return;
+        }
+        setState({...state,job:next.job,sample:next.sample});
+      }catch(e){
+        if(!active)return;
+        if(e instanceof Failure&&e.status===401)setLogin(true);
+        else setError("暂时无法核对战绩，稍后刷新即可，无需重复发布。");
+      }
+    },state.job.failed?60000:5500);
+    return ()=>{active=false;clearTimeout(timer)};
+  },[state,dirty,busy,retry,history,conflict]);
+  if (login) return <main className="pilot-login">
+    <form onSubmit={e => {
+      e.preventDefault();
+      const code = new FormData(e.currentTarget).get("code");
+      void run(async () => {
+        await api("login", { code });
+        const s: Snapshot = await readState();
+        load(s, !!layout && (dirty || !!retry));
+        if (!online && !location.pathname.startsWith("/guides/")) window.history.replaceState(null, "", pilot.href);
+      });
+    }}>
+      <BrandMark size={48} /><h1>云顶笔记 · 站主管理</h1>
+      <p>{online?"仅限站主。草稿仅自己可见，发布后游客可见。":"编辑仅修改测试副本，正式站保持原样。"}</p>
+      <label>{online?"站主口令":"本次试用口令"}<input type="password" name="code" required autoComplete="current-password" /></label>
+      {error && <p className="issue" role="alert">{error}</p>}
+      <button className="btn primary" disabled={busy}>登录管理站</button>
+    </form>
+  </main>;
+  if (!state || !layout) return <p role="status">正在读取棋盘…</p>;
+  const { board, current, draft } = state;
+  const base: Version = { version: 0, layout: board.sheet };
+  const shown = history?.layout ?? layout;
+  const pending = needsSample(board.sheet, shown, board.catalog);
+  const changes = differences(current.layout, shown,board.fields);
+  const canEdit = state.writable && !busy && !history && !conflict && !retry;
+  const canPublish = state.writable && !busy && !conflict && !retry;
+  const record = (value: Sheet) => {
+    if (!canEdit || sameSheet(layout,value)) return;
+    setUndo(old => [...old.slice(-39),layout]);setLayout(value);
+    setHint("");setError("");setVerify(undefined);select(null);
+  };
+  const move = (id:string,n:number) => {
+    if (!canEdit) return;
+    if(board.catalog.blocked?.includes(n)){setError("该格已留给乐器或自由位。");return;}
+    setFocus(id);
+    record({...layout,pieces:movePiece(layout.pieces,id,n)});
+  };
+  const choose = (id:string) => { setFocus(id);select(null);setEditing(false); };
+  const frozen = busy || !!retry;
+  const unsaved = dirty || !!retry;
+  function switchTo(b:BoardInfo){
+    if(b.id===boardId.current){setPaste(false);setError("");window.history.replaceState(null,"",b.href);return;}
+    if(!dirty){navigate(b.href);return;}
+    setTarget(b);switchDialog.current?.showModal();
+  }
+  return <div className="pilot">
+    <dialog className="switch-confirm" ref={switchDialog} aria-labelledby="switch-heading" onClose={e=>{if(!e.currentTarget.open)setTarget(undefined)}}>
+      <h2 id="switch-heading">当前修改还没保存</h2>
+      <p>当前　{board.title} · {board.team.name}<br/>切至　{target?.title} · {target?.name}</p>
+      <p>草稿仅自己可见，不会更新游客页。</p>
+      <footer>
+        <button onClick={()=>{if(target)navigate(target.href)}}>放弃修改并切换</button>
+        <button className="btn secondary" autoFocus onClick={()=>switchDialog.current?.close()}>继续编辑</button>
+        <button className="btn primary" disabled={!canPublish||current.conflict||!target} onClick={()=>{
+          switchDialog.current?.close();submit("draft",undefined,target?.href);
+        }}>保存草稿并切换</button>
+      </footer>
+    </dialog>
+    <header className="pilot-head"><div>
+      <BrandMark size={34} /><strong>云顶笔记</strong><span>攻略管理</span>
+      <button disabled={frozen} onClick={() => setPaste(!paste)}><Link2 />粘贴链接</button>
+      <button disabled={busy} onClick={() => {
+        if (unsaved && !confirm("当前修改尚未保存，仍要退出吗？")) return;
+        void run(async () => { await api("logout", {}, state.csrf); leaving.current=true;location.replace("/"); });
+      }}><LogOut />退出</button>
+    </div></header>
+    <main>
+      {missing&&<p role="alert" className="issue">原链接没有对应棋盘，当前已打开默认阵容，请重新选择。</p>}
+      {paste && <form className="paste" onSubmit={e => {
+        e.preventDefault();
+        if(online){
+          const raw=String(new FormData(e.currentTarget).get("href")).trim();
+          const selected=findBoard(boards,raw);
+          if(!selected){setError("未找到对应棋盘，请粘贴本站的攻略直链。");return;}
+          const from=new URL(raw,"https://tftnotes.com").searchParams.get("from");
+          switchTo({...selected,href:selected.href+(from&&/^\/(?:[?#]|$)/.test(from)?"&from="+encodeURIComponent(from):"")});return;
+        }
+        const url = pilotLink(String(new FormData(e.currentTarget).get("href")).trim());
+        if (!url) { setError("请粘贴本站爵士金克丝八级盘的链接。"); return; }
+        window.history.replaceState(null, "", url); setPaste(false); setError("");
+      }}><input type="text" name="href" aria-label="攻略地址" placeholder="粘贴 tftnotes.com 的攻略链接" required />
+        <button className="btn secondary">打开</button></form>}
+      <div className="pilot-title">
+        <div><p>云顶之弈 · S19 正式服 <b>{online?"站主管理":"测试副本"}</b></p>
+        <h1>{board.title}{!online&&<span>{board.team.name}</span>}</h1></div>
+        {online&&<BoardPicker onSwitch={switchTo} boards={boards} id={board.team.id} disabled={frozen}/>}
+        <nav><a href={state.guest + source} target="_blank" rel="noreferrer">查看已发布版 <ExternalLink /></a>
+          {!online&&<a href={"https://tftnotes.com" + pilot.href + "&rum_ignore=1"} target="_blank" rel="noreferrer">查看正式页 <ExternalLink /></a>}</nav>
+      </div>
+      <div className="pilot-grid">
+        <section className="workspace">
+          <div className="tools"><h2>{history ? label(history.version) + " · 预览" : dirty ? "未保存" : draft ? "未发布草稿" : online ? "已发布版" : "试点公开版"}</h2>
+            {history ? <button onClick={() => {setHistory(undefined);setTab("装备与星级")}}>返回编辑</button> :
+              <div className="board-tools"><button aria-pressed={editing} disabled={!canEdit} onClick={()=>{setEditing(!editing);select(null)}}><Move/>{editing?"结束换位":"改站位"}</button>
+              <button title="撤销上一步 (Ctrl+Z)" disabled={!undo.length || !canEdit} onClick={undoLast}><Undo2/>撤销</button></div>}
+          </div>
+          <div className="read-board">
+            <Board pieces={shown.pieces} flexSlots={board.team.flexSlots} instrumentPositions={board.team.instrumentPositions} readOnly={!canEdit} selectedId={editing ? selected : focus} targeting={editing && selected ? "move" : null} verifyReadback
+              onCell={(n,piece)=>{
+                if (!canEdit) return;
+                if (editing && selected && selected!==piece?.instanceId) move(selected,n);
+                else if (piece) {
+                  setFocus(piece.instanceId);
+                  if (editing) select(selected?null:piece.instanceId);
+                  else if(tab==="历史"||tab==="攻略文案") setTab("装备与星级");
+                } else if (!editing && selected) move(selected,n);
+              }} onMove={move}/>
+          </div>
+          <p className="help">{!state.writable ? "当前仅可查看" : history ? "确认恢复会新增一条发布记录，替换现有草稿。" :
+            editing ? "点选棋子，再点目标格移动或交换。A 至 D 从前排到后排。" : "点英雄改装备或星级，拖动棋子换位。"}</p>
+          {!!changes.length && <div className="deltas">{changes.map(x => <span key={x}>{x}</span>)}</div>}
+          {pending && <p className="pending" role="status">{online ? dirty||draft||history ? "取样条件有变动时，发布后自动重采。" :
+            state.sample ? state.sample.patch+" · 新名单已采集 "+state.sample.counts.reduce((a,b)=>a+b,0)+" 场" :
+            state.job?.failed?"战绩暂未返回，后台将自动重试，无需重复发布。":state.job?"已发布，正在重新采集战绩。离开页面后采集会继续。":"暂未取得当前版本的战绩，请核对采集条件。" : "战绩待更新 · 名单或必备条件已变化，暂停展示旧样本。"}</p>}
+          {conflict && <div role="alert" className="conflict">
+            <strong>请核对两个版本</strong><p>棋盘上保留了你的操作。{draft && " 另一设备有草稿。"}</p>
+            <p>最新保存版 → 你的修改</p>
+            <p>{differences(previous!, layout,board.fields).join("、") || "内容一致"}</p>
+            <CompareText fields={board.fields} from={previous!} to={layout} />
+            <button className="btn secondary" disabled={frozen} onClick={() => {
+              setLayout(previous); setEditing(true); setConflict(false); setError(""); setUndo([]);
+              if (current.conflict || draft?.conflict) setLayout(board.sheet);
+            }}>{current.conflict || draft?.conflict ? "采用新底稿" : "载入最新保存版"}</button>
+            <button className="btn secondary" disabled={frozen} onClick={() => {
+              setConflict(false); setEditing(true); setError("");
+            }}>保留我的修改</button>
+          </div>}
+          <div aria-live="polite">
+            {hint && <p className="result" role="status"><Check />{hint}</p>}
+            {error && <p className="issue" role="alert">{error}</p>}
+          </div>
+          <div className="actions">
+            {retry && !busy ? <button className="btn primary" onClick={() => submit(retry.action, retry)}>重试上次操作</button>
+              : verify ? <button disabled={busy} className="btn primary" onClick={() => void run(() => check(state, verify))}>重新核对</button>
+              : history ? <button className="btn primary" disabled={!canPublish || history.conflict || history.version === current.version}
+                onClick={() => { if (confirm("恢复到" + label(history.version) + "并发布？"+(online?"\n将恢复本盘及同篇共享文案，替换本盘现有草稿。":""))) submit("restore"); }}>确认恢复并发布</button>
+              : !conflict && <>
+                <button className="btn secondary" disabled={!canPublish || !dirty || current.conflict} onClick={() => submit("draft")}><Save />保存草稿</button>
+                <button className="btn primary" disabled={!canPublish || !changes.length && !draft && !current.conflict}
+                  onClick={() => submit(current.conflict ? "resolve" : "publish")}><Send/>保存并发布</button>
+              </>}
+          </div>
+        </section>
+        <Inspector fields={board.fields} key={focus} active={tab} choice={focus} sheet={shown} onSelect={choose} onChange={record} blocked={!canEdit}
+          preview={!!history} onMode={next=>{setTab(next);setHistory(undefined);select(null);setEditing(false)}} history={<aside>
+          <h2><History />发布历史</h2>
+          {draft && <p>草稿保存于 {time(draft.created)}</p>}
+          {history && <><p className="history-text">{history.layout.notes}</p>
+            <CompareText fields={board.fields} from={current.layout} to={history.layout} /></>}
+          {[...state.versions, base].map(v => <button key={v.version} disabled={frozen || conflict}
+            className={history?.version === v.version ? "viewing" : ""} onClick={() => { setHistory(v); select(null); setHint(""); }}>
+            <span>{label(v.version)} {v.version === current.version && <em>生效中</em>}</span>
+            <small>{v.conflict ? "底稿已变更，需核对" : time(v.created) || board.title+" · 初始版本"}</small>
+          </button>)}
+        </aside>}/>
+      </div>
+    </main>
+  </div>;
+}
+createRoot(document.getElementById("root")!).render(<App />);

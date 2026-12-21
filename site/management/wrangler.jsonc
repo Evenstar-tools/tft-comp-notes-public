@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "tft-guide-admin",
+  "main": "../out/management/worker.mjs",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../out/management/assets", "binding": "ASSETS", "run_worker_first": ["/", "/guides/*", "/api/*", "/index.html"], "html_handling": "none" },
+  "d1_databases": [{ "binding": "DB", "database_name": "tft-guide-admin", "database_id": "e013e749-1841-4275-8a23-17a82bc2e8dc" }],
+  "triggers": {"crons":["*/10 * * * *"]},
+  "vars": { "ADMIN_ORIGIN":"https://admin.tftnotes.com", "GUEST_ORIGIN":"https://tftnotes.com" },
+  "routes": [{ "pattern":"admin.tftnotes.com", "custom_domain":true }]
+}

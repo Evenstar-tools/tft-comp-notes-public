@@ -14,6 +14,8 @@ import type { Unit } from "@/domain/types";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
 import { guideLink } from "@/domain/guide-reading";
 import { heroGuideGroups, isHeroGuideList, type HeroGuideIndex } from "@/domain/hero-guides";
+import { releasedHeroGuides, type AtlasFallback, type AtlasReleases } from "@/domain/guide-atlas-releases";
+import { useGuideReleases } from "@/hooks/use-guide-releases";
 import { heroDetailKeys } from "@/domain/hero-library-url";
 import { heroAugmentForUnit } from "@/domain/hero-augments";
 import { isLiveLaunchTransition } from "@/domain/version-updates";
@@ -61,6 +63,28 @@ const browserQuery = () => window.location.search.slice(1);
 
 function libraryHref(params: URLSearchParams) {
   return "/heroes" + (params.size ? "?" + params.toString() : "");
+}
+
+// The hero endpoint keeps one example per guide. Only a removed representative
+// needs a lookup of unchanged boards from the same public guide.
+async function siblingExamples(missing: Set<string>, unit: Unit, boards: AtlasReleases, signal: AbortSignal) {
+  async function read(file: string) {
+    const response = await fetch("/_tft/source/" + file + ".json", { signal, credentials: "omit" });
+    if (!response.ok) throw Error("Guide example unavailable");
+    return response.json();
+  }
+  const index: { section: string; id: string; heroes: string; primary: boolean }[] = await read("index");
+  const results = await Promise.all([...missing].map(async section => {
+    const candidates = index.filter(row => row.section === section && !boards[row.id] && row.heroes.includes(unit.name))
+      .sort((a, b) => Number(b.primary) - Number(a.primary));
+    for (const row of candidates) {
+      if (signal.aborted || !/^[\w-]+$/.test(row.id)) break;
+      const board: AtlasFallback | undefined = await read("board-" + row.id).catch(() => undefined);
+      if (board?.id === row.id && board.section === section &&
+          board.team?.pieces?.some(p => p.unitId === unit.id)) return board;
+    }
+  }));
+  return results.filter(board => board !== undefined);
 }
 
 function HeroUnlockList({ units, onSelect }: { units: Unit[]; onSelect: (id: string) => void }) {
@@ -188,7 +212,23 @@ export function HeroLibrary({ commonItems, gearSource: liveGearSource }: {
       }).finally(() => window.clearTimeout(timer));
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [unitId, attempt]);
-  const guides = guideResult && guideResult.unit === unitId ? guideResult.guides : undefined;
+  const { boards } = useGuideReleases();
+  const source = guideResult?.unit === unitId ? guideResult?.guides : undefined;
+  const projection = useMemo(() => unitId && source ? releasedHeroGuides(source, unitId, boards) : undefined,
+    [unitId, source, boards]);
+  const [siblings, setSiblings] = useState<{ projection: typeof projection; rows: AtlasFallback[] }>();
+  useEffect(() => {
+    if (!unit || !projection?.missing.size) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4000);
+    siblingExamples(projection.missing, unit, boards, controller.signal).then(rows => {
+      if (!controller.signal.aborted && rows.length) setSiblings({ projection, rows });
+    }).catch(() => { /* A missing static sibling must not restore a removed hero. */ })
+      .finally(() => window.clearTimeout(timer));
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [projection, unit, boards]);
+  const guides = source && unitId && siblings && siblings.projection === projection
+    ? releasedHeroGuides(source, unitId, boards, siblings.rows).guides : projection?.guides ?? source;
   const related = guides ?? [];
   const augment = unit && heroAugmentForUnit(unit.id, season.id);
   const enhanced = !!augment && params.get("augment") === augment.id;

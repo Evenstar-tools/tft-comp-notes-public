@@ -54,6 +54,18 @@ export function snapshot(request, env, guides, searches) {
   if (publicOnly && pathname === "/api/session") return "/_tft/session.json";
   params.delete("rum_ignore");
   for (const key of [...params.keys()]) if (key.startsWith("utm_")) params.delete(key);
+  if (publicOnly) {
+    const use = /^\/api\/item-guide-uses\/([\w-]+)$/.exec(pathname);
+    if (use && !params.size) return "/_tft/source/packed-"+use[1]+".json";
+    const item=params.get("item"),unit=params.get("unit");
+    if (pathname==="/api/item-guide-uses" && item && /^[\w-]+$/.test(item) &&
+        [...params.keys()].every(k=>k==="item"||k==="packed"))
+      return "/_tft/source/"+(params.get("packed")==="1"?"packed-":"uses-")+item+".json";
+    if (pathname==="/api/hero-guides" && params.size===1 && unit && /^[\w-]+$/.test(unit))
+      return "/_tft/source/hero-"+unit+".json";
+    const internal=/^\/read\/guide\/([\w-]+(?:\/[\w-]+)?)$/.exec(pathname);
+    if (internal && guides.has(internal[1]) && !params.size) return "/_tft"+pathname+".html";
+  }
   if (pathname === "/api/trait-guides" && !params.size) return "/_tft/trait-guides.json";
   const library = libraryRead(url);
   if (library) return "/_tft/library/" + library + ".html";

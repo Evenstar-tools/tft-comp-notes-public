@@ -14,7 +14,9 @@ import { displayTraitNames } from "@/domain/trait-names.mjs";
 import type { BoardStage, Season, Team } from "@/domain/types";
 import type { ContentBlock, RichElement, Section } from "@/domain/document";
 import { trackGuideView } from "@/lib/analytics";
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { releasedSection, useGuideReleases } from "@/hooks/use-guide-releases";
+import { season as releaseSeason } from "@/data";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { validGuideReturn } from "@/lib/guide-return";
 
 const legacyHeroAugmentPlacement = /^棋盘均名 · [^\r\n]+。主C三星三件成装，战绩未公开强化选择。$/;
@@ -185,7 +187,7 @@ function browserReturn() {
   return values.length === 1 ? validGuideReturn(values[0]) : undefined;
 }
 
-export function DocumentView({ section, gameData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo: serverReturn, showCategory = true, hideTitle = false, patchAdvice }: {
+export function DocumentView({ section: originalSection, gameData: originalData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo: serverReturn, showCategory = true, hideTitle = false, patchAdvice }: {
   section: Section; gameData?: Season; publicationId?: string; initialTeam?: string; defaultTeam?: string; initialStage?: BoardStage; initialFlex?: string; returnTo?: string;
   variants?: Record<string, import("@/domain/guide-families").PosterVariant[]>; openPoster?: boolean; initialPosterShare?: import("@/domain/links").PosterShare;
   systems?: import("@/domain/guide-variant-strip").GuideSystem[];
@@ -193,6 +195,9 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   hideTitle?: boolean;
   patchAdvice?: GuidePatchAdvice[];
 }) {
+  const changes=useGuideReleases();
+  const section=useMemo(()=>releasedSection(originalSection,changes,releaseSeason),[originalSection,changes]);
+  const gameData=section===originalSection?originalData:section.gameData??releaseSeason;
   // Shared Cloudflare documents omit the visitor's return URL. Restore it after hydration.
   const source = useSyncExternalStore(listenForNavigation, browserReturn, () => serverReturn);
   const returnTo = serverReturn ?? (publicationId ? source : undefined);

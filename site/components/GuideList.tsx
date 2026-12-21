@@ -51,6 +51,7 @@ import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
+import { releasedSection, useGuideReleases } from "@/hooks/use-guide-releases";
 import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
@@ -171,9 +172,15 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   fromItem?: string;
   checkedAt: number;
 }) {
+  const releases=useGuideReleases();
   const { sections, heroSections, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
     cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies,
-  } = useMemo(() => decodeHomeGuideIndex(index, template), [index, template]);
+  } = useMemo(() => {
+    const decoded=decodeHomeGuideIndex(index, template);
+    if(!Object.keys(releases.stories).length)return decoded;
+    return {...decoded,sections:decoded.sections.map(s=>releasedSection(s,releases,season)),
+      heroSections:decoded.heroSections.map(s=>releasedSection(s,releases,season))};
+  }, [index, template, releases, season]);
   const overviewTiers = overview?.tierByBoard;
   const overviewFeatures = overview?.featuresByBoard;
   const { session } = useOwnerSession();
@@ -1182,8 +1189,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
-      timing: timing && displayTraitNames(timing),
-      upgrade: upgrade && displayTraitNames(upgrade),
+      timing: team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayTraitNames(timing),
+      upgrade: team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
         ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],

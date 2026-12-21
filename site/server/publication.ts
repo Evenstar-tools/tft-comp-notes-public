@@ -209,6 +209,14 @@ export async function readOwnerExportSnapshot() {
 export async function publicGuidePublication(): Promise<Publication | null> {
   if (!hasDatabase()) {
     previewPublicGuideCache ??= ownerContentBasePublication();
+    if (process.env.NEXT_PUBLIC_TFT_POSITION_PILOT === "1") {
+      const change = (globalThis as { __tftLocalReleases?: { getStore(): import("@/domain/position-pilot").Change | undefined } })
+        .__tftLocalReleases?.getStore();
+      if (change) {
+        const { projectPublication } = await import("./pilot-projection");
+        return projectPublication(await previewPublicGuideCache, change, season);
+      }
+    }
     return previewPublicGuideCache;
   }
   const previous = dbPublicGuideCache;

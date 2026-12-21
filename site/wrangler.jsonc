@@ -10,6 +10,7 @@
     "binding": "ASSETS",
     "run_worker_first": false
   },
+  "services": [{"binding":"LIVE","service":"tft-guide-admin","entrypoint":"PublishedGuides"}],
   "workers_dev": false,
   "preview_urls": false
 }

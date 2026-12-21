@@ -22,6 +22,8 @@ export default async function config(phase: string): Promise<NextConfig> {
   // Next freezes each loaded config. EdgeOne injects its image loader on each load.
   return {
     agentRules: false,
+    // Consecutive local releases share one guide URL. Keep the preview renderer request-scoped.
+    ...(process.env.TFT_POSITION_PREVIEW === "1" && { cacheMaxMemorySize: 0 }),
     ...(distDir && { distDir }),
     serverExternalPackages: ["@libsql/client", "libsql"],
   };

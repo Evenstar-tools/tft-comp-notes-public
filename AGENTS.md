@@ -1,6 +1,6 @@
 # 云顶之弈阵容笔记协作入口
 
-公开仓（`Evenstar-tools/tft-comp-notes-public` 的 `main`）是全部共享代码、赛季资料与测试的唯一真源，[云顶笔记](https://tftnotes.com/) 由 Cloudflare Workers 和静态资源提供服务。正式站使用仓库内的游客快照，站主登录、改盘和草稿留在本地，确认后通过 PR 发布。仓库入口、分支与部署方式见 [README](README.md)。
+公开仓（`Evenstar-tools/tft-comp-notes-public` 的 `main`）是全部共享代码、赛季资料与测试的唯一真源，[云顶笔记](https://tftnotes.com/) 由 Cloudflare Workers 和静态资源提供服务。正式站使用游客快照和[管理站已发布改动](site/management/README.md)。管理登录、历史和草稿仅存于独立管理端。代码与公开底稿继续通过 PR 发布。仓库入口、分支与部署方式见 [README](README.md)。
 
 > **文档分工原则**：本文件只保留**顶层红线、按任务路由表与必跑门禁**，不重复抄录业务细则。凡具体阈值、公式、字段名与操作步骤，一律以对应真源文档为准。
 

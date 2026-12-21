@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS edits (
+  scope TEXT NOT NULL, rev INTEGER NOT NULL CHECK(rev > 0),
+  operation TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('draft','publish','restore','resolve')),
+  source TEXT NOT NULL, layout TEXT NOT NULL, target INTEGER,
+  created INTEGER NOT NULL,
+  PRIMARY KEY(scope, rev), UNIQUE(scope, operation)
+);
+CREATE INDEX IF NOT EXISTS public_head ON edits(scope,rev DESC) WHERE action <> 'draft';
+CREATE TABLE IF NOT EXISTS feed (edition TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS collection (id TEXT PRIMARY KEY, edition TEXT NOT NULL, rev INTEGER NOT NULL, query TEXT NOT NULL, due INTEGER NOT NULL, attempt INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS collection_due ON collection(due);
+CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL, csrf TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, window INTEGER NOT NULL, n INTEGER NOT NULL);

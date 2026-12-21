@@ -1,0 +1,153 @@
+// Isolated browser test, real production entrypoints, disposable DB. No deployed edit requests.
+import assert from "node:assert/strict";
+import {readFile,readdir,mkdir} from "node:fs/promises";
+import {resolve} from "node:path";
+import {chromium} from "playwright";
+import {Miniflare,convertV4MiniflareOptions} from "miniflare";
+import {assets} from "../pilot/runtime.mjs";
+
+const folder="out/management/qa";
+await mkdir(folder,{recursive:true});
+const admin="http://localhost:19796", guest="http://127.0.0.1:19797";
+const code=crypto.randomUUID();
+const modulesRoot=resolve("dist/server");
+const built=JSON.parse(await readFile("dist/server/wrangler.json","utf8"));
+const paths=(await readdir(modulesRoot,{recursive:true})).filter(p=>p.endsWith(".js")&&!p.startsWith(".wrangler"));
+const files=[built.main,...paths.filter(p=>resolve(modulesRoot,p)!==resolve(modulesRoot,built.main))];
+const modules=await Promise.all(files.map(async name=>{
+  const path=resolve(modulesRoot,name);
+  // Substitute only the allowed admin origin for the loopback pair.
+  const contents=(await readFile(path,"utf8")).replaceAll("https://admin.tftnotes.com",admin);
+  return {type:"ESModule",path,contents};
+}));
+// Workers Static Assets serves file paths before the production script. Mirror that routing in Miniflare.
+modules.unshift({type:"ESModule",path:resolve(modulesRoot,"local-gate.mjs"),contents:
+  "import app from './"+built.main+"'; export default {fetch(req,env,ctx){const p=new URL(req.url).pathname;return ['/assets/','/_next/','/_tft/','/favicon'].some(prefix=>p.startsWith(prefix))?env.ASSETS.fetch(req):app.fetch(req,env,ctx)}}".replace("././","./")});
+const bindings={ADMIN_ORIGIN:admin,GUEST_ORIGIN:guest};
+const common={modules:true,compatibilityDate:"2026-12-20"};
+const local=assets(false,"dist/client");
+await readFile("dist/client/_tft/source/index.json");
+const ui=assets(false,"out/management/assets");
+const calls=[];
+const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
+  {...common,name:"guest",modulesRoot,modules,bindings,compatibilityFlags:built.compatibility_flags??[],
+    serviceBindings:{ASSETS:local,LIVE:{name:"manager",entrypoint:"PublishedGuides"}}},
+  {...common,name:"manager",script:await readFile("out/management/worker.mjs","utf8"),
+    unsafeDirectSockets:[{host:"127.0.0.1",port:19796}],d1Databases:{DB:"rehearsal"},
+    bindings:{...bindings,LOCAL_SOURCE:"1",SESSION_SECRET:crypto.randomUUID(),OWNER_ACCESS_CODE:code},
+    serviceBindings:{ASSETS:async req=>{
+      if(new URL(req.url).pathname.startsWith("/_tft/")){
+        const r=await local(req);if(r.ok)return r;
+      }
+      return ui(req);
+    }},
+    outboundService:async req=>{
+      const u=new URL(req.url);
+      assert.equal(u.origin,"https://api-hc.metatft.com");
+      assert.equal(u.pathname,"/tft-explorer-api/exact_units_traits2");
+      calls.push(u.searchParams.getAll("unit_unique"));
+      return fetch(u,{signal:AbortSignal.timeout(12000),redirect:"error"});
+    }}
+]});
+const mf=new Miniflare({...opts,logRequests:false});
+const browser=await chromium.launch({args:["--no-proxy-server"]});
+const errors=[];
+const page=async(width=1440,height=900)=>{
+  const p=await browser.newPage({viewport:{width,height},serviceWorkers:"block"});
+  p.setDefaultTimeout(12000);
+  p.on("pageerror",e=>errors.push(e.message.slice(0,145)));
+  p.on("response",r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])});
+  p.on("dialog",d=>d.accept());
+  return p;
+};
+const owner=await page(1366,768),reader=await page();
+const btn=(p,name)=>p.getByRole("button",{name,exact:true});
+const click=name=>btn(owner,name).click();
+const shot=(p,name)=>p.screenshot({path:folder+"/"+name+".png"});
+const href="/guides/jazz-jinx?team=lv8";
+const ready=async()=>owner.getByText("已生效",{exact:false}).first().waitFor();
+const read=async()=>await (await fetch(guest+"/api/public/changes?edition=s19-live")).json();
+try {
+  await mf.ready;
+  assert.equal((await fetch(admin+"/api/boards")).status,401);
+  await owner.goto(admin+href);
+  await owner.locator("input[type=password]").fill(code);
+  await click("登录管理站");
+  await btn(owner,"切换阵容").waitFor();
+  const list=await owner.evaluate(async()=>await(await fetch("/api/boards")).json());
+  console.log("Board list",list.length);
+  if(process.argv.includes("--all")){
+    const failures=await owner.evaluate(async boards=>{
+      const failures=[];
+      for(let i=0;i<boards.length;i+=5)await Promise.all(boards.slice(i,i+5).map(async b=>{
+        const s=await (await fetch("/api/state/"+b.id)).json();
+        if(!s.board||s.board.href!==b.href||s.current.layout.pieces.length!==s.board.team.pieces.length)failures.push(b.id);
+      }));
+      return failures;
+    },list);
+    assert.deepEqual(failures,[]);
+  }
+  const id=list.find(x=>x.href===href).id;
+  await click("切换阵容");
+  await owner.getByLabel("搜索攻略或英雄").fill("琴女");
+  await shot(owner,"picker");
+  await owner.locator(".board-menu button").filter({hasText:"合奏琴女"}).first().click();
+  await btn(owner,"切换阵容").waitFor();
+  await owner.locator("h1").filter({hasText:"合奏琴女"}).waitFor();
+  await shot(owner,"flex");
+  await click("粘贴链接");
+  await owner.getByLabel("攻略地址").fill("https://tftnotes.com"+href);
+  await click("打开");
+  await owner.locator("h1").filter({hasText:"爵士金克丝"}).waitFor();
+  await click("选择金克丝");await click("3 星");await click("装备槽2");await click("装备饮血剑");
+  await click("选择布隆");await click("换人");await owner.getByLabel("搜索英雄").fill("伊莉丝");await click("换上伊莉丝");
+  await click("攻略文案");await owner.getByLabel("本盘说明").fill("联调核对新名单和星级。");
+  await owner.getByLabel("开局与转阵").fill("联调开局先合羊刀。");
+  await shot(owner,"changes");
+  const other=list.find(x=>x.section===list.find(b=>b.id===id).section&&x.id!==id);
+  const selector=owner.getByLabel("同篇棋盘");
+  await selector.selectOption(other.id);
+  await btn(owner,"继续编辑").waitFor();await shot(owner,"switch");
+  await click("继续编辑");
+  assert.equal(await owner.getByLabel("本盘说明").inputValue(),"联调核对新名单和星级。");
+  await selector.selectOption(other.id);
+  await click("保存草稿并切换");
+  await owner.waitForURL(admin+other.href);
+  await selector.selectOption(id);
+  await owner.waitForURL(admin+href);
+  await owner.getByText("未发布草稿").waitFor();
+  assert.deepEqual((await read()).boards,{});
+  assert.equal(calls.length,0);
+  await owner.reload();await owner.getByText("未发布草稿").waitFor();
+  await owner.locator(".inspect").getByText(/伊莉丝/).first().waitFor();
+  await click("保存并发布");await ready();
+  await owner.getByText(/新名单已采集/).first().waitFor({timeout:22000});
+  const change=(await read()).boards[id];
+  assert.ok(change.sample);assert.equal(calls.length,1);
+  console.log("published",change.version,change.sample.counts);
+  await shot(owner,"published");
+  await reader.goto(guest+href);
+  await reader.locator('[data-pilot-version="'+change.version+'"]').waitFor();
+  await reader.getByText(/联调核对新名单/).first().waitFor();
+  const cells=await reader.locator("[data-read-board-cell]").evaluateAll(xs=>xs.map(x=>JSON.parse(x.dataset.readBoardCell)));
+  assert.equal(cells.find(([n])=>n===1)[1][0],"elise");assert.equal(cells.find(([n])=>n===21)[1][1],3);
+  assert.match(await reader.locator("body").innerText(),/样本较少|固定名单|新阵容暂无样本/);
+  await shot(reader,"guest");
+  await reader.goto(guest+"/?rec=manual");
+  const card=reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first().locator("xpath=ancestor::article[1]");
+  await card.getByText(/样本较少|场 · 均名|新阵容暂无样本/).first().waitFor();
+  await shot(reader,"home");
+  await reader.goto(guest+"/?sort=category");
+  await reader.getByRole("searchbox",{name:"搜索阵容"}).first().fill("伊莉丝+金克丝");
+  await reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first().waitFor();
+  await click("历史");await owner.locator("aside button").filter({hasText:"部署底稿"}).click();await click("确认恢复并发布");
+  await ready();assert.equal((await read()).boards[id].changed,false);
+  assert.equal(calls.length,1);assert.deepEqual(errors,[]);
+  console.log("Guest data, search, history and isolation passed");
+}catch(e){
+  for(const [n,p] of [["owner",owner],["reader",reader]]){
+    console.log(n,new URL(p.url()).pathname,(await p.locator("body").innerText()).slice(0,370));
+    await shot(p,n+"-debug");
+  }
+  console.log("errors",errors.slice(0,6),"calls",calls.length);throw e;
+}finally{await browser.close();await mf.dispose()}
