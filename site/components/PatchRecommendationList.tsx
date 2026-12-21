@@ -123,8 +123,10 @@ export function RecommendationSample({ card, stats, labelId, open, onToggle }: {
   const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
   const topFour = formatRate(rating.topFourRate), winRate = formatRate(rating.winRate);
   const meanLabel = features?.length || coreMean === "approved" ? "体系均名" : coreMean ? "核心均名" : "均名";
+  const smallSample = rating.games < recommendationConfidenceGames;
+  const gamesLabel = formatGameCount(rating.games) + " 场";
   const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
-    formatGameCount(rating.games) + " 场",
+    smallSample && "少样本", gamesLabel,
     !coreMean && stats && `${stats.queue} ${stats.patch} · 体系样本`, rating.sampleScope,
   ].filter(Boolean).join(" · ");
   const observed = rating.date || (!coreMean && stats?.updatedAt && beijingDateTime.format(new Date(stats.updatedAt)));
@@ -134,13 +136,13 @@ export function RecommendationSample({ card, stats, labelId, open, onToggle }: {
       aria-haspopup="dialog" onClick={() => onToggle(true)}
       title={sample} aria-label={sample}>
       <span className="home-patch-mean-row"><span className="home-patch-mean-label">{highlight ? card.dataMode === "top4" ? "前四" : "登顶" : meanLabel}</span> <b>{highlight ?? mean}</b></span>
-      <span className="home-sample-link">{formatGameCount(rating.games)} 场 ›</span>
+      <span className="home-sample-link">{smallSample && <small>少样本</small>}{gamesLabel} ›</span>
     </button>
     {open && <dialog ref={openSample} onClose={() => onToggle(false)} className="home-sample-detail" aria-labelledby={labelId + "-sample-title"}>
       <header><h3 id={labelId + "-sample-title"}>{title}</h3>
         <form method="dialog"><button type="submit">关闭</button></form>
       </header>
-      <p><b>{meanLabel} {mean}</b> · {formatGameCount(rating.games)} 场</p>
+      <p><b>{meanLabel} {mean}</b> · {gamesLabel}{smallSample && " · 少样本"}</p>
       {(topFour || winRate) && <p>{topFour && "前四 " + topFour}{topFour && winRate && " · "}
         {winRate && <span className="home-patch-win-rate">夺冠率 <b>{winRate}</b></span>}</p>}
       <p>{coreMean === "approved" ? "核定核心" : coreMean ? "核心样本" : "体系样本"}

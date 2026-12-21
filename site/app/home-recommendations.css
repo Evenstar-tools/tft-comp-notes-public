@@ -360,7 +360,8 @@
   max-width: none; min-height: 48px; padding: 4px; line-height: 1.25; background: none; border: 0; cursor: pointer;
 }
 .home-patch-card > .home-patch-mean:is(:hover, :focus-visible) { background: var(--raised); }
-.home-sample-link { font-size: .8125rem; color: var(--accent); }
+.home-sample-link { font-size: .8125rem; color: var(--accent); white-space: nowrap; }
+.home-sample-link small { margin-inline-end: 5px; font-size: .75rem; font-weight: 600; color: var(--accent); }
 .home-sample-detail {
   margin: auto; padding: 18px 20px; max-width: min(26rem, 92vw); border: 1px solid var(--line);
   border-radius: 12px; background: var(--panel); color: var(--text); line-height: 1.6;
