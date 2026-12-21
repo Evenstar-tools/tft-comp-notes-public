@@ -59,8 +59,7 @@ test("梯队速览：站内切换不重载，直链、刷新和历史返回保�
       }
       await guest.reload();
       await guest.getByRole("button", { name: "冲第一", pressed: true }).waitFor();
-      await mode("站主编排").click();
-      await guest.waitForURL(url => url.searchParams.get("rec") === "manual");
+      assert.deepEqual(await recommendation.getByRole("button").allTextContents(), ["综合推荐", "稳前四", "冲第一"]);
       await mode("综合推荐").click();
       await guest.waitForURL(url => !url.searchParams.has("rec"));
     }

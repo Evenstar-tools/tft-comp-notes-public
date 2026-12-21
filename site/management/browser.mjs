@@ -4,6 +4,7 @@ import {readFile,readdir,mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {Miniflare,convertV4MiniflareOptions} from "miniflare";
+import {checkEditedBoardOnHome} from "../pilot/guest-home-check.mjs";
 import {assets} from "../pilot/runtime.mjs";
 
 const folder="out/management/qa";
@@ -133,9 +134,8 @@ try {
   assert.equal(cells.find(([n])=>n===1)[1][0],"elise");assert.equal(cells.find(([n])=>n===21)[1][1],3);
   assert.match(await reader.locator("body").innerText(),/样本较少|固定名单|新阵容暂无样本/);
   await shot(reader,"guest");
-  await reader.goto(guest+"/?rec=manual");
-  const card=reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first().locator("xpath=ancestor::article[1]");
-  await card.getByText(/样本较少|场 · 均名|新阵容暂无样本/).first().waitFor();
+  const card=await checkEditedBoardOnHome(reader,guest);
+  if(card) await card.getByText(/样本较少|场 · 均名|新阵容暂无样本/).first().waitFor();
   await shot(reader,"home");
   await reader.goto(guest+"/?sort=category");
   await reader.getByRole("searchbox",{name:"搜索阵容"}).first().fill("伊莉丝+金克丝");

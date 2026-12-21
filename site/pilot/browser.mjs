@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { start, admin, guest } from "./runtime.mjs";
+import { checkEditedBoardOnHome } from "./guest-home-check.mjs";
 import { pilot, changesPath } from "../domain/position-pilot.ts";
 
 const code = crypto.randomUUID();
@@ -250,19 +251,23 @@ try {
     await publish();
     const release = await latest();
     assert.equal(release.layout.conditions[0].recipientId,"elise");
-    const url = guest+"/?rec=manual";
-    await reader.goto(url);
-    await reader.getByRole("button",{name:"站主编排",pressed:true}).waitFor();
+    const card = await checkEditedBoardOnHome(reader, guest);
+    if (card) {
+      assert.match(await card.innerText(),/战绩待更新/); assert.match(await card.innerText(),/开局先合输出装/);
+      assert.match(await card.locator(".rec-loadout").getAttribute("aria-label"),/饮血/);
+    }
+    await reader.goto(guest+"/?sort=category");
+    await reader.getByRole("searchbox",{name:"搜索阵容"}).first().fill("伊莉丝+金克丝");
     const link=reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first();
     await link.waitFor();
+    await shot(reader,"search-desktop");
     const from = new URL(await link.getAttribute("href"),guest).searchParams.get("from");
-    assert.match(from,/rec=manual#guide-card-/);
-    const card=link.locator("xpath=ancestor::article[1]");
-    assert.match(await card.innerText(),/战绩待更新/); assert.match(await card.innerText(),/开局先合输出装/);
-    assert.match(await card.locator(".rec-loadout").getAttribute("aria-label"),/饮血/);
+    assert.match(from,/#guide-card-/);
     await link.click(); await visible(reader,21);
     assert.deepEqual((await at(reader,1)).slice(0,2),["elise",2]);
     await result(reader,"战绩待更新");
+    assert.match(await reader.locator("body").innerText(),/开局先合输出装/);
+    assert.deepEqual((await at(reader,21))[2],jinx.items);
     assert.equal(await reader.getByRole("link",{name:"返回阵容列表"}).first().getAttribute("href"),from);
     await width(reader);
     await shot(reader,"guest-desktop");
@@ -284,10 +289,6 @@ try {
     await button(reader,"关闭一图流").click();
     await button(reader,"带入编辑器").click();
     await reader.locator('[data-board-slot="1"][aria-label*="伊莉丝"]').waitFor();
-    await reader.goto(guest+"/?sort=category");
-    await reader.getByRole("searchbox",{name:"搜索阵容"}).first().fill("伊莉丝+金克丝");
-    await reader.locator('a[href*="jazz-jinx?team=lv8"]:visible').first().waitFor();
-    await shot(reader,"search-desktop");
     await editor.setViewportSize({width:390,height:844});
     await width(editor);
     await press("装备与星级");

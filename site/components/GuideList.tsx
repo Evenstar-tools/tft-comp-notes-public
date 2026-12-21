@@ -114,8 +114,8 @@ function familySortFrom(filters: GuideFilters): FamilySort {
 }
 
 function recommendationMode(filters: GuideFilters): RecommendationMode {
-  // Existing rating-only links refer to the owner's original grades.
-  return filters.rec ?? (filters.rating ? "manual" : "auto");
+  // Old ?rec=manual and rating-only links now open the combined first tab.
+  return filters.rec ?? "auto";
 }
 
 function defaultSort(view: View, filters: GuideFilters): GuideSort {
@@ -889,6 +889,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   type HomeEntry = typeof library.regular[number] & { matches?: Candidate["matches"] };
   type HomeSelection = {
     entry: HomeEntry; team: Team; group: RecommendationGroup; defaultGroup?: RecommendationGroup; familyId: string; rating: HomeRecommendationRating;
+    guideFamily?: string;
     relatedFamilyIds?: string[];
     systemCore?: boolean | "approved";
     dataTier?: RecommendationCard["tier"];
@@ -909,7 +910,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       (manual ? boardLevel(section, team) >= 9 ? "fast9" : "fast8" : undefined);
     if (!defaultGroup || (!isHero && defaultGroup === "heroAugment")) return;
     const group = decision?.group && recommendationGroupAllowsGuide(decision.group, isHero) ? decision.group : defaultGroup;
-    return { group, defaultGroup, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
+    return { group, defaultGroup, guideFamily: entry.family?.lead.section.id, strategy: group !== "featured" && !isHero && inferredGroup && group !== inferredGroup ? undefined : strategy, exact, decision };
   }
 
   function homeRouteCandidates(batch: GuideFamilySnapshot | undefined, entries: HomeEntry[], useOwnerOverrides: boolean, activeRules = rules): HomeSelection[] {
@@ -1010,12 +1011,14 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   }
 
   function selectHomeRoutes(candidates: HomeSelection[], batch: GuideFamilySnapshot | undefined, entries: HomeEntry[],
-    useOwnerOverrides: boolean, activeRules = rules) {
+    useOwnerOverrides: boolean, activeRules = rules, ranked?: HomeSelection[]) {
     const selectedMainRoutes = new Set(candidates.filter(route => route.group !== "featured" &&
       route.team.id === route.entry.section.ownerPrimaryTeamId && homeRecommendationEligible(route.rating))
       .map(route => route.entry.section.id + ":" + route.group));
-    const selected = selectRecommendationRoutes(candidates.filter(route => route.override ||
-      route.team.id === route.entry.section.ownerPrimaryTeamId || !selectedMainRoutes.has(route.entry.section.id + ":" + route.group)));
+    const selected = ranked
+      ? selectRecommendationRoutes<HomeSelection>(candidates, ranked)
+      : selectRecommendationRoutes(candidates.filter(route => route.override ||
+        route.team.id === route.entry.section.ownerPrimaryTeamId || !selectedMainRoutes.has(route.entry.section.id + ":" + route.group)));
     if (!useOwnerOverrides || !retainedHomeSelections?.length) return selected;
     const sectionsOnHome = new Set(selected.map(route => route.entry.section.id));
     const homeOverrides = new Map(activeRules.homeOverrides);
@@ -1040,12 +1043,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     return [...selected, ...selectRecommendationRoutes(extras)];
   }
 
-  function dataRoutes(routes: HomeSelection[], mode: Exclude<RecommendationMode, "manual">) {
+  function dataRoutes(routes: HomeSelection[], mode: RecommendationMode) {
     const isolated = new Set(homeFamilyStats.isolatedBindings?.map(row => String(row.clusterId)));
     return selectDataRecommendations(routes.filter(route =>
-      !route.team.publishedRosterNeedsReview && !isolated.has(route.familyId)).map(route => ({
-        ...route, guideFamily: route.entry.family?.lead.section.id,
-      })), mode);
+      !route.team.publishedRosterNeedsReview && !isolated.has(route.familyId)), mode);
   }
 
   const currentHomeEvidence = currentRecommendationEvidence(homeFamilyStats, season.id, patch, recommendations?.reviewedRollingPatch);
@@ -1053,12 +1054,13 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   // Choose the batch independently of a visitor's search or filters.
   const currentHomeCandidates = recommended || showingTrends
     ? homeRouteCandidates(currentHomeSnapshot, homeEntries, true) : [];
-  const requestedMode = ownerEditor.enabled ? "manual" : showingTrends ? "auto" : preference;
-  const automatic = currentHomeEvidence && !launchTransition && !ownerEditor.enabled
-    ? dataRoutes(currentHomeCandidates, requestedMode === "manual" ? "auto" : requestedMode) : [];
-  const dataMode = automatic.length && requestedMode !== "manual" ? requestedMode : undefined;
-  const currentHomeRoutes: HomeSelection[] = dataMode ? automatic : recommended || showingTrends
-    ? selectHomeRoutes(currentHomeCandidates, currentHomeSnapshot, homeEntries, true) : [];
+  const requestedMode = ownerEditor.enabled || showingTrends ? "auto" : preference;
+  const canRankHome = currentHomeEvidence && !launchTransition;
+  const automatic = canRankHome ? dataRoutes(currentHomeCandidates, requestedMode) : undefined;
+  const dataMode = automatic?.length ? requestedMode : undefined;
+  const currentHomeRoutes: HomeSelection[] = automatic && dataMode && dataMode !== "auto" ? automatic
+    : recommended || showingTrends
+      ? selectHomeRoutes(currentHomeCandidates, currentHomeSnapshot, homeEntries, true, rules, automatic) : [];
   const currentHomeReady = currentHomeEvidence || currentHomeRoutes.some(route => route.group !== "featured");
   const recommendationSnapshot = currentHomeReady ? (currentHomeEvidence ? homeFamilyStats : undefined)
     : previousDeadline !== undefined ? previousFamilyStats : undefined;
@@ -1069,8 +1071,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       : homeRouteCandidates(recommendationSnapshot, filteredHomeEntries, currentHomeReady)
     : [];
   const homeSelections: HomeSelection[] = homeCandidates === currentHomeCandidates ? currentHomeRoutes
-    : dataMode ? dataRoutes(homeCandidates, dataMode)
-    : recommended && !equipmentQuery ? selectHomeRoutes(homeCandidates, recommendationSnapshot, filteredHomeEntries, currentHomeReady) : [];
+    : !recommended || equipmentQuery ? []
+    : dataMode && dataMode !== "auto" ? dataRoutes(homeCandidates, dataMode)
+    : selectHomeRoutes(homeCandidates, recommendationSnapshot, filteredHomeEntries, currentHomeReady, rules,
+      canRankHome ? dataRoutes(homeCandidates, "auto") : undefined);
   function cardTitle(entry: HomeEntry, team: Team, name: string) {
     return guideTitleWithoutPlaystyle(displayGuideName(authoredDirectoryRoute(entry.section, team.id)?.directoryTitle ?? name), entry.playstyle);
   }
@@ -1080,7 +1084,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const batch = unchanged ? publishedRecommendations : patch && applyOwnerHomeRecommendations(source, rows, patch);
     const draftRules = recommendationRules(batch, unchanged ? ownerHome?.recommendations : rows);
     const routes = homeRouteCandidates(currentHomeSnapshot, homeEntries, true, draftRules);
-    const projected = selectHomeRoutes(routes, currentHomeSnapshot, homeEntries, true, draftRules);
+    const projected = selectHomeRoutes(routes, currentHomeSnapshot, homeEntries, true, draftRules,
+      canRankHome ? dataRoutes(routes, "auto") : undefined);
     const hasCurrentRegular = currentHomeEvidence || projected.some(route => route.group !== "featured");
     const visible = !hasCurrentRegular && previousDeadline !== undefined
       ? selectRecommendationRoutes(homeRouteCandidates(previousFamilyStats, homeEntries, false, draftRules)) : projected;
@@ -1184,7 +1189,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const upgrade = copy.upgrade ?? (derived && derived !== opening ? derived : undefined);
     const timing = copy.timing ?? (upgrade && derived ? displayOpening(opening) : undefined);
     return {
-      group, tier: dataTier ?? decision?.tier, dataMode, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
+      group, tier: dataTier ?? decision?.tier, dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
@@ -1710,7 +1715,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           </summary>
           <div className="guide-filter-sheet" role="region" aria-label="筛选阵容">
             {styles.size > 0 && <label className="guide-filter-field home-mobile-filter"><span>打法</span>{styleOptions}</label>}
-            {buckets.length > 0 && <label className="guide-filter-field home-mobile-filter"><span>{dataMode ? "数据评级" : "站主评级"}</span>
+            {buckets.length > 0 && <label className="guide-filter-field home-mobile-filter"><span>评级</span>
               <select value={activeRating ?? ""} onChange={event => setRatingFilter(buckets.find(bucket => bucket === event.target.value))}>
                 <option value="">全部</option>{buckets.map(bucket => <option key={bucket}>{bucket}</option>)}
               </select>
@@ -1854,8 +1859,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     {recommended && <>
       {homeOrder[0] === "intro" && intro}
       <PatchRecommendationList stats={!launchTransition || homeSelections.some(route => hasHomeRecommendationSample(route.rating)) ? recommendationSnapshot : undefined}
-        mode={ownerEditor.enabled ? undefined : dataMode ?? "manual"}
-        onModeChange={automatic.length
+        mode={ownerEditor.enabled ? undefined : dataMode ?? "auto"}
+        onModeChange={automatic?.length
           ? next => { setPreference(next); setRatingFilter(undefined); } : undefined}
         cards={recommendationCards} home={home} cohort={patch} tierFilter={{ value: activeRating, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
