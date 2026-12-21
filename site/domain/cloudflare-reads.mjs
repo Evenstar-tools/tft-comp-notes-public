@@ -1,14 +1,25 @@
-// Cloudflare's public build also covers the unfiltered libraries and the
-// dedicated hero-augment listing used by older links. Never discard filters.
+import { publicReadPath, publicSlug } from "./public-read.ts";
+
+// A shared family can select a different lead after a stats update. The public
+// Worker ships those stats and its documents together on every build.
+export function cloudflareGuideRoutes(routes) {
+  const guides = new Set(routes);
+  for (const route of routes) guides.add(route.split("/")[0]);
+  return guides;
+}
+
 export const libraryReads = new Map([
   ["/?view=hero-augments", "hero-augments"],
   ["/heroes", "heroes"],
   ["/traits", "traits"],
   ["/items", "items"],
   ["/augments", "augments"],
+  ["/emblems", "emblems"],
 ]);
 
 export function libraryRead(url) {
+  // These three force-static pages read the selection from the browser URL.
+  if (["/heroes", "/traits", "/items"].includes(url.pathname)) return libraryReads.get(url.pathname);
   const params = new URLSearchParams(url.searchParams);
   params.delete("rum_ignore");
   const key = url.pathname + (params.size ? "?" + params : "");
@@ -22,4 +33,45 @@ export function searchRead(url, searches) {
   if (params.size === 1 && params.has("q")) {
     return searches.get("/api/search/common/" + encodeURIComponent(params.get("q")));
   }
+}
+
+export function snapshot(request, env, guides, searches) {
+  const { headers, method } = request;
+  if ((method !== "GET" && method !== "HEAD") || headers.has("authorization") ||
+      headers.has("rsc") || headers.has("next-router-state-tree") || headers.has("next-action") ||
+      headers.get("accept")?.includes("text/x-component")) return;
+
+  // Credentials from the retired host have no meaning on the public-only Worker.
+  const publicOnly = !env.DATABASE_URL && !env.OWNER_ACCESS_CODE && !env.OWNER_SESSION_SECRET;
+  if (!publicOnly && /(?:^|;\s*)tft_(?:owner_)?session=/.test(headers.get("cookie") ?? "")) return;
+  const url = new URL(request.url);
+  const { pathname, searchParams: params } = url;
+  if (params.has("ownerEdit") || params.has("_rsc")) return;
+
+  const index = searchRead(url, searches);
+  if (index !== undefined) return "/_tft/search/" + index + ".json";
+  if (pathname === "/api/guides/catalog") return "/_tft/catalog.json";
+  if (publicOnly && pathname === "/api/session") return "/_tft/session.json";
+  params.delete("rum_ignore");
+  for (const key of [...params.keys()]) if (key.startsWith("utm_")) params.delete(key);
+  if (pathname === "/api/trait-guides" && !params.size) return "/_tft/trait-guides.json";
+  const library = libraryRead(url);
+  if (library) return "/_tft/library/" + library + ".html";
+  if (pathname === "/updates" && params.size === 1 && publicSlug.test(params.get("entry") ?? "")) {
+    return "/_tft/updates/" + params.get("entry") + ".html";
+  }
+  // The browser validates and restores the return link. Never put it in a shared asset.
+  if (pathname.startsWith("/guides/") && params.getAll("from").length === 1) params.delete("from");
+  if (pathname === "/combos") return "/_tft/read/tools/combos.html";
+  if (pathname === "/" && publicOnly) {
+    // GuideList applies these filters from the address bar using its history navigation logic.
+    for (const key of ["q", "scope", "exclude", "rating", "category", "cost", "style", "limit",
+      "metric", "direction", "fromItem", "layout", "trend"]) {
+      if (params.getAll(key).length === 1) params.delete(key);
+    }
+    if (params.get("sort") === "mean" && params.getAll("sort").length === 1) params.delete("sort");
+    if (params.get("view") === "hero-augments" && params.size === 1) return "/_tft/library/hero-augments.html";
+  }
+  const dest = publicReadPath(pathname, params, guides);
+  if (dest) return "/_tft" + dest + ".html";
 }

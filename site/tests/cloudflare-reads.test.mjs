@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { libraryRead, searchRead } from "../domain/cloudflare-reads.mjs";
+import { cloudflareGuideRoutes, libraryRead, searchRead, snapshot } from "../domain/cloudflare-reads.mjs";
 
 test("public Worker snapshots serve the hero list and plain searches without swallowing filters", () => {
   const url = path => new URL(path, "https://example.test");
@@ -8,9 +8,50 @@ test("public Worker snapshots serve the hero list and plain searches without swa
   const searches = new Map([[term, 0]]);
   assert.equal(libraryRead(url("/?view=hero-augments&rum_ignore=1")), "hero-augments");
   assert.equal(libraryRead(url("/?view=hero-augments&stage=2")), undefined);
-  assert.equal(libraryRead(url("/items?item=tear")), undefined);
+  assert.equal(libraryRead(url("/items?item=tear")), "items");
   assert.equal(searchRead(url(term), searches), 0);
   assert.equal(searchRead(url("/api/search?q=金克丝&rum_ignore=1"), searches), 0);
   assert.equal(searchRead(url("/api/search?q=金克丝&exclude=jinx"), searches), undefined);
   assert.equal(searchRead(url("/api/search?q=金克丝&q=其他"), searches), undefined);
+});
+
+const guides = cloudflareGuideRoutes(["hyperpop-ziggs/lv6", "bodyguard-tibbers/lv7"]);
+function lookup(path, init, env = {}) {
+  const request = new Request("https://example.test" + path, init);
+  const result = snapshot(request, env, guides, new Map());
+  assert.equal(request.url, new URL(path, "https://example.test").href);
+  return result;
+}
+
+test("guest-only reads survive stale cookies, HEAD probes and client-side selections", () => {
+  const home = "/_tft/read/home/home.html";
+  for (const cookie of ["tft_session=expired", "x=a; tft_owner_session=expired"]) {
+    const init = { headers: { cookie } };
+    assert.equal(lookup("/?rum_ignore=1", init), home);
+    for (const key of ["DATABASE_URL", "OWNER_ACCESS_CODE", "OWNER_SESSION_SECRET"]) {
+      assert.equal(lookup("/", init, { [key]: "configured" }), undefined);
+    }
+  }
+  assert.equal(lookup("/", { method: "HEAD" }), home);
+  assert.equal(lookup("/?q=金克丝&sort=mean&direction=asc"), home);
+  assert.equal(lookup("/?sort=category&cost=4"), "/_tft/read/home/archive.html");
+  assert.equal(lookup("/heroes?unit=jinx"), "/_tft/library/heroes.html");
+  assert.equal(lookup("/traits?trait=hyperpop"), "/_tft/library/traits.html");
+  assert.equal(lookup("/updates?entry=ranked-19-2&rum_ignore=1"), "/_tft/updates/ranked-19-2.html");
+  assert.equal(lookup("/guides/hyperpop-ziggs?team=lv6&from=%2F%23guide-card-patch"),
+    "/_tft/read/guide/hyperpop-ziggs/lv6.html");
+  assert.equal(lookup("/guides/bodyguard-tibbers"), "/_tft/read/guide/bodyguard-tibbers.html");
+  assert.equal(lookup("/api/session"), "/_tft/session.json");
+  assert.equal(lookup("/api/session", {}, { DATABASE_URL: "configured" }), undefined);
+  assert.equal(lookup("/api/trait-guides"), "/_tft/trait-guides.json");
+});
+
+test("actions, Flight, unrecognized and server-dependent parameters still reach the app", () => {
+  for (const headers of [{ authorization: "test" }, { rsc: "1" }, { "next-router-state-tree": "[]" },
+    { "next-action": "a" }, { accept: "text/x-component" }]) assert.equal(lookup("/", { headers }), undefined);
+  assert.equal(lookup("/", { method: "POST" }), undefined);
+  for (const path of ["/?ownerEdit=1", "/?q=a&q=b", "/?custom=1", "/?_rsc=1", "/augments?tier=1",
+    "/updates?entry=ranked-19-2&q=x", "/updates?entry=..%2Fbad", "/api/trait-guides?guide=a",
+    "/guides/hyperpop-ziggs?team=lv6&stage=2", "/guides/hyperpop-ziggs?team=lv6&from=a&from=b",
+    "/guides/hyperpop-ziggs?team=other&from=%2F"]) assert.equal(lookup(path), undefined, path);
 });

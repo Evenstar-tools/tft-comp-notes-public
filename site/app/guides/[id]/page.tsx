@@ -12,16 +12,14 @@ import { approvedGuideSystemCore, guideSystems, selectGuideSystem } from "@/doma
 import { canonicalGuidePath } from "@/domain/guide-slugs";
 import { isOfficialEdition, isVersionUpdate, pbeUpdateEdition, publishedVersionUpdates, versionUpdateLink } from "@/domain/version-updates";
 import { season } from "@/data";
-import { validHomeReturn } from "@/lib/home-position";
-import { validHeroReturn } from "@/domain/library-navigation";
-import { validAugmentReturn } from "@/domain/augment-library";
-import { guideMainLevel, guideMainTeam, validVersionReturn } from "@/domain/guide-reading";
+import { validGuideReturn } from "@/lib/guide-return";
+import { guideMainLevel, guideMainTeam } from "@/domain/guide-reading";
 import { currentPatchRecommendations } from "@/server/patch-recommendations";
 import { patchRecommendationLabels } from "@/domain/patch-recommendations";
 import currentPatch from "@/data/current-patch.json";
 import familyStats from "@/data/guide-family-stats.json";
 import placementBatch from "@/data/guide-placement.json";
-import { readPosterShare, validItemLibraryReturn } from "@/domain/links";
+import { readPosterShare } from "@/domain/links";
 import { boardStages } from "@/domain/team-stages";
 import { resolveGuideRequest } from "@/domain/legacy-guide-redirects";
 import { publicSlug } from "@/domain/public-read";
@@ -43,7 +41,7 @@ export default async function Guide({
     const target = "/guides/" + id + "?team=" + first;
     if (publicSlug.test(id) && publicSlug.test(first) && team === first + ", " + target) redirect(target);
   }
-  const returnTo = validHomeReturn(from) ?? validAugmentReturn(from) ?? validVersionReturn(from) ?? validHeroReturn(from) ?? validItemLibraryReturn(from);
+  const returnTo = validGuideReturn(from);
   const initialStage = boardStages.find(option => option === stage);
   const initialFlex = typeof flex === "string" ? flex : undefined;
   const posterShare = readPosterShare(posterFormat, posterStages);

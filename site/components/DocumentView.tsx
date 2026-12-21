@@ -14,7 +14,8 @@ import { displayTraitNames } from "@/domain/trait-names.mjs";
 import type { BoardStage, Season, Team } from "@/domain/types";
 import type { ContentBlock, RichElement, Section } from "@/domain/document";
 import { trackGuideView } from "@/lib/analytics";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { validGuideReturn } from "@/lib/guide-return";
 
 const legacyHeroAugmentPlacement = /^棋盘均名 · [^\r\n]+。主C三星三件成装，战绩未公开强化选择。$/;
 const placementTableHeaders = ["阵容", "场数", "均名", "前四", "登顶"];
@@ -174,7 +175,17 @@ function Block({ block, folded, start = 0, replacement }: { block: ContentBlock;
       );
   }
 }
-export function DocumentView({ section, gameData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo, showCategory = true, hideTitle = false, patchAdvice }: {
+function listenForNavigation(update: () => void) {
+  window.addEventListener("popstate", update);
+  return () => window.removeEventListener("popstate", update);
+}
+
+function browserReturn() {
+  const values = new URLSearchParams(window.location.search).getAll("from");
+  return values.length === 1 ? validGuideReturn(values[0]) : undefined;
+}
+
+export function DocumentView({ section, gameData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo: serverReturn, showCategory = true, hideTitle = false, patchAdvice }: {
   section: Section; gameData?: Season; publicationId?: string; initialTeam?: string; defaultTeam?: string; initialStage?: BoardStage; initialFlex?: string; returnTo?: string;
   variants?: Record<string, import("@/domain/guide-families").PosterVariant[]>; openPoster?: boolean; initialPosterShare?: import("@/domain/links").PosterShare;
   systems?: import("@/domain/guide-variant-strip").GuideSystem[];
@@ -182,11 +193,14 @@ export function DocumentView({ section, gameData, publicationId, initialTeam, de
   hideTitle?: boolean;
   patchAdvice?: GuidePatchAdvice[];
 }) {
+  // Shared Cloudflare documents omit the visitor's return URL. Restore it after hydration.
+  const source = useSyncExternalStore(listenForNavigation, browserReturn, () => serverReturn);
+  const returnTo = serverReturn ?? (publicationId ? source : undefined);
   const reportedGuide = useRef<string | null>(null);
   useEffect(() => {
     if (!publicationId || reportedGuide.current === section.id) return;
     reportedGuide.current = section.id;
-    trackGuideView({ guideId: section.id, returnTo });
+    trackGuideView({ guideId: section.id, returnTo: returnTo ?? browserReturn() });
   }, [publicationId, section.id, returnTo]);
   const folded = new Set(gameData ? Object.values(section.generatedRegions ?? {}).flatMap(region => [region.textId, region.imageId]) : []);
   const credit = guideCredit(section);
