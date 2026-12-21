@@ -55,6 +55,7 @@ export function snapshot(request, env, guides, searches) {
   params.delete("rum_ignore");
   for (const key of [...params.keys()]) if (key.startsWith("utm_")) params.delete(key);
   if (publicOnly) {
+    if (/^\/guides\/notes-[a-z0-9]+-[0-9a-f]{8}$/.test(pathname)) return "/_tft/read/created.html";
     const use = /^\/api\/item-guide-uses\/([\w-]+)$/.exec(pathname);
     if (use && !params.size) return "/_tft/source/packed-"+use[1]+".json";
     const item=params.get("item"),unit=params.get("unit");

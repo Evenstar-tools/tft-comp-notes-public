@@ -23,6 +23,7 @@ import { readPosterShare } from "@/domain/links";
 import { boardStages } from "@/domain/team-stages";
 import { resolveGuideRequest } from "@/domain/legacy-guide-redirects";
 import { publicSlug } from "@/domain/public-read";
+import { LiveGuide } from "@/components/LiveGuide";
 import "./guide-detail.css";
 export const metadata = { title: "阵容笔记" };
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function Guide({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  if(/^notes-[a-z0-9]+-[0-9a-f]{8}$/.test(id))return <LiveGuide/>;
   const { team, stage, flex, poster, posterFormat, posterStages, from, stats, ownerEdit } = await searchParams;
   // Repair only the exact same-site duplicated destination already saved by
   // a browser after an EdgeOne 308. Never redirect to a caller-supplied URL.

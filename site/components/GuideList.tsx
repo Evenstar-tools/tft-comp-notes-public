@@ -51,7 +51,7 @@ import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
-import { releasedSection, useGuideReleases } from "@/hooks/use-guide-releases";
+import { createdSections, releasedSection, useGuideReleases } from "@/hooks/use-guide-releases";
 import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
@@ -177,11 +177,27 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies,
   } = useMemo(() => {
     const decoded=decodeHomeGuideIndex(index, template);
-    if(!Object.keys(releases.stories).length)return decoded;
-    return {...decoded,sections:decoded.sections.map(s=>releasedSection(s,releases,season)),
+    if(!Object.keys(releases.stories).length&&!releases.home)return decoded;
+    const live=releases.home?.fields,base=decoded.ownerHome;
+    const rows=live?.recommendations;
+    const ownerHome=live?{...base,...live,cardNotes:{...base?.cardNotes,...live.cardNotes},
+      tierConditions:{...base?.tierConditions,...live.tierConditions},tierPlacements:{...base?.tierPlacements,...live.tierPlacements},
+      recommendations:rows?.length?[...rows,...(base?.recommendations??[]).filter(b=>!rows.some(r=>r.teamId===b.teamId))]:base?.recommendations}:base;
+    return {...decoded,ownerHome,sections:[...createdSections(releases),...decoded.sections.map(s=>releasedSection(s,releases,season))],
       heroSections:decoded.heroSections.map(s=>releasedSection(s,releases,season))};
   }, [index, template, releases, season]);
-  const overviewTiers = overview?.tierByBoard;
+  // The representative board on a tile and the board that owns its placement may differ.
+  const liveTiers=useMemo(()=>{
+    const placements=releases.home?.fields.tierPlacements;
+    const badges=new Map<string,TierPlacementGroup>();
+    if(overview&&placements)for(const comp of [...overview.comps,...overview.unranked??[]]){
+      const moved=overviewPlacement(comp,placements);
+      if(moved)for(const id of [comp.teamId,...overviewPlacementKeys(comp)])badges.set(id,moved.tier);
+    }
+    return badges;
+  },[overview,releases.home]);
+  const overviewTiers={...overview?.tierByBoard};
+  for(const [id,tier] of liveTiers)if(tier==="unranked")delete overviewTiers[id];else overviewTiers[id]=tier;
   const overviewFeatures = overview?.featuresByBoard;
   const { session } = useOwnerSession();
   const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
@@ -192,9 +208,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const tierConditions = (ownerEditor.editing ? ownerEditor.working?.tierConditions : preview?.tierConditions) ?? ownerHome?.tierConditions;
   const tierPlacements = (ownerEditor.editing ? ownerEditor.working?.tierPlacements : preview?.tierPlacements) ?? ownerHome?.tierPlacements;
   const workingRows = ownerEditor.editing && ownerEditor.working?.recommendations;
-  const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : undefined);
+  const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : releases.home?.fields.recommendations?.length ? ownerHome?.recommendations : undefined);
   const recommendations = patch && draftRows
-    ? applyOwnerHomeRecommendations(ownerHome?.recommendations ? baseRecommendations : publishedRecommendations, draftRows, patch)
+    ? applyOwnerHomeRecommendations(baseRecommendations ?? publishedRecommendations, draftRows, patch)
     : publishedRecommendations;
   const launchTransition = isLiveLaunchTransition(patch);
   const [fromItem, setFromItem] = useState(initialItem);
@@ -1187,6 +1203,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const derived = copy.timing === undefined && copy.upgrade === undefined
       ? guideActionSummary(team.ownerNotes ?? team.notes, 60) : "";
     const upgrade = copy.upgrade ?? (derived && derived !== opening ? derived : undefined);
+    const manualCopy = !dataMode || dataMode === "auto"
+      ? releases.home?.fields.recommendations?.find(matchesBoard) : undefined;
     const timing = copy.timing ?? (upgrade && derived ? displayOpening(opening) : undefined);
     return {
       group, tier: dataTier ?? decision?.tier, dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
@@ -1194,8 +1212,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
-      timing: team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayTraitNames(timing),
-      upgrade: team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade),
+      timing: manualCopy?.timing || (team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayTraitNames(timing)),
+      upgrade: manualCopy?.upgrade || (team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade)),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
         ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],
@@ -1333,7 +1351,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         (core ? !belowCoreDisplay : recommendationTier(rating) !== "review") ? rating.mean : undefined;
       const shownFamily = familySample && overviewFamilies?.[String(familySample.clusterId)];
       const sampleBoardId = core ? (core.systemSample ? core.conditions?.teamId : undefined) : team?.id;
-      const shownTier = familySample ? shownFamily?.tier : sampleBoardId ? overviewTiers?.[sampleBoardId] : undefined;
+      const liveTier=team&&liveTiers.get(team.id);
+      const shownTier = liveTier??(familySample ? shownFamily?.tier : sampleBoardId ? overviewTiers?.[sampleBoardId] : undefined);
       const showOverviewMarkers = !review && shownMean !== undefined;
       const overviewTier = showOverviewMarkers ? compTiers.find(tier => tier.id === shownTier) : undefined;
       const features = showOverviewMarkers
@@ -1364,7 +1383,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       const title = guideTitleWithoutPlaystyle(routeName ?? (team ? boardTitle(section, team) : section.title), playstyle);
       const originalOpening = (searchContext && conditions.some(term => openingCondition(term))) || (entryNote && !searchContext) ? intro
         : !searchContext && !alternative && intro.trim() === sourceIntro ? compactIntro : homeOpening(intro, title, augment);
-      const cardNote = view === "regular" && team ? cardNotes?.[team.id] : undefined;
+      const landingId=team&&useGuideEntry?rerollEntryTeamId(section,team.id):undefined;
+      const cardNote = view === "regular" && team ? (landingId?cardNotes?.[landingId]:undefined)??cardNotes?.[team.id] : undefined;
       const opening = cardNote ?? originalOpening;
       const stage = section.reroll?.stages.find(entry => entry.teamId === team?.id);
       const chaseTargets = team ? guideRerollTargets(section.id, team.id, stage?.parentTeamId) : [];

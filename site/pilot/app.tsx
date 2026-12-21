@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Check, ExternalLink, History, Link2, LogOut, Move, Save, Send, Undo2 } from "lucide-react";
+import { HomeEditor,NewGuide } from "./Authoring";
+import { FilePlus2, PanelsTopLeft, Check, ExternalLink, History, Link2, LogOut, Move, Save, Send, Undo2 } from "lucide-react";
 import { Board } from "@/components/Board";
 import { BrandMark } from "@/components/Glyphs";
 import { BoardPicker, findBoard, type BoardInfo } from "./BoardPicker";
@@ -15,7 +16,8 @@ const online=document.documentElement.hasAttribute("data-manager");
 type Version = { version: number; created?: number; layout: Sheet; conflict?: boolean };
 type Snapshot = {
   job?:{attempt:number;failed:number;due:number}; sample?:{counts:number[];patch:string};
-  board: { scope:string;href:string;fields?:Record<string,[string,string]>; title: string; team: Team; baseline: string; base: BoardLayout; sheet: Sheet; catalog: Catalog };
+  baseLayout?:Sheet;
+  board: { created?:boolean;scope:string;href:string;fields?:Record<string,[string,string]>; title: string; team: Team; baseline: string; base: BoardLayout; sheet: Sheet; catalog: Catalog };
   guest: string; extended?:boolean; revision: number; csrf: string; current: Version; draft: Version | null; versions: Version[]; writable: boolean;
 };
 type Job = { action: "draft" | "publish" | "resolve" | "restore"; operation: string; baseline: string;
@@ -37,6 +39,7 @@ async function api(path: string, data?: unknown, csrf?: string) {
 }
 
 function App() {
+  const [panel,show]=useState<"create"|"home">();
   const [state, setState] = useState<Snapshot>();
   const [layout, setLayout] = useState<Sheet>();
   const [selected, select] = useState<string | null>(null);
@@ -85,6 +88,9 @@ function App() {
       if (v) v.layout = expandSheet(v.layout,s.board.sheet);
     }
     setState(s);
+    if(online)setBoards(list=>list.map(b=>b.id===s.board.team.id?{...b,
+      draft:!!s.draft,unpublished:!!s.board.created&&!s.current.version,
+      ...(s.board.created&&{title:(s.draft??s.current).layout.copy.p_title,name:(s.draft??s.current).layout.copy.p_board})}:b));
     setLogin(false);
     setHistory(undefined);
     setVerify(undefined);
@@ -140,7 +146,7 @@ function App() {
         if(!info||change?.scope!==s.board.scope||change.version!==expected.version)throw Error();
         const story=data.stories[info.section];
         const copy=Object.fromEntries(Object.entries(expected.layout.copy).map(([k])=>[k,story?.changes[k]?.[1]??s.board.sheet.copy[k]]));
-        const actual=mergeSheet({...change.base,copy},{...change.layout,copy},{...s.board.sheet,copy},s.board.catalog);
+        const actual=change.created?{...change.layout,copy:change.created.copy}:mergeSheet({...change.base,copy},{...change.layout,copy},{...s.board.sheet,copy},s.board.catalog);
         if(!actual||!sameSheet(actual,expected.layout))throw Error();
         setVerify(undefined);setHint("已生效 · 游客数据已核对");return;
       }
@@ -212,7 +218,7 @@ function App() {
       // Leave the browser's native undo history intact inside text and search fields.
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "z" ||
           event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement ||
-          !!target || !state?.writable || !undo.length || login || busy || history || conflict || retry) return;
+          !!target || !!panel || !state?.writable || !undo.length || login || busy || history || conflict || retry) return;
       event.preventDefault();
       undoLast();
     }
@@ -221,7 +227,7 @@ function App() {
   });
 
   useEffect(()=>{
-    if(!online||!state?.job||dirty||busy||retry||history||conflict)return;
+    if(!online||!state?.job||panel||dirty||busy||retry||history||conflict)return;
     let active=true;
     const timer=setTimeout(async()=>{
       try{
@@ -238,7 +244,7 @@ function App() {
       }
     },state.job.failed?60000:5500);
     return ()=>{active=false;clearTimeout(timer)};
-  },[state,dirty,busy,retry,history,conflict]);
+  },[state,dirty,busy,retry,history,conflict,panel]);
   if (login) return <main className="pilot-login">
     <form onSubmit={e => {
       e.preventDefault();
@@ -259,9 +265,10 @@ function App() {
   </main>;
   if (!state || !layout) return <p role="status">正在读取棋盘…</p>;
   const { board, current, draft } = state;
-  const base: Version = { version: 0, layout: board.sheet };
+  const base: Version = { version: 0, layout: state.baseLayout??board.sheet };
   const shown = history?.layout ?? layout;
-  const pending = needsSample(board.sheet, shown, board.catalog);
+  const fresh=board.created&&!current.version;
+  const pending = board.created||needsSample(board.sheet, shown, board.catalog);
   const changes = differences(current.layout, shown,board.fields);
   const canEdit = state.writable && !busy && !history && !conflict && !retry;
   const canPublish = state.writable && !busy && !conflict && !retry;
@@ -284,7 +291,16 @@ function App() {
     if(!dirty){navigate(b.href);return;}
     setTarget(b);switchDialog.current?.showModal();
   }
+  const request=(path:string,data?:unknown)=>api(path,data,state.csrf);
+  function enter(mode:"create"|"home"){
+    if(unsaved){setError("请先保存当前棋盘的草稿，再"+(mode==="create"?"新建攻略。":"打开首页排版。"));return}
+    setError("");setPaste(false);show(mode);
+  }
   return <div className="pilot">
+    {panel==="create"&&<NewGuide request={request} initial={layout.pieces.map(p=>p.unitId)}
+      open={b=>navigate(b.href)} close={()=>show(undefined)}/>}
+    {panel==="home"&&<HomeEditor request={request} current={board.team.id} guest={state.guest} boards={boards} close={()=>show(undefined)}/>}
+
     <dialog className="switch-confirm" ref={switchDialog} aria-labelledby="switch-heading" onClose={e=>{if(!e.currentTarget.open)setTarget(undefined)}}>
       <h2 id="switch-heading">当前修改还没保存</h2>
       <p>当前　{board.title} · {board.team.name}<br/>切至　{target?.title} · {target?.name}</p>
@@ -299,6 +315,10 @@ function App() {
     </dialog>
     <header className="pilot-head"><div>
       <BrandMark size={34} /><strong>云顶笔记</strong><span>攻略管理</span>
+      {online&&<>
+        <button className="start-guide" disabled={!canEdit} onClick={()=>enter("create")}><FilePlus2/>新建攻略</button>
+        <button disabled={!canEdit} onClick={()=>enter("home")}><PanelsTopLeft/>首页排版</button>
+      </>}
       <button disabled={frozen} onClick={() => setPaste(!paste)}><Link2 />粘贴链接</button>
       <button disabled={busy} onClick={() => {
         if (unsaved && !confirm("当前修改尚未保存，仍要退出吗？")) return;
@@ -323,9 +343,9 @@ function App() {
         <button className="btn secondary">打开</button></form>}
       <div className="pilot-title">
         <div><p>云顶之弈 · S19 正式服 <b>{online?"站主管理":"测试副本"}</b></p>
-        <h1>{board.title}{!online&&<span>{board.team.name}</span>}</h1></div>
+        <h1>{board.created?shown.copy.p_title:board.title}{!online&&<span>{board.team.name}</span>}</h1></div>
         {online&&<BoardPicker onSwitch={switchTo} boards={boards} id={board.team.id} disabled={frozen}/>}
-        <nav><a href={state.guest + source} target="_blank" rel="noreferrer">查看已发布版 <ExternalLink /></a>
+        <nav>{!fresh&&<a href={state.guest + source} target="_blank" rel="noreferrer">查看已发布版 <ExternalLink /></a>}
           {!online&&<a href={"https://tftnotes.com" + pilot.href + "&rum_ignore=1"} target="_blank" rel="noreferrer">查看正式页 <ExternalLink /></a>}</nav>
       </div>
       <div className="pilot-grid">
@@ -350,8 +370,10 @@ function App() {
           <p className="help">{!state.writable ? "当前仅可查看" : history ? "确认恢复会新增一条发布记录，替换现有草稿。" :
             editing ? "点选棋子，再点目标格移动或交换。A 至 D 从前排到后排。" : "点英雄改装备或星级，拖动棋子换位。"}</p>
           {!!changes.length && <div className="deltas">{changes.map(x => <span key={x}>{x}</span>)}</div>}
-          {pending && <p className="pending" role="status">{online ? dirty||draft||history ? "取样条件有变动时，发布后自动重采。" :
-            state.sample ? state.sample.patch+" · 新名单已采集 "+state.sample.counts.reduce((a,b)=>a+b,0)+" 场" :
+          {fresh&&(!shown.notes.trim()||!shown.copy.p_open.trim())&&<button className="complete-copy" onClick={()=>{setTab("攻略文案");setEditing(false);select(null)}}>
+            发布前请填「本盘说明」和「开局与转阵」 · 编辑文案</button>}
+          {pending && !fresh && <p className="pending" role="status">{online ? dirty||draft||history ? "换人或必备条件改变后，发布时自动重采。" :
+            state.sample ? state.sample.counts.every(n=>n===0)?"本次查询没有匹配的对局。":state.sample.patch+" · 新名单已采集 "+state.sample.counts.reduce((a,b)=>a+b,0)+" 场" :
             state.job?.failed?"战绩暂未返回，后台将自动重试，无需重复发布。":state.job?"已发布，正在重新采集战绩。离开页面后采集会继续。":"暂未取得当前版本的战绩，请核对采集条件。" : "战绩待更新 · 名单或必备条件已变化，暂停展示旧样本。"}</p>}
           {conflict && <div role="alert" className="conflict">
             <strong>请核对两个版本</strong><p>棋盘上保留了你的操作。{draft && " 另一设备有草稿。"}</p>
@@ -385,10 +407,11 @@ function App() {
         <Inspector fields={board.fields} key={focus} active={tab} choice={focus} sheet={shown} onSelect={choose} onChange={record} blocked={!canEdit}
           preview={!!history} onMode={next=>{setTab(next);setHistory(undefined);select(null);setEditing(false)}} history={<aside>
           <h2><History />发布历史</h2>
-          {draft && <p>草稿保存于 {time(draft.created)}</p>}
+          {fresh&&<p>首次发布后，这里可以预览和恢复旧版本。</p>}
+          {draft?.created && <p>草稿保存于 {time(draft.created)}</p>}
           {history && <><p className="history-text">{history.layout.notes}</p>
             <CompareText fields={board.fields} from={current.layout} to={history.layout} /></>}
-          {[...state.versions, base].map(v => <button key={v.version} disabled={frozen || conflict}
+          {(board.created?state.versions:[...state.versions, base]).map(v => <button key={v.version} disabled={frozen || conflict}
             className={history?.version === v.version ? "viewing" : ""} onClick={() => { setHistory(v); select(null); setHint(""); }}>
             <span>{label(v.version)} {v.version === current.version && <em>生效中</em>}</span>
             <small>{v.conflict ? "底稿已变更，需核对" : time(v.created) || board.title+" · 初始版本"}</small>

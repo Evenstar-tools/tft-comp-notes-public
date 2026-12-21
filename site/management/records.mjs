@@ -1,5 +1,7 @@
 import { Problem } from "../pilot/storage.mjs";
 import { checkedSheet, mergeSheet, needsSample, sameSheet } from "../domain/pilot-content.ts";
+import { checkCreated } from "./authored.mjs";
+import { planCreatedSample, createdSampleStatements } from "./created-sample.mjs";
 import { queryFor } from "./sample.mjs";
 
 const conflict=()=>new Problem(409,"其他窗口或部署已更新，请比对两版后再保存。");
@@ -14,7 +16,8 @@ export async function context(db,b) {
   const row=await db.prepare("SELECT json_extract(body,?) AS story,json_extract(body,?) AS active FROM feed WHERE edition=?")
     .bind(path,key("boards",b.id),b.edition).first();
   const story=JSON.parse(row?.story??"null")??{rev:0,changes:{}};
-  const copy={...b.sheet.copy};
+  const active=JSON.parse(row?.active??"null");
+  const copy={...(active?.created?.copy??b.sheet.copy)};
   let clash=false;
   for(const [k,[before,after]] of Object.entries(story.changes)){
     if(copy[k]===before||copy[k]===after) copy[k]=after;
@@ -22,7 +25,7 @@ export async function context(db,b) {
   }
   const sheet={...b.sheet,copy};
   const baseline=JSON.stringify([b.scope,b.build,b.team.revision,b.sheet,story.rev]);
-  return {board:{...b,sheet,baseline},original:b.sheet,story,path,clash,active:JSON.parse(row?.active??"null")};
+  return {board:{...b,sheet,baseline,...(b.created&&active&&{title:active.title,team:{...b.team,name:active.name},unpublished:false})},original:b.sheet,story,path,clash,active};
 }
 
 function view(row,ctx,historical=false){
@@ -43,9 +46,9 @@ export async function manageState(db,ctx){
     db.prepare("SELECT attempt,due,failed FROM collection WHERE id=?").bind(board.id)
   ]);
   const last=head.results[0], versions=history.results;
-  return {board,revision:last?.rev??0,versions:versions.map(row=>view(row,ctx,true)),
+  return {board,baseLayout:ctx.original,revision:last?.rev??0,versions:versions.map(row=>view(row,ctx,true)),
     current:versions.length?view(versions[0],ctx):{version:0,layout:board.sheet,conflict:ctx.clash},
-    draft:last?.action==="draft"?view(last,ctx):null,
+    draft:last?.action==="draft"?view(last,ctx):board.created&&!last?{version:0,layout:board.sheet}:null,
     job:job.results[0],sample:active?.sample?.build===board.build?active.sample:null};
 }
 
@@ -72,6 +75,7 @@ export async function manageSave(db,ctx,input,meta) {
   const s=await manageState(db,ctx);
   if(s.revision!==revision||s.current.conflict&&action!=="resolve")throw conflict();
   if(restoring){
+    if(!target&&b.created)throw new Problem(400,"新建攻略只能恢复已发布的版本。");
     if(!target) layout=original;
     else{
       const row=s.versions.find(v=>v.version===target);
@@ -79,18 +83,27 @@ export async function manageSave(db,ctx,input,meta) {
       layout=row.layout;
     }
   }
+  if(b.created)checkCreated(layout,!draft);
   if(draft && sameSheet(s.draft?.layout??s.current.layout,layout) ||
       !draft && !s.draft && !s.current.conflict && sameSheet(s.current.layout,layout))
     return {version:revision,unchanged:true};
   const changes={};
-  for(const [k,v] of Object.entries(original.copy))if(layout.copy[k]!==v)changes[k]=[v,layout.copy[k]];
-  const changed=needsSample(original,layout,b.catalog);
-  let query;
-  try{if(!draft&&changed)query=queryFor(b,layout,meta);}
+  if(!b.created)for(const [k,v] of Object.entries(original.copy))if(layout.copy[k]!==v)changes[k]=[v,layout.copy[k]];
+  const changed=!!b.created||needsSample(original,layout,b.catalog);
+  let query,plan;
+  try{
+    if(b.created)plan=planCreatedSample({action,board:b,layout,meta,active});
+    else if(!draft&&changed)query=queryFor(b,layout,meta);
+  }
   catch(e){throw new Problem(400,e.message+"，可以先保存草稿。")}
   const sample=query&&active?.signature===query.signature?active.sample:null;
-  const body={version:rev,section:b.section,primary:b.primary,title:b.title,name:b.name,scope,build:b.build,base:{...original,copy:{}},layout:{...layout,copy:{}},
+  const body={version:rev,section:b.section,primary:b.primary,title:b.title,name:b.name,scope,build:b.build,base:{...(b.created?layout:original),copy:{}},layout:{...layout,copy:{}},
     changed,signature:query?.signature,sample:sample??null};
+  if(plan){
+    const now=new Date().toISOString();
+    Object.assign(body,{title:layout.copy.p_title,name:layout.copy.p_board,signature:plan.signature,sample:plan.sample,
+      created:{category:b.team.category,recordedAt:active?.created?.recordedAt??now,updatedAt:now,copy:layout.copy}});
+  }
   const guard="EXISTS(SELECT 1 FROM edits WHERE scope=? AND rev=? AND operation=?)";
   const stmt=[db.prepare(`INSERT INTO edits(scope,rev,operation,action,source,layout,target,created)
     SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT MAX(rev) FROM edits WHERE scope=?),0)=?
@@ -99,17 +112,23 @@ export async function manageSave(db,ctx,input,meta) {
       scope,revision,path+".rev",b.edition,story.rev)];
   if(!draft){
     const args=[scope,rev,operation];
+    // A pending collection may have finished since context() read this board.
+    // Reuse the current database value only when the guarded revision has the same roster and cohort.
+    const keepSample=plan&&!plan.queued;
+    const samplePath=key("boards",b.id)+".sample";
     stmt.push(db.prepare(`INSERT INTO feed(edition,body)
       SELECT ?,json_set(COALESCE((SELECT body FROM feed WHERE edition=?),?),?,json(?),?,json(?))
-      WHERE `+guard+" AND COALESCE((SELECT json_extract(body,?) FROM feed WHERE edition=?),0)=? ON CONFLICT(edition) DO UPDATE SET body=excluded.body")
+      WHERE `+guard+" AND COALESCE((SELECT json_extract(body,?) FROM feed WHERE edition=?),0)=? ON CONFLICT(edition) DO UPDATE SET body="+
+        (keepSample?"json_set(excluded.body,?,json_extract(feed.body,?))":"excluded.body"))
       .bind(b.edition,b.edition,empty,key("boards",b.id),JSON.stringify(body),path,JSON.stringify({rev:story.rev+1,changes}),
-        ...args,path+".rev",b.edition,story.rev));
-    stmt.push(db.prepare("DELETE FROM collection WHERE id=? AND rev<? AND "+guard).bind(b.id,rev,...args));
+        ...args,path+".rev",b.edition,story.rev,...(keepSample?[samplePath,samplePath]:[])));
+    if(plan)stmt.push(...createdSampleStatements(db,{id:b.id,edition:b.edition,version:rev},plan));
+    else stmt.push(db.prepare("DELETE FROM collection WHERE id=? AND rev<? AND "+guard).bind(b.id,rev,...args));
     if(query&&!sample)stmt.push(db.prepare(`INSERT OR IGNORE INTO collection(id,edition,rev,query,due)
       SELECT ?,?,?,?,? WHERE `+guard+" AND (SELECT json_extract(body,?) FROM feed WHERE edition=?)=?")
       .bind(b.id,b.edition,rev,JSON.stringify(query),Date.now(),...args,key("boards",b.id)+".version",b.edition,rev));
   }
   const result=await db.batch(stmt);
   if(!result[0].meta.changes)return repeat(await existing());
-  return {version:rev,queued:!!(query&&!sample)};
+  return {version:rev,queued:plan?.queued??!!(query&&!sample)};
 }

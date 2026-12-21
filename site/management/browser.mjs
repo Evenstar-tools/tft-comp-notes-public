@@ -47,6 +47,7 @@ const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
       assert.equal(u.origin,"https://api-hc.metatft.com");
       assert.equal(u.pathname,"/tft-explorer-api/exact_units_traits2");
       calls.push(u.searchParams.getAll("unit_unique"));
+      if(process.argv.includes("--fixture"))return Response.json({data:[]});
       return fetch(u,{signal:AbortSignal.timeout(12000),redirect:"error"});
     }}
 ]});
@@ -122,7 +123,7 @@ try {
   await owner.reload();await owner.getByText("未发布草稿").waitFor();
   await owner.locator(".inspect").getByText(/伊莉丝/).first().waitFor();
   await click("保存并发布");await ready();
-  await owner.getByText(/新名单已采集/).first().waitFor({timeout:22000});
+  await owner.getByText(/新名单已采集|本次查询没有匹配的对局/).first().waitFor({timeout:22000});
   const change=(await read()).boards[id];
   assert.ok(change.sample);assert.equal(calls.length,1);
   console.log("published",change.version,change.sample.counts);
@@ -143,6 +144,79 @@ try {
   await click("历史");await owner.locator("aside button").filter({hasText:"部署底稿"}).click();await click("确认恢复并发布");
   await ready();assert.equal((await read()).boards[id].changed,false);
   assert.equal(calls.length,1);assert.deepEqual(errors,[]);
+  if(process.argv.includes("--fixture")){
+    await click("新建攻略");
+    const form=owner.locator("dialog.author[open]");
+    const act=name=>form.getByRole("button",{name,exact:true}).click();
+    await form.getByLabel("攻略标题").fill("爵士金克丝进阶");
+    await act("带入当前盘英雄");await act("创建草稿");
+    await owner.waitForURL(/guides\/notes-/);
+    const created=owner.url().slice(admin.length),key=new URL(owner.url()).searchParams.get("team");
+    await owner.getByText("未发布草稿").waitFor();
+    assert.equal((await read()).boards[key],undefined);
+    assert.equal(await owner.getByText("查看已发布版").count(),0);
+    await click("攻略文案");
+    await owner.getByLabel("本盘说明").fill("前排布隆，后排金克丝。");
+    await owner.getByLabel("开局与转阵").fill("先合鬼索的狂暴之刃。");
+    await owner.getByLabel("运营与搜牌").fill("八级搜两星布隆。");
+    await click("保存草稿");await owner.getByText("草稿已保存").waitFor();
+    await owner.reload();await click("攻略文案");
+    assert.equal(await owner.getByLabel("运营与搜牌").inputValue(),"八级搜两星布隆。");
+    assert.equal((await read()).boards[key],undefined);
+    await click("保存并发布");await ready();
+    await reader.goto(guest+created);await reader.getByText("爵士金克丝进阶",{exact:true}).first().waitFor();
+    await reader.getByText(/八级搜两星布隆/).first().waitFor();
+    await reader.goto(guest+"/?sort=latest");
+    await reader.locator('a[href*="notes-"]').first().waitFor();
+    await reader.goto(guest+"/?sort=category");
+    await reader.getByRole("searchbox",{name:"搜索阵容"}).first().fill("爵士金克丝进阶");
+    await reader.locator('a[href*="notes-"]').first().waitFor();
+    await owner.goto(admin+href);
+    await click("首页排版");
+    const field=name=>form.getByLabel(name);
+    await field("介绍标题").fill("本周上分思路");
+    await field("介绍位置").selectOption("recommendations");
+    await act("站主推荐");await field("推荐方式").selectOption("pin");
+    const publishedLink=form.getByRole("link",{name:"查看已发布版"});
+    assert.equal(await publishedLink.getAttribute("href"),guest+"/?rec=auto");
+    await form.getByText(/本版推荐 → 综合推荐/).waitFor();
+    await field("评级").selectOption("S+");await field("何时玩").fill("弓多拿金克丝");
+    await field("如何提升").fill("八级补齐前排再升九");
+    await act("全部攻略");await field("卡片说明").fill("反曲弓开局，留金克丝。");
+    await act("梯队速览");await field("梯队").selectOption("t0");await field("条件标签").fill("反曲弓优先");
+    await act("保存草稿");await form.getByText(/首页草稿已保存/).waitFor();
+    assert.equal((await read()).home,undefined);
+    await act("关闭");await click("首页排版");assert.equal(await field("介绍标题").inputValue(),"本周上分思路");
+    await act("保存并发布");await form.getByText(/游客数据已核对/).waitFor();
+    await act("站主推荐");
+    await reader.goto(await publishedLink.getAttribute("href"));
+    await reader.getByText("本周上分思路").waitFor();
+    const modes=reader.getByRole("group",{name:"推荐方式"});
+    const combined=modes.getByRole("button",{name:"综合推荐"});
+    await combined.waitFor();
+    assert.equal(await combined.getAttribute("aria-pressed"),"true");
+    const pinned=reader.locator(".home-patch-card").filter({has:reader.locator('[data-home-board="'+id+'"]')});
+    await pinned.getByText(/弓多拿金克丝/).first().waitFor();
+    await pinned.getByText(/八级补齐前排再升九/).first().waitFor();
+    assert.equal(await pinned.count(),1);
+    assert.equal(await pinned.getAttribute("data-tier"),"S+");
+    for(const name of ["稳前四","冲第一"]){
+      await modes.getByRole("button",{name}).click();
+      assert.equal(await combined.getAttribute("aria-pressed"),"false");
+      assert.equal(await reader.getByText(/弓多拿金克丝|八级补齐前排再升九/).count(),0);
+    }
+    await combined.click();await pinned.getByText(/弓多拿金克丝/).first().waitFor();
+    await reader.goto(guest+"/?sort=category");
+    await reader.getByText(/反曲弓开局，留金克丝/).first().waitFor();
+    await reader.goto(guest+"/?view=tier-wall");
+    await reader.locator(".comp-tier-tile").first().getByText("反曲弓优先").waitFor();
+    await field("首页发布历史").selectOption("0");await act("恢复并发布");
+    await form.getByText(/游客数据已核对/).waitFor();
+    assert.equal((await read()).home.fields.introTitle,"");
+    assert.equal((await read()).boards[key].title,"爵士金克丝进阶");
+    assert.deepEqual(errors,[]);
+    console.log("New guide and home draft, publication and restore passed with isolated sample responses");
+  }
   console.log("Guest data, search, history and isolation passed");
 }catch(e){
   for(const [n,p] of [["owner",owner],["reader",reader]]){
