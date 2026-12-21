@@ -1,5 +1,13 @@
 import { publicReadPath, publicSlug } from "./public-read.ts";
 
+// A shared family can select a different lead after a stats update. The public
+// Worker ships those stats and its documents together on every build.
+export function cloudflareGuideRoutes(routes) {
+  const guides = new Set(routes);
+  for (const route of routes) guides.add(route.split("/")[0]);
+  return guides;
+}
+
 export const libraryReads = new Map([
   ["/?view=hero-augments", "hero-augments"],
   ["/heroes", "heroes"],

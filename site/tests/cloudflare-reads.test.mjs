@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { libraryRead, searchRead, snapshot } from "../domain/cloudflare-reads.mjs";
+import { cloudflareGuideRoutes, libraryRead, searchRead, snapshot } from "../domain/cloudflare-reads.mjs";
 
 test("public Worker snapshots serve the hero list and plain searches without swallowing filters", () => {
   const url = path => new URL(path, "https://example.test");
@@ -15,7 +15,7 @@ test("public Worker snapshots serve the hero list and plain searches without swa
   assert.equal(searchRead(url("/api/search?q=金克丝&q=其他"), searches), undefined);
 });
 
-const guides = new Set(["hyperpop-ziggs/lv6"]);
+const guides = cloudflareGuideRoutes(["hyperpop-ziggs/lv6", "bodyguard-tibbers/lv7"]);
 function lookup(path, init, env = {}) {
   const request = new Request("https://example.test" + path, init);
   const result = snapshot(request, env, guides, new Map());
@@ -40,6 +40,7 @@ test("guest-only reads survive stale cookies, HEAD probes and client-side select
   assert.equal(lookup("/updates?entry=ranked-19-2&rum_ignore=1"), "/_tft/updates/ranked-19-2.html");
   assert.equal(lookup("/guides/hyperpop-ziggs?team=lv6&from=%2F%23guide-card-patch"),
     "/_tft/read/guide/hyperpop-ziggs/lv6.html");
+  assert.equal(lookup("/guides/bodyguard-tibbers"), "/_tft/read/guide/bodyguard-tibbers.html");
   assert.equal(lookup("/api/session"), "/_tft/session.json");
   assert.equal(lookup("/api/session", {}, { DATABASE_URL: "configured" }), undefined);
   assert.equal(lookup("/api/trait-guides"), "/_tft/trait-guides.json");

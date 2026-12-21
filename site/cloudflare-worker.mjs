@@ -1,8 +1,8 @@
-import { snapshot } from "./domain/cloudflare-reads.mjs";
+import { cloudflareGuideRoutes, snapshot } from "./domain/cloudflare-reads.mjs";
 import routes from "./.home-guides/routes.json";
 import terms from "./.home-guides/terms.json";
 
-const guides = new Set(routes);
+const guides = cloudflareGuideRoutes(routes);
 const searches = new Map(terms.map((term, i) => ["/api/search/common/" + encodeURIComponent(term), i]));
 
 export default {

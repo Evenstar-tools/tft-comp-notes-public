@@ -3,11 +3,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { unstable_dev } from "wrangler";
-import { libraryReads } from "../domain/cloudflare-reads.mjs";
+import { cloudflareGuideRoutes, libraryReads } from "../domain/cloudflare-reads.mjs";
 import { publicHomeQueries, publicReadPath, publicSlug } from "../domain/public-read.ts";
 
 const json = async file => JSON.parse(await readFile(file, "utf8"));
-const guides = new Set(await json(".home-guides/routes.json"));
+const direct = new Set(await json(".home-guides/routes.json"));
+const guides = cloudflareGuideRoutes(direct);
 const terms = await json(".home-guides/terms.json");
 const config = "dist/server/wrangler.json";
 const built = await json(config);
@@ -19,10 +20,14 @@ const worker = await unstable_dev("dist/server/" + built.main, {
 });
 
 let saved = 0;
-async function save(input, name, term) {
+async function save(input, name, term, mayRedirect = false) {
   const res = await worker.fetch(input, { redirect: "manual" });
+  // A family can redirect to a sibling. Omit its file so the original URL,
+  // including the validated return link, reaches the application in that case.
+  if (mayRedirect && [307, 308].includes(res.status) && res.headers.has("location")) return;
   if (!res.ok || res.headers.has("set-cookie")) throw Error(input + " unexpected status or cookie: " + res.status);
   const text = await res.text();
+  if (mayRedirect && text.includes("NEXT_REDIRECT")) return;
   if (name.endsWith(".json")) {
     const result = JSON.parse(text);
     if (name === "session.json") {
@@ -65,7 +70,8 @@ try {
     const url = new URL(page, "http://localhost");
     const dest = publicReadPath(url.pathname, url.searchParams, guides);
     if (!dest) throw Error("Unexpected public path " + page);
-    await save(page, dest.slice(1) + ".html");
+    const family = dest.startsWith("/read/guide/") && !direct.has(dest.slice("/read/guide/".length));
+    await save(page, dest.slice(1) + ".html", undefined, family);
   }
   // Bound the number of simultaneous HTML streams on small build machines.
   for (let i = 0; i < pages.length; i += 10) {
