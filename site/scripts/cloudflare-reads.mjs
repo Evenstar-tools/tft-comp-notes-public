@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { unstable_dev } from "wrangler";
 import { libraryReads } from "../domain/cloudflare-reads.mjs";
-import { publicHomeQueries, publicReadPath } from "../domain/public-read.ts";
+import { publicHomeQueries, publicReadPath, publicSlug } from "../domain/public-read.ts";
 
 const json = async file => JSON.parse(await readFile(file, "utf8"));
 const guides = new Set(await json(".home-guides/routes.json"));
@@ -25,7 +25,11 @@ async function save(input, name, term) {
   const text = await res.text();
   if (name.endsWith(".json")) {
     const result = JSON.parse(text);
-    if (term ? result.query !== term || !Array.isArray(result.groups) : !result.boards?.length) throw Error(input);
+    if (name === "session.json") {
+      if (result.signedIn !== false || result.loginConfigured || result.databaseConfigured || result.user) throw Error(input);
+    } else if (name === "trait-guides.json") {
+      if (!result.packed) throw Error(input);
+    } else if (term ? result.query !== term || !Array.isArray(result.groups) : !result.boards?.length) throw Error(input);
   } else if (!text.includes("</html>") || text.includes("NEXT_REDIRECT") || text.includes("NEXT_HTTP_ERROR_FALLBACK;404")) {
     throw Error(input + " missing public HTML");
   }
@@ -33,15 +37,25 @@ async function save(input, name, term) {
   await mkdir(dirname(filename), { recursive: true });
   await writeFile(filename, text);
   saved++;
+  return text;
 }
 
 try {
   await save("/api/guides/catalog", "catalog.json");
+  await save("/api/session", "session.json");
+  await save("/api/trait-guides", "trait-guides.json");
+  const updates = await save("/updates", "read/tools/updates.html");
+  const entries = new Set([...updates.matchAll(/href="\/updates\?entry=([^"#&]+)/g)].map(match => match[1]));
+  if (!entries.size) throw Error("Missing public update links");
+  for (const entry of entries) {
+    if (!publicSlug.test(entry)) throw Error("Unexpected entry " + entry);
+    await save("/updates?entry=" + entry, "updates/" + entry + ".html");
+  }
   for (const [i, term] of terms.entries()) {
     await save("/api/search/common/" + encodeURIComponent(term), "search/" + i + ".json", term);
   }
   for (const [path, key] of libraryReads) await save(path, "library/" + key + ".html");
-  const pages = ["/combos", "/traits/medley", "/updates"];
+  const pages = ["/combos", "/traits/medley"];
   for (const query of Object.values(publicHomeQueries)) pages.push("/?" + new URLSearchParams(query));
   for (const route of guides) {
     const [id, team] = route.split("/");

@@ -1,5 +1,6 @@
 "use client";
 
+import { validItemLibraryReturn } from "@/domain/links";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -157,7 +158,7 @@ const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } 
 const familyStats = homeFamilyStats;
 const coreStats: RecommendationStats = coreData;
 
-export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, patch, fromItem, checkedAt }: {
+export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, patch, fromItem: initialItem, checkedAt }: {
   index: string; template?: HomeGuideTemplate; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
@@ -184,6 +185,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     ? applyOwnerHomeRecommendations(ownerHome?.recommendations ? baseRecommendations : publishedRecommendations, draftRows, patch)
     : publishedRecommendations;
   const launchTransition = isLiveLaunchTransition(patch);
+  const [fromItem, setFromItem] = useState(initialItem);
   const initialView = filterView(initial.view);
   const HomeTrends = initialView === "comp-trends" ? DirectTrends : InlineTrends;
   const [archiveReady, setArchiveReady] = useState(() =>
@@ -285,8 +287,40 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   }
   const home = homeLink(view, active, sort);
   const homeUrl = useRef(home);
+  const restoring = useRef(false);
+  function applyFilters(params: GuideFilters) {
+    const tab = filterView(params.view);
+    setView(tab);
+    setRatingFilter(params.rating);
+    setFiltersOpen(false);
+    if (isHomeOverview(tab)) return;
+    restoredInlineQuery.current = (params.q ?? "").trim() || null;
+    setQuery(params.q ?? "");
+    setSort(defaultSort(tab, params));
+    if (params.sort === "mean") setPerformance(familySortFrom(params));
+    setLatestLimit(params.limit ? latestExpandedLimit : latestDefaultLimit);
+    setScope(params.scope ?? "all");
+    setExclude(params.exclude);
+    setChoices(previous => ({ ...previous, [tab]: {
+      category: params.category ?? "", style: params.style ?? "", cost: Number(params.cost) || 0,
+    } }));
+  }
+
+  // Public snapshots contain the full index, but not every combination of filters.
+  // Read the incoming URL before the first history write can erase the selection.
+  useLayoutEffect(() => {
+    if (window.location.pathname !== "/") return;
+    const query = new URLSearchParams(window.location.search);
+    const params = parseGuideFilters(Object.fromEntries(query));
+    const item = validItemLibraryReturn(query.get("fromItem"));
+    if (JSON.stringify(params) === JSON.stringify(initial) && item === initialItem) return;
+    restoring.current = true;
+    setFromItem(item);
+    applyFilters(params);
+  }, []);
 
   useEffect(() => {
+    if (restoring.current) { restoring.current = false; return; }
     const hash = window.location.hash;
     if (hash === "#comp-trends" && !showingTrends) return;
     const url = new URL(home, window.location.href);
@@ -306,23 +340,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
 
   useEffect(() => {
     const restore = () => {
-      if (window.location.pathname !== "/") return;
-      const params = parseGuideFilters(Object.fromEntries(new URLSearchParams(window.location.search)));
-      const tab = filterView(params.view);
-      setView(tab);
-      setRatingFilter(params.rating);
-      setFiltersOpen(false);
-      if (isHomeOverview(tab)) return;
-      restoredInlineQuery.current = (params.q ?? "").trim() || null;
-      setQuery(params.q ?? "");
-      setSort(defaultSort(tab, params));
-      if (params.sort === "mean") setPerformance(familySortFrom(params));
-      setLatestLimit(params.limit ? latestExpandedLimit : latestDefaultLimit);
-      setScope(params.scope ?? "all");
-      setExclude(params.exclude);
-      setChoices(previous => ({ ...previous, [tab]: {
-        category: params.category ?? "", style: params.style ?? "", cost: Number(params.cost) || 0,
-      } }));
+      if (window.location.pathname === "/") applyFilters(parseGuideFilters(Object.fromEntries(new URLSearchParams(window.location.search))));
     };
     const upgradeTrendAnchor = () => {
       if (window.location.pathname !== "/" || window.location.hash !== "#comp-trends") return;
