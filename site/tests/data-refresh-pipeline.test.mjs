@@ -30,7 +30,7 @@ function fixture(t, { gitRepository = false } = {}) {
   if (gitRepository) mkdirSync(cwd);
   mkdirSync(join(cwd, "scripts"));
   mkdirSync(join(cwd, "public"));
-  for (const name of ["run-data-refresh.mjs", "verify-data-integrity.py", "guide_stats_window.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
+  for (const name of ["run-data-refresh.mjs", "position-stats.mjs", "verify-data-integrity.py", "guide_stats_window.py", "archive-stat-period.mjs", "refresh-cohort.mjs"]) {
     cpSync(join(site, "scripts", name), join(cwd, "scripts", name));
   }
   mkdirSync(join(cwd, "domain"));
@@ -1437,6 +1437,7 @@ test("daily dry-run lists every step in order and leaves the checkout unchanged"
   const liveBaseline = snapshot(cwd);
   const ranked = run(cwd, "--profile", "daily", "--archive", "--dry-run");
   assert.equal(ranked.status, 0, ranked.stderr);
+  assert.match(ranked.stdout, /另采 · position-stats/);
   assert.match(ranked.stdout, /archive-stat-period\.mjs --channel ranked --patch 19\.1/);
   assert.deepEqual(snapshot(cwd), liveBaseline);
 });

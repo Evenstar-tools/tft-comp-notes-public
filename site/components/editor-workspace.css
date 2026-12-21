@@ -163,6 +163,37 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Only the editor's empty hexes change during a unit drag. Heat encodes frequency. */
+.editor .position-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: clamp(9px, 2.95cqw, 14px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.22;
+}
+.editor .position-hint strong, .editor .position-legend strong { color: var(--gold); }
+.editor .position-hint[data-heat="low"] strong { color: var(--muted); font-weight: 500; }
+.editor .position-hint[data-heat="medium"] { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.editor .position-hint[data-heat="high"] {
+  background: color-mix(in srgb, var(--gold) 24%, var(--panel));
+  color: var(--text);
+}
+.editor .position-hint[data-heat="high"] strong { color: var(--text); font-weight: 800; }
+.editor .position-legend { display: inline-flex; gap: 12px; margin-inline-start: 12px; color: var(--text); }
+@media (max-width: 600px) {
+  .editor .board-instrument-note:has(.position-legend) { font-size: 11px; }
+  .editor .position-legend { gap: 6px; margin-inline-start: 6px; }
+}
+@media (max-width: 420px) {
+  .editor .board-action:has(+ .position-legend[data-sampled]) { display: none; }
+  .editor .position-legend[data-sampled] { margin: 0; font-size: 12px; }
+}
 .editor .workspace:not(.matrix-workspace) .unit-browser { padding: 6px 9px; }
 .editor .workspace:not(.matrix-workspace) .browser-toolbar { gap: 6px; margin-bottom: 4px; }
 .editor .workspace:not(.matrix-workspace) .browser-toolbar input { padding-block: 4px; }

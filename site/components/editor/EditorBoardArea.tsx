@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { PositionStats } from "@/domain/position-stats";
 import { Eraser, PanelTopClose, PanelTopOpen, ChevronDown } from "lucide-react";
 import { unlockText } from "@/domain/unlocks";
 import { comboRequirements, missingEmblems } from "@/domain/smeech-solver";
@@ -35,6 +36,15 @@ export function EditorBoardArea({
   open: EditorPersistence["open"];
 }) {
   const { team, draftTeam, stage } = state;
+  const [positionStats, setPositionStats] = useState<PositionStats | null>();
+  useEffect(() => {
+    // Only the editor downloads this versioned chunk. Never block board actions on it.
+    const set = /^s(\d+)-live-/.exec(season.id)?.[1];
+    if (!set) return;
+    void import("@/data/position-stats.json").then(({ default: stats }) => {
+      if (stats.set === "TFTSet" + set) setPositionStats(stats);
+    }).catch(() => setPositionStats(null));
+  }, []);
   const mirrored = useMemo(() => team.pieces.length
     ? mirrorBoard(team, boardInstruments(team.pieces, season, team.instrumentPositions)) : null, [team]);
   const plan = stage === (draftTeam.mainStage ?? "late") && team.comboPlan;
@@ -157,6 +167,7 @@ export function EditorBoardArea({
                 <div className="board-col">
                   <Board
                     key={team.id + stage}
+                    positionStats={positionStats}
                     pieces={team.pieces}
                     instrumentPositions={team.instrumentPositions}
                     managerSpotlight={counts.some(trait => trait.id === "manager" && trait.active)}

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { positionHints } from "../domain/position-stats.ts";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import ts from "typescript";
@@ -23,6 +24,7 @@ test("a bench drop explains the alternate action and the limit per slot", () => 
     }],
     ["@/hooks/use-board-drag", { useBoardDrag: (_drop, _enabled, callback) => { preview = callback; return {}; } }],
     ["@/data", { unitMap: new Map([[teemo.id, teemo]]), itemMap: new Map(), unitLabel: unit => ({ base: unit.name }) }],
+    ["@/domain/position-stats", { positionHints }],
     ["@/domain/board-instruments", { boardInstruments: () => new Map() }],
     ["@/domain/board-layout", { BOARD_WIDTH: 7, BOARD_HEIGHT: 4, HEX_WIDTH: 1, HEX_HEIGHT: 1, hexPosition: () => ({ x: 0, y: 0 }) }],
     ["./ItemIcon", { ItemIcon: () => null }],
