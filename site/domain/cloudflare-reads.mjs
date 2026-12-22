@@ -5,6 +5,12 @@ import { publicReadPath, publicSlug } from "./public-read.ts";
 export function cloudflareGuideRoutes(routes) {
   const guides = new Set(routes);
   for (const route of routes) guides.add(route.split("/")[0]);
+  // Render these retired URLs with Guide itself at build time. Its fallback
+  // board can differ from the default on the same guide without a team.
+  for (const route of ["hyperpop-ziggs/lv5", "hyperpop-ziggs/lv6-4-lead",
+    "hyperpop-ziggs/lv9-4-lead", "choreo-ahri/95-lv9"]) {
+    if (guides.has(route.split("/")[0])) guides.add(route);
+  }
   return guides;
 }
 
@@ -32,6 +38,18 @@ export function searchRead(url, searches) {
   params.delete("rum_ignore");
   if (params.size === 1 && params.has("q")) {
     return searches.get("/api/search/common/" + encodeURIComponent(params.get("q")));
+  }
+}
+
+// A pasted return URL can leak library filters into the outer query.
+// Only discard the single, display-only fields ignored by these pages.
+function dropLibraryFilters(params) {
+  const view = params.get("view");
+  if (params.getAll("view").length === 1 && ["component", "completed", "all", "craft", "radiant"].includes(view)) {
+    params.delete("view");
+  }
+  for (const key of ["unit", "trait", "order"]) {
+    if (params.getAll(key).length === 1) params.delete(key);
   }
 }
 
@@ -64,6 +82,16 @@ export function snapshot(request, env, guides, searches) {
       return "/_tft/source/"+(params.get("packed")==="1"?"packed-":"uses-")+item+".json";
     if (pathname==="/api/hero-guides" && params.size===1 && unit && /^[\w-]+$/.test(unit))
       return "/_tft/source/hero-"+unit+".json";
+    // The public editor reads combo inputs in the browser. In particular,
+    // team and copy must still reach the legacy owner redirect.
+    if (pathname === "/editor" && [...params.keys()].every(key =>
+      ["combo", "from", "plan"].includes(key) && params.getAll(key).length === 1)) {
+      return "/_tft/read/tools/editor.html";
+    }
+    if (pathname.startsWith("/guides/") && params.getAll("from").length === 1) {
+      dropLibraryFilters(params);
+      if (params.getAll("fromItem").length === 1) params.delete("fromItem");
+    }
     const internal=/^\/read\/guide\/([\w-]+(?:\/[\w-]+)?)$/.exec(pathname);
     if (internal && guides.has(internal[1]) && !params.size) return "/_tft"+pathname+".html";
   }
@@ -77,6 +105,7 @@ export function snapshot(request, env, guides, searches) {
   if (pathname.startsWith("/guides/") && params.getAll("from").length === 1) params.delete("from");
   if (pathname === "/combos") return "/_tft/read/tools/combos.html";
   if (pathname === "/" && publicOnly) {
+    dropLibraryFilters(params);
     // GuideList applies these filters from the address bar using its history navigation logic.
     for (const key of ["q", "scope", "exclude", "rec", "rating", "category", "cost", "style", "limit",
       "metric", "direction", "fromItem", "layout", "trend"]) {
