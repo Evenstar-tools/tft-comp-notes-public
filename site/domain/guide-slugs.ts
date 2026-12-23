@@ -267,8 +267,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
   } },
   "pentakill-mordekaiser": { slug: "pentakill-mordekaiser", searchAliases: {
     "lv9": ["五杀铁男", "编舞铁男", "五杀三编舞", "五杀乐队莫德凯撒", "五杀莫德凯撒", "Pentakill Mordekaiser"],
+    "lv9-tf-gnar": ["卡牌纳尔", "五杀卡牌", "卡牌铁男", "编舞铁男卡牌", "崔斯特纳尔"],
   }, boards: {
     "09c6f57b-7de3-4a88-a5ad-487a47204fc9": "lv9",
+    "cfbbaee8-6385-4690-9e1f-328166f879da": "lv9-tf-gnar",
     "624ae249-b175-4512-9039-30f53e4c1aa6": "lv8",
   } },
   "sample-block-0219": { slug: "pentakill-kayle", searchAliases: {
