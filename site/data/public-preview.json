@@ -43860,6 +43860,31 @@
           ]
         },
         {
+          "id": "pentakill-mordekaiser-lv9-tf-gnar-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 卡牌纳尔",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 卡牌纳尔"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-tf-gnar-plan",
+          "type": "text",
+          "text": "用崔斯特和纳尔换下梅尔、卡尔萨斯，保留五杀三编舞，再开两花式射手。羊刀先给铁男，崔斯特接虚空之杖，多余的反曲弓再合羊刀或巨杀。纳尔只补羁绊。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "用崔斯特和纳尔换下梅尔、卡尔萨斯，保留五杀三编舞，再开两花式射手。羊刀先给铁男，崔斯特接虚空之杖，多余的反曲弓再合羊刀或巨杀。纳尔只补羁绊。"
+              }
+            }
+          ]
+        },
+        {
           "id": "pentakill-mordekaiser-loadouts",
           "type": "heading",
           "level": 3,
@@ -43892,6 +43917,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 五杀铁男\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：梅尔。虚空之杖、莫雷洛秘典、朔极之矛。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pentakill-mordekaiser-lv9-tf-gnar-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 卡牌纳尔\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：崔斯特。虚空之杖、鬼索的狂暴之刃、巨人杀手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 卡牌纳尔\n主C：莫德凯撒。鬼索的狂暴之刃、饮血剑、夜之锋刃。\n主坦：盖伦。斯特拉克的挑战护手、石像鬼石板甲、冕卫。\n副C：崔斯特。虚空之杖、鬼索的狂暴之刃、巨人杀手。"
               }
             }
           ]
@@ -44062,6 +44099,93 @@
           "instrumentPositions": {
             "infernalIdol": 22
           }
+        },
+        {
+          "id": "cfbbaee8-6385-4690-9e1f-328166f879da",
+          "name": "九级 · 卡牌纳尔",
+          "category": "高费阵容",
+          "notes": "崔斯特先两星、还有多余的攻速装再换。梅尔已两星就留原盘。",
+          "revision": 1,
+          "updatedAt": "2026-12-23T08:12:53.720Z",
+          "sectionId": "pentakill-mordekaiser",
+          "pieces": [
+            {
+              "instanceId": "8241042f-6f1e-4998-9688-5155d4445c8c",
+              "unitId": "garen",
+              "position": 2,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "b0478ce7-de68-4176-9586-dcd87a2269b8",
+              "unitId": "rell",
+              "position": 10,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "ddfd57ba-f4ec-47b4-b940-b0d44eb84ce5",
+              "unitId": "yorick",
+              "position": 11,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f27ee4ab-487b-4f4c-86b6-753ff03a8d20",
+              "unitId": "viego",
+              "position": 20,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "19a1bbe6-726c-483c-88a0-fae0d952e1fd",
+              "unitId": "olaf",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ee043abb-6352-4d57-b2a3-46752dd99e09",
+              "unitId": "mordekaiser",
+              "position": 14,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_GuardianAngel"
+              ]
+            },
+            {
+              "instanceId": "a4ee0e1f-e863-405f-af08-9ac559facb4f",
+              "unitId": "twisted-fate",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_StatikkShiv",
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_MadredsBloodrazor"
+              ]
+            },
+            {
+              "instanceId": "ddf5094b-11d6-43ba-8bcd-3469e8ad63c1",
+              "unitId": "gnar",
+              "position": 25,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "67c96aff-4c3b-469e-ba21-6fda22174843",
+              "unitId": "nidalee",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "boardRole": "stage"
         }
       ],
       "team": {
@@ -44153,7 +44277,8 @@
       "summaryBlockId": "pentakill-mordekaiser-summary",
       "primaryTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
       "stageTeamIds": [
-        "624ae249-b175-4512-9039-30f53e4c1aa6"
+        "624ae249-b175-4512-9039-30f53e4c1aa6",
+        "cfbbaee8-6385-4690-9e1f-328166f879da"
       ]
     },
     {

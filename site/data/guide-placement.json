@@ -12551,6 +12551,46 @@
     {
       "sectionId": "pentakill-mordekaiser",
       "conditions": {
+        "teamId": "cfbbaee8-6385-4690-9e1f-328166f879da",
+        "kind": "fixed",
+        "traits": {
+          "pentakill": 5
+        },
+        "population": 9
+      },
+      "roster": [
+        "garen",
+        "gnar",
+        "mordekaiser",
+        "nidalee",
+        "olaf",
+        "rell",
+        "twisted-fate",
+        "viego",
+        "yorick"
+      ],
+      "population": 9,
+      "sampleScope": "9 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
+      "games": 63,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&duplicate_unit_count=0&level=9&trait=DA_Pentakill19_2&unit=DA_Garen19-1&unit=DA_Gnar19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_TwistedFate19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        4,
+        11,
+        13,
+        12,
+        12,
+        3,
+        6,
+        2
+      ],
+      "observedOn": "2026-12-23",
+      "mean": 3.95,
+      "topFourRate": 0.6349206349206349,
+      "winRate": 0.06349206349206349
+    },
+    {
+      "sectionId": "pentakill-mordekaiser",
+      "conditions": {
         "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
         "kind": "core",
         "traits": {
