@@ -7,6 +7,17 @@ export const publicHomeQueries = {
 
 export const publicSlug = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
+export function isWechatSource(value: string) {
+  return value === "singlemessage" || value === "groupmessage" || value === "timeline";
+}
+
+// WeChat may append its source to the existing guide return path, in either order.
+// The browser still validates the destination before displaying a return link.
+export function guideReturnSource(values: string[]) {
+  if (values.length === 1) return values[0];
+  if (values.length === 2 && values.some(isWechatSource)) return values.find(value => /^\/(?!\/)/.test(value));
+}
+
 export function publicReadPath(pathname: string, params: URLSearchParams, guideRoutes: ReadonlySet<string>) {
   if (pathname !== "/" && !pathname.startsWith("/guides/") &&
       pathname !== "/combos" && pathname !== "/traits/medley" && pathname !== "/updates") return;

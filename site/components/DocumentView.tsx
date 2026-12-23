@@ -18,6 +18,7 @@ import { releasedSection, useGuideReleases } from "@/hooks/use-guide-releases";
 import { season as releaseSeason } from "@/data";
 import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { validGuideReturn } from "@/lib/guide-return";
+import { guideReturnSource } from "@/domain/public-read";
 
 const legacyHeroAugmentPlacement = /^棋盘均名 · [^\r\n]+。主C三星三件成装，战绩未公开强化选择。$/;
 const placementTableHeaders = ["阵容", "场数", "均名", "前四", "登顶"];
@@ -184,7 +185,7 @@ function listenForNavigation(update: () => void) {
 
 function browserReturn() {
   const values = new URLSearchParams(window.location.search).getAll("from");
-  return values.length === 1 ? validGuideReturn(values[0]) : undefined;
+  return validGuideReturn(guideReturnSource(values));
 }
 
 export function DocumentView({ section: originalSection, gameData: originalData, publicationId, initialTeam, defaultTeam, initialStage, initialFlex, variants, systems, openPoster, initialPosterShare, returnTo: serverReturn, showCategory = true, hideTitle = false, patchAdvice }: {
