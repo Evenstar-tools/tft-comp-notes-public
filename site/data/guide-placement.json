@@ -5583,22 +5583,110 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 172,
+      "games": 176,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Briar19-1&unit=DA_Camille19-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Viego19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         2,
         3,
-        13,
+        14,
         26,
         39,
-        30,
-        27,
+        32,
+        28,
         32
       ],
       "observedOn": "2026-12-25",
-      "mean": 5.65,
-      "topFourRate": 0.2558139534883721,
-      "winRate": 0.011627906976744186
+      "mean": 5.64,
+      "topFourRate": 0.2556818181818182,
+      "winRate": 0.011363636363636364
+    },
+    {
+      "sectionId": "mosher-yasuo-yone",
+      "conditions": {
+        "kind": "full",
+        "teamId": "b6deaf8a-1398-4d23-b283-80d5cdc32084",
+        "population": 8
+      },
+      "roster": [
+        "ahri",
+        "garen",
+        "k-sante",
+        "kayn",
+        "leona",
+        "viego",
+        "yasuo",
+        "yone"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 697,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Kayn19-1&unit=DA_Leona19-1&unit=DA_Viego19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        16,
+        13,
+        44,
+        90,
+        122,
+        139,
+        151,
+        122
+      ],
+      "observedOn": "2026-12-25",
+      "mean": 5.75,
+      "topFourRate": 0.23385939741750358,
+      "winRate": 0.02295552367288379
+    },
+    {
+      "sectionId": "mosher-yasuo-yone",
+      "conditions": {
+        "kind": "core",
+        "teamId": "edad46b7-e909-4233-b0c5-79d6899db862",
+        "traits": {
+          "slayer": 6,
+          "heartsteel": 3
+        },
+        "coreRoster": [
+          "yasuo",
+          "yone"
+        ],
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_2",
+            "DA_Heartsteel19_3",
+            "DA_Heartsteel19_4"
+          ]
+        }
+      },
+      "roster": [
+        "yasuo",
+        "yone"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 6舞者、至少3心之钢 · 亚索、永恩同场 · 排除三星佛耶戈 · 无重复棋子",
+      "systemSample": true,
+      "games": 2868,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        157,
+        241,
+        420,
+        497,
+        486,
+        455,
+        373,
+        239
+      ],
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Viego19-1_3&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
+        }
+      ],
+      "observedOn": "2026-12-25",
+      "totalFinishes": 1847264,
+      "mean": 4.731520223152022,
+      "topFourRate": 0.4585076708507671,
+      "winRate": 0.054741980474198045
     },
     {
       "sectionId": "jazz-bard",
@@ -12504,24 +12592,24 @@
         "mordekaiser"
       ],
       "sampleScope": "全人口 · 5五杀 · 莫德凯撒在场 · 不限星级和装备 · 无重复棋子",
-      "games": 33534,
+      "games": 33834,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        4223,
-        4154,
-        4099,
-        4338,
-        4425,
-        4553,
-        4433,
-        3309
+        4270,
+        4198,
+        4132,
+        4374,
+        4459,
+        4575,
+        4486,
+        3340
       ],
       "observedOn": "2026-12-25",
-      "mean": 4.447009005785174,
-      "topFourRate": 0.501401562593189,
-      "winRate": 0.12593189002206714,
-      "systemSample": true,
-      "totalFinishes": 1825328
+      "mean": 4.45,
+      "topFourRate": 0.5016846958680617,
+      "winRate": 0.12620440976532482,
+      "detailOnly": true,
+      "sampleLabel": "五杀铁男同场"
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -12546,22 +12634,22 @@
       ],
       "population": 9,
       "sampleScope": "9 级结算 · 固定名单 · 5五杀 · 不限星级和装备 · 无重复棋子",
-      "games": 6947,
+      "games": 7021,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&level=9&unit=DA_Garen19-1&unit=DA_Karthus19-1&unit=DA_Mel19-1&unit=DA_Mordekaiser19-1&unit=DA_Nidalee19-1&unit=DA_Olaf19-1&unit=DA_Rell19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        674,
-        1018,
-        1254,
-        1232,
-        1046,
-        848,
-        638,
-        237
+        681,
+        1030,
+        1261,
+        1248,
+        1058,
+        856,
+        646,
+        241
       ],
       "observedOn": "2026-12-25",
       "mean": 4.04,
-      "topFourRate": 0.60141068086944,
-      "winRate": 0.09702029653087664
+      "topFourRate": 0.6010539809143997,
+      "winRate": 0.096994730095428
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -12625,22 +12713,22 @@
         "mordekaiser"
       ],
       "sampleScope": "全人口 · 5五杀 · 莫德凯撒三格装备 · 不限星级 · 无重复棋子",
-      "games": 31620,
+      "games": 31899,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Pentakill19_2&duplicate_unit_count=0&unit=DA_Mordekaiser19-1_.%2A_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        4122,
-        4019,
-        3934,
-        4121,
-        4176,
-        4234,
-        4062,
-        2952
+        4169,
+        4060,
+        3963,
+        4154,
+        4206,
+        4254,
+        4111,
+        2982
       ],
       "observedOn": "2026-12-25",
       "mean": 4.39,
-      "topFourRate": 0.5122074636306135,
-      "winRate": 0.13036053130929792,
+      "topFourRate": 0.5124298567353208,
+      "winRate": 0.13069375215523998,
       "detailOnly": true,
       "sampleLabel": "铁男三件装"
     },

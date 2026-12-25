@@ -150,8 +150,10 @@
   "mosher-yasuo-yone": {
     "recordedAt": "2026-11-27T12:57:27.000Z",
     "boards": {
+      "b6deaf8a-1398-4d23-b283-80d5cdc32084": "2026-12-25T02:22:11.862Z",
       "edad46b7-e909-4233-b0c5-79d6899db862": "2026-11-27T12:57:27.000Z"
-    }
+    },
+    "strategyUpdatedAt": "2026-12-25T02:22:11.862Z"
   },
   "ocean-ashe-lulu": {
     "recordedAt": "2026-12-04T03:09:42.000Z",

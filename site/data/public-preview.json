@@ -33300,6 +33300,18 @@
           ]
         },
         {
+          "id": "mosher-yasuo-yone-branch",
+          "type": "text",
+          "text": "卡蜜尔和贝蕾亚都两星就留六舞者。蕾欧娜先两星、阿狸有法装时，换下这两张开四舞者，盖伦继续主坦。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "卡蜜尔和贝蕾亚都两星就留六舞者。蕾欧娜先两星、阿狸有法装时，换下这两张开四舞者，盖伦继续主坦。"
+              }
+            }
+          ]
+        },
+        {
           "id": "mosher-yasuo-yone-position",
           "type": "text",
           "text": "亚索、永恩站第二排吃编舞护盾，同侧切脆皮。对手有大范围控制时把永恩换边。",
@@ -33324,6 +33336,18 @@
           ]
         },
         {
+          "id": "mosher-yasuo-yone-loadouts",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
           "id": "mosher-yasuo-yone-items",
           "type": "text",
           "text": "棋盘配装 · 八级 · 六舞者亚索永恩\n主C：亚索。无尽之刃、正义之手、斯特拉克的挑战护手。\n主坦：盖伦。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：永恩。夜之锋刃、无尽之刃、最后的轻语。",
@@ -33331,6 +33355,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 六舞者亚索永恩\n主C：亚索。无尽之刃、正义之手、斯特拉克的挑战护手。\n主坦：盖伦。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：永恩。夜之锋刃、无尽之刃、最后的轻语。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mosher-yasuo-yone-lv8-four-items",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四舞者亚索永恩\n主C：亚索。无尽之刃、正义之手、斯特拉克的挑战护手。\n主坦：盖伦。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：永恩。夜之锋刃、无尽之刃、最后的轻语。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四舞者亚索永恩\n主C：亚索。无尽之刃、正义之手、斯特拉克的挑战护手。\n主坦：盖伦。石像鬼石板甲、狂徒铠甲、日炎斗篷。\n副C：永恩。夜之锋刃、无尽之刃、最后的轻语。"
               }
             }
           ]
@@ -33426,6 +33462,86 @@
               "items": []
             }
           ]
+        },
+        {
+          "id": "b6deaf8a-1398-4d23-b283-80d5cdc32084",
+          "name": "八级 · 四舞者亚索永恩",
+          "category": "待分类",
+          "notes": "蕾欧娜先两星、阿狸有多余法装时换四舞者。肉装留给盖伦，阿狸沉底避开第一波控制。",
+          "revision": 1,
+          "updatedAt": "2026-12-25T02:22:10.909Z",
+          "sectionId": "mosher-yasuo-yone",
+          "pieces": [
+            {
+              "instanceId": "5aef86f1-e20f-4d49-8a25-f1b60495c0a2",
+              "unitId": "garen",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_RedBuff"
+              ]
+            },
+            {
+              "instanceId": "07c5ddf4-c5ab-4218-bf5d-7ce46884f979",
+              "unitId": "viego",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5c699eb3-4082-43ef-bc43-728f1e16b93c",
+              "unitId": "leona",
+              "position": 8,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "95dc62a8-5b1e-4ec5-8a37-9dc57821bd07",
+              "unitId": "k-sante",
+              "position": 10,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "d7e5efe0-6ce9-41c0-ae9f-b1dedd66fc1f",
+              "unitId": "yasuo",
+              "position": 12,
+              "stars": 2,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_SteraksGage"
+              ]
+            },
+            {
+              "instanceId": "f6fe03bf-db14-4cc2-98e5-1c7bfb084fe1",
+              "unitId": "yone",
+              "position": 13,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "7ba6a9a1-654c-41d8-bde8-46d2d8c45232",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ddfeb036-a575-4627-a3d5-40e01415e774",
+              "unitId": "kayn",
+              "position": 19,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "boardRole": "variant"
         }
       ],
       "team": {

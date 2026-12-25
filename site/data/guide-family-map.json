@@ -570,13 +570,13 @@
     {
       "clusterId": "431045",
       "sourceName": "Mosher Yone",
-      "name": "速八六舞者亚索永恩",
+      "name": "四舞者亚索永恩",
       "sectionId": "mosher-yasuo-yone",
-      "teamId": "edad46b7-e909-4233-b0c5-79d6899db862",
+      "teamId": "b6deaf8a-1398-4d23-b283-80d5cdc32084",
       "aliases": [
-        "六舞者亚索",
-        "速八舞者永恩",
-        "舞者亚索永恩"
+        "四舞者亚索",
+        "四舞者永恩",
+        "四舞者永恩亚索"
       ],
       "carryIds": [
         "yasuo",
@@ -584,11 +584,11 @@
       ],
       "url": "https://www.metatft.com/comps#DA_Mosher19-DA_Yone19",
       "representativeUnits": [
-        "DA_Briar19",
-        "DA_Camille19",
+        "DA_19_Ahri",
         "DA_Garen19",
         "DA_KSante19",
         "DA_Kayn19",
+        "DA_Leona19",
         "DA_Viego19",
         "DA_Yasuo19",
         "DA_Yone19"
@@ -1009,6 +1009,33 @@
         "DA_Gragas19",
         "DA_Kaisa19",
         "DA_Vayne19"
+      ]
+    },
+    {
+      "clusterId": "431001",
+      "sourceName": "Pentakill Mordekaiser Yorick",
+      "name": "五杀铁男",
+      "sectionId": "pentakill-mordekaiser",
+      "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
+      "aliases": [
+        "五杀莫德凯撒",
+        "五杀铁男约里克",
+        "五杀三编舞铁男"
+      ],
+      "carryIds": [
+        "mordekaiser"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Pentakill19-DA_Mordekaiser19-DA_Yorick19",
+      "representativeUnits": [
+        "DA_Garen19",
+        "DA_Karthus19",
+        "DA_Mel19",
+        "DA_Mordekaiser19",
+        "DA_Nidalee19",
+        "DA_Olaf19",
+        "DA_Rell19",
+        "DA_Viego19",
+        "DA_Yorick19"
       ]
     }
   ]

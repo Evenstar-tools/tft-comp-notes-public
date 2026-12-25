@@ -401,8 +401,12 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "14d668d4-7d3a-4445-a5b5-bfcfc6aa555b": "lv8",
     "1c4768e0-686a-495f-96f4-cda4348c8fdc": "lv9-nidalee",
   } },
-  "mosher-yasuo-yone": { slug: "mosher-yasuo-yone", boards: {
+  "mosher-yasuo-yone": { slug: "mosher-yasuo-yone", searchAliases: {
+    "lv8": ["速八舞者永恩", "六舞者亚索", "六舞者永恩亚索", "6舞者亚索永恩"],
+    "lv8-four": ["四舞者亚索", "四舞者永恩亚索", "4舞者亚索永恩"],
+  }, boards: {
     "edad46b7-e909-4233-b0c5-79d6899db862": "lv8",
+    "b6deaf8a-1398-4d23-b283-80d5cdc32084": "lv8-four",
   } },
   "true-damage-akali": { slug: "true-damage-akali", searchAliases: {
     "lv9": ["真实伤害亚索", "真伤亚索阿卡丽", "阿卡丽亚索"],
