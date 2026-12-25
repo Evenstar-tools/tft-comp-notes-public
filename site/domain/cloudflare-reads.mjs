@@ -1,4 +1,4 @@
-import { publicReadPath, publicSlug } from "./public-read.ts";
+import { guideReturnSource, isWechatSource, publicReadPath, publicSlug } from "./public-read.ts";
 
 // A shared family can select a different lead after a stats update. The public
 // Worker ships those stats and its documents together on every build.
@@ -53,6 +53,19 @@ function dropLibraryFilters(params) {
   }
 }
 
+// Only normalize the snapshot lookup. The original URL still carries tracking
+// data and may contain a real in-site return link in "from".
+function dropShareTags(params, guide) {
+  for (const key of ["vd_source", "spm_id_from", "fbclid", "gclid"]) params.delete(key);
+  const from = params.getAll("from");
+  if (guide) {
+    const back = guideReturnSource(from);
+    if (from.length === 2 && back) params.set("from", back);
+  } else if (from.length === 1 && isWechatSource(from[0])) params.delete("from");
+  const installed = params.getAll("isappinstalled");
+  if (installed.length === 1 && (installed[0] === "0" || installed[0] === "1")) params.delete("isappinstalled");
+}
+
 export function snapshot(request, env, guides, searches) {
   const { headers, method } = request;
   if ((method !== "GET" && method !== "HEAD") || headers.has("authorization") ||
@@ -73,6 +86,7 @@ export function snapshot(request, env, guides, searches) {
   params.delete("rum_ignore");
   for (const key of [...params.keys()]) if (key.startsWith("utm_")) params.delete(key);
   if (publicOnly) {
+    if (!pathname.startsWith("/api/") && params.size) dropShareTags(params, pathname.startsWith("/guides/"));
     if (/^\/guides\/notes-[a-z0-9]+-[0-9a-f]{8}$/.test(pathname)) return "/_tft/read/created.html";
     const use = /^\/api\/item-guide-uses\/([\w-]+)$/.exec(pathname);
     if (use && !params.size) return "/_tft/source/packed-"+use[1]+".json";
