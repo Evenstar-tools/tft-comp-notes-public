@@ -52,6 +52,34 @@ test("guest-only reads survive stale cookies, HEAD probes and client-side select
   assert.equal(lookup("/api/hero-guides?unit=jinx"), "/_tft/source/hero-jinx.json");
 });
 
+test("share tags select the original public page without changing its URL or business parameters", () => {
+  for (const [path, tags] of [
+    ["/", "from=singlemessage"],
+    ["/?view=tier-wall", "from=timeline&isappinstalled=0"],
+    ["/?sort=category&q=金克丝", "vd_source=abc&spm_id_from=333.1"],
+    ["/guides/hyperpop-ziggs?team=lv6", "from=timeline&isappinstalled=1"],
+    ["/guides/hyperpop-ziggs?team=lv6&from=%2Fitems%3Fitem%3Dx", "fbclid=abc"],
+    ["/guides/hyperpop-ziggs?team=lv6&from=%2F%3Fview%3Dtier-wall", "from=timeline&isappinstalled=0"],
+    ["/guides/hyperpop-ziggs?team=lv6&from=groupmessage", "from=%2Fitems%3Fitem%3Dx"],
+    ["/guides/hyperpop-ziggs?team=lv6", "from=singlemessage&fromItem=x&view=all"],
+    ["/updates", "from=groupmessage&isappinstalled=0"],
+    ["/updates?entry=ranked-19-2", "gclid=x&utm_source=test"],
+  ]) {
+    const original = lookup(path);
+    assert.ok(original, path);
+    const shared = path + (path.includes("?") ? "&" : "?") + tags;
+    assert.equal(lookup(shared), original, shared);
+    assert.equal(lookup(shared + "&rum_ignore=1", { method: "HEAD" }), original, shared);
+  }
+  for (const path of ["/?from=custom", "/?from=timeline&from=other", "/?from=timeline&ownerEdit=1",
+    "/?from=singlemessage&_rsc=x", "/?from=timeline&view=unknown", "/updates?fbclid=x&q=abc",
+    "/guides/hyperpop-ziggs?team=lv6&from=%2Fitems&from=%2Fheroes",
+    "/guides/hyperpop-ziggs?team=lv6&from=timeline&from=other",
+    "/guides/hyperpop-ziggs?team=lv6&stage=late&gclid=x", "/api/trait-guides?fbclid=abc"]) {
+    assert.equal(lookup(path), undefined, path);
+  }
+});
+
 test("retired boards and stray library filters keep their public reading paths", () => {
   const legacy = cloudflareGuideRoutes(["hyperpop-ziggs/lv6", "choreo-ahri/lv8-flex"]);
   for (const [slug, team] of [["hyperpop-ziggs", "lv5"], ["hyperpop-ziggs", "lv9-4-lead"],
