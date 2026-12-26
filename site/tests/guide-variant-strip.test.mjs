@@ -353,7 +353,7 @@ test("Jazz Ahri and Yuumi Ahri have separate entries, boards and all-level sampl
     const filters = new URL(sample.url).searchParams;
     assert.equal(filters.get("tab"), "units");
     assert.equal(filters.has("level"), false);
-    assert.deepEqual(filters.getAll("trait"), []);
+    assert.deepEqual(filters.getAll("trait"), carry === "yuumi" ? [] : ["DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3"]);
     assert.equal(filters.getAll("unit").at(-1), carry === "yuumi" ? "DA_Yuumi19-1" : "DA_Mel19-1");
   }
 });
@@ -603,7 +603,7 @@ test("the seven-level Senna swap keeps both small samples alongside the eight- a
     [[lv7, undefined, "10场 · 少量样本"], [lv7Leona, undefined, "14场 · 少量样本"]]);
 });
 
-test("promotion comparison only shows a mean above 50 games and keeps smaller counts", () => {
+test("fixed-board comparisons show rates from 50 games without promoting small samples", () => {
   const { systems, boards } = guide(GUIDE_SECTION_IDS.jazzJinx);
   const three = boards(systems[0]);
   const fixedSample = { population: 9, roster: ["zeri"], url: "https://www.metatft.com/explorer?tab=comps", games: 10,
@@ -611,13 +611,15 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   const summarize = sample => guidePromotionRows(three, board => board.id === id("1251") ? sample : undefined, placement)
     .find(row => row.board.id === id("1251"))?.stat;
   assert.deepEqual(summarize(fixedSample), { mean: "—", tone: "limited", sample: "10场 · 少量样本" });
-  const at50 = { ...fixedSample, games: 50, placementCounts: [0, 0, 0, 50, 0, 0, 0, 0] };
-  const at51 = { ...at50, games: 51, placementCounts: [0, 0, 0, 51, 0, 0, 0, 0] };
-  assert.deepEqual(summarize(at50), { mean: "—", tone: "limited", sample: "50场 · 少量样本" });
-  assert.deepEqual(summarize(at51), { mean: "4.00", tone: "limited", sample: "前四 100% · 51场 · 少量样本" });
+  const at = games => ({ ...fixedSample, games, placementCounts: [0, 0, 0, games, 0, 0, 0, 0] });
+  assert.deepEqual(summarize(at(49)), { mean: "—", tone: "limited", sample: "49场 · 少量样本" });
+  for (const n of [50, 99]) {
+    assert.deepEqual(summarize(at(n)), { mean: "4.00", tone: "limited", sample: `前四 100% · ${n}场 · 少量样本` });
+  }
+  assert.deepEqual(summarize(at(100)), { mean: "4.00", tone: "middle", sample: "前四 100% · 100场" });
   const large = { ...fixedSample, games: 3483, placementCounts: [0, 0, 0, 3483, 0, 0, 0, 0] };
   assert.deepEqual(summarize(large), { mean: "4.00", tone: "middle", sample: "前四 100% · 3.5K场" });
-  assert.equal(guidePromotionRows(three, () => at50, placement).every(row => row.games === 50 && row.mean === undefined), true);
+  assert.equal(guidePromotionRows(three, () => at(50), placement).every(row => row.games === 50 && row.mean === 4), true);
   // Core/lineup records are rejected from fixed promotion rows
   assert.deepEqual(summarize({ ...fixedSample, url: "https://www.metatft.com/explorer?tab=units", conditions: { kind: "core" } }),
     { mean: "—", tone: "limited", sample: "暂无数据" });
@@ -629,7 +631,8 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   const rows = sample => guidePromotionRows(three, () => sample, placement);
   assert.equal(rows(fixedSample)[0].scope, undefined);
   assert.equal(rows({ ...fixedSample, conditions: { kind: "full", augmentId: "Lifeguard on Duty" } })[0].scope, "实选强化");
-  const augment = { ...at51, mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
+  const augment = { ...at(51), mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
+  assert.equal(summarize({ ...augment, games: 50 }).mean, "—");
   assert.deepEqual(summarize(augment), { mean: "7.20", tone: "limited", sample: "51场 · 少量样本" });
   const noted = { ...fixedSample, sampleNote: "已排除 3★ 救生员鳄鱼赌狗（仅计 2★ 鳄鱼 + 2★ 男枪）" };
   assert.equal(guidePromotionRows(three, board => board.id === id("1251") ? noted : undefined, placement)

@@ -30600,6 +30600,31 @@
           ]
         },
         {
+          "id": "jazz-ahri-mundo-nine",
+          "type": "heading",
+          "text": "九级 · 蒙多史密奇",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 蒙多史密奇"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-ahri-mundo-pivot",
+          "type": "bullet",
+          "text": "史密奇到手后，蒙多先来就把卢锡安换掉，和蕾欧娜开双经纪人。战士装留给史密奇，肉装多再补蒙多。后续发到舞者转再补双舞者。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "史密奇到手后，蒙多先来就把卢锡安换掉，和蕾欧娜开双经纪人。战士装留给史密奇，肉装多再补蒙多。后续发到舞者转再补双舞者。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-0854-loadouts",
           "type": "heading",
           "text": "各棋盘配装",
@@ -30632,6 +30657,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 三编舞史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-ahri-mundo-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 蒙多史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 蒙多史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。"
               }
             }
           ]
@@ -30817,6 +30854,97 @@
               "position": 27
             }
           ]
+        },
+        {
+          "id": "15c24377-750b-4417-882b-bd06020b8136",
+          "name": "九级 · 蒙多史密奇",
+          "category": "待分类",
+          "notes": "前排扛不住时用蒙多换佛耶戈，给带板甲的蕾欧娜留空位。保留三爵士，不用等转职。",
+          "revision": 1,
+          "updatedAt": "2026-12-26T02:42:18.632857+00:00",
+          "sectionId": "sample-block-0854",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "c984a163-e328-4ee6-ab06-2478c82551a4",
+              "unitId": "k-sante",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "18e57f4a-73cc-489f-86e3-629aac91bebd",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 9
+            },
+            {
+              "instanceId": "86f19c6d-0756-429b-890b-3086c574275f",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "a528f876-36c2-44fd-b924-5733063cd4b2",
+              "unitId": "garen",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "8a0bc180-a27e-4b57-8a4c-db977233905e",
+              "unitId": "leona",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "5ee2d217-60f6-4405-a28d-d27534f144b7",
+              "unitId": "smeech",
+              "stars": 1,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Bloodthirster"
+              ],
+              "position": 13
+            },
+            {
+              "instanceId": "e2d89034-042e-4a53-bde7-9f1a2feecc21",
+              "unitId": "dr-mundo",
+              "stars": 1,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "ef644edb-b93a-4ae3-b69c-4d240d5b32c0",
+              "unitId": "mel",
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "84a4e1c6-3210-45be-82c8-c551adf35640",
+              "unitId": "ahri",
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Leviathan",
+                "TFT_Item_JeweledGauntlet"
+              ],
+              "position": 27
+            }
+          ]
         }
       ],
       "team": {
@@ -30904,7 +31032,8 @@
       "summaryBlockId": "sample-block-1019",
       "primaryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
       "stageTeamIds": [
-        "1c6360bc-59b9-4134-98d3-3795b30cf53a"
+        "1c6360bc-59b9-4134-98d3-3795b30cf53a",
+        "15c24377-750b-4417-882b-bd06020b8136"
       ],
       "reroll": {
         "entryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
