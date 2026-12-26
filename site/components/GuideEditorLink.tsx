@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, SquarePen } from "lucide-react";
+import { DuelTrigger } from "./DuelTrigger";
 import { createId } from "@/domain/id";
 import { ownerEditorPath } from "@/domain/links";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
 import { trackToolAction } from "@/lib/analytics";
 import { stageGuideBoardTransfer, type GuideBoardTransfer } from "./guide-board-transfer";
 
-export function GuideEditorLink({ secondary = false, owner = false, conditions, ...board }: GuideBoardTransfer & {
+export function GuideEditorLink({ secondary = false, owner = false, conditions, duel, ...board }: GuideBoardTransfer & {
+  duel?: boolean;
   secondary?: boolean;
   owner?: boolean;
   conditions?: boolean;
@@ -37,12 +39,17 @@ export function GuideEditorLink({ secondary = false, owner = false, conditions, 
       }
       const params = new URLSearchParams({ guideBoard: id });
       if (conditions) params.set("conditions", "1");
+      if (duel) params.set("duel", "1");
       router.push((owner ? ownerEditorPath : "/editor") + "?" + params);
     } catch {
       setError("无法带入棋盘，请重新打开攻略后再试。");
     }
   }
 
+  if (duel) return <>
+    <DuelTrigger onClick={openEditor} disabled={!ready} />
+    {error && <span className="guide-editor-error" role="alert">{error}</span>}
+  </>;
   if (conditions) return <>
     <button className="owner-page-pencil" type="button" onClick={openEditor} disabled={!ready} aria-label={label} title={label}>
       <Pencil size={15} aria-hidden />

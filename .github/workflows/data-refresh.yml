@@ -53,6 +53,8 @@ jobs:
         run: node site/scripts/select-data-refresh-plan.mjs
 
   refresh:
+    outputs:
+      profile: ${{ steps.plan.outputs.profile }}
     needs: check-launch
     if: >-
       ${{ !cancelled() && !github.event.repository.fork && github.ref == 'refs/heads/main' &&
@@ -211,3 +213,38 @@ jobs:
       - name: 后继批次已覆盖
         if: steps.publication.outputs.live_state == 'superseded'
         run: echo '正式域名已更新到后继批次，详见在线回执'
+
+  scout-lineups:
+    needs: refresh
+    if: ${{ needs.refresh.outputs.profile == 'daily' && inputs.dry_run != true }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests
+      - name: 复核未收录高分阵容
+        working-directory: site
+        shell: bash
+        run: |
+          python scripts/refresh-lineup-discoveries.py \
+            --output "$RUNNER_TEMP/lineup-discoveries.json" \
+            --prior data/lineup-discoveries.json \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --review "$RUNNER_TEMP/lineup-review.md"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineup-discovery-review
+          path: |
+            ${{ runner.temp }}/lineup-discoveries.json
+            ${{ runner.temp }}/lineup-review.md
+          retention-days: 7
+          if-no-files-found: error

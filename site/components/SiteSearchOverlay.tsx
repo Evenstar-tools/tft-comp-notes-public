@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { GearPeek } from "@/domain/gear-board-browser";
 import { Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
@@ -11,13 +13,14 @@ import "./desktop-search.css";
 import { OwnerGate } from "./OwnerGate";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 
+const GearBoardSearch = dynamic(() => import("./GearBoardSearch"), { loading: () => <p role="status">正在打开棋盘…</p> });
 const desktopSearchMedia = "(min-width: 1000px)";
 const examples = [
   { label: "我合了羊刀", query: "我合了羊刀" },
   { label: "84 + 八级 + 金克丝", query: "84 + 八级 + 金克丝" },
   { label: "救生员", query: "救生员" },
 ];
-type SearchVisit = { group?: string; query: string; exclude?: string; top: number; resultTop?: number; href?: string; index?: number;
+type SearchVisit = { gearPeek?: GearPeek; group?: string; query: string; exclude?: string; top: number; resultTop?: number; href?: string; index?: number;
   folds?: string[]; includeSeven?: boolean; submission?: { context?: SiteSearchContext; attempt: number } };
 
 export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }: {
@@ -118,7 +121,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     }
   }, [open]);
 
-  useLayoutEffect(() => {
+  function restoreResult() {
     const saved = restore.current;
     const list = results.current;
     if (!saved || !list || search.phase !== "ready" || search.refreshing || search.result.query !== saved.query.trim()) return;
@@ -137,6 +140,11 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
         .find(link => link.href === saved.href);
       (link ?? input.current)?.focus({ preventScroll: true });
     }
+  }
+
+  useLayoutEffect(() => {
+    // Gear results fetch the roster after the initial lookup. Restore focus once it is mounted.
+    if (!restore.current?.gearPeek) restoreResult();
   }, [inline, search]);
 
   useEffect(() => {
@@ -189,7 +197,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     if (!visit) return;
     restore.current = undefined;
     restoredSearchKey.current = null;
-    const next = { ...visit, group: undefined, ...changes, resultTop: undefined, href: undefined, index: undefined, folds: undefined };
+    const next = { ...visit, group: undefined, gearPeek: undefined, ...changes, resultTop: undefined, href: undefined, index: undefined, folds: undefined };
     const key = inline ? "findSearchVisit" : "siteSearchVisit";
     let url: URL | undefined;
     if (inline && (next.submission || !requiresSearchSubmit(next.query))) {
@@ -291,6 +299,12 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   const selected = wide ? groups.find(group => visit?.group === group.kind) : undefined;
   const conditions = active?.conditions ?? [];
   const currentContext = active?.context;
+  const gearHit = currentContext?.item && (!selected || selected.kind === "gear")
+    ? groups.find(group => group.kind === "gear")?.hits.find(hit => hit.id === currentContext.item && hit.gear) : undefined;
+  const gear = gearHit?.gear;
+  function previewGear(next?: GearPeek) {
+    refine({ gearPeek: next, group: visit?.group });
+  }
   const modeSwitch = !isComposing && !ownerSearch && searchModeSwitch(query);
   const hasConditions = conditions.length > 1 || Boolean(currentContext?.boardLookup && conditions.length);
 
@@ -322,6 +336,18 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
         onClick={() => refine({ group: group.kind })}>{group.title} <span>{group.hits.length}</span></button>)}
     </div>}
     <div ref={results} className="site-search-dialog-results" onClickCapture={rememberResult}>
+      {gearHit && gear && currentContext && visit?.gearPeek ?
+        <GearBoardSearch hit={gearHit} gear={gear} context={currentContext} view={visit.gearPeek} change={previewGear} onReady={restoreResult} />
+        : <>
+      {gearHit && gear && gear.examplesAvailable && <div className="site-search-conditions gear-follow-ups" aria-label="装备追问">
+        <strong>{gearHit.name}</strong>
+        <button type="button" onClick={() => previewGear({level:8})}>那八级呢？</button>
+        <button type="button" onClick={() => previewGear({level:9})}>看九级</button>
+        {currentContext?.level && ![8,9].includes(currentContext.level) &&
+          <button type="button" onClick={() => previewGear({level:currentContext.level})}>看 {currentContext.level} 级</button>}
+        {gear.type === "artifact" && !!gear.holders.length &&
+          <button type="button" onClick={() => previewGear({related:true, level:currentContext?.level})}>神器适配</button>}
+      </div>}
       {(hasConditions || modeSwitch || undo?.next === query) && <div className="site-search-conditions" aria-label="当前检索条件">
         {undo?.next === query && <button type="button" onClick={() => {
           refine(undo.previous);
@@ -347,7 +373,9 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
           submit(query);
           input.current?.focus({ preventScroll: true });
         }}>{label}</button>)}
-      </div> : <SiteSearchResults filter={selected ? group => group === selected : undefined} search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })} />}
+      </div> : <SiteSearchResults filter={selected ? group => group === selected : undefined} search={search} onRetry={retry} onRefine={applySuggestion} onToggleSeven={includeSeven => refine({ includeSeven })}
+        onCarry={gearHit ? unit => previewGear({unit, level:currentContext?.level}) : undefined} />}
+      </>}
     </div>
     {!ownerSearch && (pending || groups.length > 0) && <div className="desktop-search-keys">
       <span>↑ ↓ 切换</span><span>Enter {pending ? "提交搜索" : "打开"}</span>

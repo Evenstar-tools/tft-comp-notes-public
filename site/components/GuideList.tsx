@@ -47,6 +47,8 @@ import { reorderRecommendation, type RecommendationSlot } from "./Recommendation
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
+import { ArchiveLayoutSwitch, CompactGuideRow, CompactHeader } from "./CompactGuideRow";
+import { archiveParams, archiveView, sortedArchive, type ArchiveView } from "@/domain/archive-layout";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
@@ -97,7 +99,7 @@ type FamilySort = { metric: GuideFamilyMetric; direction: GuideFamilyDirection }
 const emptyFilters = { category: "", style: "", cost: 0 };
 const latestDefaultLimit = 10;
 const latestExpandedLimit = 20;
-const guideResultSelector = "a.guide-result-main, a.guide-stats-link";
+const guideResultSelector = "a.guide-result-main, a.guide-stats-link, a.compact-guide-link";
 const searchResultSelector = guideResultSelector + ", a[data-search-result], a[data-home-search-result], a.home-patch-card-link";
 const recommendationSecondaryCarries = new Map<string, { unitId: string; boardId: string }>([
   [GUIDE_SECTION_IDS.oceanGraves, { unitId: "taliyah", boardId: "00000000-0000-4000-8000-000000000076" }],
@@ -218,7 +220,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const initialView = filterView(initial.view);
   const HomeTrends = initialView === "comp-trends" ? DirectTrends : InlineTrends;
   const [archiveReady, setArchiveReady] = useState(() =>
-    initialView !== "regular" || initial.sort !== "category" || Boolean(initial.q || initial.category || initial.style || initial.cost));
+    initialView !== "regular" || initial.sort !== "category" || Boolean(initial.peek || initial.q || initial.category || initial.style || initial.cost));
   useLayoutEffect(() => {
     // Expand the directory from the existing index before return links restore scroll.
     if (!archiveReady) setArchiveReady(true);
@@ -231,6 +233,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     [initialView]: { category: initial.category ?? "", style: initial.style ?? "", cost: Number(initial.cost) || 0 },
   });
   const [sort, setSort] = useState<GuideSort>(defaultSort(initialView, initial));
+  const [layout, setLayout] = useState<ArchiveView>(() => archiveView(initial));
   const [latestLimit, setLatestLimit] = useState(initial.limit ? latestExpandedLimit : latestDefaultLimit);
   const nextLatestCard = useRef<HTMLAnchorElement>(null);
   const focusNextLatestCard = useRef(false);
@@ -300,6 +303,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const metric = ranking && performance.metric !== "mean" ? performance.metric : undefined;
     const direction = ranking && performance.direction !== (performance.metric === "mean" ? "asc" : "desc") ? performance.direction : undefined;
     return link({
+      ...archiveParams(layout, targetSort, target === "hero-augments"),
       view: target === "hero-augments" ? target : undefined, q: query, category: archiveCategory,
       rec: !ownerEditor.enabled && target === "regular" && targetSort === "recommended" && (preference !== "auto" || ratingFilter)
         ? preference : undefined,
@@ -317,6 +321,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const tab = filterView(params.view);
     setView(tab);
     setRatingFilter(params.rating);
+    setLayout(archiveView(params));
     setPreference(recommendationMode(params));
     setFiltersOpen(false);
     if (isHomeOverview(tab)) return;
@@ -802,6 +807,32 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   type Card = Result & { rating?: Pick<GuideFamilyStat, "mean" | "games"> & Partial<Pick<GuideFamilyStat, "topFourRate" | "winRate">>;
     core?: GuideCorePlacement; routeName?: string; clusterId?: GuideFamilyStat["clusterId"]; routes?: Team[]; cardId: string;
     newBranch?: string; tier: ReturnType<typeof recommendationTier> };
+  const showReview = !launchTransition && (Boolean(needle) || (view === "regular" && sort === "category"));
+  const reviewFor = (sectionId: string, teamId?: string) => {
+    const record = showReview && teamId ? decisions.get(`${sectionId}:${teamId}`) : undefined;
+    return record?.status === "review" ? record : undefined;
+  };
+  const canToggleLayout = activeTab === "archive" && !ranked && !ownerEditor.editing;
+  const compact = canToggleLayout && layout.layout === "compact";
+  const archiveOrder = canToggleLayout && !latest ? layout.order : undefined;
+  function cardPerformance({ section, team, teams, augment, core: matchedCore, rating: matchedRating }: Card) {
+    const review = reviewFor(section.id, team?.id);
+    const archiveRegular = showArchiveFamily && !augment && section.category !== heroAugmentCategory;
+    const native = archiveRegular && team ? archivePlacements.get(team.id)?.family : undefined;
+    const nativeUnderReview = native && [team?.id, native.teamId ?? teams[0]?.id]
+      .some(id => decisions.get(`${section.id}:${id}`)?.status === "review");
+    const familySample = nativeUnderReview ? undefined : native;
+    const core = familySample ? undefined : matchedCore;
+    const approvedCore = isApprovedSystemSample(core);
+    const belowCoreDisplay = !!core && core.games <= 500 && !approvedCore;
+    const sample = familySample ?? (archiveRegular && !core ? undefined : matchedRating);
+    const hiddenOnLaunch = launchTransition && (review || belowCoreDisplay ||
+      (familySample ? recommendationTier(familySample) === "review" : matchedRating && !hasHomeRecommendationSample(matchedRating)));
+    const rating = hiddenOnLaunch || (review && !core) ? undefined : sample;
+    const shownMean = rating && rating.mean !== null &&
+      (core ? !belowCoreDisplay : recommendationTier(rating) !== "review") ? rating.mean : undefined;
+    return { review, familySample, core, approvedCore, rating, shownMean };
+  }
   const latestCards = latest ? candidates.flatMap<Card & { activityAt: number }>(entry => {
     const activity = latestGuideActivity(entry.section, entry.teams.filter(team => !team.guideOnly));
     if (!activity) return [];
@@ -892,11 +923,16 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       (b.rating?.games ?? 0) - (a.rating?.games ?? 0);
   });
   else if (isHeroList && needle) results.sort((a, b) => b.rank - a.rank);
-  const byCategory = !needle && sort === "category" && !isHeroList;
+  const archiveCards = archiveOrder ? sortedArchive(results, archiveOrder, card => {
+    const { shownMean, rating } = cardPerformance(card);
+    return { games: rating?.games, mean: shownMean, topFourRate: shownMean == null ? undefined : rating?.topFourRate,
+      winRate: shownMean == null ? undefined : rating?.winRate };
+  }) : results;
+  const byCategory = !archiveOrder && !needle && sort === "category" && !isHeroList;
   const heroConditionGroup = isHeroList && results.length > 0 && results.every(({ augment, curated }) =>
     augment && curated?.rows.some(row => row.id === augment.id));
   const categoryGroups = new Map<string, Card[]>();
-  for (const entry of results) {
+  for (const entry of archiveCards) {
     const categoryName = byCategory ? tierLabels[entry.tier] : heroConditionGroup ? "海克斯定阵" : "";
     const group = categoryGroups.get(categoryName);
     if (group) group.push(entry);
@@ -1228,11 +1264,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       hit: exact?.unitLabel ?? exact?.context,
     };
   });
-  const showReview = !launchTransition && (Boolean(needle) || (view === "regular" && sort === "category"));
-  const reviewFor = (sectionId: string, teamId?: string) => {
-    const record = showReview && teamId ? decisions.get(`${sectionId}:${teamId}`) : undefined;
-    return record?.status === "review" ? record : undefined;
-  };
   function conditionLink(sectionId: string, boardId: string, cardId: string) {
     return guideLink(sectionId, boardId, homeGuideReturn(home, cardId, boardId)) + "#" + guideConditionsAnchor;
   }
@@ -1335,28 +1366,16 @@ export function GuideList({ index, template, season = currentSeason, initial = {
 
   const renderCards = (group: Card[], groupName: string, eager: boolean) => {
     const CardTitle = groupName ? "h3" : "h2";
-    return <div className="guide-list reader-list">{group.map(({ section, data, team, teams, matches, augment, siblings, family, rating: matchedRating, core: matchedCore, routeName, clusterId, rows, routes, cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes, newBranch }, index) => {
+    return <div className={compact ? "compact-guide-list" : "guide-list reader-list"}>{compact && <CompactHeader />}{group.map((card, index) => {
+      const { section, data, team, teams, matches, augment, siblings, family, routeName, clusterId, rows, routes,
+        cardId, tier, context: searchContext, unitLabel, facet, curated, directoryRoutes, newBranch } = card;
       const playstyle = guidePlaystyle(section, team);
       const primary = teams.find(board => board.id === section.ownerPrimaryTeamId) ?? teams[0];
       const kind = team && guideBoardKind(section, team, primary);
       const sameLevelBranch = team && team.id !== primary.id && authoredDirectoryRoute(section, team.id)?.teamId === primary.id &&
         boardLevel(section, team) === boardLevel(section, primary);
       const alternative = team && team.id !== primary.id;
-      const review = reviewFor(section.id, team?.id);
-      const archiveRegular = showArchiveFamily && !augment && section.category !== heroAugmentCategory;
-      const native = archiveRegular && team ? archivePlacements.get(team.id)?.family : undefined;
-      const nativeUnderReview = native && [team?.id, native.teamId ?? teams[0]?.id]
-        .some(id => decisions.get(`${section.id}:${id}`)?.status === "review");
-      const familySample = nativeUnderReview ? undefined : native;
-      const core = familySample ? undefined : matchedCore;
-      const approvedCore = isApprovedSystemSample(core);
-      const belowCoreDisplay = !!core && core.games <= 500 && !approvedCore;
-      const sample = familySample ?? (archiveRegular && !core ? undefined : matchedRating);
-      const hiddenOnLaunch = launchTransition && (review || belowCoreDisplay ||
-        (familySample ? recommendationTier(familySample) === "review" : matchedRating && !hasHomeRecommendationSample(matchedRating)));
-      const rating = hiddenOnLaunch || (review && !core) ? undefined : sample;
-      const shownMean = rating && rating.mean !== null &&
-        (core ? !belowCoreDisplay : recommendationTier(rating) !== "review") ? rating.mean : undefined;
+      const { review, familySample, core, approvedCore, rating, shownMean } = cardPerformance(card);
       const shownFamily = familySample && overviewFamilies?.[String(familySample.clusterId)];
       const sampleBoardId = core ? (core.systemSample ? core.conditions?.teamId : undefined) : team?.id;
       const liveTier=team&&liveTiers.get(team.id);
@@ -1454,6 +1473,17 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       const conditionHeading = curated?.guideWide || cardConditions.some(row => row.recipient) ? "定阵条件" : "顶级条件";
       const ownerEntry = showTiers && team && canEditCopy ? "guide:" + team.id : undefined;
       const editingCard = !!ownerEntry && inlineCopy === ownerEntry && !ownerEditor.active;
+      if (compact && team) return <CompactGuideRow key={cardId} cardId={cardId} view={layout} change={setLayout}
+        section={section} data={data} title={title} style={styleTag ?? strategyDetail} team={team} teams={teams}
+        home={home} link={link} opening={opening} condition={heroCondition?.name ?? cardConditions.map(guideConditionName).join(" · ")}
+        anchor={latest && index === latestDefaultLimit ? nextLatestCard : undefined}
+        tone={tone} description={[meanLabel, ratingSource].filter(Boolean).join(" · ")}
+        mean={shownMean === undefined ? undefined : overviewTier || familySample || core
+          ? overviewMeanLabel({ mean: shownMean }) : formatRecommendationMean(shownMean)}
+        topFourRate={rating?.topFourRate} winRate={rating?.winRate} games={rating?.games}
+        badges={<>{review && <small title={review.note}>待复核</small>}
+          {showOverviewMarkers && !team.publishedRosterNeedsReview && shownFamily?.rise && <TrendBadge rise={shownFamily.rise} />}
+          <GuideFeatureBadges features={features} /></>} />;
       return <article key={cardId} className="guide-result" id={"guide-card-" + cardId}
         data-owner-editing={!!ownerEntry || undefined}
         data-owner-selected={editingCard || undefined}>
@@ -1797,6 +1827,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           <a href={homeLink("regular", nextSelections("regular"), "mean")} aria-current={ranked ? "true" : undefined}
             onClick={event => changeView(event, "regular", "mean")}>数据对照</a>}
       </nav>
+      {canToggleLayout && <ArchiveLayoutSwitch view={layout} change={setLayout} latest={latest} />}
       {!showRankedSummary && cohortLabel && <p className="home-patch-sample">{cohortLabel}</p>}
     </div>}
     {view === "tier-wall" && <CompTierWall model={overview} from={home} conditions={tierConditions} items={season.items} cohortLabel={cohortLabel}

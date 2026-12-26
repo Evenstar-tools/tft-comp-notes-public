@@ -85,7 +85,8 @@ function ResultLink({ hit, primary, numericColumns = false, resultType, terminal
   </a>;
 }
 
-function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }: {
+function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind, onCarry }: {
+  onCarry?: (unit: string) => void;
   hit: SiteSearchHit; intent: SiteSearchResponse["intent"]; onToggleExclusion?: (value: "rakan" | "none") => void;
   onToggleSeven?: (value: boolean) => void; groupKind: string;
 }) {
@@ -127,7 +128,10 @@ function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }
       </section>
       {hasCarries && <section className="site-lookup-evidence" aria-label="主 C 候选">
         <header><h3>主 C 候选</h3><span className="site-lookup-order">终盘优先</span>{columns}</header>
-        {gear.carries.map(carry => <ResultLink key={carry.id} hit={carry} numericColumns resultType="guide" />)}
+        {gear.carries.map(carry => <div key={carry.id} className="gear-carry-pick">
+          <ResultLink hit={carry} numericColumns resultType="guide" />
+          {onCarry && <button type="button" aria-label={carry.name + "按此筛"} onClick={() => onCarry(carry.id)}>按此筛</button>}
+        </div>)}
       </section>}
     </div>
     {(hasTerminals || hasStageBoards) ? <section className="site-lookup-evidence site-lookup-terminals" aria-label="阵容终盘">
@@ -142,7 +146,8 @@ function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }
   </div>;
 }
 
-export function SiteSearchResults({ search, onToggleExclusion, onToggleSeven, filter, quiet = false, onRetry, onRefine }: {
+export function SiteSearchResults({ search, onToggleExclusion, onToggleSeven, filter, quiet = false, onRetry, onRefine, onCarry }: {
+  onCarry?: (unit: string) => void;
   onRetry?: () => void; onRefine?: (query: string) => void;
   search: SearchState; onToggleExclusion?: (value: "rakan" | "none") => void;
   onToggleSeven?: (value: boolean) => void;
@@ -179,7 +184,7 @@ export function SiteSearchResults({ search, onToggleExclusion, onToggleSeven, fi
           ? { ...hit, detail: detail.slice(hero.name.length + 1), image: hit.image === hero.image ? undefined : hit.image }
           : hit;
         if (hit.heroAugment) return <HeroAugmentSearchCard key={hit.id} hit={hit} />;
-        const row = <GearResult key={hit.id} hit={shown} intent={intent} onToggleExclusion={onToggleExclusion} onToggleSeven={onToggleSeven} groupKind={group.kind} />;
+        const row = <GearResult key={hit.id} hit={shown} intent={intent} onToggleExclusion={onToggleExclusion} onToggleSeven={onToggleSeven} groupKind={group.kind} onCarry={onCarry} />;
         if (!hit.variants?.length) return row;
         return <div className="site-lookup-board" key={hit.id}>{row}
           <details className="site-lookup-more" data-search-fold={hit.id}>

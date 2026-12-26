@@ -712,6 +712,11 @@
   .editor .board-panel .panel-head { flex-wrap: wrap; }
 }
 
+@media (max-width: 364px) {
+  .editor .workspace .panel-head .board-heading { display: none; }
+  .editor .editor-stages button { padding-inline: 4px; }
+}
+
 .editor .team-library-search {
   width: 100%;
   min-height: 38px;
