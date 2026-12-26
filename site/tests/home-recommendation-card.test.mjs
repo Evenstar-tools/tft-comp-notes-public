@@ -41,6 +41,7 @@ function loadComponent(name) {
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
 imports.set("./ui/popover", loadComponent("ui/popover"));
 imports.set("./GuideFeatureBadges", loadComponent("GuideFeatureBadges"));
+imports.set("./TrendBadge", loadComponent("TrendBadge"));
 const { PatchRecommendationList, RecommendationSample } = loadComponent("PatchRecommendationList");
 const { reorderRecommendation } = loadComponent("RecommendationPlacement");
 
@@ -127,11 +128,13 @@ test("推荐卡按主C身份取当前盘装备，缺少数据时不借用主坦�
 test("the recommendation card shows mean placement and win rate with a compact game count in its label", () => {
   const card = {
     group: "fast9", title: "速九阵容", team: { id: "board" },
+    rise: { previousMean: 4.52, mean: 4.39, topFourGain: 3.2 },
     rating: { sectionId: "guide", mean: 3.41, games: 1234, topFourRate: .681, winRate: .215, sampleScope: "9 级结算" },
     timing: "血量和经济都高再上九。", upgrade: "经济足够时升九。", avatars: [], stages: [],
   };
   const html = renderCards([card], sampledBatch);
   assert.doesNotMatch(html, /<dialog|home-sample-detail/);
+  assert.match(html, /class="comp-rise".*Trend/);
   const detail = renderSample(card);
   assert.match(html, /title="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 体系样本 · 9 级结算"/);
   assert.match(html, /aria-label="平均排名 3\.41 · 前四 68\.1% · 夺冠率 21\.5% · 1\.2K 场 · PBE 19\.1c · 体系样本 · 9 级结算"/);
@@ -144,6 +147,7 @@ test("the recommendation card shows mean placement and win rate with a compact g
   assert.match(visibleText, /1\.2K 场/);
   assert.match(detail, /<dialog class="home-sample-detail".*前四 68\.1%/);
   assert.doesNotMatch(visibleText, /提档|不应显示/);
+  assert.match(detail, /单日均名 4\.52 → 4\.39，前四率较昨日 \+3\.2 个百分点/);
 });
 
 test("the update line uses its own batch scope and the feature has a separate row above win rate", () => {

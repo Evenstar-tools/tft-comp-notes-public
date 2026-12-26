@@ -56,9 +56,17 @@ async function prepareHomeGuideTemplate() {
   const terms = [...new Set([...season.units, ...season.traits, ...season.items]
     .map(entry => entry.name).concat(guideTerms)
     .filter(name => typeof name === "string" && /^[\p{L}\p{N}· &＆]{1,32}$/u.test(name)))];
+  // Keep the full trend archive out of the initial homepage and the request path.
+  const { buildCompTrendModel, recentCompRises } = await import("../domain/comp-trends.ts");
+  const [history, patch, families] = await Promise.all(["comp-trends", "current-patch", "guide-family-stats"]
+    .map(async name => JSON.parse(await readFile("data/" + name + ".json", "utf8"))));
+  const boards = new Map(publication.sections.filter(section => templates[section.id]).map(section => [
+    section.id, new Set(sectionTeams(section).filter(team => !team.guideOnly).map(team => team.id)),
+  ]));
+  const rises = recentCompRises(history, buildCompTrendModel(history, season, boards, patch), families);
   const directory = ".home-guides";
   await mkdir(directory, { recursive: true });
-  for (const [name, value] of [["template", templates], ["terms", terms], ["routes", routes]]) {
+  for (const [name, value] of [["template", templates], ["terms", terms], ["routes", routes], ["rises", rises]]) {
     const file = directory + "/" + name + ".json";
     const contents = JSON.stringify(value);
     if (contents !== await readFile(file, "utf8").catch(() => undefined)) await writeFile(file, contents, "utf8");

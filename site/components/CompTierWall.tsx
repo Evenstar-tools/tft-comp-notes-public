@@ -11,6 +11,7 @@ import type { Item } from "@/domain/types";
 import { CompOverviewDetailCard, CompOverviewTooltip, CompPortraits, useCompOverviewSelection } from "./CompOverviewDetails";
 import { ItemIcon } from "./ItemIcon";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
+import { TrendBadge } from "./TrendBadge";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
 
 type Drop = { group: TierPlacementGroup; index: number };
@@ -221,8 +222,9 @@ export function CompTierWall({ model, from, conditions, items, cohortLabel, onEd
                   </span>}
                 </span>
                 <span className="comp-tier-name">{byCost ? costViewNames.get(comp.name) ?? comp.name : comp.name}</span>
-                {(showMeanBelow || !!comp.features?.length) && <span className="comp-tier-metrics">
+                {(showMeanBelow || !!comp.features?.length || !!comp.rise) && <span className="comp-tier-metrics">
                   {showMeanBelow && <span className="comp-tier-mean">{overviewMeanLabel(comp)}</span>}
+                  {comp.rise && <TrendBadge rise={comp.rise} />}
                   <GuideFeatureBadges features={comp.features} tooltip={false} />
                 </span>}
               </a>

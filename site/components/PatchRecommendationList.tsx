@@ -15,6 +15,8 @@ import { overviewMeanLabel, type compTiers } from "@/domain/comp-overview";
 import { homeCohortLabel, rankFromUrl } from "@/domain/rank-scope.mjs";
 import type { GuideFeature } from "@/domain/guide-placement";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
+import { TrendBadge, riseDescription } from "./TrendBadge";
+import type { CompRise } from "@/domain/comp-trends";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { RecommendationSort, SortHandle } from "./RecommendationSort";
 import { OwnerInlineEdit } from "./OwnerPageEditor";
@@ -28,6 +30,7 @@ export type RecommendationCard = {
   dataMode?: DataRecommendationMode;
   overviewTier?: typeof compTiers[number];
   features?: GuideFeature[];
+  rise?: CompRise;
   rating: HomeRecommendationRating;
   team: Team;
   title: string;
@@ -149,6 +152,7 @@ export function RecommendationSample({ card, stats, labelId, open, onToggle }: {
         {observed && " · " + observed}</p>
       {rating.sampleScope && <p>{rating.sampleScope}</p>}
       {features?.map(feature => <p key={feature.name}><GuideFeatureBadges features={[feature]} tooltip={false} /> · {feature.holderName ? "由" + feature.holderName + "携带" : "未限定持有人"} · {formatGameCount(feature.games)} 场 · 登顶 {(feature.winRate * 100).toFixed(1)}%</p>)}
+      {card.rise && <p>{riseDescription(card.rise)}</p>}
       {(tier || overviewTier) && <p>
         {tier && <>{card.dataMode ? "数据评级" : "站主评级"} <b>{tier}</b></>}
         {tier && overviewTier && " · "}
@@ -319,6 +323,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
                 <div className="home-patch-card-copy">
                   <div className="home-patch-title">
                     <h3 id={labelId + "-title"}>{title}</h3>
+                    {!pending && card.rise && <TrendBadge rise={card.rise} />}
                     {shownStrategy && <span id={labelId + "-strategy"} className="home-patch-strategy">{shownStrategy}</span>}
                     {pending && <span className="home-patch-strategy">{team.pilotApplied?.summary ?? "战绩待更新"}</span>}
                     {!pending && overviewTier && !ratingId && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
