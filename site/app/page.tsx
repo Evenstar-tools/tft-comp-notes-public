@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { renderPublication } from "@/server/render-publication";
 import { packedHomeGuideIndex } from "@/server/home-guide-index";
 import homeGuideTemplate from "@/.home-guides/template.json";
+import compRises from "@/.home-guides/rises.json";
 import type { HomeGuideTemplate } from "@/lib/home-guide-index";
 import type { Publication } from "@/domain/document";
 import { season as currentSeason } from "@/data";
@@ -122,7 +123,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
     overview = buildCompOverview(guideFamilyStats, patch, homeSeason, guides, recommendations,
       path => existsSync(join(process.cwd(), "public", path.slice(1))),
       (section, teams) => guideDirectoryCorePlacements(section, teams, guideFamilyStats, recommendations?.reviewedRollingPatch,
-        { systemOnly: true }), guideFeaturesForSystem, guideUnrankedSample);
+        { systemOnly: true }), guideFeaturesForSystem, guideUnrankedSample, compRises);
     homeOverviews.set(live, overview);
   }
   return (
@@ -144,7 +145,7 @@ async function HomeContent({ publication, query, filters, fromItem }: {
               overview: overview ? publicOverview(overview, placedTiers) : undefined,
               // Families keep their features when the owner takes them off the wall; only the tier label follows the placement.
               overviewFamilies: overview && placed ? Object.fromEntries(overview.comps.filter(comp => comp.appearances !== null)
-                .map(({ id, features }) => [id, { tier: placed.comps.find(comp => comp.id === id)?.tier ?? "unranked", features }])) : undefined,
+                .map(({ id, features, rise }) => [id, { tier: placed.comps.find(comp => comp.id === id)?.tier ?? "unranked", features, rise }])) : undefined,
               artifactRanking: currentArtifactRanking(live.season.id),
             };
           }, homeGuideTemplate as HomeGuideTemplate)}
