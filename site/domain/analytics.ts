@@ -10,34 +10,19 @@ export const ANALYTICS_EVENT_NAMES = [
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];
 
-export type PageCategory =
-  | "home"
-  | "guide"
-  | "heroes"
-  | "items"
-  | "traits"
-  | "augments"
-  | "combos"
-  | "editor"
-  | "updates";
+const PAGE_CATEGORY_NAMES = [
+  "home",
+  "guide",
+  "heroes",
+  "items",
+  "traits",
+  "augments",
+  "combos",
+  "editor",
+  "updates",
+] as const;
 
-export type EntryChannel =
-  | "bilibili"
-  | "wechat"
-  | "xiaohongshu"
-  | "douyin"
-  | "nga"
-  | "tieba"
-  | "qq"
-  | "weibo"
-  | "feishu"
-  | "github"
-  | "datatft"
-  | "metatft"
-  | "search_engine"
-  | "external"
-  | "direct"
-  | "internal";
+export type PageCategory = (typeof PAGE_CATEGORY_NAMES)[number];
 
 export type GuideEntrySource = "home_rec" | "guide_list" | "site_search" | "direct" | "other";
 export type SearchSurface = "overlay" | "home_inline" | "find";
@@ -45,19 +30,24 @@ export type SearchResultState = "has_results" | "no_results" | "unavailable" | "
 export type SearchResultType = "guide" | "unit" | "item" | "trait" | "augment" | "other";
 export type RankBucket = "1" | "2-3" | "4-10" | "11+";
 
-export type ToolActionName =
-  | "combo_first_result"
-  | "poster_open"
-  | "poster_download"
-  | "poster_open_original"
-  | "poster_share"
-  | "poster_copy_link"
-  | "editor_import_guide"
-  | "combo_ready" | "combo_pending" | "combo_error"
-  | "editor_import_combo"
-  | "editor_export_image"
-  | "editor_copy_text"
-  | "editor_save_local";
+const TOOL_ACTION_NAMES = [
+  "combo_first_result",
+  "poster_open",
+  "poster_download",
+  "poster_open_original",
+  "poster_share",
+  "poster_copy_link",
+  "editor_import_guide",
+  "combo_ready",
+  "combo_pending",
+  "combo_error",
+  "editor_import_combo",
+  "editor_export_image",
+  "editor_copy_text",
+  "editor_save_local",
+] as const;
+
+export type ToolActionName = (typeof TOOL_ACTION_NAMES)[number];
 
 export type ToolSurface = "combos" | "poster" | "guide" | "editor";
 
@@ -88,7 +78,7 @@ const PUBLIC_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const ALLOWED_ENVS = new Set(["production", "test", "pre", "gray", "development"]);
 const ALLOWED_EVENTS = new Set<string>(ANALYTICS_EVENT_NAMES);
 
-const CAMPAIGN_ALIASES: Record<string, EntryChannel> = {
+const CAMPAIGN_ALIASES = {
   bilibili: "bilibili",
   bili: "bilibili",
   wechat: "wechat",
@@ -109,7 +99,18 @@ const CAMPAIGN_ALIASES: Record<string, EntryChannel> = {
   github: "github",
   datatft: "datatft",
   metatft: "metatft",
-};
+} as const;
+
+const ENTRY_CHANNEL_NAMES = [
+  ...Object.values(CAMPAIGN_ALIASES),
+  // Inferred only, never accepted from campaign parameters.
+  "search_engine",
+  "external",
+  "direct",
+  "internal",
+] as const;
+
+export type EntryChannel = (typeof ENTRY_CHANNEL_NAMES)[number];
 
 const REFERRER_CHANNEL_SUFFIXES: ReadonlyArray<readonly [string, EntryChannel]> = [
   ["bilibili.com", "bilibili"],
@@ -145,57 +146,36 @@ const SEARCH_ENGINE_SUFFIXES = [
   "yandex.ru",
 ];
 
-const TOOL_ACTIONS = new Set<string>([
-  "combo_first_result",
-  "poster_open",
-  "poster_download",
-  "poster_open_original",
-  "poster_share",
-  "poster_copy_link",
-  "editor_import_guide",
-  "combo_ready", "combo_pending", "combo_error",
-  "editor_import_combo",
-  "editor_export_image",
-  "editor_copy_text",
-  "editor_save_local",
-]);
-
+const TOOL_ACTIONS = new Set<string>(TOOL_ACTION_NAMES);
 const TOOL_SURFACES = new Set<string>(["combos", "poster", "guide", "editor"]);
 const GUIDE_SOURCES = new Set<string>(["home_rec", "guide_list", "site_search", "direct", "other"]);
 const SEARCH_SURFACES = new Set<string>(["overlay", "home_inline", "find"]);
 const SEARCH_STATES = new Set<string>(["has_results", "no_results", "unavailable", "partial", "invalid"]);
 const SEARCH_TYPES = new Set<string>(["guide", "unit", "item", "trait", "augment", "other"]);
 const RANK_BUCKETS = new Set<string>(["1", "2-3", "4-10", "11+"]);
-const PAGE_CATEGORIES = new Set<string>(["home", "guide", "heroes", "items", "traits", "augments", "combos", "editor", "updates"]);
-const ENTRY_CHANNELS = new Set<string>([
-  "bilibili", "wechat", "xiaohongshu", "douyin", "nga", "tieba",
-  "qq", "weibo", "feishu", "github", "datatft", "metatft",
-  "search_engine", "external", "direct", "internal",
-]);
+const PAGE_CATEGORIES = new Set<string>(PAGE_CATEGORY_NAMES);
+const ENTRY_CHANNELS = new Set<string>(ENTRY_CHANNEL_NAMES);
+
+function parseUrl(raw: string, base?: string) {
+  try {
+    return new URL(raw, base);
+  } catch {
+    return null;
+  }
+}
 
 function normalizeHostEntry(raw: string): string {
   const trimmed = raw.trim().toLowerCase();
   if (!trimmed) return "";
-  try {
-    const parsed = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
-    return parsed.hostname.toLowerCase();
-  } catch {
-    return trimmed.replace(/^https?:\/\//, "").split(/[/?#:]/, 1)[0] ?? "";
-  }
+  const parsed = parseUrl(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+  return parsed ? parsed.hostname.toLowerCase() : trimmed.replace(/^https?:\/\//, "").split(/[/?#:]/, 1)[0] ?? "";
 }
 
 function normalizeRumHostUrl(raw: string | undefined): string {
   const trimmed = (raw ?? "").trim();
-  if (!trimmed) return DEFAULT_RUM_HOST_URL;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return parsed.origin;
-    }
-  } catch {
-    // Fall back to default China RUM collector origin.
-  }
-  return DEFAULT_RUM_HOST_URL;
+  const url = trimmed ? parseUrl(trimmed) : null;
+  // Fall back to default China RUM collector origin.
+  return url && (url.protocol === "https:" || url.protocol === "http:") ? url.origin : DEFAULT_RUM_HOST_URL;
 }
 
 export function parseRumConfig(env: {
@@ -265,27 +245,23 @@ export function parseIgnoreFlagFromSearch(search: string): boolean | null {
   return null;
 }
 
+function homeView(params: URLSearchParams) {
+  const view = params.get("view");
+  if (view === "comp-trends" || view === "tier-wall" || view === "hero-augments") return view;
+  const sort = params.get("sort");
+  return sort === "category" || sort === "mean" || sort === "latest" ? "all-guides" : null;
+}
+
 export function resolvePublicPage(pathname: string, search = ""): PublicPageDescriptor | null {
   const cleanPath = (pathname || "/").replace(/\/+$/, "") || "/";
   if (isExcludedPath(cleanPath)) return null;
   const params = new URLSearchParams(search.startsWith("?") ? search : `?${search}`);
 
   if (cleanPath === "/") {
-    const view = params.get("view");
-    const sort = params.get("sort");
-    if (view === "comp-trends") {
-      return { category: "home", key: "home:comp_trends", canonicalPath: "/?view=comp-trends" };
-    }
-    if (view === "tier-wall") {
-      return { category: "home", key: "home:tier_wall", canonicalPath: "/?view=tier-wall" };
-    }
-    if (view === "hero-augments") {
-      return { category: "home", key: "home:hero_augments", canonicalPath: "/?view=hero-augments" };
-    }
-    if (sort === "category" || sort === "mean" || sort === "latest") {
-      return { category: "home", key: "home:all_guides", canonicalPath: "/?view=all-guides" };
-    }
-    return { category: "home", key: "home:recommended", canonicalPath: "/" };
+    const view = homeView(params);
+    return view
+      ? { category: "home", key: "home:" + view.replace("-", "_"), canonicalPath: "/?view=" + view }
+      : { category: "home", key: "home:recommended", canonicalPath: "/" };
   }
 
   if (cleanPath.startsWith("/guides/")) {
@@ -318,13 +294,7 @@ export function resolvePublicPage(pathname: string, search = ""): PublicPageDesc
 }
 
 export function buildCanonicalPageUrl(origin: string, pathname: string, search = ""): string {
-  const safeOrigin = (() => {
-    try {
-      return new URL(origin).origin;
-    } catch {
-      return "https://invalid.local";
-    }
-  })();
+  const safeOrigin = parseUrl(origin)?.origin ?? "https://invalid.local";
   const resolved = resolvePublicPage(pathname, search);
   return resolved ? `${safeOrigin}${resolved.canonicalPath}` : `${safeOrigin}/`;
 }
@@ -346,19 +316,12 @@ export function resolveEntryChannel(input: {
   for (const paramKey of ["utm_source", "src", "channel"] as const) {
     const raw = params.get(paramKey)?.trim().toLowerCase();
     if (raw && raw in CAMPAIGN_ALIASES) {
-      return CAMPAIGN_ALIASES[raw];
+      return CAMPAIGN_ALIASES[raw as keyof typeof CAMPAIGN_ALIASES];
     }
   }
 
   const ref = input.referrer.trim();
-  if (!ref) return "direct";
-
-  let refHost = "";
-  try {
-    refHost = new URL(ref).hostname.toLowerCase();
-  } catch {
-    return "direct";
-  }
+  const refHost = ref && parseUrl(ref)?.hostname.toLowerCase();
   if (!refHost) return "direct";
 
   const normalizedCurrent = normalizeHostEntry(input.currentHost);
@@ -376,21 +339,10 @@ export function resolveEntryChannel(input: {
 }
 
 function classifyHomePath(pathWithSearch: string): GuideEntrySource {
-  try {
-    const parsed = new URL(pathWithSearch, "https://local.invalid");
-    if (parsed.pathname !== "/" && parsed.pathname !== "/find" && parsed.pathname !== "/search") {
-      return "other";
-    }
-    if (parsed.searchParams.get("q")?.trim()) return "site_search";
-    const view = parsed.searchParams.get("view");
-    const sort = parsed.searchParams.get("sort");
-    if (view === "hero-augments" || view === "comp-trends" || view === "tier-wall" || sort === "category" || sort === "mean" || sort === "latest") {
-      return "guide_list";
-    }
-    return "home_rec";
-  } catch {
-    return "other";
-  }
+  const parsed = parseUrl(pathWithSearch, "https://local.invalid");
+  if (!parsed || (parsed.pathname !== "/" && parsed.pathname !== "/find" && parsed.pathname !== "/search")) return "other";
+  if (parsed.searchParams.get("q")?.trim()) return "site_search";
+  return homeView(parsed.searchParams) ? "guide_list" : "home_rec";
 }
 
 export function resolveGuideEntrySource(input: {
@@ -446,14 +398,10 @@ export function normalizeSearchResultType(kindOrHref: string | null | undefined)
 
 export function extractPublicGuideIdFromHref(href: string | null | undefined): string | null {
   if (!href) return null;
-  try {
-    const parsed = new URL(href, "https://local.invalid");
-    if (!parsed.pathname.startsWith("/guides/")) return null;
-    const id = parsed.pathname.slice("/guides/".length).replace(/\/+$/, "");
-    return isPublicId(id) ? resolveGuideSectionId(id) : null;
-  } catch {
-    return null;
-  }
+  const parsed = parseUrl(href, "https://local.invalid");
+  if (!parsed?.pathname.startsWith("/guides/")) return null;
+  const id = parsed.pathname.slice("/guides/".length).replace(/\/+$/, "");
+  return isPublicId(id) ? resolveGuideSectionId(id) : null;
 }
 
 export function isWhitelistedEventName(name: unknown): name is AnalyticsEventName {
