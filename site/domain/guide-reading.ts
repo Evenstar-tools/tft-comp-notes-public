@@ -8,6 +8,7 @@ import { GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES_BOARD_ID } from "./g
 import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
 import { displayGuideName } from "./trait-names.mjs";
+import { archiveView, type ArchiveView } from "./archive-layout.ts";
 import { isHomeOverview } from "./home-view.ts";
 import { searchQueryLimit } from "./guide-search.ts";
 
@@ -179,13 +180,13 @@ export function sourceSummary(section: Section) {
 
 export type GuideSearchScope = "all" | "carry" | "unit";
 export type GuideSort = "recommended" | "mean" | "category" | "latest";
-export type GuideFilters = { rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
+export type GuideFilters = ArchiveView & { rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
 
 export function parseGuideFilters(values: Record<string, string | string[] | undefined>): GuideFilters {
   const read = (key: keyof GuideFilters) => {
     const value = values[key];
     const text = Array.isArray(value) ? value.find(part => part.trim()) : value;
-    const limit = key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
+    const limit = key === "peek" ? 160 : key === "stage" ? 80 : key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
     return text?.trim().slice(0, limit) || undefined;
   };
   const view = read("view"), sort = read("sort"), cost = read("cost"), scope = read("scope"), style = read("style");
@@ -202,6 +203,8 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const metric = read("metric"), direction = read("direction");
   const latest = sort === "latest" && !isHomeOverview(view);
   return {
+    ...(!isHomeOverview(view) && sort !== "mean" && (hero || latest || sort === "category") &&
+      archiveView({ layout: read("layout"), order: latest ? undefined : read("order"), peek: read("peek"), stage: read("stage") })),
     ...(rec === "auto" || rec === "top4" || rec === "win" ? { rec } : {}),
     ...(rating === "OP" || rating === "S" || rating === "A" || rating === "B" || rating === "C" ? { rating } : {}),
     view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,

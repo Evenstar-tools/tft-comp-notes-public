@@ -27,7 +27,7 @@ export function EditorBoardArea({
   workspace: Pick<EditorWorkspace,
     "collapsed" | "setCollapsed" | "population" | "mobileReplace" | "replaceHint" | "boardToolsRoot" |
     "boardToolsButton" | "boardToolsOpen" | "setBoardToolsOpen" | "quickTrigger" | "quickOpen" | "setQuickOpen" |
-    "pivotTrigger" | "pivotsOpen" | "setPivotsOpen" | "setConditionsOpen" | "toggleReplace" | "previousImport" |
+    "pivotTrigger" | "pivotsOpen" | "setPivotsOpen" | "setConditionsOpen" | "setDuelOpen" | "toggleReplace" | "previousImport" |
     "pieceId" | "traitFocus" | "counts" | "browserFilters" | "toggleTrait" | "targeting" | "restoreBoardToolFocus" |
     "replacementUnit" | "replacementBlocked" | "pieceUnit" | "setReplacement" | "setMobileReplace">;
   board: Pick<EditorBoard,
@@ -99,6 +99,8 @@ export function EditorBoardArea({
                       if (!pivotsOpen) { setCollapsed(false); setQuickOpen(false); }
                       setPivotsOpen(!pivotsOpen);
                     }}>找转阵</button>}
+                  <button type="button" className="btn secondary sm" aria-haspopup="dialog"
+                    onClick={() => { setBoardToolsOpen(false); workspace.setDuelOpen(true); }}>双棋盘对位</button>
                   <button type="button" className="btn secondary sm editor-conditions-trigger" aria-haspopup="dialog"
                     onClick={() => { setBoardToolsOpen(false); setConditionsOpen(true); }}>定阵条件{conditionCount ? <span aria-hidden>{conditionCount}</span> : null}</button>
                   <div className="editor-stage-actions" role="group" aria-label="当前阶段操作">
