@@ -55,6 +55,8 @@ jobs:
   refresh:
     outputs:
       profile: ${{ steps.plan.outputs.profile }}
+      collected: ${{ steps.refresh.outputs.collected }}
+      launch: ${{ steps.plan.outputs.launch_marker }}
     needs: check-launch
     if: >-
       ${{ !cancelled() && !github.event.repository.fork && github.ref == 'refs/heads/main' &&
@@ -216,9 +218,13 @@ jobs:
 
   scout-lineups:
     needs: refresh
-    if: ${{ needs.refresh.outputs.profile == 'daily' && inputs.dry_run != true }}
+    if: >-
+      ${{ !cancelled() && needs.refresh.result == 'success' && needs.refresh.outputs.collected == 'true' &&
+      needs.refresh.outputs.profile == 'daily' && !needs.refresh.outputs.launch && inputs.dry_run != true &&
+      github.ref == 'refs/heads/main' && !github.event.repository.fork }}
     permissions:
       contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
@@ -235,16 +241,17 @@ jobs:
         working-directory: site
         shell: bash
         run: |
-          python scripts/refresh-lineup-discoveries.py \
-            --output "$RUNNER_TEMP/lineup-discoveries.json" \
-            --prior data/lineup-discoveries.json \
-            --summary "$GITHUB_STEP_SUMMARY" \
-            --review "$RUNNER_TEMP/lineup-review.md"
-      - uses: actions/upload-artifact@v4
+          # Unreviewed lineups and player links must not enter public logs or artifacts.
+          if ! python scripts/refresh-lineup-discoveries.py \
+            --output "$RUNNER_TEMP/lineup-discoveries.json" --prior data/lineup-discoveries.json \
+            >"$RUNNER_TEMP/scout.log" 2>&1; then
+            echo "::error::高分阵容复核未完成，保留站主已有资料"
+            exit 1
+          fi
+      - name: 同步站主选题箱
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          name: lineup-discovery-review
-          path: |
-            ${{ runner.temp }}/lineup-discoveries.json
-            ${{ runner.temp }}/lineup-review.md
-          retention-days: 7
-          if-no-files-found: error
+          script: |
+            const { deliver } = await import(process.env.GITHUB_WORKSPACE + '/site/scripts/deliver-discoveries.mjs')
+            await deliver(core, process.env.RUNNER_TEMP + '/lineup-discoveries.json')
+            await core.summary.addRaw('高分复核已交付站主选题箱。').write()
