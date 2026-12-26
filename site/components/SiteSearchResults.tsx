@@ -92,7 +92,7 @@ function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }
   const gear = hit.gear;
   if (!gear) return hit.evidence?.length ? <div className="site-lookup-board">
     <ResultLink hit={hit} resultType={groupKind} />
-    <details className="site-lookup-board-evidence">
+    <details className="site-lookup-board-evidence" data-search-fold={`evidence:${hit.id}`}>
       <summary>战绩口径</summary>
       {hit.evidence.map(row => <div key={row.label}>
         <a href={row.href}>{row.label} · {formatGameCount(row.games)} 场{row.mean === undefined ? "" : ` · 均名 ${row.mean.toFixed(2)}`}</a>
@@ -135,7 +135,7 @@ function GearResult({ hit, intent, onToggleExclusion, onToggleSeven, groupKind }
       {gear.examples.map((example, i) => <ResultLink key={example.id} hit={example} resultType="guide" terminal primary={i === 0 && intent === "comps"} />)}
       {gear.routeNote && <p className="site-lookup-message">{gear.routeNote}</p>}
     </section> : gear.routeNote && <p className="site-lookup-message site-lookup-empty-route">{gear.routeNote}</p>}
-    {hasStageBoards && <details className="site-lookup-board-evidence">
+    {hasStageBoards && <details className="site-lookup-board-evidence" data-search-fold={`equipment:${hit.id}`}>
       <summary>查看实戴棋盘</summary>
       {gear.stageBoards!.map(board => <ResultLink key={board.id} hit={board} resultType="guide" />)}
     </details>}

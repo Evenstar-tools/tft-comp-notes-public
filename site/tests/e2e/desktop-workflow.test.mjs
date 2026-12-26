@@ -152,6 +152,23 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
     await inline.press("Control+k");
     assert.deepEqual(await inline.evaluate(input => [input.selectionStart, input.selectionEnd]), [0, 2]);
 
+    await inline.fill("84 + 八级 + 金克丝");
+    await page.locator('[data-search-kind="guides"] [data-search-result]').first().waitFor();
+    await page.getByRole("button", { name: "移除「8 级」" }).click();
+    await page.locator('[data-search-kind="guides"] [data-search-result]').first().waitFor();
+    assert.equal(await inline.inputValue(), "84 + 金克丝");
+    assert.equal(new URL(page.url()).searchParams.get("q"), "84 + 金克丝");
+
+    await inline.fill("救生员");
+    const conditions = page.locator(".hero-augment-search-conditions").first();
+    await conditions.locator("summary").click();
+    const profile = conditions.getByRole("link", { name: "强化资料" });
+    await profile.click();
+    await page.waitForURL(url => url.pathname !== "/find");
+    await page.goBack();
+    await profile.waitFor();
+    assert.equal(await profile.evaluate(link => link === document.activeElement), true);
+
     await goto(page, "/guides/frontman-ashe?team=lv6");
     await page.getByRole("button", { name: "对比当前盘" }).click();
     const dialog = page.getByRole("dialog", { name: "对比阵容" });

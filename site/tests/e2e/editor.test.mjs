@@ -153,7 +153,19 @@ test("编辑器：选棋、站位、配装、羁绊、快捷键、阶段与变�
     await openSaved(page, variant);
     await expectCell(page, 0, /安妮 1星/);
     await expectCell(page, 8, /艾希 3星 装备：反曲之弓/);
-    await openSaved(page, name);
+    // A pending switch locks shortcuts and keeps the matching board, even after saving.
+    await teamName.fill("临时改名");
+    await page.getByRole("button", { name: "我的阵容", exact: true }).click();
+    await page.getByLabel("搜索阵容库").fill("璐璐");
+    await page.getByRole("button").filter({ has: page.getByText(name, { exact: true }) }).click();
+    const confirmSwitch = page.getByRole("button", { name: "保存当前并切换" });
+    await confirmSwitch.waitFor();
+    await page.keyboard.press("Control+z");
+    assert.equal(await teamName.inputValue(), "临时改名");
+    await confirmSwitch.click();
+    await expectCell(page, 0, /璐璐 1星/);
+    assert.equal(await stages(page).locator("[aria-pressed=true]").getAttribute("aria-label"), "中期");
+    await selectStage(page, "后期");
     await expectCell(page, 0, /空位/);
     await selectStage(page, "前期");
     await expectCell(page, 0, /安妮 1星/);

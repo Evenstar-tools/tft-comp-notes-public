@@ -2,7 +2,7 @@ import { formatGameCount } from "../lib/game-count.ts";
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
 import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, guideFamilyMinGames, guideFamilyRows, recommendationTier, type GuideFamilyBatch, type GuideFamilySmallSample, type GuideFamilyStat } from "./guide-family-stats.ts";
-import { fixedBoardPlacementDetail, isApprovedSystemSample, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
+import { fixedBoardPlacementDetail, isApprovedSystemSample, isLevelScopedPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
 import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, primaryFirst } from "./guide-reading.ts";
 import { heroAugmentForGuide, heroAugmentCategory } from "./hero-augments.ts";
 import { authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "./reroll-stages.ts";
@@ -360,7 +360,8 @@ export function guideHeaderCoreSample(
 ): PlacementRating | undefined {
   for (const board of boards) {
     const sample = rateCore(board);
-    if (!sample || sample.sourcePeriod || sample.promotionCore || sample.games < minGames || sample.mean === undefined) continue;
+    if (!sample || sample.sourcePeriod || sample.promotionCore || sample.detailOnly || sample.games < minGames ||
+        sample.mean === undefined || isLevelScopedPlacement(sample)) continue;
     const kind = placementEvidenceKind(sample);
     if (kind === "core" || kind === "lineup") return sample;
   }

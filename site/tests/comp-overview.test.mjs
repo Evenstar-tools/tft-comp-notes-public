@@ -232,7 +232,7 @@ test("approved cores can reach T2 or trap and leave the hero augment group intac
     mean: 4.4, winRate: 0.16, topFourRate: 0.6, window: "近三天", ...extra,
   });
   const coreGuide = { ...section, id: "core-guide", team: { ...team, id: "core-board" },
-    teams: ["stage", "t2-core", "trap-core", "invalid-mean", "too-small", "ordinary", "history", "fixed"].map(id => ({ ...team, id })) };
+    teams: ["stage", "t2-core", "trap-core", "invalid-mean", "too-small", "ordinary", "history", "fixed", "level-query"].map(id => ({ ...team, id })) };
   const cores = guide => guide === section ? new Map([["landing", core("landing", { totalFinishes: 4000 })]]) : new Map([
     ["core-board", core("core-board")], ["stage", core("core-board")],
     ["t2-core", core("t2-core", { mean: 4.5949, totalFinishes: 2000 })],
@@ -242,6 +242,7 @@ test("approved cores can reach T2 or trap and leave the hero augment group intac
     ["ordinary", core("ordinary", { systemSample: undefined })],
     ["history", core("history", { sourcePeriod: { patch: "old" } })],
     ["fixed", core("fixed", { conditions: { kind: "core", teamId: "fixed", population: 8 } })],
+    ["level-query", core("level-query", { url: "https://www.metatft.com/explorer?tab=units&level=8" })],
   ]);
   const { comps } = build(batch, [section, coreGuide], cores);
   const coreIds = ["core:core-board", "core:t2-core", "core:trap-core"];

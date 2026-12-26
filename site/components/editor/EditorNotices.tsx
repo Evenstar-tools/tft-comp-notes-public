@@ -65,9 +65,9 @@ export function EditorNotices({
       {pendingOpen && <div className="banner flow-banner" role="status">
         <span>「{team.name}」尚未保存。要切换到「{pendingOpen.team.name}」吗？</span>
         <button type="button" className="btn secondary sm" disabled={!!busy} onClick={() => run("save", async () => {
-          await save(draftRef.current); activate(pendingOpen.team, pendingOpen.message);
+          await save(draftRef.current); activate(pendingOpen.team, pendingOpen.message, pendingOpen.stage);
         })}>保存当前并切换</button>
-        <button type="button" className="btn ghost sm" disabled={!!busy} onClick={() => activate(pendingOpen.team, pendingOpen.message)}>放弃当前修改并切换</button>
+        <button type="button" className="btn ghost sm" disabled={!!busy} onClick={() => activate(pendingOpen.team, pendingOpen.message, pendingOpen.stage)}>放弃当前修改并切换</button>
         <button type="button" className="btn ghost sm" disabled={!!busy} onClick={() => setPendingOpen(null)}>继续编辑当前阵容</button>
       </div>}
       {incomingTeamId && saved && !incomingTeam && <p className="inline-error" role="alert">原阵容已删除或当前账号无权查看。</p>}
