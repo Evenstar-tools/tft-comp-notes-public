@@ -228,6 +228,37 @@
       ]
     },
     {
+      "clusterId": "431044",
+      "sourceName": "Heavenscale Xayah Wukong",
+      "name": "四国风霞悠米",
+      "sectionId": "sample-block-0214",
+      "teamId": "babcd0ee-adcf-4468-88a1-55a36b788a5c",
+      "aliases": [
+        "国风霞猫咪",
+        "四国风悠米"
+      ],
+      "carryIds": [
+        "xayah",
+        "yuumi"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Wukong19",
+      "landingTeamId": "5495f31c-c02c-4670-b563-df71cf9cb074",
+      "sharedTeamIds": [
+        "5495f31c-c02c-4670-b563-df71cf9cb074"
+      ],
+      "representativeUnits": [
+        "DA_Galio19",
+        "DA_Illaoi19",
+        "DA_Janna19",
+        "DA_LeeSin19",
+        "DA_Lucian19",
+        "DA_Rell19",
+        "DA_Wukong19",
+        "DA_Xayah19",
+        "DA_Yuumi19"
+      ]
+    },
+    {
       "clusterId": "431042",
       "sourceName": "Encore Ezreal",
       "name": "四安可伊泽瑞尔",

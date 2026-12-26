@@ -14449,6 +14449,79 @@
       "mean": 1.71,
       "topFourRate": 1.0,
       "winRate": 0.5230769230769231
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "conditions": {
+        "kind": "full",
+        "teamId": "5495f31c-c02c-4670-b563-df71cf9cb074",
+        "population": 8
+      },
+      "roster": [
+        "galio",
+        "illaoi",
+        "janna",
+        "lee-sin",
+        "lucian",
+        "wukong",
+        "xayah",
+        "yuumi"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 560,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Xayah19-1&unit=DA_Wukong19-1&unit=DA_Janna19-1&unit=DA_LeeSin19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Lucian19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        12,
+        6,
+        31,
+        83,
+        140,
+        144,
+        102,
+        42
+      ],
+      "observedOn": "2026-12-26",
+      "mean": 5.47,
+      "topFourRate": 0.2357142857142857,
+      "winRate": 0.02142857142857143
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "conditions": {
+        "kind": "full",
+        "teamId": "babcd0ee-adcf-4468-88a1-55a36b788a5c",
+        "population": 9
+      },
+      "roster": [
+        "galio",
+        "illaoi",
+        "janna",
+        "lee-sin",
+        "lucian",
+        "rell",
+        "wukong",
+        "xayah",
+        "yuumi"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "games": 870,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Xayah19-1&unit=DA_Wukong19-1&unit=DA_Janna19-1&unit=DA_LeeSin19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_Lucian19-1&unit=DA_Yuumi19-1&unit=DA_Rell19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        109,
+        176,
+        196,
+        176,
+        123,
+        48,
+        38,
+        4
+      ],
+      "observedOn": "2026-12-26",
+      "mean": 3.4,
+      "topFourRate": 0.7551724137931034,
+      "winRate": 0.12528735632183907
     }
   ],
   "renataNasusReference": {
