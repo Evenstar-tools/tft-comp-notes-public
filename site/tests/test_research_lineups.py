@@ -211,6 +211,11 @@ class LineupTests(unittest.TestCase):
         self.assertEqual([call.kwargs["stars"] for call in src.study.call_args_list if "stars" in call.kwargs],
                          [dict(a=2, b=2, **{card: star}) for star in (1, 2) for card in ("h", "g")])
         self.assertTrue(study.decide(dict(item, tiers=[row]))["holdForTwo"])
+        between = dict(row, key="master", interval=[-.05, .12], delta=.04)
+        weak = study.decide(dict(item, tiers=[row, between]))
+        self.assertEqual(weak["verdict"], "继续观察")
+        self.assertIn("大师以上", weak["note"])
+        self.assertTrue(study.decide(dict(item, tiers=[row, dict(between, interval=[.01,.07])]))["holdForTwo"])
         study.study_at(row, "slot2")["delta"] = -.2
         self.assertEqual(study.decide(dict(item, tiers=[row]))["verdict"], "继续观察")
 

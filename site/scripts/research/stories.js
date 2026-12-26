@@ -43,14 +43,46 @@ function swapDetails(item) {
   return `<div class="delta">${swap("下",item.out,"bad-text")}${swap("上",item.into,"good-text")}${traits.length?esc(traits.join(" · ")):""}</div>`
     +details("原盘 · "+(item.board||item.guide),lineup(item.originalIds||item.original.map(idOf)));
 }
+// Include only observations queried in the same batch with exactly the same control arm.
+function swapPanel(study) {
+  if(study?.outIds.length!==1||study.intoIds.length!==1||!study.swapStars)return "";
+  const key=state.pool;
+  const tier = s=>s.tiers.find(t=>t.key===key);
+  const group = (entry,side)=>[entry[side],...["slot1","slot2"].map(k=>entry.comparisons.find(c=>c.key===k)?.[side])];
+  const control = s=>JSON.stringify(group(tier(s),"original").map(x=>[x?.url,x?.counts]));
+  const current=control(study);
+  const rows=studies.filter(s=>s.batchAt===study.batchAt&&s.teamId===study.teamId&&s.level===study.level
+    &&s.outIds.length===1&&s.outIds[0]===study.outIds[0]&&s.intoIds.length===1
+    &&s.swapStars&&signature(s.swapStars)===signature(study.swapStars)&&control(s)===current);
+  if(rows.length<2)return "";
+  const cell=stat=>{
+    if(!stat)return "<td>—</td>";
+    const value=stat.games>=100&&Number.isFinite(stat.mean)?mean(stat.mean):"—";
+    return `<td><b>${value}</b>${link(stat.url,fmt(stat.games)+" 席","count")}</td>`;
+  };
+  const line=(unit,stats,other)=>{
+    const card=nameOf(unit),active=other?.id===study.id;
+    const title=other&&!active?button("swapTopic",other.id,card,"link"):esc(card);
+    return `<tr class="${active?"mark":""}"><th scope="row"><span class="swap-hero">${avatar(unit,28)}${title}</span></th>${stats.map(cell).join("")}</tr>`;
+  };
+  const lines=[line(study.outIds[0],group(tier(study),"original")),
+    ...rows.map(s=>line(s.intoIds[0],group(tier(s),"variant"),s))];
+  const selectTier=select("pool",study.tiers.map(x=>[x.key,x.label]),key,"补位对照段位");
+  const controls=study.swapStars.length?"后两列固定"+names(study.swapStars)+"两星。":"";
+  return section(study.level+" 级补位均名",table(["补位","整盘","一星","两星"],lines,"swaps")+
+    (controls?note(controls):""),selectTier);
+}
+
 function story(t){
   const {r,lead:l,study:s}=t;
   const head=`<div class="titleline"><div class="hero"><h2>${esc(t.title)}</h2>${badge(t.kind==="new"?"库外候选":t.kind==="known"?"已收录":"变阵",t.kind==="new"?"blue":"")}</div>
     ${button("draft",t.id,decisions[t.id]?"编辑草稿":"写入草稿","primary","edit")}</div>`;
   const labels = `<div class="between"><span class="muted">${r.level} 级样板</span><div class="actions">${r.guideUrl?link(r.guideUrl,"原攻略"):""}${button("copyBoard",t.id,"复制名单","link","copy")}${button("queue",r.rosterIds.join(","),"复核条件","link")}${editLink(r.rosterIds)}</div></div>`;
   const times = l?`<div class="history-time"><span>核心最早 ${time(l.firstSeen)}</span><span>完整盘最早 ${time(l.earliestExact||l.exactFirstSeen)}</span><span>完整盘入选 ${time(l.shortlistedAt||l.firstDetected)}</span></div>`
-    :`<div class="history-time"><span>库内最早 ${time(s.firstSeen)}</span><span>发现 ${time(s.firstDetected)}</span></div>`;
-  const advice=s?.note||l.change;
+    :`<div class="history-time"><span>${s.id.startsWith("follow.")?"复查窗口首见":"库内最早"} ${time(s.firstSeen)}</span><span>发现 ${time(s.firstDetected)}</span></div>`;
+  const observation=s?.note||l?.change||"";
+  const advice=s?.originalIds.length&&state.pool!=="diamond"&&!observation.includes("钻石以上")?
+    "钻石以上复核 · "+observation:observation;
   const scan=s&&t.kind==="new"?s.tiers.map(v=>[v.label,v.core]).filter(([,stat])=>stat):[];
   const splitRanks=scan.length?details("各段位 · "+names(s.coreIds)+"同场",statTable(scan.map(([label,stat])=>statRow(label,stat)))+
     note("不限等级和其他补位。段位池逐级包含，席数可点开查筛选。")):"";
@@ -60,7 +92,7 @@ function story(t){
     `<div class="row"><b>${esc(names(s.coreIds))}同场</b>${[firstTier,upper].map(([label,v])=>link(v.url,label+" "+mean(v.mean)+" · "+fmt(v.games)+" 席")).join("")}</div>`:"";
   const visibility=l?.inFrequencyGroups===false && l?.exactEvidence?.gm72Games>0?badge("未进同级高频组","warn"):"";
   const first=`<div class="panel">${head}${storyHeadline(t)}<p class="intro">${esc(advice)}</p>${labels}${lineup(r.rosterIds,t.kind==="variant"?(r.intoIds||r.into.map(idOf)):[])}
-    ${swapDetails(r)}${times}${l?revisit(l):""}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
+    ${swapDetails(r)}${swapPanel(s)}${times}${l?revisit(l):""}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
   return first+(l?memberPanel(l):"")+(s?studyPanel(s):"")+(l?leadContext(l)+byPlayerPath(l):"")+evidencePanel(s,l);
 }
 function frequencyBox(l,visibility){
@@ -181,15 +213,18 @@ function leadContext(l){
     <div class="row">${ev.gear.slice(0,5).map(u=>`<span class="hero">${avatar(u.id,32)}${esc(u.name)} <b>${u.games}</b></span>`).join("")}</div>
     ${note("弈子至少带两件的局数。"+traits.join(" · "))}${bonus?`<p class="intro">${esc(bonus)}</p>`:""}</div>`;
 }
+function sampleItems(m){
+  const detail=`<div class="lineup">${m.units.map(u=>`<span class="unit">${avatar(u.id,42)}<small>${esc(shortName(u.id))} ${esc(u.stars)}★</small></span>`).join("")}</div>
+      ${m.units.filter(u=>u.items.length).map(u=>`<p class="small"><b>${esc(u.name||nameOf(u.id))}</b>　${esc(u.items.join(" · "))}</p>`).join("")}
+      ${m.rawUrl?link(m.rawUrl,"对局原始记录"):""}`;
+  return details("星级与装备",detail);
+}
 function evidencePanel(s,l){
   const samples=s?.examples||[];
   const exceptions=s?.traitExceptions||[];
   const games=samples.map(m=>{
     const title=`<div class="game">${place(m.placement)}<b>${esc(m.name)}</b>${badge((classes[m.rank]||m.rank)+" · "+m.region)} <time>${time(m.at)}</time>${link(m.url,"MetaTFT 战绩")}</div>`;
-    const detail=`<div class="lineup">${m.units.map(u=>`<span class="unit">${avatar(u.id,42)}<small>${esc(shortName(u.id))} ${esc(u.stars)}★</small></span>`).join("")}</div>
-      ${m.units.filter(u=>u.items.length).map(u=>`<p class="small"><b>${esc(u.name||nameOf(u.id))}</b>　${esc(u.items.join(" · "))}</p>`).join("")}
-      ${link(m.rawUrl,"对局原始记录")}`;
-    return title+details("星级与装备",detail);
+    return title+sampleItems(m);
   }).join("");
   const flags=exceptions.map(e=>`<div class="game">${place(e.placement)}${esc(e.trait+" "+e.players+" · "+e.tier)} ${link(e.url,e.matchId)}</div>`).join("");
   if(!games&&!flags)return "";
@@ -201,7 +236,7 @@ function storyHeadline(t) {
   const {lead:l,study:s}=t;
   const proof=l?.exactExamples?.[0];
   const e=s?.examples?.[0];
-  const master=s?.tiers.find(r=>r.key==="master");
+  const chosen=s?.tiers.find(r=>r.key===state.pool);
   const p=l?.players[0];
   let title="";
   if(t.kind==="new"&&p?.games>=7){
@@ -209,12 +244,18 @@ function storyHeadline(t) {
     const byPlayer=key=>f[key].find(x=>pid(x)===pid(p))?.games||0;
     title=p.name+" 近 "+p.total+" 局，"+p.games+" 局核心同场，"+byPlayer("route")+" 局同打法，"+byPlayer("exact")+" 局完整盘。";
   } else if(t.verdict==="有转复核") {
-    const same=s.tiers[0].comparisons.find(x=>x.key.startsWith("has")&&x.delta>0);
-    title=same?"同"+same.label+" · 钻石以上均名 "+mean(same.original.mean)+" → "+mean(same.variant.mean):"仅看有转分支";
+    const compare=s.tiers[0].comparisons.find(x=>x.key.startsWith("has")&&x.delta>0);
+    const same=chosen?.comparisons.find(x=>x.key===compare?.key);
+    title=same?chosen.label+" · 同"+same.label+" · "+(same.delta==null?
+      "原盘 "+fmt(same.original.games)+" 席 / 换人 "+fmt(same.variant.games)+" 席":
+      "均名 "+mean(same.original.mean)+" → "+mean(same.variant.mean)):"仅看有转分支";
   } else if(t.verdict==="核对羁绊") {
     title="先查筛选。已发现 "+s.traitExceptions.length+" 局达到羁绊人数却未命中。";
-  } else if(t.verdict==="值得复核"&&master?.delta>0) {
-    title="大师以上 · "+s.level+" 级均名 "+mean(master.original.mean)+" → "+mean(master.variant.mean);
+  } else if(chosen?.original&&chosen.variant) {
+    const enough=Number.isFinite(chosen.original.mean)&&Number.isFinite(chosen.variant.mean);
+    const summary=enough?"均名 "+mean(chosen.original.mean)+" → "+mean(chosen.variant.mean):
+      "原盘 "+fmt(chosen.original.games)+" 席 · 换人 "+fmt(chosen.variant.games)+" 席";
+    title=chosen.label+" · "+s.level+" 级"+summary;
   } else if(proof){
     title=proof.name+" 的 "+proof.total+" 局中有 "+proof.games+" 局打出这张完整盘。";
   } else title=t.verdict;

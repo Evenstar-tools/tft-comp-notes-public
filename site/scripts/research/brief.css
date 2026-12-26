@@ -181,3 +181,18 @@ dialog .checklist input{width:16px;margin:0;accent-color:var(--accent)}
 .follow-entry .link{font-weight:650;min-height:28px}
 .follow-entry details,.follow-anchor details{margin:0}
 .follow-game:last-child{padding-bottom:0}
+.swaps tbody th{font-size:14px;color:inherit;white-space:normal}
+.swap-hero{display:flex;align-items:center;gap:8px;font-weight:600}
+.swap-hero .link{min-height:32px}
+.swaps td b,.swaps .count{display:block}
+.swaps .count{font-size:13px;color:var(--accent);font-weight:400}
+.swaps .mark{background:var(--accentbg);color:var(--ink);box-shadow:inset 3px 0 var(--accent)}
+.swaps :is(th,td):first-child{padding-inline-start:8px}
+.swaps :is(th,td):last-child{padding-inline-end:8px}
+@media(max-width:460px){
+  .swaps :is(th,td){padding:6px 3px}
+  .swaps :is(th,td):first-child{padding-inline-start:4px}
+  .swaps :is(th,td):last-child{padding-inline-end:4px}
+  .swap-hero{gap:5px}
+}
+@media(max-width:365px){.swaps .avatar{display:none}.swaps .count{font-size:12px}}

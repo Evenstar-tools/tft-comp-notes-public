@@ -4,7 +4,7 @@ import re
 
 from research_players import match_scope
 from research_players_source import HIGH, REGIONS, Source, millis, profile_url, read, stamp
-from research_players_stats import fixed, later_start
+from research_players_stats import fixed, later_start, slots
 
 
 def seats_since(profiles, start, end):
@@ -39,14 +39,65 @@ def compare_lead(lead, seats):
         key = (p["region"],p["name"])
         if hit:
             played.add(key)
+        url = profile_url(*key, g["matchId"])
+        units = [{k:u[k] for k in ("id", "name", "stars", "items") if k in u} for u in g["units"]]
+        example = dict(name=p["name"], region=p["region"], rank=g.get("rating") or g["tier"],
+                       at=stamp(g["ms"]), placement=g["placement"], units=units, url=url, matchId=g["matchId"],
+                       emblems=sorted({item for u in units for item in u["items"] if "纹章" in item}))
         evidence.append(dict(name=p["name"], region=p["region"], tier=g["tier"],
                              at=stamp(g["ms"]), level=g["level"], place=g["placement"],
                              exact=exact, route=hit, repeat=hit and key in previous,
                              units=[u["id"] for u in g["units"]],
-                             url=profile_url(*key, g["matchId"])))
+                             url=url, example=example))
     return dict(id=lead["id"], core=broad, route=sum(e["route"] for e in evidence),
                 exact=sum(e["exact"] for e in evidence), players=len(played),
                 known=len(played & previous), first=len(played - previous), evidence=evidence)
+
+
+def swap_inputs(follow, studies):
+    """Expand a verified same-slot swap. Do not pick by placement or join two windows."""
+    matched = {r["id"]: r["evidence"] for r in follow["results"]}
+    variants = [r for r in studies if len(r.get("outIds", [])) == len(r.get("intoIds", [])) == 1]
+    by_slot = {}
+    for r in variants:
+        slot = (tuple(sorted(r["originalIds"])), r["outIds"][0], tuple(r["coreIds"]))
+        by_slot.setdefault(slot, []).append(r)
+    rows = {}
+    for (original, removed, core), group in by_slot.items():
+        shared = set(original) - {removed}
+        # A core involving the replacement is a different question.
+        if not set(core) <= shared:
+            continue
+        added = {}
+        for row in group:
+            for key in row.get("sourceIds", []):
+                for game in matched.get(key, []):
+                    ids = game["units"]
+                    if (not game["route"] or game["level"] != row["level"] or removed in ids
+                            or len(ids) != len(original) or len(set(ids)) != len(ids)
+                            or slots(ids) != row["level"] or not shared < set(ids)):
+                        continue
+                    roster = tuple(sorted(ids))
+                    added.setdefault(roster, {})[game["url"]] = game["example"]
+        known = {tuple(sorted(row["rosterIds"])): row for row in group}
+        if not added.keys() - known.keys():
+            continue
+        first = group[0]
+        base = {k: first[k] for k in ("guideUrl","level","originalIds","coreIds","kind","starPair")}
+        for roster in sorted(known.keys() | added.keys()):
+            current = known.get(roster)
+            entry = dict(base, compareSwapStars=True, rosterIds=list(roster))
+            if current:
+                entry.update({k:current[k] for k in (
+                    "id","name","firstSeen","firstDetected","latestSeen","sourceKind","examples",
+                    "playerEvidence","sourceId","sourceIds")})
+            else:
+                samples = sorted(added[roster].values(), key=lambda x:x["at"])
+                entry.update(id="follow."+".".join(roster+original), sourceKind="players",
+                             firstSeen=samples[0]["at"], latestSeen=samples[-1]["at"],
+                             firstDetected=follow["asOf"], examples=samples[:3])
+            rows[(original,roster)] = entry
+    return list(rows.values())
 
 
 def panel_seeds(original, cache):

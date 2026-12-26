@@ -369,6 +369,12 @@ def review_controls(row, verdict, note):
     if verdict == "值得复核" and opposite:
         verdict = "继续观察"
         note = "提高段位后出现反向结果，保留原盘。"
+    master = next((t for t in row["tiers"] if t.get("key") == "master"), None)
+    if verdict == "值得复核" and "swapStars" in row and master and (
+            not master.get("interval") or master["interval"][0] <= 0):
+        n = master["variant"]["games"]
+        verdict = "继续观察"
+        note = f"钻石以上换人组均名较好。大师以上样板 {n:,} 席，差距仍不明确，保留原盘。"
     if verdict == "核对羁绊" or not row["originalIds"]:
         return verdict, note
     flex = study_at(primary, "flex")
@@ -441,9 +447,11 @@ def decide(row):
                 if item and item["mean"] is not None:
                     counts.append(f"{title} {item['games']:,} 席均名 {item['mean']:.2f}")
             if counts:
-                note = (f"复玩者的 {partners['games']} 局里，{partners['together']} 局还带"
-                        +"、".join(partners["names"])+"。钻石以上同组"+"，".join(counts)+"。"
-                        + (f"宽核心 {row['level']-1} 级及以下均名 {low['mean']:.2f}，可能混有其他路线。"
+                carried = (f"{partners['games']} 局都带" if partners["games"] == partners["together"]
+                           else f"{partners['games']} 局中有 {partners['together']} 局带")
+                note = ("这位玩家 "+carried+"、".join(partners["names"])+"。"
+                        + "钻石以上同样带齐这几张牌，"+"，".join(counts)+"。"
+                        + (f"只看{'、'.join(row['core'])}，{row['level']-1} 级及以下均名 {low['mean']:.2f}，可能混有其他路线。"
                            if low and low["mean"] is not None else ""))
         if row.get("playerEvidence") and row["playerEvidence"]["exactPlayers"] == 1:
             risks.append("采到的高分玩家里只有一人使用该完整盘，重复战绩不代表多人复现。")

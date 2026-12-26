@@ -246,6 +246,7 @@ def revisit_summary(follow, leads):
              f"沿用原批可读玩家 {follow['public']}/{follow['requested']} 人。"
              f"有 {follow['active']} 人新增可核战绩，共 {follow['games']} 席、{follow['tables']} 桌。"
              f"另有 {follow['unverified']} 席未核实，已排除。首见限于本批玩家的原窗口，复查结果不计入原样本。", ""]
+    start = len(lines)
     for row in follow["results"]:
         lead = by_id[row["id"]]
         if lead["kind"] == "known" or not row["evidence"]:
@@ -255,7 +256,7 @@ def revisit_summary(follow, leads):
         lines.append(f"- {safe_markdown(label(lead))} · 同打法 {row['route']} 席，"
                      f"原玩家 {row['known']} 人，本次首见 {row['first']} 人。"
                      f"完整盘 {row['exact']} 席。{proof(label_for_match, sample['url'])}")
-    if len(lines) == 3:
+    if len(lines) == start:
         lines.append("原批库外候选和换卡样板未见同打法或同级完整盘。")
     return lines + [""]
 
@@ -315,6 +316,12 @@ def summary(data):
                              proof("换后 " + describe(item["variant"]), item["variant"]["url"]) + "。")
         evidence = [proof("原攻略", row.get("guideUrl")), exemplar(row, lead)]
         lines.append("- " + " · ".join(filter(None, evidence)))
+        lines.append("")
+    extra = [s for s in studies if s["id"].startswith("follow.") and s["verdict"]=="继续观察"]
+    if extra:
+        lines += ["## 复查发现的其他补位", ""]
+        for s in extra:
+            lines += ["- " + topic_link(s["id"], label(s)) + "　" + exemplar(s,None) + "。"+s["note"]]
         lines.append("")
     lines += ["## 追踪高分玩家", ""]
     for lead in data["leads"]:
@@ -410,7 +417,55 @@ def compare_catalog(history, players):
                 board["carries"] = carries
 
 
-def package(root, studies_path, rounds_path=None, additions=()):
+def update_swaps(root, patch, players, tables, initial, follow, mode, limit):
+    from research_recheck import swap_inputs
+    from research_players_source import millis
+    queries = swap_inputs(follow, initial["results"])
+    if not queries:
+        return initial
+    if len(queries) > limit:
+        raise ValueError(f"共有 {len(queries)} 张同位棋盘，请调整 --limit 后接续")
+    folder = root / "recheck" / str(millis(follow["start"])) / "swaps" / str(millis(follow["asOf"]))
+    source, target = folder / "input.json", folder / "report.json"
+    batch = dict(patch=initial["patch"], build=initial["build"], asOf=follow["asOf"],
+                 scope=initial["scope"], results=queries)
+    if mode == "offline":
+        if not target.is_file() or not source.is_file() or read(source) != batch:
+            raise ValueError("本批缺少对应的换卡查数缓存。请用 --recheck resume --compare-swaps")
+    else:
+        atomic(source, compact(batch))
+    cmd = [sys.executable, "-B", "-X", "utf8", str(SCRIPTS / "research_lineups.py"),
+           "--input", str(source), "--output", str(target)]
+    if mode == "offline":
+        cmd.append("--offline")
+    subprocess.run(cmd, cwd=SITE, check=True)
+    result = read(target)
+    if time_of(result["startedAt"]) < time_of(follow["asOf"]):
+        raise ValueError("同位专项时间早于复查")
+    refreshed = combine_studies(patch, players, tables, [result])
+    if (refreshed["scope"] != initial["scope"] or
+            {r["id"] for r in refreshed["results"]} != {q["id"] for q in queries}):
+        raise ValueError("同位查数的筛选或名单不一致")
+    def pair(row):
+        return tuple(sorted(row["rosterIds"])), tuple(sorted(row["originalIds"]))
+    fresh = {pair(r): r for r in refreshed["results"]}
+    if len(fresh) != len(queries) or set(fresh) != set(map(pair, queries)):
+        raise ValueError("同位结果与输入不符")
+    # Refresh the same comparison once. Keep unrelated panels and frozen scout evidence intact.
+    kept = []
+    for row in initial["results"]:
+        latest = fresh.pop(pair(row), None)
+        if latest and (latest["id"] != row["id"] or time_of(latest["batchAt"]) < time_of(row["batchAt"])):
+            raise ValueError("同位对照与已有专项冲突，请用同一批底稿")
+        kept.append(latest or row)
+    kept.extend(fresh.values())
+    if len({r["id"] for r in kept}) != len(kept):
+        raise ValueError("同位对照 ID 重复")
+    return dict(initial, results=kept, asOf=max((initial["asOf"], refreshed["asOf"]), key=time_of))
+
+
+def package(root, studies_path, rounds_path=None, additions=(), *, recheck_mode=None, compare_swaps=False,
+            table_limit=240, limit=22):
     patch, season = (read(SITE / "data" / (name + ".json")) for name in ("current-patch","season"))
     players, tables = (read(root / "players" / (name + ".json")) for name in ("report","tables"))
     studies = combine_studies(patch, players, tables, [read(studies_path), *map(read, additions)])
@@ -421,6 +476,17 @@ def package(root, studies_path, rounds_path=None, additions=()):
     if not history["active"] or history["build"] != patch["build"]:
         raise ValueError("公开仓批次未对齐，请核实后再出早报")
     compare_catalog(history, players)
+    follow = None
+    if recheck_mode:
+        from research_recheck import recheck
+        follow = recheck(root, recheck_mode, table_limit)
+        if follow["start"] != players["asOf"]:
+            raise ValueError("原批在复查期间发生变化，保留已有结果")
+        if compare_swaps:
+            studies = update_swaps(root, patch, players, tables, studies, follow, recheck_mode, limit)
+        for row in follow["results"]:
+            for game in row["evidence"]:
+                game["loadout"] = game.pop("example")["units"]
     env = compare_tables(tables, history["review"], season, players["players"])
     if env["invalid"] or not env["tables"]:
         raise ValueError("整桌存在重复、未知弈子或缺席，请核验采集结果")
@@ -439,6 +505,8 @@ def package(root, studies_path, rounds_path=None, additions=()):
             "assets":portraits(season),"leaders":players["beforeRecorded"],"leads":leads,"coverage":players["coverage"],
             "people":profiles, "gear":list(gear_names), "signals":signals, "scope":studies["scope"],
             "studies":studies["results"],"env":env,"rounds":[]}
+    if follow:
+        data["follow"] = follow
     if rounds_path:
         from research_rounds import read_rounds, cycles
         data["rounds"] = read_rounds(read(rounds_path), patch, data["assets"])
@@ -483,6 +551,7 @@ def main():
     sampling.add_argument("--recheck", choices=("refresh","resume","offline"), help="固定原批玩家，只看截点后新开的局")
     parser.add_argument("--input", type=Path, help="追加研究名单，需与 --collect 同用")
     parser.add_argument("--priority", action="append", default=[], help="优先复查的玩家线索 ID，可重复")
+    parser.add_argument("--compare-swaps", action="store_true", help="一并复核相同原盘、同级同位置的新补位")
     parser.add_argument("--tables", type=int, default=240)
     parser.add_argument("--limit", type=int, default=22)
     args = parser.parse_args()
@@ -490,18 +559,17 @@ def main():
         parser.error("整桌和专项数量须为正整数")
     root = local_only(args.root)
     out = local_only(args.out or root / "brief")
+    if args.compare_swaps and not args.recheck:
+        parser.error("--compare-swaps 仅配合 --recheck 使用")
     if args.collect:
         if args.studies or args.also:
             parser.error("新采集不能混用旧专项报告")
         collect_inputs(args, root)
     elif args.input or args.priority:
         parser.error("选取名单只在显式采集时生效")
-    data = package(root,args.studies or root / "studies/report.json",args.rounds,args.also)
-    if args.recheck:
-        from research_recheck import recheck
-        data["follow"] = recheck(root, args.recheck, args.tables)
-        if data["follow"]["start"] != data["asOf"]:
-            raise ValueError("原批在复查期间发生变化，保留已有结果")
+    data = package(root, args.studies or root / "studies/report.json", args.rounds, args.also,
+                   recheck_mode=args.recheck, compare_swaps=args.compare_swaps,
+                   table_limit=args.tables, limit=args.limit)
     if args.rounds:
         copy_round_images(data["rounds"], args.rounds.parent, out)
     html, markdown = render(data), summary(data)

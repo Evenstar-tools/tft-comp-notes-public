@@ -172,10 +172,10 @@ function goTab(key,fold=false,game=""){
   if(location.hash.slice(1)!==route)history.pushState(null,"","#"+route);
   updateView(true,fold);
 }
-const switchTopic=(t,who="")=>{
+const switchTopic=(t,who="",pool="diamond")=>{
   if(!t)return;
   const back=who&&state.pin?.player===who&&state.pin.source===t.id&&state.pin.id===state.route;
-  state.topic=t.id;state.stage=back?state.pin.stage:"broad";state.kind=t.kind==="known"?"known":"all";state.member=who;state.pool="diamond";
+  state.topic=t.id;state.stage=back?state.pin.stage:"broad";state.kind=t.kind==="known"?"known":"all";state.member=who;state.pool=pool;
   goTab("today",true,back?state.game:"");
 };
 function openLocation(){
@@ -207,6 +207,7 @@ document.addEventListener("click",event=>{
     }
     case "revisit":return showSheet("发现后复查",followSheet());
     case "selectLead":return switchTopic(topicById.get(v));
+    case "swapTopic":return switchTopic(topicById.get(v),"",state.pool);
     case "draft":return draft(v);
     case "queue":return queueBoard(v.split(","));
     case "exportQuery":return exportQuery();

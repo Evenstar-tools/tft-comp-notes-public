@@ -12,7 +12,7 @@ from research_players import compare_frequency, early_boards, match_scope, publi
 from research_players_discovery import account, candidate, discover
 from research_players_source import Source, neutral_games, paired_lp, profile_url, stamp
 from research_players_stats import context, fixed, stats, tiers, worn_items
-from research_recheck import compare_lead, seats_since
+from research_recheck import compare_lead, seats_since, swap_inputs
 
 NOW = 1_798_200_000_000
 
@@ -64,6 +64,29 @@ class RecheckTest(unittest.TestCase):
                          [(True,True),(False,False),(True,False)])
         self.assertEqual(row["evidence"][1]["place"],8)
         self.assertIn("?match=KR_101",row["evidence"][0]["url"])
+
+
+    def test_followup_swaps_replay_same_slot_even_when_the_other_player_placed_last(self):
+        owner = dict(name="New#abc", region="KR")
+        lead = dict(id="abc", coreIds=list("abc"), rosterIds=list("abcdefg"),
+                    route=dict(players=[], seedIds=list("abcd"), traitIds=["trait"]))
+        games = [dict(game(i, 8, roster), traits=["trait"]) for i, roster in enumerate(
+            ["abcdefg", "abcdefh", "abcdehi", "abcdefhh", "abcdefhi", "abcdefz"], 1)]
+        games.append(dict(game(99,1,"abcdefj"), traits=[]))
+        rows = compare_lead(lead, [(owner,g) for g in games])
+        follow = dict(results=[rows],asOf=stamp(NOW))
+        first = dict(lead, name="sample", level=7, originalIds=list("abcdefz"), sourceIds=["abc"],
+                     guideUrl="original", kind="variant", sourceKind="players", sourceId="abc",
+                     source=None, firstSeen=None, firstDetected=None, latestSeen=None, examples=[],
+                     outIds=["z"], intoIds=["g"], starPair=[], playerEvidence=None)
+        query = swap_inputs(follow,[first])
+        self.assertEqual([s["rosterIds"] for s in query],[list("abcdefg"),list("abcdefh")])
+        self.assertEqual(query[1]["examples"][0]["placement"],8)
+        self.assertEqual(query[1]["examples"][0]["matchId"],"KR_2")
+        self.assertEqual(query[0]["sourceId"],"abc")
+        self.assertTrue(all(s["compareSwapStars"] for s in query))
+        self.assertFalse(swap_inputs(follow,[dict(first,coreIds=["g","b"])]))
+        self.assertFalse(swap_inputs(dict(follow,results=[]),[first]))
 
 
 class PublicSourceTest(unittest.TestCase):
