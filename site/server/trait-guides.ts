@@ -3,7 +3,7 @@ import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
 import { sectionTeams, readableSection } from "@/domain/document-flow";
 import { guideLink, guideBoardName, primaryFirst, isEditorialSection } from "@/domain/guide-reading";
 import { traitCounts, usedPopulation } from "@/domain/team";
-import { compatibleTraitBatch, traitScopeKey, type TierCounts, type TraitBoardIndex, type TraitScope, type TraitContext, type TraitCrosscheck } from "@/domain/trait-performance";
+import { compatibleTraitBatch, traitPinLabel, traitScopeKey, type TierCounts, type TraitBoardIndex, type TraitScope, type TraitContext, type TraitCrosscheck } from "@/domain/trait-performance";
 import type { PlacementBatch } from "@/domain/guide-placement";
 import { heroAugmentCategory } from "@/domain/hero-augments";
 import { teamPlacement } from "@/components/GuidePlacement";
@@ -73,11 +73,11 @@ export function traitGuideIndex(live: Publication | null, query: Pick<TraitGuide
       const pins: string[] = [];
       for (const pin of source ? new URL(source).searchParams.getAll("trait") : []) {
         for (const [id, thresholds] of Object.entries(batch.sources)) {
-          const match = Object.entries(thresholds).find(([, ids]) => ids.includes(pin));
+          const match = traitPinLabel(pin, thresholds);
           if (!match) continue;
           const released = traitScopeKey(source, Object.values(thresholds).flat());
           if (released && allScopes[released]) compared[id] = allScopes[released];
-          pins.push(match[0] + (traitMap.get(id)?.name ?? id));
+          pins.push(match + (traitMap.get(id)?.name ?? id));
         }
       }
       // Both eight-unit Renata branches share the guide's documented tank/carry comparison.

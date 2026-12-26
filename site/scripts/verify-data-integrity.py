@@ -10,7 +10,10 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_carry_id, equipped_item_group, explorer_request
+from guide_stats_window import (
+    ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_carry_id,
+    equipped_item_group, explorer_request, true_damage_tokens,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1387,6 +1390,25 @@ def check_feature_samples(placement, family_map, errors):
             errors.append(f"data/guide-placement.json 特色样本 {row.get('sectionId')} {name}：{error}")
 
 
+def check_true_damage_pin(row, scope, path, errors):
+    # A filter can be internally consistent yet silently omit one side of the record.
+    single = scope.get("trait") or {}
+    multi = scope.get("traits") or {}
+    if not isinstance(single, dict) or not isinstance(multi, dict):
+        return
+    level = single.get("level") if single.get("id") == "true-damage" else multi.get("true-damage")
+    if level is None or scope.get("traitPartition"):
+        return
+    try:
+        query = parse_qs(urlsplit(row.get("url") or "").query)
+        tokens = [pin.split(",") for pin in query.get("trait", []) if "DA_TrueDamage19_" in pin]
+        if len(tokens) == 1 and sorted(tokens[0]) == true_damage_tokens(level):
+            return
+    except (ValueError, TypeError, AttributeError):
+        pass
+    errors.append(f"{path}：{level}真实伤害须同时包含对应的 A/B 面全部档位，且只传一组 trait")
+
+
 def check_overview_stars(row, path, errors):
     scope = row.get("conditions") or {}
     if (row.get("detailOnly") or row.get("referencesAugment") or row.get("featureOf")
@@ -1427,6 +1449,9 @@ def check_sample_bindings(placement, boards, current, errors):
         source_ids = {api_id: unit_id for unit_id, api_id in reference.get("units", {}).items()}
         traits = read_json("data/trait-stats.json", dict, errors).get("sources", {})
         if isinstance(traits, dict):
+            if "true-damage" in traits and traits["true-damage"] != {
+                    str(n): true_damage_tokens(n) for n in (3, 5)}:
+                errors.append("data/trait-stats.json：真实伤害的 A/B 面档位与实战不符")
             trait_tiers = {source: (trait, level) for trait, tiers in traits.items() if isinstance(tiers, dict)
                            for level, names in tiers.items() if isinstance(names, list)
                            for source in names if isinstance(source, str)}
@@ -1437,6 +1462,7 @@ def check_sample_bindings(placement, boards, current, errors):
         scope = row.get("conditions") or {}
         if isinstance(scope, dict):
             check_overview_stars(row, f"data/guide-placement.json.records[{index}]", errors)
+            check_true_damage_pin(row, scope, f"data/guide-placement.json.records[{index}]", errors)
         if not isinstance(scope, dict) or "teamId" not in scope:
             path = f"data/guide-placement.json.records[{index}]"
             if row.get("systemSample"):
