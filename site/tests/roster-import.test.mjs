@@ -8,7 +8,14 @@ const parse = input => parseRoster(input,data.units,data.items);
 test("站主研究名单只预填本赛季有效棋子，拒绝重名、跨服和额外指令", () => {
   const read = hash => previewRosterFragment(hash, data.id, data.units);
   const ids = ["akali-true-damage","bard","ekko","galio","jax","nunu-willump","smeech","vi","yasuo"];
-  const text = read("#roster=s19-live/" + ids.join(","));
+  const hash = "#roster=s19-live/" + ids.join(",");
+  const { text, title } = read(hash);
+  assert.equal(title, "");
+  const label = "K/DA转芬妮 · 8级换日女&凯南";
+  assert.deepEqual(read(hash + "&title=" + encodeURIComponent(label)), { text, title: label });
+  for (const extra of ["", "x&save=1", "x&title=y", "%", "%0A", "x%0Avi", "<b>", "x".repeat(51)]) {
+    assert.equal(read(hash + "&title=" + extra), undefined);
+  }
   assert.deepEqual(parse(text).pieces.map(p => p.unitId), ids);
   for (const bad of ["s19-live/vi,vi", "s19-live/vi,unknown", "s19-pbe/vi", "s19/vi", "s19-live/vi/title", "s19-live/vi&save=1"]) {
     assert.equal(read("#roster=" + bad), undefined);

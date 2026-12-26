@@ -98,6 +98,12 @@ function notify(text){
   toast.textContent=text;
   toastTimer=setTimeout(()=>toast.textContent="",3500);
 }
-function editionUrl(ids) {return "https://tftnotes.com/editor?import=roster&rum_ignore=1#roster="+data.edition+"/"+ids.join(",")}
+function editionUrl(ids,title) {
+  const base="https://tftnotes.com/editor?import=roster&rum_ignore=1#roster="+data.edition+"/"+ids.join(",");
+  const label=title?.trim();
+  if(!label || !/^[\p{Script=Han}A-Za-z0-9 ·&/、（）()｜-]{1,50}$/u.test(label))return base;
+  const named=base+"&title="+encodeURIComponent(label);
+  return new URL(named).hash.length<=512?named:base;
+}
 const cleanId = id => typeof id==="string" && /^[a-z0-9-]+$/.test(id) && Object.hasOwn(assets,id);
-const editLink = ids => ids.length && ids.every(cleanId)?link(editionUrl(ids),"编辑器预览","btn"):"";
+const editLink = (ids,title) => ids.length && ids.every(cleanId)?link(editionUrl(ids,title),"编辑器预览","btn"):"";

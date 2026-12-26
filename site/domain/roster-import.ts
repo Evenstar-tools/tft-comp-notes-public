@@ -18,16 +18,24 @@ export const itemAliases: Record<string, string> = {
   混沌战士纹章: "非主流纹章",
 };
 
-// Fragment-only handoff. Accept unit ids for this edition, never owner text, equipment or an editor command.
+// Fragment-only handoff. A short display name is separate from the roster parser and cannot run editor actions.
 export function previewRosterFragment(hash: string, edition: string, units: Unit[]) {
   if (hash.length > 512 || !hash.startsWith("#roster=")) return;
-  const [scope, raw, ...extra] = hash.slice(8).split("/");
+  const [roster, label, ...unknown] = hash.slice(8).split("&");
+  if (unknown.length) return;
+  let title = "";
+  if (label !== undefined) {
+    if (!label.startsWith("title=")) return;
+    try { title = decodeURIComponent(label.slice(6)); } catch { return; }
+    if (title !== title.trim() || !/^[\p{Script=Han}A-Za-z0-9 ·&/、（）()｜-]{1,50}$/u.test(title)) return;
+  }
+  const [scope, raw, ...extra] = roster.split("/");
   if (!scope || !raw || extra.length || (scope !== edition && !edition.startsWith(scope + "-")) ||
       !/^s\d+-(?:live|pbe)$/.test(scope)) return;
   const ids = raw.split(",");
   if (ids.length > 12 || new Set(ids).size !== ids.length) return;
   const names = ids.map(id => units.find(unit => unit.id === id)?.name);
-  return names.every(Boolean) ? names.join("、") : undefined;
+  return names.every(Boolean) ? { text: names.join("、"), title } : undefined;
 }
 
 export function parseRoster(input: string, units: Unit[], items: Item[]): RosterPreview {

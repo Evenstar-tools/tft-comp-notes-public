@@ -78,7 +78,7 @@ function story(t){
   const {r,lead:l,study:s}=t;
   const head=`<div class="titleline"><div class="hero"><h2>${esc(t.title)}</h2>${badge(t.kind==="new"?"库外候选":t.kind==="known"?"已收录":"变阵",t.kind==="new"?"blue":"")}</div>
     ${button("draft",t.id,decisions[t.id]?"编辑草稿":"写入草稿","primary","edit")}</div>`;
-  const labels = `<div class="between"><span class="muted">${r.level} 级样板</span><div class="actions">${r.guideUrl?link(r.guideUrl,"原攻略"):""}${button("copyBoard",t.id,"复制名单","link","copy")}${button("queue",r.rosterIds.join(","),"复核条件","link")}${editLink(r.rosterIds)}</div></div>`;
+  const labels = `<div class="between"><span class="muted">${r.level} 级样板</span><div class="actions">${r.guideUrl?link(r.guideUrl,"原攻略"):""}${button("copyBoard",t.id,"复制名单","link","copy")}${button("queue",r.rosterIds.join(","),"复核条件","link")}${editLink(r.rosterIds,t.title)}</div></div>`;
   const times = l?`<div class="history-time"><span>${outsideById.has(l.id)?"首轮 · ":""}核心最早 ${time(l.firstSeen)}</span><span>${outsideById.has(l.id)?"首轮 · ":""}完整盘最早 ${time(l.earliestExact||l.exactFirstSeen)}</span><span>完整盘入选 ${time(l.shortlistedAt||l.firstDetected)}</span></div>`
     :`<div class="history-time"><span>${s.id.startsWith("follow.")?"复查窗口首见":"库内最早"} ${time(s.firstSeen)}</span><span>发现 ${time(s.firstDetected)}</span></div>`;
   const observation=s?.note||l?.change||"";

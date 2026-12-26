@@ -103,7 +103,7 @@ function reviewPanel(g){
   });
   const body=changed.length?`<ul class="tale">${changed.join("")}</ul>`:note("这批没有触发复查。有些棋盘没有独立战绩分组。");
   const refs=movementOf(g).map(m=>button("readMove",m.clusterId,m.name+"　"+mean(m.before.mean)+" → "+mean(m.latest.mean),"","right")).join("");
-  const boards=g.boards.map(b=>`<div class="section"><div class="titleline"><h3>${esc(b.name)}</h3><div class="actions">${b.url?link(b.url,"看原盘"):""}${b.aligned?editLink(b.units):badge("未核对","warn")}</div></div>${lineup(b.units)}</div>`);
+  const boards=g.boards.map(b=>`<div class="section"><div class="titleline"><h3>${esc(b.name)}</h3><div class="actions">${b.url?link(b.url,"看原盘"):""}${b.aligned?editLink(b.units,g.title+" · "+b.name):badge("未核对","warn")}</div></div>${lineup(b.units)}</div>`);
   const draft=button("draft","guide."+g.sectionId,"记下处理","primary","edit");
   return `<div class="panel"><div class="titleline"><h2>${esc(g.title)}</h2><div class="actions">${link(g.url,"查看公开攻略")}${draft}</div></div>
    ${body}${refs?section("补丁前后",`<div class="actions">${refs}</div>`):""}${boards}</div>`;
