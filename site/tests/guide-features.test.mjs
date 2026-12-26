@@ -51,7 +51,7 @@ for key, recorded in fixture.items():
     current = next(row for row in batch['records'] if row.get('sectionId') == recorded['sectionId']
                    and row.get('conditions', {}).get('teamId') == recorded['conditions']['teamId']
                    and not row.get('sourcePeriod')
-                   and (row.get('systemSample') if key == 'core' else row.get('detailOnly') and row.get('conditions', {}).get('units') == [{'unitId':'seraphine','items':3,'itemIds':['emblem-k-da']}]))
+                   and (row.get('systemSample') if key == 'core' else row.get('detailOnly') and row['conditions']['kind'] == 'core'))
     batch['records'][batch['records'].index(current)] = recorded
 families = read('guide-family-map')
 def check(change=None):

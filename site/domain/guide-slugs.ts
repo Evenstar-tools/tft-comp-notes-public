@@ -352,6 +352,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "49735d82-74c9-4609-8d0b-828844efeba7": "lv8-yuumi",
     "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
+    "15c24377-750b-4417-882b-bd06020b8136": "lv9-mundo",
   } },
   "yuumi-ahri": { slug: "yuumi-ahri", searchAliases: {
     "lv9-smeech": ["猫咪狐狸史密奇", "猫狐九级", "悠米阿狸史密奇"],

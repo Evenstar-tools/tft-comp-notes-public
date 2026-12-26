@@ -370,7 +370,7 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
 
   const original = publication.sections.find(section => section.id === "sample-block-0854");
   assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
-  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech")]);
+  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech"), resolveBoardTeamId(original.id, "lv9-mundo")]);
   const family = read("guide-family-stats");
   const row = [...family.rows, ...family.smallSamples].find(row => row.sectionId === sectionId && row.carryIds.includes("alune"));
   assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
