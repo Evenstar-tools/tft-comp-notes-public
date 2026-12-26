@@ -45,6 +45,10 @@ function proofText(t) {
     const stat=x=>x?fmt(x.games)+" 席"+(x.games>=100&&x.mean!=null?" · 均名 "+mean(x.mean):""):"—";
     for(const s of study.tiers)lines.push(s.label+"　"+(s.original?"原盘 "+stat(s.original)+" / ":"")+"样板 "+stat(s.variant));
     lines.push(...study.examples.map(m=>m.name+" 第 "+m.placement+" 名 "+m.url));
+    for(const item of study.tiers[0].comparisons.filter(c=>["slot1","slot2"].includes(c.key))){
+      lines.push("钻石以上 · "+item.label+"　原盘 "+stat(item.original)+" / 样板 "+stat(item.variant),
+        item.original.url,item.variant.url);
+    }
     if(study.source)lines.push("查数 "+study.source);
   }
   return lines.join("\n");
@@ -65,7 +69,8 @@ function draftDefault(id){
     const setup=extra.length===1?r.level+"级补"+nameOf(extra[0])+"，":r.level+"级";
     const swap=r.out?.length&&["有转复核","值得复核"].includes(study?.verdict)?
       play+setup+"用"+r.into.join("、")+"换下"+r.out.join("、")+"。"+
-      (prefix?"没转就留"+r.out.join("、")+"。":""):"";
+      (prefix?"没转就留"+r.out.join("、")+"。":"")+
+      (study.holdForTwo?"已有两星"+r.out[0]+"时，等"+r.into[0]+"两星再换。":""):"";
     const intent=["有转复核","值得复核"].includes(study?.verdict)?"补充变阵":study?.verdict==="核对羁绊"?"修正口径":"继续观察";
     const loadout=lead?.exactEvidence?.gear?.slice(0,2).filter(u=>u.games===lead.exact.games).map(u=>u.name);
     const hint=loadout?.length?"样板中常带装备的棋子有"+loadout.join("、")+"。":"";

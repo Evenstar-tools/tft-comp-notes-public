@@ -162,6 +162,19 @@ def prepare(source, entry, pool):
                      firstSeen=entry.get("firstSeen"), latestSeen=entry.get("latestSeen"),
                      source=source.link(roster, "master" if high else "grandmaster").replace("tab=comps", "tab=recent_matches"),
                      examples=examples(entry, roster), risks=[], tiers=[])
+    partners = entry.get("partners")
+    if partners:
+        ids = source.units(partners["ids"])
+        check(not board and high and len(core) >= 2 and 1 <= len(ids) <= 3
+              and set(ids) <= set(roster)-set(core) and len(core)+len(ids) <= min(6, len(roster)-2)
+              and all(type(partners[k]) is int for k in ("games", "together"))
+              and 7 <= partners["games"] <= 28 and 4*partners["games"] <= 5*partners["together"] <= 5*partners["games"]
+              and isinstance(partners["name"], str) and isinstance(partners["region"], str),
+              "复玩搭档与宽核心或样板不匹配")
+        candidate["partners"] = dict(partners, ids=ids, names=names(ids))
+    if entry.get("compareSwapStars") is True and len(incoming) == len(outgoing) == 1:
+        # Only control shared four-cost cores. Leave three-star reroll and legendary finishers unconstrained.
+        candidate["swapStars"] = [u for u in shared if source.cost[u] == 4][:2]
     return candidate, route
 
 
@@ -224,6 +237,15 @@ def new_route_checks(source, row, tier):
     add("same", f"宽核心 · {level}级", core, [("level", str(level))])
     if level < 10:
         add("higher", f"宽核心 · {level+1}级及以上", core, [("level", ",".join(map(str, range(level+1, 11))))])
+    if row.get("partners"):
+        extra = row["partners"]
+        linked = core + extra["ids"]
+        add("partners", "加"+"、".join(extra["names"])+" · 全人口", linked)
+        add("partnersLow", f"同组 · {level-1}级及以下", linked, low)
+        add("partnersSame", f"同组 · {level}级", linked, [("level", str(level))])
+        if level < 10:
+            add("partnersHigh", f"同组 · {level+1}级及以上", linked,
+                [("level", ",".join(map(str, range(level+1, 11))))])
     if set(core) != {"yasuo", "ekko", "jax"} or not {"bard", "galio"} <= set(row["rosterIds"]):
         return checks
     cheap = [*core, "bard", "galio"]
@@ -281,13 +303,24 @@ def tier_result(source, row, route, key, label):
         b = source.flex(shared, remove, add, row["level"], key, "同级原组")
         studies.append(compare("flex", "放宽其他补位", a, b, "锁同级和"+"、".join(source.names[u] for u in shared)
                                +"，各组必上本组换牌并排除对侧换牌，其他位置可变。"))
-    def split(code, title, note, **kwargs):
-        left = source.study(after, key, title+" · 候选", **kwargs)
-        right = source.study(before, key, title+" · 原盘", **kwargs)
+    def split(code, title, note, swap_star=None, **kwargs):
+        def sample(roster, side, change):
+            if swap_star is None:
+                return source.study(roster, key, title+side, **kwargs)
+            stars = {uid: 2 for uid in row["swapStars"]}
+            stars[change[0]] = swap_star
+            return source.study(roster, key, title+side, stars=stars)
+        left = sample(after, " · 候选", add)
+        right = sample(before, " · 原盘", remove)
         for filtered, base in ((left, fixed), (right, original)):
             check(filtered["games"] <= base["games"] + max(2, base["games"] * .015),
                   "子样本多于同级固定盘，需核对条件与采样时间")
         studies.append(compare(code, title, left, right, note))
+    if "swapStars" in row and min(fixed["games"], original["games"]) >= MIN_GAMES:
+        held = "、".join(source.names[u] for u in row["swapStars"])
+        scope_text = f"{held}两星，" if held else ""
+        for star in (1, 2):
+            split("slot"+str(star), f"{scope_text}换卡位同为{star}星", "两边补位星级相同，未列出的棋子星级不限。", swap_star=star)
     for trait in row["traitChanges"]:
         name = trait["name"]
         split("trait-"+trait["id"], f"{trait['threshold']}{name}及以上",
@@ -399,6 +432,19 @@ def decide(row):
             mix = next((tier["lowExamples"] for tier in row["tiers"] if tier.get("lowExamples")), None)
             if mix and mix["games"]:
                 note += f"大师以上池可核的 {mix['games']} 席低人口五核里，{mix['otherUnits'].get('永恩', 0)} 席有永恩，可能混入其他路线。"
+        if row.get("partners") and "partnersSame" in breakdown:
+            partners = row["partners"]
+            counts = []
+            for code, title in [("partnersSame", f"{row['level']}级"),
+                                ("partnersHigh", f"{row['level']+1}级"+("及以上" if row["level"] < 9 else ""))]:
+                item = breakdown.get(code)
+                if item and item["mean"] is not None:
+                    counts.append(f"{title} {item['games']:,} 席均名 {item['mean']:.2f}")
+            if counts:
+                note = (f"复玩者的 {partners['games']} 局里，{partners['together']} 局还带"
+                        +"、".join(partners["names"])+"。钻石以上同组"+"，".join(counts)+"。"
+                        + (f"宽核心 {row['level']-1} 级及以下均名 {low['mean']:.2f}，可能混有其他路线。"
+                           if low and low["mean"] is not None else ""))
         if row.get("playerEvidence") and row["playerEvidence"]["exactPlayers"] == 1:
             risks.append("采到的高分玩家里只有一人使用该完整盘，重复战绩不代表多人复现。")
     elif primary["delta"] is None:
@@ -425,6 +471,17 @@ def decide(row):
         verdict = "核对羁绊"
         note += "原攻略的羁绊筛选漏掉了已核对的达标战绩。"
     verdict, note = review_controls(row, verdict, note)
+    if verdict == "值得复核":
+        same_star = [study_at(primary, k) for k in ("slot1", "slot2")]
+        comparable = [s for s in same_star if s and s["delta"] is not None]
+        if any(s["delta"] <= 0 for s in comparable):
+            verdict, note = "继续观察", "同星对照出现不同方向，先保留原盘。"
+        elif len(comparable) == 2:
+            slot_one, slot_two = comparable
+            crossing = contrast(slot_one["variant"], slot_two["original"])
+            if crossing["interval"] and crossing["interval"][0] > 0:
+                row["holdForTwo"] = True
+                note = "同星换卡组均名更好。已有两星"+row["out"][0]+"时，等"+row["into"][0]+"两星再换。"
     row.update(status="complete", verdict=verdict, note=note)
     return row
 

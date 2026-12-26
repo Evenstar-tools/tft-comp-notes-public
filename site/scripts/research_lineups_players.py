@@ -43,6 +43,38 @@ def high_examples(players, wanted):
     return result
 
 
+def recurring_partners(row, profiles):
+    """Measure what a repeat player actually fields, without selecting by placement."""
+    core = set(row["coreIds"])
+    roster = set(row["rosterIds"])
+    limit = min(3, 6-len(core), len(roster)-len(core)-2)
+    if limit <= 0 or row["kind"] != "new":
+        return None
+    regulars = [p for p in row.get("players", []) if p["complete"] and p["total"] == 28 and p["games"] >= 7]
+    for p in sorted(regulars, key=lambda v: (-v["games"], v["region"], v["name"])):
+        profile = profiles.get((p["region"], p["name"]))
+        if not profile or not profile["complete"] or len(profile["matches"]) != 28:
+            continue
+        ids = {m["matchId"] for m in p["matches"]}
+        lineups = {m["matchId"]: {u["id"] for u in m["units"]} for m in profile["matches"]
+                   if m["tier"] in {"MASTER", "GRANDMASTER", "CHALLENGER"}}
+        check(len(lineups) == 28 and len(ids) == p["games"] and ids <= lineups.keys()
+              and all(core <= lineups[mid] for mid in ids), "复玩记录与玩家近 28 局不符")
+        # Keep the most common joint set, not an intersection of unrelated individual rates.
+        companions = sorted(roster-core, key=lambda u: (-sum(u in lineups[mid] for mid in ids), u))
+        remaining, picked = ids, []
+        for uid in companions:
+            together = {mid for mid in remaining if uid in lineups[mid]}
+            if 5*len(together) >= 4*len(ids):
+                picked.append(uid)
+                remaining = together
+                if len(picked) == limit:
+                    break
+        if picked:
+            return dict(name=p["name"], region=p["region"], games=len(ids), together=len(remaining), ids=picked)
+    return None
+
+
 def pick_players(source, prior, players, catalog, limit, priority=()):
     c = source.c
     check(players.get("patch") == c.version and players.get("build") == c.build
@@ -88,6 +120,7 @@ def pick_players(source, prior, players, catalog, limit, priority=()):
             key, row = item
             if key not in selected:
                 selected[key] = row
+    profiles = {(p["region"], p["name"]): p for p in players.get("players", [])}
     evidence = high_examples(players.get("players", []), {k[1] for k in selected})
     for key, row in selected.items():
         entry = {k: row[k] for k in ("name", "kind", "level", "coreIds", "rosterIds", "firstSeen",
@@ -95,6 +128,11 @@ def pick_players(source, prior, players, catalog, limit, priority=()):
         if row["kind"] == "variant":
             entry.update({k: row[k] for k in ("guide", "guideUrl", "original", "originalIds", "out", "into")
                           if k in row})
+        partners = recurring_partners(row, profiles)
+        if partners:
+            entry["partners"] = partners
+        if row["kind"] == "variant":
+            entry["compareSwapStars"] = True
         # A nearest board attached to a new lead is context, never its original or system.
         entry.update(id="players."+".".join(key[1]+key[0]), sourceKind="players",
                      examples=evidence.get(key[1], []),

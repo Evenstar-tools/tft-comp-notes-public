@@ -284,6 +284,11 @@ def summary(data):
                              proof("原盘 " + describe(pair["original"]), pair["original"]["url"]) + "，" +
                              proof("换后 " + describe(pair["variant"]), pair["variant"]["url"]) + "。" +
                              ("差距仍可能来自波动。" if uncertain else ""))
+        for item in row["tiers"][0]["comparisons"]:
+            if item["key"] in ("slot1", "slot2"):
+                lines.append("- 钻石以上 · " + item["label"] + "，" +
+                             proof("原盘 " + describe(item["original"]), item["original"]["url"]) + "，" +
+                             proof("换后 " + describe(item["variant"]), item["variant"]["url"]) + "。")
         evidence = [proof("原攻略", row.get("guideUrl")), exemplar(row, lead)]
         lines.append("- " + " · ".join(filter(None, evidence)))
         lines.append("")
@@ -315,6 +320,11 @@ def summary(data):
             if selected and min(m[3] for m in selected) >= 9 and len(selected) >= 3:
                 lines.append(f"- 该玩家这 {len(selected)} 局都在 9 级及以上结算。低人口出局需要另查。")
             lines.append("- " + study["note"])
+            if study.get("partners"):
+                controls = [proof(x["label"] + " " + describe(x), x["url"])
+                            for x in study["tiers"][0]["coreBreakdown"] if x["key"].startswith("partners")]
+                if controls:
+                    lines.append("- 钻石以上 · " + " · ".join(controls))
         lines.append("")
     if data["rounds"]:
         paired = sum(bool(r["paired"]) for r in data["rounds"])

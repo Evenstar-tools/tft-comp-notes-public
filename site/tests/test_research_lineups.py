@@ -162,6 +162,58 @@ class LineupTests(unittest.TestCase):
         self.assertEqual(levels, ["1,2,3,4,5,6,7,8", "9", "10"])
         self.assertEqual([item["key"] for item in items], ["low", "same", "higher"])
 
+    def test_partners_use_full_history_and_joint_coverage_without_changing_broad_core(self):
+        src = fixture()
+        def seat(index):
+            extras = "c" + ("d" if index < 8 else "") + ("e" if 2 <= index < 10 else "")
+            roster = "ab" + extras if index < 10 else "fgi"
+            return dict(matchId=str(index), ms=index, tier="MASTER", level=len(roster),
+                        placement=8 if index < 6 else 1, units=[{"id": uid} for uid in roster])
+        games = [seat(i) for i in range(28)]
+        player = dict(name="Test", region="XX", complete=True, total=28, games=10, matches=games[:10])
+        lead = dict(player_lead("new", "abcdefg", "ab", 5), players=[player])
+        profile = dict(player, matches=games)
+        report = dict(patch="19.2b", build="123", queue="1100", asOf=study.now(), results=[lead], players=[profile])
+        def pick():
+            return study.pick_players(src, {}, report, {"boards": []}, 1)["results"][0]
+        entry = pick()
+        self.assertEqual(entry["partners"]["ids"], ["c", "d"])
+        self.assertEqual(entry["partners"]["together"], 8)
+        candidate, _ = study.prepare(src, entry, [])
+        items = study.new_route_checks(src, candidate, "master")
+        self.assertEqual([i["key"] for i in items[-4:]], ["partners", "partnersLow", "partnersSame", "partnersHigh"])
+        self.assertEqual(items[-2]["units"], ["A", "B", "C", "D"])
+        self.assertEqual(items[0]["units"], ["A", "B"])
+        self.assertNotIn("level", parse_qs(urlsplit(items[-4]["url"]).query))
+        self.assertEqual(parse_qs(urlsplit(items[-1]["url"]).query)["level"], ["8,9,10"])
+        with self.assertRaisesRegex(ValueError, "复玩搭档"):
+            study.prepare(src, dict(entry, partners=dict(entry["partners"], ids=["a"])), [])
+        profile["complete"] = False
+        self.assertNotIn("partners", pick())
+
+    def test_one_for_one_equal_star_comparisons_are_additive_and_flag_mixed_quality(self):
+        src = fixture()
+        src.cost.update(a=4, b=4)
+        item, route = study.prepare(src, dict(original=list("abcdefg"), roster=list("abcdefh"),
+                                    core=list("abc"), compareSwapStars=True, sourceKind="players"), [board()])
+        def sample(units, key, title, **kw):
+            stars = kw.get("stars", {})
+            counts = [0]*8
+            place = (5 if "g" in units else 4) if not stars else (
+                (7 if "g" in units else 6) if 1 in stars.values() else (4 if "g" in units else 3))
+            counts[place-1] = 250 if stars else 500
+            return measure(counts, "", "", title)
+        src.study = Mock(side_effect=sample)
+        src.system = Mock(return_value=None)
+        row = study.tier_result(src, item, route, "diamond", "钻石以上")
+        self.assertEqual(row["variant"]["games"], 500)
+        self.assertEqual(row["core"]["games"], 500)
+        self.assertEqual([call.kwargs["stars"] for call in src.study.call_args_list if "stars" in call.kwargs],
+                         [dict(a=2, b=2, **{card: star}) for star in (1, 2) for card in ("h", "g")])
+        self.assertTrue(study.decide(dict(item, tiers=[row]))["holdForTwo"])
+        study.study_at(row, "slot2")["delta"] = -.2
+        self.assertEqual(study.decide(dict(item, tiers=[row]))["verdict"], "继续观察")
+
     def test_registered_tier_cannot_override_the_actual_members(self):
         src = fixture()
         participants = [dict(placement=i) for i in range(1, 9)]
