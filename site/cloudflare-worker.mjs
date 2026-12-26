@@ -1,9 +1,11 @@
 import { publicChanges } from "./pilot/public.mjs";
 import { cloudflareGuideRoutes, snapshot } from "./domain/cloudflare-reads.mjs";
 import routes from "./.home-guides/routes.json";
+import moved from "./.home-guides/redirects.json";
 import terms from "./.home-guides/terms.json";
 
 const guides = cloudflareGuideRoutes(routes);
+const redirects = new Map(moved);
 const searches = new Map(terms.map((term, i) => ["/api/search/common/" + encodeURIComponent(term), i]));
 
 export default {
@@ -17,7 +19,8 @@ export default {
       catch {return new Response("{}",{status:503,headers});}
     }
     if (env.ASSETS && !env.TFT_RENDERING) {
-      const path = snapshot(request, env, guides, searches);
+      const path = snapshot(request, env, guides, searches, redirects, url);
+      if (path instanceof Response) return path;
       if (path) {
         const asset = await env.ASSETS.fetch(new URL(path, request.url).href);
         if (asset.ok) {
