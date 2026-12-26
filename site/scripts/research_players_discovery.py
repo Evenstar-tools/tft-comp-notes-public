@@ -3,9 +3,10 @@
 from collections import Counter, defaultdict
 from itertools import combinations
 
-from research_players_source import HIGH, HOUR, stamp
+from research_players_source import HIGH, HOUR, millis, stamp
 from research_players_stats import (
-    brief, context, exact_evidence, first_seen, fixed, guide_url, latest_seen, route_traits, slots, stats, tiers, worn_items,
+    brief, context, exact_evidence, first_seen, fixed, guide_url, later_start, latest_seen,
+    route_traits, slots, stats, tiers, worn_items,
 )
 
 
@@ -140,6 +141,7 @@ def candidate(source, core, seed, players, refs, boards, original, history, prio
     first_lobbies = {g["matchId"] for g in attempts[0][1]}
     independent = [m for _, group in attempts[1:] for m in group if m["matchId"] not in first_lobbies]
     repeated = sum(len(group) >= 3 for _, group in attempts)
+    cutoff = millis(record["firstDetected"])
     stats_all = stats(games, placements=True)
     stats_exact = stats(exact, placements=True)
     representatives = examples(players, attempts, lambda m: fixed(m) == roster, roster)
@@ -176,7 +178,7 @@ def candidate(source, core, seed, players, refs, boards, original, history, prio
                firstSeen=record["firstSeen"], firstDetected=record["firstDetected"], latestSeen=latest_seen(games),
                playerCount=len(attempts), lobbies=len(distinct), repeatPlayers=repeated,
                active72h=stats([m for m in games if m["ms"] >= source.now - 72 * HOUR]),
-               afterDetection=stats([m for m in games if m["at"] > record["firstDetected"]]),
+               afterDetection=stats([m for m in games if later_start(m, cutoff)]),
                byTier=tiers(games), independent=stats(independent), exact=stats_exact,
                exactPlayers=exact_players, exactLobbies=exact_lobbies,
                exactRepeatPlayers=exact_repeats, exactExamples=representatives, exactEvidence=evidence,

@@ -33,7 +33,7 @@ function storyPage(){
     return pick("topic",t.id,t.title,badge(hint,decision?"blue":hint==="值得复核"?"good":["核对羁绊","有转复核"].includes(hint)?"warn":"")+esc(sub),faces(t.r.coreIds),t===active);
   }).join("");
   const intro=heading("今日选题",plural(coverage.players,"位玩家")+" · "+plural(coverage.records,"份战绩")+" · "+plural(studies.length,"项复核"),
-    button("tab","review","复查攻略","","right"));
+    (data.follow?button("revisit","","发现后复查"):"")+button("tab","review","复查攻略","","right"));
   return intro+split(tools,choices,active?story(active):empty("换个关键词或筛选条件"));
 }
 function swapDetails(item) {
@@ -60,7 +60,7 @@ function story(t){
     `<div class="row"><b>${esc(names(s.coreIds))}同场</b>${[firstTier,upper].map(([label,v])=>link(v.url,label+" "+mean(v.mean)+" · "+fmt(v.games)+" 席")).join("")}</div>`:"";
   const visibility=l?.inFrequencyGroups===false && l?.exactEvidence?.gm72Games>0?badge("未进同级高频组","warn"):"";
   const first=`<div class="panel">${head}${storyHeadline(t)}<p class="intro">${esc(advice)}</p>${labels}${lineup(r.rosterIds,t.kind==="variant"?(r.intoIds||r.into.map(idOf)):[])}
-    ${swapDetails(r)}${times}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
+    ${swapDetails(r)}${times}${l?revisit(l):""}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
   return first+(l?memberPanel(l):"")+(s?studyPanel(s):"")+(l?leadContext(l)+byPlayerPath(l):"")+evidencePanel(s,l);
 }
 function frequencyBox(l,visibility){

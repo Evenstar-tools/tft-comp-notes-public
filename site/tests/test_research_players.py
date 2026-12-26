@@ -12,6 +12,7 @@ from research_players import compare_frequency, early_boards, match_scope, publi
 from research_players_discovery import account, candidate, discover
 from research_players_source import Source, neutral_games, paired_lp, profile_url, stamp
 from research_players_stats import context, fixed, stats, tiers, worn_items
+from research_recheck import compare_lead, seats_since
 
 NOW = 1_798_200_000_000
 
@@ -35,6 +36,34 @@ def game(i, place, roster="abcdefg"):
     return dict(matchId=f"KR_{i}", ms=ms, at=stamp(ms), tier="MASTER", placement=place,
                 level=len(roster), lp=None, url=f"fixture/{i}", duration=1200,
                 units=[dict(id=k, stars=2, items=["X","X"] if k in "ad" else []) for k in roster])
+
+
+class RecheckTest(unittest.TestCase):
+    def test_ignore_games_already_underway_and_conflicting_seats(self):
+        before, boundary, eligible, missing, duplicate, lower = [game(i,2) for i in (89,90,91,92,93,94)]
+        missing.pop("duration")
+        lower["tier"] = "DIAMOND"
+        multiple = [{"games": [before, boundary, eligible, missing, duplicate, lower]},
+                    {"games": [duplicate.copy(), game(93,4), game(101,3)]}]
+        picked = seats_since(multiple, NOW - 30 * 60000, NOW)
+        self.assertEqual([(m["matchId"],m["placement"]) for _,m in picked], [("KR_91",2),("KR_93",4)])
+
+    def test_first_in_panel_repeat_and_full_board_are_independent(self):
+        p = dict(name="Example#abc", region="KR")
+        newcomer = dict(name="Example#abc", region="JP1")
+        lead = dict(id="abc", coreIds=list("abc"), rosterIds=list("abcdefg"),
+                    route=dict(players=[p], seedIds=list("abcd"), traitIds=["trait"]))
+        same = dict(game(101,1), traits=["trait"])
+        different = dict(game(102,8,"abcdhij"), traits=["trait"], matchId="JP1_102")
+        other = game(103,3)
+        rows = [(p,same), (newcomer,different), (p,other), (p,game(104,7,"abcdef"))]
+        row = compare_lead(lead,rows)
+        self.assertEqual((row["core"], row["route"], row["exact"]), (4,2,2))
+        self.assertEqual((row["known"],row["first"],row["players"]), (1,1,2))
+        self.assertEqual([(x["exact"],x["repeat"]) for x in row["evidence"]],
+                         [(True,True),(False,False),(True,False)])
+        self.assertEqual(row["evidence"][1]["place"],8)
+        self.assertIn("?match=KR_101",row["evidence"][0]["url"])
 
 
 class PublicSourceTest(unittest.TestCase):

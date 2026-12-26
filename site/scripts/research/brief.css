@@ -173,3 +173,11 @@ table.loadout tr td:last-child{white-space:normal}
 dialog .checklist .check-unit{display:flex;align-items:center;gap:8px;border-radius:6px;padding:8px;border:1px solid var(--rule);cursor:pointer}
 dialog .checklist input{width:16px;margin:0;accent-color:var(--accent)}
 .check-unit:has(:checked){background:var(--accentbg);border-color:var(--accent)}
+.follow-anchor{margin:10px 0}
+.follow-entry,.follow-game{padding:12px 0;display:grid;gap:6px;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.follow-entry{margin-top:8px}
+.follow-game{font-size:14px}
+.follow-entry summary,.follow-anchor summary{font-size:14px;line-height:1.65}
+.follow-entry .link{font-weight:650;min-height:28px}
+.follow-entry details,.follow-anchor details{margin:0}
+.follow-game:last-child{padding-bottom:0}

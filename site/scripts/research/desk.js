@@ -38,6 +38,11 @@ function proofText(t) {
   if(lead){
     lines.push("高分库内最早 "+time(lead.firstSeen)+"，完整盘最早 "+time(lead.exactFirstSeen)+"，首轮发现 "+time(lead.firstDetected));
     lines.push(names(lead.coreIds)+" 同场 "+lead.games+" 席，完整盘 "+lead.exact.games+" 席、"+lead.exactPlayers+" 人。");
+    const follow=followById.get(lead.id);
+    if(follow?.evidence.length){
+      lines.push("复查至 "+time(data.follow.asOf)+" · "+followLabel(follow)+"（可重叠）");
+      for(const e of follow.evidence.slice(0,8))lines.push(e.name+" 第"+e.place+"名 "+e.url);
+    }
     const p=lead.exactExamples?.[0];
     if(p)lines.push(p.name+" "+p.games+"/"+p.total+" 局完整盘　"+playerGame(p,p.firstMatchId));
   }
@@ -200,6 +205,8 @@ document.addEventListener("click",event=>{
     case "theme":{
       const mode=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(mode);writeStore("tft-report-theme",mode);return;
     }
+    case "revisit":return showSheet("发现后复查",followSheet());
+    case "selectLead":return switchTopic(topicById.get(v));
     case "draft":return draft(v);
     case "queue":return queueBoard(v.split(","));
     case "exportQuery":return exportQuery();

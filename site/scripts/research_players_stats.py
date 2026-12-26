@@ -10,6 +10,12 @@ COMPONENTS = {"暴风之剑", "暴风大剑", "反曲之弓", "无用大棒", "�
               "巨人腰带", "拳套", "金铲铲", "金锅锅", "金铲铲冠冕", "金锅铲冠冕", "金锅锅冠冕"}
 
 
+def later_start(game, checkpoint):
+    """Conservative lower bound, so a match underway at discovery cannot count."""
+    seconds = game.get("duration")
+    return bool(seconds and seconds > 0 and game["ms"] - seconds * 1000 > checkpoint)
+
+
 def worn_items(unit):
     """Count committed non-component slots. Keep the full source list for viewing."""
     items = unit["items"]

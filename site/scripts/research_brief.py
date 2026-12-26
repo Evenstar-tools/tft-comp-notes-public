@@ -136,7 +136,7 @@ def compress_players(source, gear_names):
         item["matches"] = [[m["matchId"], m["at"], m["placement"], m["level"], m["tier"],
                             [u["id"] for u in m["units"]], m.get("buildSource"),
                             [[u["stars"], *[gear_names.setdefault(i,len(gear_names)) for i in u["items"]]]
-                             for u in m["units"]]] for m in p["matches"]]
+                             for u in m["units"]], m.get("duration")] for m in p["matches"]]
         item["specialties"] = [subset(k,"id coreIds games placements") for k in p.get("specialties", [])]
         players.append(item)
     return players
@@ -240,6 +240,26 @@ def first_game(players, text):
     return proof(f"{text} · {p['name']} {time_of(p['firstSeen']):%m/%d %H:%M}", url)
 
 
+def revisit_summary(follow, leads):
+    by_id = {lead["id"]:lead for lead in leads}
+    lines = [f"## 发现后复查 · {time_of(follow['asOf']):%m/%d %H:%M}", "",
+             f"沿用原批可读玩家 {follow['public']}/{follow['requested']} 人。"
+             f"有 {follow['active']} 人新增可核战绩，共 {follow['games']} 席、{follow['tables']} 桌。"
+             f"另有 {follow['unverified']} 席未核实，已排除。首见限于本批玩家的原窗口，复查结果不计入原样本。", ""]
+    for row in follow["results"]:
+        lead = by_id[row["id"]]
+        if lead["kind"] == "known" or not row["evidence"]:
+            continue
+        sample = max(row["evidence"], key=lambda r:(r["exact"],r["route"],r["at"]))
+        label_for_match = sample["name"] + " 第" + str(sample["place"]) + "名"
+        lines.append(f"- {safe_markdown(label(lead))} · 同打法 {row['route']} 席，"
+                     f"原玩家 {row['known']} 人，本次首见 {row['first']} 人。"
+                     f"完整盘 {row['exact']} 席。{proof(label_for_match, sample['url'])}")
+    if len(lines) == 3:
+        lines.append("原批库外候选和换卡样板未见同打法或同级完整盘。")
+    return lines + [""]
+
+
 def summary(data):
     cover, studies = data["coverage"], data["studies"]
     lines = [f"# 云顶笔记 · 站主早报 {data['patch']}", "",
@@ -249,7 +269,11 @@ def summary(data):
              f"复核 {len(studies)} 张棋盘，检查 {len(data['history']['review'])} 套攻略。"
              f"同桌另取 {len(data['env']['tables']):,} 个完整对局。各口径有重叠。",
              f"可比的已收录盘中，{sum(bool(x.get('shortlistedAt')) for x in data['leaders'])} 张有收录前的选题记录，"
-             f"{sum(not x.get('shortlistedAt') for x in data['leaders'])} 张只有事后查到的早期战绩。", "", "## 优先复核", ""]
+             f"{sum(not x.get('shortlistedAt') for x in data['leaders'])} 张只有事后查到的早期战绩。", ""]
+    follow = data.get("follow")
+    if follow:
+        lines += revisit_summary(follow, data["leads"])
+    lines += ["## 优先复核", ""]
     if not any(row["verdict"] in ("值得复核", "有转复核", "核对羁绊") for row in studies):
         lines += ["本批暂无优先变阵。", ""]
     def priority(row):
@@ -454,7 +478,9 @@ def main():
     parser.add_argument("--studies", type=Path, help="已有专项报告，默认 root/studies/report.json")
     parser.add_argument("--also", action="append", type=Path, default=[], help="同构建的额外专项报告，按原查询分开显示")
     parser.add_argument("--rounds", type=Path, help="经复核的真实回合记录")
-    parser.add_argument("--collect", choices=("refresh","resume"), help="显式重采或接续，默认不联网")
+    sampling = parser.add_mutually_exclusive_group()
+    sampling.add_argument("--collect", choices=("refresh","resume"), help="显式重采或接续，默认不联网")
+    sampling.add_argument("--recheck", choices=("refresh","resume","offline"), help="固定原批玩家，只看截点后新开的局")
     parser.add_argument("--input", type=Path, help="追加研究名单，需与 --collect 同用")
     parser.add_argument("--priority", action="append", default=[], help="优先复查的玩家线索 ID，可重复")
     parser.add_argument("--tables", type=int, default=240)
@@ -471,6 +497,11 @@ def main():
     elif args.input or args.priority:
         parser.error("选取名单只在显式采集时生效")
     data = package(root,args.studies or root / "studies/report.json",args.rounds,args.also)
+    if args.recheck:
+        from research_recheck import recheck
+        data["follow"] = recheck(root, args.recheck, args.tables)
+        if data["follow"]["start"] != data["asOf"]:
+            raise ValueError("原批在复查期间发生变化，保留已有结果")
     if args.rounds:
         copy_round_images(data["rounds"], args.rounds.parent, out)
     html, markdown = render(data), summary(data)
