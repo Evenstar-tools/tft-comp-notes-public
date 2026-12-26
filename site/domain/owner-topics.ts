@@ -5,9 +5,13 @@ export const topicStates = ["继续观察", "试写新阵", "补充变阵", "修
 export type TopicLink = { uid: string; revision: number; field: string };
 export type TopicSummary = {
   uid: string; revision: number; updated: number; build: string; source: string;
+  signal?: "新发现" | "补战绩" | null; observed?: number | null;
   title: string; status: string; board: string | null; progress: "草稿" | "已发布" | "已改稿" | null;
 };
-export type SavedTopic = TopicSummary & { doc: InboxSource };
+export type SavedTopic = TopicSummary & { doc: InboxSource; auto?: {
+  change: string; info: string; matches: string[];
+  samples: {at:number;channel:string;proof:string}[];
+} };
 
 // An explicit, editable preview. Keep the owner's text and decision. A linked
 // board can only change its public prose in the board editor.

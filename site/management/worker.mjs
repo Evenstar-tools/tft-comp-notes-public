@@ -6,6 +6,9 @@ import { collect, queryFor, drain } from "./sample.mjs";
 import {createGuide,createdList,createdBoard} from "./authored.mjs";
 import { homeState,saveHome } from "./home.mjs";
 import { topics,saveTopic,discoveries } from "./inbox.mjs";
+import { acceptScout, lastRuns } from "./topic-sync.mjs";
+import { refreshTopics } from "./topic-refresh.mjs";
+import { requireDailyJob } from "./daily-delivery.mjs";
 import schema from "../pilot/schema.sql";
 
 let initialized;
@@ -41,6 +44,16 @@ async function route(req,env,ctx) {
       throw new Problem(404,"找不到该页面。");
     return serve(req,env,path.startsWith("/guides/")||path==="/");
   }
+  if(path==="/api/inbox/daily"){
+    if(env.WRITES_DISABLED==="1"||env.TOPIC_SYNC_DISABLED==="1")throw new Problem(503,"选题同步暂停。");
+    await requireDailyJob(req);
+    const raw=await body(req,384000);
+    await ready(env);
+    const [config,{patch}]=await Promise.all([source(env,"authoring"),source(env,"refresh-window")]);
+    await acceptScout(env.DB,config,patch,raw);
+    // The runner never receives private counts, board IDs, or editorial state.
+    return new Response(null,{status:204,headers:{"Cache-Control":"private, no-store"}});
+  }
   await ready(env);
   const auth=await authenticate(req,env);
   if(auth instanceof Response)return auth;
@@ -51,7 +64,8 @@ async function route(req,env,ctx) {
     if(req.method==="GET"){
       if(inbox[1]==="collect")return json(await discoveries(config));
       if(inbox[1])return json(await topics(env.DB,config.edition,inbox[1]));
-      return json({edition:config.edition,build:config.build,names:config.names,rows:await topics(env.DB,config.edition)});
+      const [rows,sync]=await Promise.all([topics(env.DB,config.edition),lastRuns(env.DB,config.edition,config.build)]);
+      return json({edition:config.edition,build:config.build,names:config.names,rows,sync});
     }
     if(!inbox[1] && req.method==="POST" && env.WRITES_DISABLED!=="1")
       return json(await saveTopic(env.DB,config,await body(req,384000)));
@@ -122,6 +136,9 @@ export default {
   async scheduled(_event,env){
     if(env.WRITES_DISABLED==="1")return;
     await ready(env);
-    await drain(env.DB);
+    const results=await Promise.allSettled([drain(env.DB),
+      env.TOPIC_SYNC_DISABLED!=="1"&&refreshTopics(env.DB,file=>source(env,file))]);
+    if(results[0].status==="rejected")throw Error("发布战绩重采未完成");
+    if(results[1].status==="rejected")throw Error("选题同步未完成，下轮续查");
   }
 };

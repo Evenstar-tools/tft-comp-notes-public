@@ -1,9 +1,13 @@
 import { Problem } from "../pilot/storage.mjs";
 import { cleanTopic, publicSentence } from "../domain/owner-topics.ts";
 import { inboxSources } from "../domain/owner-inbox-sources.ts";
+import { evidenceFor } from "./topic-sync.mjs";
 
 const stale = () => new Problem(409, "选题或草稿已更新，请重新打开核对。");
 const columns = `t.uid,t.revision,t.build,t.updated,t.source,t.board,
+  (SELECT MAX(e.stamp) FROM topic_evidence e WHERE e.uid=t.uid) AS observed,
+  (SELECT CASE WHEN e.fresh=1 THEN '新发现' ELSE '补战绩' END FROM topic_evidence e
+    WHERE e.uid=t.uid AND t.updated<=e.received ORDER BY e.stamp DESC,e.received DESC LIMIT 1) AS signal,
   json_extract(t.doc,'$.title') AS title,json_extract(t.doc,'$.status') AS status,
   CASE WHEN t.board IS NULL THEN NULL
     WHEN COALESCE(json_extract(f.body,'$.boards."'||t.board||'".version'),0)<=t.staged THEN '草稿'
@@ -15,9 +19,11 @@ export async function topics(db, edition, uid) {
   if (uid) {
     const row = await db.prepare("SELECT "+columns+",t.doc"+joined+" AND t.uid=?").bind(edition,uid).first();
     if (!row) throw new Problem(404,"找不到选题。");
-    return {...row,doc:JSON.parse(row.doc)};
+    const doc=JSON.parse(row.doc);
+    const evidence=row.observed?await db.prepare("SELECT stamp,channel,evidence FROM topic_evidence WHERE uid=? ORDER BY stamp DESC,channel").bind(uid).all():null;
+    return {...row,doc,auto:evidenceFor(evidence?.results??[],doc)};
   }
-  const rows = await db.prepare("SELECT "+columns+joined+" ORDER BY t.updated DESC,t.uid").bind(edition).all();
+  const rows = await db.prepare("SELECT "+columns+joined+" ORDER BY (signal='新发现') DESC,CASE WHEN signal IS NULL THEN t.updated ELSE observed END DESC,t.updated DESC,t.uid").bind(edition).all();
   return rows.results;
 }
 

@@ -6,6 +6,7 @@ import {chromium} from "playwright";
 import {Miniflare,convertV4MiniflareOptions} from "miniflare";
 import {checkEditedBoardOnHome} from "../pilot/guest-home-check.mjs";
 import {assets} from "../pilot/runtime.mjs";
+import { dailyFixture, testDelivery } from "./daily-fixture.mjs";
 
 const folder="out/management/qa";
 await mkdir(folder,{recursive:true});
@@ -29,7 +30,8 @@ const common={modules:true,compatibilityDate:"2026-12-20"};
 const local=assets(false,"dist/client");
 await readFile("dist/client/_tft/source/index.json");
 const ui=assets(false,"out/management/assets");
-const {edition,build}=JSON.parse(await readFile("dist/client/_tft/source/authoring.json","utf8"));
+const {edition,build,names}=JSON.parse(await readFile("dist/client/_tft/source/authoring.json","utf8"));
+const fixture=process.argv.includes("--fixture")?await dailyFixture():null;
 const calls=[];
 const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
   {...common,name:"guest",modulesRoot,modules,bindings,compatibilityFlags:built.compatibility_flags??[],
@@ -45,6 +47,7 @@ const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
     }},
     outboundService:async req=>{
       const u=new URL(req.url);
+      if(fixture&&u.href==="https://token.actions.githubusercontent.com/.well-known/jwks")return Response.json(fixture.jwks);
       if(u.origin==="https://raw.githubusercontent.com"&&process.argv.includes("--fixture")){
         assert.equal(req.method,"GET");assert.equal(u.search,"");assert.ok(!req.headers.has("cookie"));
         assert.match(u.pathname,/^\/Evenstar-tools\/tft-comp-notes-public\/main\/site\/data\/(lineup-discoveries|comp-trends)\.json$/);
@@ -283,6 +286,12 @@ try {
     assert.doesNotMatch(JSON.stringify(await read()),/私有|owner\.other|match=TEST_12/);
     assert.deepEqual(errors,[]);
     console.log("Owner-only collection, topic review, append, new guide, publication and rollback passed");
+    const {patch}=JSON.parse(await readFile("dist/client/_tft/source/refresh-window.json","utf8"));
+    const published=await read();
+    await testDelivery(admin,fixture,patch,names,doc.roster,owner);
+    assert.deepEqual(await read(),published);
+    assert.deepEqual(errors,[]);
+    console.log("Owner inbox signed delivery, concurrent save and visitor isolation passed");
   }
   console.log("Guest data, search, history and isolation passed");
 }catch(e){

@@ -15,6 +15,13 @@
 .pilot .topic-menu button:not(.btn)[aria-current=true] {background:var(--panel);border-color:var(--line);box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
 .topic-menu button span {display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
 .topic-menu em {font-style:normal}
+.topic-menu em b {margin-left:8px;color:var(--accent);font-weight:600}
+.topic-sync {display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;padding:3px 16px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.topic-sync+.topic-menu {margin-top:7px}
+.topic-auto {display:grid;gap:7px;margin-bottom:12px}
+.topic-auto summary {cursor:pointer;color:var(--accent);font-size:14px}
+.topic-auto details[open]>div {margin:8px 0}
+.pilot .topic-pane .topic-auto strong {color:var(--text);font-size:14px}
 .topic-pane,.release-copy {padding:20px 24px;display:flex;flex-direction:column;gap:16px}
 .pilot .owner-topics .topic-back {display:none}
 .topic-empty {margin:auto;display:grid;gap:8px;justify-items:center;text-align:center}
@@ -38,6 +45,9 @@
 .pilot .topic-pane label,.topic-pane strong,.topic-copy strong {font-size:15px}
 .topic-evidence {border-top:1px solid var(--line);padding-top:8px}
 .topic-evidence>div:first-child {display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.topic-manual {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.topic-manual button {margin-left:auto}
+.topic-auto+.topic-manual:not(:empty) {border-top:1px solid var(--line);padding-top:10px}
 .pilot .topic-evidence button:not(.btn) {color:var(--accent);font-size:14px}
 .topic-proof {font-size:14px;line-height:1.65;color:var(--muted)}
 .pilot .topic-proof p+p {margin-top:5px}

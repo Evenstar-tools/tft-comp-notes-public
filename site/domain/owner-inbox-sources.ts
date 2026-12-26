@@ -147,7 +147,7 @@ function discovery(row: Row, data: Row, names: Config["names"]): InboxSource {
   };
 }
 
-function trends(data: Row, config: Config): InboxSource[] {
+function trends(data: Row, config: Config, allRecent = false): InboxSource[] {
   // This archive spans patches. The top-level build is the initial one, not the active batch.
   const edition = str(data.seasonId).match(/^s\d+-(?:live|pbe)(?=-|$)/)?.[0];
   check(data.version === 1 && edition === config.edition && edition.endsWith("-live") && data.scope === "international" &&
@@ -159,33 +159,52 @@ function trends(data: Row, config: Config): InboxSource[] {
   const latest = batches[0];
   const recent = batches.filter(b => b.patch === latest.patch && b.model === latest.model && b.rank === latest.rank &&
     b.windowDays === latest.windowDays && Date.parse(date(latest.capturedAt)) - Date.parse(date(b.capturedAt)) < 7 * 86400000);
-  const batch = recent.find(b => events.some(e => e.batchId === b.id));
-  if (!batch) return [];
-  const saved = date(batch.capturedAt), patch = str(batch.patch), rank = str(batch.rank);
-  check(edition === "s" + patch.split(".")[0] + "-live" && (!data.set || data.set === "TFTSet" + patch.split(".")[0]), wrongVersion);
-  check(/^\d+$/.test(numberId(batch.model)) && str(batch.id));
-  const url = meta(batch.sourceUrl ?? data.sourceUrl, patch);
-  check(url, "缺少有效的 MetaTFT 趋势链接。");
-  const source = new URL(url);
-  if (str(batch.statsUrl).startsWith("https://api-hc.metatft.com/tft-comps-api/comps_stats?")) {
-    const q = new URL(str(batch.statsUrl)).searchParams;
-    for (const name of ["queue", "patch", "b_patch", "days", "rank"]) if (q.has(name)) source.searchParams.set(name, q.get(name)!);
-  }
-  return events.filter(e => e.batchId === batch.id).map(e => {
-    const cluster = numberId(e.clusterId);
-    check(/^\d+$/.test(cluster) && str(e.name));
-    const id = ["trend", batch.model, cluster, e.kind].join(".");
-    const first = recent.findLast(b => events.some(x => x.batchId === b.id && numberId(x.clusterId) === cluster && x.kind === e.kind));
-    const line = sample("体系 " + cluster, { games: e.games, mean: e.mean, url: source.href }, patch);
-    check(line, "趋势的版本、战绩或来源不正确。");
-    // The manager's board picker resolves both published slugs and stable section / board IDs.
-    const target = guide(e.href) || guide("/guides/" + str(e.sectionId) + "?team=" + str(e.teamId));
-    return {
-      id, title: (e.kind === "new" ? "待核线索 · " : "打法变化 · ") + str(e.name),
-      status: topicStates[0], text: "", internal: str(e.reason), saved, target, roster: [],
-      proof: [patch + " · 近期首次发现 " + date(first?.capturedAt), "本批 " + saved + (rank ? " · " + rankLabel(rank) : ""), line].join("\n"),
-    };
+  const active = recent.filter(b => events.some(e => e.batchId === b.id));
+  // The manual picker shows one batch. A catch-up after downtime must not drop
+  // intervening discoveries. Each item retains its own observation time.
+  const selected = allRecent ? active : active.slice(0,1);
+  return selected.flatMap(batch => {
+    const saved = date(batch.capturedAt), patch = str(batch.patch), rank = str(batch.rank);
+    check(edition === "s" + patch.split(".")[0] + "-live" && (!data.set || data.set === "TFTSet" + patch.split(".")[0]), wrongVersion);
+    check(/^\d+$/.test(numberId(batch.model)) && str(batch.id));
+    const url = meta(batch.sourceUrl ?? data.sourceUrl, patch);
+    check(url, "缺少有效的 MetaTFT 趋势链接。");
+    const source = new URL(url);
+    if (str(batch.statsUrl).startsWith("https://api-hc.metatft.com/tft-comps-api/comps_stats?")) {
+      const q = new URL(str(batch.statsUrl)).searchParams;
+      for (const name of ["queue", "patch", "b_patch", "days", "rank"]) if (q.has(name)) source.searchParams.set(name, q.get(name)!);
+    }
+    return events.filter(e => e.batchId === batch.id).map(e => {
+      const cluster = numberId(e.clusterId);
+      check(/^\d+$/.test(cluster) && str(e.name));
+      const id = ["trend", batch.model, cluster, e.kind].join(".");
+      const first = recent.findLast(b => events.some(x => x.batchId === b.id && numberId(x.clusterId) === cluster && x.kind === e.kind));
+      const line = sample("体系 " + cluster, { games: e.games, mean: e.mean, url: source.href }, patch);
+      check(line, "趋势的版本、战绩或来源不正确。");
+      // The manager's board picker resolves both published slugs and stable section / board IDs.
+      const target = guide(e.href) || guide("/guides/" + str(e.sectionId) + "?team=" + str(e.teamId));
+      return {
+        id, title: (e.kind === "new" ? "待核线索 · " : "打法变化 · ") + str(e.name),
+        status: topicStates[0], text: "", internal: str(e.reason), saved, target, roster: [],
+        proof: [patch + " · 近期首次发现 " + date(first?.capturedAt), "本批 " + saved + (rank ? " · " + rankLabel(rank) : ""), line].join("\n"),
+      };
+    });
   });
+}
+
+export function recentTrendTopics(raw: unknown, config: Config, latestId: string): InboxSource[] {
+  check(object(raw));
+  const selected=rows(raw.batches).find(b=>b.id===latestId&&b.build===config.build);
+  check(selected,wrongVersion);
+  const batches=rows(raw.batches).filter(b=>b.build===config.build&&b.patch===selected.patch&&
+    b.model===selected.model&&b.rank===selected.rank&&b.windowDays===selected.windowDays&&
+    Date.parse(date(b.capturedAt))<=Date.parse(date(selected.capturedAt)));
+  const unique=new Map<string,InboxSource>();
+  for(const item of trends({...raw,batches},config,true)){
+    const key = item.id + "|" + item.saved;
+    if (!unique.has(key)) unique.set(key,cleanTopic(item,config.names));
+  }
+  return [...unique.values()];
 }
 
 // A saved report is a self-contained HTML file. Read only its embedded JSON;

@@ -12,9 +12,15 @@ type Context = {
   request: (path: string, body?: unknown) => Promise<any>; boards: BoardInfo[];
   open: (board: BoardInfo) => void; close: () => void;
 };
-type Config = { edition: string; build: string; names: Record<string,string>; rows: TopicSummary[] };
+type SyncRun = {channel:string;stamp:number;total:number;added:number};
+type Config = { edition: string; build: string; names: Record<string,string>; rows: TopicSummary[]; sync:SyncRun[] };
+const batchTime=(stamp:number)=>new Date(stamp).toLocaleString("zh-CN",{
+  month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Shanghai",hour12:false
+});
 const errorText = (e: unknown) => e instanceof Error ? e.message : "连接失败，请重试。";
-const dateLabel = (date: string | number) => new Date(date).toLocaleDateString("zh-CN",{month:"numeric",day:"numeric",timeZone:"Asia/Shanghai"});
+const localDate = (date: string | number) => new Date(typeof date==="string"&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(date)
+  ? date.replace(" ","T")+":00+08:00" : date);
+const dateLabel = (date: string | number) => localDate(date).toLocaleDateString("zh-CN",{month:"numeric",day:"numeric",timeZone:"Asia/Shanghai"});
 const proofTime=(line:string)=>line.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)/g,d=>{
   const time=new Date(d);
   return isNaN(+time)?d:time.toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Shanghai"})+" 北京时间";
@@ -29,7 +35,7 @@ function Roster({units}:{units:string[]}){
   })}</div> : null;
 }
 
-function Evidence({proof,hasRoster,change}:{proof:string;hasRoster:boolean;change?:string}){
+function Evidence({proof,hasRoster,change}:{proof:string;hasRoster?:boolean;change?:string}){
   const lines=proof.split("\n").filter(line=>line&&line!==change&&!(hasRoster&&/^(?:\d+ 级样板|完整盘名单)　/.test(line)));
   return <div className="topic-proof">{lines.map((line,i)=><p key={i}>{line.split(/(https:\/\/[^\s]+)/g).map((part,k)=>{
     if(k%2===0)return proofTime(part);
@@ -39,6 +45,21 @@ function Evidence({proof,hasRoster,change}:{proof:string;hasRoster:boolean;chang
     const match=part.includes("/player/");
     return <a key={k} href={part} target="_blank" rel="noreferrer">{match?"看战绩":"看数据"}<ExternalLink/></a>;
   })}</p>)}</div>;
+}
+
+function AutomaticEvidence({auto}:{auto:NonNullable<SavedTopic["auto"]>}){
+  const [latest,...earlier]=auto.samples;
+  const label=(channel:string)=>channel==="scout"?"高分复核":channel==="trend"?"阵容趋势":"固定名单";
+  return <div className="topic-auto">
+    {latest&&<><strong>{label(latest.channel)} · {batchTime(latest.at)}</strong><Evidence proof={latest.proof}/></>}
+    {auto.info&&<Evidence proof={auto.info}/>}
+    {!!auto.matches.length&&<Evidence proof={auto.matches.slice(0,3).join("\n")}/>}
+    {auto.matches.length>3&&<details><summary>其余 {auto.matches.length-3} 条战绩</summary>
+      <Evidence proof={auto.matches.slice(3).join("\n")}/></details>}
+    {!!earlier.length&&<details><summary>此前 {earlier.length} 批</summary>
+      {earlier.map(s=><div key={s.channel+s.at}><strong>{label(s.channel)} · {batchTime(s.at)}</strong><Evidence proof={s.proof}/></div>)}
+    </details>}
+  </div>;
 }
 
 function MergeTopic({topic,boards,open,request,close}:Context&{topic:SavedTopic}){
@@ -224,9 +245,10 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     return step==="new"?<NewGuide {...props} initial={[]} topic={item} close={previous}/>:
       <MergeTopic {...props} topic={item} close={previous}/>;
   }
-  const menu=batch?.map(d=>({key:d.id,title:d.title,status:taken.has(d.id)?"已收录":d.status,sub:d.saved,active:d.id===doc?.id}))??
-    config?.rows.map(r=>({key:r.uid,title:r.title,status:r.progress??r.status,sub:r.updated,active:r.uid===item?.uid}))??[];
-  const options=menu.filter(m=>!term||[m.title,m.status].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
+  const menu=batch?.map(d=>({key:d.id,title:d.title,status:taken.has(d.id)?"已收录":d.status,sub:d.saved,active:d.id===doc?.id,signal:null}))??
+    config?.rows.map(r=>({key:r.uid,title:r.title,status:r.progress??r.status,sub:r.signal&&r.observed?r.observed:r.updated,active:r.uid===item?.uid,
+      signal:r.build===config.build?r.signal:null}))??[];
+  const options=menu.filter(m=>!term||[m.title,m.status,m.signal].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   const choose=(id:string)=>{
     if(!leave())return;
     void run(async()=>{
@@ -243,8 +265,10 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     if(JSON.stringify(combined)===JSON.stringify(saved.doc)){say("原稿已有这些资料");return}
     edit(combined);say("已补到原稿，核对后保存");
   }
-  const matches=new Set(doc?.proof.match(/https:\/\/www\.metatft\.com\/player\/[a-z0-9]+\/[^/?\\\s]+\?match=[a-z0-9]+_\d+/gi)).size;
-  const change=doc?.proof.match(/^下[^\n]{1,45}[，,]上[^\n]{1,45}$/m)?.[0];
+  const auto=item?.auto;
+  const editProof=doc&&!frozen&&<button onClick={()=>note(!writeProof)}>{writeProof?"查看链接":doc.proof?"编辑依据":"添加依据"}</button>;
+  const matches=new Set(doc?.proof.match(/https:\/\/www\.metatft\.com\/player\/[a-z0-9]+\/[^/?\\\s]+\?match=[a-z0-9]+_\d+/gi)).size+(auto?.matches.length??0);
+  const change=doc?.proof.match(/^下[^\n]{1,45}[，,]上[^\n]{1,45}$/m)?.[0]||auto?.change;
   const none=!menu.length;
   const title=batch?"收录预览":"选题箱";
   return <Panel title={title} dirty={dirty} busy={busy} leaving={leaving} close={close} className={"owner-topics"+(detail?" topic-reading":"")} footer={<>
@@ -275,16 +299,20 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
           const input=e.target.files?.[0]; e.target.value=""; if(input)void run(()=>review(input));
         }}/>
       </div>}
+      {!batch&&config?.sync?.map(run=><div className="topic-sync" key={run.channel}>
+        <span>{run.channel==="scout"?"高分复核":run.channel==="exact"?"完整盘":"趋势"} {batchTime(run.stamp)}</span>
+        <span>{[run.added&&"新增 "+run.added,run.total>run.added&&"补充 "+(run.total-run.added)].filter(Boolean).join(" · ")||"无新增"}</span>
+      </div>)}
       <div className="topic-menu">
         {options.map(m=><button key={m.key} aria-current={m.active} onClick={()=>choose(m.key)} disabled={busy}>
-          <strong>{m.title}</strong><span><em>{m.status}</em>{dateLabel(m.sub)}</span>
+          <strong>{m.title}</strong><span><em>{m.status}{m.signal&&<b>{m.signal}</b>}</em>{dateLabel(m.sub)}</span>
         </button>)}
         {!busy&&!options.length&&<small>{none?"暂无选题":"没有匹配的选题"}</small>}
       </div>
     </div>
     <div className="topic-pane" ref={pane}>
       {!doc?<div className="topic-empty"><h2>{busy?"正在读取…":"还没有选题"}</h2>
-        {!busy&&writable&&<p>从阵容发现选一套，或导入早报和选题备份。</p>}</div>:
+        {!busy&&writable&&<p>日更后自动收录，也可新建手记。</p>}</div>:
       <>
         <button className="topic-back" type="button" disabled={busy} onClick={()=>{if(dirty)back();else showDetail(false)}}><ArrowLeft/>选题列表</button>
         {batch||archived?<div className="topic-meta"><h2>{doc.title}</h2><b>{doc.status}</b></div>:
@@ -295,20 +323,23 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
           </select>
         </div>}
         <Roster units={doc.roster}/>
-        {(change||bound||matched||doc.proof)&&<div className="topic-origin">
-          <div>{change?<strong>{change}</strong>:!bound&&!matched&&doc.proof&&<small>{dateLabel(doc.saved)} · {doc.roster.length?"完整名单":"待核名单"}</small>}
+        {(change||bound||matched||doc.proof||auto)&&<div className="topic-origin">
+          <div>{change?<strong>{change}</strong>:!bound&&!matched&&(doc.proof||auto)&&<small>{dateLabel(doc.saved)} · {doc.roster.length?"完整名单":"待核名单"}</small>}
             {(bound||matched)&&<small>{bound?"关联攻略":"原攻略"}　{(bound||matched)?.title} · {(bound||matched)?.name}</small>}</div>
-          {doc.proof&&<button type="button" onClick={()=>{evidence.current?.focus({preventScroll:true});evidence.current?.scrollIntoView({block:"start"})}}>
+          {(doc.proof||auto)&&<button type="button" onClick={()=>{evidence.current?.focus({preventScroll:true});evidence.current?.scrollIntoView({block:"start"})}}>
             {matches?matches+" 条战绩":"查依据"}<ArrowDown/></button>}
         </div>}
         {(doc.text||!frozen)&&<label>玩家文案<textarea rows={2} aria-label="玩家文案" disabled={frozen||!!item?.board} value={doc.text} maxLength={4000}
           placeholder="写进攻略的进场、搜牌或换人建议" onChange={e=>update({text:e.target.value})}/></label>}
         {(doc.internal||!frozen)&&<label>站主备注<textarea rows={3} aria-label="站主备注" disabled={frozen} value={doc.internal} maxLength={4000}
           placeholder="记录判断和待核实的问题" onChange={e=>update({internal:e.target.value})}/></label>}
-        <div className="topic-evidence" tabIndex={-1} ref={evidence}>
-          <div><strong>战绩与依据</strong>
-            {!frozen&&<button onClick={()=>note(!writeProof)}>{writeProof?"查看链接":doc.proof?"编辑依据":"添加依据"}</button>}
-          </div>
+        <div className="topic-evidence" tabIndex={-1} ref={evidence} key={doc.id}>
+          <div><strong>战绩与依据</strong>{!auto&&editProof}</div>
+          {auto&&<AutomaticEvidence auto={auto}/>}
+          {auto&&<div className="topic-manual">
+            {!!doc.proof&&<strong>原有依据{Number.isFinite(+localDate(doc.saved))?" · "+batchTime(+localDate(doc.saved))+" 录入":""}</strong>}
+            {editProof}
+          </div>}
           {writeProof?<textarea rows={6} aria-label="战绩与依据" value={doc.proof} maxLength={12000}
             placeholder="记录来源、场数，或粘贴 MetaTFT 战绩链接" onChange={e=>update({proof:e.target.value})}/>:<Evidence proof={doc.proof} hasRoster={!!doc.roster.length} change={change}/>}
         </div>
