@@ -256,7 +256,16 @@
   .duel-layout .duel-controls button { padding: 4px; }
   .duel-layout :is(input, select) { width: 100%; font-size: 13px; }
   .duel-stage { gap: 2px; }
-  .duel-side b { font-size: 13px; }
+  .duel-side b {
+    font-size: 13px;
+    white-space: normal;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
   .duel-hint { display: none; font-size: 12px; }
   .duel-skill-panel { gap: 7px; }
   .duel-layout .duel-modes button { min-height: 34px; padding-inline: 5px; }
@@ -287,4 +296,6 @@
   .duel-dialog .matrix-dialog-bar h2 { font-size: 16px; white-space: nowrap; }
   .duel-dialog .matrix-dialog-bar { padding-inline: 9px 4px; gap: 4px; }
   .duel-layout .duel-playback button.duel-play { min-width: 60px; }
+  .duel-side { gap: 6px; }
+  .duel-layout .duel-side button { justify-content: center; gap: 0; min-width: 32px; min-height: 32px; font-size: 0; }
 }
