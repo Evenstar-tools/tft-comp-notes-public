@@ -12,8 +12,8 @@ async function prepareHomeGuideTemplate() {
   const { guideSectionWithCurrentNames, isEditorialSection } = await import("../domain/guide-reading.ts");
   const { readableSection, sectionTeams } = await import("../domain/document-flow.ts");
   const { groupGuides } = await import("../domain/guide-families.ts");
-  const { boardPublicSlugFor, guidePublicSlug, guideBoardSearchAliases } = await import("../domain/guide-slugs.ts");
-  const { resolveGuideRequest } = await import("../domain/legacy-guide-redirects.ts");
+  const { boardPublicSlugFor, guidePublicSlug, guideBoardSearchAliases, reservedGuideBoardSlugs } = await import("../domain/guide-slugs.ts");
+  const { legacyBoardKeys, resolveGuideRequest } = await import("../domain/legacy-guide-redirects.ts");
   const { isVersionUpdate } = await import("../domain/version-updates.ts");
   const snapshot = JSON.parse(await readFile("data/public-preview.json", "utf8"));
   const publication = includeRerollBoards(migrateS19GuideSnapshot(snapshot), season);
@@ -34,6 +34,7 @@ async function prepareHomeGuideTemplate() {
   // concrete public destinations may use ISR. An unqualified family link
   // can redirect to a sibling as rankings change, so resolve it live.
   const routes = [];
+  const redirects = [];
   const guideTerms = [];
   for (const { sections } of groupGuides(publication.sections, publication.season, () => undefined)) {
     for (const section of sections) {
@@ -41,8 +42,16 @@ async function prepareHomeGuideTemplate() {
       const slug = guidePublicSlug(section.id);
       guideTerms.push(section.title);
       const resolve = team => resolveGuideRequest(slug, team, publication.sections);
+      // Include previous short links and stable IDs only if Guide itself
+      // redirects them to a concrete, published board in this build.
+      const boards = sectionTeams(section);
+      const keys = [...reservedGuideBoardSlugs(section.id), ...legacyBoardKeys(section.id), ...boards.map(team => team.id)];
+      for (const key of new Set(keys)) {
+        const target = resolve(key)?.redirectTo;
+        if (target) redirects.push(["/guides/" + slug + "?team=" + key, target]);
+      }
       if (sections.length === 1 && resolve()?.section === section) routes.push(slug);
-      for (const { id } of sectionTeams(section)) {
+      for (const { id } of boards) {
         const team = boardPublicSlugFor(section, id);
         if (resolve(team)?.teamId === id) {
           routes.push(slug + "/" + team);
@@ -66,7 +75,11 @@ async function prepareHomeGuideTemplate() {
   const rises = recentCompRises(history, buildCompTrendModel(history, season, boards, patch), families);
   const directory = ".home-guides";
   await mkdir(directory, { recursive: true });
-  for (const [name, value] of [["template", templates], ["terms", terms], ["routes", routes], ["rises", rises]]) {
+  const published = new Set(routes.filter(route => route.includes("/")).map(route => "/guides/" + route.replace("/", "?team=")));
+  // A redirect without a published destination must still reach Guide, not the unknown-level fallback.
+  const moved = redirects.filter(([source]) => !published.has(source))
+    .map(([source, target]) => [source, published.has(target) ? target : null]);
+  for (const [name, value] of [["template", templates], ["terms", terms], ["routes", routes], ["rises", rises], ["redirects", moved]]) {
     const file = directory + "/" + name + ".json";
     const contents = JSON.stringify(value);
     if (contents !== await readFile(file, "utf8").catch(() => undefined)) await writeFile(file, contents, "utf8");

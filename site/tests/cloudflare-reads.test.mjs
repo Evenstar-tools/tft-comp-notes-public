@@ -16,12 +16,71 @@ test("public Worker snapshots serve the hero list and plain searches without swa
 });
 
 const guides = cloudflareGuideRoutes(["hyperpop-ziggs/lv6", "bodyguard-tibbers/lv7"]);
+const moved = new Map([["/guides/ocean-graves?team=4-jugg-graves", "/guides/juggernaut-graves?team=4-jugg-graves"]]);
 function lookup(path, init, env = {}) {
   const request = new Request("https://example.test" + path, init);
-  const result = snapshot(request, env, guides, new Map());
+  const result = snapshot(request, env, guides, new Map(), moved);
   assert.equal(request.url, new URL(path, "https://example.test").href);
   return result;
 }
+
+test("known missing probes finish before SSR, without matching paths by prefix or query", () => {
+  for (const method of ["GET", "HEAD"]) {
+    const result = lookup("/assets/fire_admin/images/logo.png?ref=a", { method });
+    assert.equal(result.status, 404);
+    assert.equal(result.body, null);
+    assert.equal(result.headers.get("cache-control"), "no-store");
+  }
+  assert.equal(lookup("/manyvoices/zh").status, 404);
+  for (const path of ["/manyvoices/other", "/officialsite-new", "/assets/images/other.png", "/llms.txt",
+    "/ai/guides.json", "/api/public/changes?edition=s19-live"]) assert.equal(lookup(path), undefined);
+  assert.equal(lookup("/?q=/manyvoices"), lookup("/"));
+  assert.equal(lookup("/officialsite", { method: "POST" }), undefined);
+  assert.equal(lookup("/officialsite", {}, { DATABASE_URL: "configured" }), undefined);
+});
+
+test("visitor shares and copied guide filters keep their board without swallowing app state", () => {
+  const board = "/guides/hyperpop-ziggs?team=lv6";
+  for (const headers of [{}, { "User-Agent": "OAI-SearchBot" }, { "User-Agent": "Mozilla/5.0" }]) {
+    assert.equal(lookup("/?ref=search&rec=auto&srsltid=x", { headers }), lookup("/"));
+    for (const tags of ["amp;from=%2Fitems", "source=search&share_source=copy_link",
+      "from=%2F%3Fq%3Da&rating=S&rec=auto&view=tier-wall&sort=category"]) {
+      assert.equal(lookup(board + "&" + tags, { headers }), lookup(board));
+    }
+  }
+  for (const query of ["team=lv6", "stage=late", "poster=1", "stats=3", "flex=x", "ownerEdit=1", "_rsc=x",
+    "from=a&from=b", "from=a&rec=x&rec=y"]) assert.equal(lookup(board + "&ref=x&" + query), undefined, query);
+  assert.equal(lookup("/api/trait-guides?ref=home"), undefined);
+  assert.equal(lookup("/?ref=x&ref=y"), undefined);
+  assert.equal(lookup(board + "&ref=x", {}, { OWNER_SESSION_SECRET: "configured" }), undefined);
+});
+
+test("an unknown level on a published guide uses its own first board only for a plain visitor link", () => {
+  const next = "/guides/bodyguard-tibbers?team=lv8-future";
+  assert.equal(lookup(next + "&rum_ignore=1"), "/_tft/read/unlisted/bodyguard-tibbers.html");
+  assert.equal(lookup("/guides/bodyguard-tibbers?team=lv7"), "/_tft/read/guide/bodyguard-tibbers/lv7.html");
+  for (const path of ["/guides/unknown?team=lv8", "/guides/bodyguard-tibbers/lv7?team=lv8", "/guides/bodyguard-tibbers?team=lv8%2F..",
+    next + "&team=lv7", next + "&from=%2F", next + "&stage=late", next + "&ownerEdit=1"]) {
+    assert.equal(lookup(path), undefined);
+  }
+  assert.equal(lookup(next, {headers:{rsc:"1"}}), undefined);
+});
+
+test("old board IDs use the build's exact redirect only for uncomplicated public reads", () => {
+  const [path, target] = [...moved][0];
+  for (const method of ["GET", "HEAD"]) {
+    const result = lookup(path + "&rum_ignore=1", { method });
+    assert.equal(result.status, 308);
+    assert.equal(result.headers.get("location"), target);
+  }
+  for (const query of ["from=%2Fitems", "stage=mid", "team=bad", "ownerEdit=1", "poster=1", "stats=3"]) {
+    assert.equal(lookup(path + "&" + query), undefined);
+  }
+  for (const headers of [{ authorization: "test" }, { rsc: "1" }, { accept: "text/x-component" }]) {
+    assert.equal(lookup(path, { headers }), undefined);
+  }
+  assert.equal(lookup(path, {}, { DATABASE_URL: "configured" }), undefined);
+});
 
 test("guest-only reads survive stale cookies, HEAD probes and client-side selections", () => {
   const home = "/_tft/read/home/home.html";
