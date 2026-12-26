@@ -349,8 +349,11 @@ export function guideSystemSample(stat: Pick<PlacementRating, "mean" | "topFourR
 function boardSample(rating: PlacementRating | undefined) {
   if (!rating) return;
   const kind = placementEvidenceKind(rating);
-  if (kind === "fixed" || (rating.promotionCore && rating.detailOnly && kind === "core" && rating.conditions?.population !== undefined) ||
-      (kind === "augment" && rating.conditions?.kind !== "core")) return fixedBoardPlacementDetail(rating);
+  if (kind === "fixed") return fixedBoardPlacementDetail(rating);
+  if ((rating.promotionCore && rating.detailOnly && kind === "core" && rating.conditions?.population !== undefined) ||
+      (kind === "augment" && rating.conditions?.kind !== "core")) {
+    return rating.games > 50 ? fixedBoardPlacementDetail(rating) : { ...rating, mean: undefined };
+  }
 }
 
 export function guideHeaderCoreSample(
@@ -423,11 +426,11 @@ export function guidePromotionRows(
       return { board, sample, sortMean: aligned?.mean ?? Infinity, sortGames: aligned?.games ?? 0 };
     });
     if (common) selections.sort((a, b) => a.sortMean - b.sortMean || b.sortGames - a.sortGames);
-    const mixed = !common && selections.filter(({ sample }) => sample && sample.games > 50 && sample.mean !== undefined).length > 1;
+    const mixed = !common && selections.filter(({ sample }) => sample?.mean !== undefined).length > 1;
 
     return selections.map(({ board, sample }) => {
       const stop = level < levels[0];
-      const mean = sample && sample.games > 50 ? sample.mean : undefined;
+      const mean = sample?.mean;
       const small = !!sample && sample.games > 0 && sample.games < batch.minGames;
       const topFour = sample && mean !== undefined && sample.topFourRate !== undefined && !sample.referencesAugment;
       const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${formatGameCount(sample.games)}场`, small && "少量样本"]

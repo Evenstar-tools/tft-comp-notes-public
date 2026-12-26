@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useId } from "react";
 import batch from "@/data/guide-placement.json";
-import { placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
+import { fixedBoardPlacementDetail, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "@/domain/guide-placement";
 import type { Team } from "@/domain/types";
 import { usedPopulation } from "@/domain/team";
 import { formatGameCount } from "@/lib/game-count";
@@ -34,7 +34,8 @@ type DistributionInput = {
 
 export function guideDistributionSamples({ team, sectionId, ratings = [], edition, heroGuide, view }: DistributionInput) {
   const launch = guideStatsLaunch(edition);
-  const primary = ratings.flatMap((rating): Distribution[] => {
+  const primary = ratings.flatMap((sample): Distribution[] => {
+    const rating = view === "board" ? fixedBoardPlacementDetail(sample) : sample;
     const counts = rating.placementCounts;
     if (rating.mean === undefined || counts?.length !== 8 || counts.reduce((a,b)=>a+b,0) !== rating.games ||
         (launch && (rating.sourcePeriod || rating.games < (placementEvidenceKind(rating) === "augment" ? 1 : stats.minGames)))) return [];

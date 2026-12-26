@@ -51,7 +51,7 @@ for key, recorded in fixture.items():
     current = next(row for row in batch['records'] if row.get('sectionId') == recorded['sectionId']
                    and row.get('conditions', {}).get('teamId') == recorded['conditions']['teamId']
                    and not row.get('sourcePeriod')
-                   and (row.get('systemSample') if key == 'core' else row.get('featureOf')))
+                   and (row.get('systemSample') if key == 'core' else row.get('detailOnly') and row['conditions']['kind'] == 'core'))
     batch['records'][batch['records'].index(current)] = recorded
 families = read('guide-family-map')
 def check(change=None):
@@ -155,7 +155,8 @@ test("an early board's lineup sample cannot hide the approved system and feature
   const batch = readSiteJson(placementPath);
   const core = batch.records.find(row => !row.sourcePeriod && row.sectionId === sectionId &&
     row.conditions?.teamId === teamId && row.systemSample);
-  const feature = batch.records.find(row => !row.sourcePeriod && row.featureOf?.sectionId === sectionId && row.featureOf.teamId === teamId);
+  // The live emblem is now a route condition. Exercise optional bonuses with the archived pair.
+  const feature = { ...featureFixture.feature, observedOn: core.observedOn };
   assert.ok(core && feature);
 
   // Keep the current query scope and use verified counts that clear the feature threshold.
@@ -194,7 +195,7 @@ test("feature display requires catalog names, their exact filters, and a holder 
   const { loadSite } = await import("../scripts/notes/site.mjs");
   const { data } = await loadSite();
   const { resolveGuideFeature } = await import("../domain/guide-feature-condition.ts");
-  const kda = data.placement.records.find(row => row.feature?.holder === "seraphine");
+  const kda = featureFixture.feature;
   const prodigy = data.placement.records.find(row => row.feature?.holder === "amumu");
   const horizon = data.placement.records.find(row => row.feature?.holder === "taliyah");
   assert.deepEqual(resolveGuideFeature(horizon), { name: "视界专注", holderName: "塔莉垭" });

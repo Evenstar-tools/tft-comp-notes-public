@@ -206,6 +206,23 @@ test("Aurora and Ashe tier samples include boards without their optional unit", 
   }
 });
 
+test("ordinary Ashe and carry Renekton use opposite sides of the same named-item filter", () => {
+  const { records } = readJson(join(site, "data", "guide-placement.json"));
+  const active = records.filter(row => !row.sourcePeriod && row.sectionId === "sample-block-0327");
+  const sample = active.find(row => row.systemSample);
+  const { unitId, mode, itemIds } = sample.conditions.roleItemFilter;
+  assert.equal(unitId, "renekton");
+  assert.equal(mode, "exclude");
+  assert.ok(itemIds.length > 0);
+  const group = (row, op) => [...new URL(row.url).searchParams]
+    .filter(([key]) => key.includes("[" + op + "]")).map(([, value]) => value).sort();
+  const expected = itemIds.map(item => "DA_Renekton19-1&" + item + "-1").sort();
+  for (const row of active.filter(row => row.systemSample || row.conditions?.kind === "full"))
+    assert.deepEqual(group(row, "!or"), expected);
+  assert.ok(records.some(row => !row.sourcePeriod && row.sectionId !== sample.sectionId &&
+    JSON.stringify(group(row, "or")) === JSON.stringify(expected)));
+});
+
 test("reroll averages keep failed rolls while three-star results stay available as detail", () => {
   const { records } = readJson(join(site, "data", "guide-placement.json"));
   const cases = [
@@ -1199,6 +1216,16 @@ test("a rebuilt fixed-board query retains its named-unit equipment filters", () 
     "query = parse_qsl(urlsplit(result['url']).query, keep_blank_values=True)",
     "assert mod.equipped_item_group(query, set(ids.values())) == filters",
     "assert result['sampleScope'] == old['sampleScope']",
+    "catalog = dict(seasonId='live', build=cohort.build, boards=[dict(sectionId='guide', teamId='board',",
+    "    edition='live', units=board['roster'], querySignature=board['signature'])])",
+    "old.update(sectionId='guide', population=2, build=cohort.build, querySignature='previous')",
+    "old['conditions'].update(population=2)",
+    "old['url'] += '&tab=comps'",
+    "repair = lambda planned: mod.catalog_repairs(dict(records=[old]), catalog, planned, 'live', cohort, ids)",
+    "assert repair([]) == [board] and repair([board]) == []",
+    "old['url'] += '&trait=DA_OceanSong19_1'",
+    "assert repair([]) == []",
+    "assert mod.catalog_repairs(dict(records=[result]), catalog, [], 'live', cohort, ids) == []",
     "triple = [(f'sf[0][and][{index}][unit_item_unique]', f'DA_Renekton19-1&DA_{item}-1')",
     "          for index, item in enumerate(('GuinsoosRageblade', 'TitansResolve', 'Bloodthirster'))]",
     "assert mod.equipped_item_group(triple, set(ids.values())) == triple",
@@ -1455,7 +1482,7 @@ test("daily dry-run lists every step in order and leaves the checkout unchanged"
   ]);
   assert.match(steps[0], /node scripts\/prepare-hero-stats\.mjs$/);
   assert.match(steps[3], /scripts\/prepare-emblem-stats\.mjs$/);
-  assert.match(steps[4], /scripts\/refresh-guide-distributions\.py$/);
+  assert.match(steps[4], /scripts\/refresh-guide-distributions\.py --catalog outputs\/family-review\/catalog\.json$/);
   assert.match(steps[6], /scripts\/refresh-guide-families\.mjs --catalog outputs\/family-review\/catalog\.json --trends data\/comp-trends\.json$/);
   assert.match(steps.at(-2), /archive-stat-period\.mjs --channel pbe$/);
   assert.match(steps.at(-1), /scripts\/verify-data-integrity\.py$/);
