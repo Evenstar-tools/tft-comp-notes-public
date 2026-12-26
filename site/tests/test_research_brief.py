@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from research_brief import (TIERS, atomic, combine_studies, compact, copy_round_images,
-                            local_only, proof, render, retain_swap_dates)
+                            local_only, proof, render, retain_swap_dates, review_suggestions)
 from research_environment import catalogue, closest, compare_tables
 from research_lineups import review_controls
 from research_rounds import cycles, read_rounds
@@ -118,6 +118,25 @@ class BriefTest(unittest.TestCase):
         self.assertEqual(proof("原盘","https://example.test/guides/a"),"原盘")
         with self.assertRaises(ValueError):
             local_only(Path(__file__))
+
+    def test_suggestions_need_matching_build_topic_and_explicit_fields(self):
+        batch = dict(edition="s19", build="44", studies=[dict(id="topic")],
+                     leads=[dict(id="new")], history=dict(review=[dict(sectionId="old")]))
+        row = dict(id="topic", title="试写", status="补充变阵", text="可换", internal="站主",
+                   proof="待查", saved=TIME, extra="unrelated field")
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "notes.json"
+            def review(*rows, key="tft-insights-s19-44"):
+                atomic(path, compact(dict(key=key, entries=list(rows))))
+                return review_suggestions(path, batch)
+            records = review(row, dict(row,id="track.new"), dict(row,id="guide.old"), dict(row,id="unknown"))
+            self.assertEqual([r["id"] for r in records], ["topic", "track.new", "guide.old"])
+            self.assertNotIn("extra", records[0])
+            for invalid in ([row, row], [dict(row,id="unknown")], [dict(row,status="auto")]):
+                with self.assertRaises(ValueError):
+                    review(*invalid)
+            with self.assertRaises(ValueError):
+                review(row, key="tft-insights-s19-45")
 
     def test_round_png_attachments_can_be_reopened_without_replacing_evidence(self):
         with TemporaryDirectory() as folder:

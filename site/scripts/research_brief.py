@@ -328,6 +328,8 @@ def summary(data):
              f"同桌另取 {len(data['env']['tables']):,} 个完整对局。各口径有重叠。",
              f"可比的已收录盘中，{sum(bool(x.get('shortlistedAt')) for x in data['leaders'])} 张有收录前的选题记录，"
              f"{sum(not x.get('shortlistedAt') for x in data['leaders'])} 张只有事后查到的早期战绩。", ""]
+    if data.get("suggestions"):
+        lines.extend(["[查看建议稿与本机草稿](index.html#drafts)", ""])
     follow = data.get("follow")
     if follow:
         lines += revisit_summary(follow, data["leads"])
@@ -452,6 +454,39 @@ def summary(data):
                 lines.append(f"- {proof(g['title'],g['url'])} {issue['text']}")
     lines += ["", "玩家记录按本人当局段位，专项按 MetaTFT 段位池。所有建议仅供复核，原攻略和推荐未改。"]
     return "\n".join(lines) + "\n"
+
+
+def review_suggestions(path, data):
+    """Only embed an explicitly selected, local, same-build notebook. Never publish it."""
+    source = local_only(path)
+    if source.stat().st_size > 8_000_000:
+        raise ValueError("建议稿文件超过备份大小限制")
+    raw = read(source)
+    expected = f"tft-insights-{data['edition']}-{data['build']}"
+    if not isinstance(raw, dict) or raw.get("key") != expected:
+        raise ValueError("建议稿与研究版本不一致")
+    entries = raw.get("entries")
+    if not isinstance(entries, list) or len(entries) > 1000:
+        raise ValueError("建议稿应使用本机草稿备份")
+    fields = ("id", "title", "text", "internal", "proof", "status", "saved")
+    stages = ("继续观察", "试写新阵", "补充变阵", "修正口径", "搁置")
+    known = ({s["id"] for s in data["studies"]} | {"track."+r["id"] for r in data["leads"]}
+             | {"guide."+g["sectionId"] for g in data["history"]["review"]})
+    notes = {}
+    for entry in entries:
+        if (not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) and len(entry[k]) <= 40000
+                                                   for k in fields) or entry["status"] not in stages):
+            raise ValueError("建议稿内容不完整")
+        uid = entry["id"]
+        if uid in notes:
+            raise ValueError("建议稿含同一选题的多个版本")
+        if uid not in known:
+            continue
+        time_of(entry["saved"])
+        notes[uid] = {key: entry[key] for key in fields}
+    if entries and not notes:
+        raise ValueError("建议稿中没有本次选题")
+    return list(notes.values())
 
 
 def render(data):
@@ -646,6 +681,7 @@ def main():
     parser.add_argument("--studies", type=Path, help="已有专项报告，默认 root/studies/report.json")
     parser.add_argument("--also", action="append", type=Path, default=[], help="同构建的额外专项报告，按原查询分开显示")
     parser.add_argument("--rounds", type=Path, help="经复核的真实回合记录")
+    parser.add_argument("--suggestions", type=Path, help="将本地同版备份的稿件作为建议稿供站主选用")
     sampling = parser.add_mutually_exclusive_group()
     sampling.add_argument("--collect", choices=("refresh","resume"), help="显式重采或接续，默认不联网")
     sampling.add_argument("--recheck", choices=("refresh","resume","offline"), help="固定原批玩家，只看截点后新开的局")
@@ -671,6 +707,8 @@ def main():
     data = package(root, args.studies or root / "studies/report.json", args.rounds, args.also,
                    recheck_mode=args.recheck, compare_swaps=args.compare_swaps, trace_mode=args.trace_players,
                    table_limit=args.tables, limit=args.limit)
+    if args.suggestions:
+        data["suggestions"] = review_suggestions(args.suggestions, data)
     if args.rounds:
         copy_round_images(data["rounds"], args.rounds.parent, out)
     html, markdown = render(data), summary(data)

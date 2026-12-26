@@ -8,9 +8,14 @@ function unpack(value){
   return list;
 }
 try{for(const note of unpack(readStore(localKey,"[]")))decisions[note.id]=note}catch{notify("未能读取旧草稿，请导入备份")}
+const proposals=new Map((data.suggestions||[])
+  .filter(d=>topicById.has(d.id)||(d.id.startsWith("guide.")&&guidesById.has(d.id.slice(6))))
+  .map(d=>[d.id,d]));
+const pendingNotes=()=>[...proposals.values()].filter(d=>!decisions[d.id]);
 let draftId="", savedHere=true, modified=false;
-function showSheet(title,content){
-  dialog.innerHTML=`<div class="stack"><div class="titleline"><h2 id="dialogTitle">${esc(title)}</h2><button class="icon" aria-label="关闭" data-action="close">${icon("close")}</button></div>${content}</div>`;
+function showSheet(title,content,{fromList=false}={}){
+  const back=fromList?`<button class="icon" aria-label="返回稿件" data-action="backNotes">${icon("back")}</button>`:"";
+  dialog.innerHTML=`<div class="stack"><div class="titleline"><h2 id="dialogTitle">${back}${esc(title)}</h2><button class="icon" aria-label="关闭" data-action="close">${icon("close")}</button></div>${content}</div>`;
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -65,6 +70,7 @@ function proofText(t) {
 }
 function draftDefault(id){
   if(decisions[id])return decisions[id];
+  if(proposals.has(id))return proposals.get(id);
   const t=topicById.get(id);
   if(t){
     const {r,study,lead}=t;
@@ -100,19 +106,38 @@ function destination(id,status){
   if(status==="试写新阵")return "全部攻略 · 独立新阵，补齐启动条件、过渡和止损。";
   return [r?.guide||g?.title,r?.board,r?.level?r.level+"级同级换卡":"补充变阵"].filter(Boolean).join(" · ");
 }
-function draft(id) {
+// Keep full URLs in exported notes. In the sheet, make the score or match the link.
+function draftEvidence(value){
+  const rows=value.split(/\r?\n/),out=[];
+  for(let i=0;i<rows.length;i++){
+    const text=rows[i],pair=/^(.*)　(原盘 .*) \/ (样板 .*)$/.exec(text);
+    if(pair){
+      const linked=safeUrl(rows[i+1])&&safeUrl(rows[i+2]);
+      const scores=pair.slice(2).map((s,j)=>linked?link(rows[i+j+1],s):"<span>"+esc(s)+"</span>");
+      out.push(`<span class="versus${pair[1].length>5?" long":""}"><b>${esc(pair[1])}</b>${scores.join("")}</span>`);
+      if(linked)i+=2;
+      continue;
+    }
+    const start=text.lastIndexOf("https://"),url=text.slice(start).trim();
+    if(start<0||/\s/.test(url)||!safeUrl(url)){out.push(esc(text));continue}
+    const title=text.slice(0,start).trimEnd();
+    out.push(link(url,title==="查数"?"查看 MetaTFT 样本":title||new URL(url).hostname));
+  }
+  return out.map(row=>"<span>"+row+"</span>").join("");
+}
+function draft(id,fromList=false) {
   const entry=draftDefault(id);
   if(!entry)return;
   draftId=id;modified=false;
   const source=topicById.get(id)?.r.guideUrl||guidesById.get(id.slice(6))?.url;
-  showSheet("编辑草稿",`<label>题目<input id="dTitle" maxlength="90" value="${esc(entry.title)}"></label>
+  const pending=proposals.has(id)&&!decisions[id];
+  showSheet(pending?"建议稿 · "+time(entry.saved):"编辑草稿",`<label>题目<input id="dTitle" maxlength="90" value="${esc(entry.title)}"></label>
     <label>下一步${select("dStatus",stages.map(k=>[k,k]),entry.status,"下一步")}</label>
     <div class="between"><span id="destination" class="note">${esc(destination(id,entry.status))}</span>${source?link(source,"原攻略"):""}</div>
     <label>给玩家看的攻略<textarea id="dPublic" rows="4" maxlength="3000" placeholder="适合什么来牌，几级换谁，缺条件怎么退">${esc(entry.text)}</textarea></label>
     <label>站主备注<textarea id="dNotes" rows="3" maxlength="4000">${esc(entry.internal)}</textarea></label>
-    ${details("战绩与数据来源",`<p class="proof">${esc(entry.proof)}</p>`)}
-    ${note("草稿保存在本机。复制攻略只取上面的玩家文案。")}
-    <div class="between">${button("copyText","","复制攻略","","copy")}<div class="actions">${button("exportOne","","导出稿件","","download")}${button("saveDraft","","存草稿","primary","save")}</div></div>`);
+    ${details("战绩与数据来源",`<p class="proof">${draftEvidence(entry.proof)}</p>`)}
+    <div class="between draft-tools">${button("copyText","","复制攻略","","copy")}<div class="actions">${button("exportOne","","导出稿件","","download")}${button("saveDraft","","存草稿","primary","save")}</div></div>`,{fromList});
 }
 function edited(){
   return {...draftDefault(draftId),title:$("#dTitle").value.trim()||"未命名",status:$('[data-field="dStatus"]').value,
@@ -124,11 +149,19 @@ function persist(){
 }
 function notebook(){
   const entries=Object.values(decisions).sort((a,b)=>b.saved.localeCompare(a.saved));
-  const list=entries.map(d=>`<div class="between"><div>${badge(d.status)} <b>${esc(d.title)}</b> ${note(time(d.saved))}</div>
-    <div class="actions">${topicById.has(d.id)?button("openTopic",d.id,"查数","link"):""}${button("draft",d.id,"编辑","","edit")}</div></div>`);
-  showSheet("本机草稿",`${list.join("")||empty("还没有保存草稿")}<div class="between">
+  const pending=pendingNotes(),order=new Map();
+  const section=n=>topicById.get(n.id)?.r.sectionId||n.id;
+  for(const n of pending)if(!order.has(section(n)))order.set(section(n),order.size);
+  pending.sort((a,b)=>Number(!!b.text)-Number(!!a.text)||order.get(section(a))-order.get(section(b)));
+  const list=(items,action)=>items.map(d=>`<div class="note-row">
+    ${badge(d.status,d.status==="补充变阵"?"good":d.status==="修正口径"?"warn":"")}
+    <div><b>${esc(d.title)}</b>${decisions[d.id]?note(time(d.saved)):""}</div>
+    <div class="actions">${topicById.has(d.id)?button("openTopic",d.id,"查数","link"):""}${button("draft",d.id,action,"",decisions[d.id]?"edit":"right")}</div></div>`).join("");
+  const saved=entries.length?list(entries,"编辑"):pending.length?"":empty("还没有保存草稿");
+  showSheet(pending.length?"建议稿 · "+pending.length:"本机草稿",`${list(pending,"查看")}
+    ${pending.length&&entries.length?"<h3>本机草稿 · "+entries.length+"</h3>":""}${saved}<div class="between">
     <label class="btn">导入备份<input type="file" id="backup" class="sr-only" accept="application/json,.json"></label>
-    ${entries.length?button("exportAll","","导出备份","","download"):""}</div>${note(savedHere?"只导入本版新增草稿，重名记录保留本机版本。":"关闭本页前请导出备份。")}`);
+    ${entries.length?button("exportAll","","导出备份","","download"):""}</div>${savedHere?"":note("关闭本页前请导出备份。")}`);
 }
 
 function theme(mode) {
@@ -141,7 +174,8 @@ function updateView(go=false,fold,focusAttr) {
   const y=window.scrollY;
   if(fold!=null)root.toggleAttribute("data-fold",fold);
   $("#nav").innerHTML=Object.entries(nav).map(([k,label])=>`<a href="#${k}" aria-label="${label}" ${state.tab===k?'aria-current="page"':""}><span>${label}</span><b>${({today:"选题",people:"玩家",rounds:"交手",env:"同桌",history:"回测",review:"复查"})[k]}</b></a>`).join("");
-  $("#notebook").textContent="草稿"+(Object.keys(decisions).length?" "+Object.keys(decisions).length:"");
+  const count=Object.keys(decisions).length,pending=pendingNotes().length;
+  $("#notebook").textContent=pending?"稿件 "+(count+pending):"草稿"+(count?" "+count:"");
   const views={today:storyPage,people:peoplePage,rounds:roundsPage,env:envPage,history:historyPage,review:reviewPage};
   root.innerHTML=views[state.tab]();
   if($(".choices")){
@@ -199,7 +233,10 @@ function openLocation(){
     state.topic=topic.id;state.stage="broad";state.member="";state.pool="diamond";
   }
   updateView(true,!!topic);
-  if(sub==="trace"&&topic?.lead)showTrace(topic.lead.id);
+  if(page==="drafts"){
+    history.replaceState(null,"","#today");
+    notebook();
+  }else if(sub==="trace"&&topic?.lead)showTrace(topic.lead.id);
 }
 window.addEventListener("hashchange",openLocation);
 document.addEventListener("click",event=>{
@@ -222,7 +259,10 @@ document.addEventListener("click",event=>{
     case "revisit":return showSheet("发现后复查",followSheet());
     case "selectLead":return switchTopic(topicById.get(v));
     case "swapTopic":return switchTopic(topicById.get(v),"",state.pool);
-    case "draft":return draft(v);
+    case "draft":return draft(v,!!el.closest(".note-row"));
+    case "backNotes":
+      if(canClose()){modified=false;notebook()}
+      return;
     case "queue":return queueBoard(v.split(","));
     case "exportQuery":return exportQuery();
     case "notebook":return notebook();
@@ -298,7 +338,7 @@ document.addEventListener("change",async event=>{
       for(const entry of unpack(JSON.stringify(saved.entries))){
         if(!decisions[entry.id]){decisions[entry.id]=entry;count++}
       }
-      persist();updateView();notebook();if(savedHere)notify("已导入 "+count+" 条");
+      persist();updateView();notebook();if(savedHere)notify("导入 "+count+" 条 · 已有稿件保留");
     }catch{notify("只支持同版本的有效草稿备份")}
     return;
   }
