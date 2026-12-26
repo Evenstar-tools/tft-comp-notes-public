@@ -3,6 +3,7 @@ import { ArrowRight, X, Check, ExternalLink } from "lucide-react";
 import { season, unitMap, unitLabel } from "@/data";
 import { usedPopulation } from "@/domain/team";
 import type { BoardInfo } from "./BoardPicker";
+import type { SavedTopic } from "@/domain/owner-topics";
 import type { HomeFields } from "@/domain/owner-content";
 import { tierPlacementLabels, type TierPlacementGroup } from "@/domain/tier-placements";
 
@@ -10,7 +11,7 @@ type Request=(path:string,data?:unknown)=>Promise<any>;
 type Common={request:Request;close:()=>void};
 const errorText=(e:unknown)=>e instanceof Error?e.message:"连接失败，请重试。";
 
-function Panel({title,dirty,busy,close,children,footer,leaving}:{leaving?:{current:boolean};title:string;dirty:boolean;busy:boolean;close:()=>void;children:ReactNode;footer:ReactNode}){
+export function Panel({title,dirty,busy,close,children,footer,leaving,className=""}:{className?:string;leaving?:{current:boolean};title:string;dirty:boolean;busy:boolean;close:()=>void;children:ReactNode;footer:ReactNode}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{ref.current?.showModal()},[]);
   useEffect(()=>{
@@ -22,27 +23,30 @@ function Panel({title,dirty,busy,close,children,footer,leaving}:{leaving?:{curre
   function dismiss(){
     if(!busy&&(!dirty||confirm("有修改尚未保存，放弃这些修改并关闭？")))close();
   }
-  return <dialog className="author" ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();dismiss()}}>
+  return <dialog className={"author "+className} ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();dismiss()}}>
     <header><h2>{title}</h2><button aria-label="关闭" disabled={busy} onClick={dismiss}><X/></button></header>
     <div className="author-body">{children}</div>
     <footer>{footer}</footer>
   </dialog>;
 }
 const categories=["八级运营","高费阵容","慢搜阵容","连胜成型阵容","条件定阵阵容","纹章阵容"];
-export function NewGuide({request,close,initial,open}:{initial:string[];open:(b:BoardInfo)=>void}&Common){
-  const [title,setTitle]=useState(""),[name,setName]=useState("成型阵容"),[category,setCategory]=useState(categories[0]);
-  const [term,search]=useState(""),[cost,filter]=useState(0),[selected,choose]=useState<string[]>([]);
+export function NewGuide({request,close,initial,open,topic}:{initial:string[];open:(b:BoardInfo)=>void;topic?:SavedTopic}&Common){
+  const roster=topic?.doc.roster??[];
+  const boardName=roster.length ? usedPopulation(roster.map(unitId=>({unitId})))+"级成型" : "成型阵容";
+  const [title,setTitle]=useState(""),[name,setName]=useState(boardName),[category,setCategory]=useState(categories[0]);
+  const [term,search]=useState(""),[cost,filter]=useState(0),[selected,choose]=useState<string[]>(roster);
   const [error,fail]=useState(""),[busy,wait]=useState(false);
   const [id]=useState(()=>crypto.randomUUID());
   const leaving=useRef(false);
   const units=season.units.filter(u=>(!cost||u.cost===cost)&&[u.name,u.nameEn,...u.aliases].some(n=>n.toLowerCase().includes(term.trim().toLowerCase())));
   const population=usedPopulation(selected.map(unitId=>({unitId})));
-  const dirty=!!(title||selected.length||name!=="成型阵容"||category!==categories[0]);
+  const dirty=!!(title||selected.join()!==roster.join()||name!==boardName||category!==categories[0]);
   function remove(u:string){choose(selected.filter(k=>k!==u))}
   async function submit(){
     wait(true);fail("");
     try{
-      const created=await request("create",{id,title,name,category,units:selected});
+      const created=await request("create",{id,title,name,category,units:selected,
+        ...(topic&&{topic:{uid:topic.uid,revision:topic.revision,field:"notes"}})});
       leaving.current=true;
       open(created);
     }
@@ -53,13 +57,15 @@ export function NewGuide({request,close,initial,open}:{initial:string[];open:(b:
     <button className="btn primary" disabled={busy||!title.trim()||!name.trim()||!population||population>10} onClick={submit}>
       {busy?"正在创建…":"创建草稿"} <ArrowRight/></button></>}>
     <fieldset disabled={busy}>
+      {topic&&<div className="topic-copy"><strong>本盘说明</strong><p>{topic.doc.text}</p></div>}
       <div className="guide-meta">
         <label>攻略标题<input autoFocus placeholder="例：爵士金克丝" maxLength={42} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         <label>棋盘名称<input maxLength={24} value={name} onChange={e=>setName(e.target.value)}/></label>
         <label>分类<select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
       </div>
       <div className="author-row"><strong>上阵英雄 · {population}/10 人口</strong>
-        <button onClick={()=>{if(!selected.length||confirm("用当前盘的英雄替换已选名单？"))choose(initial)}}>带入当前盘英雄</button></div>
+        {topic ? !!roster.length&&<button onClick={()=>choose(roster)}>恢复选题名单</button> :
+          <button onClick={()=>{if(!selected.length||confirm("用当前盘的英雄替换已选名单？"))choose(initial)}}>带入当前盘英雄</button>}</div>
       <div className="chosen">{selected.map(u=><button key={u} onClick={()=>remove(u)} aria-label={"移除"+unitMap.get(u)?.name}>
         <img alt="" src={unitMap.get(u)?.image}/>{unitMap.get(u)?.name}<X/></button>)}
         {!selected.length&&<small>点下方英雄加入，再点移除。</small>}</div>

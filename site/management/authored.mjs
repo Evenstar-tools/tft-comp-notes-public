@@ -4,6 +4,7 @@ import { Problem } from "../pilot/storage.mjs";
 import { checkedSheet } from "../domain/pilot-content.ts";
 import { usedPopulation } from "../domain/team.ts";
 import { boardLayout } from "../domain/published-board-layout.ts";
+import { transfer } from "./inbox.mjs";
 
 export const edition="s19-live";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -40,14 +41,36 @@ export function prepareSeed(input,config){
 export async function createGuide(db,input,config){
   if(config.edition!==edition)throw new Problem(409,"赛季已更新，请重新打开管理站。");
   const s=prepareSeed(input,config);
-  const result=await db.prepare(`INSERT OR IGNORE INTO authored (id,edition,section,title,name,heroes,category,sheet,created)
-    VALUES (?,?,?,?,?,?,?,?,?)`).bind(s.id,edition,s.section,s.title,s.name,s.heroes,s.category,JSON.stringify(s.sheet),Date.now()).run();
-  if(!result.meta.changes){
-    const old=await db.prepare("SELECT * FROM authored WHERE id=? AND edition=?").bind(s.id,edition).first();
-    if(!old||old.title!==s.title||old.name!==s.name||old.category!==s.category||
+  async function repeated(){
+    const old=await db.prepare(`SELECT a.*,t.uid,t.from_revision FROM authored a LEFT JOIN owner_topics t
+      ON t.edition=a.edition AND t.board=a.id AND t.staged=0 WHERE a.id=? AND a.edition=?`).bind(s.id,edition).first();
+    if(!old)return;
+    if((old.uid??undefined)!==input.topic?.uid||(old.from_revision??undefined)!==input.topic?.revision||
+      (old.uid&&input.topic.field!=="notes")||old.title!==s.title||old.name!==s.name||old.category!==s.category||
       JSON.stringify(JSON.parse(old.sheet).pieces.map(p=>p.unitId))!==JSON.stringify(input.units))
       throw new Problem(409,"已存在其他草稿，请重新打开切换阵容。");
     return info(old,false);
+  }
+  if(input.topic){
+    const prior=await repeated();
+    if(prior)return prior;
+  }
+  const topic=input.topic?await transfer(db,config,input.topic,"试写新阵"):null;
+  if(topic){
+    if(topic.field!=="notes")throw new Problem(400,"新攻略从本盘说明开始。");
+    try{s.sheet=checkedSheet({...s.sheet,notes:topic.text},s.sheet,config.catalog)}
+    catch(e){throw new Problem(400,e.message)}
+  }
+  const sheet=JSON.stringify(s.sheet);
+  const create=db.prepare(`INSERT OR IGNORE INTO authored (id,edition,section,title,name,heroes,category,sheet,created)
+    SELECT ?,?,?,?,?,?,?,?,? WHERE 1`+(topic?.guard??""))
+    .bind(s.id,edition,s.section,s.title,s.name,s.heroes,s.category,sheet,Date.now(),...topic?.params??[]);
+  const [result]=await db.batch([create,...topic?[topic.bind(s,0,
+    "changes()=1 AND EXISTS(SELECT 1 FROM authored WHERE id=? AND sheet=?)",[s.id,sheet])]:[]]);
+  if(!result.meta.changes){
+    const prior=await repeated();
+    if(!prior)throw new Problem(409,"选题或棋盘已更新，请重新打开。");
+    return prior;
   }
   return info(s,false);
 }

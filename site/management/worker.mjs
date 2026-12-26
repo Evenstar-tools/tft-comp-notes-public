@@ -5,6 +5,7 @@ import { manageState, manageSave, context, feed } from "./records.mjs";
 import { collect, queryFor, drain } from "./sample.mjs";
 import {createGuide,createdList,createdBoard} from "./authored.mjs";
 import { homeState,saveHome } from "./home.mjs";
+import { topics,saveTopic,discoveries } from "./inbox.mjs";
 import schema from "../pilot/schema.sql";
 
 let initialized;
@@ -44,6 +45,18 @@ async function route(req,env,ctx) {
   const auth=await authenticate(req,env);
   if(auth instanceof Response)return auth;
   const {user}=auth;
+  const inbox=/^\/api\/inbox(?:\/(collect|[a-f0-9-]{36}))?$/.exec(path);
+  if(inbox){
+    const config=await source(env,"authoring");
+    if(req.method==="GET"){
+      if(inbox[1]==="collect")return json(await discoveries(config));
+      if(inbox[1])return json(await topics(env.DB,config.edition,inbox[1]));
+      return json({edition:config.edition,build:config.build,names:config.names,rows:await topics(env.DB,config.edition)});
+    }
+    if(!inbox[1] && req.method==="POST" && env.WRITES_DISABLED!=="1")
+      return json(await saveTopic(env.DB,config,await body(req,384000)));
+    throw new Problem(403,"未开放操作。");
+  }
   if(path==="/api/boards"&&req.method==="GET"){
     const [custom,index]=await Promise.all([createdList(env.DB),source(env,"index")]);
     const edits=await env.DB.prepare(`SELECT e.scope,e.action,e.layout FROM edits e
@@ -76,8 +89,12 @@ async function route(req,env,ctx) {
   const b=isNew?await createdBoard(db,id,await source(env,"authoring")):await source(env,"board-"+id);
   if(b.id!==id||!b.scope)throw new Problem(409,"公开底稿已更新。");
   const current=await context(db,b);
-  if(req.method==="GET"&&m[1]==="state")
-    return json({...await manageState(db,current),csrf:user.csrf,guest:env.GUEST_ORIGIN,writable:env.WRITES_DISABLED!=="1"});
+  if(req.method==="GET"&&m[1]==="state"){
+    const state=await manageState(db,current);
+    const topic=await db.prepare("SELECT uid FROM owner_topics WHERE edition=? AND board=? AND staged>=? ORDER BY updated DESC LIMIT 1")
+      .bind(b.edition,id,state.current.version).first();
+    return json({...state,topic:topic?.uid,csrf:user.csrf,guest:env.GUEST_ORIGIN,writable:env.WRITES_DISABLED!=="1"});
+  }
   // Authenticated read-only verification against the deployed cohort. Never publish a fixture.
   if(req.method==="POST"&&m[1]==="check"){
     const {current:record}=await manageState(db,current);

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HomeEditor,NewGuide } from "./Authoring";
-import { FilePlus2, PanelsTopLeft, Check, ExternalLink, History, Link2, LogOut, Move, Save, Send, Undo2 } from "lucide-react";
+import { FilePlus2, PanelsTopLeft, Check, ExternalLink, History, Link2, LogOut, Move, Save, Send, Undo2, Inbox } from "lucide-react";
+import { TopicDesk, ReleasePreview } from "./Topics";
 import { Board } from "@/components/Board";
 import { BrandMark } from "@/components/Glyphs";
 import { BoardPicker, findBoard, type BoardInfo } from "./BoardPicker";
@@ -14,7 +15,8 @@ import type { Team } from "@/domain/types";
 
 const online=document.documentElement.hasAttribute("data-manager");
 type Version = { version: number; created?: number; layout: Sheet; conflict?: boolean };
-type Snapshot = {
+export type Snapshot = {
+  topic?:string;
   job?:{attempt:number;failed:number;due:number}; sample?:{counts:number[];patch:string};
   baseLayout?:Sheet;
   board: { created?:boolean;scope:string;href:string;fields?:Record<string,[string,string]>; title: string; team: Team; baseline: string; base: BoardLayout; sheet: Sheet; catalog: Catalog };
@@ -30,7 +32,7 @@ class Failure extends Error {
   constructor(status: number, reason: string) { super(reason); this.status = status; }
 }
 async function api(path: string, data?: unknown, csrf?: string) {
-  const res = await fetch("/api/" + path, { cache: "no-store", signal: AbortSignal.timeout(6500),
+  const res = await fetch("/api/" + path, { cache: "no-store", signal: AbortSignal.timeout(path.startsWith("inbox")?13000:6500),
     ...data ? { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf ?? "" },
       body: JSON.stringify(data) } : {} });
   const result = await res.json();
@@ -39,13 +41,14 @@ async function api(path: string, data?: unknown, csrf?: string) {
 }
 
 function App() {
-  const [panel,show]=useState<"create"|"home">();
+  const [panel,show]=useState<"create"|"home"|"topics"|"release">();
+  const launchTopics=useRef(online&&location.hash==="#topics");
   const [state, setState] = useState<Snapshot>();
   const [layout, setLayout] = useState<Sheet>();
   const [selected, select] = useState<string | null>(null);
   const [undo, setUndo] = useState<Sheet[]>([]);
   const [focus, setFocus] = useState("");
-  const [tab,setTab] = useState<React.ComponentProps<typeof Inspector>["active"]>("装备与星级");
+  const [tab,setTab] = useState<React.ComponentProps<typeof Inspector>["active"]>(online&&location.hash==="#copy"?"攻略文案":"装备与星级");
   const [editing, setEditing] = useState(false);
   const [history, setHistory] = useState<Version>();
   const [hint, setHint] = useState("");
@@ -65,6 +68,13 @@ function App() {
   const [target,setTarget]=useState<BoardInfo>();
   function navigate(href:string) {
     leaving.current=true;
+    // Opening a topic for the current board changes only the fragment. Refresh
+    // the saved revision as well, so the editor cannot keep a stale sheet.
+    const url=new URL(href,location.href);
+    if(url.pathname===location.pathname&&url.search===location.search){
+      window.history.replaceState(null,"",href);
+      location.reload();return;
+    }
     location.assign(href);
   }
   async function readState():Promise<Snapshot>{
@@ -88,6 +98,7 @@ function App() {
       if (v) v.layout = expandSheet(v.layout,s.board.sheet);
     }
     setState(s);
+    if (launchTopics.current) { launchTopics.current=false;show("topics"); }
     if(online)setBoards(list=>list.map(b=>b.id===s.board.team.id?{...b,
       draft:!!s.draft,unpublished:!!s.board.created&&!s.current.version,
       ...(s.board.created&&{title:(s.draft??s.current).layout.copy.p_title,name:(s.draft??s.current).layout.copy.p_board})}:b));
@@ -292,11 +303,15 @@ function App() {
     setTarget(b);switchDialog.current?.showModal();
   }
   const request=(path:string,data?:unknown)=>api(path,data,state.csrf);
-  function enter(mode:"create"|"home"){
-    if(unsaved){setError("请先保存当前棋盘的草稿，再"+(mode==="create"?"新建攻略。":"打开首页排版。"));return}
+  function enter(mode:"create"|"home"|"topics"){
+    if(unsaved){setError("请先保存当前棋盘的草稿。");return}
     setError("");setPaste(false);show(mode);
   }
   return <div className="pilot">
+    {panel==="topics"&&<TopicDesk request={request} boards={boards} initial={state.topic} writable={state.writable}
+      open={b=>navigate(b.href+"#copy")} close={()=>show(undefined)}/>}
+    {panel==="release"&&<ReleasePreview state={state} sheet={shown} changes={changes} close={()=>show(undefined)}
+      publish={()=>{show(undefined);submit(current.conflict?"resolve":"publish")}}/>}
     {panel==="create"&&<NewGuide request={request} initial={layout.pieces.map(p=>p.unitId)}
       open={b=>navigate(b.href)} close={()=>show(undefined)}/>}
     {panel==="home"&&<HomeEditor request={request} current={board.team.id} guest={state.guest} boards={boards} close={()=>show(undefined)}/>}
@@ -317,6 +332,7 @@ function App() {
       <BrandMark size={34} /><strong>云顶笔记</strong><span>攻略管理</span>
       {online&&<>
         <button className="start-guide" disabled={!canEdit} onClick={()=>enter("create")}><FilePlus2/>新建攻略</button>
+        <button className="topic-trigger" disabled={frozen} onClick={()=>enter("topics")}><Inbox/>选题箱</button>
         <button disabled={!canEdit} onClick={()=>enter("home")}><PanelsTopLeft/>首页排版</button>
       </>}
       <button disabled={frozen} onClick={() => setPaste(!paste)}><Link2 />粘贴链接</button>
@@ -400,7 +416,7 @@ function App() {
               : !conflict && <>
                 <button className="btn secondary" disabled={!canPublish || !dirty || current.conflict} onClick={() => submit("draft")}><Save />保存草稿</button>
                 <button className="btn primary" disabled={!canPublish || !changes.length && !draft && !current.conflict}
-                  onClick={() => submit(current.conflict ? "resolve" : "publish")}><Send/>保存并发布</button>
+                  onClick={() => state.topic ? show("release") : submit(current.conflict ? "resolve" : "publish")}><Send/>{state.topic?"预览与发布":"保存并发布"}</button>
               </>}
           </div>
         </section>

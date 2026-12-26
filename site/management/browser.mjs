@@ -29,6 +29,7 @@ const common={modules:true,compatibilityDate:"2026-12-20"};
 const local=assets(false,"dist/client");
 await readFile("dist/client/_tft/source/index.json");
 const ui=assets(false,"out/management/assets");
+const {edition,build}=JSON.parse(await readFile("dist/client/_tft/source/authoring.json","utf8"));
 const calls=[];
 const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
   {...common,name:"guest",modulesRoot,modules,bindings,compatibilityFlags:built.compatibility_flags??[],
@@ -44,6 +45,14 @@ const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
     }},
     outboundService:async req=>{
       const u=new URL(req.url);
+      if(u.origin==="https://raw.githubusercontent.com"&&process.argv.includes("--fixture")){
+        assert.equal(req.method,"GET");assert.equal(u.search,"");assert.ok(!req.headers.has("cookie"));
+        assert.match(u.pathname,/^\/Evenstar-tools\/tft-comp-notes-public\/main\/site\/data\/(lineup-discoveries|comp-trends)\.json$/);
+        if(u.pathname.endsWith("comp-trends.json"))return new Response("unavailable",{status:503});
+        const asOf="2026-12-01 13:30";
+        return Response.json({edition,build,patch:"19.1",asOf,results:[{kind:"new",name:"私有候选",id:"test.first",
+          firstDetected:asOf,examples:[{url:"https://www.metatft.com/player/test/Demo-TEST?match=TEST_12"}]}]});
+      }
       assert.equal(u.origin,"https://api-hc.metatft.com");
       assert.equal(u.pathname,"/tft-explorer-api/exact_units_traits2");
       calls.push(u.searchParams.getAll("unit_unique"));
@@ -59,7 +68,10 @@ const page=async(width=1440,height=900)=>{
   p.setDefaultTimeout(12000);
   p.on("pageerror",e=>errors.push(e.message.slice(0,145)));
   p.on("response",r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])});
-  p.on("dialog",d=>d.accept());
+  p.on("dialog",d=>{
+    if(d.type()==="beforeunload")errors.push("unexpected navigation warning");
+    return d.accept();
+  });
   return p;
 };
 const owner=await page(1366,768),reader=await page();
@@ -72,10 +84,12 @@ const read=async()=>await (await fetch(guest+"/api/public/changes?edition=s19-li
 try {
   await mf.ready;
   assert.equal((await fetch(admin+"/api/boards")).status,401);
+  assert.equal((await fetch(admin+"/api/inbox")).status,401);
   await owner.goto(admin+href);
   await owner.locator("input[type=password]").fill(code);
   await click("登录管理站");
   await btn(owner,"切换阵容").waitFor();
+  assert.equal((await owner.request.post(admin+"/api/inbox",{headers:{Origin:admin},data:{}})).status(),403);
   const list=await owner.evaluate(async()=>await(await fetch("/api/boards")).json());
   console.log("Board list",list.length);
   if(process.argv.includes("--all")){
@@ -218,6 +232,57 @@ try {
     assert.equal((await read()).boards[key].title,"爵士金克丝进阶");
     assert.deepEqual(errors,[]);
     console.log("New guide and home draft, publication and restore passed with isolated sample responses");
+    await act("关闭");
+    await click("选题箱");
+    await form.getByText("暂无选题").waitFor();
+    await act("阵容发现");
+    await form.getByText("仅部分来源可用").waitFor();
+    await form.getByRole("link",{name:"看战绩"}).waitFor();
+    await act("收录全部 1");
+    await form.getByText(/新收录 1/).waitFor();
+    assert.equal(await btn(owner,"补入攻略").count(),0);
+    const {sheet}=JSON.parse(await readFile("dist/client/_tft/source/board-"+id+".json","utf8"));
+    const doc={id:"owner.sample",title:"私有选题",saved:"2026-12-02",internal:"私有复核过程",proof:"私有证据",
+      status:"补充变阵",target:href,text:"前排够稳再升九。",roster:sheet.pieces.map(p=>p.unitId)};
+    const input={key:"tft-insights-"+edition+"-"+build,entries:[doc,{...doc,id:"owner.other",title:"私有新稿",status:"试写新阵"}]};
+    const select=()=>form.getByLabel("选题资料").setInputFiles({name:"brief.html",mimeType:"text/html",
+      buffer:Buffer.from('<script type="application/json" id="records">'+JSON.stringify(input)+'</script>')});
+    await select();await act("收录全部 2");await form.getByText(/新收录 2/).waitFor();
+    input.entries[0]={...doc,text:"不能替换原稿。",proof:doc.proof+"\n私有复查"};
+    await select();await form.getByText("0 条新选题 · 已有 2 条").waitFor();await act("补资料");
+    await form.getByText(/已补到原稿/).waitFor();
+    assert.equal(await form.getByLabel("玩家文案").inputValue(),doc.text);
+    assert.equal(await form.getByText("私有证据",{exact:true}).count(),1);
+    await form.getByText("私有复查",{exact:true}).waitFor();
+    await act("保存选题");await form.getByText("已存入选题箱").waitFor();
+    await act("补入攻略");
+    await form.locator("mark").filter({hasText:"前排够稳"}).waitFor();
+    await act("保存到攻略草稿");await btn(owner,"预览与发布").waitFor();
+    assert.ok((await owner.getByLabel("本盘说明").inputValue()).endsWith(doc.text));
+    assert.doesNotMatch(JSON.stringify(await read()),/私有|前排够稳再升九/);
+    await click("预览与发布");
+    assert.doesNotMatch(await form.innerText(),/私有/);
+    await act("确认发布");await ready();
+    await reader.goto(guest+href);await reader.getByText(/前排够稳再升九/).first().waitFor();
+    assert.doesNotMatch(JSON.stringify(await read()),/私有|owner\.sample|match=TEST_12/);
+    await click("历史");await owner.locator("aside button").filter({hasText:"部署底稿"}).click();await click("确认恢复并发布");
+    await ready();assert.doesNotMatch(JSON.stringify(await read()),/前排够稳再升九/);
+    await owner.setViewportSize({width:390,height:844});
+    await owner.goto(admin+"/#topics");
+    await form.getByText("已改稿",{exact:true}).waitFor();
+    await form.getByText("私有新稿",{exact:true}).click();
+    await act("起草新攻略");
+    assert.equal(await form.locator(".chosen button").count(),doc.roster.length);
+    await form.getByLabel("攻略标题").fill("爵士金克丝前排");
+    await act("创建草稿");await btn(owner,"预览与发布").waitFor();
+    await owner.getByLabel("开局与转阵").fill("先拿前排装。");
+    await click("预览与发布");await act("确认发布");await ready();
+    await reader.goto(guest+owner.url().slice(admin.length));
+    await reader.getByText("爵士金克丝前排",{exact:true}).first().waitFor();
+    await reader.getByText(/前排够稳再升九/).first().waitFor();
+    assert.doesNotMatch(JSON.stringify(await read()),/私有|owner\.other|match=TEST_12/);
+    assert.deepEqual(errors,[]);
+    console.log("Owner-only collection, topic review, append, new guide, publication and rollback passed");
   }
   console.log("Guest data, search, history and isolation passed");
 }catch(e){
