@@ -67,6 +67,8 @@ test("public page resolution maps primary sections cleanly while ignoring filter
     key: "home:all_guides",
     canonicalPath: "/?view=all-guides",
   });
+  assert.equal(resolvePublicPage("/", "?sort=latest")?.key, "home:all_guides");
+  assert.equal(resolveGuideEntrySource({ returnTo: "/?sort=latest" }), "guide_list");
   assert.deepEqual(resolvePublicPage("/", "?view=hero-augments&cost=2"), {
     category: "home",
     key: "home:hero_augments",
@@ -125,6 +127,10 @@ test("public page resolution maps primary sections cleanly while ignoring filter
 });
 
 test("entry channel attribution uses campaign allowlist, referrer domain classes, and internal/direct fallback", () => {
+  const channel = resolveEntryChannel({ search: "?src=XHS", referrer: "", currentHost: "tftnotes.com" });
+  assert.equal(channel, "xiaohongshu");
+  const view = { name: "page_view", ext1: "home", ext2: "home:recommended", ext3: channel };
+  assert.deepEqual(sanitizeAnalyticsPayload(view), view);
   assert.equal(
     resolveEntryChannel({
       search: "?utm_source=bilibili&secret=abc",
@@ -226,4 +232,6 @@ test("guide entry source, rank buckets, result types, and payload sanitization e
     sanitizeAnalyticsPayload({ name: "tool_action", ext1: "poster_download", ext2: "sample-block-0001", ext3: "poster" })?.ext2,
     "sample-block-0001",
   );
+  const save = { name: "tool_action", ext1: "editor_save_local", ext2: "", ext3: "editor" };
+  assert.deepEqual(sanitizeAnalyticsPayload(save), save);
 });
