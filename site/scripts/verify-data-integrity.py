@@ -1037,12 +1037,24 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
         return
     unit_filters.update({unit["unitId"]: (unit.get("stars"), unit.get("items")) for unit in declared})
     if "equippedCarry" in scope:
-        holder = scope["equippedCarry"]
-        if (not isinstance(holder, str) or holder not in core or not row.get("systemSample")
-                or declared or "queryParts" in row or "carryLoadout" in scope):
-            errors.append(f"{path}：带装主 C 须为单次全人口查询中的核心棋子，不另锁星级和装数")
+        holders = scope["equippedCarry"]
+        if not row.get("systemSample") or any(k in scope for k in ("traitPartition", "carryLoadout")) or "queryParts" in row:
+            errors.append(f"{path}：带装主 C 须使用单次全人口核心查询")
             return
-        unit_filters[holder] = (None, "equipped")
+        if isinstance(holders, list):
+            if (len(holders) != 2 or not all(isinstance(uid, str) for uid in holders)
+                    or len(set(holders)) != 2 or len(declared) != 1
+                    or declared[0].get("items") != 0 or "stars" in declared[0]
+                    or set(holders) != core - {declared[0]["unitId"]}):
+                errors.append(f"{path}：双核带装须声明两名不同主 C 和一名在场空装棋子，不锁星级")
+                return
+        elif isinstance(holders, str) and holders in core and not declared:
+            holders = [holders]
+        else:
+            errors.append(f"{path}：带装主 C 须为核心棋子，不另锁星级和装数")
+            return
+        for holder in holders:
+            unit_filters[holder] = (None, "equipped")
     parts = row.get("queryParts", [{"url": row.get("url")}])
     if not isinstance(parts, list) or not parts or any(
             not isinstance(part, dict) or "url" not in part or set(part) - {"url", "excludeUrl"} for part in parts):
@@ -1113,13 +1125,16 @@ def query_variants(record):
     return record.get("queryParts", [{"url": record.get("url")}])
 
 
-def disallow_system_equipment(url, *, carry_loadout=False, equipped=False):
+def disallow_system_equipment(url, *, carry_loadout=False, equipped=False, duo=False):
     pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     for key, value in pairs:
         if key in {"emblem_count", "tactician_item_count"} or (key.endswith("[unit_item_unique]") and not carry_loadout):
             raise ValueError("体系均名须放开装备条件，另用特色样本")
         if key == "unit":
             if equipped and equipped_carry_id(value):
+                continue
+            # check_core_query verifies the exact holder and requires both equipped carries.
+            if duo and re.fullmatch(r"[A-Za-z0-9_]+-1_\.\*_0", value):
                 continue
             for token in value.split(","):
                 if (match := EXPLORER_UNIT.fullmatch(token)) and match[3] is not None:
@@ -1419,7 +1434,8 @@ def check_sample_bindings(placement, boards, current, errors):
         if row.get("systemSample"):
             try:
                 disallow_system_equipment(row["url"], carry_loadout="carryLoadout" in scope,
-                                          equipped="equippedCarry" in scope)
+                                          equipped="equippedCarry" in scope,
+                                          duo=isinstance(scope.get("equippedCarry"), list))
                 for part in row.get("queryParts", []):
                     for url in part.values():
                         disallow_system_equipment(url)

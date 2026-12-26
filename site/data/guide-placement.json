@@ -5653,7 +5653,8 @@
         },
         "coreRoster": [
           "yasuo",
-          "yone"
+          "yone",
+          "viego"
         ],
         "traitTiers": {
           "heartsteel": [
@@ -5661,38 +5662,101 @@
             "DA_Heartsteel19_3",
             "DA_Heartsteel19_4"
           ]
-        }
+        },
+        "equippedCarry": [
+          "yasuo",
+          "yone"
+        ],
+        "units": [
+          {
+            "unitId": "viego",
+            "items": 0
+          }
+        ]
       },
       "roster": [
         "yasuo",
-        "yone"
+        "yone",
+        "viego"
       ],
       "population": 8,
-      "sampleScope": "全人口 · 6舞者、至少3心之钢 · 亚索、永恩同场 · 排除三星佛耶戈 · 无重复棋子",
+      "sampleScope": "全人口 · 6舞者、至少3心之钢 · 亚索、永恩各带至少1件装备 · 佛耶戈在场无装备 · 无重复棋子",
       "systemSample": true,
-      "games": 3565,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Yasuo19-1_.%2A_1%2CDA_Yasuo19-1_.%2A_2%2CDA_Yasuo19-1_.%2A_3&unit=DA_Yone19-1_.%2A_1%2CDA_Yone19-1_.%2A_2%2CDA_Yone19-1_.%2A_3&unit=DA_Viego19-1_.%2A_0&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        201,
-        319,
-        511,
-        625,
-        583,
-        567,
-        468,
-        291
+        121,
+        226,
+        324,
+        400,
+        348,
+        335,
+        252,
+        149
       ],
-      "queryParts": [
-        {
-          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
-          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_3&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Viego19-1_3&unit=DA_Yasuo19-1&unit=DA_Yone19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
-        }
-      ],
+      "games": 2155,
       "observedOn": "2026-12-26",
-      "totalFinishes": 2169768,
-      "mean": 4.710518934081346,
-      "topFourRate": 0.4645161290322581,
-      "winRate": 0.05638148667601683
+      "totalFinishes": 2185232,
+      "mean": 4.57122969837587,
+      "topFourRate": 0.49698375870069605,
+      "winRate": 0.05614849187935035
+    },
+    {
+      "sectionId": "mosher-yasuo-yone",
+      "conditions": {
+        "kind": "core",
+        "teamId": "b6deaf8a-1398-4d23-b283-80d5cdc32084",
+        "traits": {
+          "slayer": 4,
+          "heartsteel": 3
+        },
+        "coreRoster": [
+          "yasuo",
+          "yone",
+          "viego"
+        ],
+        "traitTiers": {
+          "heartsteel": [
+            "DA_Heartsteel19_2",
+            "DA_Heartsteel19_3",
+            "DA_Heartsteel19_4"
+          ]
+        },
+        "equippedCarry": [
+          "yasuo",
+          "yone"
+        ],
+        "units": [
+          {
+            "unitId": "viego",
+            "items": 0
+          }
+        ]
+      },
+      "roster": [
+        "yasuo",
+        "yone",
+        "viego"
+      ],
+      "population": 8,
+      "sampleScope": "全人口 · 4舞者、至少3心之钢 · 亚索、永恩各带至少1件装备 · 佛耶戈在场无装备 · 无重复棋子",
+      "systemSample": true,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Mosher19_2&trait=DA_Heartsteel19_2%2CDA_Heartsteel19_3%2CDA_Heartsteel19_4&duplicate_unit_count=0&unit=DA_Yasuo19-1_.%2A_1%2CDA_Yasuo19-1_.%2A_2%2CDA_Yasuo19-1_.%2A_3&unit=DA_Yone19-1_.%2A_1%2CDA_Yone19-1_.%2A_2%2CDA_Yone19-1_.%2A_3&unit=DA_Viego19-1_.%2A_0&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        143,
+        198,
+        283,
+        309,
+        348,
+        292,
+        303,
+        261
+      ],
+      "games": 2137,
+      "observedOn": "2026-12-26",
+      "totalFinishes": 2185232,
+      "mean": 4.831539541413196,
+      "topFourRate": 0.43659335517080017,
+      "winRate": 0.0669162377164249
     },
     {
       "sectionId": "jazz-bard",
