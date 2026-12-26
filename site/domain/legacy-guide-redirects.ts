@@ -58,6 +58,17 @@ const retiredBoardSlugs: Record<string, Record<string, string>> = {
   },
 };
 
+const dravenViegoKeys = new Set(["lv7-viego", DRAVEN_VIEGO_BOARD_ID]);
+
+// Candidates only. The build must still resolve each one against the published sections.
+export function legacyBoardKeys(sectionId: string) {
+  return [
+    ...Object.keys(retiredBoardSlugs[sectionId] ?? {}),
+    ...guideBoardMoves.filter(move => move.from === sectionId).flatMap(move => [...move.teamIds]),
+    ...(sectionId === GUIDE_SECTION_IDS.showoffDraven ? dravenViegoKeys : []),
+  ];
+}
+
 function movedBoardDestination(sectionId: string, teamId: string | undefined, sections: Section[]) {
   const move = guideBoardMoves.find(move => move.from === sectionId && move.teamIds.some(id => id === teamId));
   if (move && teamId && sections.some(section => section.id === move.to && sectionTeams(section).some(team => team.id === teamId))) {
@@ -84,7 +95,7 @@ export function resolveGuideRequest(id: string, rawTeam: string | undefined, sec
   const sectionId = resolveGuideSectionId(id);
   const moved = movedBoardDestination(sectionId, resolveBoardTeamId(sectionId, rawTeam), sections);
   if (moved) return { redirectTo: canonicalGuidePath(moved.sectionId, moved.teamId, params) };
-  if (sectionId === GUIDE_SECTION_IDS.showoffDraven && (rawTeam === "lv7-viego" || rawTeam === DRAVEN_VIEGO_BOARD_ID)) {
+  if (sectionId === GUIDE_SECTION_IDS.showoffDraven && rawTeam && dravenViegoKeys.has(rawTeam)) {
     const target = sections.find(entry => entry.id === GUIDE_SECTION_IDS.choreographerDravenViego);
     if (target && sectionTeams(target).some(board => board.id === DRAVEN_VIEGO_BOARD_ID)) {
       return { redirectTo: canonicalGuidePath(target.id, DRAVEN_VIEGO_BOARD_ID, params) };
