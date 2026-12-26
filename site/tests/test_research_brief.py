@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from research_brief import combine_studies, copy_round_images, local_only, proof, render, TIERS
+from research_brief import (TIERS, atomic, combine_studies, compact, copy_round_images,
+                            local_only, proof, render, retain_swap_dates)
 from research_environment import catalogue, closest, compare_tables
 from research_lineups import review_controls
 from research_rounds import cycles, read_rounds
@@ -65,6 +66,31 @@ class BriefTest(unittest.TestCase):
         p["coverage"]["limited"] = True
         with self.assertRaisesRegex(ValueError, "限流"):
             combine_studies(PATCH,p,t,[s])
+
+    def test_late_replay_keeps_first_swap_alert_separate_from_earlier_game(self):
+        from research_players_source import millis, stamp
+        start = millis(TIME)
+        def at(n):
+            return stamp(start + n * 1000)
+        follow = dict(start=TIME, asOf=at(9))
+        _, _, current = sample()
+        row = current["results"][0]
+        row.update(id="follow.abc", teamId="team", sectionId="guide", coreIds=["a"], level=6,
+                   firstSeen=at(1), firstDetected=at(9))
+        with TemporaryDirectory() as tmp:
+            def prior(n, **changes):
+                old = dict(row, firstSeen=at(2), firstDetected=at(n), note="older")
+                data = dict(current, discoveryAt=at(n), asOf=at(n+1), results=[old])
+                data.update(changes)
+                atomic(Path(tmp)/str(millis(at(n)))/"report.json", compact(data))
+            prior(3, complete=False)
+            prior(4, build="other")
+            prior(5, asOf=at(11))
+            prior(6)
+            prior(7)
+            prior(10)
+            retain_swap_dates(Path(tmp), follow, current)
+        self.assertEqual((row["firstSeen"], row["firstDetected"], row["note"]), (at(1), at(6), ""))
 
     def test_high_rank_reversal_and_emblem_confounders(self):
         v = dict(games=1000)

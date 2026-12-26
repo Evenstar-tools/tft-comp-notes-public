@@ -4,6 +4,7 @@ import sys
 import unittest
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -219,7 +220,26 @@ class PublicSourceTest(unittest.TestCase):
         parts[1]["placement"] = 8
         with self.assertRaises(ValueError):
             s.normalize_table(raw, game_ref)
-        parts[1]["placement"] = 7
+        with TemporaryDirectory() as tmp:
+            s.cache, s.errors, s.offline = Path(tmp), Counter(), False
+            s.request = Mock(return_value=raw)
+            self.assertIsNone(s.table(game_ref, record_incomplete=True))
+            marker = s.cache / "incomplete" / "KR_8.json"
+            self.assertNotIn("Public", marker.read_text(encoding="utf-8"))
+            s.offline = True
+            s.request.return_value = None
+            self.assertIsNone(s.table(game_ref, record_incomplete=True))
+            s.request.assert_called_once()
+            self.assertEqual(s.errors["table:missing"], 0)
+            s.now += 1
+            self.assertIsNone(s.table(game_ref, record_incomplete=True))
+            self.assertEqual(s.errors["table:missing"], 1)
+            s.now -= 1
+            s.offline = False
+            parts[1]["placement"] = 7
+            s.request.return_value = raw
+            self.assertEqual(s.table(game_ref, record_incomplete=True), s.normalize_table(raw, game_ref))
+            self.assertFalse(marker.exists())
         patch["client_version"] = patch["client_version"].replace("6179554", "1111111")
         with self.assertRaises(ValueError):
             s.normalize_table(raw, game_ref)

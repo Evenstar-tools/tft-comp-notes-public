@@ -451,6 +451,35 @@ def compare_catalog(history, players):
                 board["carries"] = carries
 
 
+def retain_swap_dates(directory, follow, studies):
+    """Read only earlier successful swap checks from this frozen panel, never their stats."""
+    from research_players_source import millis
+    tracked = {r["id"]: r for r in studies["results"] if r["id"].startswith("follow.")}
+    if not tracked:
+        return
+    start, end = millis(follow["start"]), millis(follow["asOf"])
+    for path in directory.glob("*/report.json"):
+        key = path.parent.name
+        if not key.isdecimal() or not start < int(key) < end:
+            continue
+        prior = read(path)
+        if (not prior.get("complete") or prior.get("errors") or
+                any(prior.get(k) != studies[k] for k in ("patch", "build", "scope", "catalogAt")) or
+                not prior.get("discoveryAt") or millis(prior["discoveryAt"]) != int(key) or
+                not int(key) <= millis(prior["asOf"]) <= end):
+            continue
+        for previous in prior["results"]:
+            row = tracked.get(previous["id"])
+            if (not row or previous.get("status") != "complete" or
+                    any(previous.get(k) != row[k] for k in ("sectionId", "teamId", "level")) or
+                    any(sorted(previous[k]) != sorted(row[k]) for k in ("rosterIds", "originalIds", "coreIds"))):
+                continue
+            seen = previous.get("firstSeen")
+            if seen and start < millis(seen) <= int(key):
+                row["firstSeen"] = min(seen, row["firstSeen"], key=millis)
+                row["firstDetected"] = min(prior["discoveryAt"], row["firstDetected"], key=millis)
+
+
 def update_swaps(root, patch, players, tables, initial, follow, mode, limit):
     from research_recheck import swap_inputs
     from research_players_source import millis
@@ -485,6 +514,7 @@ def update_swaps(root, patch, players, tables, initial, follow, mode, limit):
     fresh = {pair(r): r for r in refreshed["results"]}
     if len(fresh) != len(queries) or set(fresh) != set(map(pair, queries)):
         raise ValueError("同位结果与输入不符")
+    retain_swap_dates(folder.parent, follow, refreshed)
     # Refresh the same comparison once. Keep unrelated panels and frozen scout evidence intact.
     kept = []
     for row in initial["results"]:

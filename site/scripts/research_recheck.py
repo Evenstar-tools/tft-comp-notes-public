@@ -148,7 +148,7 @@ def recheck(root, mode, table_limit):
             raise ValueError(f"复查涉及 {len(games)} 桌，请按需增加 --tables，再用 --recheck resume")
         tables = {}
         for mid, g in games.items():
-            t = api.table(g)
+            t = api.table(g, record_incomplete=True)
             if api.limited:
                 raise ValueError("同桌来源限流，保留上次结果")
             if t:

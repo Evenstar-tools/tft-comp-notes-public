@@ -59,6 +59,10 @@ def profile_url(region, name, match=None):
     return url + (f"?match={match}" if match else "")
 
 
+class IncompleteTable(ValueError):
+    """Verified match without eight distinct, usable seats."""
+
+
 class Source:
     """Each output folder holds a single versioned snapshot and a resumable cache."""
 
@@ -295,13 +299,32 @@ class Source:
             row["lp"] = paired_lp(row, ordered[i-1] if i else None, changes, self.now)
         return dict(region=region, name=user["riot_id"], games=ordered)
 
-    def table(self, game):
+    def table(self, game, *, record_incomplete=False):
         mid = game["matchId"]
         if not re.fullmatch(r"[A-Z0-9]+_\d+", mid):
             raise ValueError("invalid match id")
         url = f"https://matches3.metatft.com/{mid}.json"
         path = self.cache / "tables" / f"{mid}.json"
-        return self.cached(path, url, "table", lambda raw: self.normalize_table(raw, game))
+        if not record_incomplete:
+            return self.cached(path, url, "table", lambda raw: self.normalize_table(raw, game))
+        # A checked, incomplete lobby is an exclusion. A missing response still blocks offline replay.
+        marker = self.cache / "incomplete" / (mid + ".json")
+        identity = dict(ms=self.now, matchId=mid, endedAt=game["ms"], build=self.cohort.build)
+        if self.offline and not path.exists() and marker.is_file() and read(marker) == identity:
+            self.errors["table:incomplete"] += 1
+            return None
+
+        def checked(raw):
+            try:
+                return self.normalize_table(raw, game)
+            except IncompleteTable:
+                save(marker, identity)
+                raise
+
+        result = self.cached(path, url, "table", checked)
+        if result and not self.offline and marker.is_file():
+            marker.unlink(missing_ok=True)
+        return result
 
     def normalize_table(self, raw, game):
         mid = game["matchId"]
@@ -317,7 +340,7 @@ class Source:
         players = sorted(info["participants"], key=lambda p: p["placement"])
         if ([p["placement"] for p in players] != list(range(1, 9))
                 or any(not p.get("units") or not p.get("level") for p in players)):
-            raise ValueError("incomplete table")
+            raise IncompleteTable("incomplete table")
         people = {p["puuid"]:p for p in meta.get("participant_info", []) if p and p.get("puuid")}
         seats, seeds = [], []
         for p in players:
