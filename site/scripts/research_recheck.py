@@ -4,7 +4,7 @@ import re
 
 from research_players import match_scope
 from research_players_source import HIGH, REGIONS, Source, millis, profile_url, read, stamp
-from research_players_stats import fixed, later_start, slots
+from research_players_stats import fixed, later_start, matches_route, slots
 
 
 def seats_since(profiles, start, end):
@@ -32,7 +32,7 @@ def compare_lead(lead, seats):
         if not core.issubset(ids):
             continue
         broad += 1
-        hit = bool(traits) and seed.issubset(ids) and traits.issubset(g.get("traits") or [])
+        hit = seed.issubset(ids) and matches_route(traits, g)
         exact = fixed(g) == roster
         if not hit and not exact:
             continue

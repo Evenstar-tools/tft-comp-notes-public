@@ -6,7 +6,7 @@ from itertools import combinations
 from research_players_source import HIGH, HOUR, millis, stamp
 from research_players_stats import (
     brief, context, exact_evidence, first_seen, fixed, guide_url, later_start, latest_seen,
-    route_traits, slots, stats, tiers, worn_items,
+    matches_route, route_traits, slots, stats, tiers, worn_items,
 )
 
 
@@ -92,7 +92,7 @@ def examples(players, attempts, include, roster):
 def route_evidence(source, seed, anchors, players, attempts, roster, exact):
     keys, labels = route_traits(source, exact)
     def same_route(m):
-        return bool(keys) and set(keys).issubset(m.get("traits") or []) and set(seed).issubset(
+        return matches_route(keys, m) and set(seed).issubset(
             u["id"] for u in m["units"])
     people = examples(players, attempts, same_route, roster)
     games = sorted((m for p in people for m in p["matches"]), key=lambda m: (m["ms"], m["matchId"], m["placement"]))

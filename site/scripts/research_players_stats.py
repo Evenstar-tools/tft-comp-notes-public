@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict
 
+from guide_stats_window import true_damage_tokens
 from research_players_source import HIGH, HOUR, stamp
 
 
@@ -94,20 +95,31 @@ def exact_evidence(source, games):
                               for m in games))
 
 
+def matches_route(groups, game):
+    """Require every pinned trait, accepting any state of its breakpoint."""
+    active = set(game.get("traits") or [])
+    return bool(groups) and all(not active.isdisjoint(group.split(",")) for group in groups)
+
+
 def route_traits(source, exact):
     """Derive a reproducible search predicate from actual activations, not unit metadata."""
-    counts = Counter(key for m in exact for key in set(m.get("traits", [])))
-    ranked = []
-    for key, hits in counts.items():
-        api, _, suffix = key.rpartition("_")
-        levels = source.thresholds.get(api, [])
-        if (not suffix.isdigit() or not 1 <= int(suffix) <= len(levels)
-                or hits * 5 < len(exact) * 4):
-            continue
-        level = int(suffix)
-        minimum = levels[level - 1]
-        if minimum >= 2:
-            ranked.append((level > 1 or len(levels) == 1, minimum, hits, key, source.traits[api]))
+    counts = Counter()
+    for game in exact:
+        active = set()
+        for key in game.get("traits") or []:
+            api, _, suffix = key.rpartition("_")
+            levels = source.thresholds.get(api, [])
+            if not suffix.isdigit() or not 1 <= int(suffix) <= len(levels):
+                continue
+            minimum = levels[int(suffix) - 1]
+            if minimum < 2:
+                continue
+            if api == "DA_TrueDamage19":
+                key = ",".join(true_damage_tokens(minimum))
+            active.add((minimum > min(levels) or len(levels) == 1, minimum, key, source.traits[api]))
+        counts.update(active)
+    ranked = [(major, minimum, hits, key, name) for (major, minimum, key, name), hits in counts.items()
+              if hits * 5 >= len(exact) * 4]
     # Prefer a vertical trait or a unique two-unit synergy. Skip weak secondary splash traits.
     main = [entry for entry in ranked if entry[0]]
     best = sorted(main or ranked, key=lambda e: (-e[1], -e[2], e[3]))[:2 if main else 1]

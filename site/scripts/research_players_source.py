@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote, urlencode, urljoin
 
-from guide_stats_window import EXPLORER_ITEM_ALIASES, RANKS, current_cohort
+from guide_stats_window import EXPLORER_ITEM_ALIASES, RANKS, current_cohort, explorer_effect_levels
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -106,7 +106,7 @@ class Source:
                    if t.get("thresholds")}
         self.thresholds = {}
         for trait in lookup["traits"]:
-            levels = [effect["minUnits"] for effect in trait.get("effects", [])]
+            levels = explorer_effect_levels(trait)
             # Ocean Song uses a zero placeholder in the ranked lookup. The site has its actual thresholds.
             if not levels or not any(levels):
                 levels = aliases.get(trait["name"], [])

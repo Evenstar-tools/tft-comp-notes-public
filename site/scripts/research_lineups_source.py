@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from guide_stats_window import current_cohort, explorer_request, scoped_url
+from guide_stats_window import current_cohort, explorer_effect_levels, explorer_request, scoped_url
 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -271,9 +271,11 @@ class Source:
             info = self.trait_info.get(trait)
             if not info or after[trait] >= before[trait]:
                 continue
-            steps = [e["minUnits"] for e in info["effects"]]
+            steps = explorer_effect_levels(info)
             threshold = max((t for t in steps if t <= before[trait]), default=0)
-            if threshold < 3 or after[trait] >= threshold or len(set(steps)) != len(steps):
+            if threshold < 3 or after[trait] >= threshold:
+                continue
+            if len(set(steps)) != len(steps) and info["apiName"] != "DA_TrueDamage19":
                 continue
             values = [f"{info['apiName']}_{i}" for i, t in enumerate(steps, 1) if t >= threshold]
             yield dict(id=trait, name=info["name"], threshold=threshold, values=values,

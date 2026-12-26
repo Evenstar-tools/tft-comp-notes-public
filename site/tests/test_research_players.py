@@ -241,6 +241,22 @@ class DiscoveryTest(unittest.TestCase):
         history["a"]["shortlists"]["a.b.c.d.e.f.g"]["eligible"] = False
         self.assertEqual(early_boards([], [board], log, history),[])
 
+    def test_true_damage_alternate_sides_count_once_and_follow_up_at_the_same_threshold(self):
+        from guide_stats_window import explorer_effect_levels
+        from research_players_stats import matches_route, route_traits
+        api = "DA_TrueDamage19"
+        s = source()
+        s.traits = {api: "真实伤害"}
+        s.thresholds = {api: explorer_effect_levels(dict(apiName=api, effects=[
+            dict(minUnits=n) for n in (3,3,5,5,5,5)]))}
+        cases = [dict(traits=[f"{api}_{n}"]) for n in (2,3,5,6,4)]
+        groups, labels = route_traits(s, cases)
+        self.assertEqual(labels, ["5真实伤害"])
+        self.assertEqual([matches_route(groups, g) for g in cases], [True]*4 + [False])
+        self.assertFalse(matches_route(groups + ["jazz"], cases[0]))
+        self.assertFalse(matches_route([], cases[0]))
+        self.assertEqual(route_traits(s, cases[1:]+[cases[4]])[0], [])
+
     def test_full_board_and_trait_route_must_have_their_own_representatives(self):
         s = source()
         s.traits, s.thresholds = {"DA_Main":"离子火花"}, {"DA_Main":[3,5,7]}
