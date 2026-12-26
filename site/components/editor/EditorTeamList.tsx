@@ -96,7 +96,7 @@ export function EditorTeamList({
                   <ul className="menu-list">
                     {local.map(entry => <li key={entry.id}><button type="button" onClick={() => {
                       close();
-                      open({ ...independentDraft(entry, emptyTeam()), webTitle: entry.webTitle }, "已带入本机阵容，点「保存到云端」转存");
+                      open({ ...independentDraft(entry, emptyTeam()), webTitle: entry.webTitle }, "已带入本机阵容，点「保存到云端」转存", match(entry));
                     }}>{entry.name}</button></li>)}
                   </ul>
                 </details>}
@@ -112,8 +112,11 @@ export function EditorTeamList({
                           className={entry.id === team.id ? "is-current" : undefined}
                           onClick={() => {
                             close();
-                            const active = (entry.id === team.id && entry.revision === team.revision) || open(entry, `已打开「${entry.name}」`);
-                            if (filtering && active) selectStage(stage);
+                            if (entry.id === team.id && entry.revision === team.revision) {
+                              if (filtering) selectStage(stage);
+                            } else {
+                              open(entry, `已打开「${entry.name}」`, stage);
+                            }
                           }}
                         >
                           <span className="menu-avatars">

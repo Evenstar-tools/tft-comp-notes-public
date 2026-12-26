@@ -1,7 +1,7 @@
 import type { Publication, Section } from "./document.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { guideFamilyMinGames, type GuideFamilyBatch } from "./guide-family-stats.ts";
-import { findPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRecord } from "./guide-placement.ts";
+import { findPlacement, isLevelScopedPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRecord } from "./guide-placement.ts";
 import { guideLink, guideMainLevel, guideMainTeam, isEditorialSection } from "./guide-reading.ts";
 import { approvedGuideSystemCore, guideSystems, selectGuideSystem, type GuideSystem } from "./guide-variant-strip.ts";
 import { heroAugmentCategory, heroAugmentForGuide } from "./hero-augments.ts";
@@ -78,8 +78,7 @@ function sampleFor(record: PlacementRecord, batch: PlacementBatch, board: Team, 
   evidence: Evidence; approvedCore: GuideSystem["approvedCore"];
 } | undefined {
   const kind = placementEvidenceKind(record);
-  const levelScoped = record.conditions?.population !== undefined || (URL.canParse(record.url) && new URL(record.url).searchParams.has("level"));
-  if ((kind !== "core" && kind !== "lineup") || levelScoped || record.featureOf || record.detailOnly || record.promotionCore || record.sourcePeriod ||
+  if ((kind !== "core" && kind !== "lineup") || isLevelScopedPlacement(record) || record.featureOf || record.detailOnly || record.promotionCore || record.sourcePeriod ||
       record.windowHours !== undefined || board.publishedRosterNeedsReview || (record.build ?? batch.build) !== batch.build ||
       (record.observedOn ?? batch.date) !== batch.date || record.games < batch.minGames ||
       record.mean === undefined || !Number.isFinite(record.mean) || record.mean < 1 || record.mean > 8) return;

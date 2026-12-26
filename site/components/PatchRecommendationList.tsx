@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { CircleHelp, Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
-import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, availableRecommendationTierGroups, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, filterRecommendationTier, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -201,17 +201,15 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
   onReorder?: (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
   selectedEntry?: string;
   initialTierGroup?: RecommendationTierGroup;
-  tierFilter?: { value?: RecommendationTierGroup; change: (value?: RecommendationTierGroup) => void };
+  tierFilter?: ReturnType<typeof filterRecommendationTier<RecommendationCard>> & { change: (value?: RecommendationTierGroup) => void };
 }) {
   const listId = useId();
   const [sampleId, setSampleId] = useState<string>();
   const [localTier, changeTier] = useState<RecommendationTierGroup | undefined>(initialTierGroup);
-  const selectedTierGroup = tierFilter ? tierFilter.value : localTier;
   const setSelectedTierGroup = tierFilter?.change ?? changeTier;
-  if (!cards.length && !onAddFeatured && !onModeChange) return null;
-  const tierGroups = availableRecommendationTierGroups(cards.map(card => card.tier));
-  const activeTierGroup = selectedTierGroup && tierGroups.includes(selectedTierGroup) ? selectedTierGroup : undefined;
-  const visibleCards = activeTierGroup ? cards.filter(card => recommendationTierGroup(card.tier) === activeTierGroup) : cards;
+  const { buckets: tierGroups, value: activeTierGroup, visible: visibleCards } =
+    tierFilter ?? filterRecommendationTier(cards, localTier);
+  if (!cards.length && !activeTierGroup && !onAddFeatured && !onModeChange) return null;
   const groups = recommendationGroups.map(group => ({
     ...group, entries: visibleCards.filter(card => card.group === group.id),
   })).filter(group => group.entries.length > 0 || reorder || (group.id === "featured" && onAddFeatured && !activeTierGroup));

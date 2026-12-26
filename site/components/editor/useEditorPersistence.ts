@@ -8,7 +8,7 @@ import { emptyTeam, mixedForms } from "@/domain/team";
 import { teamBoardSchema } from "@/domain/team-board-schema";
 import { independentDraft } from "@/domain/roster-import";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
-import type { Team } from "@/domain/types";
+import type { BoardStage, Team } from "@/domain/types";
 import { request } from "../api";
 import { takeGuideBoardTransfer, type GuideBoardSource } from "../guide-board-transfer";
 import {
@@ -38,7 +38,7 @@ export function useEditorPersistence({
     copyId, sectionId, copyQuery, guideBoardId, openImportedConditions, importKey, incomingDraft,
     handledImport, setComboOrigin, guideBoardSource, setGuideBoardSource, guideTarget,
   } = source;
-  const { draftTeam, draftRef, stageRef, teamRef, showDraft, setHistory, setFuture } = state;
+  const { draftTeam, draftRef, stageRef, showDraft, setHistory, setFuture } = state;
   const {
     setSelectedId, setPieceSelection, setReplacement, setWantedForm, setMobileReplace, setConditionsOpen,
     setCommandsOpen, setMobileTool,
@@ -46,7 +46,7 @@ export function useEditorPersistence({
   const incomingTeamId = ownerMode ? params.get("team") : null;
   const incomingUnitId = params.get("unit");
   const handledTeam = useRef<string | null>(null);
-  const [pendingOpen, setPendingOpen] = useState<{ team: Team; message: string } | null>(null);
+  const [pendingOpen, setPendingOpen] = useState<{ team: Team; message: string; stage?: BoardStage } | null>(null);
   const [receipt, setReceipt] = useState<Team | null>(null);
   const [saved, setSaved] = useState<Team[] | null>(initialTeams ?? null);
   const [localTeams, setLocalTeams] = useState<Team[]>([]);
@@ -187,6 +187,7 @@ export function useEditorPersistence({
     }
   }
   async function save(current = draftRef.current) {
+    if (!current.name.trim()) throw new Error("先给阵容起个名字再保存。");
     for (const option of boardStages) {
       if (mixedForms(readTeamStage(current, option).pieces))
         throw new Error(`请先选择${stageLabels[option]}棋盘保留的阿卡丽形态`);
@@ -215,8 +216,6 @@ export function useEditorPersistence({
   }
   const saveNow = () =>
     run("save", async () => {
-      if (!teamRef.current.name.trim())
-        throw new Error("先给阵容起个名字再保存。");
       await save();
       if (!ownerMode) trackToolAction({ action: "editor_save_local", surface: "editor" });
       notify({ kind: "ok", text: ownerMode ? guideTarget ? "云端副本已保存。" : "已保存到云端" : "已保存到此浏览器" });
@@ -272,9 +271,9 @@ export function useEditorPersistence({
   const publishGuideNow = () => publishGuide();
   const confirmGuidePublish = () => guidePublishWarning && publishGuide(guidePublishWarning.boardVersion);
   const cancelGuidePublish = () => setGuidePublishWarning(undefined);
-  function activate(next: Team, message: string) {
+  function activate(next: Team, message: string, stage?: BoardStage) {
     setPendingOpen(null);
-    showDraft(next);
+    showDraft(next, stage);
     setWantedForm(null);
     setComboOrigin("");
     setSelectedId(null);
@@ -287,13 +286,13 @@ export function useEditorPersistence({
     setFuture([]);
     notify({ kind: "info", text: message });
   }
-  function open(next: Team, message: string) {
+  function open(next: Team, message: string, stage?: BoardStage) {
     if (dirty) {
-      setPendingOpen({ team: next, message });
-      return false;
+      setCommandsOpen(false);
+      setPendingOpen({ team: next, message, stage });
+      return;
     }
-    activate(next, message);
-    return true;
+    activate(next, message, stage);
   }
 
   async function loadSections(force = false) {

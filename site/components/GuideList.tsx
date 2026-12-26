@@ -9,7 +9,7 @@ import { season as currentSeason } from "@/data";
 import familyData from "@/data/guide-family-stats.json";
 import coreData from "@/data/patch-recommendation-stats.json";
 import { displayGuideName, displayTraitNames } from "@/domain/trait-names.mjs";
-import { availableRecommendationTierGroups, canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, recommendationGroupAllowsGuide, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectDataRecommendations, selectRecommendationRoutes, type RecommendationMode, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
+import { filterRecommendationTier, canRankRecommendations, compareGuideFamilyPerformance, currentRecommendationEvidence, familyBoardIds, familyMetricValue, formatRecommendationMean, hasHomeRecommendationSample, homeRecommendationEligible, guideDirectoryTier, recommendationGroupAllowsGuide, guideFamilyBoardIds, guideFamilyRows, guideTierLabels as tierLabels, previousRecommendationDeadline, recommendationGroup, recommendationTier, selectDataRecommendations, selectRecommendationRoutes, type RecommendationMode, type GuideFamilyDirection, type GuideFamilyMetric, type GuideFamilySnapshot, type GuideFamilyStat, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStats } from "@/domain/guide-family-stats";
 import { isApprovedSystemSample, placementEvidenceKind } from "@/domain/guide-placement";
 import { guideStatsPortraitIds } from "@/domain/guide-stats-portraits";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
@@ -403,7 +403,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const panel = filterPanel.current;
     const sheet = panel?.querySelector(".guide-filter-sheet");
     const narrow = window.matchMedia("(max-width: 580px)");
-    sheet?.querySelector("select")?.focus({ preventScroll: true });
+    // Desktop and mobile share the sheet, but expose different controls.
+    const visibleControls = () => Array.from(sheet?.querySelectorAll<HTMLElement>(
+      "button:not(:disabled), select:not(:disabled)",
+    ) ?? []).filter(control => control.getClientRects().length);
+    visibleControls()[0]?.focus({ preventScroll: true });
     const handlePointer = (event: PointerEvent) => {
       if (!panel?.contains(event.target as Node)) setFiltersOpen(false);
     };
@@ -416,7 +420,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         panel?.querySelector("summary")?.focus();
       }
       if (event.key === "Tab" && narrow.matches) {
-        const controls = [...(sheet?.querySelectorAll<HTMLElement>("button:not(:disabled), select:not(:disabled)") ?? [])];
+        const controls = visibleControls();
         const first = controls[0], last = controls.at(-1);
         const activeElement = document.activeElement;
         if (!first || !last) return;
@@ -1230,7 +1234,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   function conditionLink(sectionId: string, boardId: string, cardId: string) {
     return guideLink(sectionId, boardId, homeGuideReturn(home, cardId, boardId)) + "#" + guideConditionsAnchor;
   }
-  const displayedCount = recommended ? recommendationCards.length : statsRows.length + coreStatsRows.length + results.length;
+  const tierSelection = filterRecommendationTier(recommendationCards, recommended ? ratingFilter : undefined, hasFilter);
+  const { buckets, value: activeRating } = tierSelection;
+  const displayedCount = recommended ? tierSelection.visible.length : statsRows.length + coreStatsRows.length + results.length;
   const crossTab = !latest && needle && !displayedCount && !equipmentQuery
     ? candidatesFor(library[isHeroList ? "regular" : "hero-augments"], conditions, false)
       .sort((a,b) => b.rank - a.rank).slice(0, 8)
@@ -1295,7 +1301,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       <a className="text-link" href="/?sort=category">查全部攻略</a>
       <a className="text-link" href={"/heroes?" + new URLSearchParams({ q: needle })}>看相关资料</a>
     </>}
-    {hasFilter && <button type="button" onClick={()=>choose(emptyFilters)}>清除筛选</button>}
+    {hasFilter && <button type="button" onClick={clearHomeFilters}>清除筛选</button>}
     {recommended && archiveLink}
   </div>;
 
@@ -1532,7 +1538,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     ...(category ? [{ id: "category", text: category, remove: () => choose({ category: "" }) }] : []),
     ...(!showTiers && cost ? [{ id: "cost", text: cost + " 费主C", remove: () => choose({ cost: 0 }) }] : []),
   ];
-  const canClearFilters = [category, styleKey, cost, recommended && ratingFilter].filter(Boolean).length > 1;
+  const canClearFilters = hasGuideMatches && [category, styleKey, cost, activeRating].filter(Boolean).length > 1;
   function clearHomeFilters() {
     setRatingFilter(undefined);
     choose(emptyFilters);
@@ -1669,8 +1675,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       };
     }
   }
-  const buckets = recommended ? availableRecommendationTierGroups(recommendationCards.map(card => card.tier)) : [];
-  const activeRating = ratingFilter && buckets.includes(ratingFilter) ? ratingFilter : undefined;
   const styleOptions = <select aria-label="按打法筛选" value={styleKey} onChange={event => choose({ style: styles.get(event.target.value) ?? "" })}>
     <option value="">全部</option>{Array.from(styles, ([key, tag]) => <option key={key} value={key}>{tag}</option>)}
   </select>;
@@ -1882,7 +1886,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         mode={ownerEditor.enabled ? undefined : dataMode ?? "auto"}
         onModeChange={automatic?.length
           ? next => { setPreference(next); setRatingFilter(undefined); } : undefined}
-        cards={recommendationCards} home={home} cohort={patch} tierFilter={{ value: activeRating, change: setRatingFilter }}
+        cards={recommendationCards} home={home} cohort={patch} tierFilter={{ ...tierSelection, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
         onAddFeatured={canEditCopy && !ownerEditor.busy ? () => ownerEditor.open("addRecommendation") : undefined}

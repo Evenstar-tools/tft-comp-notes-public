@@ -333,6 +333,16 @@ test("tier filter bar hides when no card is rated and only shows present merged 
   assert.match(missingB, /op-card/);
   assert.match(missingB, /s-plus/);
   assert.match(missingB, /a-minus/);
+
+  // Style/cost filtering may empty the current rating without clearing it.
+  const onlyFast8 = cards.filter(card => card.group === "fast8");
+  const narrowed = stats.filterRecommendationTier(onlyFast8, "S", true);
+  assert.deepEqual(narrowed.visible.map(card => card.tier), ["S-"]);
+  const empty = stats.filterRecommendationTier(onlyFast8, "OP", true);
+  assert.equal(empty.visible.length, 0);
+  const filtered = renderCards(onlyFast8, undefined, { tierFilter: { ...empty, change: () => {} } });
+  assert.match(filtered, /aria-label="仅看 OP 级" aria-pressed="true"/);
+  assert.doesNotMatch(filtered, /s-minus|a-plus/);
 });
 
 test("cross-group moves preserve tier and timing, compact the source, and support an empty target", () => {

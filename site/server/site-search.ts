@@ -9,6 +9,7 @@ import { boardSearchQuery, type BoardSearchQuery } from "@/domain/board-search-q
 import type { Publication, Section } from "@/domain/document";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
 import { itemName, itemTerms } from "@/domain/gear-library";
+import { preferredItemImage } from "@/domain/item-art";
 import { emblemSnapshot } from "@/domain/emblem-library";
 import { currentEmblemSnapshot, currentWearerSnapshot, gearSampleMinimum, visibleGearSample } from "@/domain/gear-wearer";
 import { boardTitle } from "@/domain/guide-families";
@@ -62,7 +63,7 @@ const itemIndex = season.items.map(item => {
   const terms = trait ? indexedEmblemTerms(names, emblemSearchNames(item, trait)) : names;
   const type = item.traitId ? "纹章" : item.category === "artifact" ? "神器" :
     item.category === "support" ? "辅助装" : item.category === "radiant" ? "光明装" : "装备";
-  return { item, terms, hit:{ id:item.id, name:itemName(item), href:itemLink(item.id), image:item.image, detail:type } };
+  return { item, terms, hit:{ id:item.id, name:itemName(item), href:itemLink(item.id), image:preferredItemImage(item), detail:type } };
 });
 const augmentIndex = augments.rows.map(entry => ({
   hit:{ id:entry.id,name:entry.name, href:"/augments?" + new URLSearchParams({ id:entry.id }),image:augmentArtPath(entry),

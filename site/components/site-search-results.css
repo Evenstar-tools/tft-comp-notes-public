@@ -6,6 +6,9 @@
 .site-lookup-more[open] > summary { background: var(--raised); }
 .site-lookup-more .site-lookup-more { padding-inline-start: 12px; }
 .site-search-conditions > button { overflow-wrap: anywhere; max-width: 100%; }
+.site-search-conditions .site-search-remove { display: inline-flex; align-items: center; gap: 4px; background: var(--raised); color: var(--text); }
+.site-search-remove svg { flex: none; color: var(--muted); }
+.site-search-conditions .site-search-remove:hover { border-color: var(--accent); }
 .site-search-conditions .search-mode { font-size: .86rem; color: var(--muted); background: transparent; }
 @media(max-width:600px) {
   .site-lookup-more > summary, .site-search-conditions > :is(button, a), .site-lookup-message button { min-height: 40px; }

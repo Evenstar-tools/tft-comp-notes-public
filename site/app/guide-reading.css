@@ -719,12 +719,13 @@ html[data-theme="dark"] .guide-placement.weak {color:#ff9ba3;}
   }
   .home-group-jump-mobile a {display:flex;align-items:center;min-height:44px;padding-inline:8px;}
   .home-guide-library .guide-filter-chip,.home-guide-library .guide-filter-clear {min-height:44px;}
+  body:has(.guide-extra-filters[open]) {overflow:hidden;}
   .guide-extra-filters[open] > .guide-filter-backdrop {
     position:fixed;z-index:39;display:block;inset:0;min-width:0;padding:0;
     border:0;border-radius:0;background:#120e254c;box-shadow:none;
   }
   .guide-extra-filters[open] > .guide-filter-sheet {
-    position:fixed;z-index:40;inset:auto 0 0;width:auto;max-height:calc(100dvh - 44px);overflow:auto;
+    position:fixed;z-index:40;inset:auto 0 0;width:auto;max-height:calc(100dvh - 44px);overflow:auto;overscroll-behavior:contain;
     padding:12px 14px max(14px, env(safe-area-inset-bottom));border-radius:12px 12px 0 0;
     box-shadow:0 -5px 24px #0003;
   }

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
 import { searchModeSwitch } from "@/domain/guide-search";
 import { ownerEditorPath } from "@/domain/links";
-import { requiresSearchSubmit, searchQueryLimit, searchStrategies, type SiteSearchContext } from "@/domain/site-search";
+import { requiresSearchSubmit, searchQueryLimit, searchStrategies, withoutSearchCondition, type SiteSearchContext } from "@/domain/site-search";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import "./desktop-search.css";
 import { OwnerGate } from "./OwnerGate";
@@ -123,8 +123,8 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     const list = results.current;
     if (!saved || !list || search.phase !== "ready" || search.refreshing || search.result.query !== saved.query.trim()) return;
     restore.current = undefined;
-    for (const fold of list.querySelectorAll<HTMLDetailsElement>("details[data-search-fold]")) {
-      fold.open = saved.folds?.includes(fold.dataset.searchFold!) ?? false;
+    if (saved.folds) for (const fold of list.querySelectorAll<HTMLDetailsElement>("details[data-search-fold]")) {
+      fold.open = saved.folds.includes(fold.dataset.searchFold!);
     }
     if (saved.resultTop !== undefined) {
       if (inline) window.scrollTo({ top: saved.resultTop, behavior: "instant" });
@@ -133,7 +133,8 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     if (saved.href) {
       const links = Array.from(list.querySelectorAll<HTMLAnchorElement>("a[data-search-result]"));
       const prior = links[saved.index ?? -1];
-      const link = prior?.href === saved.href ? prior : links.find(link => link.href === saved.href);
+      const link = prior?.href === saved.href ? prior : Array.from(list.querySelectorAll<HTMLAnchorElement>("a[href]"))
+        .find(link => link.href === saved.href);
       (link ?? input.current)?.focus({ preventScroll: true });
     }
   }, [inline, search]);
@@ -224,28 +225,26 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     refine({ submission: { context: visit?.submission?.context, attempt: ++attempt.current } });
   }
 
-  function applySuggestion(query: string) {
+  function applySuggestion(query: string, includeSeven?: boolean) {
     priorContext.current = undefined;
     setUndo(visit && search.phase === "ready" && search.result.relaxed?.some(row => row.query === query)
       ? { next: query, previous: visit } : undefined);
-    refine({ query, exclude: undefined, includeSeven: undefined, submission: { attempt: ++attempt.current } });
+    refine({ query, exclude: undefined, includeSeven, submission: { attempt: ++attempt.current } });
     input.current?.focus({ preventScroll: true });
   }
 
   function rememberResult(event: MouseEvent<HTMLDivElement>) {
     if (!visit || event.defaultPrevented) return;
-    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[data-search-result]");
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
     if (!link) return;
     const links = Array.from(results.current?.querySelectorAll<HTMLAnchorElement>("a[data-search-result]") ?? []);
     const index = links.indexOf(link);
-    const resultType = link.getAttribute("data-search-result-type") || link.getAttribute("href") || "other";
-    trackSearchResultOpen({
-      resultType,
-      positionOneBased: index >= 0 ? index + 1 : 1,
-      surface: inline ? "find" : "overlay",
-    });
-    const guideId = extractPublicGuideIdFromHref(link.getAttribute("href"));
-    if (guideId) rememberGuideEntry(guideId, "site_search");
+    if (index >= 0) {
+      const resultType = link.getAttribute("data-search-result-type") || link.getAttribute("href") || "other";
+      trackSearchResultOpen({ resultType, positionOneBased: index + 1, surface: inline ? "find" : "overlay" });
+      const guideId = extractPublicGuideIdFromHref(link.getAttribute("href"));
+      if (guideId) rememberGuideEntry(guideId, "site_search");
+    }
 
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.target && link.target !== "_self") return;
@@ -331,9 +330,13 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
         }}>撤销放宽</button>}
         {modeSwitch && <><span className="search-mode">{modeSwitch.mode}</span>
           <button type="button" onClick={() => applySuggestion(modeSwitch.query)}>{modeSwitch.label}</button></>}
-        {hasConditions && conditions.map((condition, index) => active?.invalid && conditions.length > 1
-          ? <button type="button" key={index} onClick={() => applySuggestion(conditions.filter((_, i) => i !== index).join(" + "))}>移除「{condition}」</button>
-          : <span key={index}>{condition}</span>)}
+        {hasConditions && active && conditions.map((condition, index) => {
+          const remaining = withoutSearchCondition(active, index);
+          return remaining ? <button type="button" className="site-search-remove" key={index} aria-label={`移除「${condition}」`}
+            onClick={() => applySuggestion(remaining, currentContext?.includeSeven)}>
+            {condition}<X size={13} aria-hidden />
+          </button> : <span key={index}>{condition}</span>;
+        })}
         {(conditions.length > 1 || currentContext?.boardLookup && !currentContext.boardLookup.group) &&
           <button type="button" onClick={clearConditions}>清除条件</button>}
       </div>}
