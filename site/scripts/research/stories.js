@@ -40,8 +40,8 @@ function storyPage(){
 function swapDetails(item) {
   if(!item?.original?.length)return "";
   const swap=(label,names,cls)=>names?.length?`<b class="${cls}">${label} ${esc(names.join("、"))}</b>`:"";
-  const traits=(item.traitChanges||[]).map(t=>t.name+" "+t.before+" → "+t.after);
-  return `<div class="delta">${swap("下",item.out,"bad-text")}${swap("上",item.into,"good-text")}${traits.length?esc(traits.join(" · ")):""}</div>`
+  const traits=item.naturalChanges;
+  return `<div class="delta">${swap("下",item.out,"bad-text")}${swap("上",item.into,"good-text")}${traits?"<span>天然羁绊 · "+esc(traits)+"</span>":""}</div>`
     +details("原盘 · "+(item.board||item.guide),lineup(item.originalIds||item.original.map(idOf)));
 }
 // A thin sample can lack star splits. Keep it in the full-board comparison.
@@ -207,7 +207,7 @@ function studyPanel(s){
   if(!t)return "";
   const cap=`<div class="titleline"><h3>分段复核</h3>${tabs("pool",s.tiers.map(x=>[x.key,x.label]),t.key)}</div>`;
   const replace=s.original?.length>0;
-  const intro=note(["MetaTFT 段位池",data.patch+" 版本内 · 近 "+data.days+" 天",time(t.variant?.asOf||data.studyAt),"低于 100 席仅计数"].join(" · "));
+  const intro=note(["MetaTFT 段位池",data.patch+" 版本内 · 近 "+data.days+" 天",time(t.variant?.asOf||s.batchAt||data.studyAt),"低于 100 席仅计数"].join(" · "));
   const main=statTable([statRow(names(s.coreIds)+" 同场",t.core),statRow(t.system?.label||"原体系",t.system),
     statRow(s.level+" 级原盘",t.original),statRow(s.level+" 级样板",t.variant,true)]);
   const breadth=t.coreBreakdown||[];

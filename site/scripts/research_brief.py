@@ -202,6 +202,17 @@ def read_history():
     return json.loads(result.stdout)
 
 
+def add_board_changes(rows):
+    swaps = [r for r in rows if r.get("out") and r.get("original") and r.get("rosterIds")]
+    if not swaps:
+        return
+    pairs = [[r.get("originalIds") or r["original"], r["rosterIds"]] for r in swaps]
+    result = subprocess.run(["node", "--experimental-strip-types", str(SCRIPTS / "research_board.mjs")],
+                            input=compact(pairs).encode("utf-8"), cwd=SITE, stdout=subprocess.PIPE, check=True)
+    for row, text in zip(swaps, json.loads(result.stdout), strict=True):
+        row["naturalChanges"] = text
+
+
 def safe_markdown(text):
     return "".join(c for c in str(text) if c not in "[]()<>*|\n\r\\`")
 
@@ -323,6 +334,8 @@ def summary(data):
         lines += ["### " + topic_link(row["id"], label(row)), ""]
         if row["out"]:
             lines.append("下" + "、".join(row["out"]) + "，上" + "、".join(row["into"]) + "。")
+        if row.get("naturalChanges"):
+            lines.append("天然羁绊 · " + row["naturalChanges"] + "。")
         lines.append(row["note"])
         if lead and lead.get("mentioned"):
             lines.append("攻略已提到" + "、".join(lead["mentioned"]) + "，先核对是否只需补盘。")
@@ -355,7 +368,10 @@ def summary(data):
     if extra:
         lines += ["## 复查发现的其他补位", ""]
         for s in extra:
-            lines += ["- " + topic_link(s["id"], label(s)) + "　" + exemplar(s,None) + "。"+s["note"]]
+            change = "下" + "、".join(s["out"]) + "，上" + "、".join(s["into"]) + "。"
+            if s.get("naturalChanges"):
+                change += "天然羁绊 · " + s["naturalChanges"] + "。"
+            lines += ["- " + topic_link(s["id"], label(s)) + "　" + change + exemplar(s,None) + "。" + s["note"]]
         lines.append("")
     lines += ["## 追踪高分玩家", ""]
     for lead in data["leads"]:
@@ -555,6 +571,7 @@ def package(root, studies_path, rounds_path=None, additions=(), *, recheck_mode=
     if env["invalid"] or not env["tables"]:
         raise ValueError("整桌存在重复、未知弈子或缺席，请核验采集结果")
     leads = compress_leads(players["results"])
+    add_board_changes([*leads, *studies["results"]])
     issues = {r["sectionId"]:r["issues"] for r in history["review"]}
     for item in studies["results"]:
         item["title"] = label(item)

@@ -3,6 +3,21 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
+import { boardChanges } from "../scripts/research_board.mjs";
+
+test("换人同时报开关和升降，忽略动态、星级与未跨档人数", () => {
+  const traits = [
+    {id:"guard",name:"保镖",thresholds:[2,4]}, {id:"mage",name:"法师",thresholds:[2,4]},
+    {id:"a",name:"A",thresholds:[1,2]}, {id:"b",name:"B",thresholds:[1,4]},
+    {id:"collab",name:"合奏",thresholds:[1],dynamic:true},
+    {id:"k-da",name:"K/DA",thresholds:[1],countMode:"stars"},
+  ];
+  const unit = (id, name, list) => ({id, name, nameEn:id, traits:list});
+  const units = [unit("keep","留",["guard","mage","a","b"]),unit("out","下",["guard","b","k-da"]),
+    unit("in","上",["mage","a","collab"])];
+  const [change] = boardChanges({units,traits}, [[["留","下"],["keep","in"]]]);
+  assert.equal(change,"关 2 保镖 · 开 2 法师 · A 1 → 2");
+});
 
 test("研究早报离线回归 · 选题、四档对照、完整桌与回合互证", () => {
   const [python, ...args] = process.platform === "win32" ? ["py", "-3"] : ["python3"];

@@ -33,7 +33,9 @@ async function copyText(text,ok="已复制"){
   }
 }
 function proofText(t) {
-  const {lead,study,r}=t,lines=[data.patch+" · "+time(data.asOf)+" 北京时间",r.level+" 级样板　"+names(r.rosterIds)];
+  const {lead,study,r}=t,lines=[data.patch+" · 首轮 "+time(data.asOf)+" 北京时间",r.level+" 级样板　"+names(r.rosterIds)];
+  if(r.out?.length)lines.push("下"+r.out.join("、")+"，上"+r.into.join("、"));
+  if(r.naturalChanges)lines.push("天然羁绊 · "+r.naturalChanges);
   if(r.guideUrl)lines.push("原攻略 "+r.guide+" "+safeUrl(r.guideUrl).replaceAll("&amp;","&"));
   if(lead){
     lines.push("高分库内最早 "+time(lead.firstSeen)+"，完整盘最早 "+time(lead.exactFirstSeen)+"，首轮发现 "+time(lead.firstDetected));
@@ -48,6 +50,8 @@ function proofText(t) {
     if(p)lines.push(p.name+" "+p.games+"/"+p.total+" 局完整盘　"+playerGame(p,p.firstMatchId));
   }
   if(study){
+    lines.push("专项查数 "+time(study.batchAt||data.studyAt));
+    if(!lead && study.firstDetected)lines.push("入选 "+time(study.firstDetected)+"，最早战绩 "+time(study.firstSeen));
     const stat=x=>x?fmt(x.games)+" 席"+(x.games>=100&&x.mean!=null?" · 均名 "+mean(x.mean):""):"—";
     for(const s of study.tiers)lines.push(s.label+"　"+(s.original?"原盘 "+stat(s.original)+" / ":"")+"样板 "+stat(s.variant));
     lines.push(...study.examples.map(m=>m.name+" 第 "+m.placement+" 名 "+m.url));
@@ -324,7 +328,9 @@ document.addEventListener("compositionend",event=>{
   if(event.target.id==="query")event.target.dispatchEvent(new Event("input",{bubbles:true}));
 });
 theme(readStore("tft-report-theme","light"));
-$("#stamp").textContent=data.patch+" · "+time(data.asOf)+" 北京时间";
+const stamp=at=>time(at,true)===time(data.asOf,true)?time(at).slice(-5):time(at);
+$("#stamp").textContent=[data.patch,time(data.asOf)+" 首查",data.follow&&stamp(data.follow.asOf)+" 复查",
+  data.studyAt&&stamp(data.studyAt)+" 专项"].filter(Boolean).join(" · ");
 openLocation();
 
 let queued;

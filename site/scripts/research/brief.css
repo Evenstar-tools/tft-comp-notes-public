@@ -116,6 +116,12 @@ table.condensed tr>*:nth-child(4){display:none}.hint-table td{white-space:normal
 }
 @media(max-width:355px){.brand strong{font-size:16px}.brand{font-size:14px;gap:4px}.top-actions button.icon{width:28px}.lineup{grid-template-columns:repeat(4,minmax(0,1fr))}.tabbar button{padding:5px 7px}.panel{padding:11px}.hero{gap:5px}h1,h2{font-size:20px}.side-tools .tabs{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:320px) and (max-width:490px){
+ .panel>.lineup:has(>.unit:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .panel>.lineup:has(>.unit:nth-child(7)):not(:has(>.unit:nth-child(9))){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .panel>.lineup:has(>.unit:nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr))}
+ .panel>.lineup{justify-items:center}
+}
 @media print{.mast,button,.sidebar,.tabbar,.skip,.actions,.mobile-only{display:none!important}.split,.audit,.duo{display:block}body{background:white;color:#191c19}.wrap{width:100%}.panel{border:0;padding:0}table,.lineup,.arena{break-inside:avoid}}
 
 select{max-width:100%;text-overflow:ellipsis}
@@ -160,7 +166,7 @@ table.loadout tr td:last-child{white-space:normal}
  .titleline>.hero:has(h2){max-width:calc(100% - 105px)}
  .heading .filters>[data-action=tab]{display:none}
  .hero:has(h2) .pill{font-size:12px;padding:1px 5px;white-space:nowrap}
- .titleline>.hero h2{font-size:18px}
+ .titleline>.hero h2{font-size:18px;word-break:keep-all}
  .detail .panel>.titleline>.hero:only-child{max-width:100%}
  .choices .pick b{text-wrap:balance}
  .detail .titleline .primary{padding-inline:8px}
