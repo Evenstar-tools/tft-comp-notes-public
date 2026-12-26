@@ -43,6 +43,7 @@ function proofText(t) {
       lines.push("复查至 "+time(data.follow.asOf)+" · "+followLabel(follow)+"（可重叠）");
       for(const e of follow.evidence.slice(0,8))lines.push(e.name+" 第"+e.place+"名 "+e.url);
     }
+    lines.push(...traceProof(lead.id));
     const p=lead.exactExamples?.[0];
     if(p)lines.push(p.name+" "+p.games+"/"+p.total+" 局完整盘　"+playerGame(p,p.firstMatchId));
   }
@@ -179,19 +180,20 @@ const switchTopic=(t,who="",pool="diamond")=>{
   goTab("today",true,back?state.game:"");
 };
 function openLocation(){
-  const [page,id]=location.hash.slice(1).split("/");
+  const [page,id,sub]=location.hash.slice(1).split("/");
   if(page==="main"&&root.children.length)return;
   if(dialog.open){
     if(!canClose())return;
     dialog.close();
   }
   state.filter="";state.game="";state.tab=Object.hasOwn(nav,page)?page:"today";
-  const topic=state.tab==="today"&&id&&topics.find(t=>encodeURIComponent(t.id)===id);
+  const topic=state.tab==="today"&&id&&topics.find(t=>encodeURIComponent(t.id)===id||(sub==="trace"&&t.lead&&encodeURIComponent(t.lead.id)===id));
   if(topic){
     state.kind=topic.kind==="known"?"known":"all";
     state.topic=topic.id;state.stage="broad";state.member="";state.pool="diamond";
   }
   updateView(true,!!topic);
+  if(sub==="trace"&&topic?.lead)showTrace(topic.lead.id);
 }
 window.addEventListener("hashchange",openLocation);
 document.addEventListener("click",event=>{
@@ -205,6 +207,12 @@ document.addEventListener("click",event=>{
     case "theme":{
       const mode=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(mode);writeStore("tft-report-theme",mode);return;
     }
+    case "trace":return showTrace(v);
+    case "trace-tier":traceState.tier=v;traceState.group="";return renderTrace();
+    case "trace-group":
+      traceState.group=v;renderTrace();
+      [...dialog.querySelectorAll("[data-action=trace-group]")].find(b=>b.dataset.value===v)?.focus({preventScroll:true});
+      return;
     case "revisit":return showSheet("发现后复查",followSheet());
     case "selectLead":return switchTopic(topicById.get(v));
     case "swapTopic":return switchTopic(topicById.get(v),"",state.pool);

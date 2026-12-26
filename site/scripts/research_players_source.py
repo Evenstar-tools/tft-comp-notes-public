@@ -121,7 +121,7 @@ class Source:
             self.http = requests.Session()
             self.http.headers.update({"User-Agent": "TFT-Notes/1.0", "Accept": "application/json"})
         # Shared spacing for public profiles and rankings. The match CDN has a separate stricter rate.
-        bucket = "table" if kind == "table" else "public"
+        bucket = "table" if kind in ("table", "anchor") else "public"
         interval = 3.2 if bucket == "table" else 0.85
         time.sleep(max(0, self.last.get(bucket, 0) + interval - time.monotonic()))
         self.last[bucket] = time.monotonic()

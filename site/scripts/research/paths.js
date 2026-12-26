@@ -93,23 +93,23 @@ function byPlayerPath(l){
 // A second window uses the original, fixed panel. It never changes the discovery sample.
 const followById = new Map((data.follow?.results||[]).map(r=>[r.id,r]));
 const followLabel = row => "同打法 "+row.route+" 席 · 完整盘 "+row.exact+" 席";
-function followEvidence(lead, row) {
-  const records = [...row.evidence].sort((a,b)=>Number(b.exact)-Number(a.exact)||Date.parse(b.at)-Date.parse(a.at));
+function followEvidence(lead, row, outside=false) {
+  const records = outside?row.evidence:[...row.evidence].sort((a,b)=>Number(b.exact)-Number(a.exact)||Date.parse(b.at)-Date.parse(a.at));
   return records.map(x=>{
     const gear=x.loadout?sampleItems({units:x.loadout}):"";
     const changes=[lead.rosterIds.filter(id=>!x.units.includes(id)),x.units.filter(id=>!lead.rosterIds.includes(id))];
     const txt=[changes[0].length?"下 "+names(changes[0]):"",changes[1].length?"上 "+names(changes[1]):""].filter(Boolean).join(" · ");
     return `<div class="follow-game">
-      <div class="between"><div class="row">${place(x.place)}${link(x.url,x.name)}<small>${esc(classes[x.tier])} · ${esc(x.region)} · ${x.level} 级</small></div>
+      <div class="between"><div class="row">${place(x.place)}${link(x.url,x.name)}<small>${esc(classes[x.tier])} · ${esc(x.region)} · ${x.level} 级${x.size&&x.size!==x.level?" · "+x.size+" 人":""}</small></div>
       <time class="small">${time(x.at)}</time></div>
-      <div class="row">${x.route?badge(x.repeat?"原玩家再用":"本次首见","blue"):""}${x.exact?badge("完整盘","good"):badge("同打法")}${esc(txt?"较样板 · "+txt:!x.route?"羁绊档位另核":"")}</div>${gear}
+      <div class="row">${outside?(x.pool?badge(classes[x.pool]+"池"):"")+(x.sameTable?badge("与原样本同桌"):""):x.route?badge(x.repeat?"原玩家再用":"本次首见","blue"):""}${x.exact?badge("完整盘","good"):badge("同打法")}${esc(txt?"较样板 · "+txt:!x.route?"羁绊档位另核":"")}</div>${gear}
     </div>`;
   }).join("");
 }
 function revisit(lead) {
   const row = followById.get(lead.id);
   if(!row)return "";
-  const title = "复查至 "+time(data.follow.asOf)+"　"+(row.evidence.length?followLabel(row):"暂未见同打法或完整盘");
+  const title = "原玩家新局 · "+time(data.follow.asOf)+"　"+(row.evidence.length?followLabel(row):"未见同打法或完整盘");
   return `<div class="follow-anchor">${details(title,note("核心同场 "+row.core+" 席。同打法 "+row.players+" 人，原玩家 "+row.known+" 人，本次首见 "+row.first+" 人。")+followEvidence(lead,row))}</div>`;
 }
 function followSheet() {

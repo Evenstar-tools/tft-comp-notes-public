@@ -20,7 +20,7 @@ const names = ids => ids.map(id=>nameOf(id).split(" · ")[0]).join("、");
 function storyPage(){
   const list=topics.filter(t=>{
     const allowed=state.kind==="all"?t.kind!=="known":state.kind==="watch"?!!decisions[t.id]:state.kind===t.kind;
-    return allowed && match([t.title,t.r.guide,t.r.name,...t.r.roster,...(t.lead?.players.map(p=>p.name)||[])].join(" "));
+    return allowed && match([t.title,t.r.guide,t.r.name,...t.r.roster,...(t.lead?.players.map(p=>p.name)||[]),...traceNames(t.lead?.id)].join(" "));
   });
   const active=list.find(t=>t.id===state.topic)||list[0];
   state.topic=active?.id||"";
@@ -28,8 +28,9 @@ function storyPage(){
   const choices=list.map(t=>{
     const it=t.lead;
     const decision=decisions[t.id]?.status;
-    const hint=decision||(it?.verdict==="单人线索"?"单人线索":t.verdict);
-    const sub=it ? (it.exactPlayers===1?"仅 1 人":it.exactPlayers+" 人")+" · "+it.exact.games+" 局完整盘" : t.study.level+" 级 · 四档段位";
+    const traced=outsideById.get(it?.id);
+    const hint=decision||(traced&&repeaters(traced).length?"另有 "+repeaters(traced).length+" 人复玩":it?.verdict==="单人线索"?"首轮单人":t.verdict);
+    const sub=it ? (traced?"首轮 ":"")+it.exactPlayers+" 人 · "+it.exact.games+" 局完整盘" : t.study.level+" 级 · 四档段位";
     return pick("topic",t.id,t.title,badge(hint,decision?"blue":hint==="值得复核"?"good":["核对羁绊","有转复核"].includes(hint)?"warn":"")+esc(sub),faces(t.r.coreIds),t===active);
   }).join("");
   const intro=heading("今日选题",plural(coverage.players,"位玩家")+" · "+plural(coverage.records,"份战绩")+" · "+plural(studies.length,"项复核"),
@@ -78,7 +79,7 @@ function story(t){
   const head=`<div class="titleline"><div class="hero"><h2>${esc(t.title)}</h2>${badge(t.kind==="new"?"库外候选":t.kind==="known"?"已收录":"变阵",t.kind==="new"?"blue":"")}</div>
     ${button("draft",t.id,decisions[t.id]?"编辑草稿":"写入草稿","primary","edit")}</div>`;
   const labels = `<div class="between"><span class="muted">${r.level} 级样板</span><div class="actions">${r.guideUrl?link(r.guideUrl,"原攻略"):""}${button("copyBoard",t.id,"复制名单","link","copy")}${button("queue",r.rosterIds.join(","),"复核条件","link")}${editLink(r.rosterIds)}</div></div>`;
-  const times = l?`<div class="history-time"><span>核心最早 ${time(l.firstSeen)}</span><span>完整盘最早 ${time(l.earliestExact||l.exactFirstSeen)}</span><span>完整盘入选 ${time(l.shortlistedAt||l.firstDetected)}</span></div>`
+  const times = l?`<div class="history-time"><span>${outsideById.has(l.id)?"首轮 · ":""}核心最早 ${time(l.firstSeen)}</span><span>${outsideById.has(l.id)?"首轮 · ":""}完整盘最早 ${time(l.earliestExact||l.exactFirstSeen)}</span><span>完整盘入选 ${time(l.shortlistedAt||l.firstDetected)}</span></div>`
     :`<div class="history-time"><span>${s.id.startsWith("follow.")?"复查窗口首见":"库内最早"} ${time(s.firstSeen)}</span><span>发现 ${time(s.firstDetected)}</span></div>`;
   const observation=s?.note||l?.change||"";
   const advice=s?.originalIds.length&&state.pool!=="diamond"&&!observation.includes("钻石以上")?
@@ -92,7 +93,7 @@ function story(t){
     `<div class="row"><b>${esc(names(s.coreIds))}同场</b>${[firstTier,upper].map(([label,v])=>link(v.url,label+" "+mean(v.mean)+" · "+fmt(v.games)+" 席")).join("")}</div>`:"";
   const visibility=l?.inFrequencyGroups===false && l?.exactEvidence?.gm72Games>0?badge("未进同级高频组","warn"):"";
   const first=`<div class="panel">${head}${storyHeadline(t)}<p class="intro">${esc(advice)}</p>${labels}${lineup(r.rosterIds,t.kind==="variant"?(r.intoIds||r.into.map(idOf)):[])}
-    ${swapDetails(r)}${swapPanel(s)}${times}${l?revisit(l):""}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
+    ${swapDetails(r)}${swapPanel(s)}${times}${l?traceLink(l)+revisit(l):""}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
   return first+(l?memberPanel(l):"")+(s?studyPanel(s):"")+(l?leadContext(l)+byPlayerPath(l):"")+evidencePanel(s,l);
 }
 function frequencyBox(l,visibility){
@@ -102,7 +103,7 @@ function frequencyBox(l,visibility){
   const exact={games:l.exact.games,playerCount:l.exactPlayers,repeatPlayers:l.exactRepeatPlayers,firstSeen:l.exactFirstSeen};
   const plus=(r?.seedIds||[]).filter(id=>!l.coreIds.includes(id));
   const route=[plus.length?"加"+names(plus):"",...(r?.traits||[])].filter(Boolean).join(" · ");
-  return section("高分玩家复现",table(["筛选","公开战绩","复用人数","最早"],[
+  return section(outsideById.has(l.id)?"首轮高分玩家":"高分玩家复现",table(["筛选","公开战绩","复用人数","最早"],[
     row("broad",names(l.coreIds),l),r?row("route",route||names(r.seedIds),r):"",row("exact",l.level+" 级完整名单",exact)
   ])+details("采样范围",`<p>复用按本人至少两局计。最早时间限本地库。核心要求同场，打法再对齐名单和羁绊档，完整名单仅按等级与棋子核对。三行可能重叠。</p>
     ${r?"<p>打法组 · "+esc([names(r.seedIds),...r.traits].join(" · "))+"</p>":""}

@@ -181,6 +181,31 @@ dialog .checklist input{width:16px;margin:0;accent-color:var(--accent)}
 .follow-entry .link{font-weight:650;min-height:28px}
 .follow-entry details,.follow-anchor details{margin:0}
 .follow-game:last-child{padding-bottom:0}
+.trace-jump{margin:8px 0 4px;gap:0 10px}
+.trace-link{font-size:14px;min-height:28px}
+.trace-jump .note{margin:0}
+.trace-filter label{gap:6px;font-size:14px;cursor:pointer}
+.trace-filter input{width:16px;height:16px;accent-color:var(--accent)}
+dialog:has(.trace-list){scroll-padding-top:72px}
+dialog:has(.trace-list)>.stack>.titleline{position:sticky;top:0;z-index:1;background:var(--surface);box-shadow:0 -23px 0 var(--surface),0 8px 0 var(--surface)}
+.trace-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.trace-list .between{gap:5px 10px}
+.trace-player{border-top:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0 0;overflow-wrap:anywhere}
+.trace-player .row{gap:5px}
+.trace-groups td,.trace-groups th{padding:4px 12px}
+.trace-groups :is(td,th):first-child{padding-inline-start:8px}
+.trace-groups :is(td,th):last-child{padding-inline-end:8px}
+.trace-groups .current{background:var(--accentbg);font-weight:700}
+.trace-groups button{min-height:28px}
+@media(max-width:490px){.trace-groups td,.trace-groups th{padding:3px 6px}}
+.trace-player details{margin:0}
+.trace-player a.place{line-height:30px;min-width:32px;font-size:14px}
+.trace-player a.place:hover{border-color:var(--accent);text-decoration:none}
+.trace-player summary{width:fit-content}
+.trace-player>.between+div{font-size:14px}
+.trace-player .follow-game{margin:5px 0}
+@media(max-width:490px){.trace-player a.place{min-width:34px;line-height:34px}.trace-player .row{gap:6px}}
+@media(max-width:374px){.trace-player a.place{min-width:28px}.trace-player .row{gap:4px}}
 .swaps tbody th{font-size:14px;color:inherit;white-space:normal}
 .swap-hero{display:flex;align-items:center;gap:8px;font-weight:600}
 .swap-hero .link{min-height:32px}

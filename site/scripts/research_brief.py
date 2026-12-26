@@ -261,6 +261,38 @@ def revisit_summary(follow, leads):
     return lines + [""]
 
 
+def trace_summary(trace, leads):
+    by_id = {lead["id"]:lead for lead in leads}
+    lines = [f"## 原样本外的复玩者 · {time_of(trace['asOf']):%m/%d %H:%M}", "",
+             f"排除原批 {trace['excluded']} 人。按同打法找复玩，玩家按当局段位核实。"
+             "下列战绩可能早于发现时间，未并入原样本。", ""]
+    ranks = {"MASTER":"大师", "GRANDMASTER":"宗师", "CHALLENGER":"王者"}
+    if trace.get("unpinned"):
+        missing = "、".join(safe_markdown(by_id[k]["name"]) for k in trace["unpinned"])
+        lines += [f"{missing} 尚无稳定羁绊档位，未反查。", ""]
+    for row in trace["results"]:
+        people = [p for p in row["players"] if p["hits"]>=2]
+        independent = [p for p in people if p["separate"]>=2]
+        route = by_id[row["id"]]["route"]
+        name = "、".join(route["seed"]) + " · " + " · ".join(route["traits"])
+        url = "index.html#today/" + quote(row["id"], safe="") + "/trace"
+        lines.append(f"- **[{safe_markdown(name)}]({url})** 另有 {len(people)} 人复玩，"
+                     f"剔除与原玩家同桌的对局后仍有 {len(independent)} 人复玩。")
+        groups = {}
+        for player in row["players"]:
+            for e in player["evidence"]:
+                groups.setdefault((e["level"],e["size"],e["shape"]), []).append(e["place"])
+        if groups:
+            counts = [f"{level} 级{kind} {len(pos)} 场 {sum(n<=4 for n in pos)} 次前四"
+                      for (level,_,kind),pos in sorted(groups.items())]
+            lines.append("  - 所有核实玩家（含单局）　" + "，".join(counts) + "。")
+        for p in people[:3]:
+            evidence = " · ".join(proof(f"{ranks[g['tier']]}第{g['place']}名",g["url"]) for g in p["evidence"])
+            lines.append(f"  - {safe_markdown(p['name'])}（{p['region']}）近 {p['games']} 局符合段位的战绩中，"
+                         f"同打法 {p['hits']} 局，前四 {p['top']} 次，登顶 {p['wins']} 次。{evidence}")
+    return lines + [""]
+
+
 def summary(data):
     cover, studies = data["coverage"], data["studies"]
     lines = [f"# 云顶笔记 · 站主早报 {data['patch']}", "",
@@ -274,6 +306,8 @@ def summary(data):
     follow = data.get("follow")
     if follow:
         lines += revisit_summary(follow, data["leads"])
+    if data.get("trace") and (data["trace"]["results"] or data["trace"]["unpinned"]):
+        lines += trace_summary(data["trace"], data["leads"])
     lines += ["## 优先复核", ""]
     if not any(row["verdict"] in ("值得复核", "有转复核", "核对羁绊") for row in studies):
         lines += ["本批暂无优先变阵。", ""]
@@ -340,7 +374,7 @@ def summary(data):
         lines += ["### " + topic_link(sid, lead["name"]), "",
                   f"{proof(p['name'], link)} 近 {p['total']} 局中 {p['games']} 局核心同场，其中 {top4} 局前四、{wins} 局登顶。"
                   f"对齐打法剩 {hits(route['players'])} 局，完整名单 {hits(exact)} 局。", "",
-                  f"- 本库同打法 {route['games']} 席、{route['playerCount']} 人。{lead['level']} 级完整名单 {lead['exact']['games']} 席、{lead['exactPlayers']} 人。",
+                  f"- 首轮同打法 {route['games']} 席、{route['playerCount']} 人。{lead['level']} 级完整名单 {lead['exact']['games']} 席、{lead['exactPlayers']} 人。",
                   f"- 首轮发现 {time_of(lead['firstDetected']):%m/%d %H:%M}。本批最早可查 " +
                   " · ".join(filter(None, [first_game(lead["players"], "核心"), first_game(route["players"], "打法"), first_game(exact, "完整盘")]))]
         if study:
@@ -394,7 +428,7 @@ def render(data):
     html = (TEMPLATES / "brief.html").read_text(encoding="utf-8")
     style = (TEMPLATES / "brief.css").read_text(encoding="utf-8")
     scripts = "\n".join((TEMPLATES / (name + ".js")).read_text(encoding="utf-8")
-                        for name in ("base","stories","players","environment","paths","history","desk"))
+                        for name in ("base","stories","players","environment","paths","trace","history","desk"))
     # Even player names with a closing script tag must remain inert data.
     payload = compact(data).replace("<", "\\u003c").replace("\u2028","\\u2028").replace("\u2029","\\u2029")
     return html.replace("/* STYLE */", style).replace("/* LOGIC */", scripts).replace("/* RECORDS */", payload)
@@ -465,7 +499,7 @@ def update_swaps(root, patch, players, tables, initial, follow, mode, limit):
 
 
 def package(root, studies_path, rounds_path=None, additions=(), *, recheck_mode=None, compare_swaps=False,
-            table_limit=240, limit=22):
+            table_limit=240, limit=22, trace_mode=None):
     patch, season = (read(SITE / "data" / (name + ".json")) for name in ("current-patch","season"))
     players, tables = (read(root / "players" / (name + ".json")) for name in ("report","tables"))
     studies = combine_studies(patch, players, tables, [read(studies_path), *map(read, additions)])
@@ -507,6 +541,9 @@ def package(root, studies_path, rounds_path=None, additions=(), *, recheck_mode=
             "studies":studies["results"],"env":env,"rounds":[]}
     if follow:
         data["follow"] = follow
+    if trace_mode:
+        from research_trace import trace
+        data["trace"] = trace(root, trace_mode, players)
     if rounds_path:
         from research_rounds import read_rounds, cycles
         data["rounds"] = read_rounds(read(rounds_path), patch, data["assets"])
@@ -551,6 +588,7 @@ def main():
     sampling.add_argument("--recheck", choices=("refresh","resume","offline"), help="固定原批玩家，只看截点后新开的局")
     parser.add_argument("--input", type=Path, help="追加研究名单，需与 --collect 同用")
     parser.add_argument("--priority", action="append", default=[], help="优先复查的玩家线索 ID，可重复")
+    parser.add_argument("--trace-players", choices=("refresh","resume","offline"), help="按新打法在原样本外查找公开复玩者")
     parser.add_argument("--compare-swaps", action="store_true", help="一并复核相同原盘、同级同位置的新补位")
     parser.add_argument("--tables", type=int, default=240)
     parser.add_argument("--limit", type=int, default=22)
@@ -568,7 +606,7 @@ def main():
     elif args.input or args.priority:
         parser.error("选取名单只在显式采集时生效")
     data = package(root, args.studies or root / "studies/report.json", args.rounds, args.also,
-                   recheck_mode=args.recheck, compare_swaps=args.compare_swaps,
+                   recheck_mode=args.recheck, compare_swaps=args.compare_swaps, trace_mode=args.trace_players,
                    table_limit=args.tables, limit=args.limit)
     if args.rounds:
         copy_round_images(data["rounds"], args.rounds.parent, out)

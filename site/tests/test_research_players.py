@@ -13,6 +13,7 @@ from research_players_discovery import account, candidate, discover
 from research_players_source import Source, neutral_games, paired_lp, profile_url, stamp
 from research_players_stats import context, fixed, stats, tiers, worn_items
 from research_recheck import compare_lead, seats_since, swap_inputs
+from research_trace import mark_size, public_anchor, route_url, shortlist, verify_player
 
 NOW = 1_798_200_000_000
 
@@ -89,6 +90,69 @@ class RecheckTest(unittest.TestCase):
         self.assertFalse(swap_inputs(dict(follow,results=[]),[first]))
 
 
+class ReverseLookupTest(unittest.TestCase):
+    def test_balance_rank_pools_keep_losses_and_cache_only_anonymous_seats(self):
+        s = source()
+        s.cohort.match_queue = "1100"
+        s.cohort.window = dict(patch="19.2", b_patch="b", queue="1100", days="30", rank="MASTER")
+        route = dict(seedIds=["a"], traitIds=["jazz_1,jazz_2"])
+        url, view = route_url(s, route, "MASTER")
+        self.assertIn("unit_unique=DA_A-1", url)
+        self.assertIn("trait=jazz_1%2Cjazz_2", view)
+        def hit(i, name, rank="MASTER"):
+            return dict(server="KR", set="TFTSet19", queue="1100", patch="19.2", b_patch_version="b",
+                        match_id=f"KR_{i}", rank=rank, placement="8", riot_id=name,
+                        traits=["jazz_2"], unit_tier_numitems=["DA_A_2_1"], __time=str(NOW-i*1000))
+        pages = {"MASTER":{"data":[hit(i,"Other#KR") for i in (1,2,3)] +
+                                  [hit(i,"Main#KR") for i in (4,5)] +
+                                  [hit(6,"One#KR"), hit(6,"One#KR"),hit(-1,"One#KR")]},
+                 "CHALLENGER":{"data":[hit(i,"Second#KR","CHALLENGER") for i in (7,8)]}}
+        result = shortlist(s,route,pages,{("KR","main#kr")})
+        self.assertEqual(result["repeated"],2)
+        self.assertEqual([len(g) for g in result["groups"]],[2,3])
+        self.assertNotIn("#KR",str(result))
+        pages["MASTER"]["data"][0]["traits"]=[]
+        with self.assertRaises(ValueError):
+            shortlist(s,route,pages,set())
+
+    def test_a_higher_slot_count_is_not_a_same_level_swap(self):
+        for size, extra, label in [(9,["i"],"换人"), (10,["i","j"]," · 10 人"),
+                                   (10,["baron-nashor"]," · 10 人")]:
+            hit = dict(units=list("abcdefgh")+extra,level=9,exact=False)
+            mark_size(9,hit)
+            self.assertEqual((hit["size"],hit["shape"]),(size,label))
+
+    def test_separate_the_panel_and_confirm_each_seat_by_personal_rank(self):
+        s = source()
+        games = [dict(game(i,place), traits=["jazz_2"] if i!=4 else [])
+                 for i,place in [(1,6),(2,1),(3,7),(4,5)]]
+        games[1]["tier"] = "DIAMOND"
+        for g in games:
+            for u in g["units"]:
+                u["itemIds"] = u["items"]
+        def receipt(g):
+            seat = dict(g,traits=[dict(id="jazz",tier=2)])
+            return dict(table=dict(region="KR", ms=g["ms"], seats=[{}]*(g["placement"]-1)+[seat]),
+                        liveAt=stamp(s.start))
+        p = dict(region="KR", name="Other#KR", pid=7)
+        seed = dict(seed=p,info=receipt(games[2]))
+        lead = dict(id="test",level=7,coreIds=["a"],rosterIds=list("abcdefg"),
+                    route=dict(seedIds=["a"],traitIds=["jazz_2"],players=[]))
+        ref = dict(matchId="KR_3", placement=7, ms=games[2]["ms"],pool="CHALLENGER")
+        with patch("research_trace.read_anchor",return_value=seed):
+            s.profile = Mock(return_value=dict(p,games=games))
+            s.table = Mock(side_effect=receipt)
+            self.assertIsNone(verify_player(s,lead,[ref],set(),{("KR",7)},set()))
+            s.profile.assert_not_called()
+            row = verify_player(s,lead,[ref],set(),set(),{"KR_3"})
+            self.assertEqual((row["games"],row["hits"],row["top"],row["separate"]),(3,2,0,1))
+            self.assertEqual((row["evidence"][-1]["tier"],row["evidence"][-1]["pool"]),("MASTER","CHALLENGER"))
+            s.table.assert_called_once_with(games[0])
+            self.assertIsNone(verify_player(s,lead,[dict(ref,placement=4)],set(),set(),set()))
+            seed["info"]["table"]["seats"][-1]["traits"] = [dict(id="jazz",tier=1)]
+            self.assertIsNone(verify_player(s,lead,[ref],set(),set(),set()))
+
+
 class PublicSourceTest(unittest.TestCase):
     def test_holder_threshold_leaves_out_random_and_bench_items(self):
         unit = dict(items=["饮血剑", "光明版窃贼手套", "泰坦的坚决"])
@@ -141,6 +205,10 @@ class PublicSourceTest(unittest.TestCase):
                    _metatft=dict(patch="19.2",patch_resolution=patch,participant_info=people))
         data = s.normalize_table(raw, game_ref)
         self.assertEqual([p["placement"] for p in data["candidates"]], [2])
+        self.assertTrue(public_anchor(s,raw,dict(game_ref,placement=1))["skip"])
+        self.assertEqual(public_anchor(s,raw,game_ref)["seed"]["pid"],8)
+        people[7].pop("is_profile_hidden")
+        self.assertTrue(public_anchor(s,raw,game_ref)["skip"])
         table = data["table"]
         self.assertNotIn("Public",str(table))
         self.assertNotIn("puuid",str(table))
