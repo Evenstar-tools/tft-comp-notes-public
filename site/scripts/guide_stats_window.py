@@ -18,6 +18,27 @@ ITEM_GROUP_VALUE = re.compile(r"(DA_[A-Za-z0-9_]+)-1&(DA_[A-Za-z0-9_]+|"
                               + "|".join(map(re.escape, EXPLORER_ITEM_ALIASES)) + r")-1")
 
 
+# The S19 True Damage A/B table has two tracks (3, 5, prismatic) in match
+# records. Lookup effects are sorted by minimum units instead of tier_current.
+TRUE_DAMAGE_LEVELS = (3, 5, 5, 3, 5, 5)
+
+
+def explorer_effect_levels(trait):
+    """Return active breakpoints indexed by the Explorer suffix, not by count."""
+    levels = [e["minUnits"] for e in trait.get("effects", [])]
+    if trait["apiName"] == "DA_TrueDamage19":
+        if sorted(levels) != sorted(TRUE_DAMAGE_LEVELS):
+            raise ValueError(f"Recheck S19 True Damage tier mapping: {levels}")
+        return list(TRUE_DAMAGE_LEVELS)
+    return levels
+
+
+def true_damage_tokens(minimum):
+    if minimum not in TRUE_DAMAGE_LEVELS:
+        raise ValueError(f"Invalid S19 True Damage level: {minimum}")
+    return [f"DA_TrueDamage19_{i}" for i, n in enumerate(TRUE_DAMAGE_LEVELS, 1) if n == minimum]
+
+
 _worker = threading.local()
 
 

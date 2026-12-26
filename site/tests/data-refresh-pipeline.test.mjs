@@ -174,7 +174,7 @@ test("core evidence verifies the actual queries before accepting their declared 
   delete draven.sourcePeriod;
   applyCurrentScopeToCoreFixture(draven, current);
   draven.queryParts[0].excludeUrl = draven.queryParts[0].excludeUrl.replace("DA_Trickshot19_1", "DA_Trickshot19_2");
-  senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_3").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
+  senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_4").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
   const originalSenna = senna.url;
   writeFileSync(file, JSON.stringify(batch));
 
@@ -1445,9 +1445,15 @@ test("trait refresh preserves Senna filters and skips compound system samples", 
     "mod = importlib.util.module_from_spec(spec)",
     "spec.loader.exec_module(mod)",
     "jazz = 'DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3'",
-    "damage = 'DA_TrueDamage19_1'",
+    "td = {'apiName':'DA_TrueDamage19', 'en_name':'True Damage', 'effects':[{'minUnits': v} for v in (3,3,5,5,5,5)]}",
+    "mapping, sources = mod.lookup_mapping({'traits':[td]}, {'traits':[{'id':'true-damage','nameEn':'True Damage','thresholds':[3,5]}]})",
+    "keys = [td['apiName']+'_'+str(i) for i in range(1,7)]",
+    "assert [mapping[k][1] for k in keys] == list('355355')",
+    "totals = mod.summarize({k:[2**i]+[0]*7 for i,k in enumerate(keys)},mapping)['true-damage']",
+    "assert (totals['3'][0], totals['5'][0]) == (9,54)",
+    "damage = ','.join(sources['true-damage']['3'])",
     "wildcard = 'DA_Senna19-1_.*_3'",
-    "mapping = {damage: ('true-damage', '3'), **{tier: ('jazz', str(n)) for n, tier in enumerate(jazz.split(','), 2)}}",
+    "mapping.update({tier: ('jazz', str(n)) for n, tier in enumerate(jazz.split(','), 2)})",
     "query = mod.urlencode([('set', 'TFTSet19'), ('tab', 'units'), ('unit', wildcard), ('trait', damage), ('trait', jazz)])",
     "base = 'https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Draven19-1'",
     "composite = {'url': base + '&unit=!DA_Viego19-1', 'systemSample': True, 'queryParts': [{'url': base, 'excludeUrl': base + '&unit=DA_Viego19-1'}]}",
@@ -1462,6 +1468,13 @@ test("trait refresh preserves Senna filters and skips compound system samples", 
     "assert ('unit_tier_numitems_unique', wildcard) in observed",
     "assert ('trait', jazz) in observed and all(('trait', pin) not in observed for pin in jazz.split(','))",
     "assert '赛娜3件装' in sample['labels'] and '2/3/4爵士乐' in sample['labels']",
+    "assert '3真实伤害' in sample['labels'] and ('trait', damage) in observed",
+    "from importlib import import_module",
+    "check = import_module('verify-data-integrity').check_true_damage_pin",
+    "errors = []",
+    "for value in [','.join(sources['true-damage']['5']),keys[1], ','.join(keys[2:])]:",
+    "    check({'url':'?trait='+value}, {'kind':'full','trait':{'id':'true-damage','level':5}}, 'fixed', errors)",
+    "assert len(errors)==2",
   ].join("\n");
   const result = spawnSync(cmd, [...flags, "-X", "utf8", "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);

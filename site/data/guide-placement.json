@@ -4746,7 +4746,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 3
+          "level": 5
         },
         "units": [
           {
@@ -4760,7 +4760,10 @@
         ],
         "traitTiers": {
           "true-damage": [
-            "DA_TrueDamage19_2"
+            "DA_TrueDamage19_2",
+            "DA_TrueDamage19_3",
+            "DA_TrueDamage19_5",
+            "DA_TrueDamage19_6"
           ]
         }
       },
@@ -4774,23 +4777,23 @@
         "yasuo"
       ],
       "population": 7,
-      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 10102,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "games": 11428,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        2227,
-        1681,
-        1372,
-        1140,
-        1017,
-        979,
-        948,
-        738
+        2404,
+        1848,
+        1512,
+        1309,
+        1176,
+        1129,
+        1125,
+        925
       ],
       "observedOn": "2026-12-26",
-      "mean": 3.74,
-      "topFourRate": 0.6355177192635122,
-      "winRate": 0.2204513957632152
+      "mean": 3.83,
+      "topFourRate": 0.6189184459222962,
+      "winRate": 0.2103605180259013
     },
     {
       "sectionId": "true-damage-senna",
@@ -4803,7 +4806,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 3
+          "level": 5
         },
         "units": [
           {
@@ -4817,7 +4820,10 @@
         ],
         "traitTiers": {
           "true-damage": [
-            "DA_TrueDamage19_2"
+            "DA_TrueDamage19_2",
+            "DA_TrueDamage19_3",
+            "DA_TrueDamage19_5",
+            "DA_TrueDamage19_6"
           ]
         }
       },
@@ -4831,23 +4837,23 @@
         "yasuo"
       ],
       "population": 7,
-      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 10102,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "games": 11428,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        2227,
-        1681,
-        1372,
-        1140,
-        1017,
-        979,
-        948,
-        738
+        2404,
+        1848,
+        1512,
+        1309,
+        1176,
+        1129,
+        1125,
+        925
       ],
       "observedOn": "2026-12-26",
-      "mean": 3.74,
-      "topFourRate": 0.6355177192635122,
-      "winRate": 0.2204513957632152
+      "mean": 3.83,
+      "topFourRate": 0.6189184459222962,
+      "winRate": 0.2103605180259013
     },
     {
       "sectionId": "true-damage-senna",
@@ -4860,7 +4866,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 3
+          "level": 5
         },
         "units": [
           {
@@ -4874,7 +4880,10 @@
         ],
         "traitTiers": {
           "true-damage": [
-            "DA_TrueDamage19_2"
+            "DA_TrueDamage19_2",
+            "DA_TrueDamage19_3",
+            "DA_TrueDamage19_5",
+            "DA_TrueDamage19_6"
           ]
         }
       },
@@ -4889,23 +4898,23 @@
         "yasuo"
       ],
       "population": 8,
-      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 10102,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "games": 11428,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        2227,
-        1681,
-        1372,
-        1140,
-        1017,
-        979,
-        948,
-        738
+        2404,
+        1848,
+        1512,
+        1309,
+        1176,
+        1129,
+        1125,
+        925
       ],
       "observedOn": "2026-12-26",
-      "mean": 3.74,
-      "topFourRate": 0.6355177192635122,
-      "winRate": 0.2204513957632152
+      "mean": 3.83,
+      "topFourRate": 0.6189184459222962,
+      "winRate": 0.2103605180259013
     },
     {
       "sectionId": "true-damage-senna",
@@ -5159,7 +5168,8 @@
         ],
         "traitTiers": {
           "true-damage": [
-            "DA_TrueDamage19_1"
+            "DA_TrueDamage19_1",
+            "DA_TrueDamage19_4"
           ],
           "jazz": [
             "DA_Jazz19_1",
@@ -5180,7 +5190,7 @@
       "population": 7,
       "sampleScope": "3真实伤害 · 至少2爵士 · 加里奥、斯维因、安妮同场 · 赛娜和艾克各三件 · 不限星级、结算人口",
       "games": 4,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Annie19-1&trait=DA_TrueDamage19_1&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&unit=DA_Galio19-1&unit=DA_Swain19-1&unit=DA_Annie19-1&trait=DA_TrueDamage19_1%2CDA_TrueDamage19_4&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         1,
@@ -5207,7 +5217,7 @@
         ],
         "trait": {
           "id": "true-damage",
-          "level": 3
+          "level": 5
         },
         "units": [
           {
@@ -5221,7 +5231,10 @@
         ],
         "traitTiers": {
           "true-damage": [
-            "DA_TrueDamage19_2"
+            "DA_TrueDamage19_2",
+            "DA_TrueDamage19_3",
+            "DA_TrueDamage19_5",
+            "DA_TrueDamage19_6"
           ]
         }
       },
@@ -5237,23 +5250,23 @@
         "yasuo"
       ],
       "population": 9,
-      "sampleScope": "3真实伤害（单一分支） · 赛娜和艾克各三件 · 不限星级、结算人口",
-      "games": 10102,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "5真实伤害 · 赛娜和艾克各三件 · 不限星级、结算人口",
+      "games": 11428,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Senna19-1_.%2A_3&unit=DA_Ekko19-1_.%2A_3&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        2227,
-        1681,
-        1372,
-        1140,
-        1017,
-        979,
-        948,
-        738
+        2404,
+        1848,
+        1512,
+        1309,
+        1176,
+        1129,
+        1125,
+        925
       ],
       "observedOn": "2026-12-26",
-      "mean": 3.74,
-      "topFourRate": 0.6355177192635122,
-      "winRate": 0.2204513957632152
+      "mean": 3.83,
+      "topFourRate": 0.6189184459222962,
+      "winRate": 0.2103605180259013
     },
     {
       "sectionId": "true-damage-senna",
@@ -7535,7 +7548,8 @@
         },
         "traitTiers": {
           "true-damage": [
-            "DA_TrueDamage19_1"
+            "DA_TrueDamage19_1",
+            "DA_TrueDamage19_4"
           ]
         }
       },
@@ -7545,22 +7559,22 @@
         "senna"
       ],
       "sampleScope": "3心之钢、3真实伤害 · 赛娜、奎桑提、加里奥同场 · 不限结算人口、星级与装备",
-      "games": 27,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_1&trait=DA_Heartsteel19_2&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Senna19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 30,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_1%2CDA_TrueDamage19_4&trait=DA_Heartsteel19_2&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Senna19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         2,
         5,
         2,
-        6,
+        7,
         4,
         1,
         5,
-        2
+        4
       ],
       "observedOn": "2026-12-26",
-      "mean": 4.41,
-      "topFourRate": 0.5555555555555556,
-      "winRate": 0.07407407407407407
+      "mean": 4.63,
+      "topFourRate": 0.5333333333333333,
+      "winRate": 0.06666666666666667
     },
     {
       "sectionId": "true-damage-senna",
@@ -11810,8 +11824,8 @@
         ],
         "traitTiers": {
           "true-damage": [
+            "DA_TrueDamage19_2",
             "DA_TrueDamage19_3",
-            "DA_TrueDamage19_4",
             "DA_TrueDamage19_5",
             "DA_TrueDamage19_6"
           ]
@@ -11823,22 +11837,22 @@
         "yasuo"
       ],
       "sampleScope": "5真实伤害 · 赛娜、亚索、阿木木同场且各占满3个装备格 · 不限结算人口、星级和其余棋子",
-      "games": 494,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&unit=DA_Amumu19-1_.%2A_3&unit=DA_Senna19-1_.%2A_3&unit=DA_Yasuo19-1_.%2A_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 13645,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&unit=DA_Amumu19-1_.%2A_3&unit=DA_Senna19-1_.%2A_3&unit=DA_Yasuo19-1_.%2A_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        32,
-        41,
-        46,
-        53,
-        85,
-        65,
-        93,
-        79
+        3177,
+        2445,
+        2011,
+        1733,
+        1385,
+        1155,
+        1032,
+        707
       ],
       "observedOn": "2026-12-26",
-      "mean": 5.19,
-      "topFourRate": 0.3481781376518219,
-      "winRate": 0.06477732793522267
+      "mean": 3.5,
+      "topFourRate": 0.6864052766581166,
+      "winRate": 0.23283253939171858
     },
     {
       "sectionId": "true-damage-senna",
@@ -11862,23 +11876,23 @@
       ],
       "population": 7,
       "sampleScope": "7级结算 · 固定名单 · 5真实伤害 · 不限星级、装备和纹章 · 无重复棋子",
-      "games": 66,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 679,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=7&duplicate_unit_count=0&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Qiyana19-1&unit=DA_Senna19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "querySignature": "[7,[\"amumu\",\"ekko\",\"kennen\",\"qiyana\",\"senna\",\"yasuo\",\"yone\"]]",
       "build": "6179554",
       "placementCounts": [
         0,
         0,
-        0,
-        0,
-        3,
-        10,
-        23,
-        30
+        2,
+        13,
+        49,
+        120,
+        214,
+        281
       ],
       "observedOn": "2026-12-26",
-      "mean": 7.21,
-      "topFourRate": 0.0,
+      "mean": 7.02,
+      "topFourRate": 0.022091310751104567,
       "winRate": 0.0
     },
     {
@@ -11904,24 +11918,24 @@
       ],
       "population": 8,
       "sampleScope": "8级结算 · 固定名单 · 5真实伤害 · 不限星级、装备和纹章 · 无重复棋子",
-      "games": 67,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Xayah19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 1859,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Senna19-1&unit=DA_Xayah19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "querySignature": "[8,[\"akali-true-damage\",\"amumu\",\"ekko\",\"kennen\",\"senna\",\"xayah\",\"yasuo\",\"yone\"]]",
       "build": "6179554",
       "placementCounts": [
-        2,
-        4,
-        4,
-        17,
-        14,
-        9,
-        7,
-        10
+        147,
+        239,
+        381,
+        412,
+        324,
+        184,
+        109,
+        63
       ],
       "observedOn": "2026-12-26",
-      "mean": 5.12,
-      "topFourRate": 0.40298507462686567,
-      "winRate": 0.029850746268656716
+      "mean": 3.98,
+      "topFourRate": 0.6342119419042496,
+      "winRate": 0.07907477138246369
     },
     {
       "sectionId": "true-damage-senna",
@@ -11947,24 +11961,24 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定名单 · 5真实伤害 · 不限星级、装备和纹章 · 无重复棋子",
-      "games": 1,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Senna19-1&unit=DA_Xayah19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_3%2CDA_TrueDamage19_4%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 33,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Amumu19-1&unit=DA_Ekko19-1&unit=DA_Kennen19-1&unit=DA_Leona19-1&unit=DA_Senna19-1&unit=DA_Xayah19-1&unit=DA_Yasuo19-1&unit=DA_Yone19-1&trait=DA_TrueDamage19_2%2CDA_TrueDamage19_3%2CDA_TrueDamage19_5%2CDA_TrueDamage19_6&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "querySignature": "[9,[\"akali-true-damage\",\"amumu\",\"ekko\",\"kennen\",\"leona\",\"senna\",\"xayah\",\"yasuo\",\"yone\"]]",
       "build": "6179554",
       "placementCounts": [
-        1,
-        0,
-        0,
-        0,
-        0,
+        8,
+        12,
+        7,
+        3,
+        3,
         0,
         0,
         0
       ],
       "observedOn": "2026-12-26",
-      "mean": 1.0,
-      "topFourRate": 1.0,
-      "winRate": 1.0
+      "mean": 2.42,
+      "topFourRate": 0.9090909090909091,
+      "winRate": 0.24242424242424243
     },
     {
       "sectionId": "juggernaut-taliyah",
