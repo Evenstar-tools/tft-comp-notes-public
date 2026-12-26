@@ -44,33 +44,51 @@ function swapDetails(item) {
   return `<div class="delta">${swap("下",item.out,"bad-text")}${swap("上",item.into,"good-text")}${traits.length?esc(traits.join(" · ")):""}</div>`
     +details("原盘 · "+(item.board||item.guide),lineup(item.originalIds||item.original.map(idOf)));
 }
-// Include only observations queried in the same batch with exactly the same control arm.
+// A thin sample can lack star splits. Keep it in the full-board comparison.
+// Never mix different controls within a column, even for the same roster.
+function sameSlot(study, candidates, key) {
+  const tier=s=>s.tiers.find(t=>t.key===key);
+  const control=s=>s?.url&&Array.isArray(s.counts)?JSON.stringify([s.url,s.counts]):null;
+  const base=tier(study)?.original;
+  const fixed=control(base);
+  if(!fixed)return null;
+  const rows=candidates.filter(s=>s.batchAt===study.batchAt&&s.teamId===study.teamId&&s.level===study.level
+    &&s.outIds.length===1&&s.outIds[0]===study.outIds[0]&&s.intoIds.length===1
+    &&s.swapStars&&signature(s.swapStars)===signature(study.swapStars)&&control(tier(s)?.original)===fixed);
+  if(rows.length<2)return null;
+  const columns=[{label:"整盘",original:base,variant:s=>tier(s).variant}];
+  for(const [code,label] of [["slot1","一星"],["slot2","两星"]]){
+    const split=s=>tier(s).comparisons.find(t=>t.key===code);
+    const available=rows.map(split).filter(Boolean);
+    const original=available[0]?.original;
+    const ref=control(original);
+    if(ref&&available.every(t=>control(t.original)===ref)){
+      columns.push({label,original,variant:s=>split(s)?.variant});
+    }
+  }
+  return {rows,columns};
+}
 function swapPanel(study) {
   if(study?.outIds.length!==1||study.intoIds.length!==1||!study.swapStars)return "";
   const key=state.pool;
-  const tier = s=>s.tiers.find(t=>t.key===key);
-  const group = (entry,side)=>[entry[side],...["slot1","slot2"].map(k=>entry.comparisons.find(c=>c.key===k)?.[side])];
-  const control = s=>JSON.stringify(group(tier(s),"original").map(x=>[x?.url,x?.counts]));
-  const current=control(study);
-  const rows=studies.filter(s=>s.batchAt===study.batchAt&&s.teamId===study.teamId&&s.level===study.level
-    &&s.outIds.length===1&&s.outIds[0]===study.outIds[0]&&s.intoIds.length===1
-    &&s.swapStars&&signature(s.swapStars)===signature(study.swapStars)&&control(s)===current);
-  if(rows.length<2)return "";
+  const comparison=sameSlot(study,studies,key);
+  if(!comparison)return "";
+  const {rows,columns}=comparison;
   const cell=stat=>{
     if(!stat)return "<td>—</td>";
-    const value=stat.games>=100&&Number.isFinite(stat.mean)?mean(stat.mean):"—";
-    return `<td><b>${value}</b>${link(stat.url,fmt(stat.games)+" 席","count")}</td>`;
+    const value=stat.games>=100&&Number.isFinite(stat.mean)?"<b>"+mean(stat.mean)+"</b>":"";
+    return `<td>${value}${link(stat.url,fmt(stat.games)+" 席","count")}</td>`;
   };
   const line=(unit,stats,other)=>{
     const card=nameOf(unit),active=other?.id===study.id;
     const title=other&&!active?button("swapTopic",other.id,card,"link"):esc(card);
     return `<tr class="${active?"mark":""}"><th scope="row"><span class="swap-hero">${avatar(unit,28)}${title}</span></th>${stats.map(cell).join("")}</tr>`;
   };
-  const lines=[line(study.outIds[0],group(tier(study),"original")),
-    ...rows.map(s=>line(s.intoIds[0],group(tier(s),"variant"),s))];
+  const lines=[line(study.outIds[0],columns.map(c=>c.original)),
+    ...rows.map(s=>line(s.intoIds[0],columns.map(c=>c.variant(s)),s))];
   const selectTier=select("pool",study.tiers.map(x=>[x.key,x.label]),key,"补位对照段位");
-  const controls=study.swapStars.length?"后两列固定"+names(study.swapStars)+"两星。":"";
-  return section(study.level+" 级补位均名",table(["补位","整盘","一星","两星"],lines,"swaps")+
+  const controls=columns.length>1&&study.swapStars.length?(columns.length===3?"后两列":"末列")+"固定"+names(study.swapStars)+"两星。":"";
+  return section(study.level+" 级补位对照",table(["补位",...columns.map(c=>c.label)],lines,"swaps")+
     (controls?note(controls):""),selectTier);
 }
 
