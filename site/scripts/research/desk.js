@@ -84,7 +84,8 @@ function draftDefault(id){
     const intent=["有转复核","值得复核"].includes(study?.verdict)?"补充变阵":study?.verdict==="核对羁绊"?"修正口径":"继续观察";
     const loadout=lead?.exactEvidence?.gear?.slice(0,2).filter(u=>u.games===lead.exact.games).map(u=>u.name);
     const hint=loadout?.length?"样板中常带装备的棋子有"+loadout.join("、")+"。":"";
-    return {id,title:t.title,status:intent,text:swap,internal:(study?.note||r.change||"")+hint,proof:proofText(t)};
+    const observation=playerSplit(lead)?rankedIntro(lead):(study?.note||r.change||"");
+    return {id,title:t.title,status:intent,text:swap,internal:observation+hint,proof:proofText(t)};
   }
   const g=guidesById.get(id.slice(6));
   if(!g)return null;
@@ -191,7 +192,8 @@ function openLocation(){
     dialog.close();
   }
   state.filter="";state.game="";state.tab=Object.hasOwn(nav,page)?page:"today";
-  const topic=state.tab==="today"&&id&&topics.find(t=>encodeURIComponent(t.id)===id||(sub==="trace"&&t.lead&&encodeURIComponent(t.lead.id)===id));
+  const topic=state.tab==="today"&&id&&(topics.find(t=>encodeURIComponent(t.id)===id)
+    ||topics.find(t=>t.lead&&encodeURIComponent(t.lead.id)===id));
   if(topic){
     state.kind=topic.kind==="known"?"known":"all";
     state.topic=topic.id;state.stage="broad";state.member="";state.pool="diamond";
@@ -330,7 +332,7 @@ document.addEventListener("compositionend",event=>{
 theme(readStore("tft-report-theme","light"));
 const stamp=at=>time(at,true)===time(data.asOf,true)?time(at).slice(-5):time(at);
 $("#stamp").textContent=[data.patch,time(data.asOf)+" 首查",data.follow&&stamp(data.follow.asOf)+" 复查",
-  data.studyAt&&stamp(data.studyAt)+" 专项"].filter(Boolean).join(" · ");
+  data.studyAt&&stamp(data.studyAt)+" 专项",data.trace?.rankedAt&&stamp(data.trace.rankedAt)+" 分级"].filter(Boolean).join(" · ");
 openLocation();
 
 let queued;

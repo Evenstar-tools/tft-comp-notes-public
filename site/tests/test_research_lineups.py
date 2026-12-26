@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
 import research_lineups as study
+from research_trace_levels import add_levels, level_pool, star_candidate
 from guide_stats_window import Cohort
 from research_lineups_source import Archive, CATALOG, Source, aggregate, contrast, measure, save, window
 
@@ -40,6 +41,78 @@ def player_lead(kind, roster, core, n, original=""):
     return dict(id=".".join(sorted(core)), kind=kind, name=core, coreIds=list(core), rosterIds=list(roster),
                 level=len(roster), games=n+5, exact={"games": n}, playerCount=n+3, exactPlayers=n, repeatPlayers=1,
                 original=list(original), guideUrl="https://tftnotes.com/guides/guide?team=lv7")
+
+
+class RouteLevelsTests(unittest.TestCase):
+    def test_star_probe_uses_distinct_players_on_both_sides_without_results(self):
+        lead = dict(route=dict(seedIds=["a","b"]), level=9)
+
+        def game(star, same=False, level=9):
+            return dict(level=level, sameTable=same, loadout=[
+                dict(id="a", stars=star, items=["无尽之刃","正义之手"]),
+                dict(id="b", stars=star, items=["窃贼手套","无尽之刃","正义之手"]),
+            ])
+
+        players = [
+            dict(region="KR", name="X", evidence=[game(2),game(2),game(1)]),
+            dict(region="KR", name="Y", evidence=[game(1),game(2,True),game(2,level=10)]),
+            dict(region="kr", name="x", evidence=[game(2)]),
+        ]
+        self.assertIsNone(star_candidate(lead, players))
+        players[1]["evidence"].append(game(2))
+        self.assertEqual(star_candidate(lead, players), ("a",1))
+
+    def test_open_roster_and_disjoint_levels_keep_the_route_not_player_ranks(self):
+        s = fixture()
+        route = dict(seedIds=["a","b"], traitIds=["Jazz_2","EDM_1,EDM_2"])
+
+        def read(url):
+            params = parse_qs(urlsplit(url).query)
+            self.assertEqual(params["rank"], ["CHALLENGER,GRANDMASTER,MASTER"])
+            self.assertEqual(params["trait"], route["traitIds"])
+            self.assertEqual(params["duplicate_unit_count"], ["0"])
+            self.assertNotIn("emblem_count", params)
+            self.assertNotIn("tactician_item_count", params)
+            band = params.get("level",["all"])[0]
+            if "unit_tier_numitems_unique" in params:
+                self.assertEqual(params["level"], ["9"])
+                self.assertEqual(params["unit_unique"], ["DA_B-1"])
+                self.assertRegex(params["unit_tier_numitems_unique"][0], r"^DA_A-1_[12]_\.\*$")
+                count = 75
+            else:
+                self.assertEqual(params["unit_unique"], ["DA_A-1","DA_B-1"])
+                count = {"all":180, "9":150, "10":30}.get(band,0)
+            return dict(asOf="2026-12-20",data=dict(data=[dict(placement_count=[count]+[0]*7)]))
+
+        s.archive.get.side_effect = read
+        result = level_pool(s,route,9,("a",1),"master","大师以上")
+        self.assertTrue(result["aligned"])
+        self.assertEqual([part["games"] for part in result["parts"]], [0,0,0,0,150,30])
+        self.assertTrue(all(cell["mean"] is None for cell in result["stars"]))
+
+        def drift(url):
+            payload = read(url)
+            if "level=" not in url:
+                payload["data"]["data"][0]["placement_count"] = [179,1]+[0]*6
+            return payload
+
+        s.archive.get.side_effect = drift
+        self.assertFalse(level_pool(s,route,9,None,"master","大师以上")["aligned"])
+
+    def test_repeat_only_the_mismatched_rank_and_keep_the_second_result(self):
+        at = "2026-12-19T12:00:00+08:00"
+        report = dict(build="123", patch="19.2b", queue=1100, asOf=at,
+                      results=[dict(id="a", kind="new", level=9, route={})])
+        trace = dict(start=at, asOf=at, results=[dict(id="a",players=[])])
+        reads = []
+        def fetch(source, route, level, probe, key, label):
+            reads.append(key)
+            return dict(total=dict(asOf=at), stars=[], parts=[], aligned=key!="master")
+        with TemporaryDirectory() as tmp, patch("research_trace_levels.Source",return_value=fixture()), \
+                patch("research_trace_levels.level_pool",side_effect=fetch):
+            add_levels(Path(tmp),"resume",report,trace)
+            self.assertEqual(reads, ["diamond","master","master","grandmaster","challenger"])
+            self.assertFalse(trace["results"][0]["ranked"]["tiers"][1]["aligned"])
 
 
 class SourceTests(unittest.TestCase):

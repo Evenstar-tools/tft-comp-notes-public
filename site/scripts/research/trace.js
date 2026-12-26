@@ -12,11 +12,50 @@ function traceLink(l){
   const n=repeaters(row).length;
   return '<div class="trace-jump between">'+button("trace",l.id,n?"原样本外 · "+n+" 人复玩":"原样本外 · 暂无复玩记录","link trace-link","right")+note(traceExact(row))+"</div>";
 }
+const playerSplit = lead => lead && outsideById.get(lead.id)?.ranked;
+const splitPool = split => split?.tiers.find(t=>t.key===state.pool);
+function rankedIntro(lead){
+  const tier=splitPool(playerSplit(lead));
+  if(!tier?.aligned||tier.total.games<100)return "";
+  const wins=tier.total.counts[0];
+  const main=tier.parts.find(p=>p.games>=100&&p.counts[0]>wins/2);
+  if(!main||wins<10)return "";
+  return tier.label+"同打法有 "+fmt(wins)+" 次登顶，"+fmt(main.counts[0])+" 次在 "+main.label+"结算。";
+}
+function rankedLevels(lead){
+  const split=playerSplit(lead),tier=splitPool(split);
+  if(!tier)return "";
+  const level=split.level+" 级";
+  const parts=tier.parts.filter(s=>s.games||s.label===level);
+  const selector=select("pool",split.tiers.map(t=>[t.key,t.label]),state.pool,"同打法段位");
+  const rows=parts.map(s=>statRow(s.label,s,s.label===level));
+  if(tier.aligned)rows.unshift(statRow("全部",tier.total));
+  const list=statTable(rows,"levels");
+  const more=tier.aligned?"":details("总体单查 · 各级合计不同步",statTable([statRow("全部",tier.total)]));
+  const stars=tier.stars.map(s=>link(s.url,s.label+"　"+(s.mean==null?"":mean(s.mean)+" · ")+fmt(s.games)+" 席")).join("");
+  const compare=stars?'<div class="level-stars"><b>'+avatar(split.probe,26)+esc(level+" "+nameOf(split.probe))+'</b>'+stars+'</div>':"";
+  const scope=[names(lead.route.seedIds),...lead.route.traits,time(tier.total.asOf)].join(" · ");
+  const rules=data.patch+" · 近 "+data.days+" 天。上列棋子同场，羁绊档位一致，无重复弈子。其余位置、装备、纹章和星级不限。各段位含更高段位，能升到高等级的局往往更顺。";
+  const how=stars?" 分星级时固定样板等级和这张牌的星级。原样本外各有至少两位玩家给它两件及以上装备，查数时放开装备。":"";
+  return section("同打法 · 结算等级",note(scope)+list+compare+more+
+    details("筛选条件",note(rules+how)),selector);
+}
 function traceProof(id){
   const row=outsideById.get(id);
   if(!row)return [];
   const others=repeaters(row);
   const out=["原样本外回查至 "+time(data.trace.asOf)+" · "+others.length+" 人复玩同打法 · "+traceExact(row)];
+  const split=row.ranked;
+  const pool=splitPool(split);
+  if(pool){
+    const lead=leads.find(l=>l.id===id);
+    out.push(pool.label+" · 同打法结算等级 · "+time(pool.total.asOf),
+      [names(lead.route.seedIds),...lead.route.traits,"无重复棋子"].join(" · "));
+    const desc=s=>s.label+" "+fmt(s.games)+" 席"+(s.mean==null?"":" · 均名 "+mean(s.mean))+" "+s.url;
+    out.push(...[pool.total,...pool.parts.filter(s=>s.games)].map(desc));
+    if(!pool.aligned)out.push("各等级合计与总体不同步，单独看各组。");
+    if(pool.stars.length)out.push(split.level+" 级 "+nameOf(split.probe),...pool.stars.map(desc));
+  }
   for(const p of others.slice(0,3)){
     out.push(p.region+" "+p.name+"　"+p.hits+"/"+p.games+" 局 · 前四 "+p.top+" 次 · 登顶 "+p.wins+" 次");
     for(const g of p.evidence)out.push(time(g.at)+" "+classes[g.tier]+" 第"+g.place+"名 "+g.url);

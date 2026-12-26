@@ -110,8 +110,11 @@ function story(t){
   const rankLine=contrast.length>=2&&firstTier[0]===scan[0][0]?
     `<div class="row"><b>${esc(names(s.coreIds))}同场</b>${[firstTier,upper].map(([label,v])=>link(v.url,label+" "+mean(v.mean)+" · "+fmt(v.games)+" 席")).join("")}</div>`:"";
   const visibility=l?.inFrequencyGroups===false && l?.exactEvidence?.gm72Games>0?badge("未进同级高频组","warn"):"";
-  const first=`<div class="panel">${head}${storyHeadline(t)}<p class="intro">${esc(advice)}</p>${labels}${lineup(r.rosterIds,t.kind==="variant"?(r.intoIds||r.into.map(idOf)):[])}
-    ${swapDetails(r)}${swapPanel(s)}${times}${l?traceLink(l)+revisit(l):""}${rankLine}${splitRanks}${l?frequencyBox(l,visibility):""}</div>`;
+  const hasSplit=playerSplit(l),intro=hasSplit?rankedIntro(l):advice;
+  const broad=hasSplit&&scan.length?details("放宽到"+names(s.coreIds)+"同场",note(time(s.batchAt||data.studyAt)+" · 不限人口和补位")+
+    statTable(scan.map(([label,stat])=>statRow(label,stat)))+note(advice)):rankLine+splitRanks;
+  const first=`<div class="panel">${head}${storyHeadline(t)}${intro?'<p class="intro">'+esc(intro)+'</p>':""}${labels}${lineup(r.rosterIds,t.kind==="variant"?(r.intoIds||r.into.map(idOf)):[])}
+    ${swapDetails(r)}${swapPanel(s)}${times}${l?traceLink(l)+revisit(l):""}${hasSplit?rankedLevels(l):""}${broad}${l?frequencyBox(l,visibility):""}</div>`;
   return first+(l?memberPanel(l):"")+(s?studyPanel(s):"")+(l?leadContext(l)+byPlayerPath(l):"")+evidencePanel(s,l);
 }
 function frequencyBox(l,visibility){
@@ -182,7 +185,7 @@ function loadout(c,l){
   const levels=Object.entries(c.levels||{}).filter(([,v])=>v.games).map(([k,v])=>(k==="under9"?"9 级以下":k+" 级")+" "+v.games+" 局");
   const rows=(c.gear||[]).map(u=>`<tr><td>${esc(u.name)}</td><td>${u.games}</td><td>${esc(u.items.map(i=>i.name+" "+i.games).join(" · "))}</td></tr>`);
   return details(names(l.coreIds)+" 同场时的配装与补位",`<p>${esc(levels.join(" · "))}</p>${note(high)}
-    ${rows.length?table(["持有者","带两件以上","常见装备 · 出现局数"],rows):""}
+    ${rows.length?table(["持有者","带两件以上","常见装备 · 出现局数"],rows,"loadout"):""}
     ${near?"<h4>少一张核心的相近棋盘</h4>"+near+note("另列相近战绩，不计入同打法。"):""}`);
 }
 function statRow(label,stat,mark=false) {
@@ -192,7 +195,7 @@ function statRow(label,stat,mark=false) {
     `<td><b>${mean(stat.mean)}</b></td><td>${pct(stat.top4)}</td><td>${pct(stat.win)}</td>`:
     `<td colspan="3" class="muted">${n?"仅计数":"未命中"}</td>`}</tr>`;
 }
-const statTable=rows=>table(["条件","席数","均名","前四","登顶"],rows);
+const statTable=(rows,cls="")=>table(["条件","席数","均名","前四","登顶"],rows,cls);
 function difLabel(row){
   if(!Number.isFinite(row?.delta)||!row.variant||!row.original||Math.min(row.variant.games,row.original.games)<100)return "仅计数";
   return row.delta===0?"持平":(row.delta>0?"前移 ":"后移 ")+mean(Math.abs(row.delta));

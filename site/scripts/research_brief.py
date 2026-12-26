@@ -278,6 +278,8 @@ def trace_summary(trace, leads):
              f"排除原批 {trace['excluded']} 人。按同打法找复玩，玩家按当局段位核实。"
              "下列战绩可能早于发现时间，未并入原样本。", ""]
     ranks = {"MASTER":"大师", "GRANDMASTER":"宗师", "CHALLENGER":"王者"}
+    if trace.get("rankedAt"):
+        lines.extend([f"同打法分级截至 {time_of(trace['rankedAt']):%m/%d %H:%M}。无重复弈子，其余补位与装备不限。", ""])
     if trace.get("unpinned"):
         missing = "、".join(safe_markdown(by_id[k]["name"]) for k in trace["unpinned"])
         lines += [f"{missing} 尚无稳定羁绊档位，未反查。", ""]
@@ -289,6 +291,18 @@ def trace_summary(trace, leads):
         url = "index.html#today/" + quote(row["id"], safe="") + "/trace"
         lines.append(f"- **[{safe_markdown(name)}]({url})** 另有 {len(people)} 人复玩，"
                      f"剔除与原玩家同桌的对局后仍有 {len(independent)} 人复玩。")
+        if row.get("ranked"):
+            group = row["ranked"]
+            tier = group["tiers"][0]
+            samples = [tier["total"], *(s for s in tier["parts"] if s["games"])]
+            text = " · ".join(proof(s["label"] + " " + describe(s),s["url"]) for s in samples)
+            lines.append(f"  - 钻石以上同打法 · 结算等级 {time_of(tier['total']['asOf']):%m/%d %H:%M}　{text}")
+            if not tier["aligned"]:
+                lines.append("  - 各等级合计与总体不同步，单独看各组。")
+            if tier["stars"]:
+                unit = route["seed"][route["seedIds"].index(group["probe"])]
+                text = " · ".join(proof(s["label"] + " " + describe(s),s["url"]) for s in tier["stars"])
+                lines.append(f"  - {group['level']} 级{safe_markdown(unit)}　{text}")
         groups = {}
         for player in row["players"]:
             for e in player["evidence"]:
@@ -591,6 +605,8 @@ def package(root, studies_path, rounds_path=None, additions=(), *, recheck_mode=
     if trace_mode:
         from research_trace import trace
         data["trace"] = trace(root, trace_mode, players)
+        from research_trace_levels import add_levels
+        add_levels(root, trace_mode, players, data["trace"])
     if rounds_path:
         from research_rounds import read_rounds, cycles
         data["rounds"] = read_rounds(read(rounds_path), patch, data["assets"])

@@ -212,6 +212,18 @@ dialog:has(.trace-list)>.stack>.titleline{position:sticky;top:0;z-index:1;backgr
 .trace-player .follow-game{margin:5px 0}
 @media(max-width:490px){.trace-player a.place{min-width:34px;line-height:34px}.trace-player .row{gap:6px}}
 @media(max-width:374px){.trace-player a.place{min-width:28px}.trace-player .row{gap:4px}}
+.levels tr.mark{color:var(--ink);background:var(--accentbg);box-shadow:inset 3px 0 var(--accent)}
+.levels :is(th,td):first-child{padding-inline-start:8px}.levels :is(th,td):last-child{padding-inline-end:8px}
+.level-stars{display:grid;grid-template-columns:auto auto auto;justify-content:start;align-items:center;gap:4px 24px;margin:8px 0;background:var(--soft);padding:8px 12px;border-radius:6px;font-size:14px}
+.level-stars b{display:flex;align-items:center;gap:7px}.level-stars a{white-space:nowrap;text-align:right;padding:4px 0}
+@media(max-width:590px){
+  .level-stars{grid-template-columns:1fr 1fr;gap:3px 6px;padding:8px}
+  .level-stars b{grid-column:span 2}.level-stars a{text-align:left}
+}
+@media(max-width:365px){
+  .level-stars{font-size:13px}.level-stars a{white-space:normal}
+  .levels :is(th,td):first-child{padding-inline-start:5px}.levels :is(th,td):last-child{padding-inline-end:3px}
+}
 .swaps tbody th{font-size:14px;color:inherit;white-space:normal}
 .swap-hero{display:flex;align-items:center;gap:8px;font-weight:600}
 .swap-hero .link{min-height:32px}
