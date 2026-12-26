@@ -288,7 +288,7 @@ test("Zeri and Xayah use their native families without a competing EDM core", ()
   const currentPatch = json("../data/current-patch.json");
   for (const [suffix, clusterId, status, group] of [
     ["0235", "429055", "conditional", "fast9"],
-    ["0214", bindings.rows.find(row => row.sectionId === "sample-block-0214" && row.carryIds.includes("xayah")).clusterId, "conditional", "fast9"],
+    ["0214", bindings.rows.find(row => row.sectionId === "sample-block-0214" && row.teamId === guide("0214").team.id).clusterId, "conditional", "fast9"],
   ]) {
     const section = guide(suffix);
     const team = section.team;
@@ -339,10 +339,33 @@ test("Zeri and Xayah use their native families without a competing EDM core", ()
     assert.deepEqual(familyRow?.carryIds, sourceCarries);
     if (trend.scope === "PBE") assert.deepEqual(archived.carryIds, trendCarries);
     else assert.deepEqual(archived.carryIds, familyRow.carryIds);
-    // A provider can change its representative board without changing the model ID.
-    for (const family of guideFamilyRows(families, preview.season.id, section.id, sectionTeams(section))) {
-      assert.equal(family.stat.clusterId, clusterId);
-      assert.equal(family.team.id, team.id);
+    const boards = sectionTeams(section);
+    const withYuumi = boards.filter(board => board.pieces.some(piece => piece.unitId === "yuumi"));
+    const eight = withYuumi.find(board => board.pieces.length === 8);
+    const nine = withYuumi.find(board => board.pieces.length === 9);
+    const roster = board => board.pieces.map(piece => piece.unitId).sort();
+    assert.deepEqual(roster(nine), [...roster(eight), "rell"].sort());
+    const variant = bindings.rows.find(row => row.sectionId === section.id && row.teamId === nine.id);
+    assert.notEqual(variant.clusterId, clusterId);
+    assert.equal(variant.landingTeamId, eight.id);
+    assert.deepEqual(variant.carryIds, ["xayah", "yuumi"]);
+    // A source can change its representative board. Never borrow the main line's results for the Yuumi pair.
+    const visible = guideFamilyRows(families, preview.season.id, section.id, boards);
+    const main = visible.find(row => row.stat.clusterId === clusterId);
+    assert.equal(main.team.id, team.id);
+    assert.ok(!main.boards.some(board => withYuumi.includes(board)));
+    const branch = visible.find(row => row.stat.clusterId === variant.clusterId);
+    if (branch) {
+      assert.equal(branch.team.id, nine.id);
+      assert.deepEqual(branch.boards.map(board => board.id).sort(), [eight.id, nine.id].sort());
+    } else {
+      assert.ok([...(families.smallSamples ?? []), ...(families.isolatedBindings ?? [])]
+        .some(row => row.clusterId === variant.clusterId));
+    }
+    for (const board of [eight, nine]) {
+      const record = batch.records.find(row => row.conditions?.kind === "full" && row.conditions.teamId === board.id);
+      assert.deepEqual(record.roster, roster(board));
+      assert.equal(record.conditions.population, board.pieces.length);
     }
   }
 });
