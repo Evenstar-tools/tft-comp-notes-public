@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -256,14 +256,19 @@ test("过期的明确档位只检查原档领取记录", async () => {
 
 test("refresh refuses linked dependencies even when git reports a clean checkout", t => {
   const cwd = mkdtempSync(join(tmpdir(), "tft-refresh-install-"));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const modules = join(cwd, "site", "node_modules");
+  t.after(() => {
+    // Removing the target first leaves a dangling junction on Windows.
+    if (lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) unlinkSync(modules);
+    rmSync(cwd, { recursive: true, force: true });
+  });
   execFileSync("git", ["init", "--quiet"], { cwd });
   writeFileSync(join(cwd, ".git", "info", "exclude"), "/site/node_modules\n");
   mkdirSync(join(cwd, "site"));
   requireCleanCheckout(cwd);
   const shared = join(cwd, "shared");
   mkdirSync(shared);
-  symlinkSync(shared, join(cwd, "site", "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  symlinkSync(shared, modules, process.platform === "win32" ? "junction" : "dir");
   assert.throws(() => requireCleanCheckout(cwd), /node_modules 是目录链接/);
 });
 

@@ -3,7 +3,7 @@ import type { CompRise } from "./comp-trends";
 import type { Item, Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
 import { isApprovedSystemSample, type GuideFeature, type GuideFeatureSystem, type PlacementRating } from "./guide-placement.ts";
-import { currentFamilyConditionStats, currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, recommendationTier, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import { currentFamilyConditionStats, currentRecommendationEvidence, familyMetricValue, familyPickRate, guideFamilyRows, recommendationGroup, recommendationRouteClaims, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { sectionTeams } from "./document-flow.ts";
 import { boardLevel, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, primaryFirst, readingNotes } from "./guide-reading.ts";
 import { authoredDirectoryRoute, isArchivedRerollBoard } from "./reroll-stages.ts";
@@ -246,13 +246,9 @@ export function buildCompOverview(
     if (!coresByBoard?.size) continue;
     for (const team of teams) {
       const core = coresByBoard.get(team.id);
-      if (!core?.systemSample || core.conditions?.teamId !== team.id || core.conditions.kind !== "core" ||
-        core.conditions.population !== undefined || core.sourcePeriod || core.detailOnly || core.referencesAugment ||
-        team.publishedRosterNeedsReview) continue;
+      if (!core || core.conditions?.teamId !== team.id || team.publishedRosterNeedsReview || !isApprovedSystemSample(core)) continue;
       const { games, mean, winRate, topFourRate } = core;
-      if (mean === undefined || recommendationTier({ games, mean }) === "review" ||
-        winRate === undefined || topFourRate === undefined || !Number.isFinite(winRate) ||
-        !Number.isFinite(topFourRate) || winRate < 0 || winRate > topFourRate || topFourRate > 1) continue;
+      if (mean === undefined || winRate === undefined || topFourRate === undefined) continue;
       const boardIds = coreBoardIds(coresByBoard, team.id);
       if (claims.has(boardIds, [team.id])) continue;
       const { playstyle, style } = overviewStyles(section, team, teams[0] ?? team, data);
@@ -260,7 +256,7 @@ export function buildCompOverview(
       const name = authoredDirectoryRoute(section, team.id)?.directoryTitle ??
         (team.id === teams[0]?.id ? section.title : guideBoardName(team));
       const pickRate = familyPickRate(games, core.totalFinishes);
-      if (core.allowLowAppearance && isApprovedSystemSample(core)) appearanceExceptions.add("core:" + team.id);
+      if (core.allowLowAppearance) appearanceExceptions.add("core:" + team.id);
       candidates.push({
         id: "core:" + team.id, teamId: team.id, placementId: team.id, name: guideTitleWithoutPlaystyle(displayGuideName(name), guidePlaystyle(section, team)),
         hero, boardIds, sectionId: section.id, guide: guideLink(section, team.id), ...overviewPortraits([], section, team, data, hasAsset),

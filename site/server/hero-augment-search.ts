@@ -7,6 +7,7 @@ import placements from "@/data/guide-placement.json";
 import { readableSection, sectionTeams } from "@/domain/document-flow";
 import type { Publication } from "@/domain/document";
 import { itemName } from "@/domain/gear-library";
+import { preferredItemImage } from "@/domain/item-art";
 import { carryPeriod, guideCarryRows } from "@/domain/guide-carry-stats";
 import { guideBoardName, guideLink, primaryFirst } from "@/domain/guide-reading";
 import { heroAugmentForGuide, heroAugmentForUnit, heroAugmentProfileLink, type HeroAugment } from "@/domain/hero-augments";
@@ -108,7 +109,7 @@ export function heroAugmentSearchHit(augment: HeroAugment, live: Publication | n
     const sample = samples.find(row => gearIdentity(augmentLoadout(row)?.itemIds ?? []) === gearIdentity(option.items));
     const items = option.items.flatMap(id => {
       const item = data.items.find(item => item.id === id) ?? season.items.find(item => item.id === id);
-      return item ? [{ id, name: itemName(item), image: item.image ?? "", href: itemLink(id, hero.id) }] : [];
+      return item ? [{ id, name: itemName(item), image: preferredItemImage(item) ?? "", href: itemLink(id, hero.id) }] : [];
     });
     return items.length === option.items.length && items.length ? [{ label: option.label, note: option.note, items,
       evidence: sample && sample.games > 0 ? sampleEvidence(sample) : undefined }] : [];

@@ -8,7 +8,7 @@ import type { EditorBoard } from "./useEditorBoard";
 export function useEditorShortcuts(
   { undo, redo }: Pick<EditorState, "undo" | "redo">,
   { changePiece, removePiece }: Pick<EditorBoard, "changePiece" | "removePiece">,
-  { busyRef, saveNow }: Pick<EditorPersistence, "busyRef" | "saveNow">,
+  { busyRef, saveNow, initializing, pendingOpen }: Pick<EditorPersistence, "busyRef" | "saveNow" | "initializing" | "pendingOpen">,
   {
     commandRoot, boardToolsRoot, setPieceSelection, setSelectedId, setReplacement, setMobileReplace, pieceRef,
   }: Pick<EditorWorkspace,
@@ -19,14 +19,15 @@ export function useEditorShortcuts(
   saveRef.current = saveNow;
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (busyRef.current || (event.target instanceof Element && event.target.closest("dialog[open]"))) return;
+      if (event.target instanceof Element && event.target.closest("dialog[open]")) return;
       const mod = event.ctrlKey || event.metaKey;
+      const locked = busyRef.current || initializing || pendingOpen;
       if (mod && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        saveRef.current();
+        if (!locked) saveRef.current();
         return;
       }
-      if (typing(event.target)) return;
+      if (locked || typing(event.target)) return;
       if (mod && event.key.toLowerCase() === "z") {
         event.preventDefault();
         return event.shiftKey ? redo() : undo();
@@ -55,5 +56,5 @@ export function useEditorShortcuts(
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [changePiece, redo, removePiece, undo]);
+  }, [changePiece, redo, removePiece, undo, initializing, pendingOpen]);
 }

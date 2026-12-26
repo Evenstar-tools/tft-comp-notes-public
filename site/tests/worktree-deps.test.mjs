@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
@@ -13,8 +13,16 @@ test("webpack can only prefix a relative Windows Next entry with ./", () => {
 
 test("changing the lock switches only the worktree junction, leaving the previous install intact", t => {
   const root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "tft-worktree-")))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
   const site = path.join(root, "site")
+  const other = path.join(root, "other")
+  t.after(() => {
+    // Remove the two junctions while the cache they point to still exists.
+    for (const dir of [site, other]) {
+      const link = path.join(dir, "node_modules")
+      if (lstatSync(link, { throwIfNoEntry: false })?.isSymbolicLink()) unlinkSync(link)
+    }
+    rmSync(root, { recursive: true, force: true })
+  })
   const cache = path.join(root, "cache")
   const modules = path.join(site, "node_modules")
   const manifest = (dir, lock) => {
@@ -44,7 +52,6 @@ test("changing the lock switches only the worktree junction, leaving the previou
   assert.equal(prepareWorktree(site, cache, []), second)
   assert.equal(readFileSync(path.join(first, "next/dist/client/next.js"), "utf8"), "v1")
 
-  const other = path.join(root, "other")
   mkdirSync(other)
   symlinkSync(first, path.join(other, "node_modules"), "junction")
   assert.throws(() => prepareWorktree(other, path.join(root, "unknown"), []), /未知目录/)

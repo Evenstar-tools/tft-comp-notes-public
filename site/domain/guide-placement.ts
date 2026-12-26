@@ -105,11 +105,18 @@ export interface PlacementBatch {
   formationComparisons?: FormationComparison[];
 }
 
+// The roster's population describes the board. Only an explicit filter limits the finishers.
+export function isLevelScopedPlacement(record: Pick<PlacementRecord, "conditions" | "queryParts"> & { url?: string }) {
+  const hasLevel = (url?: string) => !!url && URL.canParse(url) && new URL(url).searchParams.has("level");
+  return record.conditions?.population !== undefined || hasLevel(record.url) ||
+    !!record.queryParts?.some(part => hasLevel(part.url));
+}
+
 export function isApprovedSystemSample(sample?: Pick<PlacementRecord,
   "systemSample" | "conditions" | "games" | "mean" | "winRate" | "topFourRate" | "detailOnly" | "promotionCore" |
-  "sourcePeriod" | "windowHours" | "referencesAugment">) {
+  "sourcePeriod" | "windowHours" | "referencesAugment" | "queryParts"> & { url?: string }) {
   return sample?.systemSample === true && sample.conditions?.kind === "core" &&
-    sample.conditions.population === undefined && !sample.conditions.augmentId &&
+    !isLevelScopedPlacement(sample) && !sample.conditions.augmentId &&
     !sample.detailOnly && !sample.promotionCore && !sample.sourcePeriod && !sample.windowHours && !sample.referencesAugment &&
     Number.isSafeInteger(sample.games) && sample.games >= 100 && sample.mean !== undefined &&
     Number.isFinite(sample.mean) && sample.mean >= 1 && sample.mean <= 8 &&

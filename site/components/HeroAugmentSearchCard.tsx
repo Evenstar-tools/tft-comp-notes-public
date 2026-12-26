@@ -53,7 +53,7 @@ export function HeroAugmentSearchCard({ hit }: { hit: SiteSearchHit }) {
         </li>)}
       </ul>
     </section>}
-    <details className="hero-augment-search-conditions" open={augment.openConditions || undefined}>
+    <details className="hero-augment-search-conditions" data-search-fold={`augment:${hit.id}`} open={augment.openConditions || undefined}>
       <summary>检索条件 {evidence && <Sample {...evidence} />}</summary>
       <ul aria-label="样本筛选条件">{conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>
       <div className="hero-augment-search-sources">

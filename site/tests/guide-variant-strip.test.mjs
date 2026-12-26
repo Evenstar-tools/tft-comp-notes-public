@@ -713,6 +713,18 @@ test("header core fallback stays on >=100-game full-population core samples and 
     conditions: { kind: "fixed", teamId: lv9.id, population: 9 } };
   // Viewing lv9 shares the system's lv8 core sample and never leaks fixed lv9 mean (2.88) to the header
   assert.equal(guideHeaderCoreSample([lv9, lv8], board => board.id === lv9.id ? fixedLv9 : coreSample, 100)?.mean, 4.15);
+  // Legacy units queries can limit the finishing level without being labelled as promotion samples.
+  const levelQuery = coreSample.url + "&level=8";
+  for (const scoped of [
+    { ...coreSample, conditions: { ...coreSample.conditions, population: 8 } },
+    { ...coreSample, url: levelQuery, conditions: undefined },
+    { ...coreSample, queryParts: [{ url: levelQuery }] },
+  ]) {
+    assert.equal(guideHeaderCoreSample([lv8], () => scoped, 100), undefined);
+    assert.equal(guideHeaderCoreSample([lv8, lv9], board => board === lv8 ? scoped : coreSample, 100), coreSample);
+  }
+  const lineup = { ...coreSample, conditions: undefined };
+  assert.equal(guideHeaderCoreSample([lv8], () => lineup, 100), lineup);
   // Small (<100), promotionCore single-level, or historical sourcePeriod records never leak into the header
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, games: 32 }), 100), undefined);
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, promotionCore: true }), 100), undefined);

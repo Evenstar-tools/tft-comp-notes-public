@@ -56,6 +56,14 @@ export type SiteSearchResponse = {
   relaxed?: { query: string; removed: string; count: number }[];
 };
 
+export function withoutSearchCondition({ conditions = [], context }: SiteSearchResponse, index: number) {
+  if (conditions.length < 2 || !conditions[index]) return;
+  // Equipment and augment queries keep the subject. A plus would switch to board lookup.
+  const subject = context?.item || context?.augmentId;
+  if (subject && index === 0) return;
+  return conditions.filter((_, i) => i !== index).join(subject ? " " : " + ");
+}
+
 export { searchQueryLimit } from "./guide-search.ts";
 const levelTokens = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
 export const searchLevelToken = "(?:1[012]|[1-9]|十二|十一|十|[一二三四五六七八九])\\s*(?:级|人口)";

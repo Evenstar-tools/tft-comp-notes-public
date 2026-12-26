@@ -209,6 +209,18 @@ export function availableRecommendationTierGroups(tiers: Iterable<Recommendation
   return recommendationTierGroups.filter(group => present.has(group));
 }
 
+// A rating chosen alongside style/cost remains a constraint even if the intersection is empty.
+// A retired rating in an old, unfiltered link still falls back to all current recommendations.
+export function filterRecommendationTier<T extends { tier?: RecommendationStrengthTier }>(
+  cards: T[], requested?: RecommendationTierGroup, keepEmpty = false,
+) {
+  const tiers = cards.map(card => card.tier);
+  if (keepEmpty && requested) tiers.push(requested);
+  const buckets = availableRecommendationTierGroups(tiers);
+  const value = requested && buckets.includes(requested) ? requested : undefined;
+  return { buckets, value, visible: value ? cards.filter(card => recommendationTierGroup(card.tier) === value) : cards };
+}
+
 export type RecommendationStat = Pick<GuideFamilyStat, "sectionId" | "name" | "games" | "mean" | "url"> & {
   teamId: string;
   carryId?: string;
