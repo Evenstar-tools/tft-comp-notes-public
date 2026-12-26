@@ -1,6 +1,6 @@
 // Build public reads from the same Worker that will serve fallback requests.
 // No production database or session data belongs in the static assets.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { unstable_dev } from "wrangler";
 import { cloudflareGuideRoutes, libraryReads } from "../domain/cloudflare-reads.mjs";
@@ -14,11 +14,11 @@ const dist = process.env.TFT_POSITION_PREVIEW === "1" ? "out/position-preview" :
 const config = dist + "/server/wrangler.json";
 const built = await json(config);
 if (process.env.DATABASE_URL || built.vars?.DATABASE_URL) throw Error("请在无数据库的公开构建环境运行");
-const worker = await unstable_dev(dist + "/server/" + built.main, {
-  config, ip: "127.0.0.1", port: 0, inspectorPort: 0, local: true, persist: false,
-  vars: { TFT_RENDERING: "1" }, envFiles: [], logLevel: "error",
-  experimental: { disableDevRegistry: true, disableExperimentalWarning: true, watch: false, showInteractiveDevSession: false },
-});
+// TFT_RENDERING bypasses ASSETS. Don't watch the output directory while
+// writing hundreds of assets: local worker reloads can interrupt in-flight renders.
+const renderConfig = dist + "/server/wrangler-render-" + process.pid + ".json";
+await writeFile(renderConfig, JSON.stringify({ ...built, assets: undefined }), { flag: "wx" });
+let worker;
 
 let saved = 0;
 async function save(input, name, term, mayRedirect = false) {
@@ -55,6 +55,11 @@ async function renderRead(input, name, term, mayRedirect) {
 }
 
 try {
+  worker = await unstable_dev(dist + "/server/" + built.main, {
+    config: renderConfig, ip: "127.0.0.1", port: 0, inspectorPort: 0, local: true, persist: false,
+    vars: { TFT_RENDERING: "1" }, envFiles: [], logLevel: "error",
+    experimental: { disableDevRegistry: true, disableExperimentalWarning: true, watch: false, showInteractiveDevSession: false },
+  });
   await save("/api/guides/catalog", "catalog.json");
   await save("/guides/notes-preview-00000000","read/created.html");
   await save("/editor", "read/tools/editor.html");
@@ -84,6 +89,12 @@ try {
     if (!dest) throw Error("Unexpected public path " + page);
     const family = dest.startsWith("/read/guide/") && !direct.has(dest.slice("/read/guide/".length));
     const html=await save(page, dest.slice(1) + ".html", undefined, family);
+    if (url.pathname.startsWith("/guides/") && !url.search) {
+      // An explicit unmatched team disables sibling selection. Use Guide's own
+      // fallback without embedding a visitor-supplied team in the shared file.
+      const fallback = await save(page + "?team=", "read/unlisted/" + url.pathname.slice(8) + ".html");
+      if (!fallback.includes("data-guide-team-id=")) throw Error("Missing fallback board " + page);
+    }
     if(url.searchParams.get("view")==="tier-wall"){
       const ids=html.match(/data-tier-boards="([a-z0-9,:-]+)"/)?.[1];
       if(ids)tiers=ids.split(",").map(s=>s.split(":"));
@@ -103,5 +114,5 @@ try {
   }
   console.log("Cloudflare public reads:", saved);
 } finally {
-  await worker.stop();
+  try { await worker?.stop(); } finally { await unlink(renderConfig); }
 }
