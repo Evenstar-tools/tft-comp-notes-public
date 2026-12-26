@@ -340,6 +340,35 @@ test("Jazz Twisted Fate requires any one to three items on the carry, without lo
   }
 });
 
+test("both dancer variants require equipped Yasuo and Yone plus an unequipped Viego in a single core query", t => {
+  const cwd = fixture(t);
+  const file = join(cwd, "data", "guide-placement.json");
+  const batch = readJson(file);
+  const rows = batch.records.filter(r => r.sectionId === "mosher-yasuo-yone" && r.systemSample && !r.sourcePeriod);
+  assert.deepEqual(rows.map(r => r.conditions.traits.slayer).sort(), [4, 6]);
+  const equipped = id => [1, 2, 3].map(n => id + "-1_.*_" + n).join(",");
+  for (const row of rows) {
+    const { conditions, url, queryParts } = row;
+    assert.deepEqual(conditions.equippedCarry, ["yasuo", "yone"]);
+    assert.deepEqual(conditions.units, [{ unitId: "viego", items: 0 }]);
+    assert.equal(queryParts, undefined);
+    const q = new URL(url).searchParams;
+    assert.deepEqual(q.getAll("unit").sort(), [equipped("DA_Yasuo19"), equipped("DA_Yone19"), "DA_Viego19-1_.*_0"].sort());
+    assert.deepEqual(q.getAll("trait").sort(), ["DA_Heartsteel19_2,DA_Heartsteel19_3,DA_Heartsteel19_4",
+      "DA_Mosher19_" + (conditions.traits.slayer === 4 ? 2 : 3)]);
+    assert.equal(q.get("duplicate_unit_count"), "0");
+    assert.equal(q.has("level"), false);
+  }
+  // A lost carry filter or a Viego star filter would change the meaning of the sample.
+  rows[0].url = rows[0].url.replace(/unit=DA_Yone19[^&]*/, "unit=DA_Yone19-1");
+  rows[1].url = rows[1].url.replace(/unit=DA_Viego19[^&]*/, "unit=DA_Viego19-1_3_0");
+  writeFileSync(file, JSON.stringify(batch));
+  const result = run(cwd, "--verify");
+  assert.equal(result.status, 1, result.stderr || result.stdout);
+  const { errors } = JSON.parse(result.stdout);
+  for (const row of rows) assert.ok(errors.some(error => error.includes(row.conditions.teamId)), result.stdout);
+});
+
 test("an approved carry loadout uses the complete role lists and keeps other system queries equipment-free", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-placement.json");

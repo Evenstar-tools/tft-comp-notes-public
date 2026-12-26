@@ -61,6 +61,7 @@ import { moveOverviewComp, overviewPlacement, overviewPlacementKeys, placeOvervi
   tierPlacementGroups, type TierPlacementGroup } from "@/domain/tier-placements";
 import { CompTierWall } from "./CompTierWall";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
+import { TrendBadge } from "./TrendBadge";
 import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
 
@@ -1209,6 +1210,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     return {
       group, tier: dataTier ?? decision?.tier, dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
+      rise: !systemCore && shownRating === rating ? overviewFamilies?.[familyId]?.rise : undefined,
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
       coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
@@ -1456,6 +1458,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
               <CardTitle className="guide-result-title" id={titleId}>{title}</CardTitle>
               {styleTag && <span className="guide-playstyle-tag" title="打法">{styleTag}</span>}
               {overviewTier && <span className="guide-playstyle-tag" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
+              {showOverviewMarkers && !team?.publishedRosterNeedsReview && shownFamily?.rise && <TrendBadge rise={shownFamily.rise} />}
               {review && <span className="guide-review-badge" id={reviewId} title={review.note}>待复核</span>}
               {!review && needle && !latest && !isHeroList && tier !== "recommended" && <span className="guide-playstyle-tag">{tierLabels[tier]}</span>}
             </div>

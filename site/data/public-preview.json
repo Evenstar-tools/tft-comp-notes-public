@@ -3638,6 +3638,30 @@
               }
             }
           ]
+        },
+        {
+          "id": "guofeng-yuumi-8-gear",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 四国风悠米\n主C：霞。最后的轻语、无尽之刃、朔极之矛。\n主坦：孙悟空。圣盾使的誓约、石像鬼石板甲、狂徒铠甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 四国风悠米\n主C：霞。最后的轻语、无尽之刃、朔极之矛。\n主坦：孙悟空。圣盾使的誓约、石像鬼石板甲、狂徒铠甲。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "guofeng-yuumi-9-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 悠米补芮尔\n主C：霞。最后的轻语、无尽之刃、朔极之矛。\n主坦：孙悟空。圣盾使的誓约、石像鬼石板甲、狂徒铠甲。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 悠米补芮尔\n主C：霞。最后的轻语、无尽之刃、朔极之矛。\n主坦：孙悟空。圣盾使的誓约、石像鬼石板甲、狂徒铠甲。"
+              }
+            }
+          ]
         }
       ],
       "kind": "guide",
@@ -3994,6 +4018,165 @@
             }
           ],
           "boardRole": "variant"
+        },
+        {
+          "id": "5495f31c-c02c-4670-b563-df71cf9cb074",
+          "name": "八级 · 四国风悠米",
+          "category": "连胜",
+          "notes": "八级用加里奥、俄洛伊和卢锡安配悠米。霞拿物理装，悟空带冰甲，剩下的法装给悠米。",
+          "revision": 1,
+          "updatedAt": "2026-12-26T01:46:38.108Z",
+          "sectionId": "sample-block-0214",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "ba7fbf86-adb3-4606-92ae-fc64ab895c58",
+              "unitId": "galio",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8257f482-c031-4e3e-9dbb-70f485b3561b",
+              "unitId": "wukong",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "56578049-12f3-49df-9170-0cf5e6938e4d",
+              "unitId": "illaoi",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "0823e987-2477-47ce-9a64-0abb3c29f103",
+              "unitId": "lee-sin",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "f88ddda0-c8cf-43b9-a48b-487a50b247d3",
+              "unitId": "lucian",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "244d6080-96a5-4162-9cb9-eb706875c834",
+              "unitId": "janna",
+              "position": 25,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "57662d22-c987-4905-9fb5-7522babfc9a5",
+              "unitId": "yuumi",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "087e6930-29b6-4ef3-a85c-d8d407ae3c10",
+              "unitId": "xayah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "babcd0ee-adcf-4468-88a1-55a36b788a5c",
+          "name": "九级 · 悠米补芮尔",
+          "category": "连胜",
+          "notes": "霞、悟空都两星再上九。芮尔解锁后补在悟空旁边，霞和悠米站同侧集火。",
+          "revision": 1,
+          "updatedAt": "2026-12-26T01:46:38.108Z",
+          "sectionId": "sample-block-0214",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "6b88914f-19b2-4e9c-b4fc-8345eaac23aa",
+              "unitId": "galio",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f56455c0-0aec-4f27-938c-e606d168510d",
+              "unitId": "wukong",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_FrozenHeart",
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "f7791f88-c81f-4746-bfa2-29a350ab84ef",
+              "unitId": "illaoi",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3f5932fc-0496-4a11-8fdb-65894e691e43",
+              "unitId": "lee-sin",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "bc65bb77-706a-4bf4-8961-63c588381550",
+              "unitId": "lucian",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6889ff27-e629-49f7-b583-e4a49bbd7bbf",
+              "unitId": "janna",
+              "position": 25,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "e475c535-7f16-4b93-b2a0-e0257d0a94d6",
+              "unitId": "yuumi",
+              "position": 26,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "7b95d9d7-a1ff-482d-8667-312bd7cf07cd",
+              "unitId": "xayah",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_LastWhisper",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_SpearOfShojin"
+              ]
+            },
+            {
+              "instanceId": "8b096c2a-b237-4339-afca-737ddf7a58c7",
+              "unitId": "rell",
+              "position": 1,
+              "stars": 1,
+              "items": []
+            }
+          ]
         }
       ],
       "team": {

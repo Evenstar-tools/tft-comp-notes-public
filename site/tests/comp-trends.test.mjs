@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCompTrendModel, dailyTrendTimes, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
+import { buildCompTrendModel, recentCompRises, dailyTrendTimes, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
 
@@ -39,6 +39,35 @@ const archive = {
 const season = { id: archive.seasonId, units: [{ id: "jhin", name: "烬", nameEn: "Jhin", cost: 4, image: "/assets/datatft/jhin-portrait.jpg" }] };
 const boards = new Map([[classical.sectionId, new Set([classical.teamId])]]);
 const build = (history, edition = season, active) => buildCompTrendModel(history, edition, boards, active);
+
+test("Trend uses comparable daily readings, not cumulative placement or an old binding", () => {
+  const batches = oldBatches.slice(0, 3).map(batch => ({
+    ...batch, build: "6018196", windowDays: 1, rank: "DIAMOND", familyUpdatedAt: batch.capturedAt,
+  }));
+  const active = { build: "6018196", tierFilter: ["DIAMOND"], effectiveAt: "2026-11-20T00:00:00Z" };
+  const last = batches.at(-1);
+  const row = { sectionId: classical.sectionId, teamId: classical.teamId, clusterId: "427021" };
+  const families = { ...last, updatedAt: last.familyUpdatedAt, statsUrl: "https://example.org/?rank=DIAMOND", rows: [row] };
+  const points = classical.points.slice(0, 3).map((point, i) => ({
+    ...point, games: 1000, mean: i === 0 ? 4.5 : 4.4, topFourRate: i === 0 ? 0.5 : 0.52,
+  }));
+  function rises(samples = points, extra = {}) {
+    const history = { ...archive, queue: "RANKED", scope: "international", seasonId: "s19-live",
+      batches, series: [{ ...classical, points: samples }] };
+    const model = build(history, { ...season, id: history.seasonId }, active);
+    return recentCompRises(history, model, { ...families, ...extra });
+  }
+  assert.deepEqual(rises(), { "427021": { previousMean: 4.5, mean: 4.4, topFourGain: 2 } });
+  for (const change of [{ games: 999 }, { mean: 4.41 }, { topFourRate: 0.519 }]) {
+    assert.deepEqual(rises([points[0], points[1], { ...points[2], ...change }]), {});
+  }
+  assert.deepEqual(rises([{ ...points[0], games: 999 }, points[1], points[2]]), {});
+  assert.deepEqual(rises([points[0], points[2]]), {});
+  assert.deepEqual(rises([points[0], { ...points[1], clusterId: "427022" }, points[2]]), {});
+  assert.deepEqual(rises(points, { isolatedBindings: [row] }), {});
+  assert.deepEqual(rises(points, { rows: [{ ...row, teamId: "other" }] }), {});
+  assert.deepEqual(rises(points, { updatedAt: batches[0].capturedAt }), {});
+});
 
 test("武器芬妮换绑后按当批棋盘展示同一别名，保留九级历史，六级新线不跨组比较", () => {
   const sectionId = "bodyguard-jax-seraphine";

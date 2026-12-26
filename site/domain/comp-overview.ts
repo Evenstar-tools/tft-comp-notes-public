@@ -1,4 +1,5 @@
 import type { Section } from "./document";
+import type { CompRise } from "./comp-trends";
 import type { Item, Season, Team, Unit } from "./types";
 import type { PatchRecommendationBatch } from "./patch-recommendations";
 import { isApprovedSystemSample, type GuideFeature, type GuideFeatureSystem, type PlacementRating } from "./guide-placement.ts";
@@ -39,6 +40,7 @@ export type OverviewComp = {
   placementId?: string; placementAliases?: string[];
   primary?: Portrait; secondary?: Portrait; authoredCarry?: Portrait; rating?: string; style?: string; coreWindow?: string;
   features?: GuideFeature[];
+  rise?: CompRise;
   itemConditions?: OverviewItemCondition[];
   mean: number; appearances: number | null; winRate: number; topFourRate: number; games: number;
   /** Listed only for the owner's unranked column: the guide has no usable sample in the current window. */
@@ -187,6 +189,7 @@ export function buildCompOverview(
   systemCoresFor?: (section: Section, teams: Team[]) => ReadonlyMap<string, OverviewCore>,
   featuresFor?: (system: GuideFeatureSystem, mean: number, edition: string) => GuideFeature[],
   unrankedSampleFor?: (section: Section, teams: Team[]) => OverviewUnapprovedCore | undefined,
+  rises?: Partial<Record<string, CompRise>>,
 ): CompOverview {
   const model: CompOverview = { comps: [], tierByBoard: {}, featuresByBoard: {}, days: batch.days };
   if (!patch) return model;
@@ -230,6 +233,7 @@ export function buildCompOverview(
         id, teamId: landing.id, placementId: team.id, name: displayGuideName(stat.name), hero, boardIds, sectionId: section.id,
         features: featuresFor?.({ sectionId: section.id, teamId: coreBoard ?? team.id, clusterId: core ? undefined : id }, mean, data.id),
         ...(itemConditions?.length ? { itemConditions } : undefined),
+        ...(!core && !hero && rises?.[id] ? { rise: rises[id] } : undefined),
         guide: guideLink(section, landing.id), ...overviewPortraits(stat.carryIds, section, landing, data, hasAsset),
         rating: ratings.get(section.id + ":" + landing.id) ?? ratings.get(section.id + ":" + team.id),
         style: hero ? overviewHeroGroup.label : style, playstyle,

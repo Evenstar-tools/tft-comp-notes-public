@@ -6,6 +6,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { overviewMeanLabel, overviewPickRateLabel, type OverviewComp } from "@/domain/comp-overview";
 import { formatGameCount } from "@/lib/game-count";
 import { guideFeatureText } from "./GuideFeatureBadges";
+import { riseDescription } from "./TrendBadge";
 import { ItemIcon } from "./ItemIcon";
 
 export const overviewPercent = (rate: number) => (rate * 100).toFixed(1) + "%";
@@ -90,6 +91,7 @@ function CompMetrics({ comp, condition, tierWall }: { comp: OverviewComp; condit
       <div><dt>样本场次</dt><dd>{formatGameCount(comp.games)}</dd></div>
     </dl>}
     {tierWall && comp.unapprovedCore && <p className="comp-overview-feature">{comp.unapprovedCore}</p>}
+    {comp.rise && <p className="comp-overview-feature">{riseDescription(comp.rise)}</p>}
     {!!conditions?.length && <table className="comp-overview-item-conditions" aria-label="装备条件战绩">
       <thead><tr>
         <th scope="col">{sharedWearer ? sharedWearer + "带装" : "装备条件"}</th>

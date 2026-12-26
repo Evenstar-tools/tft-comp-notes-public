@@ -15,7 +15,7 @@ export type HomeGuideIndex = {
   ownerHome?: HomeFields;
   retainedHomeSelections?: Publication["retainedHomeSelections"];
   overview?: CompOverview;
-  overviewFamilies?: Partial<Record<string, Pick<CompOverview["comps"][number], "tier" | "features">>>;
+  overviewFamilies?: Partial<Record<string, Pick<CompOverview["comps"][number], "tier" | "features" | "rise">>>;
   artifactRanking?: ReturnType<typeof currentArtifactRanking>;
 };
 

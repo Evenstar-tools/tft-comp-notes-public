@@ -886,5 +886,52 @@
         "unitId": "pyke"
       }
     ]
+  },
+  {
+    "sectionId": "sample-block-0214",
+    "teamId": "5495f31c-c02c-4670-b563-df71cf9cb074",
+    "positions": {
+      "galio": 2,
+      "wukong": 3,
+      "illaoi": 4,
+      "lee-sin": 12,
+      "lucian": 21,
+      "janna": 25,
+      "yuumi": 26,
+      "xayah": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "stoneplate-crowded",
+        "unitId": "wukong"
+      }
+    ]
+  },
+  {
+    "sectionId": "sample-block-0214",
+    "teamId": "babcd0ee-adcf-4468-88a1-55a36b788a5c",
+    "positions": {
+      "galio": 2,
+      "wukong": 3,
+      "illaoi": 4,
+      "lee-sin": 12,
+      "lucian": 21,
+      "janna": 25,
+      "yuumi": 26,
+      "xayah": 27,
+      "rell": 1
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "stoneplate-crowded",
+        "unitId": "wukong"
+      }
+    ]
   }
 ]

@@ -1,5 +1,5 @@
 import { patchReferences } from "../data/patch-notes.ts";
-import { familyPickRate } from "./guide-family-stats.ts";
+import { familyPickRate, type GuideFamilyBatch } from "./guide-family-stats.ts";
 import { unitSearchNames } from "./unit-search.mjs";
 import { canonicalGuidePath, guideAlias, guideBoardSearchAliases } from "./guide-slugs.ts";
 import type { Season } from "./types";
@@ -38,7 +38,7 @@ export type CompTrendModel = {
 type HistoryBatch = {
   id: string; capturedAt: string; patch: string; build: string | null; model?: number | string;
   windowDays: number; windowStart: string | null; windowEnd: string | null; effectiveAt?: string;
-  totalFinishes?: number | null;
+  totalFinishes?: number | null; familyUpdatedAt?: string;
   patchUrl?: string; sourceUrl?: string; statsUrl?: string; rank?: string;
 };
 type HistoryTrack = {
@@ -196,6 +196,35 @@ function qualified(point: RankSample) {
   return Number.isSafeInteger(point.games) && point.games >= 100 && Number.isFinite(point.mean) && point.mean >= 1 && point.mean <= 8 &&
     [point.topFourRate, point.winRate].every(rate => Number.isFinite(rate) && rate >= 0 && rate <= 1) &&
     point.winRate <= point.topFourRate;
+}
+
+export type CompRise = { previousMean: number; mean: number; topFourGain: number };
+
+// Use the same paired daily observations and display precision as 阵容趋势.
+// A later family refresh without a fresh trend observation must clear the badge.
+export function recentCompRises(history: CompTrendHistory, model: CompTrendModel | undefined,
+  families: GuideFamilyBatch & { model?: number | string }): Record<string, CompRise> {
+  const rises: Record<string, CompRise> = {};
+  const latest = history.batches.find(batch => batch.capturedAt === model?.days.at(-1));
+  if (!model || model.currentPatchPending || !latest || latest.windowDays !== 1 ||
+      !latest.familyUpdatedAt || latest.familyUpdatedAt !== families.updatedAt ||
+      latest.patch !== families.patch || latest.build !== families.build || latest.model !== families.model ||
+      batchRank(latest) !== rankFromUrl(families.statsUrl)) return rises;
+
+  const isolated = new Set(families.isolatedBindings?.map(row => String(row.clusterId)));
+  for (const track of model.tracks) {
+    const id = track.recommendedKey;
+    if (!track.recommended || !id || !track.href || isolated.has(id)) continue;
+    const row = families.rows.find(item => String(item.clusterId) === id);
+    if (!row || row.trendOnly || row.heroAugment || canonicalGuidePath(row.sectionId, row.teamId) !== track.href) continue;
+    const point = track.points.at(-1);
+    if (!point?.previous || point.games < 1000 || point.previous.games < 1000) continue;
+    const topFourGain = trendChange(point, "topFourRate")!;
+    if (trendChange(point, "mean")! <= -0.10 && topFourGain >= 2) {
+      rises[id] = { previousMean: point.previous.mean, mean: point.mean, topFourGain };
+    }
+  }
+  return rises;
 }
 
 export function buildCompTrendModel(history: CompTrendHistory, season: Season, boards: ReadonlyMap<string, ReadonlySet<string>>,
