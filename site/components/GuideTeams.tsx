@@ -840,6 +840,9 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         {editOriginal && copyBoard}
       </div>
     </details> : readerTools}
+    {detailView && currentEdition && sourceGuide && !archived && !ownerEditor.enabled &&
+      <GuideEditorLink duel team={shownBoard} title={editorTitle}
+        href={sourceGuide.href} sourceGuide={sourceGuide} owner={!!cloudWriter} />}
     {editOriginal && <GuideEditorLink team={team} title={editorTitle} href={editOriginal.href}
       sourceGuide={editOriginal} conditionContext={conditionContext} owner
       focusUnit={shownRoles.find(role => role.label === "主C")?.units[0]} target={{ publicationId: publicationId!, sectionId: section.id, teamId: team.id }} />}

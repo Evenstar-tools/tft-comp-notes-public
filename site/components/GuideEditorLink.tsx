@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, SquarePen, Swords } from "lucide-react";
+import { Pencil, SquarePen } from "lucide-react";
+import { DuelTrigger } from "./DuelTrigger";
 import { createId } from "@/domain/id";
 import { ownerEditorPath } from "@/domain/links";
 import { extractPublicGuideIdFromHref } from "@/domain/analytics";
@@ -17,8 +18,8 @@ export function GuideEditorLink({ secondary = false, owner = false, conditions, 
 }) {
   const { target, sourceGuide, href } = board;
   const router = useRouter();
-  const label = duel ? "对位试摆" : conditions ? "编辑定阵条件" : !owner ? "带入编辑器" : target ? "编辑当前公开棋盘" : "另存云端副本";
-  const help = duel ? "在编辑器里试摆双方站位" : !owner ? "带入当前棋盘，点保存后才会保留"
+  const label = conditions ? "编辑定阵条件" : !owner ? "带入编辑器" : target ? "编辑当前公开棋盘" : "另存云端副本";
+  const help = !owner ? "带入当前棋盘，点保存后才会保留"
     : target ? "在阵容编辑器编辑，可发布到当前公开棋盘" : "带入阵容编辑器，可保存为独立草稿";
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -45,6 +46,10 @@ export function GuideEditorLink({ secondary = false, owner = false, conditions, 
     }
   }
 
+  if (duel) return <>
+    <DuelTrigger onClick={openEditor} disabled={!ready} />
+    {error && <span className="guide-editor-error" role="alert">{error}</span>}
+  </>;
   if (conditions) return <>
     <button className="owner-page-pencil" type="button" onClick={openEditor} disabled={!ready} aria-label={label} title={label}>
       <Pencil size={15} aria-hidden />
@@ -54,7 +59,7 @@ export function GuideEditorLink({ secondary = false, owner = false, conditions, 
   return <div className="guide-editor-action">
     <button type="button" className={secondary ? "guide-zoom-trigger" : "guide-zoom-trigger guide-editor-link"} onClick={openEditor} disabled={!ready}
       aria-label={label} title={help}>
-      {duel ? <Swords size={16} aria-hidden /> : <SquarePen size={16} aria-hidden />}<span>{owner && target ? "编辑棋盘" : label}</span>
+      <SquarePen size={16} aria-hidden /><span>{owner && target ? "编辑棋盘" : label}</span>
     </button>
     {error && <span className="guide-editor-error" role="alert">{error}</span>}
   </div>;

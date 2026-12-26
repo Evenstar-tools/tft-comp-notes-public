@@ -8,6 +8,7 @@ import { mirrorBoard } from "@/domain/editor-arrangement";
 import { season, traitMap, unitMap, unitLabel } from "@/data";
 import { usedPopulation } from "@/domain/team";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
+import { DuelTrigger } from "../DuelTrigger";
 import { BoardPivots } from "../BoardPivots";
 import { Board } from "../Board";
 import { TeamStrip } from "../TeamStrip";
@@ -63,7 +64,7 @@ export function EditorBoardArea({
           <section className={`board-panel${collapsed ? " is-collapsed" : ""}`}>
             <header className="panel-head">
               <h2>
-                站位
+                <span className="board-heading">站位</span>
                 <span className="count">{population} 人口</span>
                 {population !== team.pieces.length && <small className="piece-count">{team.pieces.length} 枚</small>}
               </h2>
@@ -99,8 +100,6 @@ export function EditorBoardArea({
                       if (!pivotsOpen) { setCollapsed(false); setQuickOpen(false); }
                       setPivotsOpen(!pivotsOpen);
                     }}>找转阵</button>}
-                  <button type="button" className="btn secondary sm" aria-haspopup="dialog"
-                    onClick={() => { setBoardToolsOpen(false); workspace.setDuelOpen(true); }}>双棋盘对位</button>
                   <button type="button" className="btn secondary sm editor-conditions-trigger" aria-haspopup="dialog"
                     onClick={() => { setBoardToolsOpen(false); setConditionsOpen(true); }}>定阵条件{conditionCount ? <span aria-hidden>{conditionCount}</span> : null}</button>
                   <div className="editor-stage-actions" role="group" aria-label="当前阶段操作">
@@ -136,6 +135,7 @@ export function EditorBoardArea({
                   </button>
                 </div>
               </div>
+              <DuelTrigger inEditor onClick={() => { setBoardToolsOpen(false); workspace.setDuelOpen(true); }} />
             </header>
             {plan && input && <div className="combo-check" aria-label="组合条件">
               <strong>已开 {counts.filter(t => t.active && t.thresholds.some(level => level > 1)).length} 项 · 目标 {plan.target}</strong>
