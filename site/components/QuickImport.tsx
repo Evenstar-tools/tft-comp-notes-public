@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { itemMap, season, unitMap } from "@/data";
 import { hasUnlockCondition, unlockText } from "@/domain/unlocks";
 import { emptyTeam, instrumentLabels, usedPopulation } from "@/domain/team";
-import { independentDraft, parseRoster } from "@/domain/roster-import";
+import { independentDraft, parseRoster, previewRosterFragment } from "@/domain/roster-import";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import type { Team } from "@/domain/types";
 import { request } from "./api";
@@ -15,6 +15,19 @@ export function QuickImport({ dirty, busy, activeStage, hasStagePieces, allowCat
 }) {
   const [mode, setMode] = useState<"text" | "library">("text");
   const [text, setText] = useState("");
+  const [invalidList, setInvalidList] = useState(false);
+  useEffect(() => {
+    const { search, hash, pathname } = window.location;
+    if (new URLSearchParams(search).get("import") !== "roster" || !hash.startsWith("#roster=")) return;
+    const names = previewRosterFragment(hash, season.id, season.units);
+    if (names) {
+      setText(previous => previous || names);
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        requestAnimationFrame(() => document.getElementById("quick-import")?.scrollIntoView({ block: "center" }));
+      }
+    } else setInvalidList(true);
+    window.history.replaceState(window.history.state, "", pathname + search);
+  }, []);
   const [title, setTitle] = useState("");
   const [query, setQuery] = useState("");
   const [selected, select] = useState("");
@@ -83,6 +96,7 @@ export function QuickImport({ dirty, busy, activeStage, hasStagePieces, allowCat
       <label><span className="sr-only">棋子名单或阵容文字</span><textarea rows={3} value={text} maxLength={14000}
         placeholder="可连写名单，或填三星寒冰（羊刀、无尽、轻语）、俄洛伊（板甲）" onChange={event => setText(event.target.value)} /></label>
       {pieces.length > 0 && <label>阵容名称<input maxLength={80} value={title} placeholder={parsed.name || "可选，按名单自动命名"} onChange={event => setTitle(event.target.value)} /></label>}
+      {invalidList && !text && <p role="alert">名单与当前赛季不符，请重新粘贴。</p>}
       {!!parsed.errors.length && <ul className="quick-errors" role="alert">{[...new Set(parsed.errors)].map(message => <li key={message}>{message}</li>)}</ul>}
     </> : <>
       <label><span className="sr-only">查找已发布棋盘</span><input placeholder="搜阵容、棋子名或外号" value={query} onChange={event => {setQuery(event.target.value); select(""); setDestination("copy");}} /></label>

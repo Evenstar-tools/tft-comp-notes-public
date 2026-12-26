@@ -225,7 +225,7 @@ export function guideLink(section: string | Pick<Section, "id" | "boardSlugs">, 
 export function validVersionReturn(value: unknown) {
   if (typeof value !== "string" || value.length > 1024 || !/^\/updates(?:[?#]|$)/.test(value) || /[\r\n\t\\]/.test(value)) return;
   const url = new URL(value, "https://tft.local");
-  if (url.pathname !== "/updates" || (url.hash && !/^#(?:patch-changes|patch-recommendations|eight-board-samples)$/.test(url.hash))) return;
+  if (url.pathname !== "/updates" || (url.hash && !/^#(?:patch-changes|patch-impact|patch-recommendations|eight-board-samples)$/.test(url.hash))) return;
   const keys = [...url.searchParams.keys()];
   if (keys.every(key => ["entry", "q", "category"].includes(key)) && keys.length === new Set(keys).size) return value;
 }

@@ -18,6 +18,18 @@ export const itemAliases: Record<string, string> = {
   混沌战士纹章: "非主流纹章",
 };
 
+// Fragment-only handoff. Accept unit ids for this edition, never owner text, equipment or an editor command.
+export function previewRosterFragment(hash: string, edition: string, units: Unit[]) {
+  if (hash.length > 512 || !hash.startsWith("#roster=")) return;
+  const [scope, raw, ...extra] = hash.slice(8).split("/");
+  if (!scope || !raw || extra.length || (scope !== edition && !edition.startsWith(scope + "-")) ||
+      !/^s\d+-(?:live|pbe)$/.test(scope)) return;
+  const ids = raw.split(",");
+  if (ids.length > 12 || new Set(ids).size !== ids.length) return;
+  const names = ids.map(id => units.find(unit => unit.id === id)?.name);
+  return names.every(Boolean) ? names.join("、") : undefined;
+}
+
 export function parseRoster(input: string, units: Unit[], items: Item[]): RosterPreview {
   const result: RosterPreview = { name: "", notes: "", pieces: [], errors: [] };
   if (!input.trim()) return result;

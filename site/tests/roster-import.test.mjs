@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { parseRoster, independentDraft } from "../domain/roster-import.ts";
+import { parseRoster, independentDraft, previewRosterFragment } from "../domain/roster-import.ts";
 import { emptyTeam, teamText, usedPopulation } from "../domain/team.ts";
 const data = JSON.parse(readFileSync(new URL("../data/season.json",import.meta.url),"utf8"));
 const parse = input => parseRoster(input,data.units,data.items);
+test("站主研究名单只预填本赛季有效棋子，拒绝重名、跨服和额外指令", () => {
+  const read = hash => previewRosterFragment(hash, data.id, data.units);
+  const ids = ["akali-true-damage","bard","ekko","galio","jax","nunu-willump","smeech","vi","yasuo"];
+  const text = read("#roster=s19-live/" + ids.join(","));
+  assert.deepEqual(parse(text).pieces.map(p => p.unitId), ids);
+  for (const bad of ["s19-live/vi,vi", "s19-live/vi,unknown", "s19-pbe/vi", "s19/vi", "s19-live/vi/title", "s19-live/vi&save=1"]) {
+    assert.equal(read("#roster=" + bad), undefined);
+  }
+});
 test("a pasted list resolves names, English multiword names, aliases, stars and the two slots of Baron", () => {
   const p = parse("两星提莫、小炮、Ziggs ★★、Baron Nashor、K/DA阿卡丽");
   assert.deepEqual(p.errors,[]);

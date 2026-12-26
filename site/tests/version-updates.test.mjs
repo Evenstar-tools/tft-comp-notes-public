@@ -84,7 +84,7 @@ test("returning from a guide restores the version, search and section without al
   assert.equal(validVersionReturn(guide.searchParams.get("from")), updates);
   const item = new URL(itemLink("rageblade", "jinx", guideHref), "https://tft.local");
   assert.deepEqual(itemGuideOrigin(item.searchParams.get("from")), { href: guideHref, sectionId: "guide", teamId: "board" });
-  for (const href of ["/updates", "/updates#patch-recommendations", "/updates?entry=pbe-day-2#eight-board-samples"]) {
+  for (const href of ["/updates", "/updates#patch-impact", "/updates#patch-recommendations", "/updates?entry=pbe-day-2#eight-board-samples"]) {
     assert.equal(validVersionReturn(href), href);
   }
   for (const href of ["//example.com/updates", "https://tft.local/updates", "/updates/guide", "/updates#footer",
