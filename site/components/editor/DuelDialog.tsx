@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, FlipHorizontal2, RotateCcw } from "lucide-react";
 import { season, unitMap } from "@/data";
 import { duelKey, duelMirror, duelMove, duelPressure, duelRange, duelTimeline, type DuelPiece, type DuelSide } from "@/domain/duel";
+import { hasSpell, spellView, type SpellChoice } from "@/domain/duel-spells";
 import { duelAdvice, type DuelAdvice } from "@/domain/duel-advice";
 import { comparisonChoices, type CompareBoard } from "@/domain/guide-compare";
 import { usedPopulation } from "@/domain/team";
@@ -45,6 +46,7 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
   const [ranges, setRanges] = useState(new Map<string, number>());
   const [selected, setSelected] = useState(() => "ally:" + (selectedId ?? preferred(base.ally).instanceId));
   const [moving, setMoving] = useState(false);
+  const [spellChoice, setSpellChoice] = useState<SpellChoice>();
   const [trial, setTrial] = useState<{ ally: Piece[]; selected: string; advice: DuelAdvice }>();
   const options = useMemo(() => comparisonChoices(boards, unitMap, query).map(entry => entry.board), [boards, query]);
   const guide = boards.find(row => row.id === base[side].id)?.guide;
@@ -59,16 +61,35 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
   const unit = focus.source;
   const focused = duelKey(unit);
   const pressure = duelPressure(results).filter(row => row.total);
+  const spell = spellChoice && spellView(frame, unit, spellChoice);
+  const casters = results.map(r => r.source).filter(hasSpell);
+  const tools = ["aurora", "alistar"].map(id => unit.unitId === id ? unit :
+    casters.find(p => p.unitId === id && p.side === unit.side) ?? casters.find(p => p.unitId === id))
+    .filter((p): p is DuelPiece => !!p);
+  function startSpell(caster?: DuelPiece) {
+    pause();
+    setMoving(false);
+    setSpellChoice(caster ? {} : undefined);
+    if (caster) setSelected(duelKey(caster));
+  }
+  function aim(cell: number, target?: DuelPiece) {
+    pause();
+    if (!spell) return;
+    if (target) setSpellChoice({ ...spellChoice, target: spell.aimed && target === spell.target ? undefined : duelKey(target) });
+    else setSpellChoice({ ...spellChoice, landing: spell.pinned && spell.landing === cell ? undefined : cell });
+  }
   const blocked = focus.reason === "blocked" ? "当前被挡住，需等空位" : focus.reason === "random" ? "鱼骨头随机选敌"
     : focus.reason === "unknown" ? "射程待核实" : "暂无目标";
 
   function edit() {
     rewind();
+    setSpellChoice(undefined);
     setTrial(undefined);
     setMoving(false);
   }
   function applyTip() {
     if (!advice) return;
+    setSpellChoice(undefined);
     rewind();
     setMoving(false);
     if (trial) {
@@ -91,6 +112,7 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
   function select(piece: DuelPiece, pickUp = false) {
     pause();
     setSelected(duelKey(piece));
+    setSpellChoice(undefined);
     setMoving(editing && pickUp && (!moving || focused !== duelKey(piece)));
   }
   function move(piece: DuelPiece, to: number) {
@@ -138,7 +160,7 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
         <strong>我方 · {base.ally.title}</strong>
         <div>{positions.ally.map(piece =>
           <button type="button" key={piece.instanceId} title={name(piece)}
-            aria-label={"查看" + name(piece)} onClick={() => { pause(); setSelected("ally:" + piece.instanceId); setMoving(false); }}>
+            aria-label={"查看" + name(piece)} onClick={() => { startSpell(); setSelected("ally:" + piece.instanceId); }}>
             <Portrait piece={piece} />
           </button>)}</div>
       </div>
@@ -149,16 +171,44 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
         <small>{usedPopulation(positions[s])} 人口</small>
         <button type="button" aria-label={"左右镜像" + sideName[s]} onClick={() => {
           edit();
+          if (spell) setSpellChoice({});
           setPositions({ ...positions, [s]: duelMirror(positions[s]) });
         }}><FlipHorizontal2 size={15} aria-hidden />镜像</button>
       </div>)}
       <DuelField frame={frame} step={step} animate={animate} focus={unit} editing={editing} moving={editing && moving}
-        only={only} select={select} move={move} />
-      <div className="duel-hint">{!editing ? "点棋子查看目标，回到开局可调整站位" :
-        moving ? "已选" + name(unit) + "，点同侧空格移动或点同侧棋子换位" : "点棋子看目标，再点同侧格子换位"}</div>
+        only={only} select={select} move={move} spell={spell} aim={aim} />
+      {tools.length > 0 && <div className="duel-modes" role="group" aria-label="推演方式">
+        <button type="button" aria-pressed={!spell} onClick={() => startSpell()}>普攻</button>
+        {tools.map(caster => <button type="button" key={duelKey(caster)}
+          aria-pressed={!!spell && unit === caster} onClick={() => startSpell(caster)}>
+          {caster.side === "enemy" ? "敌方" : ""}{caster.unitId === "aurora" ? "阿萝拉扫线" : "牛头击飞"}
+        </button>)}
+        {spell && <strong aria-live="polite">{spell.kind === "sweep" ? "穿过" : "覆盖"} {spell.hits.length} 人</strong>}
+      </div>}
+      {(!tools.length || moving) && <div className="duel-hint">{!editing ? "点棋子查看目标，回到开局可调整站位" :
+        moving ? "已选" + name(unit) + "，点同侧空格移动或点同侧棋子换位" : "点棋子看目标，再点同侧格子换位"}</div>}
       <div className="duel-player" onClick={() => setMoving(false)}>{controls}</div>
     </section>
     <section className="duel-inspector">
+      {spell ? <div className="duel-skill-panel">
+        <div className="duel-skill-top">
+          <Portrait piece={unit} />
+          <div><h3>{name(unit)} · {spell.kind === "sweep" ? "扫线" : "击飞"}</h3>
+            <small>{spell.kind === "sweep" ? (spell.pinned ? "指定落点" : "试算落点") + " · 闪烁 " + spell.jump + " 格" :
+              (spell.aimed ? "指定目标" : spell.example ? "示意中心" : "普攻候选") + " · 周围 3 格"}</small>
+          </div>
+        </div>
+        <b>{spell.kind === "sweep" ? "朝向" : "中心"}　{name(spell.target)} · {spell.kind === "sweep" ? "穿过" : "覆盖"} {spell.hits.length} 人</b>
+        <div className="duel-skill-hits">{spell.hits.map(hit => <span key={duelKey(hit)}>
+          <Portrait piece={hit} />{name(hit)}</span>)}</div>
+        {spell.grazes.length > 0 && <small>虚框擦边　{spell.grazes.map(p => name(p)).join("、")}</small>}
+        <small>{spell.kind === "sweep" ? "点青色圆点选落位，点对手定方向。只看直线覆盖，未区分血量。" :
+          "点对手切换中心。只看这一刻的范围，不判断能否出手。"}</small>
+        <div className="duel-controls">
+          {(spell.pinned || spell.aimed) && <button type="button" className="btn secondary sm" onClick={() => startSpell(unit)}>恢复试算</button>}
+          <button type="button" className="btn secondary sm" onClick={() => startSpell()}>回到普攻</button>
+        </div>
+      </div> : <>
       <DuelTip advice={advice} blocked={blockedAllies} undo={!!trial} apply={applyTip} />
       <h3>{step ? "第 " + step + " 步" : "开局"}普攻候选</h3>
       <div className="duel-target" aria-live="polite">
@@ -197,11 +247,13 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
         <button type="button" className="btn secondary sm" aria-pressed={only} onClick={() => setOnly(!only)}>只看选中棋子</button>
         <button type="button" className="btn secondary sm" onClick={reset}><RotateCcw size={14} aria-hidden />重置站位</button>
       </div>
+      </>}
       <details><summary>推演规则与限制</summary>
         <p>每步最多走一格，空出的位置下步可用。按进入射程的最短步数、格距和中心距重新索敌，同距考虑职责与相邻坦克。虚线指向普攻候选，脚印标出下一格。</p>
         <p>并列目标全保留，等长路线只演示一种。同格先让可走方向少、离目标近的棋子走，仍相同则双方轮流优先。停步或重复时结束，最多 12 步。</p>
         <p>试摆只比较我方相邻空格。承压按唯一候选和并列候选分开计数。仅计疾射火炮和鱼骨头的射程变化，鱼骨头不画固定目标。</p>
-        <p>一步不对应游戏时间。未模拟技能、召唤物、强化变身、伤害与胜负。</p>
+        {tools.length > 0 && <p>阿萝拉可选 4 格内空位，朝一名敌人画射线，距线不超过 ¼ 格算穿过，¼ 至 ½ 格算擦边。优先穿过更多人，再看擦边人数和短跳。牛头以目标为中心数 3 格，普攻并列时可点选另一名。范围仅作几何示意。</p>}
+        <p>一步不对应游戏时间。未模拟实际施法、召唤物、强化变身、伤害与胜负。</p>
       </details>
     </section>
   </div>;

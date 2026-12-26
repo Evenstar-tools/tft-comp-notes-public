@@ -108,6 +108,26 @@
 .duel-ally { order: 2; color: #8ae4ce; }
 .duel-hint { order: 3; text-align: center; font-size: 13px; color: #ced2db; }
 .duel-player { order: 4; }
+.duel-modes, .duel-skill-top, .duel-skill-hits, .duel-skill-hits > span {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.duel-modes { order: 3; justify-content: center; gap: 4px; font-size: 13px; color: #e7e8f0; }
+.duel-layout .duel-modes button { border-radius: 5px; padding: 5px 8px; min-height: 32px; }
+.duel-layout .duel-modes button:is(:hover,[aria-pressed=true]) { background: #ffffff21; color: #ffe4ab; }
+.duel-layout .duel-modes button:focus-visible { outline-color: white; }
+.duel-modes strong { padding: 3px 4px; color: #ffe4ab; }
+.duel-skill-panel { grid-column: 1 / -1; display: grid; gap: 12px; }
+.duel-skill-panel > b { color: var(--accent); }
+.duel-skill-hits { gap: 8px 12px; }
+.duel-skill-hits > span { font-size: 13px; gap: 5px; }
+.duel-skill-hits .duel-icon { width: 29px; height: 29px; }
+.duel-layout .duel-stage .duel-cell[data-area] { --fill: #665235; --rim: #c59d5c; }
+.duel-layout .duel-stage .duel-cell[data-landing=active] { --fill: #275953; background: #88ebd9; }
+.duel-cell[data-landing=open]::after {
+  content: ""; position: absolute; inset: 44% 43%; background: #89edda; border-radius: 50%; opacity: .8;
+}
+.duel-layout .duel-stage .duel-cell[data-landing=open]:hover { background: #80efce; }
+.duel-layout .duel-stage .duel-cell[data-aim]:hover { background: #ffe898; }
 .duel-playback {
   display: flex;
   align-items: center;
@@ -238,6 +258,10 @@
   .duel-stage { gap: 2px; }
   .duel-side b { font-size: 13px; }
   .duel-hint { display: none; font-size: 12px; }
+  .duel-skill-panel { gap: 7px; }
+  .duel-layout .duel-modes button { min-height: 34px; padding-inline: 5px; }
+  .duel-modes { gap: 1px; }
+  .duel-layout .duel-skill-panel .duel-icon { width: 26px; height: 26px; }
   .duel-stage:has([data-movable]) .duel-hint { display: block; }
   .duel-playback { margin-top: 3px; padding-top: 5px; gap: 4px; }
   .duel-clock { font-size: 13px; }

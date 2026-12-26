@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { duelCell, duelDistance, duelKey, duelMove, duelMirror, duelOpenings, duelPressure, duelRange, duelTimeline } from "../domain/duel.ts";
 import { duelAdvice } from "../domain/duel-advice.ts";
+import { spellView } from "../domain/duel-spells.ts";
 import { boardNeighbors } from "../domain/board-layout.ts";
 import season from "../data/season.json" with { type: "json" };
 
@@ -178,4 +179,51 @@ test("frontline advice requires real redistribution and rejects exposing a range
   assert.deepEqual([tip.cost.piece.unitId, tip.cost.before, tip.cost.after], ["braum", 0, 1]);
   assert.deepEqual([tip.delay.piece.unitId, tip.delay.before, tip.delay.after], ["rell", 0, 1]);
   assert.equal(advise("jinx"), undefined);
+});
+
+const jazz = () => [piece("alistar", 5), piece("galio", 3), piece("swain", 1), piece("locke", 4),
+  piece("pyke", 2), piece("aurora", 24), piece("mel", 23), piece("bard", 21)];
+
+test("Aurora previews a four-hex blink, separates grazes, and allows a pinned origin and direction", () => {
+  const jazzPieces = jazz(), jinxPieces = fixture().ally;
+  for (const [ally, enemy] of [[jazzPieces, jinxPieces], [jinxPieces, jazzPieces]]) {
+    const frame = duelTimeline({ ally, enemy })[0];
+    const pieces = frame.results.map(r => r.source);
+    const source = pieces.find(p => p.unitId === "aurora" && p.position === 24);
+    const sweep = spellView(frame, source, {});
+    assert.equal(sweep.landing, ally === jazzPieces ? 40 : 15);
+    assert.equal(sweep.jump, 3);
+    assert.deepEqual(sweep.hits.map(p => p.unitId).sort(), ["jinx", "shyvana", "tibbers"]);
+    assert.deepEqual(sweep.grazes.map(p => p.unitId).sort(), ["gwen", "leona"]);
+    assert.ok(sweep.choices.every(cell => !pieces.some(p => p.cell === cell) && duelDistance(cell, source.cell).hex <= 4));
+    const landing = sweep.choices.find(cell => duelDistance(cell, source.cell).hex === 4);
+    const target = pieces.find(p => p.unitId === "elise");
+    const manual = spellView(frame, source, { landing, target: duelKey(target) });
+    assert.ok(manual.aimed && manual.pinned && manual.hits.includes(target));
+    assert.equal(manual.landing, landing);
+    assert.equal(manual.jump, 4);
+    assert.deepEqual(spellView(frame, source, { landing: target.cell, target: duelKey(source) }), sweep);
+    assert.equal(spellView(frame, target, {}), undefined);
+  }
+});
+
+test("Alistar uses a three-hex radius around the target and labels a fallback if targeting is random", () => {
+  const ally = jazz(), enemy = fixture().ally;
+  const frame = duelTimeline({ ally, enemy })[0];
+  const bull = frame.results.find(r => r.source.unitId === "alistar");
+  const attack = names(bull);
+  const slam = spellView(frame, bull.source, {});
+  assert.equal(slam.target.unitId, "shyvana");
+  assert.equal(slam.hits.length, 7);
+  const jinx = frame.results.find(r => r.source.unitId === "jinx").source;
+  const manual = spellView(frame, bull.source, { target: duelKey(jinx) });
+  assert.equal(manual.hits.length, 3);
+  assert.ok(manual.hits.every(p => p.side === "enemy"));
+  for (let cell = 0; cell < 56; cell++)
+    assert.equal(manual.area.includes(cell), duelDistance(jinx.cell, cell).hex <= 3);
+  assert.deepEqual(names(bull), attack);
+  const random = duelTimeline({ ally: [piece("alistar", 5, ["DA_Artifact_Fishbones"])], enemy })[0];
+  const caster = random.results.find(r => r.source.unitId === "alistar").source;
+  assert.equal(spellView(random, caster, {}).example, true);
+  assert.equal(spellView(random, caster, { target: duelKey(jinx) }).example, false);
 });
