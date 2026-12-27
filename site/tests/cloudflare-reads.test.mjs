@@ -94,6 +94,11 @@ test("guest-only reads survive stale cookies, HEAD probes and client-side select
   assert.equal(lookup("/", { method: "HEAD" }), home);
   assert.equal(lookup("/?q=金克丝&sort=mean&direction=asc"), home);
   assert.equal(lookup("/?rec=win&rating=A"), home);
+  assert.equal(lookup("/?gear=%40SilvermereDawn&rum_ignore=1"), home);
+  assert.equal(lookup("/?gear=GuinsoosRageblade.RecurveBow.RecurveBow&gearUnit=金克丝"), home);
+  assert.equal(lookup("/?gear=pick&sort=category"), "/_tft/read/home/archive.html");
+  assert.equal(lookup("/?gear=pick&gear=RecurveBow"), undefined);
+  assert.equal(lookup("/?gear=pick&ownerEdit=1"), undefined);
   assert.equal(lookup("/?rec=manual&rec=top4"), undefined);
   assert.equal(lookup("/?sort=category&cost=4"), "/_tft/read/home/archive.html");
   assert.equal(lookup("/heroes?unit=jinx"), "/_tft/library/heroes.html");
