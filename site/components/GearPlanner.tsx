@@ -1,6 +1,8 @@
 "use client";
 
 import { ArrowLeft, ChevronRight, Search, X } from "lucide-react";
+import Image from "next/image";
+import { smallPortrait } from "@/domain/small-portrait.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import gearIndex from "@/.gear-index/index.json";
 import currentPatch from "@/data/current-patch.json";
@@ -83,7 +85,7 @@ function Result({ result, artifact, items, from, count, tier }: {
     <small>{holder.sample.mean.toFixed(2)} · {holder.sample.games.toLocaleString("en-US")} 场</small>;
   return <article className="pick-result" id={"guide-card-" + key}>
     <a className="pick-target" data-home-board={team.id} href={guideLink(section, team.id, homeGuideReturn(from, key, team.id))}>
-      {unit && <img src={unit.image} alt="" className={"guide-piece-portrait cost-" + unit.cost} width={38} height={38}/>}
+      {unit?.image && <Image unoptimized src={smallPortrait(unit.image)} alt="" className={"guide-piece-portrait cost-" + unit.cost} width={38} height={38}/>}
       <span><strong>{title}</strong><small>{ranking && <b className="pick-tier" data-tier={tier}>{ranking.label} · </b>}{population} 级 · {kind}{stage && stage !== "成型" && !title.includes(stage) ? " · " + stage : ""}</small></span>
       <b data-full={matched === count && (!artifact || result.confidence > 1) && !required.length && tier !== "trap"}>{artifact && count === 1 ? evidence : "适配 " + matched + "/" + count}</b>
       <ChevronRight size={17} aria-hidden/>
@@ -148,9 +150,17 @@ export default function GearPlanner({ season, entries, heroEntries, value, focus
     if (!target?.board || target.card === restoredCard.current) return;
     const index = results.findIndex(row => row.team.id === target.board);
     if (index < 0) return;
-    if (index >= limit) { setLimit(Math.ceil((index + 1) / 8) * 8); return; }
-    restoredCard.current = target.card;
-    document.getElementById(target.card)?.scrollIntoView({ block: "center" });
+    // The results load after the homepage's normal return-position handler.
+    // Reveal the page containing the linked board before scrolling to it.
+    const frame = requestAnimationFrame(() => {
+      if (index >= limit) {
+        setLimit(Math.ceil((index + 1) / 8) * 8);
+        return;
+      }
+      restoredCard.current = target.card;
+      document.getElementById(target.card)?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [loading, limit, results]);
   const needle = guideSearchKey(filter);
   const choices = selectable.filter(item => needle ? terms(item).some(name => guideSearchKey(name).includes(needle)) : item.category === tab);
