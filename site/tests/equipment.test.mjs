@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { equipItem, indexRecipes, transferEquipment, wornCombinations } from "../domain/equipment.ts";
 import { thirdItems } from "../domain/guide-equipment.ts";
+import { artifactFits, gearSlots, matchLoadout, partPriorities, unmetConditions } from "../domain/gear-planner.ts";
 import { conditionalGearCohorts, conditionalGearRows } from "../domain/conditional-gear.ts";
 import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
@@ -19,6 +20,56 @@ const spatula = "TFT_Item_Spatula";
 const slayer = "TFT_Item_MadredsBloodrazor";
 const blade = "TFT_Item_Deathblade";
 const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
+
+test("散件按本盘角色排序，双腰带算两份，已合成的羊刀不能再消耗散件", () => {
+  const belt = "TFT_Item_GiantsBelt", rage = "TFT_Item_GuinsoosRageblade";
+  const slots = gearSlots([
+    { unit: units[0], role: "主坦", piece: { items: ["TFT_Item_WarmogsArmor"] } },
+    { unit: units[1], role: "主C", piece: { items: [rage, "TFT_Item_LastWhisper"] } },
+  ], catalog);
+  const needs = partPriorities(slots);
+  assert.equal(needs[0].id, bow);
+  assert.equal(needs.find(s => s.id === belt).count, 2);
+  assert.equal(needs.find(s => s.id === belt).uses.length, 1);
+  const kit = [rage, bow, bow, belt];
+  const matched = matchLoadout(slots, kit);
+  assert.equal(matched.ready.length, 1);
+  assert.equal(matched.crafted.length, 0);
+  assert.deepEqual(matched.partial.map(p => p.missing), ["TFT_Item_SparringGloves", belt]);
+  assert.deepEqual(matched.unused, [bow]);
+  assert.equal(kit.length, 4);
+});
+
+test("抢用散件时优先凑齐两件，同一把弓不能重复使用", () => {
+  const slots = gearSlots([{ unit: units[0], role: "主C", piece: { items: [
+    "TFT_Item_GuinsoosRageblade", "TFT_Item_LastWhisper", "TFT_Item_HextechGunblade",
+  ] } }], catalog);
+  const matched = matchLoadout(slots, [bow, sword, "TFT_Item_NeedlesslyLargeRod", "TFT_Item_SparringGloves"]);
+  assert.equal(matched.crafted.length, 2);
+  assert.equal(matched.covered, 4);
+  assert.equal(matched.partial.length, 0);
+});
+
+test("神器保留指定替换，统计候选给神器留位置，无样本不猜携带者", () => {
+  const ez = { unit: { id: "ezreal" }, role: "主C", piece: { items: [blade, slayer, "TFT_Item_LastWhisper"] } };
+  const slots = gearSlots([ez],catalog);
+  const fits = (rules, stats) => artifactFits([ez], slots, "DA_Artifact_SilvermereDawn", rules, stats);
+  assert.deepEqual(fits([], []), []);
+  const [fit] = fits([{kind: "required", unitId: "ezreal", replaces: blade}], []);
+  assert.equal(fit.source, "guide");
+  assert.deepEqual(matchLoadout(slots,ez.piece.items,fit).unused,[blade]);
+  const [inferred] = fits([], [{unitId: "ezreal", games: 105, mean: 3.9}]);
+  assert.equal(inferred.source, "sample");
+  assert.equal(matchLoadout(slots,ez.piece.items,inferred).covered, 2);
+});
+
+test("密银黎明和光明蓝霸符可以二选一，独立海克斯要求仍生效", () => {
+  const choices = ["DA_Artifact_SilvermereDawn", "DA_BlueBuffRadiant"].map(id => ({ id, kind:"required", anyOf:"encore-ezreal" }));
+  const augment = { id: "hero", kind: "required" };
+  const rows = [...choices, augment, {id:"bonus", kind:"upgrade"}];
+  assert.deepEqual(unmetConditions(rows), [choices, [augment]]);
+  assert.deepEqual(unmetConditions(rows, choices[0].id), [[augment]]);
+});
 
 test("装备首页只带默认装备，按需分组无遗漏且不改变英雄原始样本", () => {
   const load = name => JSON.parse(readFileSync(new URL("../data/" + name + ".json", import.meta.url), "utf8"));

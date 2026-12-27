@@ -8,6 +8,7 @@ import { guideOpeningGear } from "@/domain/guide-execution";
 import { itemLink } from "@/domain/links";
 import type { Piece, Season, Team, Unit } from "@/domain/types";
 import { ItemIcon } from "./ItemIcon";
+import { PartPriority } from "./PartPriority";
 import { matchingBuildScope, ThirdGear } from "./GuideEquipmentTools";
 
 const unitShortNames: Record<string, string> = { "nunu-willump": "努努", "renata-glasc": "烈娜塔" };
@@ -22,6 +23,7 @@ export function GuideEquipment({ team, data, roles, selectedPiece, onSelectPiece
 }) {
   const [showNames, setShowNames] = useState(false);
   const loadoutsId = useId();
+  const [part, setPart] = useState<string>();
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try { setShowNames(sessionStorage.getItem("tft.guide.showGearNames") === "true"); } catch { /* Storage is optional. */ }
@@ -98,7 +100,8 @@ export function GuideEquipment({ team, data, roles, selectedPiece, onSelectPiece
         <ul className="guide-loadout-gear">{member.piece.items.map((id, index) => {
           const item = items.get(id);
           return <li key={id + index}>{item
-            ? <a className="guide-loadout-slot" href={itemLink(id, member.unit.id, guideHref)} aria-label={item.name} data-item-name={item.name}>
+            ? <a className="guide-loadout-slot" href={itemLink(id, member.unit.id, guideHref)} aria-label={item.name} data-item-name={item.name}
+              data-uses-part={part && item.components?.includes(part) || undefined}>
                 <ItemIcon item={item} size={36} />
                 {showNames && <span className="guide-item-label">{equipmentLabel(item)}</span>}
               </a>
@@ -109,6 +112,7 @@ export function GuideEquipment({ team, data, roles, selectedPiece, onSelectPiece
           <ThirdGear sample={sample} piece={member.piece} items={items} traitName={data.traits.find(trait => trait.id === sample.traitId)?.name ?? ""} />}
       </li>;
     })}</ul>}
+    {detailView && !!equipped.length && <PartPriority members={equipped} items={items} active={part} onSelect={setPart} />}
     {!equipped.length ? roster : !!others.length && <details className="guide-unequipped">
       <summary>{detailView ? "其余棋子（" + others.length + "）" : <>其余棋子 <span>{others.length}</span></>}</summary>
       {roster}

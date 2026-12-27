@@ -9,7 +9,7 @@ const missingPaths = new Set([
   "/images/favicon-196x196.png", "/img/logo_512.png", "/static/icon/bjch.png",
 ]);
 
-const browserFilters = ["q", "scope", "exclude", "rec", "rating", "category", "cost", "style", "limit",
+const browserFilters = ["gear", "gearUnit", "q", "scope", "exclude", "rec", "rating", "category", "cost", "style", "limit",
   "metric", "direction", "fromItem", "layout", "trend"];
 
 // Only the public home and guide pages ignore these attribution tags. Never

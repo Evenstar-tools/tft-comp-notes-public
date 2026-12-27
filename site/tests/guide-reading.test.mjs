@@ -39,6 +39,16 @@ test("homepage views and legacy hero augment deep links select the right tab", (
   assert.equal(homeTab(parseGuideFilters({ sort: "mean" })), "archive");
 });
 
+test("装备选阵返回保留重复散件和棋子筛选，梯队页不接管选阵参数", () => {
+  const pick = { gear: "@SilvermereDawn.RecurveBow.RecurveBow", gearUnit: "伊泽瑞尔" };
+  const url = new URL(guideNavigationHref("/", pick), "https://tft.local");
+  const filters = parseGuideFilters(Object.fromEntries(url.searchParams));
+  assert.equal(filters.gear, pick.gear);
+  assert.equal(filters.gearUnit, pick.gearUnit);
+  assert.equal(parseGuideFilters({ ...pick, view: "tier-wall" }).gear, undefined);
+  assert.equal(parseGuideFilters({ ...pick, gear: "http://invalid/" }).gearUnit, undefined);
+});
+
 test("latest guides keep the limit and rank recorded branches and reviewed strategy changes", () => {
   const filters = parseGuideFilters({ sort: "latest", limit: "20", view: "hero-augments", category: "次选" });
   assert.equal(homeTab(filters), "archive");

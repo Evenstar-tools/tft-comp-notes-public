@@ -1,0 +1,20 @@
+.part-priority { margin: 6px 0 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--text); }
+.part-priority button:disabled { cursor:progress; opacity:.7; }
+.part-priority button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.part-heading,.part-destinations > div { display:flex; align-items:center; }
+.part-heading h4 { margin:0; font-size:.92rem; font-weight:650; }
+.part-heading button { color: var(--muted); background:transparent; display:grid; place-items:center; width:30px; height:28px; padding:0; border:0; }
+.part-heading span, .part-destinations a { margin-left:auto; color:var(--muted); font-size:.8rem; }
+.part-strip { display:flex; gap:4px; margin-top:4px; flex-wrap:wrap; }
+.part-strip button { position:relative; border:1px solid transparent; background:transparent; border-radius:6px; color:var(--text); padding:4px 8px 6px 2px; display:flex; align-items:center; justify-content:center; }
+.part-strip b { position:absolute; right:1px; bottom:0; font-size:.75rem; min-width:16px; line-height:16px; border-radius:4px; color:var(--text); background:var(--panel); font-variant-numeric:tabular-nums; }
+.part-strip button:is(:hover,[aria-pressed=true]) { border-color:var(--accent); background:var(--raised); }
+.part-strip button[aria-pressed=true] b { background:var(--accent); color:var(--on-accent); }
+.part-priority p, .part-destinations { font-size:.84rem; line-height:1.55; margin:3px 0; color:var(--muted); }
+.part-destinations { padding:6px 10px; margin-top:6px; border-radius:6px; background:var(--raised); }
+.part-destinations a,.part-destinations strong { color:var(--accent); }
+.guide-loadout-gear .guide-loadout-slot[data-uses-part] .item-icon { outline:2px solid var(--gold); outline-offset:2px; }
+@container (max-width: 345px) {
+  .part-strip { gap:2px; }
+  .part-strip button { padding-inline:2px 7px; }
+}

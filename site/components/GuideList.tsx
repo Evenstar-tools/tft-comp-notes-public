@@ -2,7 +2,7 @@
 
 import { validItemLibraryReturn } from "@/domain/links";
 import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent } from "react";
-import { ChevronRight, Search, X } from "lucide-react";
+import { Backpack, ChevronRight, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { guideRerollTargets } from "@/domain/reroll-targets";
 import { season as currentSeason } from "@/data";
@@ -47,6 +47,7 @@ import { reorderRecommendation, type RecommendationSlot } from "./Recommendation
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
+import { inventoryItemKey } from "@/domain/gear-planner";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
@@ -65,6 +66,11 @@ import { TrendBadge } from "./TrendBadge";
 import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
 
+const GearPlanner = dynamic(() => import("./GearPlanner"), {
+  // A direct link must not show an interactive inventory before it can accept clicks.
+  ssr: false,
+  loading: () => <p role="status" className="site-lookup-message">正在加载装备选阵…</p>,
+});
 const trendLoading = () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>;
 const DirectTrends = dynamic(() => import("./HomeTrends"), { loading: trendLoading });
 function warmTrends() {
@@ -226,6 +232,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const [view, setView] = useState<View>(initialView);
   const [ratingFilter, setRatingFilter] = useState(initial.rating);
   const [preference, setPreference] = useState(() => recommendationMode(initial));
+  const [gearPlan, setGearPlan] = useState(initial.gear);
+  const [gearUnit, setGearUnit] = useState(initial.gearUnit ?? "");
   const [query, setQuery] = useState(initial.q ?? "");
   const [choices, setChoices] = useState<Choices>({
     [initialView]: { category: initial.category ?? "", style: initial.style ?? "", cost: Number(initial.cost) || 0 },
@@ -308,7 +316,22 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       limit: targetSort === "latest" && limit === latestExpandedLimit ? "20" : undefined,
     });
   }
-  const home = homeLink(view, active, sort);
+  const baseHome = homeLink(view, active, sort);
+  const planParams = gearPlan && new URLSearchParams({ gear: gearPlan, ...(gearUnit.trim() && { gearUnit }) });
+  const home = planParams ? baseHome + (baseHome.includes("?") ? "&" : "?") + planParams : baseHome;
+  function startPlan(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const picked = conditions.flatMap(term => {
+      const name = guideSearchKey(term.replace(/^(?:我合了|已合成?|散件[：:]?)/, ""));
+      const item = season.items.find(i => ["component","completed","artifact"].includes(i.category ?? "") &&
+        itemTerms(i).some(alias => guideSearchKey(alias) === name));
+      return item ? [inventoryItemKey(item)] : [];
+    });
+    setFiltersOpen(false);
+    setGearUnit("");
+    setGearPlan(picked.slice(0, 10).join(".") || "pick");
+  }
   // A visitor may be returning to a card on a different snapshot filter.
   // Only a later change made on this page should discard the return anchor.
   const homeUrl = useRef<string | null>(null);
@@ -316,6 +339,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   function applyFilters(params: GuideFilters) {
     const tab = filterView(params.view);
     setView(tab);
+    setGearPlan(params.gear);
+    setGearUnit(params.gearUnit ?? "");
     setRatingFilter(params.rating);
     setPreference(recommendationMode(params));
     setFiltersOpen(false);
@@ -551,6 +576,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const changeView = (event: MouseEvent<HTMLAnchorElement>, target: View, targetSort = sort) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    setGearPlan(undefined);
     if (target === view && targetSort === sort) return;
     const selections = nextSelections(target);
     // A fresh history entry lets Next sync useSearchParams (including the tier wall layout).
@@ -1709,7 +1735,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           })}
         </nav>
       </div>
-      {!showingOverview && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
+      {!showingOverview && !gearPlan && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
+        <div className="gear-search-row">
         <div className="guide-search-field" data-equipment={selectedGear ? true : undefined}>
           {!selectedGear && <Search className="home-search-icon" size={16} aria-hidden />}
           {selectedGear && <button className="home-gear-chip" type="button" aria-label={"移除" + selectedGear.name}
@@ -1731,6 +1758,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
           <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}
+        </div>
+        <a className="gear-pick-open" href={baseHome + (baseHome.includes("?") ? "&" : "?") + "gear=pick"} onClick={startPlan}>
+          <Backpack size={16} aria-hidden />{selectedGear?.gear.type === "artifact" ? "神器定阵" : "装备选阵"}
+        </a>
         </div>
         {styles.size > 0 && <label className="home-style-select">
           <span aria-hidden>打法</span>
@@ -1785,6 +1816,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </div>}
       </div>}
     </div>
+    {gearPlan ? <GearPlanner season={season} entries={library.regular} heroEntries={library["hero-augments"]}
+      value={gearPlan} focus={gearUnit} onChange={(value, unit) => { setGearPlan(value); setGearUnit(unit); }}
+      tiers={overviewTiers} canSuggest={(section, team) => canShowBoard(section, team, rules, true)}
+      from={home} onClose={() => setGearPlan(undefined)} /> : <>
     {activeTab === "archive" && <div className="home-archive-heading">
       <nav className="home-archive-switch" aria-label="攻略分类">
         <a href={homeLink("regular", nextSelections("regular"), "category")} aria-current={showTiers && !ranked ? "true" : undefined}
@@ -1966,6 +2001,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       <SiteSearchResults search={lookup} filter={group => lookupGroups.includes(group)} quiet />
     </div>}
     {!recommended && !hasGuideMatches && !searching && (ranked || !showLookup) && emptyState}
+    </>}
     </>}
   </div>;
 }

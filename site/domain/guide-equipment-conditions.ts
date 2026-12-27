@@ -20,6 +20,7 @@ type ConditionRule = {
   action?: string;
   games?: number;
   featured?: true;
+  anyOf?: string;
 } & ({ itemId: string; replaces?: string; recipientId?: string } | { augmentId: string });
 
 export type GuideCondition = {
@@ -32,7 +33,7 @@ export type GuideCondition = {
   replaced?: Item;
   href: string;
   detail?: string;
-} & Pick<ConditionRule, "kind" | "action" | "games" | "featured">;
+} & Pick<ConditionRule, "kind" | "action" | "games" | "featured" | "anyOf">;
 
 type GuideConditions = { rows: GuideCondition[]; boardRows: GuideCondition[]; sharedRows: GuideCondition[]; board?: Team; guideWide?: boolean; label?: string; wearer?: Unit; source?: string };
 
@@ -90,8 +91,8 @@ const guideConditions: Partial<Record<string, {
   sharedInEditor: true,
   wearerId: "ezreal",
   conditions: [
-    { itemId: "DA_Artifact_SilvermereDawn", replaces: "TFT_Item_PowerGauntlet", kind: "required", featured: true },
-    { itemId: "DA_BlueBuffRadiant", replaces: "TFT_Item_BlueBuff", kind: "required", featured: true },
+    { itemId: "DA_Artifact_SilvermereDawn", replaces: "TFT_Item_PowerGauntlet", kind: "required", featured: true, anyOf: "encore-ezreal" },
+    { itemId: "DA_BlueBuffRadiant", replaces: "TFT_Item_BlueBuff", kind: "required", featured: true, anyOf: "encore-ezreal" },
     { itemId: "DA_Artifact_GoldCollector", replaces: "TFT_Item_PowerGauntlet", kind: "upgrade" },
     { augmentId: "DA_Augment19_Heartsteel_SmallSquad", kind: "option", action: "保留瑟提、奎桑提，开 3 心之钢。" },
   ],

@@ -179,13 +179,13 @@ export function sourceSummary(section: Section) {
 
 export type GuideSearchScope = "all" | "carry" | "unit";
 export type GuideSort = "recommended" | "mean" | "category" | "latest";
-export type GuideFilters = { rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
+export type GuideFilters = { gear?: string; gearUnit?: string; rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
 
 export function parseGuideFilters(values: Record<string, string | string[] | undefined>): GuideFilters {
   const read = (key: keyof GuideFilters) => {
     const value = values[key];
     const text = Array.isArray(value) ? value.find(part => part.trim()) : value;
-    const limit = key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
+    const limit = key === "gear" ? 480 : key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
     return text?.trim().slice(0, limit) || undefined;
   };
   const view = read("view"), sort = read("sort"), cost = read("cost"), scope = read("scope"), style = read("style");
@@ -197,11 +197,14 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const hero = view === "hero-augments" || oldCategory === "英雄强化阵容";
   const legacyStyle = oldCategory === "慢搜阵容" ? "慢搜" : oldCategory === "高费阵容" ? "高费运营" : undefined;
   const topic = oldCategory === "纹章阵容" ? "纹章" : undefined;
+  const gear = read("gear");
+  const gearUnit = read("gearUnit")?.slice(0, 36);
   const query = read("q");
   const exclude = read("exclude");
   const metric = read("metric"), direction = read("direction");
   const latest = sort === "latest" && !isHomeOverview(view);
   return {
+    ...(gear && /^[a-zA-Z0-9_@.-]+$/.test(gear) && !isHomeOverview(view) ? { gear, ...(gearUnit && { gearUnit }) } : {}),
     ...(rec === "auto" || rec === "top4" || rec === "win" ? { rec } : {}),
     ...(rating === "OP" || rating === "S" || rating === "A" || rating === "B" || rating === "C" ? { rating } : {}),
     view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,
