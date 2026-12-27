@@ -8,7 +8,7 @@ import { augmentArtPath } from "@/data/augment-art";
 import type { AugmentBoard } from "@/domain/guide-placement";
 import {
   augmentCardId, augmentRelaxations, augmentSearchIndex, filterAugments, hasSelectionResult,
-  isBronzeAugment, matchSelectionEntry, rarityClass, tierOrder, validAugmentReturn,
+  matchSelectionEntry, rarityClass, tierOrder, validAugmentReturn,
   type AugmentEntry, type AugmentGuide, type AugmentStatsContext, type CurrentAugmentEdition, type SelectionRow, type SelectionSnapshot,
 } from "@/domain/augment-library";
 import { guideLink } from "@/domain/guide-reading";
@@ -177,7 +177,9 @@ export function AugmentLibrary({guides, samples, initial, edition, selection, st
       </nav>}
       {!stats && <details className="aug-catalog-source">
         <summary>资料来源</summary>
-        <a href={catalog.source} target="_blank" rel="noreferrer">S19 测试服图鉴 ↗</a>
+        <a href={catalog.source} target="_blank" rel="noreferrer">
+          S{catalog.season} {catalog.realm === "live" ? "正式服" : "测试服"} {catalog.patch} ↗
+        </a>
       </details>}
     </header>
     {stats ? <AugmentStats context={stats} launchTransition={edition.launchTransition} initial={initial}/> :
@@ -209,7 +211,7 @@ function Catalog({guides,samples,edition,selection,initial}:Omit<Props,"stats">)
       if (sort==="rarity") return tierOrder.indexOf(a.rarity)-tierOrder.indexOf(b.rarity) || a.name.localeCompare(b.name,"zh-CN");
       if (sort==="name") return a.name.localeCompare(b.name,"zh-CN");
       if (sort==="board") return (representative[a.english]?.mean ?? 9)-(representative[b.english]?.mean ?? 9);
-      const priority=(e:AugmentEntry)=>e.id===initialId ? 0 : e.kind==="hero" ? 1 : isBronzeAugment(e.apiName) ? 2 : 3;
+      const priority = (e: AugmentEntry) => e.id === initialId ? 0 : e.kind === "hero" ? 1 : 2;
       return priority(a)-priority(b);
     });
   },[query,rarity,round,kind,sort,index,representative,initialId]);

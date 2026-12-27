@@ -139,8 +139,6 @@ const keywords: Record<string, string> = {
   DA_Olaf19_HeroAugment: "远程奥拉夫 狂战士",
   DA_Sett19_HeroAugment: "飞拳瑟提 腕豪",
   DA_Kennen19_HeroAugment: "电能凯南 电耗子",
-  DA_BronzeForLifeI: "终生黄铜 终身黄铜 凑羁绊",
-  DA_BronzeForLifeII: "终生黄铜2 终身黄铜2 终生黄铜二 终身黄铜二 凑羁绊",
 };
 export const tierOrder = ["银色", "金色", "棱彩"];
 export const rarityClass = (rarity: string) => ["silver", "gold", "prismatic"][tierOrder.indexOf(rarity)] || "";
@@ -235,7 +233,6 @@ export function validAugmentReturn(value: unknown) {
   const url = new URL(value, "https://tft.local");
   if (url.pathname === "/augments" && (!url.hash || /^#augment-card-[\w-]+$/.test(url.hash))) return value;
 }
-export const isBronzeAugment = (id: string) => id === "DA_BronzeForLifeI" || id === "DA_BronzeForLifeII";
 
 const kindNames: Record<string, string> = { regular: "通用强化", hero: "英雄专属", trait: "羁绊强化" };
 const searchFields = (values: (string | undefined)[]) => values
