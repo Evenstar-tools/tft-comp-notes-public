@@ -13,7 +13,6 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1] / "data"
-LOOKUP = "https://data.metatft.com/lookups/TFTSet19_pbe_zh_cn.json"
 NOXU = "https://noxutft.com/zh/tft-augments"
 TIERS = {"Silver": "银色", "Gold": "金色", "Prismatic": "棱彩"}
 
@@ -40,6 +39,14 @@ def load_url(url):
         return response.read()
 
 
+def clean_effect(source):
+    # Tournament attributions are not gameplay rules or set names for search.
+    source = re.sub(r"<rules>20\d{2}(?:【[^】]+】全球总决赛|云顶之弈[^<]+公开赛)</>\s*$", "", source, flags=re.I)
+    source = re.sub(r"\(最大：(?:<TFTAttribute\b[^>]*/>|0)/(\d+)\)", r"（最多 \1 件）", source)
+    source = re.sub(r"\{Augment\.Variant\.[^}]+\}|<[^>]*>", "", source)
+    return " ".join(source.split())
+
+
 def game_text(item):
     source = item.get("desc") or ""
     if not re.search(r"[\u4e00-\u9fff]", source):
@@ -64,31 +71,79 @@ def game_text(item):
         return f"{round(number * (100 if percent else 1), int(attrs.get('precision', 3))):g}" + ("%" if percent else "")
 
     source = re.sub(r"<TFTCurveTable\b[^>]*>", value, source, flags=re.I)
-    # Dynamic counters and per-player rolls have no value before a game.
-    source = re.sub(r"\(最大：<TFTAttribute\b[^>]*/>/(\d+)\)", r"（最多 \1 件）", source)
-    source = re.sub(r"\{Augment\.Variant\.[^}]+\}|<[^>]*>", "", source)
-    return " ".join(source.split())
+    return clean_effect(source)
 
 
-def catalog():
-    lookup = json.loads(load_url(LOOKUP))
+def ranked_catalog(cohort, lookup, reference, riot):
+    # The "latest" MetaTFT URL can still point to a PBE build. Only use
+    # classification from the exact reference checked for this ranked patch.
     meta = lookup["_metadata"]
-    if meta["set"] != "TFTSet19" or meta["patch"] != "pbe":
-        raise ValueError(f"Unexpected game source {meta}")
-    active = [a for a in lookup["augments"] if "Augment.ExcludeFromCatalog" not in a["tags"]]
+    if (reference["rankedReference"] != {
+            "set": cohort.set_name, "patch": cohort.window["patch"], "build": cohort.build, "locale": "zh_cn",
+    } or meta["set"] != cohort.set_name or meta["release"] != reference["_metadata"]["release"]):
+        raise ValueError("Augment classification does not match the verified ranked reference")
+    base = reference["referenceSources"]["riotStatic"]
+    if riot["type"] != "tft-augment" or not base.endswith(f"/{riot['version']}/data/zh_CN/"):
+        raise ValueError("Wrong Data Dragon augment version")
+    official = riot["data"]
+    active = [a for a in lookup["augments"] if a["apiName"] in official and "Augment.ExcludeFromCatalog" not in a["tags"]]
+    if {a["apiName"] for a in active} != set(official):
+        raise ValueError("Missing classification for a live augment")
+    # Riot disabled Star Power in 19.2. Four more definitions remain in
+    # Data Dragon but not in the 19.2b Standard pool (Little Buddy Bot).
+    if cohort.window["patch"] == "19.2":
+        inactive = {"DA_KDA19_StarPower", "DA_19_RareCollection", "DA_ChaliceOfPowerAugment",
+                    "DA_RanduinsOmenAugment", "DA_ZekesHeraldAugment"}
+        active = [a for a in active if a["apiName"] not in inactive]
+    if any(not a["rounds"] for a in active):
+        raise ValueError("Review live augments without a selection round")
+    return build_rows(active, official)
+
+
+def build_rows(active, official=None):
     counts = Counter(a["apiName"] for a in active)
     rows = []
     for a in active:
         key = a["apiName"]
+        name = a["name"].strip()
+        # Data Dragon collapses multiple tiers/rounds under one API key.
+        # Only take its text for the matching variant, never its siblings.
+        entry = official[key] if official else None
+        if entry and (counts[key] == 1 or entry["name"] == name):
+            name = entry["name"]
+            effect = clean_effect(entry["description"])
+        else:
+            effect = game_text(a)
+        if official and key in ("DA_19_HeartsteelPrismaticTour", "DA_19_HeartsteelPrismaticTourPlus"):
+            # 19.1b live thresholds are not included in the client tooltip.
+            effect += " 单人模式需造成 125,000 物理伤害、75,000 魔法伤害，减免 130,000 伤害。双人模式需减免 185,000 伤害、造成 100,000 魔法伤害。"
         if counts[key] > 1:
             variant = re.sub(r"[^a-z0-9]+", "-", a["en_name"].lower().replace("+", "-plus")).strip("-")
             key += "--" + variant
-        rows.append({"id": key, "apiName": a["apiName"], "name": a["name"], "english": a["en_name"],
-                     "rarity": TIERS[a["rarity"]], "rounds": a["rounds"], "effect": game_text(a),
+        rows.append({"id": key, "apiName": a["apiName"], "name": name, "english": a["en_name"],
+                     "rarity": TIERS[a["rarity"]], "rounds": a["rounds"], "effect": effect,
                      "kind": "hero" if "Augment.Category.Hero" in a["tags"] else a["type"],
                      "icon": (a.get("icon") or "").lower()})
-    assert len(rows) >= 200 and len({r["id"] for r in rows}) == len(rows)
-    return {"source": LOOKUP, "release": meta["release"], "generated": meta["generated"], "rows": rows}
+    return rows
+
+
+def catalog():
+    from guide_stats_window import current_cohort
+
+    cohort = current_cohort(ROOT)
+    source = cohort.lookup_url("zh_cn")
+    lookup = json.loads(load_url(source))
+    if cohort.pbe:
+        cohort.verify_lookup(lookup, exact_pbe_build=True)
+        rows = build_rows([a for a in lookup["augments"] if "Augment.ExcludeFromCatalog" not in a["tags"]])
+    else:
+        reference = read_json(ROOT / "ranked-lookup" / f"{cohort.set_name}-{cohort.window['patch']}-{cohort.build}-zh_cn.json")
+        source = reference["referenceSources"]["riotStatic"] + "tft-augments.json"
+        rows = ranked_catalog(cohort, lookup, reference, json.loads(load_url(source)))
+    if len(rows) < 200 or len({r["id"] for r in rows}) != len(rows) or any(not r["name"] or not r["effect"] for r in rows):
+        raise ValueError("Incomplete or duplicate augment entries")
+    return {"source": source, "season": cohort.number, "realm": "pbe" if cohort.pbe else "live",
+            "patch": cohort.version, "build": cohort.build, "rows": rows}
 
 
 def selection_snapshot(history):
@@ -204,8 +259,10 @@ def validate_snapshot(snapshot, game, *, archived=False):
         raise ValueError("roundBasis must be stage or pick-order")
     # Some sources label the first, second and third pick as 2-1, 3-2 and
     # 4-2 even in special encounters that move the picks to another stage.
-    check_rounds = (round_basis == "stage" and release.startswith("rls-" + str(snapshot.get("patch")) + ".")
-                    and release.endswith("." + snapshot["realm"]))
+    same_patch = (game.get("season") == snapshot["season"] and game.get("realm") == snapshot["realm"]
+                  and game.get("patch") == snapshot.get("patch"))
+    legacy_match = release.startswith("rls-" + str(snapshot.get("patch")) + ".") and release.endswith("." + snapshot["realm"])
+    check_rounds = round_basis == "stage" and (same_patch or legacy_match)
     seen = set()
     for row in snapshot["rows"]:
         if not isinstance(row, dict):

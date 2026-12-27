@@ -1,11 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import catalog from "../data/augment-catalog.json" with { type: "json" };
+import current from "../data/current-patch.json" with { type: "json" };
 import season from "../data/season.json" with { type: "json" };
 import { heroAugmentsById } from "../domain/hero-augments.ts";
 import { augmentRelaxations, augmentSearchIndex, filterAugments } from "../domain/augment-library.ts";
 import { augmentCardId, augmentStatsContext, augmentTableRows, compareAugmentRows, currentAugmentEdition, currentSelectionSnapshot,
   matchSelectionEntry, rankedAugmentBatchMatches, selectionSnapshots, validAugmentReturn } from "../domain/augment-library.ts";
+
+test("the augment catalog belongs to the current set, server and patch", () => {
+  const edition = currentAugmentEdition(current);
+  assert.equal(catalog.season, edition.season);
+  assert.equal(catalog.realm, edition.realm);
+  assert.equal(catalog.patch.replace(/[a-z]$/, ""), current.metaTftPatch.patch);
+  if (edition.realm === "live") {
+    assert.ok(catalog.rows.every(row => row.rounds.length && !/全球总决赛|云顶之弈\S+公开赛/.test(row.effect)));
+    assert.match(catalog.source, /^https:\/\/ddragon\.leagueoflegends\.com\//);
+  }
+});
 
 test("a guide can return to the selected augment without accepting another path", () => {
   const id = "DA_Kennen19_HeroAugment";
