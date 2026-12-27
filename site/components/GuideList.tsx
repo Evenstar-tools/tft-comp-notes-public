@@ -67,6 +67,8 @@ import { latestGuideActivity } from "@/domain/guide-recency";
 import { guideArchivePlacements, systemMeanTone, type GuideArchivePlacement } from "@/domain/guide-variant-strip";
 
 const GearPlanner = dynamic(() => import("./GearPlanner"), {
+  // A direct link must not show an interactive inventory before it can accept clicks.
+  ssr: false,
   loading: () => <p role="status" className="site-lookup-message">正在加载装备选阵…</p>,
 });
 const trendLoading = () => <p className="site-lookup-message" role="status">正在加载阵容趋势…</p>;
@@ -317,7 +319,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const baseHome = homeLink(view, active, sort);
   const planParams = gearPlan && new URLSearchParams({ gear: gearPlan, ...(gearUnit.trim() && { gearUnit }) });
   const home = planParams ? baseHome + (baseHome.includes("?") ? "&" : "?") + planParams : baseHome;
-  function startPlan() {
+  function startPlan(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     const picked = conditions.flatMap(term => {
       const name = guideSearchKey(term.replace(/^(?:我合了|已合成?|散件[：:]?)/, ""));
       const item = season.items.find(i => ["component","completed","artifact"].includes(i.category ?? "") &&
@@ -1755,9 +1759,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}
         </div>
-        <button className="gear-pick-open" type="button" onClick={startPlan}>
+        <a className="gear-pick-open" href={baseHome + (baseHome.includes("?") ? "&" : "?") + "gear=pick"} onClick={startPlan}>
           <Backpack size={16} aria-hidden />{selectedGear?.gear.type === "artifact" ? "神器定阵" : "装备选阵"}
-        </button>
+        </a>
         </div>
         {styles.size > 0 && <label className="home-style-select">
           <span aria-hidden>打法</span>

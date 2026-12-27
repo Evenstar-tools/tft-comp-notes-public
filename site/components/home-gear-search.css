@@ -80,7 +80,7 @@
 }
 
 .gear-search-row { display: grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; min-width:0; }
-.home-guide-library .gear-pick-open { display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px; padding:0 12px; font-weight:600; white-space:nowrap; font-size:.89rem; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--accent); }
+.home-guide-library .gear-pick-open { display:flex; text-decoration:none; align-items:center; justify-content:center; gap:5px; min-height:44px; padding:0 12px; font-weight:600; white-space:nowrap; font-size:.89rem; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--accent); }
 .home-guide-library .gear-pick-open:hover { border-color:var(--accent); background:var(--raised); }
 @media(max-width:700px) {
   .home-guide-library .gear-pick-open { padding-inline:9px; }
