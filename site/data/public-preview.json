@@ -41579,11 +41579,11 @@
         {
           "id": "jazz-demon-vayne-summary",
           "type": "text",
-          "text": "次选 84 运营：攻速、大剑装充足且经济顺可进，八级过渡稳血后拉九开史密奇拼满爵士羁绊。",
+          "text": "反曲弓、大剑多，经济顺时可以玩薇恩。八级稳血后升九解锁史密奇。",
           "elements": [
             {
               "text_run": {
-                "content": "次选 84 运营：攻速、大剑装充足且经济顺可进，八级过渡稳血后拉九开史密奇拼满爵士羁绊。"
+                "content": "反曲弓、大剑多，经济顺时可以玩薇恩。八级稳血后升九解锁史密奇。"
               }
             }
           ]
@@ -41675,6 +41675,79 @@
           ]
         },
         {
+          "id": "jazz-demon-vayne-tf-heading",
+          "type": "heading",
+          "text": "九级 · 卡奇九五",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 卡奇九五"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-demon-vayne-tf-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-tf-unlock",
+          "type": "bullet",
+          "text": "七级用不同的摇滚恶魔、花式射手凑够五星解锁薇恩。八级上薇恩、纳尔、奥拉夫、加里奥、斯维因、佛耶戈、约里克和梅尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级用不同的摇滚恶魔、花式射手凑够五星解锁薇恩。八级上薇恩、纳尔、奥拉夫、加里奥、斯维因、佛耶戈、约里克和梅尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-tf-swap",
+          "type": "bullet",
+          "text": "九级先补凯隐或永恩，开出心之钢和双舞者，凑齐九个非唯一羁绊。解锁史密奇后用他换下凯隐或永恩，再用崔斯特换纳尔。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级先补凯隐或永恩，开出心之钢和双舞者，凑齐九个非唯一羁绊。解锁史密奇后用他换下凯隐或永恩，再用崔斯特换纳尔。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-tf-gear",
+          "type": "bullet",
+          "text": "把薇恩的羊刀转给崔斯特，肉装给约里克。大剑多时，薇恩的无尽可以转给史密奇，搭配杀人剑和血手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "把薇恩的羊刀转给崔斯特，肉装给约里克。大剑多时，薇恩的无尽可以转给史密奇，搭配杀人剑和血手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-tf-position",
+          "type": "bullet",
+          "text": "崔斯特站左下角，史密奇紧挨他吃探戈攻速。能升十且已解锁洛，再补洛开双编舞。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "崔斯特站左下角，史密奇紧挨他吃探戈攻速。能升十且已解锁洛，再补洛开双编舞。"
+              }
+            }
+          ]
+        },
+        {
           "id": "jazz-demon-vayne-loadouts",
           "type": "heading",
           "text": "各棋盘配装",
@@ -41707,6 +41780,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 八级 · 巴德洛克过渡\n主C：薇恩。鬼索的狂暴之刃、无尽之刃、海妖之怒。\n主坦：斯维因。石像鬼石板甲、圣盾使的誓约、振奋盔甲。\n副C：派克。饮血剑、夜之锋刃、斯特拉克的挑战护手。\n副C：弗拉基米尔。蓝霸符、珠光护手、虚空之杖。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-demon-vayne-tf-loadout",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 卡奇九五\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。大剑多时备选无尽、杀人剑、血手。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：崔斯特。鬼索的狂暴之刃、珠光护手、虚空之杖。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 卡奇九五\n主C：史密奇。饮血剑、斯特拉克的挑战护手、泰坦的坚决。大剑多时备选无尽、杀人剑、血手。\n主坦：约里克。石像鬼石板甲、振奋盔甲、狂徒铠甲。\n副C：崔斯特。鬼索的狂暴之刃、珠光护手、虚空之杖。"
               }
             }
           ]
@@ -41893,6 +41978,96 @@
               ]
             }
           ]
+        },
+        {
+          "id": "9b6c4e0f-7361-4d29-bc11-d45984b7c5df",
+          "name": "九级 · 卡奇九五",
+          "category": "待分类",
+          "notes": "史密奇优先饮血、血手、泰坦。大剑多时，备选无尽、杀人剑、血手。",
+          "revision": 1,
+          "updatedAt": "2026-12-27T13:53:55.281Z",
+          "sectionId": "jazz-demon-vayne",
+          "boardRole": "variant",
+          "pieces": [
+            {
+              "instanceId": "f6ab9971-546b-42af-970d-9ed38767034f",
+              "unitId": "yorick",
+              "position": 1,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_WarmogsArmor"
+              ]
+            },
+            {
+              "instanceId": "4a894348-b6b9-4245-99b1-ac7476c33d0f",
+              "unitId": "swain",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f596b821-ed0a-4055-a81e-be19e7f1f0ec",
+              "unitId": "olaf",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5cc09db9-6c74-4906-9dc2-7ab694115d65",
+              "unitId": "viego",
+              "position": 5,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "83b44140-6efa-4bb1-9acf-224a1434295a",
+              "unitId": "galio",
+              "position": 6,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "82560ec4-306e-4b8b-9705-8e50218f780c",
+              "unitId": "twisted-fate",
+              "position": 21,
+              "stars": 1,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "0644f45c-77b6-4157-9bcf-16e0faafd546",
+              "unitId": "smeech",
+              "position": 22,
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_SteraksGage",
+                "TFT_Item_TitansResolve"
+              ]
+            },
+            {
+              "instanceId": "7addeab1-bd29-4b39-91a0-d9c136eaa00d",
+              "unitId": "vayne",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "660ca9ba-83a7-4293-8516-467e0b4d6778",
+              "unitId": "mel",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            }
+          ],
+          "instrumentPositions": {
+            "infernalIdol": 3
+          }
         }
       ],
       "team": {
@@ -42009,6 +42184,13 @@
             "name": "9级 · 爵士史密奇薇恩",
             "notes": "上九解锁史密奇后下巴德、洛克，补芮尔、史密奇与永恩成型。",
             "boardRole": "stage"
+          },
+          {
+            "teamId": "9b6c4e0f-7361-4d29-bc11-d45984b7c5df",
+            "parentTeamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
+            "name": "九级 · 卡奇九五",
+            "boardRole": "variant",
+            "notes": "崔斯特和史密奇都到手再转。薇恩没法卸装备就继续当主C。"
           }
         ],
         "advice": {},

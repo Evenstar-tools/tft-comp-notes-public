@@ -10009,6 +10009,135 @@
       "winRate": 0.0
     },
     {
+      "sectionId": "jazz-demon-vayne",
+      "roster": [
+        "galio",
+        "mel",
+        "olaf",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vayne",
+        "viego",
+        "yorick"
+      ],
+      "population": 9,
+      "build": "6179554",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "全人口 · 崔斯特、史密奇、薇恩、约里克同场 · 不限星级、装备与纹章",
+      "conditions": {
+        "teamId": "9b6c4e0f-7361-4d29-bc11-d45984b7c5df",
+        "kind": "core",
+        "coreRoster": [
+          "smeech",
+          "twisted-fate",
+          "vayne",
+          "yorick"
+        ]
+      },
+      "placementCounts": [
+        213,
+        113,
+        85,
+        61,
+        52,
+        39,
+        27,
+        12
+      ],
+      "games": 602,
+      "observedOn": "2026-12-27",
+      "mean": 2.85,
+      "topFourRate": 0.7840531561461794,
+      "winRate": 0.3538205980066445
+    },
+    {
+      "sectionId": "jazz-demon-vayne",
+      "roster": [
+        "galio",
+        "mel",
+        "olaf",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vayne",
+        "viego",
+        "yorick"
+      ],
+      "population": 9,
+      "build": "6179554",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Galio19-1&unit=DA_Mel19-1&unit=DA_Olaf19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Viego19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "conditions": {
+        "teamId": "9b6c4e0f-7361-4d29-bc11-d45984b7c5df",
+        "kind": "full",
+        "population": 9
+      },
+      "querySignature": "[9,[\"galio\",\"mel\",\"olaf\",\"smeech\",\"swain\",\"twisted-fate\",\"vayne\",\"viego\",\"yorick\"]]",
+      "placementCounts": [
+        6,
+        11,
+        14,
+        12,
+        19,
+        14,
+        12,
+        7
+      ],
+      "games": 95,
+      "observedOn": "2026-12-27",
+      "mean": 4.6,
+      "topFourRate": 0.45263157894736844,
+      "winRate": 0.06315789473684211
+    },
+    {
+      "sectionId": "jazz-demon-vayne",
+      "roster": [
+        "galio",
+        "mel",
+        "olaf",
+        "smeech",
+        "swain",
+        "twisted-fate",
+        "vayne",
+        "viego",
+        "yorick"
+      ],
+      "population": 9,
+      "build": "6179554",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&unit=DA_Vayne19-1&unit=DA_Yorick19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "9级结算 · 崔斯特、史密奇、薇恩、约里克同场 · 其余棋子、星级、装备与纹章不限",
+      "conditions": {
+        "teamId": "9b6c4e0f-7361-4d29-bc11-d45984b7c5df",
+        "kind": "core",
+        "coreRoster": [
+          "smeech",
+          "twisted-fate",
+          "vayne",
+          "yorick"
+        ],
+        "population": 9
+      },
+      "detailOnly": true,
+      "promotionCore": true,
+      "sampleNote": "九级结算，崔斯特、史密奇、薇恩、约里克同场。",
+      "placementCounts": [
+        40,
+        45,
+        50,
+        43,
+        47,
+        36,
+        26,
+        12
+      ],
+      "games": 299,
+      "observedOn": "2026-12-27",
+      "mean": 3.95,
+      "topFourRate": 0.5953177257525084,
+      "winRate": 0.13377926421404682
+    },
+    {
       "sectionId": "renegade-qiyana-evelynn",
       "conditions": {
         "kind": "full",

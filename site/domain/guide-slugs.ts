@@ -391,9 +391,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "4de5a5f1-f428-4fa0-a6dd-f50bc407f265": "lv9",
     "c19618a3-8e1f-4c56-9468-9c49d1d819a8": "lv8",
   } },
-  "jazz-demon-vayne": { slug: "jazz-demon-vayne", searchAliases: { "lv9": ["爵士乐薇恩", "爵士薇恩", "爵士VN", "爵士乐VN", "摇滚爵士薇恩", "爵士史密奇薇恩"], "lv8": ["爵士薇恩八级", "巴德洛克薇恩"] }, boards: {
+  "jazz-demon-vayne": { slug: "jazz-demon-vayne", searchAliases: { "lv9": ["爵士乐薇恩", "爵士薇恩", "爵士VN", "爵士乐VN", "摇滚爵士薇恩", "爵士史密奇薇恩"], "lv8": ["爵士薇恩八级", "巴德洛克薇恩"], "lv9-smeech-tf": ["卡奇九五", "卡奇95", "卡牌史密奇", "薇恩卡牌", "卡奇薇恩"] }, boards: {
     "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039": "lv9",
     "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039": "lv8",
+    "9b6c4e0f-7361-4d29-bc11-d45984b7c5df": "lv9-smeech-tf",
   } },
   "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭", "双法吸血鬼", "岩雀吸血鬼双法"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
