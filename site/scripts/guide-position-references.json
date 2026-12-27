@@ -933,5 +933,29 @@
         "unitId": "wukong"
       }
     ]
+  },
+  {
+    "sectionId": "jazz-demon-vayne",
+    "teamId": "9b6c4e0f-7361-4d29-bc11-d45984b7c5df",
+    "positions": {
+      "yorick": 1,
+      "swain": 2,
+      "olaf": 4,
+      "viego": 5,
+      "galio": 6,
+      "twisted-fate": 21,
+      "smeech": 22,
+      "vayne": 23,
+      "mel": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
   }
 ]
