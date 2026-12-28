@@ -11,21 +11,23 @@ export type UpdateAnnouncementProps = {
   lobby?: ReactNode;
   changes?: ReactNode;
   observationStats?: ReactNode;
+  impact?: ReactNode;
   lineups: { id: string; title: string; heading: ReactNode }[];
   samples?: ReactNode;
 };
 
 export function UpdateAnnouncement({
-  fields, edit, tools, chapter, source, lobby, changes, observationStats, lineups, samples,
+  fields, edit, tools, chapter, source, lobby, changes, observationStats, impact, lineups, samples,
 }: UpdateAnnouncementProps) {
   const highlights = fields.highlights.filter(row => row.text.trim());
   const observations = fields.environment.filter(line => line.trim());
   const showObservation = observations.length > 0 || !!observationStats || !!edit;
   const showLineups = lineups.length > 0 || !!fields.lineupIntro.trim() || !!edit;
-  const hasDetails = showObservation || showLineups || !!samples;
+  const hasDetails = showObservation || !!impact || showLineups || !!samples;
   const sections = [
     ...(changes ? [{ anchor: "patch-changes", label: "改动明细" }] : []),
     ...(showObservation && (!edit || observations.length || observationStats) ? [{ anchor: "patch-environment", label: "环境观察" }] : []),
+    ...(impact ? [{ anchor: "patch-impact", label: "改动前后" }] : []),
     ...(samples ? [{ anchor: "eight-board-samples", label: "八级棋盘实测" }] : []),
     ...(showLineups && (!edit || lineups.length || fields.lineupIntro.trim()) ? [{ anchor: "patch-recommendations", label: "阵容观察" }] : []),
   ];
@@ -58,6 +60,7 @@ export function UpdateAnnouncement({
           {observationStats}
           {observations.map((line, index) => <p key={index}>{line}</p>)}
         </section>}
+        {impact}
         {showLineups && <section className="patch-board-observation patch-recommendations" id="patch-recommendations">
           <div className="patch-editable-heading"><h3>阵容观察</h3>{edit?.("lineup")}</div>
           {fields.lineupIntro.trim() && <p className="patch-lineup-intro">{fields.lineupIntro}</p>}

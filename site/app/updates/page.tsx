@@ -14,7 +14,12 @@ import familyData from "@/data/guide-family-stats.json";
 import { findPatchObjects, patchGuideImpactLabels, type PatchReference } from "@/domain/patch-reference";
 import { readablePatchIntroduction } from "@/domain/patch-recommendations";
 import { recommendationBoardTitle } from "@/domain/guide-families";
-import type { GuideFamilyBatch } from "@/domain/guide-family-stats";
+import { currentFamilyBatch, guideFamilyRows, type GuideFamilyBatch } from "@/domain/guide-family-stats";
+import { patchComparisons } from "@/domain/patch-impact";
+import type { CompTrendHistory } from "@/domain/comp-trends";
+import { rankLabel, normalizeRank } from "@/domain/rank-scope.mjs";
+import trendData from "@/data/comp-trends.json";
+import { PatchImpact } from "./PatchImpact";
 import { sectionTeams } from "@/domain/document-flow";
 import { guideLink, guideRoster, readingNotes } from "@/domain/guide-reading";
 import { currentPatchRecommendations } from "@/server/patch-recommendations";
@@ -205,7 +210,20 @@ export default async function VersionUpdates({ searchParams }: { searchParams: P
       </div>
     </div> }];
   });
+  const followUp = sameBuild && patch?.build === currentPatch.build && currentFamilyBatch(familyStats, season.id, currentPatch)
+    ? patchComparisons(trendData as CompTrendHistory, currentPatch) : [];
+  const impactFrom = versionUpdateLink(current.id, { query: q, category, anchor: "patch-impact" });
+  const tracked = followUp.flatMap(row => {
+    if (!impacts.some(record => record.sectionId === row.sectionId && (!record.teamId || record.teamId === row.teamId)) ||
+        familyStats.isolatedBindings?.some(item => String(item.clusterId) === row.clusterId)) return [];
+    const guide = samePublication?.sections.find(section => section.id === row.sectionId);
+    if (!guide) return [];
+    const binding = guideFamilyRows(familyStats, season.id, guide.id, sectionTeams(guide), { includeTrendOnly: true })
+      .find(({ stat }) => stat.teamId === row.teamId && String(stat.clusterId) === row.clusterId);
+    return binding ? [{ ...row, title: binding.stat.name, href: guideLink(guide.id, binding.team.id, impactFrom) }] : [];
+  });
   const content: UpdateAnnouncementProps = {
+    impact: tracked.length > 0 && <PatchImpact rows={tracked} rank={rankLabel(normalizeRank(currentPatch.tierFilter))} />,
     fields, source, lineups,
     chapter: current.chapter && <DocumentView section={
       current.chapter === intro ? readablePatchIntroduction(current.chapter, recommendation?.summary) : current.chapter
