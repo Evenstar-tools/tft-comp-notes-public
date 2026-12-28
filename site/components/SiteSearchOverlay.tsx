@@ -81,7 +81,14 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
       restoredSearchKey.current = saved?.query.trim() ? `${saved.query.trim()}\0${saved.exclude ?? ""}` : null;
       if (saved || !inline) setVisit(saved);
     }
-    readHistory();
+    const early = inline ? input.current?.closest<HTMLElement & {
+      takeFindSearch?: () => { query: string; submitted: boolean } | undefined;
+    }>(".task-page")?.takeFindSearch?.() : undefined;
+    if (early) {
+      refine({ query: early.query, exclude: undefined, includeSeven: undefined,
+        submission: early.submitted && early.query.trim() ? { attempt: ++attempt.current } : undefined });
+      if (document.activeElement === document.body) input.current?.focus({ preventScroll: true });
+    } else readHistory();
     window.addEventListener("popstate", readHistory);
     window.addEventListener("pageshow", readHistory);
     return () => {

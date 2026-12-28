@@ -7,9 +7,11 @@ import { withSite } from "./support/server.mjs";
 
 test("首屏脚本未到时，第一次打开站内搜索和输入阵容都能保留", async t => {
   await withSite(t, "first-search", async site => {
-    for (const overlay of [true, false]) {
-      const page = await site.newPage(overlay ? "header" : "guides", {
-        viewport: overlay ? { width: 1366, height: 768 } : { width: 390, height: 844 },
+    for (const entry of ["header", "guides", "find", "find-submit"]) {
+      const overlay = entry === "header";
+      const standalone = entry.startsWith("find");
+      const page = await site.newPage(entry, {
+        viewport: overlay || entry === "find" ? { width: 1366, height: 768 } : { width: 390, height: 844 },
       });
       const { promise, resolve } = Promise.withResolvers();
       await page.route("**/_next/static/**/*.js*", async route => {
@@ -18,17 +20,20 @@ test("首屏脚本未到时，第一次打开站内搜索和输入阵容都能�
       });
       const query = "兔牛史密奇";
       const dialog = page.getByRole("dialog", { name: "站内搜索" });
-      const field = overlay ? dialog.getByRole("searchbox") : page.getByRole("searchbox", { name: "搜索阵容" });
+      const field = overlay ? dialog.getByRole("searchbox") : standalone ? page.locator(".site-search-page").getByRole("searchbox")
+        : page.getByRole("searchbox", { name: "搜索阵容" });
       try {
-        await page.goto(overlay ? "/" : "/?sort=category", { waitUntil: "commit" });
+        await page.goto(overlay ? "/" : standalone ? "/find" : "/?sort=category", { waitUntil: "commit" });
         if (overlay) await page.getByRole("button", { name: "站内搜索" }).click();
         await field.fill(query);
+        if (entry === "find-submit") await field.press("Enter");
       } finally {
         resolve();
       }
       const scope = overlay ? dialog : page;
       await scope.locator('a[href*="/guides/jazz-pyke-aurora?team=lv9-smeech"]:visible').first().waitFor();
       assert.equal(await field.inputValue(), query);
+      if (standalone) assert.equal(new URL(page.url()).searchParams.get("q"), query);
       assert.ok(await field.evaluate(node => document.activeElement === node));
       if (overlay) {
         await field.press("Escape");
