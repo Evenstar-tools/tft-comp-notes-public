@@ -1,10 +1,65 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+// Public snapshots restore the query before the separately loaded roster arrives.
+async function checkShortReturn(site) {
+  const manifest = JSON.parse(await readFile(new URL("../../.next/react-loadable-manifest.json", import.meta.url), "utf8"));
+  const board = Object.entries(manifest).find(([name]) => name.endsWith(" -> ./GuideCardBoard"));
+  const chunk = board?.[1].files.find(path => path.endsWith(".js"));
+  assert.ok(chunk, "需要拦住真实的阵容棋盘分包");
+  const page = await site.newPage("short-return", { viewport: { width: 320, height: 720 } });
+  await goto(page, "/");
+  const input = page.getByRole("searchbox", { name: "搜索阵容" });
+  await input.fill("爵士狐狸");
+  const result = page.locator('a.guide-result-main[href*="/guides/choreo-ahri?team=lv8-flex"]').first();
+  const roster = result.locator(".guide-card-board");
+  await roster.waitFor();
+
+  for (const manual of [false, true]) {
+    const top = await result.evaluate(link => {
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      return link.getBoundingClientRect().top;
+    });
+    await result.click();
+    const back = page.getByRole("link", { name: "返回阵容列表", exact: true });
+    await back.waitFor();
+    const gate = Promise.withResolvers();
+    const file = "**/_next/" + chunk;
+    await page.route(file, async route => { await gate.promise; await route.continue(); });
+    await page.route(url => url.pathname === "/" && url.searchParams.has("q"),
+      route => route.continue({ url: site.origin + "/" }), { times: 1 });
+    let expected = top;
+    try {
+      await back.click({ noWaitAfter: true });
+      await page.waitForFunction(() => document.activeElement?.matches("a.guide-result-main"));
+      // Let the initial scroll and its animation frame finish before unblocking the board.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await roster.count(), 0);
+      assert.ok(await result.evaluate(el => el.getBoundingClientRect().top) > top + 1);
+      if (manual) {
+        await page.mouse.wheel(0, -100);
+        await page.waitForFunction(() => window.scrollY === 0);
+        expected = await result.evaluate(el => el.getBoundingClientRect().top);
+      }
+    } finally {
+      gate.resolve();
+    }
+    await roster.waitFor();
+    await page.unroute(file);
+    await page.waitForFunction(expected => {
+      const link = document.activeElement;
+      return link?.matches(".guide-result-main") && Math.abs(link.getBoundingClientRect().top - expected) <= 1;
+    }, expected);
+    assert.equal(await input.inputValue(), "爵士狐狸");
+  }
+}
+
 test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢出", async t => {
   await withSite(t, "mobile", async site => {
+    await checkShortReturn(site);
     const guest = await site.newPage("mobile-guest", { viewport: mobile });
     await goto(guest, "/");
     await guest.getByRole("main").getByRole("link", { name: "本版推荐", exact: true }).waitFor();
