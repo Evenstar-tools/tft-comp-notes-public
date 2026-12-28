@@ -15726,6 +15726,334 @@
       "mean": 4.63,
       "topFourRate": 0.46515151515151515,
       "winRate": 0.09393939393939393
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "kind": "core",
+        "coreRoster": [
+          "vladimir",
+          "thresh",
+          "garen",
+          "renata-glasc"
+        ],
+        "traits": {
+          "classical": 4,
+          "choreographer": 4
+        },
+        "traitTiers": {
+          "choreographer": [
+            "DA_Choreographer19_2",
+            "DA_Choreographer19_3",
+            "DA_Choreographer19_4"
+          ]
+        }
+      },
+      "roster": [
+        "ahri",
+        "garen",
+        "leona",
+        "nasus",
+        "nidalee",
+        "renata-glasc",
+        "swain",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "4 古典乐、3–5 编舞师 · 弗拉基米尔、锤石、盖伦、烈娜塔同场 · 不限结算人口、星级与装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Virtuosos19_2&trait=DA_Choreographer19_2%2CDA_Choreographer19_3%2CDA_Choreographer19_4&unit=DA_Vladimir19-1&unit=DA_Thresh19-1&unit=DA_Garen19-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        114,
+        107,
+        98,
+        113,
+        95,
+        104,
+        116,
+        79
+      ],
+      "games": 826,
+      "observedOn": "2026-12-28",
+      "mean": 4.38,
+      "topFourRate": 0.5230024213075061,
+      "winRate": 0.13801452784503632
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "teamId": "904fb1f9-7314-442e-bf60-58223de8e188",
+        "kind": "full",
+        "population": 8
+      },
+      "roster": [
+        "ahri",
+        "garen",
+        "leona",
+        "nasus",
+        "renata-glasc",
+        "swain",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Nasus19-1&unit=DA_RenataGlasc19-1&unit=DA_Swain19-1&unit=DA_Thresh19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        0,
+        4,
+        2,
+        4,
+        9,
+        12,
+        8
+      ],
+      "games": 39,
+      "observedOn": "2026-12-28",
+      "mean": 6.21,
+      "topFourRate": 0.15384615384615385,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "kind": "full",
+        "population": 9
+      },
+      "roster": [
+        "ahri",
+        "garen",
+        "leona",
+        "nasus",
+        "nidalee",
+        "renata-glasc",
+        "swain",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_19_Ahri-1&unit=DA_Garen19-1&unit=DA_Leona19-1&unit=DA_Nasus19-1&unit=DA_Nidalee19-1&unit=DA_RenataGlasc19-1&unit=DA_Swain19-1&unit=DA_Thresh19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        2,
+        4,
+        4,
+        4,
+        7,
+        0,
+        1,
+        0
+      ],
+      "games": 22,
+      "observedOn": "2026-12-28",
+      "mean": 3.64,
+      "topFourRate": 0.6363636363636364,
+      "winRate": 0.09090909090909091
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "teamId": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+        "kind": "full",
+        "population": 9
+      },
+      "roster": [
+        "garen",
+        "k-sante",
+        "mel",
+        "nasus",
+        "nidalee",
+        "nunu-willump",
+        "renata-glasc",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Garen19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Nidalee19-1&unit=DA_Nunu19-1&unit=DA_RenataGlasc19-1&unit=DA_Thresh19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        2,
+        9,
+        9,
+        3,
+        6,
+        4,
+        0,
+        0
+      ],
+      "games": 33,
+      "observedOn": "2026-12-28",
+      "mean": 3.42,
+      "topFourRate": 0.696969696969697,
+      "winRate": 0.06060606060606061
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "kind": "core",
+        "teamId": "904fb1f9-7314-442e-bf60-58223de8e188",
+        "population": 8,
+        "coreRoster": [
+          "vladimir",
+          "thresh",
+          "garen",
+          "renata-glasc"
+        ],
+        "traits": {
+          "classical": 4,
+          "choreographer": 3
+        },
+        "traitTiers": {
+          "choreographer": [
+            "DA_Choreographer19_2",
+            "DA_Choreographer19_3",
+            "DA_Choreographer19_4"
+          ]
+        }
+      },
+      "roster": [
+        "ahri",
+        "garen",
+        "leona",
+        "nasus",
+        "renata-glasc",
+        "swain",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 8,
+      "sampleScope": "8级结算 · 弗拉基米尔、锤石、盖伦、烈娜塔同场 · 四古典、至少三编舞 · 无重复棋子，纹章与人口装不限",
+      "sampleNote": "核心分层 · 四古典、至少三编舞",
+      "detailOnly": true,
+      "promotionCore": true,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=8&duplicate_unit_count=0&trait=DA_Virtuosos19_2&trait=DA_Choreographer19_2%2CDA_Choreographer19_3%2CDA_Choreographer19_4&unit=DA_Vladimir19-1&unit=DA_Thresh19-1&unit=DA_Garen19-1&unit=DA_RenataGlasc19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        3,
+        6,
+        11,
+        22,
+        38,
+        72,
+        58
+      ],
+      "games": 210,
+      "observedOn": "2026-12-28",
+      "mean": 6.54,
+      "topFourRate": 0.09523809523809523,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "kind": "core",
+        "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "population": 9,
+        "coreRoster": [
+          "vladimir",
+          "thresh",
+          "garen",
+          "renata-glasc",
+          "ahri"
+        ],
+        "traits": {
+          "classical": 4,
+          "choreographer": 4
+        },
+        "traitTiers": {
+          "choreographer": [
+            "DA_Choreographer19_3",
+            "DA_Choreographer19_4"
+          ]
+        }
+      },
+      "roster": [
+        "ahri",
+        "garen",
+        "leona",
+        "nasus",
+        "nidalee",
+        "renata-glasc",
+        "swain",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 弗拉基米尔、锤石、盖伦、烈娜塔同场 · 阿狸在场，四古典、至少四编舞 · 无重复棋子，纹章与人口装不限",
+      "sampleNote": "四古典、4–5 编舞，带阿狸",
+      "detailOnly": true,
+      "promotionCore": true,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_Virtuosos19_2&trait=DA_Choreographer19_3%2CDA_Choreographer19_4&unit=DA_Vladimir19-1&unit=DA_Thresh19-1&unit=DA_Garen19-1&unit=DA_RenataGlasc19-1&unit=DA_19_Ahri-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        9,
+        14,
+        24,
+        25,
+        20,
+        14,
+        10,
+        5
+      ],
+      "games": 121,
+      "observedOn": "2026-12-28",
+      "mean": 4.16,
+      "topFourRate": 0.5950413223140496,
+      "winRate": 0.0743801652892562
+    },
+    {
+      "sectionId": "classical-vladimir",
+      "conditions": {
+        "kind": "core",
+        "teamId": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+        "population": 9,
+        "coreRoster": [
+          "vladimir",
+          "thresh",
+          "garen",
+          "renata-glasc",
+          "mel",
+          "nunu-willump"
+        ],
+        "traits": {
+          "classical": 4,
+          "choreographer": 3
+        }
+      },
+      "roster": [
+        "garen",
+        "k-sante",
+        "mel",
+        "nasus",
+        "nidalee",
+        "nunu-willump",
+        "renata-glasc",
+        "thresh",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 弗拉基米尔、锤石、盖伦、烈娜塔同场 · 梅尔、努努同场，四古典、三编舞 · 无重复棋子，纹章与人口装不限",
+      "sampleNote": "四古典、三编舞，带梅尔努努",
+      "detailOnly": true,
+      "promotionCore": true,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_Virtuosos19_2&trait=DA_Choreographer19_2&unit=DA_Vladimir19-1&unit=DA_Thresh19-1&unit=DA_Garen19-1&unit=DA_RenataGlasc19-1&unit=DA_Mel19-1&unit=DA_Nunu19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        6,
+        13,
+        11,
+        11,
+        12,
+        7,
+        6,
+        2
+      ],
+      "games": 68,
+      "observedOn": "2026-12-28",
+      "mean": 3.96,
+      "topFourRate": 0.6029411764705882,
+      "winRate": 0.08823529411764706
     }
   ],
   "renataNasusReference": {

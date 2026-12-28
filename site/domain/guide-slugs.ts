@@ -403,6 +403,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a7407a4a-b5cc-486a-877e-cfd52c2379e7": "lv9-illbeats",
     "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
   } },
+  "classical-vladimir": { slug: "classical-vladimir", searchAliases: {
+    "lv9": ["四古典吸血鬼", "古典吸血鬼", "编舞吸血鬼", "四编舞吸血鬼", "古典编舞弗拉基米尔"],
+    "lv8": ["三编舞吸血鬼"],
+    "lv9-mel-nunu": ["梅尔努努", "梅尔努努吸血鬼"],
+  }, boards: {
+    "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7": "lv9",
+    "904fb1f9-7314-442e-bf60-58223de8e188": "lv8",
+    "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6": "lv9-mel-nunu",
+  } },
   "arcanist-taliyah-vladimir": { slug: "arcanist-taliyah-vladimir", searchAliases: { "lv8": ["隆吸水", "法师编舞岩雀吸血鬼", "法师编舞师岩雀吸血鬼"], "lv9-nidalee": ["隆吸水九级"] }, boards: {
     "14d668d4-7d3a-4445-a5b5-bfcfc6aa555b": "lv8",
     "1c4768e0-686a-495f-96f4-cda4348c8fdc": "lv9-nidalee",
