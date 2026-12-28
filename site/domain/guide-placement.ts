@@ -78,6 +78,7 @@ export interface PlacementRecord {
     };
     units?: SampleUnit[];
     equippedCarry?: string | [string, string];
+    roleItemFilter?: { unitId: string; mode: "requiredEmblem" | "exclude"; itemIds: string[] };
     carryLoadout?: { unitId: string; includeItems: string[]; excludeItems: string[] };
     augmentId?: string;
   };
@@ -192,6 +193,10 @@ export type PlacementRating = PlacementRecord & {
 
 export function fixedBoardPlacementDetail(rating: PlacementRating): PlacementRating {
   const kind = placementEvidenceKind(rating);
+  // Only the detail view may recover rates from 50+ fixed-board finishes. Rankings still use batch.minGames.
+  if (kind === "fixed" && rating.games < 50) {
+    return { ...rating, mean: undefined, topFourRate: undefined, winRate: undefined, tone: "limited" };
+  }
   if (rating.mean !== undefined || (kind !== "fixed" && !(rating.promotionCore && rating.detailOnly && kind === "core"))) return rating;
   const result = tierPerformance(rating.placementCounts);
   if (!result || result.games !== rating.games) return rating;
@@ -318,6 +323,7 @@ export function findPlacement(batch: PlacementBatch, roster: string[], populatio
   const candidates = batch.records.filter(matches).sort((a, b) =>
     Number(!!a.referencesAugment) - Number(!!b.referencesAugment) ||
     preferredCore(b) - preferredCore(a) ||
+    Number(!!a.detailOnly) - Number(!!b.detailOnly) ||
     (board?.preferBoundCore ? Number(isApprovedSystemSample(b)) - Number(isApprovedSystemSample(a)) : 0) ||
     Number(a.conditions?.kind === "core") - Number(b.conditions?.kind === "core"));
   const fresh = candidates.filter(entry => !entry.sourcePeriod);

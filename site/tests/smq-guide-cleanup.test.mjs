@@ -397,16 +397,17 @@ test("K/DA Seraphine ranks with both stars and any gear while the independent fe
   assert.equal(sample(3, 3, false)?.games, record.games);
 });
 
-test("K/DA Seraphine live core sample accepts any star while the feature keeps her emblem", () => {
+test("K/DA Seraphine counts three items including her emblem at any star", () => {
   const team = board(guide("0367"), "0094");
   const batch = json("../data/guide-placement.json");
   const live = row => !row.sourcePeriod && !row.windowHours;
   const record = batch.records.find(row => live(row) && row.systemSample && row.conditions?.teamId === team.id);
-  const feature = batch.records.find(row => live(row) && row.featureOf?.teamId === team.id);
+  const feature = batch.records.find(row => live(row) && row.detailOnly && row.conditions?.teamId === team.id && row.sampleLabel?.includes("装数不限"));
+  assert.equal(new URL(record.url).searchParams.get("sf[0][and][0][unit_item_unique]"), "DA_Seraphine19_Indie-1&DA_KDA19_Emblem-1");
   assert.deepEqual(record.conditions.coreRoster, ["seraphine"]);
-  assert.equal(record.conditions.units, undefined);
-  assert.deepEqual(new URL(record.url).searchParams.getAll("unit"), ["DA_Seraphine19_Indie-1"]);
-  assert.deepEqual(feature.conditions.units, [{ unitId: "seraphine", items: 3, itemIds: ["emblem-k-da"] }]);
+  assert.equal(feature.conditions.units, undefined);
+  assert.deepEqual(new URL(record.url).searchParams.getAll("unit"), ["DA_Seraphine19_Indie-1_.*_3"]);
+  assert.deepEqual(record.conditions.units, [{ unitId: "seraphine", items: 3, itemIds: ["emblem-k-da"] }]);
   assert.equal(new URL(feature.url).searchParams.get("sf[0][and][0][unit_item_unique]"), "DA_Seraphine19_Indie-1&DA_KDA19_Emblem-1");
   const sample = stars => {
     const pieces = team.pieces.map(piece => piece.unitId === "seraphine" ? { ...piece, stars } : piece);
