@@ -5,6 +5,9 @@ import { cohortWindowDays, normalizeRank } from "./rank-scope.mjs";
 
 export type GearBuildCohort = { queue: "PBE" | "1100"; patch: string; bPatch?: string; rank?: string; windowDays: number };
 
+export const minGearBuildGames = 100;
+export const maxLockedGearItems = 2;
+
 const lookupSeason = lookup.set.replace(/^TFTSet(\d+)$/, "s$1");
 const unitIds: Readonly<Record<string, string>> = lookup.units;
 

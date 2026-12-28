@@ -1,3 +1,4 @@
+import { minGearBuildGames } from "./gear-build-source.ts";
 import snapshot from "../data/guide-item-builds.json" with { type: "json" };
 import { missingIngredients, type GuideBuild } from "./guide-equipment.ts";
 
@@ -8,11 +9,11 @@ export const conditionalGearSource = {
   patch: snapshot.patch,
   date: snapshot.date,
   windowDays: snapshot.windowDays,
-  minGames: 100,
+  minGames: minGearBuildGames,
 };
 
 export const conditionalGearItemNames: Readonly<Record<string, string>> = snapshot.itemNames;
-export const maxLockedGearItems = 2;
+export { maxLockedGearItems } from "./gear-build-source.ts";
 
 function includesLockedItems(build: Pick<GuideBuild, "items">, itemIds: readonly string[]) {
   return build.items.length === 3 && itemIds.every(id => build.items.includes(id));

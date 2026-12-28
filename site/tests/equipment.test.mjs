@@ -9,7 +9,7 @@ import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
 import { statPeriodLabel } from "../domain/stat-periods.ts";
 import { itemGuideOrigin, itemLink } from "../domain/links.ts";
-import { splitGearIndex } from "../scripts/prepare-gear-index.mjs";
+import { completedGearIds, splitGearIndex } from "../scripts/prepare-gear-index.mjs";
 
 const { items, units } = JSON.parse(readFileSync(new URL("../data/season.json", import.meta.url), "utf8"));
 const catalog = new Map(items.map(item => [item.id, item]));
@@ -73,6 +73,12 @@ test("密银黎明和光明蓝霸符可以二选一，独立海克斯要求仍�
 
 test("装备首页只带默认装备，按需分组无遗漏且不改变英雄原始样本", () => {
   const load = name => JSON.parse(readFileSync(new URL("../data/" + name + ".json", import.meta.url), "utf8"));
+  const items = load("season").items;
+  const references = load("item-reference").items;
+  const completed = completedGearIds(items, references);
+  assert.deepEqual(completed, items.filter(item => item.category === "completed" && references[item.id]?.pbeId)
+    .map(item => [references[item.id].pbeId, item.id]));
+  assert.ok(completed.some(([, id]) => id === "TFT_Item_ThiefsGloves"));
   const standard = load("item-wearers");
   const special = load("special-item-wearers");
   const emblems = load("emblem-stats").emblems;
