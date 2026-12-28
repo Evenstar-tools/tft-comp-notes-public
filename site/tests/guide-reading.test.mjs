@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { guideTraitCounts, guideActionSummary, primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
+import { guideTraitCounts, guideActionSummary, recommendationGuideAdvice, primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
 import { directoryCards } from "../domain/guide-directory.ts";
 import { resolveGuideSectionId } from "../domain/guide-slugs.ts";
 import { displayGuideName, displayTraitNames } from "../domain/trait-names.mjs";
@@ -1053,6 +1053,36 @@ test("the publishing queue skips historic authoring material and keeps actual up
   assert.equal(isEditorialSection({ ...updates, title:"阵容编辑示例（待填）" }),true);
   assert.equal(isEditorialSection({ ...updates, title:"四古典烬 · 旧棋盘存档" }),true);
   assert.equal(isEditorialSection({ ...updates, title:"四古典烬" }),false);
+});
+
+test("推荐开局取同路线摘要，节奏看过渡盘，不把上限盘换人说两遍", () => {
+  const eight = { id: "eight", name: "八级", pieces: [], notes: "先来梅尔时走这盘，阿狸和前排两星再存钱上九。" };
+  const nine = { id: "nine", name: "九级", pieces: [], notes: "上九后先解锁史密奇。史密奇换妮蔻。" };
+  const section = { primaryTeamId: eight.id, summaryBlockId: "intro",
+    blocks: [{ type: "text", id: "intro", text: "梅尔来得早、法装多时，八级搜阿狸配梅尔开双法。" }] };
+  const phases = [eight, nine].map(team => ({ team, text: "", label: team.name }));
+  assert.deepEqual(recommendationGuideAdvice(section, nine, phases), {
+    timing: "梅尔来得早、法装多。", upgrade: "八级搜阿狸配梅尔开双法。阿狸和前排两星再存钱上九。",
+  });
+  assert.deepEqual(recommendationGuideAdvice(section, nine, []), { timing: "", upgrade: undefined });
+  assert.equal(recommendationGuideAdvice({ ...section, ownerOpening: "" }, nine, phases).timing, "");
+});
+
+test("推荐保留站主文案，优先同路线阶段说明，正文只取对应棋盘的完整操作", () => {
+  const team = { id: "main", name: "八级", pieces: [], notes: "薇恩换韦鲁斯。" };
+  const stage = { id: "roll", name: "七级", pieces: [], notes: "旧版站位。" };
+  const phases = [{ team: stage, text: "", label: stage.name }];
+  const section = { primaryTeamId: team.id, ownerOpening: "能合无尽。",
+    reroll: { stages: [{ teamId: stage.id, notes: "能合无尽。七级追德莱文和布隆三星。" }] },
+    blocks: [{ type: "text", id: "other-note", text: "五级追三星。", boardIds: ["other"] },
+      { type: "text", id: "main-note", text: "七八级先稳血，稳住再存钱上九；后面换人。", boardIds: ["main"] }] };
+  assert.deepEqual(recommendationGuideAdvice(section, team, phases), {
+    timing: "能合无尽。", upgrade: "七级追德莱文和布隆三星。",
+  });
+  assert.deepEqual(recommendationGuideAdvice(section, team, [], "连胜再玩。"), {
+    timing: "连胜再玩。", upgrade: "七八级先稳血，稳住再存钱上九。",
+  });
+  assert.equal(recommendationGuideAdvice(section, { ...team, ownerNotes: "" }, []).upgrade, undefined);
 });
 
 test("board summaries preserve substitution conditions and never cut a sentence in half", () => {

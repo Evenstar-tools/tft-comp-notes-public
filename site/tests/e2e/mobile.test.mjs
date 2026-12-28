@@ -28,8 +28,21 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await guest.getByRole("link", { name: "返回阵容列表", exact: true }).click();
     await zoe.waitFor();
     await guest.getByRole("searchbox", { name: "搜索阵容" }).fill("七海之歌佐伊");
-    await guest.locator('.guide-sections > .reader-list a.guide-result-main[href^="/guides/ocean-zoe?"]').first().waitFor();
+    const result = guest.locator('.guide-sections > .reader-list a.guide-result-main[href^="/guides/ocean-zoe?"]').first();
+    await result.waitFor();
     assert.equal(await cold.count(), 0);
+    const top = await result.evaluate(link => {
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      return link.getBoundingClientRect().top;
+    });
+    await result.click();
+    await guest.getByRole("link", { name: "返回阵容列表", exact: true }).click();
+    await result.waitFor();
+    await guest.waitForFunction(expected => {
+      const link = document.activeElement;
+      return link?.matches(".guide-result-main") && Math.abs(link.getBoundingClientRect().top - expected) <= 1;
+    }, top);
+    assert.equal(await guest.getByRole("searchbox", { name: "搜索阵容" }).inputValue(), "七海之歌佐伊");
     await guest.getByRole("searchbox", { name: "搜索阵容" }).clear();
     const archive = guest.getByRole("navigation", { name: "攻略分类" });
     await archive.getByRole("link", { name: "英雄强化", exact: true }).click();
