@@ -1,6 +1,7 @@
 import type { ContentBlock, Section } from "./document";
 import type { Piece, Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
+import { guideCopyKey } from "./guide-copy.ts";
 import { rerollRoute } from "./reroll-stages.ts";
 import { boardPopulation, traitCounts } from "./team.ts";
 import medley from "../data/medley-groups.json" with { type: "json" };
@@ -620,6 +621,42 @@ export function guideActionSummary(raw?: string, max = 72) {
     summary += sentence;
   }
   return summary;
+}
+
+// Board notes describe the position on screen. Entry conditions belong to the
+// route, and the next roll or level decision often lives on an earlier board.
+export function recommendationGuideAdvice(section: Section, team: Team, phases: RouteStep[], note = "") {
+  const level = boardLevel(section, team);
+  const earlier = phases.flatMap(({ team: board }) =>
+    board && board.id !== team.id && boardLevel(section, board) < level ? [board] : []
+  ).sort((a, b) => boardLevel(section, b) - boardLevel(section, a));
+  const primary = primaryBoardId(section);
+  const shared = team.id === primary || earlier.some(board => board.id === primary);
+  const summary = shared ? sourceSummary(section) : undefined;
+  const boards = [...earlier, team];
+  const notes = boards.map(board => board.ownerNotes ??
+    section.reroll?.stages.find(stage => stage.teamId === board.id)?.notes ?? board.notes);
+  const entry = /来得[早多]|早来|开局|前期|起手|散件|能合|连胜|过渡|打工|再走|就走|别硬|不硬|才玩|才走|还没来/;
+  const action = /搜|追|存钱|攒钱|(?:升|上)[五六七八九十5-9](?!星|后|\d)|转阵|改走/;
+  const first = (raw?: string) => guideActionSummary(raw?.split(/(?<=[。！？])|；/, 1)[0], 60);
+  const authored = note || (shared ? section.ownerOpening : undefined);
+  const opening = authored ?? [summary, ...notes].map(first).find(text => entry.test(text)) ?? "";
+  // A conditional lead-in can include the first roll in the same sentence.
+  const split = authored === undefined && opening.match(/^(.+?)时，([五六七八九十\d]+级(?:先)?[搜找].+)$/);
+  const timing = split ? split[1] + "。" : opening;
+  const seen = new Set([...sentences(opening), timing, split ? split[2] : ""].map(guideCopyKey));
+  function rhythm(raw?: string) {
+    const text = guideActionSummary(raw?.split("；", 1)[0], 60);
+    const distinct = sentences(text).filter(line => !seen.has(guideCopyKey(line))).join("");
+    return action.test(distinct) ? distinct.replace(/([^。！？])$/, "$1。") : "";
+  }
+  const step = notes.map(rhythm).find(Boolean) || boards.flatMap(board =>
+    board.ownerNotes !== undefined ? [] : authoredParagraphs({ ...section, blocks: guideBody(section, board).current })
+      .filter(block => block.id !== section.summaryBlockId)
+      .map(block => rhythm(block.text))
+  ).find(Boolean);
+  const upgrade = split ? guideActionSummary(split[2] + (step ?? "").replace(/^[^。！？，]+时走这盘，/, ""), 60) : step;
+  return { timing, upgrade };
 }
 
 function parseRoles(lines: string[], team: Team, data: Season): GuideRole[] {

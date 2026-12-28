@@ -75,8 +75,18 @@ export function HomeGuidePosition() {
         else if (!fold.open) focus = fold.querySelector("summary");
       }
       if (saved && card.closest("details:not([open])") && Number.isFinite(saved.scroll)) window.scrollTo({ top: saved.scroll, behavior: "instant" });
-      else if (saved) window.scrollBy({ top: card.getBoundingClientRect().top - saved.top, behavior: "instant" });
-      else card.scrollIntoView({ block: "start" });
+      else if (saved) {
+        const align = () => window.scrollBy({ top: card.getBoundingClientRect().top - saved.top, behavior: "instant" });
+        align();
+        // Hydration can briefly shorten a one-result page and clamp scrollY.
+        // Retry only a missed position, before the user scrolls or navigates.
+        if (Math.abs(card.getBoundingClientRect().top - saved.top) > 1) {
+          const clamped = window.scrollY;
+          frame = requestAnimationFrame(() => {
+            if (card.isConnected && currentPage() === current && window.scrollY === clamped) align();
+          });
+        }
+      } else card.scrollIntoView({ block: "start" });
       focus?.focus({ preventScroll: true });
     }
 

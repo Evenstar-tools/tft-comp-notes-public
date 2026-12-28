@@ -15,7 +15,7 @@ import { guideStatsPortraitIds } from "@/domain/guide-stats-portraits";
 import { carryMinGames, guideCarryRows } from "@/domain/guide-carry-stats";
 import { sectionTeams } from "@/domain/document-flow";
 import { boardTitle, groupGuides, type GuideFamily } from "@/domain/guide-families";
-import { boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, repeatsFormationLabel, sourceSummary, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
+import { boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideFacets, guideLink, guidePlaystyle, guideRollLevel, guideRoster, guideRoute, guideStrategyLabel, guideTitleWithoutPlaystyle, matchingGear, parseGuideFilters, primaryFirst, readingNotes, recommendationGuideAdvice, repeatsFormationLabel, sourceSummary, type GuideFilters, type GuideSearchScope, type GuideSort } from "@/domain/guide-reading";
 import { authoredDirectoryRoute, authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "@/domain/reroll-stages";
 import { activeHomeRecommendationOverrides, patchRecommendationLabels, recommendationCardCopy, type PatchRecommendation, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
@@ -1209,11 +1209,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       date: sharedCore.date, sampleNote: sharedCore.sampleNote, sampleScope: [sharedCore.patch, sharedCore.sampleScope].filter(Boolean).join(" · "),
     } : rating;
     const notes = readingNotes(section, team, data);
-    const primary = entry.teams[0]?.id === team.id;
-    const [original, short] = shortOpenings[guideTitleWithoutPlaystyle(section.title, entry.playstyle)] ?? [];
     const advice = decision?.status === "recommended" || decision?.status === "conditional" ? decision.note.trim() : "";
-    const authoredOpening = displayOpening(notes.opening);
-    const opening = advice || (primary && authoredOpening.trim() === original ? short : homeOpening(authoredOpening, rating.name));
     const roles = notes.roles;
     const roster = guideRoster(team, data, roles);
     const lineup: RecommendationCard["avatars"] = roster.map(({ unit, role }) => ({
@@ -1272,21 +1268,22 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const matchesBoard = (copy: { sectionId: string; teamId: string }) => copy.sectionId === section.id && copy.teamId === team.id;
     const selectedCopy = webSelections.has(`${section.id}:${team.id}`) ? cardCopies?.selected.find(matchesBoard) : undefined;
     const copy = recommendationCardCopy(decision, cardCopies?.authored.find(matchesBoard), selectedCopy);
-    const derived = copy.timing === undefined && copy.upgrade === undefined
-      ? guideActionSummary(team.ownerNotes ?? team.notes, 60) : "";
-    const upgrade = copy.upgrade ?? (derived && derived !== opening ? derived : undefined);
+    // Keep the two fields independent when the owner edits or clears just one.
+    const fallback = copy.timing === undefined && copy.upgrade === undefined
+      ? recommendationGuideAdvice(section, team, route, advice) : undefined;
+    const timing = copy.timing ?? fallback?.timing;
+    const upgrade = copy.upgrade ?? fallback?.upgrade;
     const manualCopy = !dataMode || dataMode === "auto"
       ? releases.home?.fields.recommendations?.find(matchesBoard) : undefined;
-    const timing = copy.timing ?? (upgrade && derived ? displayOpening(opening) : undefined);
     return {
       group, tier: dataTier ?? decision?.tier, dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
       rise: !systemCore && shownRating === rating ? overviewFamilies?.[familyId]?.rise : undefined,
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
-      coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(opening),
-      timing: manualCopy?.timing || (team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayTraitNames(timing)),
-      upgrade: manualCopy?.upgrade || (team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade)),
+      coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(advice),
+      timing: manualCopy?.timing ?? (team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayOpening(timing)),
+      upgrade: manualCopy?.upgrade ?? (team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade)),
       entryTeamId: group !== "featured" && !oceanGraves && !webSelections.has(`${section.id}:${team.id}`) && (!needle || exact?.namedFamily)
         ? rerollEntryTeamId(section, mergedAnchor?.id ?? team.id) : undefined,
       stages: [...stages.values()],
