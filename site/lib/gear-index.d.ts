@@ -9,3 +9,8 @@ declare module "*/.gear-index/index.json" {
   };
   export default index;
 }
+
+declare module "*/.gear-index/completed.json" {
+  const items: [string, string][];
+  export default items;
+}

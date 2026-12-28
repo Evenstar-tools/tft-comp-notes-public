@@ -28,10 +28,19 @@ export function splitGearIndex(standard, special, specialItems, emblems) {
   return { index, chunks };
 }
 
+// The live unit endpoint only needs completed item IDs, never the season or item descriptions.
+export function completedGearIds(items, references) {
+  return items.flatMap(({ category, id }) => {
+    const source = references[id]?.pbeId;
+    return category === "completed" && source ? [[source, id]] : [];
+  });
+}
+
 export async function prepareGearIndex() {
   const read = async name => JSON.parse(await readFile("data/" + name + ".json", "utf8"));
-  const [standard, special, equipment, emblemStats] = await Promise.all([
+  const [standard, special, equipment, emblemStats, season, references] = await Promise.all([
     read("item-wearers"), read("special-item-wearers"), read("special-equipment"), read("emblem-stats"),
+    read("season"), read("item-reference"),
   ]);
   const { index, chunks } = splitGearIndex(standard, special, equipment.items, emblemStats.emblems);
   await mkdir(".gear-index/chunks", { recursive: true });
@@ -41,5 +50,6 @@ export async function prepareGearIndex() {
     if (json !== await readFile(path, "utf8").catch(() => undefined)) await writeFile(path, json, "utf8");
   }
   await Promise.all(Object.entries(chunks).map(([key, data]) => emit("chunks/" + key, data)));
+  await emit("completed", completedGearIds(season.items, references.items));
   await emit("index", index);
 }

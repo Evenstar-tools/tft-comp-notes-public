@@ -149,6 +149,10 @@ export function snapshot(request, env, guides, searches, redirects, url = new UR
       return "/_tft/source/"+(params.get("packed")==="1"?"packed-":"uses-")+item+".json";
     if (pathname==="/api/hero-guides" && params.size===1 && unit && /^[\w-]+$/.test(unit))
       return "/_tft/source/hero-"+unit+".json";
+    if (pathname === "/api/guides/compare" && !params.size) return "/_tft/compare.json";
+    if (pathname === "/editor" && params.size === 1 && params.get("import") === "roster") {
+      return "/_tft/read/tools/roster.html";
+    }
     // The public editor reads combo inputs in the browser. In particular,
     // team and copy must still reach the legacy owner redirect.
     if (pathname === "/editor" && [...params.keys()].every(key =>
@@ -192,6 +196,12 @@ export function snapshot(request, env, guides, searches, redirects, url = new UR
   if (pathname.startsWith("/guides/") && params.getAll("from").length === 1) params.delete("from");
   if (pathname === "/combos") return "/_tft/read/tools/combos.html";
   if (pathname === "/" && publicOnly) {
+    // Opening a compact list row lives in browser history. Keep the actual URL unchanged.
+    if (params.get("layout") === "compact" && params.getAll("layout").length === 1 &&
+        params.getAll("peek").length === 1 && /^[\w-]{1,160}$/.test(params.get("peek"))) {
+      params.delete("peek");
+      if (params.getAll("stage").length === 1 && /^[\w-]{1,80}$/.test(params.get("stage"))) params.delete("stage");
+    }
     dropLibraryFilters(params);
     // GuideList applies these filters from the address bar using its history navigation logic.
     for (const key of browserFilters) {

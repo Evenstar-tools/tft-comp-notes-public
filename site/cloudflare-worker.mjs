@@ -42,7 +42,7 @@ export default {
         const asset = await env.ASSETS.fetch(new URL(path, request.url).href);
         if (asset.ok) {
           const headers = new Headers(asset.headers);
-          headers.set("Cache-Control", path.endsWith("/session.json") ? "no-store" : "private, no-cache");
+          headers.set("Cache-Control", (path === "/_tft/session.json" || path === "/_tft/compare.json") ? "no-store" : "private, no-cache");
           headers.set("Vary", "Accept, RSC, Cookie");
           headers.set("Content-Type", path.endsWith(".json") ? "application/json; charset=utf-8" : "text/html; charset=utf-8");
           return new Response(request.method === "HEAD" ? null : asset.body, { headers });

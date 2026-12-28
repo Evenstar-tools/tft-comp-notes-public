@@ -221,6 +221,26 @@ test("only the public editor shell accepts browser-owned combo parameters", () =
   assert.equal(lookup(editor, {}, {DATABASE_URL: "configured"}), undefined);
 });
 
+test("visitor comparison, roster preview and compact returns reuse only the matching public reads", () => {
+  const editor = "/editor?import=roster";
+  const preview = "/?sort=category&layout=compact&peek=sample-block-0407";
+  const compare = "/api/guides/compare";
+  for (const [path, asset] of [[editor, "/_tft/read/tools/roster.html"], [compare, "/_tft/compare.json"],
+    [preview, "/_tft/read/home/archive.html"], [preview + "&stage=lv8", "/_tft/read/home/archive.html"]]) {
+    assert.equal(lookup(path), asset);
+    assert.equal(lookup(path + (path.includes("?") ? "&" : "?") + "rum_ignore=1", { method: "HEAD" }), asset);
+    assert.equal(lookup(path, { method: "POST" }), undefined);
+    assert.equal(lookup(path, { headers: { authorization: "owner" } }), undefined);
+    assert.equal(lookup(path, { headers: { rsc: "1" } }), undefined);
+    assert.equal(lookup(path, {}, { OWNER_SESSION_SECRET: "configured" }), undefined);
+  }
+  for (const path of [editor + "&team=x", editor + "&copy=x", editor + "&import=roster", "/editor?import=other",
+    compare + "?edition=other", compare + "?_rsc=a", preview + "&peek=b", preview + "&stage=a&stage=b",
+    preview + "&ownerEdit=1", "/?layout=compact&peek=..%2Fx", "/?peek=x", "/?layout=compact&stage=x"]) {
+    assert.equal(lookup(path), undefined, path);
+  }
+});
+
 test("actions, Flight, unrecognized and server-dependent parameters still reach the app", () => {
   for (const headers of [{ authorization: "test" }, { rsc: "1" }, { "next-router-state-tree": "[]" },
     { "next-action": "a" }, { accept: "text/x-component" }]) assert.equal(lookup("/", { headers }), undefined);

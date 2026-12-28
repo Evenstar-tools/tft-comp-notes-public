@@ -1,14 +1,11 @@
 import source from "@/data/conditional-gear-unit-ids.json";
-import references from "@/data/item-reference.json";
-import season from "@/data/season.json";
+import completed from "@/.gear-index/completed.json";
 import type { HeroItemSample } from "@/domain/hero-insights";
-import { conditionalGearSource, maxLockedGearItems, remainingGearRows } from "@/domain/conditional-gear";
-import { gearBuildCohort, gearBuildUnit, type GearBuildCohort } from "@/domain/gear-build-source";
+import { gearBuildCohort, gearBuildUnit, maxLockedGearItems, minGearBuildGames as minGames, type GearBuildCohort } from "@/domain/gear-build-source";
 
 const upstream = "https://api-hc.metatft.com/tft-explorer-api/unit_builds/";
 const explorer = "https://www.metatft.com/explorer";
 const unitStats = "https://api-hc.metatft.com/tft-stat-api/";
-const minGames = conditionalGearSource.minGames;
 const limit = 600;
 const maximumBytes = 512 * 1024;
 const cacheMilliseconds = 5 * 60 * 1000;
@@ -24,16 +21,13 @@ function cohortFilters({ queue, patch, bPatch, rank, windowDays }: GearBuildCoho
   };
 }
 
-const referenceItems: Readonly<Record<string, { pbeId?: string }>> = references.items;
 const gameItems = new Map<string, string>();
 const singleGameItems = new Map<string, string>();
-for (const item of season.items) {
-  const sourceId = referenceItems[item.id]?.pbeId;
+for (const [sourceId, itemId] of completed) {
   // The extra items from Thief's Gloves are rolled, so its three slots
   // do not offer the player two further item decisions.
-  if (!sourceId || item.category !== "completed") continue;
-  singleGameItems.set(sourceId, item.id);
-  if (item.id !== "TFT_Item_ThiefsGloves") gameItems.set(sourceId, item.id);
+  singleGameItems.set(sourceId, itemId);
+  if (itemId !== "TFT_Item_ThiefsGloves") gameItems.set(sourceId, itemId);
 }
 const sourceItems = new Map([...gameItems].map(([sourceId, itemId]) => [itemId, sourceId]));
 
@@ -149,7 +143,7 @@ async function loadCohort(unitApi: string, stars: GearQuery["stars"], cohort: Ge
 export async function conditionalGearBuilds({ unitApi, stars, lockedItems, cohort, showSmallSamples }: GearQuery) {
   const { builds, asOf } = await loadCohort(unitApi, stars, cohort);
   const rows = lockedItems.length
-    ? remainingGearRows(builds, lockedItems)
+    ? (await import("@/domain/conditional-gear")).remainingGearRows(builds, lockedItems)
     : builds.filter(build => showSmallSamples || build.games >= minGames).slice(0, 3);
   const sourceQuery = new URLSearchParams({
     ...cohortFilters(cohort), tab: "builds", set: source.set,

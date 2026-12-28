@@ -61,8 +61,10 @@ try {
     experimental: { disableDevRegistry: true, disableExperimentalWarning: true, watch: false, showInteractiveDevSession: false },
   });
   await save("/api/guides/catalog", "catalog.json");
+  await save("/api/guides/compare", "compare.json");
   await save("/guides/notes-preview-00000000","read/created.html");
   await save("/editor", "read/tools/editor.html");
+  await save("/editor?import=roster", "read/tools/roster.html");
   await save("/api/session", "session.json");
   await save("/api/trait-guides", "trait-guides.json");
   const updates = await save("/updates", "read/tools/updates.html");
