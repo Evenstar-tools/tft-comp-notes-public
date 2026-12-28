@@ -32198,6 +32198,534 @@
       }
     },
     {
+      "id": "smeech-tf-mundo",
+      "title": "史特多95",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "smeech-tf-mundo-entry",
+          "type": "text",
+          "text": "羊刀、肉装开局能打连胜，升九还有钱搜牌，再玩史特多。八级已经要大搜保命，就别硬冲九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "羊刀、肉装开局能打连胜，升九还有钱搜牌，再玩史特多。八级已经要大搜保命，就别硬冲九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-credit",
+          "type": "text",
+          "text": "B站：桃子别烦我",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "桃子别烦我",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-plan",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-early",
+          "type": "bullet",
+          "text": "前期用两星战士带无尽，肉装先给奎桑提。卡莎两星后拿羊刀打工，多留一张，换装备时还能开 K/DA。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前期用两星战士带无尽，肉装先给奎桑提。卡莎两星后拿羊刀打工，多留一张，换装备时还能开 K/DA。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-kda",
+          "type": "bullet",
+          "text": "九级把乌鸦和梅尔一起摆上去。卡莎、蕾欧娜至少一张两星，凑够 3 星 K/DA，才能同时开出 9 个非唯一羁绊。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级把乌鸦和梅尔一起摆上去。卡莎、蕾欧娜至少一张两星，凑够 3 星 K/DA，才能同时开出 9 个非唯一羁绊。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-swap",
+          "type": "bullet",
+          "text": "买到史密奇再下乌鸦和梅尔，换上史密奇和努努。羊刀给卡牌，蒙多接肉装，留蕾欧娜开双经纪人。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "买到史密奇再下乌鸦和梅尔，换上史密奇和努努。羊刀给卡牌，蒙多接肉装，留蕾欧娜开双经纪人。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-items",
+          "type": "bullet",
+          "text": "优先给史密奇做无尽，没夜刃就补饮血或正义。史密奇送的舞者或迅击鼓手纹章给卡牌，最后一格留给法强装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "优先给史密奇做无尽，没夜刃就补饮血或正义。史密奇送的舞者或迅击鼓手纹章给卡牌，最后一格留给法强装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 史特多成型\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 史特多成型\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear-lv9-unlock",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 解锁史密奇\n主C：卡莎。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 解锁史密奇\n主C：卡莎。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear-lv10-zeri",
+          "type": "text",
+          "text": "棋盘配装 · 十级 · 补泽丽\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 十级 · 补泽丽\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。"
+              }
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "name": "九级 · 史特多成型",
+        "category": "高费阵容",
+        "notes": "九级先搜两星史密奇和蒙多。史密奇还一星就继续搜，别急着上十。",
+        "revision": 1,
+        "updatedAt": "2026-12-28T06:54:57.356Z",
+        "sectionId": "smeech-tf-mundo",
+        "posterFormat": "full",
+        "pieces": [
+          {
+            "instanceId": "67a36e13-ffa6-4389-ba31-75ae9ac16469",
+            "unitId": "galio",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "36ebf2be-e042-4576-99a6-ac1e3a50ac07",
+            "unitId": "k-sante",
+            "position": 2,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "30b3d491-4b24-4ddc-babc-5ea9ee3cf711",
+            "unitId": "leona",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpectralGauntlet"
+            ]
+          },
+          {
+            "instanceId": "08f99c62-409d-494d-8c09-d882364cac2d",
+            "unitId": "dr-mundo",
+            "position": 5,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_DragonsClaw"
+            ]
+          },
+          {
+            "instanceId": "32d4dcfc-60b4-4a01-923d-08c7f97e29d7",
+            "unitId": "bard",
+            "position": 21,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "ac26cb71-c309-4a85-9ca6-81e053a812a2",
+            "unitId": "kai-sa",
+            "position": 22,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "f4f4a851-aca3-46bc-85ba-376abc94dfa1",
+            "unitId": "nunu-willump",
+            "position": 23,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "4e2c5165-3695-45ff-934f-e1e99df2ec9a",
+            "unitId": "twisted-fate",
+            "position": 26,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "fad1ba3b-ce04-40be-a926-b1737d4f3d90",
+            "unitId": "smeech",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_Bloodthirster"
+            ]
+          }
+        ]
+      },
+      "teams": [
+        {
+          "id": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+          "name": "九级 · 史特多成型",
+          "category": "高费阵容",
+          "notes": "九级先搜两星史密奇和蒙多。史密奇还一星就继续搜，别急着上十。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T06:54:57.356Z",
+          "sectionId": "smeech-tf-mundo",
+          "posterFormat": "full",
+          "pieces": [
+            {
+              "instanceId": "67a36e13-ffa6-4389-ba31-75ae9ac16469",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "36ebf2be-e042-4576-99a6-ac1e3a50ac07",
+              "unitId": "k-sante",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "30b3d491-4b24-4ddc-babc-5ea9ee3cf711",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "08f99c62-409d-494d-8c09-d882364cac2d",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_DragonsClaw"
+              ]
+            },
+            {
+              "instanceId": "32d4dcfc-60b4-4a01-923d-08c7f97e29d7",
+              "unitId": "bard",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ac26cb71-c309-4a85-9ca6-81e053a812a2",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f4f4a851-aca3-46bc-85ba-376abc94dfa1",
+              "unitId": "nunu-willump",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "4e2c5165-3695-45ff-934f-e1e99df2ec9a",
+              "unitId": "twisted-fate",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "fad1ba3b-ce04-40be-a926-b1737d4f3d90",
+              "unitId": "smeech",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Bloodthirster"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ac208916-cca6-48f2-b5d2-5e1f1ea086b1",
+          "name": "九级 · 解锁史密奇",
+          "category": "高费阵容",
+          "notes": "没卡牌先上德莱文配卡莎开花式，或上吉格斯配巴德开迅击鼓手。卡莎和蕾欧娜都一星时，优先搜两星卡莎。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T06:54:57.356Z",
+          "sectionId": "smeech-tf-mundo",
+          "posterFormat": "full",
+          "pieces": [
+            {
+              "instanceId": "24895abb-4e0b-4afa-9b8b-98ffca182072",
+              "unitId": "leona",
+              "position": 1,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "001c4168-bb8c-4646-a409-1cfa92168a77",
+              "unitId": "swain",
+              "position": 2,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "0f84d721-9c2e-4b08-a3db-134f6280db1f",
+              "unitId": "galio",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "cb1b6eed-bedb-4cc5-8fa6-3820b370b06a",
+              "unitId": "k-sante",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "014f1b34-810e-4f25-9742-176e37982f82",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_DragonsClaw"
+              ]
+            },
+            {
+              "instanceId": "3b50db33-e3cb-41be-9a75-8156e9ea2a16",
+              "unitId": "mel",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "20c32805-7aff-4a5a-9adc-e5eaee9602bf",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "e8ba05b8-b83b-4c6a-bf86-cb21dfb20f9f",
+              "unitId": "bard",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b4075e22-c474-49f0-889a-63b215a3392b",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "boardRole": "stage",
+          "guideOnly": true
+        },
+        {
+          "id": "0111221e-8cbb-4c89-9897-b8cc3b98c26c",
+          "name": "十级 · 补泽丽",
+          "category": "高费阵容",
+          "notes": "两星史密奇和蒙多能稳住再上十。泽丽和巴德开双迅击鼓手，多余的物理装给泽丽。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T06:54:57.356Z",
+          "sectionId": "smeech-tf-mundo",
+          "posterFormat": "full",
+          "pieces": [
+            {
+              "instanceId": "0c445951-a490-4640-b5b1-f71e38ac2061",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f6f5448f-e9ce-4bb3-98f0-9c32392797f8",
+              "unitId": "k-sante",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6dc24a66-1e44-4736-8449-5963df718f29",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "2ba310e4-96fc-490a-9275-c8bb3bad69b1",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_DragonsClaw"
+              ]
+            },
+            {
+              "instanceId": "2b40be77-b0e0-427b-83c5-3d78a8e0ff8c",
+              "unitId": "bard",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8046bd3a-bd98-4cf9-bedb-ebbd9c736103",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e6ce3a0f-a1f8-491c-b210-5c7d30f21f80",
+              "unitId": "nunu-willump",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "ac6d50b5-1d30-4f17-84e4-90394e7c1616",
+              "unitId": "zeri",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ea488825-5223-4f84-9928-6fb9efb566e0",
+              "unitId": "twisted-fate",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "25df880e-158c-4d13-81d6-aa732964a1bb",
+              "unitId": "smeech",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Bloodthirster"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ],
+      "primaryTeamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+      "stageTeamIds": [
+        "ac208916-cca6-48f2-b5d2-5e1f1ea086b1",
+        "0111221e-8cbb-4c89-9897-b8cc3b98c26c"
+      ],
+      "summaryBlockId": "smeech-tf-mundo-entry",
+      "webStageStats": {
+        "ac208916-cca6-48f2-b5d2-5e1f1ea086b1": false
+      }
+    },
+    {
       "id": "sample-block-1180",
       "title": "探戈爵士卡牌",
       "category": "高费阵容",

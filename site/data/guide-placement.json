@@ -3943,6 +3943,363 @@
       "winRate": 0.09337394624509321
     },
     {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "kind": "core",
+        "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "coreRoster": [
+          "smeech",
+          "dr-mundo",
+          "twisted-fate"
+        ],
+        "traits": {
+          "manager": 2
+        },
+        "traitTiers": {
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
+        }
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate"
+      ],
+      "population": 9,
+      "sampleScope": "至少 2 经纪人 · 史密奇、蒙多、崔斯特同场 · 不限结算人口、星级与装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Manager19_1%2CDA_Manager19_2%2CDA_Manager19_3&unit=DA_Smeech19-1&unit=DA_DrMundo19-1&unit=DA_TwistedFate19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        843,
+        235,
+        180,
+        166,
+        134,
+        175,
+        166,
+        136
+      ],
+      "games": 2035,
+      "observedOn": "2026-12-28",
+      "mean": 3.19,
+      "topFourRate": 0.6997542997542997,
+      "winRate": 0.41425061425061427
+    },
+    {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "kind": "full",
+        "population": 9
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_DrMundo19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kaisa19-1&unit=DA_Leona19-1&unit=DA_Nunu19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "games": 0,
+      "observedOn": "2026-12-28"
+    },
+    {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "kind": "core",
+        "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "coreRoster": [
+          "smeech",
+          "dr-mundo",
+          "twisted-fate"
+        ],
+        "traits": {
+          "manager": 2
+        },
+        "traitTiers": {
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
+        },
+        "population": 9
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 至少 2 经纪人 · 史密奇、蒙多、崔斯特同场 · 无重复棋子 · 不限星级与装备",
+      "detailOnly": true,
+      "promotionCore": true,
+      "sampleNote": "核心分层 · 至少 2 经纪人，史密奇、蒙多、崔斯特同场",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_Manager19_1%2CDA_Manager19_2%2CDA_Manager19_3&unit=DA_Smeech19-1&unit=DA_DrMundo19-1&unit=DA_TwistedFate19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        55,
+        45,
+        66,
+        72,
+        72,
+        123,
+        119,
+        92
+      ],
+      "games": 644,
+      "observedOn": "2026-12-28",
+      "mean": 5.12,
+      "topFourRate": 0.3695652173913043,
+      "winRate": 0.08540372670807453
+    },
+    {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "teamId": "0111221e-8cbb-4c89-9897-b8cc3b98c26c",
+        "kind": "full",
+        "population": 10
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate",
+        "zeri"
+      ],
+      "population": 10,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_DrMundo19-1&unit=DA_Galio19-1&unit=DA_KSante19-1&unit=DA_Kaisa19-1&unit=DA_Leona19-1&unit=DA_Nunu19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&unit=DA_Zeri19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        3,
+        5,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "games": 9,
+      "observedOn": "2026-12-28",
+      "mean": 2.11,
+      "topFourRate": 0.8888888888888888,
+      "winRate": 0.3333333333333333
+    },
+    {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "kind": "core",
+        "teamId": "0111221e-8cbb-4c89-9897-b8cc3b98c26c",
+        "coreRoster": [
+          "smeech",
+          "dr-mundo",
+          "twisted-fate",
+          "zeri"
+        ],
+        "traits": {
+          "manager": 2
+        },
+        "traitTiers": {
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
+        },
+        "population": 10
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate",
+        "zeri"
+      ],
+      "population": 10,
+      "sampleScope": "10级结算 · 至少 2 经纪人 · 史密奇、蒙多、崔斯特、泽丽同场 · 无重复棋子 · 不限星级与装备",
+      "detailOnly": true,
+      "promotionCore": true,
+      "sampleNote": "核心分层 · 至少 2 经纪人，史密奇、蒙多、崔斯特、泽丽同场",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=10&duplicate_unit_count=0&trait=DA_Manager19_1%2CDA_Manager19_2%2CDA_Manager19_3&unit=DA_Smeech19-1&unit=DA_DrMundo19-1&unit=DA_TwistedFate19-1&unit=DA_Zeri19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        132,
+        44,
+        32,
+        18,
+        9,
+        5,
+        4,
+        1
+      ],
+      "games": 245,
+      "observedOn": "2026-12-28",
+      "mean": 2.04,
+      "topFourRate": 0.9224489795918367,
+      "winRate": 0.5387755102040817
+    },
+    {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "kind": "core",
+        "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "coreRoster": [
+          "smeech",
+          "dr-mundo",
+          "twisted-fate"
+        ],
+        "traits": {
+          "manager": 2
+        },
+        "traitTiers": {
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
+        },
+        "population": 9,
+        "units": [
+          {
+            "unitId": "smeech",
+            "stars": 1,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 至少 2 经纪人 · 史密奇、蒙多、崔斯特同场 · 无重复棋子 · 史密奇 1 星三件装",
+      "detailOnly": true,
+      "sampleLabel": "九级 · 1星史密奇三件装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_Manager19_1%2CDA_Manager19_2%2CDA_Manager19_3&unit=DA_Smeech19-1_1_3&unit=DA_DrMundo19-1&unit=DA_TwistedFate19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        1,
+        0,
+        6,
+        11,
+        17,
+        20,
+        16,
+        13
+      ],
+      "games": 84,
+      "observedOn": "2026-12-28",
+      "mean": 5.76,
+      "topFourRate": 0.21428571428571427,
+      "winRate": 0.011904761904761904
+    },
+    {
+      "sectionId": "smeech-tf-mundo",
+      "conditions": {
+        "kind": "core",
+        "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "coreRoster": [
+          "smeech",
+          "dr-mundo",
+          "twisted-fate"
+        ],
+        "traits": {
+          "manager": 2
+        },
+        "traitTiers": {
+          "manager": [
+            "DA_Manager19_1",
+            "DA_Manager19_2",
+            "DA_Manager19_3"
+          ]
+        },
+        "population": 9,
+        "units": [
+          {
+            "unitId": "smeech",
+            "stars": 2,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "bard",
+        "dr-mundo",
+        "galio",
+        "k-sante",
+        "kai-sa",
+        "leona",
+        "nunu-willump",
+        "smeech",
+        "twisted-fate"
+      ],
+      "population": 9,
+      "sampleScope": "9级结算 · 至少 2 经纪人 · 史密奇、蒙多、崔斯特同场 · 无重复棋子 · 史密奇 2 星三件装",
+      "detailOnly": true,
+      "sampleLabel": "九级 · 2星史密奇三件装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_Manager19_1%2CDA_Manager19_2%2CDA_Manager19_3&unit=DA_Smeech19-1_2_3&unit=DA_DrMundo19-1&unit=DA_TwistedFate19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        37,
+        27,
+        28,
+        31,
+        16,
+        36,
+        27,
+        10
+      ],
+      "games": 212,
+      "observedOn": "2026-12-28",
+      "mean": 4.08,
+      "topFourRate": 0.5801886792452831,
+      "winRate": 0.17452830188679244
+    },
+    {
       "sectionId": "sample-block-1180",
       "conditions": {
         "kind": "core",

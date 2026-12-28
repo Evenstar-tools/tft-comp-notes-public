@@ -750,3 +750,16 @@ test("header core fallback stays on >=100-game full-population core samples and 
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, promotionCore: true }), 100), undefined);
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, sourcePeriod: { patch: "19.1b", window: "历史" } }), 100), undefined);
 });
+
+test("史特多保留同级解锁盘入口，结算只对照九级成型与十级泽丽", () => {
+  const section = publication.sections.find(section => section.id === "smeech-tf-mundo");
+  const teams = sectionTeams(section);
+  const [setup, main, upper] = ["lv9-unlock", "lv9", "lv10-zeri"].map(slug => resolveBoardTeamId(section.id, slug));
+  const entry = guideMainTeam(section, teams);
+  assert.equal(entry.id, main);
+  for (const selected of teams) {
+    const steps = guideSystemPhases(teams, entry, selected, [], section);
+    assert.deepEqual(steps.map(step => step.team.id), [setup, main, upper]);
+  }
+  assert.deepEqual(guidePromotionRows(teams, () => undefined, placement, { section }).map(row => row.board.id), [upper, main]);
+});
