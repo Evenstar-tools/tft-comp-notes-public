@@ -6,6 +6,12 @@ export const guideSearchKey = (line: string) => line.normalize("NFKC").toLowerCa
 const key = guideSearchKey;
 export const searchQueryLimit = 300;
 
+// A complete hero name or nickname takes priority over a partial match in another alias.
+export function exactGuideUnits(units: Season["units"], query: string) {
+  const term = guideSearchKey(query);
+  return term ? units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name) === term)) : [];
+}
+
 // Nicknames written on a web guide open its default board.
 export function guideBoardBySearchAlias<T extends Pick<Team, "id">>(sectionId: string, boards: readonly T[], query: string, guideAliases: readonly string[] = []) {
   const term = key(query);

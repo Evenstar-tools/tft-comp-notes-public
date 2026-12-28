@@ -166,7 +166,8 @@ export function CompTrendChart({ curves, metric, raw, focus, onFocus, onToggle, 
           (labelY > height / 2 ? "calc(-100% - 12px)" : "12px") + ")" }}>
       {selected.name}　{formatTrendMetric(marked, metric)}
     </div>}
-    {times.length === 1 && <span className="trend-first">{raw ? "仅一次采样" : "仅一天数据"}，暂无走势</span>}
+    {times.length === 1 && !raw && curves.some(curve => curve.readings.length > 1) &&
+      <span className="trend-first">仅一天数据，切到分时查看</span>}
     {curves.map((curve, i) => <button type="button" key={curve.id}
       className="trend-end" aria-label={"查看" + curve.name + "走势"} title={curve.name}
       data-dim={!!focus && focus !== curve.id} data-lit={focus === curve.id}

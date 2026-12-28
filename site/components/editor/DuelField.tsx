@@ -76,8 +76,10 @@ export function DuelField({ frame, step, animate, focus, only, editing, moving, 
       const castable = !!spell && !!piece && side !== focus.side;
       const marked = landing && spell?.landing === cell;
       const covered = !!piece && !!spell && spell.hits.includes(piece);
+      const movable = moving && side === focus.side && piece !== focus;
       const label = (side === "ally" ? "我方" : "敌方") + (unit?.name ?? (piece ? piece.unitId : "空格")) +
         (editing ? " · " : " · 全盘") + "第" + (1 + Math.floor(local / 7)) + "排第" + (1 + local % 7) + "格" +
+        (movable ? (piece ? " · 可换位" : " · 可移动到这里") : moving && piece === focus ? " · 取消换位" : "") +
         (next ? " · 选中棋子的下一格" : "") + (marked ? " · 当前落点" : landing ? " · 可选闪烁落点" : "") +
         (covered ? " · 在技能范围内" : piece && spell?.grazes.includes(piece) ? " · 扫线擦边" : "") + (castable ? " · 可指定目标" : "");
       return <button key={cell} type="button" className="duel-cell" data-side={side}
@@ -85,7 +87,7 @@ export function DuelField({ frame, step, animate, focus, only, editing, moving, 
         data-landing={landing ? (marked ? "active" : "open") : undefined}
         data-aim={castable || undefined}
         data-selected={piece === focus || undefined} data-target={piece && targets.includes(piece) || undefined}
-        data-movable={moving && side === focus.side && piece !== focus || undefined}
+        data-movable={movable || undefined}
         style={{ left: xPercent(x), top: yPercent(y), ...size }}
         title={label} aria-label={label} tabIndex={spell ? (landing || castable ? 0 : -1) : (piece || (moving && side === focus.side) ? 0 : -1)}
         aria-pressed={spell ? (landing ? marked : castable ? piece === spell.target && spell.aimed : undefined) :
