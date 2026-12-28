@@ -3,6 +3,8 @@ import { checkedSheet, mergeSheet, needsSample, sameSheet } from "../domain/pilo
 import { checkCreated } from "./authored.mjs";
 import { planCreatedSample, createdSampleStatements } from "./created-sample.mjs";
 import { queryFor } from "./sample.mjs";
+import { transfer } from "./inbox.mjs";
+import { addToSheet } from "../domain/owner-topics.ts";
 
 const conflict=()=>new Problem(409,"其他窗口或部署已更新，请比对两版后再保存。");
 const key=(bucket,id)=>"$."+bucket+'."'+id+'"';
@@ -56,16 +58,23 @@ export async function manageSave(db,ctx,input,meta) {
   const {board:b,story,path,original,active}=ctx;
   const {scope,operation,revision,action,target}=input;
   const restoring=action==="restore", draft=action==="draft";
+  if(input.topic&&!draft)throw new Problem(400,"选题只能先存为草稿。");
   if(scope!==b.scope||!Number.isSafeInteger(revision)||revision<0||typeof operation!=="string"||
     !/^[a-f0-9-]{36}$/.test(operation)||!["publish","resolve","draft","restore"].includes(action)||
     (restoring&&(!Number.isSafeInteger(target)||target<0))) throw new Problem(400,"保存参数不正确。");
   const rev=revision+1;
-  const existing=async()=>db.prepare("SELECT rev,action,target,layout FROM edits WHERE scope=? AND operation=?").bind(scope,operation).first();
+  const existing=async()=>db.prepare(`SELECT e.rev,e.action,e.target,e.layout,t.uid,t.public_path,t.from_revision
+    FROM edits e LEFT JOIN owner_topics t ON t.edition=? AND t.board=? AND t.staged=e.rev
+    WHERE e.scope=? AND e.operation=?`).bind(b.edition,b.id,scope,operation).first();
   let layout;
   try{if(!restoring) layout=checkedSheet(input.layout,b.sheet,b.catalog);}
   catch(e){throw new Problem(400,e instanceof TypeError?"编辑内容无效。":e.message)}
   function repeat(old) {
     if(!old||old.rev!==rev||old.action!==action||old.target!==(target??null)||
+      (old.uid??undefined)!==input.topic?.uid||
+      (old.from_revision??undefined)!==input.topic?.revision||
+      (old.uid && (input.topic.field==="notes"?!old.public_path.endsWith(".layout.notes"):
+        !old.public_path.endsWith('."'+input.topic.field+'"'+(b.created?"":"[1]"))))||
       (!restoring&&old.layout!==JSON.stringify(layout))) throw conflict();
     return {version:rev,repeated:true};
   }
@@ -74,6 +83,14 @@ export async function manageSave(db,ctx,input,meta) {
   if(input.baseline!==b.baseline || ctx.clash&&action!=="resolve") throw conflict();
   const s=await manageState(db,ctx);
   if(s.revision!==revision||s.current.conflict&&action!=="resolve")throw conflict();
+  const topic=input.topic?await transfer(db,b,input.topic,"补充变阵"):null;
+  if(topic){
+    if(s.draft?.conflict||s.current.conflict)throw conflict();
+    let expected;
+    try{expected=addToSheet((s.draft??s.current).layout,topic.field,topic.doc)}
+    catch(e){throw new Problem(400,e.message)}
+    if(!sameSheet(layout,expected))throw conflict();
+  }
   if(restoring){
     if(!target&&b.created)throw new Problem(400,"新建攻略只能恢复已发布的版本。");
     if(!target) layout=original;
@@ -107,9 +124,10 @@ export async function manageSave(db,ctx,input,meta) {
   const guard="EXISTS(SELECT 1 FROM edits WHERE scope=? AND rev=? AND operation=?)";
   const stmt=[db.prepare(`INSERT INTO edits(scope,rev,operation,action,source,layout,target,created)
     SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT MAX(rev) FROM edits WHERE scope=?),0)=?
-    AND COALESCE((SELECT json_extract(body,?) FROM feed WHERE edition=?),0)=?`)
+    AND COALESCE((SELECT json_extract(body,?) FROM feed WHERE edition=?),0)=?`+(topic?.guard??""))
     .bind(scope,rev,operation,action,JSON.stringify(draft?b.sheet:original),JSON.stringify(layout),target??null,Date.now(),
-      scope,revision,path+".rev",b.edition,story.rev)];
+      scope,revision,path+".rev",b.edition,story.rev,...topic?.params??[])];
+  if(topic)stmt.push(topic.bind(b,rev,"changes()=1 AND "+guard,[scope,rev,operation]));
   if(!draft){
     const args=[scope,rev,operation];
     // A pending collection may have finished since context() read this board.

@@ -23,7 +23,7 @@ export async function compile(ui = true) {
   const sources = ["admin", "guest"];
   if (ui) {
     const styles = await Promise.all(["app/globals.css", "app/interface.css", "app/guide-reading.css",
-      "app/season.css", "pilot/app.css", "pilot/inspector.css","pilot/authoring.css"].map(path => readFile(path, "utf8")));
+      "app/season.css", "pilot/app.css", "pilot/inspector.css","pilot/authoring.css","pilot/topics.css"].map(path => readFile(path, "utf8")));
     await writeFile(output + "/app.css", styles.join("\n").replace(/^@(import|source) .*?;$/gm, ""));
     await build({ ...shared, entryPoints: ["pilot/app.tsx"], outfile: output + "/app.js", jsx: "automatic" });
   }

@@ -14,5 +14,27 @@ CREATE TABLE IF NOT EXISTS authored (
 );
 CREATE TABLE IF NOT EXISTS collection (id TEXT PRIMARY KEY, edition TEXT NOT NULL, rev INTEGER NOT NULL, query TEXT NOT NULL, due INTEGER NOT NULL, attempt INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS collection_due ON collection(due);
+CREATE TABLE IF NOT EXISTS owner_topics (
+  uid TEXT PRIMARY KEY, edition TEXT NOT NULL, build TEXT NOT NULL, source TEXT NOT NULL,
+  revision INTEGER NOT NULL, updated INTEGER NOT NULL, doc TEXT NOT NULL,
+  board TEXT, staged INTEGER, from_revision INTEGER, public_path TEXT,
+  UNIQUE(edition, build, source)
+);
+CREATE INDEX IF NOT EXISTS topics_by_board ON owner_topics(edition, board, staged);
+CREATE TABLE IF NOT EXISTS topic_runs (
+  edition TEXT NOT NULL, build TEXT NOT NULL, channel TEXT NOT NULL,
+  stamp INTEGER NOT NULL, token TEXT NOT NULL, received INTEGER NOT NULL,
+  PRIMARY KEY(edition,build,channel)
+);
+CREATE TABLE IF NOT EXISTS topic_evidence (
+  uid TEXT NOT NULL REFERENCES owner_topics(uid), channel TEXT NOT NULL,
+  stamp INTEGER NOT NULL, received INTEGER NOT NULL, fresh INTEGER NOT NULL,
+  evidence TEXT NOT NULL, period TEXT, PRIMARY KEY(uid,channel,stamp)
+);
+CREATE INDEX IF NOT EXISTS evidence_by_batch ON topic_evidence(channel, stamp);
+CREATE TABLE IF NOT EXISTS topic_rechecks (
+  uid TEXT PRIMARY KEY REFERENCES owner_topics(uid), day TEXT NOT NULL,
+  due INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL, csrf TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, window INTEGER NOT NULL, n INTEGER NOT NULL);

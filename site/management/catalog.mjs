@@ -65,6 +65,16 @@ export async function writeBoards(dir) {
   const names=Object.fromEntries(season.units.map(u=>[u.id,u.name]));
   const aliases=Object.fromEntries(season.units.map(u=>[u.id,u.id.toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,20)]));
   const categories=["八级运营","高费阵容","慢搜阵容","连胜成型阵容","条件定阵阵容","纹章阵容"];
+  // Public refresh identifiers only. No management state or private reports in visitor assets.
+  const {patch}=meta;
+  const rank=[patch.tierFilter].flat().sort().join(",");
+  const latest=(await read("comp-trends")).batches.findLast(b=>b.build===patch.build&&b.patch===patch.label&&
+    b.rank===rank&&b.windowDays===patch.trendWindowDays);
+  const daily=(await read("stats-history")).find(h=>h.channel==="ranked"&&h.season+"-live"===patch.seasonId&&
+    h.rank===rank&&h.windowDays===patch.patchWindowDays&&h.id.startsWith("ranked-"+h.season+"-"+patch.label+"-"));
+  const reviewed=await read("lineup-discoveries").catch(error=>{if(error.code!=="ENOENT")throw error});
+  await save("refresh-window",{patch,daily:daily?.date,trend:latest?.id,at:latest?.capturedAt,
+    reviewed:reviewed?.build===patch.build&&reviewed.patch===patch.label?reviewed.asOf:undefined});
   await Promise.all([save("authoring",{catalog:catalog.rules,
     edition:meta.patch.seasonId,build:meta.patch.build,names,aliases,categories}),save("index",list),save("cohort",meta),
     ...Array.from(boards,([id,b])=>save("board-"+id,b))]);
