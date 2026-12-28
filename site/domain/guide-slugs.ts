@@ -371,6 +371,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "bf115920-cb06-4b4b-beaf-81a9895b16aa": "lv9-nidalee",
     "2b815c27-4f30-48a0-a5ee-9a9d08a6455c": "lv9-four-choreo",
   } },
+  "smeech-tf-mundo": { slug: "smeech-tf-mundo", searchAliases: {
+    "lv9": ["史特多", "史特多九五", "史密奇蒙多卡牌", "蒙多史密奇卡牌", "蒙多史米奇卡牌", "史密奇崔斯特蒙多", "桃子别烦我史特多"],
+    "lv9-unlock": ["史特多解锁", "史特多开史密奇"],
+    "lv10-zeri": ["史特多泽丽", "史特多补泽丽"],
+  }, boards: {
+    "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a": "lv9",
+    "ac208916-cca6-48f2-b5d2-5e1f1ea086b1": "lv9-unlock",
+    "0111221e-8cbb-4c89-9897-b8cc3b98c26c": "lv10-zeri",
+  } },
   "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"], "lv9-smeech-vlad": ["史密奇卡牌", "吸血鬼卡牌", "爵士史密奇卡牌", "崔斯特弗拉基米尔"] }, boards: {
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",
     "9294d9e9-bdbd-42c3-ae67-d1884a0198d6": "95-lv8",

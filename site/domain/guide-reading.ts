@@ -442,6 +442,11 @@ export function boardLevelWarning(section: Section, team: Team) {
   return `这张是 ${level}级${name}，现在放了 ${count} 个棋子。页面仍按 ${level}级显示，多出的按灵活位看待。确认无误再发布。`;
 }
 
+// 解锁留牌盘与同人口的实战盘都要能切换，但留牌盘不参与结算对照。
+export function isGuideSetupStage(board: Team) {
+  return board.guideOnly === true && board.boardRole === "stage";
+}
+
 export function guideBoardKind(section: Section, team: Team, primary: Team) {
   if (team.id === (section.ownerPrimaryTeamId ?? primary.id)) return "主阵";
   if (team.id === primary.id) return "变阵";
