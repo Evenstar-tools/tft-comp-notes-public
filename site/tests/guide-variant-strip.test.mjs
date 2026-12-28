@@ -59,6 +59,23 @@ test("Karthus enters the four-chase stage of his only route and keeps the eight-
   assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[swap, main]]);
 });
 
+test("a temporary Smeech unlock board stays selectable beside the level-nine finish without entering statistics", () => {
+  const section = publication.sections.find(section => section.id === "true-damage-95");
+  const teams = sectionTeams(section);
+  const [finish, setup] = ["lv9", "lv9-unlock"].map(slug => teams.find(board => board.id === resolveBoardTeamId(section.id, slug)));
+  assert.equal(guideMainTeam(section, teams).id, finish.id);
+  assert.equal(section.webStageStats[setup.id], false);
+  for (const current of [finish, setup]) {
+    const phases = guideSystemPhases(teams, finish, current, [], section);
+    assert.deepEqual(phases.map(step => step.team.id), [setup.id, finish.id]);
+  }
+  assert.deepEqual(guidePromotionRows(teams, () => undefined, placement, { section }), []);
+  const spare = setup.pieces.find(piece => piece.unitId === "kayn");
+  const upper = { ...finish, id: "level-10", name: "十级 · 补凯隐", pieces: [...finish.pieces, { ...spare, position: 0 }] };
+  const rows = guidePromotionRows([...teams, upper], () => undefined, placement, { section });
+  assert.deepEqual(rows.map(row => row.board.id), [upper.id, finish.id]);
+});
+
 test("the Ahri main board stays below its nine-level upgrade after a ten-unit override", () => {
   const section = publication.sections.find(section => section.id === "choreo-ahri-alune");
   const [main, upgrade] = sectionTeams(section);

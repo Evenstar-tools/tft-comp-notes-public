@@ -1,3 +1,4 @@
+import { unitLabel } from "@/data";
 import { BOARD_HEIGHT, BOARD_WIDTH, HEX_HEIGHT, HEX_WIDTH, hexPosition } from "@/domain/board-layout";
 import { boardInstruments } from "@/domain/board-instruments";
 import type { Section } from "@/domain/document";
@@ -158,7 +159,7 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
         c.clip();
         const image = images.get(member.unit.image);
         if (image) drawCover(c, image, x, top, w, h);
-        const name = unitNames[member.unit.name] ?? member.unit.name;
+        const name = unitNames[member.unit.name] ?? unitLabel(member.unit).base;
         const center = x + w / 2;
         c.textAlign = "center";
         c.textBaseline = "middle";
@@ -355,6 +356,12 @@ export async function guidePoster({ section, team, data, format = defaultPosterF
     const dateX = W - pad - c.measureText(date).width;
     c.fillStyle = muted;
     c.fillText(credit.label, pad, footerY);
+    font(c, 12.5, 700);
+    if (c.measureText(credit.name).width > dateX - nameX - 12) {
+      const afterName = block(c, credit.name, nameX, footerY, W - pad - nameX, 12.5, ink, 17, 700);
+      return block(c, date, pad, afterName + 2, inner, 12.5, muted, 17) + 10;
+    }
+    font(c, 12.5);
     c.fillText(date, dateX, footerY);
     return block(c, credit.name, nameX, footerY, dateX - nameX - 12, 12.5, ink, 17, 700) + 10;
   }

@@ -25613,11 +25613,11 @@
         {
           "id": "sample-block-classic-jazz-route",
           "type": "text",
-          "text": "解锁史密奇换下女枪或赛娜开三爵士，九级重点搜二星弗拉基米尔吃鸡。站位沿用锤石单顶中路、内瑟斯贴弗拉基米尔右侧、奎桑提左翼防切，对位经纪人整体右移。",
+          "text": "想要音乐制作人转或舞者转，先用史密奇换下女枪或赛娜。掉首枚前，场上、备战席和装备栏已有其中一枚，就只剩一个候选，无法控转。九级追两星弗拉基米尔，内瑟斯贴他右侧、奎桑提守左翼。",
           "elements": [
             {
               "text_run": {
-                "content": "解锁史密奇换下女枪或赛娜开三爵士，九级重点搜二星弗拉基米尔吃鸡。站位沿用锤石单顶中路、内瑟斯贴弗拉基米尔右侧、奎桑提左翼防切，对位经纪人整体右移。"
+                "content": "想要音乐制作人转或舞者转，先用史密奇换下女枪或赛娜。掉首枚前，场上、备战席和装备栏已有其中一枚，就只剩一个候选，无法控转。九级追两星弗拉基米尔，内瑟斯贴他右侧、奎桑提守左翼。"
               }
             }
           ]
@@ -25813,7 +25813,7 @@
           "id": "00000000-0000-4000-8000-000000000059",
           "name": "八级 · 四古典烬",
           "category": "待分类",
-          "notes": "八级先找两星锤石和烬。吸血鬼留双纳什配法爆，没解锁前先用烈娜塔。",
+          "notes": "九级控转，借女枪或赛娜开史密奇，买到就换下借牌。音乐制作人转和舞者转都没有，首枚就在这两种里随机出。八级先找两星锤石和烬，吸血鬼的双纳什和法爆先给烈娜塔。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0051",
@@ -25982,7 +25982,7 @@
           "id": "00000000-0000-4000-8000-000000000034",
           "name": "九级 · 补女枪（9羁绊开锁）",
           "category": "待分类",
-          "notes": "九级补女枪或赛娜开双制作人，检查史密奇解锁进度。",
+          "notes": "九级借女枪或赛娜开双制作人，看史密奇解锁栏。买到史密奇换下借牌，掉首枚纹章前别留双制作人。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0051",
@@ -26071,7 +26071,7 @@
           "id": "00000000-0000-4000-8000-000000001138",
           "name": "九级 · 三爵士史密奇",
           "category": "待分类",
-          "notes": "开出史密奇后可换下女枪，转三爵士。",
+          "notes": "控转先下女枪或赛娜，留卢锡安单挂制作人、史密奇单挂舞者。场上、备战席和装备栏都没有这两种转职，首枚就从两者中随机出。已有一种就控不住。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0051",
@@ -26426,7 +26426,7 @@
         "id": "00000000-0000-4000-8000-000000000059",
         "name": "八级 · 四古典烬",
         "category": "待分类",
-        "notes": "八级先找两星锤石和烬。吸血鬼留双纳什配法爆，没解锁前先用烈娜塔。",
+        "notes": "九级控转，借女枪或赛娜开史密奇，买到就换下借牌。音乐制作人转和舞者转都没有，首枚就在这两种里随机出。八级先找两星锤石和烬，吸血鬼的双纳什和法爆先给烈娜塔。",
         "revision": 2,
         "updatedAt": "2026-12-16T15:05:49.380Z",
         "sectionId": "sample-block-0051",
@@ -31102,11 +31102,11 @@
         {
           "id": "choreo-ahri-yuumi-entry",
           "type": "bullet",
-          "text": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级先补两星前排，悠米和阿狸有一张两星能稳血就存钱。",
+          "text": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级阿狸和悠米谁先两星谁主 C，前排扛不住就先搜盖伦和蕾欧娜。",
           "elements": [
             {
               "text_run": {
-                "content": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级先补两星前排，悠米和阿狸有一张两星能稳血就存钱。"
+                "content": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级阿狸和悠米谁先两星谁主 C，前排扛不住就先搜盖伦和蕾欧娜。"
               }
             }
           ]
@@ -31151,11 +31151,11 @@
         {
           "id": "yuumi-ahri-smeech-unlock",
           "type": "bullet",
-          "text": "阿狸或悠米两星、盖伦或蕾欧娜能扛住第一轮再上九。保留八级原班，临时上蒙多凑齐 9 个非唯一羁绊。买到史密奇后换下蒙多，开三爵士乐。",
+          "text": "阿狸和蕾欧娜合计至少三星开 K/DA。前排站稳再升九，八人不动，借蒙多开双经纪人，凑齐九个非唯一羁绊。买到史密奇换下蒙多，给他多余的战士装或偷偷。",
           "elements": [
             {
               "text_run": {
-                "content": "阿狸或悠米两星、盖伦或蕾欧娜能扛住第一轮再上九。保留八级原班，临时上蒙多凑齐 9 个非唯一羁绊。买到史密奇后换下蒙多，开三爵士乐。"
+                "content": "阿狸和蕾欧娜合计至少三星开 K/DA。前排站稳再升九，八人不动，借蒙多开双经纪人，凑齐九个非唯一羁绊。买到史密奇换下蒙多，给他多余的战士装或偷偷。"
               }
             }
           ]
@@ -31163,11 +31163,11 @@
         {
           "id": "yuumi-ahri-smeech-position",
           "type": "bullet",
-          "text": "史密奇站第二排侧翼，跟阿狸打同侧。没解锁时先留蒙多顶前排，别拆俄洛伊和悠米。",
+          "text": "原盘首枚可出音乐制作人、经纪人或舞者转。临时上伊泽瑞尔能排除制作人，但会少一层爵士乐。扣掉场上、备战席和装备栏已有的纹章，至少剩两种才能控转。史密奇站第二排侧翼，跟阿狸打同侧。",
           "elements": [
             {
               "text_run": {
-                "content": "史密奇站第二排侧翼，跟阿狸打同侧。没解锁时先留蒙多顶前排，别拆俄洛伊和悠米。"
+                "content": "原盘首枚可出音乐制作人、经纪人或舞者转。临时上伊泽瑞尔能排除制作人，但会少一层爵士乐。扣掉场上、备战席和装备栏已有的纹章，至少剩两种才能控转。史密奇站第二排侧翼，跟阿狸打同侧。"
               }
             }
           ]
@@ -31216,7 +31216,7 @@
           "id": "49735d82-74c9-4609-8d0b-828844efeba7",
           "name": "八级 · 猫咪狐狸",
           "category": "待分类",
-          "notes": "阿狸和悠米谁先两星谁主 C。前排扛不住，留在八级搜盖伦和蕾欧娜。",
+          "notes": "控转前，阿狸和蕾欧娜合计至少三星。九级借蒙多开史密奇，买到就换下蒙多。想要经纪人转或舞者转，用伊泽瑞尔临时换下卢锡安，掉首枚再换回。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "yuumi-ahri",
@@ -31296,7 +31296,7 @@
           "id": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
           "name": "九级 · 三爵士史密奇",
           "category": "待分类",
-          "notes": "九级先借蒙多开双经纪人，解锁史密奇再换下蒙多。多余的战士装或偷偷留给史密奇。",
+          "notes": "阿狸和蕾欧娜合计至少三星，借蒙多开史密奇，再用史密奇换下蒙多。要控经纪人转或舞者转，先用伊泽瑞尔换下卢锡安，掉转后换回。场上、备战席和装备栏都得没有这两种转职。",
           "revision": 1,
           "updatedAt": "2026-12-20T04:00:19.200Z",
           "sectionId": "yuumi-ahri",
@@ -31386,7 +31386,7 @@
         "id": "49735d82-74c9-4609-8d0b-828844efeba7",
         "name": "八级 · 猫咪狐狸",
         "category": "待分类",
-        "notes": "阿狸和悠米谁先两星谁主 C。前排扛不住，留在八级搜盖伦和蕾欧娜。",
+        "notes": "控转前，阿狸和蕾欧娜合计至少三星。九级借蒙多开史密奇，买到就换下蒙多。想要经纪人转或舞者转，用伊泽瑞尔临时换下卢锡安，掉首枚再换回。",
         "revision": 2,
         "updatedAt": "2026-12-16T15:05:49.380Z",
         "sectionId": "yuumi-ahri",
@@ -31473,7 +31473,7 @@
           {
             "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
             "name": "八级 · 猫咪狐狸",
-            "notes": "阿狸和悠米谁先两星谁主 C。前排扛不住，留在八级搜盖伦和蕾欧娜。",
+            "notes": "控转前，阿狸和蕾欧娜合计至少三星。九级借蒙多开史密奇，买到就换下蒙多。想要经纪人转或舞者转，用伊泽瑞尔临时换下卢锡安，掉首枚再换回。",
             "boardRole": "stage",
             "bilibili": {
               "author": "asholley",
@@ -31484,7 +31484,7 @@
           {
             "teamId": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
             "name": "九级 · 三爵士史密奇",
-            "notes": "九级先借蒙多开双经纪人，解锁史密奇再换下蒙多。多余的战士装或偷偷留给史密奇。",
+            "notes": "阿狸和蕾欧娜合计至少三星，借蒙多开史密奇，再用史密奇换下蒙多。要控经纪人转或舞者转，先用伊泽瑞尔换下卢锡安，掉转后换回。场上、备战席和装备栏都得没有这两种转职。",
             "boardRole": "stage",
             "parentTeamId": "49735d82-74c9-4609-8d0b-828844efeba7"
           }
@@ -45757,6 +45757,486 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "true-damage-95",
+      "title": "真伤九五",
+      "category": "高费阵容",
+      "blocks": [
+        {
+          "id": "true-damage-95-entry",
+          "type": "text",
+          "text": "连胜开局，能做饮血和泰坦，四阶段有 75 血左右、20 到 30 金，再用五真伤冲九。低于 65 血就留八级搜两星亚索，别硬吃连败。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "连胜开局，能做饮血和泰坦，四阶段有 75 血左右、20 到 30 金，再用五真伤冲九。低于 65 血就留八级搜两星亚索，别硬吃连败。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-tempo",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-origin",
+          "type": "text",
+          "text": "阵容原创：EvilKiddoo（TheBeastKid，EUNE）",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阵容原创：EvilKiddoo（TheBeastKid，EUNE）"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-plan",
+          "type": "heading",
+          "level": 3,
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-opening",
+          "type": "text",
+          "text": "两星凯隐或卡蜜尔先带战士装，开真伤 A 面打连胜。没凑齐就先上两星牌保血。七级上场的不同名真伤或舞者弈子合计六星解锁亚索，尽量赶在 3-7 开出来。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "两星凯隐或卡蜜尔先带战士装，开真伤 A 面打连胜。没凑齐就先上两星牌保血。七级上场的不同名真伤或舞者弈子合计六星解锁亚索，尽量赶在 3-7 开出来。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-prep",
+          "type": "text",
+          "text": "三阶段末看同行。有人追贾克斯、加里奥或布隆，就趁七级先各拿一张。到 4-6 仍缺牌，再补搜一轮。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "三阶段末看同行。有人追贾克斯、加里奥或布隆，就趁七级先各拿一张。到 4-6 仍缺牌，再补搜一轮。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-flip",
+          "type": "text",
+          "text": "七级上亚索、艾克、奇亚娜、凯南和赛娜开五真伤，4-1 还能赢就多打一轮 A 面，打不过切 B 面。集火前排薄的一侧，尽量少掉血。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级上亚索、艾克、奇亚娜、凯南和赛娜开五真伤，4-1 还能赢就多打一轮 A 面，打不过切 B 面。集火前排薄的一侧，尽量少掉血。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-cash",
+          "type": "text",
+          "text": "八级先别花光钱搜牌，靠五真伤 B 面每场回 2 血、拿 2 经验，4-5 到 5-1 兑换奖励冲九。九级凑齐九个非唯一羁绊解锁史密奇，尽量在 4-7 野怪回合摆好，切回 A 面。史密奇进下一次商店，留钱买他。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级先别花光钱搜牌，靠五真伤 B 面每场回 2 血、拿 2 经验，4-5 到 5-1 兑换奖励冲九。九级凑齐九个非唯一羁绊解锁史密奇，尽量在 4-7 野怪回合摆好，切回 A 面。史密奇进下一次商店，留钱买他。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-board",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 真伤九五",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 真伤九五"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-pivot",
+          "type": "text",
+          "text": "史密奇替换凯隐，蔚替换布隆，努努替换俄洛伊。真伤阿卡丽来了再替换凯南。条件是累计 320 点珠光贵气，且 K/DA 阿卡丽还没解锁。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "史密奇替换凯隐，蔚替换布隆，努努替换俄洛伊。真伤阿卡丽来了再替换凯南。条件是累计 320 点珠光贵气，且 K/DA 阿卡丽还没解锁。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-gear",
+          "type": "text",
+          "text": "饮血、泰坦、血手先给史密奇，夜刃和无尽给亚索，法爆给阿卡丽。努努带日炎、离子和薄暮，跟史密奇打同侧。还有战士装就给蔚。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "饮血、泰坦、血手先给史密奇，夜刃和无尽给亚索，法爆给阿卡丽。努努带日炎、离子和薄暮，跟史密奇打同侧。还有战士装就给蔚。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-position",
+          "type": "text",
+          "text": "蔚对准敌方主 C，史密奇从另一侧切入。对手换边就左右镜像。已经解锁洛，等他两星再换下努努接前排装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "蔚对准敌方主 C，史密奇从另一侧切入。对手换边就左右镜像。已经解锁洛，等他两星再换下努努接前排装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-gearhead",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 真伤九五\n主C：史密奇。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：努努和威朗普。日炎斗篷、离子火花、薄暮法袍。\n副C：亚索。夜之锋刃、正义之手、无尽之刃。\n副C：阿卡丽 · 真实伤害。夜之锋刃、珠光护手、正义之手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 真伤九五\n主C：史密奇。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：努努和威朗普。日炎斗篷、离子火花、薄暮法袍。\n副C：亚索。夜之锋刃、正义之手、无尽之刃。\n副C：阿卡丽 · 真实伤害。夜之锋刃、珠光护手、正义之手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-unlock-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 开史密奇\n主C：凯隐。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：俄洛伊。日炎斗篷、离子火花、薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 开史密奇\n主C：凯隐。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：俄洛伊。日炎斗篷、离子火花、薄暮法袍。"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "guide",
+      "teams": [
+        {
+          "id": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+          "name": "九级 · 真伤九五",
+          "category": "高费阵容",
+          "notes": "5-1 买史密奇换凯隐，蔚换布隆，努努换俄洛伊。史密奇接凯隐的战士装，努努接俄洛伊的前排装。真伤阿卡丽没开就留凯南。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T01:55:39.515Z",
+          "sectionId": "true-damage-95",
+          "pieces": [
+            {
+              "instanceId": "1b54703b-bcc7-4a75-b715-3cf96c107e17",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "a92628f8-7c7b-40eb-9c90-f167e9f1d640",
+              "unitId": "smeech",
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_SteraksGage"
+              ],
+              "position": 2
+            },
+            {
+              "instanceId": "2b69210d-e30a-4a38-8794-5f6adb69eb57",
+              "unitId": "yasuo",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_InfinityEdge"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "d3c726dd-47bf-4983-930b-acd98d42556f",
+              "unitId": "vi",
+              "stars": 2,
+              "items": [],
+              "position": 4
+            },
+            {
+              "instanceId": "74246689-8a98-48ca-a28b-e2d927036027",
+              "unitId": "akali-true-damage",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction"
+              ],
+              "position": 5,
+              "alternate": {
+                "instanceId": "fd719833-17ee-4457-bbf3-c7159576a283",
+                "unitId": "kennen",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "3c102056-1c40-4aa7-b02d-c19de527ab02",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "b10e7f97-a712-49d3-99a3-b814b4957fff",
+              "unitId": "jax",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "dd6fe225-f0e0-45e6-948f-37091b2e2a8c",
+              "unitId": "nunu-willump",
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark",
+                "TFT_Item_SpectralGauntlet"
+              ],
+              "position": 9
+            },
+            {
+              "instanceId": "adbfca30-bffd-404a-ae28-e5d7b1a6f86b",
+              "unitId": "bard",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            }
+          ],
+          "posterFormat": "full"
+        },
+        {
+          "id": "38b89d1b-701c-4376-9366-9835ca3cee69",
+          "name": "九级 · 开史密奇",
+          "category": "高费阵容",
+          "notes": "七级起留凯隐、布隆、加里奥、贾克斯、俄洛伊、巴德各一张。4-7 上九，用艾克、亚索、凯南凑齐九个非唯一羁绊，真伤切回 A 面。凯隐代持战士装，俄洛伊代持前排装。",
+          "pieces": [
+            {
+              "instanceId": "59b2c330-8941-4648-8c60-77440367121b",
+              "unitId": "ekko",
+              "stars": 1,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "8d249465-c29c-44c6-aeee-de7729d1cf11",
+              "unitId": "kayn",
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_SteraksGage"
+              ],
+              "position": 2
+            },
+            {
+              "instanceId": "8e71555a-7043-43c6-80b3-0ec7db5e9ca7",
+              "unitId": "yasuo",
+              "stars": 1,
+              "items": [],
+              "position": 3
+            },
+            {
+              "instanceId": "ad9891e0-d349-40e2-b722-93321c25035d",
+              "unitId": "braum",
+              "stars": 1,
+              "items": [],
+              "position": 4
+            },
+            {
+              "instanceId": "ca6243b0-9565-4f69-adbe-2190d074410e",
+              "unitId": "kennen",
+              "stars": 1,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "6c9373af-61cc-4f62-a430-27b34d21b6de",
+              "unitId": "galio",
+              "stars": 1,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "17152270-368e-45fa-8600-507f59262a89",
+              "unitId": "jax",
+              "stars": 1,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "063f231a-d421-4ceb-8c2f-8be3635b7bf9",
+              "unitId": "illaoi",
+              "stars": 1,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark",
+                "TFT_Item_SpectralGauntlet"
+              ],
+              "position": 10
+            },
+            {
+              "instanceId": "d33eb9bb-c553-4d69-b4b8-0af03eee6a99",
+              "unitId": "bard",
+              "stars": 1,
+              "items": [],
+              "position": 21
+            }
+          ],
+          "revision": 1,
+          "updatedAt": "2026-12-28T02:20:31.273Z",
+          "sectionId": "true-damage-95",
+          "boardRole": "stage",
+          "guideOnly": true,
+          "posterFormat": "full"
+        }
+      ],
+      "team": {
+        "id": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+        "name": "九级 · 真伤九五",
+        "category": "高费阵容",
+        "notes": "5-1 买史密奇换凯隐，蔚换布隆，努努换俄洛伊。史密奇接凯隐的战士装，努努接俄洛伊的前排装。真伤阿卡丽没开就留凯南。",
+        "revision": 1,
+        "updatedAt": "2026-12-28T01:55:39.515Z",
+        "sectionId": "true-damage-95",
+        "pieces": [
+          {
+            "instanceId": "1b54703b-bcc7-4a75-b715-3cf96c107e17",
+            "unitId": "ekko",
+            "stars": 2,
+            "items": [],
+            "position": 1
+          },
+          {
+            "instanceId": "a92628f8-7c7b-40eb-9c90-f167e9f1d640",
+            "unitId": "smeech",
+            "stars": 1,
+            "items": [
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_TitansResolve",
+              "TFT_Item_SteraksGage"
+            ],
+            "position": 2
+          },
+          {
+            "instanceId": "2b69210d-e30a-4a38-8794-5f6adb69eb57",
+            "unitId": "yasuo",
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_InfinityEdge"
+            ],
+            "position": 3
+          },
+          {
+            "instanceId": "d3c726dd-47bf-4983-930b-acd98d42556f",
+            "unitId": "vi",
+            "stars": 2,
+            "items": [],
+            "position": 4
+          },
+          {
+            "instanceId": "74246689-8a98-48ca-a28b-e2d927036027",
+            "unitId": "akali-true-damage",
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_UnstableConcoction"
+            ],
+            "position": 5,
+            "alternate": {
+              "instanceId": "fd719833-17ee-4457-bbf3-c7159576a283",
+              "unitId": "kennen",
+              "stars": 2,
+              "items": []
+            }
+          },
+          {
+            "instanceId": "3c102056-1c40-4aa7-b02d-c19de527ab02",
+            "unitId": "galio",
+            "stars": 2,
+            "items": [],
+            "position": 6
+          },
+          {
+            "instanceId": "b10e7f97-a712-49d3-99a3-b814b4957fff",
+            "unitId": "jax",
+            "stars": 2,
+            "items": [],
+            "position": 7
+          },
+          {
+            "instanceId": "dd6fe225-f0e0-45e6-948f-37091b2e2a8c",
+            "unitId": "nunu-willump",
+            "stars": 2,
+            "items": [
+              "TFT_Item_RedBuff",
+              "TFT_Item_IonicSpark",
+              "TFT_Item_SpectralGauntlet"
+            ],
+            "position": 9
+          },
+          {
+            "instanceId": "adbfca30-bffd-404a-ae28-e5d7b1a6f86b",
+            "unitId": "bard",
+            "stars": 2,
+            "items": [],
+            "position": 21
+          }
+        ],
+        "posterFormat": "full"
+      },
+      "primaryTeamId": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+      "stageTeamIds": [
+        "38b89d1b-701c-4376-9366-9835ca3cee69"
+      ],
+      "summaryBlockId": "true-damage-95-entry",
+      "webStageStats": {
+        "38b89d1b-701c-4376-9366-9835ca3cee69": false
       }
     }
   ],
