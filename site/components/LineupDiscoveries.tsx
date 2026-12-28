@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import snapshot from "@/data/lineup-discoveries.json";
 import patch from "@/data/current-patch.json";
 import { sectionTeams } from "@/domain/document-flow";
+import { formatGameCount } from "@/lib/game-count";
 import type { Section } from "@/domain/document";
 import type { Season, Unit } from "@/domain/types";
 import { scoutingTraits, unlistedClues, type LineupClue, type MatchExample, type ScoutSample } from "@/domain/lineup-discoveries";
@@ -16,6 +17,14 @@ function External({ href, label }: { href: string; label: string }) {
 
 function Face({ unit }: { unit?: Unit }) {
   return unit && <img className="ld-face" src={unit.image} width="30" height="30" alt={unit.name} title={unit.name} loading="lazy" />;
+}
+
+function SampleMean({ title, sample }: { title: string; sample: ScoutSample | null }) {
+  return <span className="ld-score">
+    <small>{title}均名</small>
+    <b>{sample?.mean?.toFixed(2) ?? "—"}</b>
+    {sample && <small>{formatGameCount(sample.games)} 场</small>}
+  </span>;
 }
 
 function Result({ title, sample }: { title: string; sample: ScoutSample }) {
@@ -65,8 +74,8 @@ function Evidence({ row, season, units }: { row: LineupClue; season: Season; uni
       <table>
         <thead><tr><th>钻石以上</th><th>场数</th><th>均名</th><th>前四率</th></tr></thead>
         <tbody>
-          {original && <Result title="原盘" sample={original} />}
-          <Result title={row.level + " 级固定盘"} sample={variant} />
+          {original && <Result title={row.level + " 级原盘"} sample={original} />}
+          <Result title={row.level + (row.kind === "variant" ? " 级变阵" : " 级固定盘")} sample={variant} />
           <Result title="全人口核心" sample={core} />
         </tbody>
       </table>
@@ -97,6 +106,14 @@ function Evidence({ row, season, units }: { row: LineupClue; season: Season; uni
 export default function LineupDiscoveries({ season, sections }: { season: Season; sections: Section[] }) {
   const [active, select] = useState("");
   const [filter, setFilter] = useState("all");
+  const activeHead = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    // Closing an earlier, taller entry can move the newly selected one above the viewport.
+    const head = activeHead.current;
+    if (head && head.getBoundingClientRect().top < parseFloat(getComputedStyle(head).scrollMarginTop)) {
+      head.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [active]);
   const units = useMemo(() => new Map(season.units.map(unit => [unit.id, unit])), [season]);
   const rows = useMemo(() => unlistedClues(snapshot.results, sections.flatMap(section =>
     sectionTeams(section).map(team => team.pieces.map(piece => piece.unitId)))), [sections]);
@@ -111,9 +128,10 @@ export default function LineupDiscoveries({ season, sections }: { season: Season
           onClick={() => setFilter(key)}>{name}</button>)}
       </div>
       <small>{snapshot.patch} · {snapshot.asOf.slice(5)} 北京时间</small>
+      <small className="ld-scope">钻石以上 · {filter !== "new" && "原盘与变阵同级，"}核心不限人口</small>
     </header>
     {visible.map(row => <div className="ld-entry" key={row.id}>
-      <button type="button" className="ld-head" aria-expanded={active === row.id}
+      <button type="button" className="ld-head" aria-expanded={active === row.id} ref={active === row.id ? activeHead : null}
         onClick={() => select(active === row.id ? "" : row.id)}>
         <span className="ld-kind">{row.kind === "new" ? "新阵容" : "变阵"}</span>
         <span className="ld-name"><b>{row.guide || row.name}</b>
@@ -122,7 +140,11 @@ export default function LineupDiscoveries({ season, sections }: { season: Season
         <span className="ld-roster">{row.examples[0].units.map(u =>
           <span key={u.id} className={row.into.includes(u.name) ? "ld-added" : ""}><Face unit={units.get(u.id)} /></span>)}</span>
         <span className="ld-recent">3 天内 {row.recent.playerCount} 人<small>宗师以上</small></span>
-        <span className="ld-score">{row.stats.core.mean?.toFixed(2) ?? "—"}<small>核心均名</small></span>
+        <span className="ld-samples">
+          {row.kind === "variant" && <SampleMean title="原盘" sample={row.stats.original} />}
+          <SampleMean title={row.kind === "variant" ? "变阵" : "固定盘"} sample={row.stats.variant} />
+          <SampleMean title="核心" sample={row.stats.core} />
+        </span>
         <ChevronDown size={16} aria-hidden />
       </button>
       {active === row.id && <Evidence row={row} season={season} units={units} />}

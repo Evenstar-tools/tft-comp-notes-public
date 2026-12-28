@@ -1,5 +1,6 @@
 import { itemMap } from "@/data";
 import { GameIconImage } from "./GameIconImage";
+import { equipmentLabel } from "@/domain/guide-equipment";
 import { ItemIcon } from "./ItemIcon";
 import { Suspense, useId, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -327,7 +328,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
                     {!pending && overviewTier && !ratingId && <span className="home-patch-strategy" data-overview-tier={overviewTier.id}>{overviewTier.label}</span>}
                   </div>
                   {carry && !!loadout?.length && !edit && <div className="rec-loadout" id={labelId + "-carry"} aria-label={carry.name + "出装 " + loadout.map(item => item.name).join("、")} role="group">
-                    {loadout.map((item, i) => <span key={i} title={item.name}><ItemIcon item={item} size={32} defer /></span>)}
+                    {loadout.map((item, i) => <span key={i} title={item.name} data-short={equipmentLabel(item)}><ItemIcon item={item} size={32} defer /></span>)}
                     <small>{carry.name}出装</small>
                   </div>}
                   {hasAdvice ? <dl id={labelId + "-note"} className="home-patch-advice">

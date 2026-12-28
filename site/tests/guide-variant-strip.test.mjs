@@ -16,6 +16,7 @@ import { findPlacement } from "../domain/guide-placement.ts";
 // Apply the same site-authored boards as the guide route, including those absent from the public snapshot.
 const resolver = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "@/data") return next(new URL("../data/index.ts", import.meta.url).href, context);
     const target = specifier.startsWith("@/") ? new URL("../" + specifier.slice(2), import.meta.url).href : specifier;
     try { return next(target, context); } catch (error) {
       if (error.code !== "ERR_MODULE_NOT_FOUND" || !target.startsWith(".") && !target.startsWith("file:")) throw error;
@@ -27,6 +28,7 @@ const resolver = registerHooks({
   },
 });
 const { groupGuides } = await import("../domain/guide-families.ts");
+const { pickBoards } = await import("../domain/gear-suggestions.ts");
 const { includeRerollBoards } = await import("../server/reroll-guides.ts");
 const { migrateS19GuideSnapshot } = await import("../server/s19-guide-cleanup.ts");
 resolver.deregister();
@@ -341,6 +343,38 @@ test("other authored branches retain independent cores and choose the best valid
   assert.equal(rankGuideSystems([...zeri, sister])[0], sister);
 });
 
+test("装备选阵的手改开局跟随站主主盘，节奏跟随原盘，主动清空不回填", () => {
+  const section = publication.sections.find(s => s.id === "sample-block-0854");
+  const main = section.primaryTeamId;
+  const swap = resolveBoardTeamId(section.id, "lv9-mundo");
+  const teams = sectionTeams(section).map(team => ({ ...team,
+    pilotApplied: { version: 1, opening: "旧开局", rhythm: "旧节奏" },
+    ownerNotes: team.id === swap ? "" : "手改节奏",
+  }));
+  const pick = (overrides, rows = teams) => pickBoards([
+    { section: { ...section, ...overrides }, teams: rows, data: season },
+  ], season, patch.build);
+  const byId = (rows, id) => rows.find(row => row.team.id === id);
+  const chosen = pick({ ownerPrimaryTeamId: swap, ownerOpening: "手改开局" });
+  assert.equal(byId(chosen, swap).kind, "主阵");
+  assert.equal(byId(chosen, swap).opening, "手改开局");
+  assert.equal(byId(chosen, swap).action, "");
+  assert.equal(byId(chosen, main).opening, "旧开局");
+  assert.equal(byId(chosen, main).action, "手改节奏");
+  assert.equal(byId(pick({ ownerOpening: "" }), main).opening, "");
+  // applyGuideEdits also mirrors the opening into the guide's summary paragraph.
+  const summaryBlockId = `web-owner-opening-${section.id}`;
+  const clean = pick({
+    ownerPrimaryTeamId: swap, ownerOpening: "新主盘开局", summaryBlockId,
+    blocks: [{ id: summaryBlockId, type: "text", text: "新主盘开局" }, ...section.blocks],
+  }, sectionTeams(section).map(team => ({ ...team, pilotApplied: undefined })));
+  assert.deepEqual(clean.filter(row => row.opening === "新主盘开局").map(row => row.team.id), [swap]);
+  const noCopy = pick({ summaryBlockId: undefined }, teams.map(team =>
+    ({ ...team, ownerNotes: "", pilotApplied: undefined, notes: "旧盘打法" })));
+  assert.ok(!byId(noCopy, swap).opening);
+  assert.equal(byId(noCopy, swap).action, "");
+});
+
 test("Jazz Ahri and Yuumi Ahri have separate entries, boards and all-level samples", () => {
   const sections = publication.sections.filter(section => ["sample-block-0854", "yuumi-ahri"].includes(section.id));
   assert.equal(groupGuides(sections, season, () => undefined).length, 2);
@@ -647,6 +681,7 @@ test("fixed-board comparisons show rates from 50 games without promoting small s
   assert.deepEqual(summarize(verifiedEmpty), { mean: "—", tone: "limited", sample: "0场" });
   const rows = sample => guidePromotionRows(three, () => sample, placement);
   assert.equal(rows(fixedSample)[0].scope, undefined);
+  assert.equal(rows(fixedSample)[0].basis, "固定结算");
   assert.equal(rows({ ...fixedSample, conditions: { kind: "full", augmentId: "Lifeguard on Duty" } })[0].scope, "实选强化");
   const augment = { ...at(51), mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
   assert.equal(summarize({ ...augment, games: 50 }).mean, "—");
@@ -666,6 +701,7 @@ test("fixed-board comparisons show rates from 50 games without promoting small s
   assert.equal(promoRow?.sampleUrl, promoCore.url);
   assert.deepEqual(summarize({ ...promoCore, detailOnly: false }), { mean: "—", tone: "limited", sample: "暂无数据" });
   assert.match(promoRow?.source ?? "", /^核心分层 · /);
+  assert.equal(promoRow?.basis, "核心分层");
 });
 
 test("same-level Kai comparisons select a shared fixed roster cohort over mixed fixed and core results", () => {

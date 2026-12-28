@@ -34,10 +34,11 @@ export function useDuelPlayback(frames: DuelFrame[]) {
   const frame = frames[step];
   const inRange = frame.results.filter(row => row.steps === 0).length;
   const stop = frame.stop === "cycle" ? "重复走位" : frame.stop === "limit" ? "到达上限" : "停止走位";
+  const progress = step ? step + (frame.stop ? "" : " / " + last) + " 步" : "开局" + (last ? " · 共 " + last + " 步" : "");
   const label = playing ? "暂停" : step === last && last > 0 ? "重播" : "播放";
   const controls = <div className="duel-playback" role="group" aria-label="开局走位推演">
     <div className="duel-clock" aria-live="polite">
-      <strong>{step ? "第 " + step + " 步" : "开局"}{frame.stop && " · " + stop}</strong>
+      <strong>{progress}{frame.stop && " · " + stop}</strong>
       <span>射程内 {inRange}{frame.waiting.length > 0 && " · 等位 " + frame.waiting.length}</span>
     </div>
     <button type="button" onClick={rewind} disabled={!step && !playing} title="回到开局" aria-label="回到开局">

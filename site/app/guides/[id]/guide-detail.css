@@ -820,3 +820,9 @@
   .guide-detail-page .guide-owner-menu-panel { left: 0; right: auto; }
   .guide-detail-page .guide-board-actions[data-owner] .guide-editor-link { width: 100%; }
 }
+
+.guide-detail-page .guide-board-head { scroll-margin-top: calc(var(--masthead-height, 64px) + 12px); }
+.guide-detail-page .guide-board-head:focus { outline: none; }
+.guide-detail-page .guide-board-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.guide-detail-page .guide-next-stage > button { min-height: 42px; }
+.guide-promotion-comparison .guide-variant-mean-line small { white-space: nowrap; }

@@ -132,10 +132,26 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       if (width === 390) {
         assert.equal(await panel.getByRole("button", { name: "表现分", pressed: true }).count(), 1);
         const end = panel.locator(".trend-end").last();
+        const selected = await end.getAttribute("title");
+        const expanded = () => panel.locator(".trend-row[aria-expanded=true] .trend-name strong").allTextContents();
         await end.click();
-        const lastCurve = plot.locator(".trend-curve").last();
-        const endpoint = () => lastCurve.locator("circle").last().evaluate(el => [el.getAttribute("cx"), el.getAttribute("cy")]);
-        const before = await endpoint();
+        assert.deepEqual(await expanded(), [selected]);
+        const activeRow = panel.locator(".trend-row[aria-expanded=true]");
+        const selectedValue = await activeRow.locator(".trend-value").innerText();
+        assert.equal(await panel.locator(".trend-plot-header strong").textContent(),
+          selected + "　" + selectedValue, "自动滚动后，标题应继续对应展开的阵容和分值");
+        // 悬停的曲线会画在最上层。按头像对应的唯一颜色取端点，避免依赖 SVG 绘制顺序。
+        const endpoints = () => panel.evaluate(region => {
+          const dots = new Map(Array.from(region.querySelectorAll(".trend-curve"), curve =>
+            [getComputedStyle(curve).color, curve.querySelector("circle:last-of-type")]));
+          return Array.from(region.querySelectorAll(".trend-end"), button => {
+            const color = getComputedStyle(button).color;
+            const dot = dots.get(color);
+            return [button.title, color, dot.getAttribute("cx"), dot.getAttribute("cy")];
+          });
+        });
+        const before = await endpoints();
+        assert.equal(new Set(before.map(([, color]) => color)).size, 10);
         const days = Number(await plot.getAttribute("aria-valuemax"));
         assert.ok(days >= 1 && days <= 7);
         const nodes = await plot.locator(".trend-curve circle").evaluateAll(dots =>
@@ -148,12 +164,18 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         await panel.getByRole("button", { name: "分时", pressed: true }).waitFor();
         assert.equal(await plot.locator(".trend-curve").count(), 10);
         assert.equal(await plot.locator(".trend-curve path[d*='C']").count(), 0);
-        assert.deepEqual(await endpoint(), before);
-        assert.ok(Number(await plot.getAttribute("aria-valuemax")) >= days);
+        assert.deepEqual(await endpoints(), before);
+        assert.deepEqual(await expanded(), [selected]);
+        const samples = Number(await plot.getAttribute("aria-valuemax"));
+        assert.ok(samples >= days);
+        if (samples === 1) assert.equal(await panel.locator(".trend-count").count(), 10);
         await panel.getByRole("button", { name: "按天", exact: true }).click();
         await panel.getByRole("button", { name: "按天", pressed: true }).waitFor();
         assert.equal(await panel.locator(".trend-row[aria-expanded=true]").count(), 1);
+        assert.deepEqual(await endpoints(), before);
+        assert.deepEqual(await expanded(), [selected]);
         await end.click();
+        assert.deepEqual(await expanded(), []);
         await plot.press("ArrowLeft");
         await panel.locator(".trend-plot-header time").waitFor();
         await plot.press("Escape");
@@ -165,7 +187,10 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         await dialog.getByRole("checkbox", { name }).first().waitFor();
         await dialog.getByRole("searchbox").clear();
         await dialog.getByRole("checkbox").first().check();
-        await dialog.locator(".trend-chosen button").first().click();
+        const chosen = dialog.locator(".trend-chosen button").first();
+        assert.equal(await chosen.innerText(),
+          await dialog.locator(".trend-picker-name").first().evaluate(el => el.firstChild.textContent.trim()));
+        await chosen.click();
         assert.equal(await dialog.locator("input:checked").count(), 0);
         await dialog.getByRole("checkbox").first().check();
         await dialog.getByRole("checkbox").nth(1).check();
@@ -181,6 +206,21 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       const history = panel.locator(".trend-history");
       assert.equal(await firstRow.locator(".trend-value").innerText(), await history.locator("tbody td[data-active=true]").first().innerText());
       await assertNoHorizontalOverflow(guest, width);
+      if (width === 390) {
+        const heads = guest.getByRole("region", { name: "阵容发现" }).locator(".ld-head");
+        // Some patches have no discoveries yet.
+        if (await heads.count() > 1) {
+          await heads.first().click();
+          const next = heads.nth(1);
+          await next.evaluate(button => button.scrollIntoView({ block: "center", behavior: "instant" }));
+          await next.click();
+          assert.equal(await next.getAttribute("aria-expanded"), "true");
+          assert.ok(await next.evaluate(button => {
+            const rect = button.getBoundingClientRect();
+            return rect.top >= 0 && rect.bottom <= innerHeight;
+          }), "展开下一条变阵后，标题应留在视口内");
+        }
+      }
       await panel.getByRole("link", { name: "神器榜", exact: true }).click();
       await guest.waitForURL(url => url.hash === "#artifact-trends");
       assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);

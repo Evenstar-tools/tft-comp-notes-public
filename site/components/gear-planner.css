@@ -45,11 +45,11 @@
 .pick-result:has(.pick-target:hover) { border-color:var(--accent); }
 .pick-target { display:flex; align-items:center; gap:9px; border-bottom:1px solid var(--line); padding-bottom:9px; margin-bottom:10px; color:var(--text); text-decoration:none; }
 .pick-target > span { flex:1; min-width:0; }
-.pick-target > span strong { display:block; font-size:1rem; font-weight:680; }
+.pick-target > span strong { display:block; font-size:1rem; font-weight:680; text-wrap:balance; }
 .pick-target small { display:block; margin-top:2px; }
 .pick-tier { color:var(--accent); font-weight:600; }
 .pick-tier[data-tier=trap] { color:var(--cost-4); }
-.pick-target > b { font-size:.81rem; font-weight:580; color:var(--muted); white-space:nowrap; }
+.pick-target > b { font-size:.875rem; font-weight:580; text-align:right; color:var(--muted); white-space:nowrap; }
 .pick-target > b[data-full=true] { color:var(--cost-2); }
 .pick-target > svg { color:var(--accent); flex:none; }
 .pick-holders > div { display:flex; align-items:center; gap:6px; margin:5px 0; }
@@ -62,21 +62,40 @@
 .pick-result p .item-icon { margin-right:4px; vertical-align:middle; }
 .pick-result .pick-note { margin-top:8px; }
 .gear-planner .pick-more { width:100%; border:1px solid var(--line); border-radius:6px; background:var(--panel); margin-top:12px; min-height:42px; }
-@media(max-width: 780px) {
-  .pick-workspace { grid-template-columns:1fr; gap:14px; }
+.pick-result .pick-action { color: var(--text); border-top: 1px solid var(--line); padding-top: 8px; }
+.pick-target > b small { color: var(--accent); }
+.pick-examples button strong { display: flex; flex-wrap: wrap; column-gap: .25em; min-width: 0; font-weight: 500; }
+.pick-examples button strong span { white-space: nowrap; }
+.pick-worn { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pick-worn button, .pick-empty button { padding-inline: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: .875rem; }
+.pick-worn button[aria-pressed=true] { color: var(--on-accent); border-color: var(--accent); background: var(--accent); }
+.pick-empty { padding-block: 14px; }
+.pick-empty button { margin-top: 10px; }
+.gear-planner .pick-toggle { display: none; }
+@media (max-width: 780px) {
+  .pick-workspace { grid-template-columns:minmax(0,1fr); gap:14px; }
   .pick-input { position:static; padding:7px 12px; }
   .pick-top { margin-bottom:5px; }
   .pick-bag { margin:2px 0 8px; }
   .pick-search { margin:7px 0; }
-  .pick-input details { margin-top:7px; padding-top:3px; }
+  .pick-input details { margin-top:4px; padding:0; border:0; }
   .pick-result,.pick-examples { padding:11px 12px; }
   .pick-target { gap:6px; }
-  .pick-icons { grid-template-columns:repeat(auto-fill,minmax(36px,1fr)); }
-  .pick-icons button { max-height:43px; }
-  .pick-examples button { gap:6px; padding-inline:0; }
-  .pick-examples button > span { width:auto; }
+  .pick-icons { grid-template-columns:repeat(auto-fill,minmax(40px,1fr)); gap:3px 2px; }
+  .pick-icons button { min-height:40px; max-height:43px; }
+  .pick-examples button { gap:6px; padding-inline:0; flex-wrap:wrap; }
+  .pick-examples button > span { width:92px; gap:2px; }
+  .pick-examples button strong { flex:1; }
+  .pick-bag button { min-height: 40px; }
+  .gear-planner .pick-toggle { display: flex; width: 100%; background: var(--raised); border-radius: 6px; min-height: 40px; }
+  .pick-toggle[aria-expanded=true] { margin-bottom: 8px; }
+  .pick-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+  #pick-controls[data-collapsed] { display: none; }
+  .pick-input summary { line-height: 32px; }
+  .pick-worn button, .pick-empty button, .pick-tabs button, .pick-row button { min-height: 40px; }
+  .pick-output > .pick-row { flex-wrap: wrap; }
+  .pick-output > .pick-row input { flex: 1 1 8rem; max-width: 220px; }
 }
 @media(max-width:370px) {
-  .pick-icons { grid-template-columns:repeat(7,minmax(0,1fr)); }
   .pick-holders > div { flex-wrap:wrap; }
 }

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { equipItem, indexRecipes, transferEquipment, wornCombinations } from "../domain/equipment.ts";
 import { thirdItems } from "../domain/guide-equipment.ts";
-import { artifactFits, gearSlots, matchLoadout, partPriorities, unmetConditions } from "../domain/gear-planner.ts";
+import { makeItemSearchTerms } from "../domain/item-search.ts";
+import { artifactFits, gearSlots, matchLoadout, partPriorities, planFromSearch, unmetConditions } from "../domain/gear-planner.ts";
 import { conditionalGearCohorts, conditionalGearRows } from "../domain/conditional-gear.ts";
 import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
@@ -20,6 +21,18 @@ const spatula = "TFT_Item_Spatula";
 const slayer = "TFT_Item_MadredsBloodrazor";
 const blade = "TFT_Item_Deathblade";
 const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
+
+test("装备选阵保留重复散件、同行棋子和佩戴条件，排除项不入袋", () => {
+  const names = makeItemSearchTerms(items, item => [item.name]);
+  const plan = q => planFromSearch(q, { units, items }, names);
+  const expected = { gear: "GuinsoosRageblade.RecurveBow.RecurveBow", gearUnit: "" };
+  assert.deepEqual(plan("羊刀 + 反曲弓 + 反曲弓"), expected);
+  assert.deepEqual(plan("羊刀＋两弓"), expected);
+  assert.deepEqual(plan("狐狸 + 青龙刀 + 排除羊刀"), { gear: "SpearOfShojin", gearUnit: "狐狸" });
+  assert.deepEqual(plan("狐狸携带青龙刀"), { gear: "SpearOfShojin", gearUnit: "狐狸携带青龙刀" });
+  assert.deepEqual(plan("排除狐狸 + 铲子"), { gear: "pick", gearUnit: "" });
+  assert.equal(plan(Array(6).fill("两弓").join("+")).gear.split(".").length, 10);
+});
 
 test("散件按本盘角色排序，双腰带算两份，已合成的羊刀不能再消耗散件", () => {
   const belt = "TFT_Item_GiantsBelt", rage = "TFT_Item_GuinsoosRageblade";

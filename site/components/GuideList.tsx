@@ -48,7 +48,7 @@ import { reorderRecommendation, type RecommendationSlot } from "./Recommendation
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
-import { inventoryItemKey } from "@/domain/gear-planner";
+import { planFromSearch } from "@/domain/gear-planner";
 import { ArchiveLayoutSwitch, CompactGuideRow, CompactHeader } from "./CompactGuideRow";
 import { archiveParams, archiveView, sortedArchive, type ArchiveView } from "@/domain/archive-layout";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
@@ -299,6 +299,13 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
   function changeSearchField(value: string) {
+    // A new search starts globally. Keep deliberate refinements of the same search.
+    if (!selectedGear && (!needle || !value.trim() || !value.startsWith(needle))) {
+      clearHomeFilters();
+      setScope("all");
+      setExclude(undefined);
+      setUndoQuery(undefined);
+    }
     changeQuery(selectedGear ? lookupTerm + (value ? " + " + value : "") : value);
   }
   function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort, limit = latestLimit) {
@@ -324,18 +331,15 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const baseHome = homeLink(view, active, sort);
   const planParams = gearPlan && new URLSearchParams({ gear: gearPlan, ...(gearUnit.trim() && { gearUnit }) });
   const home = planParams ? baseHome + (baseHome.includes("?") ? "&" : "?") + planParams : baseHome;
+  const hand = useMemo(() => planFromSearch(needle, season, itemTerms), [needle, season, itemTerms]);
+  const planHref = baseHome + (baseHome.includes("?") ? "&" : "?") +
+    new URLSearchParams({ gear: hand.gear, ...(hand.gearUnit && { gearUnit: hand.gearUnit }) });
   function startPlan(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const picked = conditions.flatMap(term => {
-      const name = guideSearchKey(term.replace(/^(?:我合了|已合成?|散件[：:]?)/, ""));
-      const item = season.items.find(i => ["component","completed","artifact"].includes(i.category ?? "") &&
-        itemTerms(i).some(alias => guideSearchKey(alias) === name));
-      return item ? [inventoryItemKey(item)] : [];
-    });
     setFiltersOpen(false);
-    setGearUnit("");
-    setGearPlan(picked.slice(0, 10).join(".") || "pick");
+    setGearUnit(hand.gearUnit);
+    setGearPlan(hand.gear);
   }
   // A visitor may be returning to a card on a different snapshot filter.
   // Only a later change made on this page should discard the return anchor.
@@ -1605,6 +1609,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   };
 
   const filterChips = [
+    ...(styleKey ? [{ id: "style", text: styles.get(styleKey) ?? style, remove: () => choose({ style: "" }) }] : []),
+    ...(activeRating ? [{ id: "rating", text: activeRating + " 档", remove: () => setRatingFilter(undefined) }] : []),
     ...(category ? [{ id: "category", text: category, remove: () => choose({ category: "" }) }] : []),
     ...(!showTiers && cost ? [{ id: "cost", text: cost + " 费主C", remove: () => choose({ cost: 0 }) }] : []),
   ];
@@ -1789,7 +1795,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
             {selectedGear.image && <img src={selectedGear.image} alt="" width={21} height={21} />}
             <span className="home-gear-chip-label">{selectedGear.name}</span><X size={12} aria-hidden />
           </button>}
-          <input ref={searchInput} type="search" aria-label="搜索阵容" placeholder={selectedGear ? "再搜棋子、装备" : "搜阵容、棋子"}
+          <input ref={searchInput} type="search" aria-label="搜索阵容" placeholder={selectedGear ? "再搜棋子、装备" : "阵容、棋子、装备"}
             title="多个条件用 +，如 凯尔主C + 羊刀" maxLength={selectedGear ? Math.max(0, searchQueryLimit - lookupTerm.length - 3) : searchQueryLimit}
             value={selectedGear ? extraGearTerms : query}
             onKeyDown={handleGuideKey} onBlur={clearGuideSelection}
@@ -1800,7 +1806,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}
         </div>
-        <a className="gear-pick-open" href={baseHome + (baseHome.includes("?") ? "&" : "?") + "gear=pick"} onClick={startPlan}>
+        <a className="gear-pick-open" href={planHref} onClick={startPlan}>
           <Backpack size={16} aria-hidden />{selectedGear?.gear.type === "artifact" ? "神器定阵" : "装备选阵"}
         </a>
         </div>
@@ -1810,7 +1816,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </label>}
         {(showTiers || costs.length > 0 || styles.size > 0 || buckets.length > 0) && <details ref={filterPanel} className="guide-extra-filters" open={filtersOpen}>
           <summary onClick={event => { event.preventDefault(); setFiltersOpen(!filtersOpen); }}>
-            筛选{(activeRating || styleKey) && <span className="home-mobile-filter">{activeRating || "已选"}</span>}{filterChips.length > 0 && <span className="guide-filter-number">{filterChips.length}</span>}
+            筛选{filterChips.length > 0 && <span className="guide-filter-number">{filterChips.length}</span>}
           </summary>
           <div className="guide-filter-sheet" role="region" aria-label="筛选阵容">
             {styles.size > 0 && <label className="guide-filter-field home-mobile-filter"><span>打法</span>{styleOptions}</label>}
