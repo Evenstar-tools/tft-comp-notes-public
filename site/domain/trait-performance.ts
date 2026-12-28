@@ -17,6 +17,13 @@ export function tierPerformance(counts?: number[]) {
   };
 }
 
+/** Explorer encodes alternative tiers as one pin. A/B sides can share a breakpoint. */
+export function traitPinLabel(pin: string, thresholds: Record<string, string[]>) {
+  const entries = Object.entries(thresholds);
+  const levels = pin.split(",").map(token => entries.find(([, ids]) => ids.includes(token))?.[0]);
+  return levels.every(Boolean) ? [...new Set(levels)].join("/") : undefined;
+}
+
 export function traitScopeKey(url?: string, released: readonly string[] = []) {
   if (!url) return;
   const params = new URL(url).searchParams;

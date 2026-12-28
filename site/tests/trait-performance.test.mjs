@@ -1,10 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boardTraitLink, compatibleTraitBatch, tierPerformance, traitScopeKey } from "../domain/trait-performance.ts";
+import { boardTraitLink, compatibleTraitBatch, tierPerformance, traitPinLabel, traitScopeKey } from "../domain/trait-performance.ts";
 
 test("the placement distribution gives an exact mean, top four and first; missing buckets stay empty", () => {
   assert.deepEqual(tierPerformance([2, 1, 0, 2, 0, 1, 1, 1]), { games: 8, mean: 33 / 8, top4: 5 / 8, win: 2 / 8 });
   for (const value of [undefined, [], Array(8).fill(0), [-1, 3, 0, 0, 0, 1, 1, 1]]) assert.equal(tierPerformance(value), undefined);
+});
+
+test("alternative A/B states retain one label and releasing the trait keeps unrelated filters", () => {
+  const thresholds = { "3": ["TD_1", "TD_4"], "5": ["TD_2", "TD_3", "TD_5", "TD_6"] };
+  assert.equal(traitPinLabel("TD_2,TD_3,TD_5,TD_6", thresholds), "5");
+  assert.equal(traitPinLabel("TD_1,TD_4,TD_2", thresholds), "3/5");
+  assert.equal(traitPinLabel("TD_1,Jazz_1", thresholds), undefined);
+  assert.equal(traitScopeKey("https://www.metatft.com/explorer?set=TFTSet19&trait=TD_1%2CTD_4&trait=Jazz_1",
+    Object.values(thresholds).flat()), ",Jazz_1");
 });
 
 test("comparing a board's trait retains population, exact unit equipment and any other pinned traits", () => {

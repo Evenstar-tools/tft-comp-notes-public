@@ -13,7 +13,10 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from guide_stats_window import WINDOW_KEYS, current_cohort, equipped_carry_id, equipped_item_group, explorer_get, explorer_pool, load_lookup
+from guide_stats_window import (
+    WINDOW_KEYS, current_cohort, equipped_carry_id, equipped_item_group,
+    explorer_effect_levels, explorer_get, explorer_pool, load_lookup, true_damage_tokens,
+)
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ENDPOINT = "https://api-hc.metatft.com/tft-explorer-api/traits"
@@ -42,7 +45,7 @@ def trait_pin(pin, mapping):
     trait = tiers[0][0]
     if any(other != trait for other, _ in tiers):
         raise ValueError(f"Board trait alternatives must refer to a single trait: {pin}")
-    return trait, "/".join(tier for _, tier in tiers)
+    return trait, "/".join(dict.fromkeys(tier for _, tier in tiers))
 
 
 def published_scopes(mapping, set_name):
@@ -106,7 +109,7 @@ def lookup_mapping(lookup, season):
     sources = {}
     for row in season["traits"]:
         reference = traits[row["nameEn"].casefold()]
-        tiers = [effect["minUnits"] for effect in reference["effects"]]
+        tiers = explorer_effect_levels(reference)
         if row["id"] == "beach-pop" and tiers == [0]:
             # This unit-granted trait has a placeholder in the game lookup. The site tracks its 3/5/7 instruments.
             tiers = row["thresholds"]
@@ -193,7 +196,11 @@ def crosscheck():
             level, avg, sample = text
             if not re.fullmatch(r"\d+", level) or int(level) not in tiers:
                 continue
-            counts = meta.get(f"{api}_{tiers.index(int(level)) + 1}")
+            if api == "DA_TrueDamage19":
+                buckets = [meta[key] for key in true_damage_tokens(int(level)) if key in meta]
+                counts = [sum(ns) for ns in zip(*buckets)]
+            else:
+                counts = meta.get(f"{api}_{tiers.index(int(level)) + 1}")
             if not counts:
                 continue
             games = sum(counts)
