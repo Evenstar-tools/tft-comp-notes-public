@@ -12526,7 +12526,7 @@
       "featureOf": {
         "sectionId": "sample-block-0229",
         "teamId": "00000000-0000-4000-8000-000000000017",
-        "clusterId": "431017"
+        "clusterId": "432005"
       },
       "feature": {
         "kind": "emblem",
@@ -12534,7 +12534,7 @@
         "holder": "amumu"
       },
       "sampleScope": "全人口 · 五天才与玛尔扎哈同场 · 阿木木本人携带天才纹章",
-      "sampleNote": "原生体系 430011 用于梯队。特色按五天才与玛尔扎哈同场的 Explorer 基准作同口径对照。",
+      "sampleNote": "原生体系用于梯队。特色按五天才与玛尔扎哈同场的 Explorer 基准作同口径对照。",
       "games": 11538,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Prodigy19_4&unit=DA_Malzahar19-1&unit=DA_Amumu19-1&sf%5B0%5D%5Bor%5D%5B0%5D%5Bunit_item_unique%5D=DA_Amumu19-1%26TFT_Emblem_CHANGEME-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "featureReference": {
