@@ -1,6 +1,5 @@
 import type { Item, Piece, Season, Unit } from "./types";
-import { guideCondition, guideSearchKey, guideTerms } from "./guide-search.ts";
-import { unitSearchNames } from "./unit-search.mjs";
+import { exactGuideUnits, guideCondition, guideSearchKey, guideTerms } from "./guide-search.ts";
 
 export const inventoryLimit = 10;
 
@@ -162,17 +161,12 @@ export function inventoryItemKey(item: Item) {
   return item.id.replace(/^TFT_Item_/, "").replace(/^DA_Artifact_/, "@");
 }
 
-export function matchingGearUnits(units: Unit[], term: string) {
-  const name = guideSearchKey(term);
-  return name ? units.filter(unit => unitSearchNames(unit).some(alias => guideSearchKey(alias) === name)) : [];
-}
-
 /** Search predicates are deduplicated, owned gear is a multiset. */
 export function planFromSearch(query: string, season: Season, aliases: (item: Item) => string[]) {
   const picked: string[] = [];
   const focus = new Set<string>();
   let artifact = false;
-  const isUnit = (term: string) => matchingGearUnits(season.units, term).length > 0;
+  const isUnit = (term: string) => exactGuideUnits(season.units, term).length > 0;
   for (const term of guideTerms(query)) {
     const clause = guideCondition(term);
     if (clause.excluded) continue;

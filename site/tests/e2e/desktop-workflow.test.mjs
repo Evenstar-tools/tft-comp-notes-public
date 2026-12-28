@@ -174,11 +174,31 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
     await profile.waitFor();
     assert.equal(await profile.evaluate(link => link === document.activeElement), true);
 
+    await goto(page, "/guides/choreo-ahri?team=lv8-flex");
+    await page.locator(".duel-trigger:visible").first().click();
+    const duel = page.locator(".duel-dialog");
+    const enemy = duel.getByRole("searchbox", { name: "搜阵容或棋子" });
+    const jinx = duel.locator(".duel-list button").filter({ hasText: "爵士金克丝" });
+    await enemy.fill("爵士金克丝");
+    await jinx.click();
+    const variant = duel.getByLabel("敌方棋盘", { exact: true });
+    await variant.selectOption({ label: "八级成型" });
+    const rell = duel.locator('.duel-cell[aria-label^="敌方芮尔"]');
+    assert.equal(await rell.count(), 0);
+    await enemy.fill("金克丝 芮尔");
+    await jinx.click();
+    await rell.waitFor();
+    await duel.getByRole("button", { name: "撤销换阵" }).click();
+    assert.equal(await rell.count(), 0);
+    assert.equal(await variant.locator("option:checked").innerText(), "八级成型");
+    await duel.getByRole("button", { name: "结束对位" }).click();
+
     await goto(page, "/guides/frontman-ashe?team=lv6");
     await page.getByRole("button", { name: "对比当前盘" }).click();
     const dialog = page.getByRole("dialog", { name: "对比阵容" });
     await dialog.getByLabel("搜索目标盘").fill("主宰寒冰");
-    await dialog.locator(".gc-choices button").filter({ hasText: "主宰寒冰" }).first().click();
+    await dialog.getByRole("button", { name: "仅 6 人口" }).click();
+    await dialog.getByLabel("搜索目标盘").press("Enter");
     const target = dialog.getByLabel("目标盘人口和变阵");
     await target.selectOption(await target.locator("option").filter({ hasText: /^6 人口/ }).first().getAttribute("value"));
     await dialog.getByText("保留 2 人").waitFor();
@@ -209,6 +229,10 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
     await dialog.getByRole("button", { name: "更换阵容" }).click();
     const source = dialog.getByRole("region", { name: "当前盘" });
     await source.getByRole("heading", { name: "主唱寒冰" }).waitFor();
+    assert.equal(await dialog.getByLabel("搜索目标盘").inputValue(), "主宰寒冰");
+    await dialog.getByRole("button", { name: "仅 6 人口", pressed: true }).waitFor();
+    await dialog.getByRole("button", { name: /返回主宰寒冰.*8 人口/ }).click();
+    assert.equal(await dialog.locator(".gc-side").last().locator(".board-hex.is-filled").count(), 8);
     assert.equal(await source.getByRole("combobox").count(), 0);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });

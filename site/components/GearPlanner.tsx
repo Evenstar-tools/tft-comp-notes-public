@@ -13,8 +13,8 @@ import { guideConditionName } from "@/domain/guide-equipment-conditions";
 import { boardLevel, guideActionSummary, guideBoardName, guideLink } from "@/domain/guide-reading";
 import { boardTitle } from "@/domain/guide-families";
 import { compTiers, type OverviewTiersByBoard } from "@/domain/comp-overview";
-import { guideSearchKey, guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
-import { inventoryItemKey, inventoryLimit as maximum, matchingGearUnits, selectableGear, type GearSlot } from "@/domain/gear-planner";
+import { exactGuideUnits, guideSearchKey, guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
+import { inventoryItemKey, inventoryLimit as maximum, selectableGear, type GearSlot } from "@/domain/gear-planner";
 import { pickBoards, suggestBoards, type PickEntry, type PickResult } from "@/domain/gear-suggestions";
 import { itemLink } from "@/domain/links";
 import { makeItemSearchTerms } from "@/domain/item-search";
@@ -175,7 +175,7 @@ export default function GearPlanner({ season, entries, heroEntries, value, focus
   const needle = guideSearchKey(filter);
   const choices = selectable.filter(item => needle ? terms(item).some(name => guideSearchKey(name).includes(needle)) : item.category === tab);
   const wearer = splitGuideConditions(focus).length === 1 ? guideWearerQuery(focus) : undefined;
-  const heroes = matchingGearUnits(season.units, wearer?.unit ?? focus);
+  const heroes = exactGuideUnits(season.units, wearer?.unit ?? focus);
   const hero = heroes.length === 1 ? heroes[0] : undefined;
   const wearable = [...new Set(inventory.filter(i => i.category !== "component"))];
   function refine(unit: string) {

@@ -6,11 +6,14 @@ import { season, unitMap, itemMap } from "@/data";
 import { comparisonChoices, compareRosters, type CompareBoard } from "@/domain/guide-compare";
 import { equipmentLabel } from "@/domain/guide-equipment";
 import { sameEdition } from "@/domain/version-updates";
-import type { Piece } from "@/domain/types";
+import type { Piece, Unit } from "@/domain/types";
+import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
 import { ItemIcon } from "./ItemIcon";
 
+// Keep full names in the roster and accessible cell labels when the board is too narrow.
+const narrowLabel = (unit: Unit) => unitSearchNames(unit).find(name => /^(?:[\u3400-\u9fff]{2,3}|[A-Z]{2})$/.test(name));
 const pieceName = (p: Piece) => unitMap.get(p.unitId)?.name ?? p.unitId;
 const names = (pieces: Piece[]) => pieces.map(pieceName).join("、") || "无";
 const cell = (p: Piece) => Math.floor(p.position / 7) + 1 + "排" + (p.position % 7 + 1) + "格";
@@ -42,7 +45,7 @@ function BoardView({ board, paired = [] }: { board: CompareBoard; paired?: Piece
       </dl> : <p>暂无本版体系数据</p>}
     </div>
     <div className="read-board"><Board data={season} pieces={board.pieces} flexSlots={board.flexSlots}
-      instrumentPositions={board.instrumentPositions} selectedId={null} targeting={null} onCell={() => {}} readOnly /></div>
+      instrumentPositions={board.instrumentPositions} selectedId={null} targeting={null} onCell={() => {}} readOnly narrowLabel={narrowLabel} /></div>
     <ul className="gc-gear">{[...paired, ...otherHolders].map(piece =>
       <li key={piece.instanceId}><b>{pieceName(piece)} · {piece.stars}星</b><Gear items={piece.items} /></li>)}</ul>
   </>;

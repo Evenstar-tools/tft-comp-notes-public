@@ -3,9 +3,9 @@ import type { OverviewTiersByBoard } from "./comp-overview";
 import type { Item, Season, Team } from "./types";
 import { guideBoardKind, guideRoster, readingNotes, sourceSummary } from "./guide-reading";
 import { guideEquipmentConditions } from "./guide-equipment-conditions";
-import { artifactFits, compareFits, compareUse, gearSlots, matchingGearUnits, matchLoadout, partPriorities, unmetConditions, type HolderStat } from "./gear-planner";
+import { artifactFits, compareFits, compareUse, gearSlots, matchLoadout, partPriorities, unmetConditions, type HolderStat } from "./gear-planner";
 import { sameEdition } from "./version-updates";
-import { guideSearchKey, guideWearerQuery, splitGuideConditions } from "./guide-search";
+import { exactGuideUnits, guideSearchKey, guideWearerQuery, splitGuideConditions } from "./guide-search";
 import { equipmentLabel } from "./guide-equipment";
 import { makeItemSearchTerms } from "./item-search";
 import { unitSearchNames } from "./unit-search.mjs";
@@ -15,18 +15,26 @@ export function pickBoards(entries: PickEntry[], season: Season, patchBuild: str
   const index = new Map(season.items.map(item => [item.id, item]));
   return entries.flatMap(({section, teams, data}) => {
     if (!sameEdition(data.id, season.id)) return [];
+    // readingNotes resolves the original primary. Apply owner copy once, on the selected board only.
+    const source = section.ownerOpening === undefined ? section : { ...section, ownerOpening: undefined };
+    const original = section.primaryTeamId ?? section.team?.id ?? teams[0]?.id;
+    const selected = teams.find(team => team.id === section.ownerPrimaryTeamId)?.id ?? original;
     return teams.flatMap(team => {
-      const notes = readingNotes(section, team, data);
+      const notes = readingNotes(source, team, data);
       const members = guideRoster(team, data, notes.roles);
       const slots = gearSlots(members, index);
       if (!slots.length) return [];
       const gates = guideEquipmentConditions(section, teams, data, patchBuild, team);
       const kind = guideBoardKind(section, team, teams[0]);
-      const primary = team.id === (section.primaryTeamId ?? section.team?.id ?? teams[0]?.id);
-      const opening = team.pilotApplied?.opening || (primary ? sourceSummary(section) : undefined);
-      const action = team.pilotApplied?.rhythm || (team.ownerNotes ??
-        section.reroll?.stages.find(entry => entry.teamId === team.id)?.notes ?? team.notes);
-      return [{ section, team, members, slots, gates, kind, opening: opening ?? notes.opening, action }];
+      const editedAction = team.ownerNotes ?? team.pilotApplied?.rhythm;
+      const action = editedAction ?? section.reroll?.stages.find(entry => entry.teamId === team.id)?.notes ?? team.notes;
+      // A fallback opening can itself be the old board notes. Never resurrect edited or cleared text.
+      const fallback = (team.id === original ? sourceSummary(source) : undefined) ??
+        (editedAction === undefined ? notes.opening : undefined);
+      // applyGuideEdits also writes ownerOpening into the summary used by the former primary.
+      const opening = (team.id === selected ? section.ownerOpening : undefined) ?? team.pilotApplied?.opening ??
+        (section.ownerOpening !== undefined && fallback?.trim() === section.ownerOpening.trim() ? undefined : fallback);
+      return [{ section, team, members, slots, gates, kind, opening, action }];
     });
   });
 }
@@ -65,7 +73,7 @@ export function suggestBoards(boards: Board[], inventory: Item[], stats: HolderS
   const filters = splitGuideConditions(focus).map(term => {
     const worn = guideWearerQuery(term);
     const unitKey = guideSearchKey(worn?.unit ?? term);
-    const exact = matchingGearUnits(units, unitKey).map(unit => unit.id);
+    const exact = exactGuideUnits(units, unitKey).map(unit => unit.id);
     const item = worn && inventory.find(i => terms(i).some(name => guideSearchKey(name) === guideSearchKey(worn.item)));
     const includes = (text: string) => guideSearchKey(text).includes(unitKey);
     return (board: Board) => {

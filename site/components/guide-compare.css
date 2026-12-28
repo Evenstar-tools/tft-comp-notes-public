@@ -108,6 +108,10 @@
   font-size: clamp(11px, 2.35cqw, 15px);
   text-shadow: 0 1px 2px #05050e, 0 0 4px #05050e;
 }
+@container (min-width: 360px) {
+  .gc-side [data-narrow] .board-full-name { display: inline; }
+  .gc-side [data-narrow] .board-compact-name { display: none; }
+}
 .gc-side .board-avatar::after {
   background: linear-gradient(180deg, #10101d30, transparent 26% 43%, #0b0b18cf 72%, #0b0b18ed 94%);
 }
