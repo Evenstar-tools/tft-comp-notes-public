@@ -20,18 +20,19 @@ async function opaque(env, value) {
   return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, encode(value)))));
 }
 
-export async function body(request) {
+export async function body(request, limit = 32000) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" ||
-      Number(request.headers.get("content-length")) > 32000) throw new Problem(400, "请求格式不符。");
+      Number(request.headers.get("content-length")) > limit) throw new Problem(400, "请求格式不符。");
   const reader = request.body?.getReader();
   if (!reader) throw new Problem(400, "缺少内容。");
-  let value = "";
+  let value = "", size = 0;
   const decoder = new TextDecoder();
   for (;;) {
     const { done, value: bytes } = await reader.read();
     if (done) break;
+    size += bytes.byteLength;
+    if (size > limit) { await reader.cancel(); throw new Problem(413, "请求过大。"); }
     value += decoder.decode(bytes, { stream: true });
-    if (value.length > 32000) { await reader.cancel(); throw new Problem(413, "请求过大。"); }
   }
   try {
     const data = JSON.parse(value + decoder.decode());

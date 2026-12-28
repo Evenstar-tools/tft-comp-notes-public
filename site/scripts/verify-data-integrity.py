@@ -10,7 +10,10 @@ import re
 import os
 from subprocess import CalledProcessError, run
 from urllib.parse import parse_qs, parse_qsl, urlsplit
-from guide_stats_window import ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_carry_id, equipped_item_group, explorer_request
+from guide_stats_window import (
+    ITEM_GROUP_KEY, LOADOUT_GROUP_KEYS, RANKS, WINDOW_KEYS, equipped_carry_id,
+    equipped_item_group, explorer_request, true_damage_tokens,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1001,6 +1004,34 @@ def check_partitioned_core_traits(row, scope, parts, placement_window, source_id
         raise ValueError("合并查询链接与分羁绊档筛选不一致")
 
 
+def check_role_items(row, scope, query, source_ids):
+    """One defining emblem or an exclusion list for a single core unit, optionally with a full emblem holder."""
+    rule = scope["roleItemFilter"]
+    if (not isinstance(rule, dict) or set(rule) != {"unitId", "mode", "itemIds"}
+            or row.get("systemSample") is not True or "queryParts" in row
+            or any(key in scope for key in ("population", "traitPartition", "equippedCarry", "carryLoadout"))
+            or any(key in query for key in ("level", "duplicate_unit_count", "tactician_item_count", "emblem_count"))):
+        raise ValueError("体系归属条件须限定同一名核心棋子，不锁星级或人口")
+    uid, items, mode = rule["unitId"], rule["itemIds"], rule["mode"]
+    holder = next((api for api, unit in source_ids.items() if uid == unit), None)
+    if (not holder or uid not in scope["coreRoster"] or not isinstance(items, list) or not items
+            or any(not isinstance(item, str) or not item for item in items) or len(items) != len(set(items))
+            or mode not in ("requiredEmblem", "exclude")
+            or (mode == "requiredEmblem" and (len(items) != 1 or not items[0].endswith("_Emblem")))):
+        raise ValueError("请指定核心棋子本人必带的一枚纹章或需排除的装备名单")
+    if scope.get("units"):
+        if (mode != "requiredEmblem" or len(scope["units"]) != 1
+                or scope["units"][0].get("unitId") != uid or "stars" in scope["units"][0]
+                or scope["units"][0].get("items") != 3
+                or query.get("unit") != [holder + "-1_.*_3"]):
+            raise ValueError("仅允许指定的纹章持有者本人带满三件，星级不限")
+    op = "and" if mode == "requiredEmblem" else "!or"
+    expected = {f"sf[0][{op}][{i}][unit_item_unique]": [f"{holder}-1&{item}-1"]
+                for i, item in enumerate(items)}
+    if {k: group for k, group in query.items() if k.startswith("sf[")} != expected:
+        raise ValueError("体系归属条件与查询携带者、装备或排除方式不符")
+
+
 def check_core_carry_loadout(row, scope, query, source_ids):
     profile = scope["carryLoadout"]
     if (not isinstance(profile, dict) or set(profile) != {"unitId", "includeItems", "excludeItems"}
@@ -1098,6 +1129,8 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
             included, included_units = core_query(part["url"], *filters)
             if set(included_units) != core:
                 raise ValueError("来源查询的棋子名单与核心样本不一致")
+            if "roleItemFilter" in scope:
+                check_role_items(row, scope, included, source_ids)
             if "carryLoadout" in scope:
                 check_core_carry_loadout(row, scope, included, source_ids)
             if "excludeUrl" in part:
@@ -1125,12 +1158,14 @@ def query_variants(record):
     return record.get("queryParts", [{"url": record.get("url")}])
 
 
-def disallow_system_equipment(url, *, carry_loadout=False, equipped=False, duo=False):
+def disallow_system_equipment(url, *, carry_loadout=False, equipped=False, duo=False, full_emblem=False):
     pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
     for key, value in pairs:
         if key in {"emblem_count", "tactician_item_count"} or (key.endswith("[unit_item_unique]") and not carry_loadout):
             raise ValueError("体系均名须放开装备条件，另用特色样本")
         if key == "unit":
+            if full_emblem and re.fullmatch(r"[A-Za-z0-9_]+-1_\.\*_3", value):
+                continue
             if equipped and equipped_carry_id(value):
                 continue
             # check_core_query verifies the exact holder and requires both equipped carries.
@@ -1355,6 +1390,25 @@ def check_feature_samples(placement, family_map, errors):
             errors.append(f"data/guide-placement.json 特色样本 {row.get('sectionId')} {name}：{error}")
 
 
+def check_true_damage_pin(row, scope, path, errors):
+    # A filter can be internally consistent yet silently omit one side of the record.
+    single = scope.get("trait") or {}
+    multi = scope.get("traits") or {}
+    if not isinstance(single, dict) or not isinstance(multi, dict):
+        return
+    level = single.get("level") if single.get("id") == "true-damage" else multi.get("true-damage")
+    if level is None or scope.get("traitPartition"):
+        return
+    try:
+        query = parse_qs(urlsplit(row.get("url") or "").query)
+        tokens = [pin.split(",") for pin in query.get("trait", []) if "DA_TrueDamage19_" in pin]
+        if len(tokens) == 1 and sorted(tokens[0]) == true_damage_tokens(level):
+            return
+    except (ValueError, TypeError, AttributeError):
+        pass
+    errors.append(f"{path}：{level}真实伤害须同时包含对应的 A/B 面全部档位，且只传一组 trait")
+
+
 def check_overview_stars(row, path, errors):
     scope = row.get("conditions") or {}
     if (row.get("detailOnly") or row.get("referencesAugment") or row.get("featureOf")
@@ -1395,6 +1449,9 @@ def check_sample_bindings(placement, boards, current, errors):
         source_ids = {api_id: unit_id for unit_id, api_id in reference.get("units", {}).items()}
         traits = read_json("data/trait-stats.json", dict, errors).get("sources", {})
         if isinstance(traits, dict):
+            if "true-damage" in traits and traits["true-damage"] != {
+                    str(n): true_damage_tokens(n) for n in (3, 5)}:
+                errors.append("data/trait-stats.json：真实伤害的 A/B 面档位与实战不符")
             trait_tiers = {source: (trait, level) for trait, tiers in traits.items() if isinstance(tiers, dict)
                            for level, names in tiers.items() if isinstance(names, list)
                            for source in names if isinstance(source, str)}
@@ -1405,6 +1462,7 @@ def check_sample_bindings(placement, boards, current, errors):
         scope = row.get("conditions") or {}
         if isinstance(scope, dict):
             check_overview_stars(row, f"data/guide-placement.json.records[{index}]", errors)
+            check_true_damage_pin(row, scope, f"data/guide-placement.json.records[{index}]", errors)
         if not isinstance(scope, dict) or "teamId" not in scope:
             path = f"data/guide-placement.json.records[{index}]"
             if row.get("systemSample"):
@@ -1433,9 +1491,10 @@ def check_sample_bindings(placement, boards, current, errors):
             errors.append(f"{path}：体系核心样本须绑定同篇棋盘且不限结算等级")
         if row.get("systemSample"):
             try:
-                disallow_system_equipment(row["url"], carry_loadout="carryLoadout" in scope,
+                disallow_system_equipment(row["url"], carry_loadout="carryLoadout" in scope or "roleItemFilter" in scope,
                                           equipped="equippedCarry" in scope,
-                                          duo=isinstance(scope.get("equippedCarry"), list))
+                                          duo=isinstance(scope.get("equippedCarry"), list),
+                                          full_emblem=(scope.get("roleItemFilter") or {}).get("mode") == "requiredEmblem")
                 for part in row.get("queryParts", []):
                     for url in part.values():
                         disallow_system_equipment(url)

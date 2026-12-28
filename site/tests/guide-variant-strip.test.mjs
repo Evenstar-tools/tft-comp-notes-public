@@ -59,6 +59,23 @@ test("Karthus enters the four-chase stage of his only route and keeps the eight-
   assert.deepEqual(guideSameLevelSwaps(section, teams).map(({ board, parent }) => [board.id, parent.id]), [[swap, main]]);
 });
 
+test("a temporary Smeech unlock board stays selectable beside the level-nine finish without entering statistics", () => {
+  const section = publication.sections.find(section => section.id === "true-damage-95");
+  const teams = sectionTeams(section);
+  const [finish, setup] = ["lv9", "lv9-unlock"].map(slug => teams.find(board => board.id === resolveBoardTeamId(section.id, slug)));
+  assert.equal(guideMainTeam(section, teams).id, finish.id);
+  assert.equal(section.webStageStats[setup.id], false);
+  for (const current of [finish, setup]) {
+    const phases = guideSystemPhases(teams, finish, current, [], section);
+    assert.deepEqual(phases.map(step => step.team.id), [setup.id, finish.id]);
+  }
+  assert.deepEqual(guidePromotionRows(teams, () => undefined, placement, { section }), []);
+  const spare = setup.pieces.find(piece => piece.unitId === "kayn");
+  const upper = { ...finish, id: "level-10", name: "十级 · 补凯隐", pieces: [...finish.pieces, { ...spare, position: 0 }] };
+  const rows = guidePromotionRows([...teams, upper], () => undefined, placement, { section });
+  assert.deepEqual(rows.map(row => row.board.id), [upper.id, finish.id]);
+});
+
 test("the Ahri main board stays below its nine-level upgrade after a ten-unit override", () => {
   const section = publication.sections.find(section => section.id === "choreo-ahri-alune");
   const [main, upgrade] = sectionTeams(section);
@@ -353,7 +370,7 @@ test("Jazz Ahri and Yuumi Ahri have separate entries, boards and all-level sampl
     const filters = new URL(sample.url).searchParams;
     assert.equal(filters.get("tab"), "units");
     assert.equal(filters.has("level"), false);
-    assert.deepEqual(filters.getAll("trait"), []);
+    assert.deepEqual(filters.getAll("trait"), carry === "yuumi" ? [] : ["DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3"]);
     assert.equal(filters.getAll("unit").at(-1), carry === "yuumi" ? "DA_Yuumi19-1" : "DA_Mel19-1");
   }
 });
@@ -370,7 +387,7 @@ test("Ahri Alune owns its family sample and Nidalee is a same-level swap from Mu
 
   const original = publication.sections.find(section => section.id === "sample-block-0854");
   assert.equal(original.primaryTeamId, resolveBoardTeamId(original.id, "lv8-flex"));
-  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech")]);
+  assert.deepEqual(sectionTeams(original).map(team => team.id), [original.primaryTeamId, resolveBoardTeamId(original.id, "lv9-smeech"), resolveBoardTeamId(original.id, "lv9-mundo")]);
   const family = read("guide-family-stats");
   const row = [...family.rows, ...family.smallSamples].find(row => row.sectionId === sectionId && row.carryIds.includes("alune"));
   assert.deepEqual([row.sectionId, row.teamId, row.landingTeamId], [sectionId, eight, eight]);
@@ -603,7 +620,7 @@ test("the seven-level Senna swap keeps both small samples alongside the eight- a
     [[lv7, undefined, "10场 · 少量样本"], [lv7Leona, undefined, "14场 · 少量样本"]]);
 });
 
-test("promotion comparison only shows a mean above 50 games and keeps smaller counts", () => {
+test("fixed-board comparisons show rates from 50 games without promoting small samples", () => {
   const { systems, boards } = guide(GUIDE_SECTION_IDS.jazzJinx);
   const three = boards(systems[0]);
   const fixedSample = { population: 9, roster: ["zeri"], url: "https://www.metatft.com/explorer?tab=comps", games: 10,
@@ -611,13 +628,15 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   const summarize = sample => guidePromotionRows(three, board => board.id === id("1251") ? sample : undefined, placement)
     .find(row => row.board.id === id("1251"))?.stat;
   assert.deepEqual(summarize(fixedSample), { mean: "—", tone: "limited", sample: "10场 · 少量样本" });
-  const at50 = { ...fixedSample, games: 50, placementCounts: [0, 0, 0, 50, 0, 0, 0, 0] };
-  const at51 = { ...at50, games: 51, placementCounts: [0, 0, 0, 51, 0, 0, 0, 0] };
-  assert.deepEqual(summarize(at50), { mean: "—", tone: "limited", sample: "50场 · 少量样本" });
-  assert.deepEqual(summarize(at51), { mean: "4.00", tone: "limited", sample: "前四 100% · 51场 · 少量样本" });
+  const at = games => ({ ...fixedSample, games, placementCounts: [0, 0, 0, games, 0, 0, 0, 0] });
+  assert.deepEqual(summarize(at(49)), { mean: "—", tone: "limited", sample: "49场 · 少量样本" });
+  for (const n of [50, 99]) {
+    assert.deepEqual(summarize(at(n)), { mean: "4.00", tone: "limited", sample: `前四 100% · ${n}场 · 少量样本` });
+  }
+  assert.deepEqual(summarize(at(100)), { mean: "4.00", tone: "middle", sample: "前四 100% · 100场" });
   const large = { ...fixedSample, games: 3483, placementCounts: [0, 0, 0, 3483, 0, 0, 0, 0] };
   assert.deepEqual(summarize(large), { mean: "4.00", tone: "middle", sample: "前四 100% · 3.5K场" });
-  assert.equal(guidePromotionRows(three, () => at50, placement).every(row => row.games === 50 && row.mean === undefined), true);
+  assert.equal(guidePromotionRows(three, () => at(50), placement).every(row => row.games === 50 && row.mean === 4), true);
   // Core/lineup records are rejected from fixed promotion rows
   assert.deepEqual(summarize({ ...fixedSample, url: "https://www.metatft.com/explorer?tab=units", conditions: { kind: "core" } }),
     { mean: "—", tone: "limited", sample: "暂无数据" });
@@ -629,7 +648,8 @@ test("promotion comparison only shows a mean above 50 games and keeps smaller co
   const rows = sample => guidePromotionRows(three, () => sample, placement);
   assert.equal(rows(fixedSample)[0].scope, undefined);
   assert.equal(rows({ ...fixedSample, conditions: { kind: "full", augmentId: "Lifeguard on Duty" } })[0].scope, "实选强化");
-  const augment = { ...at51, mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
+  const augment = { ...at(51), mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
+  assert.equal(summarize({ ...augment, games: 50 }).mean, "—");
   assert.deepEqual(summarize(augment), { mean: "7.20", tone: "limited", sample: "51场 · 少量样本" });
   const noted = { ...fixedSample, sampleNote: "已排除 3★ 救生员鳄鱼赌狗（仅计 2★ 鳄鱼 + 2★ 男枪）" };
   assert.equal(guidePromotionRows(three, board => board.id === id("1251") ? noted : undefined, placement)
@@ -729,4 +749,17 @@ test("header core fallback stays on >=100-game full-population core samples and 
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, games: 32 }), 100), undefined);
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, promotionCore: true }), 100), undefined);
   assert.equal(guideHeaderCoreSample([lv8], () => ({ ...coreSample, sourcePeriod: { patch: "19.1b", window: "历史" } }), 100), undefined);
+});
+
+test("史特多保留同级解锁盘入口，结算只对照九级成型与十级泽丽", () => {
+  const section = publication.sections.find(section => section.id === "smeech-tf-mundo");
+  const teams = sectionTeams(section);
+  const [setup, main, upper] = ["lv9-unlock", "lv9", "lv10-zeri"].map(slug => resolveBoardTeamId(section.id, slug));
+  const entry = guideMainTeam(section, teams);
+  assert.equal(entry.id, main);
+  for (const selected of teams) {
+    const steps = guideSystemPhases(teams, entry, selected, [], section);
+    assert.deepEqual(steps.map(step => step.team.id), [setup, main, upper]);
+  }
+  assert.deepEqual(guidePromotionRows(teams, () => undefined, placement, { section }).map(row => row.board.id), [upper, main]);
 });

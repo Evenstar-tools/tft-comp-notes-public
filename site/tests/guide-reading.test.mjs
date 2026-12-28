@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { guideTraitCounts, guideActionSummary, primaryFirst, matchGuideTeams, sourceSummary, guideFacets, guidePlaystyle, guideRoster, guideBody, guideRoute, guideRollLevel, guideStrategyLabel, guideTitleWithoutPlaystyle, guideUnitMatch, readingNotes, isAuthoringIntroduction, isEditorialSection, parseGuideFilters, guideSectionWithCurrentNames } from "../domain/guide-reading.ts";
+import { directoryCards } from "../domain/guide-directory.ts";
+import { resolveGuideSectionId } from "../domain/guide-slugs.ts";
 import { displayGuideName, displayTraitNames } from "../domain/trait-names.mjs";
 import { comboStarMask, comboTierCounts } from "../domain/combo-tiers.ts";
 import { guideStyleKey, guideWearerQuery, homeGuideFilter, matchOpeningSearch, openingSearch, searchPhaseNote } from "../domain/guide-search.ts";
@@ -24,6 +26,19 @@ const pbeAugmentEdition = "s19-pbe-19.2.0.6059170";
 const meta = json("../data/combos-s19-meta.json");
 const tiers = json("../data/combo-tiers-s19.json").traits;
 const teams = [{id:"jazz",name:"备选",pieces:[{unitId:"bard"},{unitId:"ziggs"}]}, {id:"nine",name:"九人口",pieces:[{unitId:"ziggs"},{unitId:"nidalee"}]}];
+
+test("常规目录按筛后顺序合并同篇入口，保留分支原盘与独立样本", () => {
+  for (const slug of ["guofeng-xayah", "hitmaker-draven", "true-damage-senna"]) {
+    const section = { id: resolveGuideSectionId(slug) };
+    const first = { section, cardId: "lead", team: { id: "a" }, rating: { games: 512 } };
+    const other = { section, cardId: "other", team: { id: "b" }, rating: undefined };
+    const unrelated = { ...first, section: { id: "different" } };
+    const { cards } = directoryCards([first, unrelated, other], true);
+    assert.deepEqual(cards, [{ ...first, otherRoutes: [other] }, unrelated]);
+    assert.deepEqual(directoryCards([other], false).cards, [other]);
+    assert.equal("otherRoutes" in first, false);
+  }
+});
 
 test("homepage views and legacy hero augment deep links select the right tab", () => {
   assert.deepEqual(homeTabs.map(tab => [homeTab(parseGuideFilters(tab.filters)), tab.label]), [

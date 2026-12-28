@@ -8,6 +8,7 @@ import { GUIDE_SECTION_IDS, HYPERPOP_BLOCK_IDS, PYKE_GRAVES_BOARD_ID } from "./g
 import { canonicalGuidePath } from "./guide-slugs.ts";
 import { sourceSectionTitle } from "./source-category-display.ts";
 import { displayGuideName } from "./trait-names.mjs";
+import { archiveView, type ArchiveView } from "./archive-layout.ts";
 import { isHomeOverview } from "./home-view.ts";
 import { searchQueryLimit } from "./guide-search.ts";
 
@@ -179,13 +180,13 @@ export function sourceSummary(section: Section) {
 
 export type GuideSearchScope = "all" | "carry" | "unit";
 export type GuideSort = "recommended" | "mean" | "category" | "latest";
-export type GuideFilters = { gear?: string; gearUnit?: string; rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
+export type GuideFilters = ArchiveView & { gear?: string; gearUnit?: string; rec?: import("./guide-family-stats").RecommendationMode; rating?: "OP" | "S" | "A" | "B" | "C"; view?: string; q?: string; category?: string; style?: string; cost?: string; sort?: GuideSort; limit?: "20"; scope?: GuideSearchScope; exclude?: "rakan" | "none"; metric?: "pickRate" | "mean" | "topFourRate" | "winRate"; direction?: "asc" | "desc" };
 
 export function parseGuideFilters(values: Record<string, string | string[] | undefined>): GuideFilters {
   const read = (key: keyof GuideFilters) => {
     const value = values[key];
     const text = Array.isArray(value) ? value.find(part => part.trim()) : value;
-    const limit = key === "gear" ? 480 : key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
+    const limit = key === "gear" ? 480 : key === "peek" ? 160 : key === "stage" ? 80 : key === "q" && text && /[+＋]/.test(text) ? searchQueryLimit : 60;
     return text?.trim().slice(0, limit) || undefined;
   };
   const view = read("view"), sort = read("sort"), cost = read("cost"), scope = read("scope"), style = read("style");
@@ -205,6 +206,8 @@ export function parseGuideFilters(values: Record<string, string | string[] | und
   const latest = sort === "latest" && !isHomeOverview(view);
   return {
     ...(gear && /^[a-zA-Z0-9_@.-]+$/.test(gear) && !isHomeOverview(view) ? { gear, ...(gearUnit && { gearUnit }) } : {}),
+    ...(!isHomeOverview(view) && sort !== "mean" && (hero || latest || sort === "category") &&
+      archiveView({ layout: read("layout"), order: latest ? undefined : read("order"), peek: read("peek"), stage: read("stage") })),
     ...(rec === "auto" || rec === "top4" || rec === "win" ? { rec } : {}),
     ...(rating === "OP" || rating === "S" || rating === "A" || rating === "B" || rating === "C" ? { rating } : {}),
     view: isHomeOverview(view) ? view : hero && !latest ? "hero-augments" : undefined,
@@ -228,7 +231,7 @@ export function guideLink(section: string | Pick<Section, "id" | "boardSlugs">, 
 export function validVersionReturn(value: unknown) {
   if (typeof value !== "string" || value.length > 1024 || !/^\/updates(?:[?#]|$)/.test(value) || /[\r\n\t\\]/.test(value)) return;
   const url = new URL(value, "https://tft.local");
-  if (url.pathname !== "/updates" || (url.hash && !/^#(?:patch-changes|patch-recommendations|eight-board-samples)$/.test(url.hash))) return;
+  if (url.pathname !== "/updates" || (url.hash && !/^#(?:patch-changes|patch-impact|patch-recommendations|eight-board-samples)$/.test(url.hash))) return;
   const keys = [...url.searchParams.keys()];
   if (keys.every(key => ["entry", "q", "category"].includes(key)) && keys.length === new Set(keys).size) return value;
 }
@@ -440,6 +443,11 @@ export function boardLevelWarning(section: Section, team: Team) {
   if (level === undefined || count <= level) return;
   const name = team.id === primaryBoardId(section) ? "主盘" : "棋盘";
   return `这张是 ${level}级${name}，现在放了 ${count} 个棋子。页面仍按 ${level}级显示，多出的按灵活位看待。确认无误再发布。`;
+}
+
+// 解锁留牌盘与同人口的实战盘都要能切换，但留牌盘不参与结算对照。
+export function isGuideSetupStage(board: Team) {
+  return board.guideOnly === true && board.boardRole === "stage";
 }
 
 export function guideBoardKind(section: Section, team: Team, primary: Team) {

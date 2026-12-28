@@ -3,7 +3,7 @@ import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
 import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, guideFamilyMinGames, guideFamilyRows, recommendationTier, type GuideFamilyBatch, type GuideFamilySmallSample, type GuideFamilyStat } from "./guide-family-stats.ts";
 import { fixedBoardPlacementDetail, isApprovedSystemSample, isLevelScopedPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
-import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, primaryFirst } from "./guide-reading.ts";
+import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, isGuideSetupStage, primaryFirst } from "./guide-reading.ts";
 import { heroAugmentForGuide, heroAugmentCategory } from "./hero-augments.ts";
 import { authoredDirectoryRoutes, isArchivedRerollBoard, rerollEntryTeamId } from "./reroll-stages.ts";
 import { boardPopulation } from "./team.ts";
@@ -320,10 +320,13 @@ export function guideSystemPhases(boards: Team[], entry: Team, current: Team, au
   const comparisonFloor = levels.at(-2) ?? levels[0];
   const steps = levels.flatMap(level => {
     const atLevel = boards.filter(board => population(board) === level);
-    const preferred = [current, ...phases.flatMap(step => step.team ?? []), entry].find(board => population(board) === level) ?? atLevel[0];
+    const setup = atLevel.filter(isGuideSetupStage);
+    const options = atLevel.filter(board => !isGuideSetupStage(board));
+    const preferred = [current, ...phases.flatMap(step => step.team ?? []), entry]
+      .find(board => !isGuideSetupStage(board) && population(board) === level) ?? options[0];
     // Lower stages can include several authored openers. The final two levels offer choices below the board.
-    const visible = level < comparisonFloor ? primaryFirst(atLevel, preferred.id) : [preferred];
-    return visible.map(board => phases.find(step => step.team?.id === board.id) ?? { team: board, label: guideBoardName(board), text: "" });
+    const visible = !preferred ? [] : level < comparisonFloor ? primaryFirst(options, preferred.id) : [preferred];
+    return [...setup, ...visible].map(board => phases.find(step => step.team?.id === board.id) ?? { team: board, label: guideBoardName(board), text: "" });
   });
   // Keep authored advice-only steps in their relative position before the following board.
   for (const [i, step] of phases.entries()) {
@@ -349,8 +352,11 @@ export function guideSystemSample(stat: Pick<PlacementRating, "mean" | "topFourR
 function boardSample(rating: PlacementRating | undefined) {
   if (!rating) return;
   const kind = placementEvidenceKind(rating);
-  if (kind === "fixed" || (rating.promotionCore && rating.detailOnly && kind === "core" && rating.conditions?.population !== undefined) ||
-      (kind === "augment" && rating.conditions?.kind !== "core")) return fixedBoardPlacementDetail(rating);
+  if (kind === "fixed") return fixedBoardPlacementDetail(rating);
+  if ((rating.promotionCore && rating.detailOnly && kind === "core" && rating.conditions?.population !== undefined) ||
+      (kind === "augment" && rating.conditions?.kind !== "core")) {
+    return rating.games > 50 ? fixedBoardPlacementDetail(rating) : { ...rating, mean: undefined };
+  }
 }
 
 export function guideHeaderCoreSample(
@@ -400,8 +406,9 @@ export function guidePromotionRows(
   } = {},
 ) {
   const population = (board: Team) => boardLevel(section, board);
-  const levels = [...new Set(boards.map(population))].sort((a, b) => b - a).slice(0, 2);
-  const compared = boards.filter(board => sameLevelBoardIds?.has(board.id) ||
+  const finishes = boards.filter(board => !isGuideSetupStage(board));
+  const levels = [...new Set(finishes.map(population))].sort((a, b) => b - a).slice(0, 2);
+  const compared = finishes.filter(board => sameLevelBoardIds?.has(board.id) ||
     (!swapsOnly && levels.includes(population(board))));
   if (compared.length < 2) return [];
   return [...new Set(compared.map(population))].sort((a, b) => b - a).flatMap(level => {
@@ -423,11 +430,11 @@ export function guidePromotionRows(
       return { board, sample, sortMean: aligned?.mean ?? Infinity, sortGames: aligned?.games ?? 0 };
     });
     if (common) selections.sort((a, b) => a.sortMean - b.sortMean || b.sortGames - a.sortGames);
-    const mixed = !common && selections.filter(({ sample }) => sample && sample.games > 50 && sample.mean !== undefined).length > 1;
+    const mixed = !common && selections.filter(({ sample }) => sample?.mean !== undefined).length > 1;
 
     return selections.map(({ board, sample }) => {
       const stop = level < levels[0];
-      const mean = sample && sample.games > 50 ? sample.mean : undefined;
+      const mean = sample?.mean;
       const small = !!sample && sample.games > 0 && sample.games < batch.minGames;
       const topFour = sample && mean !== undefined && sample.topFourRate !== undefined && !sample.referencesAugment;
       const details = sample ? [topFour && `前四 ${percent.format(sample.topFourRate!)}`, `${formatGameCount(sample.games)}场`, small && "少量样本"]

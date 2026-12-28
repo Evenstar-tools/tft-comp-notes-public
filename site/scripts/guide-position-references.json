@@ -508,6 +508,75 @@
     ]
   },
   {
+    "sectionId": "smeech-tf-mundo",
+    "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+    "positions": {
+      "galio": 1,
+      "k-sante": 2,
+      "leona": 3,
+      "dr-mundo": 5,
+      "bard": 21,
+      "kai-sa": 22,
+      "nunu-willump": 23,
+      "twisted-fate": 26,
+      "smeech": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
+    "sectionId": "smeech-tf-mundo",
+    "teamId": "ac208916-cca6-48f2-b5d2-5e1f1ea086b1",
+    "positions": {
+      "leona": 1,
+      "swain": 2,
+      "galio": 3,
+      "k-sante": 4,
+      "dr-mundo": 5,
+      "mel": 21,
+      "kai-sa": 22,
+      "bard": 23,
+      "twisted-fate": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      }
+    ]
+  },
+  {
+    "sectionId": "smeech-tf-mundo",
+    "teamId": "0111221e-8cbb-4c89-9897-b8cc3b98c26c",
+    "positions": {
+      "galio": 1,
+      "k-sante": 2,
+      "leona": 3,
+      "dr-mundo": 5,
+      "bard": 21,
+      "kai-sa": 22,
+      "nunu-willump": 23,
+      "zeri": 24,
+      "twisted-fate": 26,
+      "smeech": 27
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
     "sectionId": "sample-block-0214",
     "teamId": "00000000-0000-4000-8000-000000000090",
     "positions": {
@@ -955,6 +1024,50 @@
       {
         "rule": "melee-flank",
         "unitId": "smeech"
+      }
+    ]
+  },
+  {
+    "sectionId": "true-damage-95",
+    "teamId": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+    "positions": {
+      "ekko": 1,
+      "smeech": 2,
+      "yasuo": 3,
+      "vi": 4,
+      "akali-true-damage": 5,
+      "galio": 6,
+      "jax": 7,
+      "nunu-willump": 9,
+      "bard": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
+    "sectionId": "true-damage-95",
+    "teamId": "38b89d1b-701c-4376-9366-9835ca3cee69",
+    "positions": {
+      "ekko": 1,
+      "kayn": 2,
+      "yasuo": 3,
+      "braum": 4,
+      "kennen": 5,
+      "galio": 6,
+      "jax": 7,
+      "illaoi": 10,
+      "bard": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
       }
     ]
   }

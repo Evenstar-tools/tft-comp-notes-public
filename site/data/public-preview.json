@@ -25613,11 +25613,11 @@
         {
           "id": "sample-block-classic-jazz-route",
           "type": "text",
-          "text": "解锁史密奇换下女枪或赛娜开三爵士，九级重点搜二星弗拉基米尔吃鸡。站位沿用锤石单顶中路、内瑟斯贴弗拉基米尔右侧、奎桑提左翼防切，对位经纪人整体右移。",
+          "text": "想要音乐制作人转或舞者转，先用史密奇换下女枪或赛娜。掉首枚前，场上、备战席和装备栏已有其中一枚，就只剩一个候选，无法控转。九级追两星弗拉基米尔，内瑟斯贴他右侧、奎桑提守左翼。",
           "elements": [
             {
               "text_run": {
-                "content": "解锁史密奇换下女枪或赛娜开三爵士，九级重点搜二星弗拉基米尔吃鸡。站位沿用锤石单顶中路、内瑟斯贴弗拉基米尔右侧、奎桑提左翼防切，对位经纪人整体右移。"
+                "content": "想要音乐制作人转或舞者转，先用史密奇换下女枪或赛娜。掉首枚前，场上、备战席和装备栏已有其中一枚，就只剩一个候选，无法控转。九级追两星弗拉基米尔，内瑟斯贴他右侧、奎桑提守左翼。"
               }
             }
           ]
@@ -25813,7 +25813,7 @@
           "id": "00000000-0000-4000-8000-000000000059",
           "name": "八级 · 四古典烬",
           "category": "待分类",
-          "notes": "八级先找两星锤石和烬。吸血鬼留双纳什配法爆，没解锁前先用烈娜塔。",
+          "notes": "九级控转，借女枪或赛娜开史密奇，买到就换下借牌。音乐制作人转和舞者转都没有，首枚就在这两种里随机出。八级先找两星锤石和烬，吸血鬼的双纳什和法爆先给烈娜塔。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0051",
@@ -25982,7 +25982,7 @@
           "id": "00000000-0000-4000-8000-000000000034",
           "name": "九级 · 补女枪（9羁绊开锁）",
           "category": "待分类",
-          "notes": "九级补女枪或赛娜开双制作人，检查史密奇解锁进度。",
+          "notes": "九级借女枪或赛娜开双制作人，看史密奇解锁栏。买到史密奇换下借牌，掉首枚纹章前别留双制作人。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0051",
@@ -26071,7 +26071,7 @@
           "id": "00000000-0000-4000-8000-000000001138",
           "name": "九级 · 三爵士史密奇",
           "category": "待分类",
-          "notes": "开出史密奇后可换下女枪，转三爵士。",
+          "notes": "控转先下女枪或赛娜，留卢锡安单挂制作人、史密奇单挂舞者。场上、备战席和装备栏都没有这两种转职，首枚就从两者中随机出。已有一种就控不住。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0051",
@@ -26426,7 +26426,7 @@
         "id": "00000000-0000-4000-8000-000000000059",
         "name": "八级 · 四古典烬",
         "category": "待分类",
-        "notes": "八级先找两星锤石和烬。吸血鬼留双纳什配法爆，没解锁前先用烈娜塔。",
+        "notes": "九级控转，借女枪或赛娜开史密奇，买到就换下借牌。音乐制作人转和舞者转都没有，首枚就在这两种里随机出。八级先找两星锤石和烬，吸血鬼的双纳什和法爆先给烈娜塔。",
         "revision": 2,
         "updatedAt": "2026-12-16T15:05:49.380Z",
         "sectionId": "sample-block-0051",
@@ -30600,6 +30600,31 @@
           ]
         },
         {
+          "id": "jazz-ahri-mundo-nine",
+          "type": "heading",
+          "text": "九级 · 蒙多史密奇",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 蒙多史密奇"
+              }
+            }
+          ],
+          "level": 3
+        },
+        {
+          "id": "jazz-ahri-mundo-pivot",
+          "type": "bullet",
+          "text": "史密奇到手后，蒙多先来就把卢锡安换掉，和蕾欧娜开双经纪人。战士装留给史密奇，肉装多再补蒙多。后续发到舞者转再补双舞者。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "史密奇到手后，蒙多先来就把卢锡安换掉，和蕾欧娜开双经纪人。战士装留给史密奇，肉装多再补蒙多。后续发到舞者转再补双舞者。"
+              }
+            }
+          ]
+        },
+        {
           "id": "sample-block-0854-loadouts",
           "type": "heading",
           "text": "各棋盘配装",
@@ -30632,6 +30657,18 @@
             {
               "text_run": {
                 "content": "棋盘配装 · 九级 · 三编舞史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jazz-ahri-mundo-gear",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 蒙多史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 蒙多史密奇\n主C：阿狸。朔极之矛、纳什之牙、珠光护手。\n主坦：蕾欧娜。石像鬼石板甲、狂徒铠甲、振奋盔甲。\n副C：梅尔。蓝霸符、莫雷洛秘典、虚空之杖。\n副C：史密奇。斯特拉克的挑战护手、夜之锋刃、饮血剑。"
               }
             }
           ]
@@ -30817,6 +30854,97 @@
               "position": 27
             }
           ]
+        },
+        {
+          "id": "15c24377-750b-4417-882b-bd06020b8136",
+          "name": "九级 · 蒙多史密奇",
+          "category": "待分类",
+          "notes": "前排扛不住时用蒙多换佛耶戈，和蕾欧娜开双经纪人。史密奇和加里奥开双爵士，不用等转职。",
+          "revision": 1,
+          "updatedAt": "2026-12-26T02:42:18.632857+00:00",
+          "sectionId": "sample-block-0854",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "c984a163-e328-4ee6-ab06-2478c82551a4",
+              "unitId": "k-sante",
+              "stars": 2,
+              "items": [],
+              "position": 8
+            },
+            {
+              "instanceId": "18e57f4a-73cc-489f-86e3-629aac91bebd",
+              "unitId": "swain",
+              "stars": 2,
+              "items": [],
+              "position": 9
+            },
+            {
+              "instanceId": "86f19c6d-0756-429b-890b-3086c574275f",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "a528f876-36c2-44fd-b924-5733063cd4b2",
+              "unitId": "garen",
+              "stars": 2,
+              "items": [],
+              "position": 10
+            },
+            {
+              "instanceId": "8a0bc180-a27e-4b57-8a4c-db977233905e",
+              "unitId": "leona",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_WarmogsArmor",
+                "TFT_Item_Redemption"
+              ],
+              "position": 4
+            },
+            {
+              "instanceId": "5ee2d217-60f6-4405-a28d-d27534f144b7",
+              "unitId": "smeech",
+              "stars": 1,
+              "items": [
+                "TFT_Item_SteraksGage",
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_Bloodthirster"
+              ],
+              "position": 13
+            },
+            {
+              "instanceId": "e2d89034-042e-4a53-bde7-9f1a2feecc21",
+              "unitId": "dr-mundo",
+              "stars": 1,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "ef644edb-b93a-4ae3-b69c-4d240d5b32c0",
+              "unitId": "mel",
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_Morellonomicon",
+                "TFT_Item_StatikkShiv"
+              ],
+              "position": 25
+            },
+            {
+              "instanceId": "84a4e1c6-3210-45be-82c8-c551adf35640",
+              "unitId": "ahri",
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_Leviathan",
+                "TFT_Item_JeweledGauntlet"
+              ],
+              "position": 27
+            }
+          ]
         }
       ],
       "team": {
@@ -30904,7 +31032,8 @@
       "summaryBlockId": "sample-block-1019",
       "primaryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
       "stageTeamIds": [
-        "1c6360bc-59b9-4134-98d3-3795b30cf53a"
+        "1c6360bc-59b9-4134-98d3-3795b30cf53a",
+        "15c24377-750b-4417-882b-bd06020b8136"
       ],
       "reroll": {
         "entryTeamId": "b8f3e967-922d-4a3a-83c4-c62d111b208f",
@@ -30973,11 +31102,11 @@
         {
           "id": "choreo-ahri-yuumi-entry",
           "type": "bullet",
-          "text": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级先补两星前排，悠米和阿狸有一张两星能稳血就存钱。",
+          "text": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级阿狸和悠米谁先两星谁主 C，前排扛不住就先搜盖伦和蕾欧娜。",
           "elements": [
             {
               "text_run": {
-                "content": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级先补两星前排，悠米和阿狸有一张两星能稳血就存钱。"
+                "content": "前期妮蔻带法装，莉莉娅带肉装。留俄洛伊和悠米开双大触。八级阿狸和悠米谁先两星谁主 C，前排扛不住就先搜盖伦和蕾欧娜。"
               }
             }
           ]
@@ -31022,11 +31151,11 @@
         {
           "id": "yuumi-ahri-smeech-unlock",
           "type": "bullet",
-          "text": "阿狸或悠米两星、盖伦或蕾欧娜能扛住第一轮再上九。保留八级原班，临时上蒙多凑齐 9 个非唯一羁绊。买到史密奇后换下蒙多，开三爵士乐。",
+          "text": "阿狸和蕾欧娜合计至少三星开 K/DA。前排站稳再升九，八人不动，借蒙多开双经纪人，凑齐九个非唯一羁绊。买到史密奇换下蒙多，给他多余的战士装或偷偷。",
           "elements": [
             {
               "text_run": {
-                "content": "阿狸或悠米两星、盖伦或蕾欧娜能扛住第一轮再上九。保留八级原班，临时上蒙多凑齐 9 个非唯一羁绊。买到史密奇后换下蒙多，开三爵士乐。"
+                "content": "阿狸和蕾欧娜合计至少三星开 K/DA。前排站稳再升九，八人不动，借蒙多开双经纪人，凑齐九个非唯一羁绊。买到史密奇换下蒙多，给他多余的战士装或偷偷。"
               }
             }
           ]
@@ -31034,11 +31163,11 @@
         {
           "id": "yuumi-ahri-smeech-position",
           "type": "bullet",
-          "text": "史密奇站第二排侧翼，跟阿狸打同侧。没解锁时先留蒙多顶前排，别拆俄洛伊和悠米。",
+          "text": "原盘首枚可出音乐制作人、经纪人或舞者转。临时上伊泽瑞尔能排除制作人，但会少一层爵士乐。扣掉场上、备战席和装备栏已有的纹章，至少剩两种才能控转。史密奇站第二排侧翼，跟阿狸打同侧。",
           "elements": [
             {
               "text_run": {
-                "content": "史密奇站第二排侧翼，跟阿狸打同侧。没解锁时先留蒙多顶前排，别拆俄洛伊和悠米。"
+                "content": "原盘首枚可出音乐制作人、经纪人或舞者转。临时上伊泽瑞尔能排除制作人，但会少一层爵士乐。扣掉场上、备战席和装备栏已有的纹章，至少剩两种才能控转。史密奇站第二排侧翼，跟阿狸打同侧。"
               }
             }
           ]
@@ -31087,7 +31216,7 @@
           "id": "49735d82-74c9-4609-8d0b-828844efeba7",
           "name": "八级 · 猫咪狐狸",
           "category": "待分类",
-          "notes": "阿狸和悠米谁先两星谁主 C。前排扛不住，留在八级搜盖伦和蕾欧娜。",
+          "notes": "控转前，阿狸和蕾欧娜合计至少三星。九级借蒙多开史密奇，买到就换下蒙多。想要经纪人转或舞者转，用伊泽瑞尔临时换下卢锡安，掉首枚再换回。",
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "yuumi-ahri",
@@ -31167,7 +31296,7 @@
           "id": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
           "name": "九级 · 三爵士史密奇",
           "category": "待分类",
-          "notes": "九级先借蒙多开双经纪人，解锁史密奇再换下蒙多。多余的战士装或偷偷留给史密奇。",
+          "notes": "阿狸和蕾欧娜合计至少三星，借蒙多开史密奇，再用史密奇换下蒙多。要控经纪人转或舞者转，先用伊泽瑞尔换下卢锡安，掉转后换回。场上、备战席和装备栏都得没有这两种转职。",
           "revision": 1,
           "updatedAt": "2026-12-20T04:00:19.200Z",
           "sectionId": "yuumi-ahri",
@@ -31257,7 +31386,7 @@
         "id": "49735d82-74c9-4609-8d0b-828844efeba7",
         "name": "八级 · 猫咪狐狸",
         "category": "待分类",
-        "notes": "阿狸和悠米谁先两星谁主 C。前排扛不住，留在八级搜盖伦和蕾欧娜。",
+        "notes": "控转前，阿狸和蕾欧娜合计至少三星。九级借蒙多开史密奇，买到就换下蒙多。想要经纪人转或舞者转，用伊泽瑞尔临时换下卢锡安，掉首枚再换回。",
         "revision": 2,
         "updatedAt": "2026-12-16T15:05:49.380Z",
         "sectionId": "yuumi-ahri",
@@ -31344,7 +31473,7 @@
           {
             "teamId": "49735d82-74c9-4609-8d0b-828844efeba7",
             "name": "八级 · 猫咪狐狸",
-            "notes": "阿狸和悠米谁先两星谁主 C。前排扛不住，留在八级搜盖伦和蕾欧娜。",
+            "notes": "控转前，阿狸和蕾欧娜合计至少三星。九级借蒙多开史密奇，买到就换下蒙多。想要经纪人转或舞者转，用伊泽瑞尔临时换下卢锡安，掉首枚再换回。",
             "boardRole": "stage",
             "bilibili": {
               "author": "asholley",
@@ -31355,7 +31484,7 @@
           {
             "teamId": "df2db3e4-03a7-4406-a4f5-3b781a7e6ee9",
             "name": "九级 · 三爵士史密奇",
-            "notes": "九级先借蒙多开双经纪人，解锁史密奇再换下蒙多。多余的战士装或偷偷留给史密奇。",
+            "notes": "阿狸和蕾欧娜合计至少三星，借蒙多开史密奇，再用史密奇换下蒙多。要控经纪人转或舞者转，先用伊泽瑞尔换下卢锡安，掉转后换回。场上、备战席和装备栏都得没有这两种转职。",
             "boardRole": "stage",
             "parentTeamId": "49735d82-74c9-4609-8d0b-828844efeba7"
           }
@@ -32066,6 +32195,534 @@
         "advice": {},
         "added": [],
         "corrected": []
+      }
+    },
+    {
+      "id": "smeech-tf-mundo",
+      "title": "史特多95",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "smeech-tf-mundo-entry",
+          "type": "text",
+          "text": "羊刀、肉装开局能打连胜，升九还有钱搜牌，再玩史特多。八级已经要大搜保命，就别硬冲九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "羊刀、肉装开局能打连胜，升九还有钱搜牌，再玩史特多。八级已经要大搜保命，就别硬冲九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-credit",
+          "type": "text",
+          "text": "B站：桃子别烦我",
+          "elements": [
+            {
+              "text_run": {
+                "content": "B站："
+              }
+            },
+            {
+              "text_run": {
+                "content": "桃子别烦我",
+                "text_element_style": {
+                  "bold": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-plan",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-early",
+          "type": "bullet",
+          "text": "前期用两星战士带无尽，肉装先给奎桑提。卡莎两星后拿羊刀打工，多留一张，换装备时还能开 K/DA。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "前期用两星战士带无尽，肉装先给奎桑提。卡莎两星后拿羊刀打工，多留一张，换装备时还能开 K/DA。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-kda",
+          "type": "bullet",
+          "text": "九级把乌鸦和梅尔一起摆上去。卡莎、蕾欧娜至少一张两星，凑够 3 星 K/DA，才能同时开出 9 个非唯一羁绊。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级把乌鸦和梅尔一起摆上去。卡莎、蕾欧娜至少一张两星，凑够 3 星 K/DA，才能同时开出 9 个非唯一羁绊。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-swap",
+          "type": "bullet",
+          "text": "买到史密奇再下乌鸦和梅尔，换上史密奇和努努。羊刀给卡牌，蒙多接肉装，留蕾欧娜开双经纪人。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "买到史密奇再下乌鸦和梅尔，换上史密奇和努努。羊刀给卡牌，蒙多接肉装，留蕾欧娜开双经纪人。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-items",
+          "type": "bullet",
+          "text": "优先给史密奇做无尽，没夜刃就补饮血或正义。史密奇送的舞者或迅击鼓手纹章给卡牌，最后一格留给法强装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "优先给史密奇做无尽，没夜刃就补饮血或正义。史密奇送的舞者或迅击鼓手纹章给卡牌，最后一格留给法强装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 史特多成型\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 史特多成型\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear-lv9-unlock",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 解锁史密奇\n主C：卡莎。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 解锁史密奇\n主C：卡莎。鬼索的狂暴之刃、无尽之刃、最后的轻语。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "smeech-tf-mundo-gear-lv10-zeri",
+          "type": "text",
+          "text": "棋盘配装 · 十级 · 补泽丽\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 十级 · 补泽丽\n主C：史密奇。无尽之刃、正义之手、饮血剑。\n主坦：蒙多医生。石像鬼石板甲、振奋盔甲、巨龙之爪。\n副C：崔斯特。鬼索的狂暴之刃、虚空之杖。\n功能装：蕾欧娜。薄暮法袍。"
+              }
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+        "name": "九级 · 史特多成型",
+        "category": "高费阵容",
+        "notes": "九级先搜两星史密奇和蒙多。史密奇还一星就继续搜，别急着上十。",
+        "revision": 1,
+        "updatedAt": "2026-12-28T06:54:57.356Z",
+        "sectionId": "smeech-tf-mundo",
+        "posterFormat": "full",
+        "pieces": [
+          {
+            "instanceId": "67a36e13-ffa6-4389-ba31-75ae9ac16469",
+            "unitId": "galio",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "36ebf2be-e042-4576-99a6-ac1e3a50ac07",
+            "unitId": "k-sante",
+            "position": 2,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "30b3d491-4b24-4ddc-babc-5ea9ee3cf711",
+            "unitId": "leona",
+            "position": 3,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpectralGauntlet"
+            ]
+          },
+          {
+            "instanceId": "08f99c62-409d-494d-8c09-d882364cac2d",
+            "unitId": "dr-mundo",
+            "position": 5,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_DragonsClaw"
+            ]
+          },
+          {
+            "instanceId": "32d4dcfc-60b4-4a01-923d-08c7f97e29d7",
+            "unitId": "bard",
+            "position": 21,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "ac26cb71-c309-4a85-9ca6-81e053a812a2",
+            "unitId": "kai-sa",
+            "position": 22,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "f4f4a851-aca3-46bc-85ba-376abc94dfa1",
+            "unitId": "nunu-willump",
+            "position": 23,
+            "stars": 1,
+            "items": []
+          },
+          {
+            "instanceId": "4e2c5165-3695-45ff-934f-e1e99df2ec9a",
+            "unitId": "twisted-fate",
+            "position": 26,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuinsoosRageblade",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "fad1ba3b-ce04-40be-a926-b1737d4f3d90",
+            "unitId": "smeech",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_InfinityEdge",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_Bloodthirster"
+            ]
+          }
+        ]
+      },
+      "teams": [
+        {
+          "id": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+          "name": "九级 · 史特多成型",
+          "category": "高费阵容",
+          "notes": "九级先搜两星史密奇和蒙多。史密奇还一星就继续搜，别急着上十。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T06:54:57.356Z",
+          "sectionId": "smeech-tf-mundo",
+          "posterFormat": "full",
+          "pieces": [
+            {
+              "instanceId": "67a36e13-ffa6-4389-ba31-75ae9ac16469",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "36ebf2be-e042-4576-99a6-ac1e3a50ac07",
+              "unitId": "k-sante",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "30b3d491-4b24-4ddc-babc-5ea9ee3cf711",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "08f99c62-409d-494d-8c09-d882364cac2d",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_DragonsClaw"
+              ]
+            },
+            {
+              "instanceId": "32d4dcfc-60b4-4a01-923d-08c7f97e29d7",
+              "unitId": "bard",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ac26cb71-c309-4a85-9ca6-81e053a812a2",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f4f4a851-aca3-46bc-85ba-376abc94dfa1",
+              "unitId": "nunu-willump",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "4e2c5165-3695-45ff-934f-e1e99df2ec9a",
+              "unitId": "twisted-fate",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "fad1ba3b-ce04-40be-a926-b1737d4f3d90",
+              "unitId": "smeech",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Bloodthirster"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ac208916-cca6-48f2-b5d2-5e1f1ea086b1",
+          "name": "九级 · 解锁史密奇",
+          "category": "高费阵容",
+          "notes": "没卡牌先上德莱文配卡莎开花式，或上吉格斯配巴德开迅击鼓手。卡莎和蕾欧娜都一星时，优先搜两星卡莎。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T06:54:57.356Z",
+          "sectionId": "smeech-tf-mundo",
+          "posterFormat": "full",
+          "pieces": [
+            {
+              "instanceId": "24895abb-4e0b-4afa-9b8b-98ffca182072",
+              "unitId": "leona",
+              "position": 1,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "001c4168-bb8c-4646-a409-1cfa92168a77",
+              "unitId": "swain",
+              "position": 2,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "0f84d721-9c2e-4b08-a3db-134f6280db1f",
+              "unitId": "galio",
+              "position": 3,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "cb1b6eed-bedb-4cc5-8fa6-3820b370b06a",
+              "unitId": "k-sante",
+              "position": 4,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "014f1b34-810e-4f25-9742-176e37982f82",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_DragonsClaw"
+              ]
+            },
+            {
+              "instanceId": "3b50db33-e3cb-41be-9a75-8156e9ea2a16",
+              "unitId": "mel",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "20c32805-7aff-4a5a-9adc-e5eaee9602bf",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_LastWhisper"
+              ]
+            },
+            {
+              "instanceId": "e8ba05b8-b83b-4c6a-bf86-cb21dfb20f9f",
+              "unitId": "bard",
+              "position": 23,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b4075e22-c474-49f0-889a-63b215a3392b",
+              "unitId": "twisted-fate",
+              "position": 27,
+              "stars": 1,
+              "items": []
+            }
+          ],
+          "boardRole": "stage",
+          "guideOnly": true
+        },
+        {
+          "id": "0111221e-8cbb-4c89-9897-b8cc3b98c26c",
+          "name": "十级 · 补泽丽",
+          "category": "高费阵容",
+          "notes": "两星史密奇和蒙多能稳住再上十。泽丽和巴德开双迅击鼓手，多余的物理装给泽丽。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T06:54:57.356Z",
+          "sectionId": "smeech-tf-mundo",
+          "posterFormat": "full",
+          "pieces": [
+            {
+              "instanceId": "0c445951-a490-4640-b5b1-f71e38ac2061",
+              "unitId": "galio",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f6f5448f-e9ce-4bb3-98f0-9c32392797f8",
+              "unitId": "k-sante",
+              "position": 2,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "6dc24a66-1e44-4736-8449-5963df718f29",
+              "unitId": "leona",
+              "position": 3,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpectralGauntlet"
+              ]
+            },
+            {
+              "instanceId": "2ba310e4-96fc-490a-9275-c8bb3bad69b1",
+              "unitId": "dr-mundo",
+              "position": 5,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_DragonsClaw"
+              ]
+            },
+            {
+              "instanceId": "2b40be77-b0e0-427b-83c5-3d78a8e0ff8c",
+              "unitId": "bard",
+              "position": 21,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "8046bd3a-bd98-4cf9-bedb-ebbd9c736103",
+              "unitId": "kai-sa",
+              "position": 22,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "e6ce3a0f-a1f8-491c-b210-5c7d30f21f80",
+              "unitId": "nunu-willump",
+              "position": 23,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "ac6d50b5-1d30-4f17-84e4-90394e7c1616",
+              "unitId": "zeri",
+              "position": 24,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "ea488825-5223-4f84-9928-6fb9efb566e0",
+              "unitId": "twisted-fate",
+              "position": 26,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuinsoosRageblade",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "25df880e-158c-4d13-81d6-aa732964a1bb",
+              "unitId": "smeech",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_InfinityEdge",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_Bloodthirster"
+              ]
+            }
+          ],
+          "boardRole": "stage"
+        }
+      ],
+      "primaryTeamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+      "stageTeamIds": [
+        "ac208916-cca6-48f2-b5d2-5e1f1ea086b1",
+        "0111221e-8cbb-4c89-9897-b8cc3b98c26c"
+      ],
+      "summaryBlockId": "smeech-tf-mundo-entry",
+      "webStageStats": {
+        "ac208916-cca6-48f2-b5d2-5e1f1ea086b1": false
       }
     },
     {
@@ -45628,6 +46285,1011 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "true-damage-95",
+      "title": "真伤九五",
+      "category": "高费阵容",
+      "blocks": [
+        {
+          "id": "true-damage-95-entry",
+          "type": "text",
+          "text": "连胜开局，能做饮血和泰坦，四阶段有 75 血左右、20 到 30 金，再用五真伤冲九。低于 65 血就留八级搜两星亚索，别硬吃连败。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "连胜开局，能做饮血和泰坦，四阶段有 75 血左右、20 到 30 金，再用五真伤冲九。低于 65 血就留八级搜两星亚索，别硬吃连败。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-tempo",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-origin",
+          "type": "text",
+          "text": "阵容原创：EvilKiddoo（TheBeastKid，EUNE）",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阵容原创：EvilKiddoo（TheBeastKid，EUNE）"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-plan",
+          "type": "heading",
+          "level": 3,
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-opening",
+          "type": "text",
+          "text": "两星凯隐或卡蜜尔先带战士装，开真伤 A 面打连胜。没凑齐就先上两星牌保血。七级上场的不同名真伤或舞者弈子合计六星解锁亚索，尽量赶在 3-7 开出来。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "两星凯隐或卡蜜尔先带战士装，开真伤 A 面打连胜。没凑齐就先上两星牌保血。七级上场的不同名真伤或舞者弈子合计六星解锁亚索，尽量赶在 3-7 开出来。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-prep",
+          "type": "text",
+          "text": "三阶段末看同行。有人追贾克斯、加里奥或布隆，就趁七级先各拿一张。到 4-6 仍缺牌，再补搜一轮。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "三阶段末看同行。有人追贾克斯、加里奥或布隆，就趁七级先各拿一张。到 4-6 仍缺牌，再补搜一轮。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-flip",
+          "type": "text",
+          "text": "七级上亚索、艾克、奇亚娜、凯南和赛娜开五真伤，4-1 还能赢就多打一轮 A 面，打不过切 B 面。集火前排薄的一侧，尽量少掉血。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "七级上亚索、艾克、奇亚娜、凯南和赛娜开五真伤，4-1 还能赢就多打一轮 A 面，打不过切 B 面。集火前排薄的一侧，尽量少掉血。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-cash",
+          "type": "text",
+          "text": "八级先别花光钱搜牌，靠五真伤 B 面每场回 2 血、拿 2 经验，4-5 到 5-1 兑换奖励冲九。九级凑齐九个非唯一羁绊解锁史密奇，尽量在 4-7 野怪回合摆好，切回 A 面。史密奇进下一次商店，留钱买他。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级先别花光钱搜牌，靠五真伤 B 面每场回 2 血、拿 2 经验，4-5 到 5-1 兑换奖励冲九。九级凑齐九个非唯一羁绊解锁史密奇，尽量在 4-7 野怪回合摆好，切回 A 面。史密奇进下一次商店，留钱买他。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-board",
+          "type": "heading",
+          "level": 3,
+          "text": "九级 · 真伤九五",
+          "elements": [
+            {
+              "text_run": {
+                "content": "九级 · 真伤九五"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-pivot",
+          "type": "text",
+          "text": "史密奇替换凯隐，蔚替换布隆，努努替换俄洛伊。真伤阿卡丽来了再替换凯南。条件是累计 320 点珠光贵气，且 K/DA 阿卡丽还没解锁。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "史密奇替换凯隐，蔚替换布隆，努努替换俄洛伊。真伤阿卡丽来了再替换凯南。条件是累计 320 点珠光贵气，且 K/DA 阿卡丽还没解锁。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-gear",
+          "type": "text",
+          "text": "饮血、泰坦、血手先给史密奇，夜刃和无尽给亚索，法爆给阿卡丽。努努带日炎、离子和薄暮，跟史密奇打同侧。还有战士装就给蔚。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "饮血、泰坦、血手先给史密奇，夜刃和无尽给亚索，法爆给阿卡丽。努努带日炎、离子和薄暮，跟史密奇打同侧。还有战士装就给蔚。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-position",
+          "type": "text",
+          "text": "蔚对准敌方主 C，史密奇从另一侧切入。对手换边就左右镜像。已经解锁洛，等他两星再换下努努接前排装。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "蔚对准敌方主 C，史密奇从另一侧切入。对手换边就左右镜像。已经解锁洛，等他两星再换下努努接前排装。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-gearhead",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 真伤九五\n主C：史密奇。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：努努和威朗普。日炎斗篷、离子火花、薄暮法袍。\n副C：亚索。夜之锋刃、正义之手、无尽之刃。\n副C：阿卡丽 · 真实伤害。夜之锋刃、珠光护手、正义之手。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 真伤九五\n主C：史密奇。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：努努和威朗普。日炎斗篷、离子火花、薄暮法袍。\n副C：亚索。夜之锋刃、正义之手、无尽之刃。\n副C：阿卡丽 · 真实伤害。夜之锋刃、珠光护手、正义之手。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "true-damage-95-unlock-items",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 开史密奇\n主C：凯隐。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：俄洛伊。日炎斗篷、离子火花、薄暮法袍。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 开史密奇\n主C：凯隐。饮血剑、泰坦的坚决、斯特拉克的挑战护手。\n主坦：俄洛伊。日炎斗篷、离子火花、薄暮法袍。"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "guide",
+      "teams": [
+        {
+          "id": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+          "name": "九级 · 真伤九五",
+          "category": "高费阵容",
+          "notes": "5-1 买史密奇换凯隐，蔚换布隆，努努换俄洛伊。史密奇接凯隐的战士装，努努接俄洛伊的前排装。真伤阿卡丽没开就留凯南。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T01:55:39.515Z",
+          "sectionId": "true-damage-95",
+          "pieces": [
+            {
+              "instanceId": "1b54703b-bcc7-4a75-b715-3cf96c107e17",
+              "unitId": "ekko",
+              "stars": 2,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "a92628f8-7c7b-40eb-9c90-f167e9f1d640",
+              "unitId": "smeech",
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_SteraksGage"
+              ],
+              "position": 2
+            },
+            {
+              "instanceId": "2b69210d-e30a-4a38-8794-5f6adb69eb57",
+              "unitId": "yasuo",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_UnstableConcoction",
+                "TFT_Item_InfinityEdge"
+              ],
+              "position": 3
+            },
+            {
+              "instanceId": "d3c726dd-47bf-4983-930b-acd98d42556f",
+              "unitId": "vi",
+              "stars": 2,
+              "items": [],
+              "position": 4
+            },
+            {
+              "instanceId": "74246689-8a98-48ca-a28b-e2d927036027",
+              "unitId": "akali-true-damage",
+              "stars": 2,
+              "items": [
+                "TFT_Item_GuardianAngel",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_UnstableConcoction"
+              ],
+              "position": 5,
+              "alternate": {
+                "instanceId": "fd719833-17ee-4457-bbf3-c7159576a283",
+                "unitId": "kennen",
+                "stars": 2,
+                "items": []
+              }
+            },
+            {
+              "instanceId": "3c102056-1c40-4aa7-b02d-c19de527ab02",
+              "unitId": "galio",
+              "stars": 2,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "b10e7f97-a712-49d3-99a3-b814b4957fff",
+              "unitId": "jax",
+              "stars": 2,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "dd6fe225-f0e0-45e6-948f-37091b2e2a8c",
+              "unitId": "nunu-willump",
+              "stars": 2,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark",
+                "TFT_Item_SpectralGauntlet"
+              ],
+              "position": 9
+            },
+            {
+              "instanceId": "adbfca30-bffd-404a-ae28-e5d7b1a6f86b",
+              "unitId": "bard",
+              "stars": 2,
+              "items": [],
+              "position": 21
+            }
+          ],
+          "posterFormat": "full"
+        },
+        {
+          "id": "38b89d1b-701c-4376-9366-9835ca3cee69",
+          "name": "九级 · 开史密奇",
+          "category": "高费阵容",
+          "notes": "七级起留凯隐、布隆、加里奥、贾克斯、俄洛伊、巴德各一张。4-7 上九，用艾克、亚索、凯南凑齐九个非唯一羁绊，真伤切回 A 面。凯隐代持战士装，俄洛伊代持前排装。",
+          "pieces": [
+            {
+              "instanceId": "59b2c330-8941-4648-8c60-77440367121b",
+              "unitId": "ekko",
+              "stars": 1,
+              "items": [],
+              "position": 1
+            },
+            {
+              "instanceId": "8d249465-c29c-44c6-aeee-de7729d1cf11",
+              "unitId": "kayn",
+              "stars": 1,
+              "items": [
+                "TFT_Item_Bloodthirster",
+                "TFT_Item_TitansResolve",
+                "TFT_Item_SteraksGage"
+              ],
+              "position": 2
+            },
+            {
+              "instanceId": "8e71555a-7043-43c6-80b3-0ec7db5e9ca7",
+              "unitId": "yasuo",
+              "stars": 1,
+              "items": [],
+              "position": 3
+            },
+            {
+              "instanceId": "ad9891e0-d349-40e2-b722-93321c25035d",
+              "unitId": "braum",
+              "stars": 1,
+              "items": [],
+              "position": 4
+            },
+            {
+              "instanceId": "ca6243b0-9565-4f69-adbe-2190d074410e",
+              "unitId": "kennen",
+              "stars": 1,
+              "items": [],
+              "position": 5
+            },
+            {
+              "instanceId": "6c9373af-61cc-4f62-a430-27b34d21b6de",
+              "unitId": "galio",
+              "stars": 1,
+              "items": [],
+              "position": 6
+            },
+            {
+              "instanceId": "17152270-368e-45fa-8600-507f59262a89",
+              "unitId": "jax",
+              "stars": 1,
+              "items": [],
+              "position": 7
+            },
+            {
+              "instanceId": "063f231a-d421-4ceb-8c2f-8be3635b7bf9",
+              "unitId": "illaoi",
+              "stars": 1,
+              "items": [
+                "TFT_Item_RedBuff",
+                "TFT_Item_IonicSpark",
+                "TFT_Item_SpectralGauntlet"
+              ],
+              "position": 10
+            },
+            {
+              "instanceId": "d33eb9bb-c553-4d69-b4b8-0af03eee6a99",
+              "unitId": "bard",
+              "stars": 1,
+              "items": [],
+              "position": 21
+            }
+          ],
+          "revision": 1,
+          "updatedAt": "2026-12-28T02:20:31.273Z",
+          "sectionId": "true-damage-95",
+          "boardRole": "stage",
+          "guideOnly": true,
+          "posterFormat": "full"
+        }
+      ],
+      "team": {
+        "id": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+        "name": "九级 · 真伤九五",
+        "category": "高费阵容",
+        "notes": "5-1 买史密奇换凯隐，蔚换布隆，努努换俄洛伊。史密奇接凯隐的战士装，努努接俄洛伊的前排装。真伤阿卡丽没开就留凯南。",
+        "revision": 1,
+        "updatedAt": "2026-12-28T01:55:39.515Z",
+        "sectionId": "true-damage-95",
+        "pieces": [
+          {
+            "instanceId": "1b54703b-bcc7-4a75-b715-3cf96c107e17",
+            "unitId": "ekko",
+            "stars": 2,
+            "items": [],
+            "position": 1
+          },
+          {
+            "instanceId": "a92628f8-7c7b-40eb-9c90-f167e9f1d640",
+            "unitId": "smeech",
+            "stars": 1,
+            "items": [
+              "TFT_Item_Bloodthirster",
+              "TFT_Item_TitansResolve",
+              "TFT_Item_SteraksGage"
+            ],
+            "position": 2
+          },
+          {
+            "instanceId": "2b69210d-e30a-4a38-8794-5f6adb69eb57",
+            "unitId": "yasuo",
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_UnstableConcoction",
+              "TFT_Item_InfinityEdge"
+            ],
+            "position": 3
+          },
+          {
+            "instanceId": "d3c726dd-47bf-4983-930b-acd98d42556f",
+            "unitId": "vi",
+            "stars": 2,
+            "items": [],
+            "position": 4
+          },
+          {
+            "instanceId": "74246689-8a98-48ca-a28b-e2d927036027",
+            "unitId": "akali-true-damage",
+            "stars": 2,
+            "items": [
+              "TFT_Item_GuardianAngel",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_UnstableConcoction"
+            ],
+            "position": 5,
+            "alternate": {
+              "instanceId": "fd719833-17ee-4457-bbf3-c7159576a283",
+              "unitId": "kennen",
+              "stars": 2,
+              "items": []
+            }
+          },
+          {
+            "instanceId": "3c102056-1c40-4aa7-b02d-c19de527ab02",
+            "unitId": "galio",
+            "stars": 2,
+            "items": [],
+            "position": 6
+          },
+          {
+            "instanceId": "b10e7f97-a712-49d3-99a3-b814b4957fff",
+            "unitId": "jax",
+            "stars": 2,
+            "items": [],
+            "position": 7
+          },
+          {
+            "instanceId": "dd6fe225-f0e0-45e6-948f-37091b2e2a8c",
+            "unitId": "nunu-willump",
+            "stars": 2,
+            "items": [
+              "TFT_Item_RedBuff",
+              "TFT_Item_IonicSpark",
+              "TFT_Item_SpectralGauntlet"
+            ],
+            "position": 9
+          },
+          {
+            "instanceId": "adbfca30-bffd-404a-ae28-e5d7b1a6f86b",
+            "unitId": "bard",
+            "stars": 2,
+            "items": [],
+            "position": 21
+          }
+        ],
+        "posterFormat": "full"
+      },
+      "primaryTeamId": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+      "stageTeamIds": [
+        "38b89d1b-701c-4376-9366-9835ca3cee69"
+      ],
+      "summaryBlockId": "true-damage-95-entry",
+      "webStageStats": {
+        "38b89d1b-701c-4376-9366-9835ca3cee69": false
+      }
+    },
+    {
+      "id": "classical-vladimir",
+      "title": "古典编舞吸血鬼",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "classical-vladimir-intro",
+          "type": "text",
+          "text": "烈娜塔和狗头来得早，能做青龙刀，连胜开局再考虑速九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "烈娜塔和狗头来得早，能做青龙刀，连胜开局再考虑速九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-shared",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-early",
+          "type": "bullet",
+          "text": "烈娜塔和狗头凑两古典，累计让敌人沉醉 275 秒解锁锤石。佐伊带法装打工，肉装先给塔里克，锤石来了再换。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "烈娜塔和狗头凑两古典，累计让敌人沉醉 275 秒解锁锤石。佐伊带法装打工，肉装先给塔里克，锤石来了再换。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-unlock",
+          "type": "bullet",
+          "text": "八级把其他棋子撤到后两排，让主坦单顶一轮解锁吸血鬼。没抽到就留两星佐伊配乌鸦，吸血鬼一星就能换下佐伊。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级把其他棋子撤到后两排，让主坦单顶一轮解锁吸血鬼。没抽到就留两星佐伊配乌鸦，吸血鬼一星就能换下佐伊。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-power",
+          "type": "bullet",
+          "text": "吸血鬼第五次施法会砸吊灯，先做回蓝装，没青龙刀用蓝霸符。鬼书给烈娜塔，灼烧能帮吸血鬼挂沉醉。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "吸血鬼第五次施法会砸吊灯，先做回蓝装，没青龙刀用蓝霸符。鬼书给烈娜塔，灼烧能帮吸血鬼挂沉醉。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-nine",
+          "type": "bullet",
+          "text": "阿狸和蕾欧娜都两星就留，别为了一星努努拆四编舞。阿狸放后两排，能吃到双倍编舞增伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阿狸和蕾欧娜都两星就留，别为了一星努努拆四编舞。阿狸放后两排，能吃到双倍编舞增伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 四编舞阿狸\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 四编舞阿狸\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear-lv8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 三编舞过渡\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 三编舞过渡\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear-lv9-mel-nunu",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 梅尔努努\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：奈德丽。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 梅尔努努\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：奈德丽。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。"
+              }
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "name": "九级 · 四编舞阿狸",
+        "category": "高费阵容",
+        "notes": "九级补豹女开四编舞，没来先用佛耶戈。优先搜两星吸血鬼和锤石。",
+        "revision": 1,
+        "updatedAt": "2026-12-28T03:17:43.425Z",
+        "sectionId": "classical-vladimir",
+        "boardRole": "stage",
+        "pieces": [
+          {
+            "instanceId": "959bb778-8885-474a-a4d3-c08a6a6ccdf3",
+            "unitId": "garen",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "81f8d7c5-7711-48e1-ada4-e4143ca44dcc",
+            "unitId": "thresh",
+            "position": 4,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_Crownguard"
+            ]
+          },
+          {
+            "instanceId": "17e89749-daa0-439f-873b-ba73a25074a2",
+            "unitId": "leona",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "3c12713d-74ef-4c60-b4f4-94af99e2e4fd",
+            "unitId": "nasus",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "b0c677e1-090e-4ec7-9957-c4fe4c41a1b3",
+            "unitId": "swain",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "4819b632-26dc-4676-85ca-3f88af65addc",
+            "unitId": "vladimir",
+            "position": 17,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "bc9c6f29-52ac-4a59-a569-ef2411a44fad",
+            "unitId": "renata-glasc",
+            "position": 24,
+            "stars": 2,
+            "items": [
+              "TFT_Item_Morellonomicon"
+            ]
+          },
+          {
+            "instanceId": "4f75f9a0-7bf4-4434-85fc-2c70e8713e58",
+            "unitId": "ahri",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
+            ]
+          },
+          {
+            "instanceId": "528f0467-2be7-4f3a-9a07-88cc2e6a1562",
+            "unitId": "nidalee",
+            "position": 21,
+            "stars": 1,
+            "items": []
+          }
+        ]
+      },
+      "teams": [
+        {
+          "id": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+          "name": "九级 · 四编舞阿狸",
+          "category": "高费阵容",
+          "notes": "九级补豹女开四编舞，没来先用佛耶戈。优先搜两星吸血鬼和锤石。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T03:17:43.425Z",
+          "sectionId": "classical-vladimir",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "959bb778-8885-474a-a4d3-c08a6a6ccdf3",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "81f8d7c5-7711-48e1-ada4-e4143ca44dcc",
+              "unitId": "thresh",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "17e89749-daa0-439f-873b-ba73a25074a2",
+              "unitId": "leona",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3c12713d-74ef-4c60-b4f4-94af99e2e4fd",
+              "unitId": "nasus",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b0c677e1-090e-4ec7-9957-c4fe4c41a1b3",
+              "unitId": "swain",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4819b632-26dc-4676-85ca-3f88af65addc",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "bc9c6f29-52ac-4a59-a569-ef2411a44fad",
+              "unitId": "renata-glasc",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "4f75f9a0-7bf4-4434-85fc-2c70e8713e58",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "528f0467-2be7-4f3a-9a07-88cc2e6a1562",
+              "unitId": "nidalee",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "904fb1f9-7314-442e-bf60-58223de8e188",
+          "name": "八级 · 三编舞过渡",
+          "category": "高费阵容",
+          "notes": "前两排只留一人打一轮，解锁吸血鬼后把前排摆回去。锤石或盖伦两星就存钱上九。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T03:17:43.425Z",
+          "sectionId": "classical-vladimir",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "d43874e3-9dc3-4b8b-8b3f-7a9d801a407f",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f1b244fa-43b9-4fe9-919d-146f28d9db23",
+              "unitId": "thresh",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "8253e06e-66f9-465a-b43d-b0df09025638",
+              "unitId": "leona",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f825a2e5-1895-4816-962b-7190a62803e4",
+              "unitId": "nasus",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "93cbd77e-a210-48e1-9fae-4923cff24fc3",
+              "unitId": "swain",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c091e6d9-3caa-42c6-b2f1-082904a17dbd",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "067d43eb-392e-436b-bf3d-20a61358f10e",
+              "unitId": "renata-glasc",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "a5b7a964-4300-4caa-af15-e7af8aa94b47",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+          "name": "九级 · 梅尔努努",
+          "category": "高费阵容",
+          "notes": "梅尔先两星，凑齐努努和奎桑提再换下阿狸、乌鸦和蕾欧娜。阿狸的法装转给豹女。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T03:17:43.425Z",
+          "sectionId": "classical-vladimir",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "6e014340-7d6b-492d-a37f-dba42836b1ae",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fbb9ee26-c4a9-4bb2-8795-d8763ffe40fd",
+              "unitId": "thresh",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "eb07f417-6697-4aa0-9853-82da060e096c",
+              "unitId": "k-sante",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3a29e35d-f1fb-4fd1-8730-c18c140ff0e1",
+              "unitId": "nasus",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "507ecd2a-2cd8-4114-937d-d9c1211807d1",
+              "unitId": "nunu-willump",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "a34b8fb4-2e2f-4a4e-a372-dd803030013a",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "150db805-ed0b-4dec-b96f-d642bb994e57",
+              "unitId": "renata-glasc",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "68f7a5af-e481-43e5-88a9-6fb5fd92c165",
+              "unitId": "mel",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5f520c49-f249-405f-8f2e-3b9785fcf7f1",
+              "unitId": "nidalee",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        }
+      ],
+      "primaryTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+      "stageTeamIds": [
+        "904fb1f9-7314-442e-bf60-58223de8e188",
+        "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6"
+      ],
+      "summaryBlockId": "classical-vladimir-intro",
+      "reroll": {
+        "entryTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "stages": [
+          {
+            "teamId": "904fb1f9-7314-442e-bf60-58223de8e188",
+            "name": "八级 · 三编舞过渡",
+            "notes": "前两排只留一人打一轮，解锁吸血鬼后把前排摆回去。锤石或盖伦两星就存钱上九。",
+            "boardRole": "stage",
+            "parentTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7"
+          },
+          {
+            "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+            "name": "九级 · 四编舞阿狸",
+            "notes": "九级补豹女开四编舞，没来先用佛耶戈。优先搜两星吸血鬼和锤石。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+            "name": "九级 · 梅尔努努",
+            "notes": "梅尔先两星，凑齐努努和奎桑提再换下阿狸、乌鸦和蕾欧娜。阿狸的法装转给豹女。",
+            "boardRole": "stage",
+            "parentTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
       }
     }
   ],

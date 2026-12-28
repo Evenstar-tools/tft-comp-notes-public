@@ -73,6 +73,11 @@ test("the fixed-board detail can show a small sample with a complete placement d
   assert.equal(rating.mean, undefined);
   assert.equal(placementSortTier(rating), "low");
 
+  const five = { ...rating, games: 5, placementCounts: [1, 1, 1, 1, 0, 0, 0, 1], winRate: 0.2, topFourRate: 0.8 };
+  for (const sample of [five, { ...five, mean: 3.6 }]) {
+    const hidden = fixedBoardPlacementDetail(sample);
+    assert.deepEqual([hidden.games, hidden.mean, hidden.topFourRate, hidden.winRate], [5, undefined, undefined, undefined]);
+  }
   const mismatched = { ...rating, games: 58 };
   assert.equal(fixedBoardPlacementDetail(mismatched), mismatched);
   const coOccurrence = { ...rating, url: "https://www.metatft.com/explorer?tab=units" };

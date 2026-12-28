@@ -372,6 +372,57 @@
     ]
   },
   {
+    "sectionId": "smeech-tf-mundo",
+    "teamId": "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a",
+    "board": "九级 · 史特多成型",
+    "carryId": "smeech",
+    "tankId": "dr-mundo",
+    "anchorIds": [
+      "dr-mundo",
+      "twisted-fate"
+    ],
+    "traits": {
+      "manager": 2
+    },
+    "level": 9,
+    "carryItems": [
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_UnstableConcoction",
+      "TFT_Item_Bloodthirster"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_DragonsClaw"
+    ]
+  },
+  {
+    "sectionId": "smeech-tf-mundo",
+    "teamId": "0111221e-8cbb-4c89-9897-b8cc3b98c26c",
+    "board": "十级 · 补泽丽",
+    "carryId": "smeech",
+    "tankId": "dr-mundo",
+    "anchorIds": [
+      "dr-mundo",
+      "twisted-fate",
+      "zeri"
+    ],
+    "traits": {
+      "manager": 2
+    },
+    "level": 10,
+    "carryItems": [
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_UnstableConcoction",
+      "TFT_Item_Bloodthirster"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_DragonsClaw"
+    ]
+  },
+  {
     "sectionId": "sample-block-0275",
     "teamId": "00000000-0000-4000-8000-000000000082",
     "board": "九级 · 三爵士五杀",
@@ -1511,6 +1562,61 @@
       "TFT_Item_GargoyleStoneplate",
       "TFT_Item_Redemption",
       "TFT_Item_WarmogsArmor"
+    ]
+  },
+  {
+    "sectionId": "classical-vladimir",
+    "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+    "board": "九级 · 四编舞阿狸",
+    "carryId": "vladimir",
+    "tankId": "thresh",
+    "anchorIds": [
+      "thresh",
+      "garen",
+      "renata-glasc",
+      "ahri"
+    ],
+    "traits": {
+      "classical": 4,
+      "choreographer": 4
+    },
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_JeweledGauntlet",
+      "TFT_Item_StatikkShiv"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_Crownguard"
+    ]
+  },
+  {
+    "sectionId": "classical-vladimir",
+    "teamId": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+    "board": "九级 · 梅尔努努",
+    "carryId": "vladimir",
+    "tankId": "thresh",
+    "anchorIds": [
+      "thresh",
+      "garen",
+      "renata-glasc",
+      "mel",
+      "nunu-willump"
+    ],
+    "traits": {
+      "classical": 4,
+      "choreographer": 3
+    },
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_JeweledGauntlet",
+      "TFT_Item_StatikkShiv"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_Crownguard"
     ]
   }
 ]

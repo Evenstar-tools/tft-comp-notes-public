@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cloudflareGuideRoutes, libraryRead, searchRead, snapshot } from "../domain/cloudflare-reads.mjs";
+import { cloudflareGuideRoutes, gearRoute, libraryRead, searchRead, snapshot } from "../domain/cloudflare-reads.mjs";
 
 test("public Worker snapshots serve the hero list and plain searches without swallowing filters", () => {
   const url = path => new URL(path, "https://example.test");
@@ -23,6 +23,56 @@ function lookup(path, init, env = {}) {
   assert.equal(request.url, new URL(path, "https://example.test").href);
   return result;
 }
+
+test("only public, unfiltered current gear reads bypass the page renderer", () => {
+  const path = "/api/gear-builds/top/annie/2";
+  const match = (url, init, env = {}) => gearRoute(new Request("https://example.test" + url, init), env);
+  for (const method of ["GET", "HEAD"]) {
+    assert.deepEqual(match(path + "?rum_ignore=1", { method }), { view: "top", unit: "annie", stars: "2" });
+  }
+  assert.deepEqual(match("/api/gear-builds/table/akali-kda/3"), { view: "table", unit: "akali-kda", stars: "3" });
+  for (const extra of ["/extra", "?stats=past", "?item=x", "?view=table", "?ownerEdit=1", "?_rsc=x"]) {
+    assert.equal(match(path + extra), undefined);
+  }
+  for (const invalid of ["top/annie/4", "top/annie%2Fother/2", "top/not-an-id/2", "other/annie/1"]) {
+    assert.equal(match("/api/gear-builds/" + invalid), undefined);
+  }
+  for (const headers of [{ rsc: "1" }, { authorization: "token" }, { "next-action": "x" }, { accept: "text/x-component" }]) {
+    assert.equal(match(path, { headers }), undefined);
+  }
+  assert.equal(match(path, { method: "POST" }), undefined);
+  assert.equal(match(path, {}, { DATABASE_URL: "configured" }), undefined);
+});
+
+test("public guide reads retain the selected board when list filters or a timestamp leak into the link", () => {
+  for (const [slug, board] of [["jazz-smeech", "lv8"], ["kda-seraphine", "lv8-akali"], ["pentakill-mordekaiser", "lv9"]]) {
+    const routes = cloudflareGuideRoutes([slug + "/" + board]);
+    const path = "/guides/" + slug;
+    const read = suffix => snapshot(new Request("https://example.test" + path + suffix), {}, routes, new Map(), moved);
+    assert.equal(read("?t=1798350400&view=all&q=x"), read(""));
+    const team = "?team=" + board;
+    const expected = "/_tft/read/guide/" + slug + "/" + board + ".html";
+    for (const extra of ["_=1798350400123", "view=tier-wall&rating=S&sort=mean", "unit=annie&order=cost", "fromItem=tear&ts=1798350400"]) {
+      assert.equal(read(team + "&" + extra), expected);
+    }
+    for (const extra of ["stage=mid", "flex=x", "poster=1", "stats=old", "ownerEdit=1", "_rsc=x", "t=custom", "view=a&view=b", "newFlag=1"]) {
+      assert.equal(read(team + "&q=x&" + extra), undefined, extra);
+    }
+  }
+});
+
+test("a legacy team redirect preserves a validated home card without redirecting to user input", () => {
+  const [path, target] = [...moved][0];
+  const back = "/?q=火&view=tier-wall#guide-card-demo~board";
+  const suffix = "&" + new URLSearchParams({ from: back });
+  const res = lookup(path + suffix);
+  assert.equal(res?.status, 308);
+  assert.equal(res.headers.get("location"), target + suffix);
+  assert.equal(res.headers.get("cache-control"), "private, no-store");
+  for (const query of ["from=//evil.example", "from=%2F%5Cbad", "from=%2F&from=%2F", "from=%2F&stage=early", "from=%2F&poster=1"]) {
+    assert.equal(lookup(path + "&" + query), undefined, query);
+  }
+});
 
 test("known missing probes finish before SSR, without matching paths by prefix or query", () => {
   for (const method of ["GET", "HEAD"]) {

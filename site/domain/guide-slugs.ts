@@ -352,6 +352,7 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "49735d82-74c9-4609-8d0b-828844efeba7": "lv8-yuumi",
     "b8f3e967-922d-4a3a-83c4-c62d111b208f": "lv8-flex",
     "1c6360bc-59b9-4134-98d3-3795b30cf53a": "lv9-smeech",
+    "15c24377-750b-4417-882b-bd06020b8136": "lv9-mundo",
   } },
   "yuumi-ahri": { slug: "yuumi-ahri", searchAliases: {
     "lv9-smeech": ["猫咪狐狸史密奇", "猫狐九级", "悠米阿狸史密奇"],
@@ -370,6 +371,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "6f41d2e8-3c8b-4a91-8e7a-2b5c4d190854": "lv9-alune",
     "bf115920-cb06-4b4b-beaf-81a9895b16aa": "lv9-nidalee",
     "2b815c27-4f30-48a0-a5ee-9a9d08a6455c": "lv9-four-choreo",
+  } },
+  "smeech-tf-mundo": { slug: "smeech-tf-mundo", searchAliases: {
+    "lv9": ["史特多", "史特多九五", "史密奇蒙多卡牌", "蒙多史密奇卡牌", "蒙多史米奇卡牌", "史密奇崔斯特蒙多", "桃子别烦我史特多"],
+    "lv9-unlock": ["史特多解锁", "史特多开史密奇"],
+    "lv10-zeri": ["史特多泽丽", "史特多补泽丽"],
+  }, boards: {
+    "fe8c5eb0-2168-49a0-8926-8a3ffe6ca38a": "lv9",
+    "ac208916-cca6-48f2-b5d2-5e1f1ea086b1": "lv9-unlock",
+    "0111221e-8cbb-4c89-9897-b8cc3b98c26c": "lv10-zeri",
   } },
   "sample-block-1180": { slug: "tango-twisted-fate", searchAliases: { "95-lv9": ["探戈爵士卡牌 95", "探戈爵士乐卡牌 95"], "lv9-smeech-vlad": ["史密奇卡牌", "吸血鬼卡牌", "爵士史密奇卡牌", "崔斯特弗拉基米尔"] }, boards: {
     "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80": "95-lv9",
@@ -402,6 +412,15 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "a7407a4a-b5cc-486a-877e-cfd52c2379e7": "lv9-illbeats",
     "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
   } },
+  "classical-vladimir": { slug: "classical-vladimir", searchAliases: {
+    "lv9": ["四古典吸血鬼", "古典吸血鬼", "编舞吸血鬼", "四编舞吸血鬼", "古典编舞弗拉基米尔"],
+    "lv8": ["三编舞吸血鬼"],
+    "lv9-mel-nunu": ["梅尔努努", "梅尔努努吸血鬼"],
+  }, boards: {
+    "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7": "lv9",
+    "904fb1f9-7314-442e-bf60-58223de8e188": "lv8",
+    "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6": "lv9-mel-nunu",
+  } },
   "arcanist-taliyah-vladimir": { slug: "arcanist-taliyah-vladimir", searchAliases: { "lv8": ["隆吸水", "法师编舞岩雀吸血鬼", "法师编舞师岩雀吸血鬼"], "lv9-nidalee": ["隆吸水九级"] }, boards: {
     "14d668d4-7d3a-4445-a5b5-bfcfc6aa555b": "lv8",
     "1c4768e0-686a-495f-96f4-cda4348c8fdc": "lv9-nidalee",
@@ -412,6 +431,13 @@ const guideSlugs: Record<string, GuideSlugs> = {
   }, boards: {
     "edad46b7-e909-4233-b0c5-79d6899db862": "lv8",
     "b6deaf8a-1398-4d23-b283-80d5cdc32084": "lv8-four",
+  } },
+  "true-damage-95": { slug: "true-damage-95", searchAliases: {
+    "lv9": ["真伤95", "真实伤害九五", "三真伤史密奇", "真伤亚索", "爵士亚索", "真伤史密奇", "EvilKiddoo", "TheBeastKid"],
+    "lv9-unlock": ["真伤九五留牌", "真伤95留牌", "真伤95开史密奇", "真伤95开史米奇"],
+  }, boards: {
+    "3f4c89ec-cd23-40ea-9811-6eb66f09214a": "lv9",
+    "38b89d1b-701c-4376-9366-9835ca3cee69": "lv9-unlock",
   } },
   "true-damage-akali": { slug: "true-damage-akali", searchAliases: {
     "lv9": ["真实伤害亚索", "真伤亚索阿卡丽", "阿卡丽亚索"],

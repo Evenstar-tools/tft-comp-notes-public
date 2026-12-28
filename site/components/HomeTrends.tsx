@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import compTrendHistory from "@/data/comp-trends.json";
 import currentPatch from "@/data/current-patch.json";
@@ -10,6 +11,8 @@ import { sectionTeams } from "@/domain/document-flow";
 import type { Season } from "@/domain/types";
 import { editionScope, isLiveLaunchTransition, isOfficialEdition, sameEdition } from "@/domain/version-updates";
 import { CompTrendPanel } from "./CompTrendPanel";
+
+const LineupDiscoveries = dynamic(() => import("./LineupDiscoveries"));
 
 // The historical samples ship with this lazy chunk. Only boards in the current
 // published index can enter the ranking or link back to a guide.
@@ -43,5 +46,8 @@ export default function HomeTrends({ season, sections, recommended, from, hasArt
   const tracks = model.tracks.map(track => ({
     ...track, recommended: track.recommended && !!track.recommendedKey && recommended.includes(track.recommendedKey),
   }));
-  return <CompTrendPanel model={{ ...model, tracks }} from={from} hasArtifacts={hasArtifacts} />;
+  return <>
+    <CompTrendPanel model={{ ...model, tracks }} from={from} hasArtifacts={hasArtifacts} />
+    {sameEdition(season.id, currentPatch.seasonId) && <LineupDiscoveries season={season} sections={sections} />}
+  </>;
 }

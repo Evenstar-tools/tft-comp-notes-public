@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
-from guide_stats_window import current_cohort, equipped_item_group, scoped_url, load_lookup
+from guide_stats_window import current_cohort, equipped_item_group, scoped_url, load_lookup, true_damage_tokens
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 EXPLORER = "https://www.metatft.com/explorer?"
@@ -98,7 +98,7 @@ def audit_games(records, plan, cohort, units, required, traits, full_gear, item_
         tiers = record["unit_tier_numitems"]
         if not all(any(re.fullmatch(pattern, tier) for tier in tiers) for pattern in required):
             continue
-        if (not set(traits) <= set(record["traits"])
+        if (any(set(group.split(",")).isdisjoint(record["traits"]) for group in traits)
                 or (plan.get("level") and str(record["level"]) != str(plan["level"]))):
             continue
         seen.add(identity)
@@ -175,8 +175,11 @@ def main():
             src = source_traits[trait["nameEn"]]
             # The live ability lookup includes placeholder and duplicate effect
             # levels for dynamic traits. Explorer uses the playable tier index.
-            index = trait["thresholds"].index(minimum) + 1
-            thresholds.append(src["apiName"] + "_" + str(index))
+            if src["apiName"] == "DA_TrueDamage19":
+                thresholds.append(",".join(true_damage_tokens(minimum)))
+            else:
+                index = trait["thresholds"].index(minimum) + 1
+                thresholds.append(src["apiName"] + "_" + str(index))
             descriptions.append(str(minimum) + (trait_names.get(tid, {}).get("gameName") or trait["name"]))
         filters.extend(("trait", t) for t in thresholds)
         if plan.get("level"):

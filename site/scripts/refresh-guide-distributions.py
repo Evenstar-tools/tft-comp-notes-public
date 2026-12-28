@@ -75,6 +75,50 @@ def prepare_board_queries(batch, plan, active_season, cohort, unit_ids):
     return prepared
 
 
+def catalog_repairs(batch, catalog, planned, edition, cohort, unit_ids):
+    """Refresh only existing, plain fixed-board bindings edited in the published catalog."""
+    if catalog.get("seasonId") != edition or str(catalog.get("build")) != str(cohort.build):
+        raise ValueError("Published catalog belongs to a different edition or build")
+    covered = {row["teamId"] for row in planned}
+    by_team = {}
+    for row in batch["records"]:
+        scope = row.get("conditions", {})
+        if not row.get("sourcePeriod") and scope.get("kind") == "full":
+            by_team.setdefault(scope.get("teamId"), []).append(row)
+    result = []
+    for board in catalog["boards"]:
+        team = board["teamId"]
+        if team in covered or len(by_team.get(team, [])) != 1 or board.get("edition") != edition:
+            continue
+        old, = by_team[team]
+        if (old.get("sectionId") != board["sectionId"] or not old.get("querySignature")
+                or old["querySignature"] == board.get("querySignature") or old.get("build") != cohort.build
+                or set(old["conditions"]) != {"kind", "population", "teamId"}
+                or any(old.get(key) for key in ("webGuide", "boardObservation", "referencesAugment",
+                                                "windowHours", "queryParts", "detailOnly"))):
+            continue
+        pairs = parse_qsl(urlsplit(old["url"]).query)
+        allowed = WINDOW_KEYS | {"unit", "level", "duplicate_unit_count", "tab", "set"}
+        if (("tab", "comps") not in pairs or any(k not in allowed and not k.startswith("sf[") for k, _ in pairs)
+                or any(k == "unit" and not v.endswith("-1") for k, v in pairs)):
+            continue
+        roster = sorted(board["units"])
+        if not roster or len(set(roster)) != len(roster) or not all(u in unit_ids for u in roster):
+            continue
+        population = len(roster) + ("baron-nashor" in roster)
+        if population != old["population"] and any(k.startswith("sf[") for k, _ in pairs):
+            continue
+        # Keep a named-holder exclusion only if that unit is still present.
+        if any(k.startswith("sf[") for k, _ in pairs):
+            try:
+                equipped_item_group(pairs, {unit_ids[u] for u in roster})
+            except ValueError:
+                continue
+        result.append(dict(sectionId=board["sectionId"], teamId=team, population=population,
+                           signature=board["querySignature"], roster=roster, units=[unit_ids[u] + "-1" for u in roster]))
+    return result
+
+
 def retire_unplanned_web_guide_records(batch, plan):
     """Park web-guide samples whose board left the published plan (stats off, offline or edited away).
 
@@ -339,6 +383,7 @@ def main():
     parser.add_argument("--out", type=Path, default=BATCH)
     parser.add_argument("--team", action="append", help="Refresh only records bound to this board (repeatable)")
     parser.add_argument("--hours", type=int, help="Collect a current-build window for the selected boards")
+    parser.add_argument("--catalog", type=Path, help="Recheck existing signed fixed boards against the published catalog")
     parser.add_argument("--board-queries", type=Path, help="Include verified published-board query plans")
     parser.add_argument("--board-queries-only", action="store_true", help="Refresh only the new published-board queries")
     parser.add_argument("--system-cores-only", action="store_true", help="Refresh system core samples and their feature samples")
@@ -366,12 +411,19 @@ def main():
             raise ValueError("The requested hours extend before the current build")
         window["days"] = str(args.hours / 24)
     requested = []
-    if args.board_queries:
-        plan = json.loads(args.board_queries.read_text(encoding="utf-8"))
+    if args.catalog and (args.team or args.system_cores_only or args.board_queries_only or args.hours is not None):
+        parser.error("--catalog requires a full placement refresh")
+    if args.board_queries or args.catalog:
         active_season = json.loads((DATA / "current-patch.json").read_text(encoding="utf-8-sig"))["seasonId"]
         unit_ids = json.loads((DATA / "conditional-gear-unit-ids.json").read_text(encoding="utf-8"))["units"]
+        plan = (json.loads(args.board_queries.read_text(encoding="utf-8")) if args.board_queries else
+                dict(seasonId=active_season, build=build, boards=[]))
+        if args.catalog:
+            catalog = json.loads(args.catalog.read_text(encoding="utf-8-sig"))
+            plan["boards"].extend(catalog_repairs(batch, catalog, plan["boards"], edition, cohort, unit_ids))
         requested = prepare_board_queries(batch, plan, active_season, cohort, unit_ids)
-        retire_unplanned_web_guide_records(batch, plan)
+        if args.board_queries:
+            retire_unplanned_web_guide_records(batch, plan)
         install_board_queries(batch, requested)
     full_refresh = not (args.team or args.board_queries_only or args.system_cores_only)
     # Curated short-window and hero-augment observations keep their own capture date.
@@ -455,7 +507,7 @@ def main():
         fresh_queries = {(row.get("teamId"), row["querySignature"]) for row in coverage if row.get("querySignature")}
         existing = {(row.get("conditions", {}).get("teamId"), row["querySignature"]): row for row in batch["records"]
                     if row.get("querySignature") and row.get("build") == build and not row.get("sourcePeriod")}
-        for board in (plan["boards"] if args.board_queries else []):
+        for board in (plan["boards"] if args.board_queries or args.catalog else []):
             key = (board["teamId"], board["signature"])
             if key in fresh_queries:
                 continue

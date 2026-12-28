@@ -12,7 +12,25 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
 
     await guest.getByRole("link", { name: "全部攻略", exact: true }).click();
     await guest.locator(".guide-result").first().waitFor();
+    const cold = guest.locator(".guide-sections > details:last-child");
+    const toggle = cold.locator("summary").first();
+    await toggle.waitFor();
+    assert.equal(await toggle.innerText(), "冷门阵容");
+    const archived = cold.locator(".guide-result-main");
+    assert.equal(await archived.first().isVisible(), false);
+    await guest.locator('article.guide-result > a[href^="/guides/heartsteel-ksante?"]').waitFor();
+    await toggle.click();
+    assert.deepEqual((await archived.evaluateAll(links => links.map(a => new URL(a.href).pathname))).sort(),
+      ["/guides/bodyguard-tibbers", "/guides/ocean-zoe", "/guides/yuumi-aurora"]);
     await assertNoHorizontalOverflow(guest);
+    const zoe = cold.locator('a.guide-result-main[href^="/guides/ocean-zoe?"]');
+    await zoe.click();
+    await guest.getByRole("link", { name: "返回阵容列表", exact: true }).click();
+    await zoe.waitFor();
+    await guest.getByRole("searchbox", { name: "搜索阵容" }).fill("七海之歌佐伊");
+    await guest.locator('.guide-sections > .reader-list a.guide-result-main[href^="/guides/ocean-zoe?"]').first().waitFor();
+    assert.equal(await cold.count(), 0);
+    await guest.getByRole("searchbox", { name: "搜索阵容" }).clear();
     const archive = guest.getByRole("navigation", { name: "攻略分类" });
     await archive.getByRole("link", { name: "英雄强化", exact: true }).click();
     await guest.waitForURL(url => url.searchParams.get("view") === "hero-augments");

@@ -19,6 +19,7 @@ export function useEditorWorkspace(params: Pick<URLSearchParams, "get">, team: T
   const [rightPane, setRightPane] = useState<"equipment" | "details">("equipment");
   const [notesOpen, setNotesOpen] = useState(false);
   const [conditionsOpen, setConditionsOpen] = useState(false);
+  const [duelOpen, setDuelOpen] = useState(false);
   const [mobileTool, setMobileTool] = useState<"units" | "gear" | "traits">("units");
   const workspaceSide = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -141,7 +142,7 @@ export function useEditorWorkspace(params: Pick<URLSearchParams, "get">, team: T
   return {
     quickOpen, setQuickOpen, pivotsOpen, setPivotsOpen, pivotTrigger, previousImport, setPreviousImport, quickTrigger,
     wantedForm, setWantedForm, selectedId, setSelectedId, pieceId, highlightRelated, setPieceSelection, pieceRef, selectedRef,
-    rightPane, setRightPane, notesOpen, setNotesOpen, conditionsOpen, setConditionsOpen,
+    rightPane, setRightPane, notesOpen, setNotesOpen, conditionsOpen, setConditionsOpen, duelOpen, setDuelOpen,
     mobileTool, setMobileTool, workspaceSide, mobileReplace, setMobileReplace, commandsOpen, setCommandsOpen,
     commandRoot, commandButton, boardToolsOpen, setBoardToolsOpen, boardToolsRoot, boardToolsButton, restoreBoardToolFocus,
     replacement, setReplacement, browserFilters, setBrowserFilters, toggleTrait, collapsed, setCollapsed,

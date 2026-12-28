@@ -8,6 +8,7 @@ import { mirrorBoard } from "@/domain/editor-arrangement";
 import { season, traitMap, unitMap, unitLabel } from "@/data";
 import { usedPopulation } from "@/domain/team";
 import { boardStages, stageLabels, readTeamStage } from "@/domain/team-stages";
+import { DuelTrigger } from "../DuelTrigger";
 import { BoardPivots } from "../BoardPivots";
 import { Board } from "../Board";
 import { TeamStrip } from "../TeamStrip";
@@ -27,7 +28,7 @@ export function EditorBoardArea({
   workspace: Pick<EditorWorkspace,
     "collapsed" | "setCollapsed" | "population" | "mobileReplace" | "replaceHint" | "boardToolsRoot" |
     "boardToolsButton" | "boardToolsOpen" | "setBoardToolsOpen" | "quickTrigger" | "quickOpen" | "setQuickOpen" |
-    "pivotTrigger" | "pivotsOpen" | "setPivotsOpen" | "setConditionsOpen" | "toggleReplace" | "previousImport" |
+    "pivotTrigger" | "pivotsOpen" | "setPivotsOpen" | "setConditionsOpen" | "setDuelOpen" | "toggleReplace" | "previousImport" |
     "pieceId" | "traitFocus" | "counts" | "browserFilters" | "toggleTrait" | "targeting" | "restoreBoardToolFocus" |
     "replacementUnit" | "replacementBlocked" | "pieceUnit" | "setReplacement" | "setMobileReplace">;
   board: Pick<EditorBoard,
@@ -63,7 +64,7 @@ export function EditorBoardArea({
           <section className={`board-panel${collapsed ? " is-collapsed" : ""}`}>
             <header className="panel-head">
               <h2>
-                站位
+                <span className="board-heading">站位</span>
                 <span className="count">{population} 人口</span>
                 {population !== team.pieces.length && <small className="piece-count">{team.pieces.length} 枚</small>}
               </h2>
@@ -134,6 +135,7 @@ export function EditorBoardArea({
                   </button>
                 </div>
               </div>
+              <DuelTrigger inEditor onClick={() => { setBoardToolsOpen(false); workspace.setDuelOpen(true); }} />
             </header>
             {plan && input && <div className="combo-check" aria-label="组合条件">
               <strong>已开 {counts.filter(t => t.active && t.thresholds.some(level => level > 1)).length} 项 · 目标 {plan.target}</strong>

@@ -174,7 +174,7 @@ test("core evidence verifies the actual queries before accepting their declared 
   delete draven.sourcePeriod;
   applyCurrentScopeToCoreFixture(draven, current);
   draven.queryParts[0].excludeUrl = draven.queryParts[0].excludeUrl.replace("DA_Trickshot19_1", "DA_Trickshot19_2");
-  senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_3").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
+  senna.url = senna.url.replace("DA_TrueDamage19_2", "DA_TrueDamage19_4").replace("DA_Senna19-1_.%2A_3", "DA_Senna19-1_.%2A_2");
   const originalSenna = senna.url;
   writeFileSync(file, JSON.stringify(batch));
 
@@ -204,6 +204,23 @@ test("Aurora and Ashe tier samples include boards without their optional unit", 
     assert.deepEqual(active[0].conditions.coreRoster.toSorted(), core, section);
     assert.deepEqual(active[0].conditions.traits, traits, section);
   }
+});
+
+test("ordinary Ashe and carry Renekton use opposite sides of the same named-item filter", () => {
+  const { records } = readJson(join(site, "data", "guide-placement.json"));
+  const active = records.filter(row => !row.sourcePeriod && row.sectionId === "sample-block-0327");
+  const sample = active.find(row => row.systemSample);
+  const { unitId, mode, itemIds } = sample.conditions.roleItemFilter;
+  assert.equal(unitId, "renekton");
+  assert.equal(mode, "exclude");
+  assert.ok(itemIds.length > 0);
+  const group = (row, op) => [...new URL(row.url).searchParams]
+    .filter(([key]) => key.includes("[" + op + "]")).map(([, value]) => value).sort();
+  const expected = itemIds.map(item => "DA_Renekton19-1&" + item + "-1").sort();
+  for (const row of active.filter(row => row.systemSample || row.conditions?.kind === "full"))
+    assert.deepEqual(group(row, "!or"), expected);
+  assert.ok(records.some(row => !row.sourcePeriod && row.sectionId !== sample.sectionId &&
+    JSON.stringify(group(row, "or")) === JSON.stringify(expected)));
 });
 
 test("reroll averages keep failed rolls while three-star results stay available as detail", () => {
@@ -1199,6 +1216,16 @@ test("a rebuilt fixed-board query retains its named-unit equipment filters", () 
     "query = parse_qsl(urlsplit(result['url']).query, keep_blank_values=True)",
     "assert mod.equipped_item_group(query, set(ids.values())) == filters",
     "assert result['sampleScope'] == old['sampleScope']",
+    "catalog = dict(seasonId='live', build=cohort.build, boards=[dict(sectionId='guide', teamId='board',",
+    "    edition='live', units=board['roster'], querySignature=board['signature'])])",
+    "old.update(sectionId='guide', population=2, build=cohort.build, querySignature='previous')",
+    "old['conditions'].update(population=2)",
+    "old['url'] += '&tab=comps'",
+    "repair = lambda planned: mod.catalog_repairs(dict(records=[old]), catalog, planned, 'live', cohort, ids)",
+    "assert repair([]) == [board] and repair([board]) == []",
+    "old['url'] += '&trait=DA_OceanSong19_1'",
+    "assert repair([]) == []",
+    "assert mod.catalog_repairs(dict(records=[result]), catalog, [], 'live', cohort, ids) == []",
     "triple = [(f'sf[0][and][{index}][unit_item_unique]', f'DA_Renekton19-1&DA_{item}-1')",
     "          for index, item in enumerate(('GuinsoosRageblade', 'TitansResolve', 'Bloodthirster'))]",
     "assert mod.equipped_item_group(triple, set(ids.values())) == triple",
@@ -1418,9 +1445,15 @@ test("trait refresh preserves Senna filters and skips compound system samples", 
     "mod = importlib.util.module_from_spec(spec)",
     "spec.loader.exec_module(mod)",
     "jazz = 'DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3'",
-    "damage = 'DA_TrueDamage19_1'",
+    "td = {'apiName':'DA_TrueDamage19', 'en_name':'True Damage', 'effects':[{'minUnits': v} for v in (3,3,5,5,5,5)]}",
+    "mapping, sources = mod.lookup_mapping({'traits':[td]}, {'traits':[{'id':'true-damage','nameEn':'True Damage','thresholds':[3,5]}]})",
+    "keys = [td['apiName']+'_'+str(i) for i in range(1,7)]",
+    "assert [mapping[k][1] for k in keys] == list('355355')",
+    "totals = mod.summarize({k:[2**i]+[0]*7 for i,k in enumerate(keys)},mapping)['true-damage']",
+    "assert (totals['3'][0], totals['5'][0]) == (9,54)",
+    "damage = ','.join(sources['true-damage']['3'])",
     "wildcard = 'DA_Senna19-1_.*_3'",
-    "mapping = {damage: ('true-damage', '3'), **{tier: ('jazz', str(n)) for n, tier in enumerate(jazz.split(','), 2)}}",
+    "mapping.update({tier: ('jazz', str(n)) for n, tier in enumerate(jazz.split(','), 2)})",
     "query = mod.urlencode([('set', 'TFTSet19'), ('tab', 'units'), ('unit', wildcard), ('trait', damage), ('trait', jazz)])",
     "base = 'https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Draven19-1'",
     "composite = {'url': base + '&unit=!DA_Viego19-1', 'systemSample': True, 'queryParts': [{'url': base, 'excludeUrl': base + '&unit=DA_Viego19-1'}]}",
@@ -1435,6 +1468,13 @@ test("trait refresh preserves Senna filters and skips compound system samples", 
     "assert ('unit_tier_numitems_unique', wildcard) in observed",
     "assert ('trait', jazz) in observed and all(('trait', pin) not in observed for pin in jazz.split(','))",
     "assert '赛娜3件装' in sample['labels'] and '2/3/4爵士乐' in sample['labels']",
+    "assert '3真实伤害' in sample['labels'] and ('trait', damage) in observed",
+    "from importlib import import_module",
+    "check = import_module('verify-data-integrity').check_true_damage_pin",
+    "errors = []",
+    "for value in [','.join(sources['true-damage']['5']),keys[1], ','.join(keys[2:])]:",
+    "    check({'url':'?trait='+value}, {'kind':'full','trait':{'id':'true-damage','level':5}}, 'fixed', errors)",
+    "assert len(errors)==2",
   ].join("\n");
   const result = spawnSync(cmd, [...flags, "-X", "utf8", "-B", "-c", script], { cwd: site, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -1455,7 +1495,7 @@ test("daily dry-run lists every step in order and leaves the checkout unchanged"
   ]);
   assert.match(steps[0], /node scripts\/prepare-hero-stats\.mjs$/);
   assert.match(steps[3], /scripts\/prepare-emblem-stats\.mjs$/);
-  assert.match(steps[4], /scripts\/refresh-guide-distributions\.py$/);
+  assert.match(steps[4], /scripts\/refresh-guide-distributions\.py --catalog outputs\/family-review\/catalog\.json$/);
   assert.match(steps[6], /scripts\/refresh-guide-families\.mjs --catalog outputs\/family-review\/catalog\.json --trends data\/comp-trends\.json$/);
   assert.match(steps.at(-2), /archive-stat-period\.mjs --channel pbe$/);
   assert.match(steps.at(-1), /scripts\/verify-data-integrity\.py$/);

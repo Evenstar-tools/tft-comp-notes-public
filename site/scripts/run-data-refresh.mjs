@@ -142,9 +142,12 @@ async function planFor(options, verify, python) {
     if (id === "guide-family-stats") {
       ids.push("comp-trends");
       args.push("--catalog", catalogFile, "--trends", "data/comp-trends.json");
-    } else if (id === "guide-placement" && boardQueries) {
-      args.push("--board-queries", boardQueries);
-      if (profile === "fast") args.push("--board-queries-only");
+    } else if (id === "guide-placement") {
+      if (profile === "daily" && catalogFile) args.push("--catalog", catalogFile);
+      if (boardQueries) {
+        args.push("--board-queries", boardQueries);
+        if (profile === "fast") args.push("--board-queries-only");
+      }
     } else if (id === "comp-trends") {
       if (selected.has("guide-family-stats")) continue;
       args.push("--catalog", catalogFile, "--trends-only", "--trends", "data/comp-trends.json");
