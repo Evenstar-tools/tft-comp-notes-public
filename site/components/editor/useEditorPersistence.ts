@@ -32,7 +32,7 @@ export function useEditorPersistence({
   state: EditorState;
   workspace: Pick<EditorWorkspace,
     "setSelectedId" | "setPieceSelection" | "setReplacement" | "setWantedForm" | "setMobileReplace" |
-    "setConditionsOpen" | "setCommandsOpen" | "setMobileTool">;
+    "setConditionsOpen" | "setDuelOpen" | "setCommandsOpen" | "setMobileTool">;
 }) {
   const {
     copyId, sectionId, copyQuery, guideBoardId, openImportedConditions, importKey, incomingDraft,
@@ -41,7 +41,7 @@ export function useEditorPersistence({
   const { draftTeam, draftRef, stageRef, showDraft, setHistory, setFuture } = state;
   const {
     setSelectedId, setPieceSelection, setReplacement, setWantedForm, setMobileReplace, setConditionsOpen,
-    setCommandsOpen, setMobileTool,
+    setCommandsOpen, setMobileTool, setDuelOpen,
   } = workspace;
   const incomingTeamId = ownerMode ? params.get("team") : null;
   const incomingUnitId = params.get("unit");
@@ -122,7 +122,8 @@ export function useEditorPersistence({
     const guide = guideBoardId ? takeGuideBoardTransfer(guideBoardId) : undefined;
     const incoming = guideBoardId ? guide?.team : incomingDraft;
     const url = new URL(window.location.href);
-    for (const key of ["guideBoard", "combo", "plan", "copy", "publication", "section", "conditions", "team"]) url.searchParams.delete(key);
+    const openDuel = url.searchParams.get("duel") === "1";
+    for (const key of ["guideBoard", "combo", "plan", "copy", "publication", "section", "conditions", "team", "duel"]) url.searchParams.delete(key);
     const origin = url.searchParams.get("from");
     url.searchParams.delete("from");
     window.history.replaceState(null, "", url.pathname + url.search);
@@ -155,6 +156,7 @@ export function useEditorPersistence({
     setComboOrigin(guide ? "" : copyQuery && sectionId && copyId ? guideLink(sectionId, copyId) : origin?.startsWith("/combos?") ? origin : "/combos");
     showDraft(draft, undefined, source);
     if (guide && ownerMode && openImportedConditions) setConditionsOpen(true);
+    else if (guide && openDuel) setDuelOpen(true);
     setReplacement(null); setMobileReplace(false);
     setHistory([]); setFuture([]); setWantedForm(null);
     const focus = (guide ? draft.pieces.find(piece => piece.unitId === guide.focusUnit) ??

@@ -1,0 +1,50 @@
+button.duel-trigger,
+.guide-peek-actions button.duel-trigger,
+.guide-detail-page .guide-board-actions > button.duel-trigger {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.editor .panel-head button.duel-trigger { width: 32px; min-height: 32px; }
+.guide-detail-page .guide-board-actions button.duel-trigger svg { width: 18px; height: 18px; }
+button.duel-trigger:enabled:is(:hover, :focus-visible) {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+button.duel-trigger:disabled { opacity: .55; cursor: default; }
+button.duel-trigger::after {
+  content: attr(aria-label);
+  display: none;
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + 5px);
+  right: 0;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--accent);
+  pointer-events: none;
+}
+.guide-peek-actions button.duel-trigger::after { top: auto; bottom: calc(100% + 5px); }
+button.duel-trigger:focus-visible::after { display: block; }
+@media (hover: hover) {
+  button.duel-trigger:enabled:hover::after { display: block; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .editor .panel-head button.duel-trigger,
+  .guide-peek-actions button.duel-trigger,
+  .guide-detail-page .guide-board-actions > button.duel-trigger { width: 40px; min-height: 40px; }
+}

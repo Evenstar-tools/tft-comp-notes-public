@@ -4,6 +4,7 @@ import { editorArt } from "./editor-art";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import { editableTeamConditions, sharedGuideEditorConditions } from "@/domain/guide-equipment-conditions";
 import { boardContentVersion } from "@/domain/published-board-layout";
 import type { HeroItemSample, HeroItemSource } from "@/domain/hero-insights";
@@ -31,6 +32,8 @@ import { EditorShelf } from "./editor/EditorShelf";
 import { EditorDossier } from "./editor/EditorDossier";
 import { EditorWorkspaceSide } from "./editor/EditorWorkspaceSide";
 import "./editor-workspace.css";
+
+const DuelDialog = dynamic(() => import("./editor/DuelDialog"), { ssr: false });
 
 export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gearSource }: {
   ownerMode?: boolean;
@@ -145,6 +148,7 @@ export function Editor({ ownerMode = false, initialTeams, packedCommonItems, gea
         <EditorWorkspaceSide ownerMode={ownerMode} state={state} workspace={workspace} board={board}
           persistence={persistence} dossier={dossier} noteField={noteField} />
       </div>
+      {workspace.duelOpen && <DuelDialog team={team} selectedId={workspace.pieceId} onClose={() => workspace.setDuelOpen(false)} />}
       {publishGuideOpen && <PublishGuideDialog team={draftTeam} save={() => save()} onClose={() => setPublishGuideOpen(false)} />}
       {notesOpen && <MatrixDialog title="阵容备注" closeLabel="关闭阵容备注" className="editor-notes-dialog" onClose={() => setNotesOpen(false)}>
         {noteField}
