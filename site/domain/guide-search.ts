@@ -20,8 +20,12 @@ export function guideBoardBySearchAlias<T extends Pick<Team, "id">>(sectionId: s
     (guideAliases.some(alias => key(alias) === term) ? boards[0] : undefined);
 }
 
+export function guideTerms(text: string) {
+  return text.split(/\s*[+＋]\s*(?=[^+＋\s])/).map(part => part.trim()).filter(Boolean);
+}
+
 export function splitGuideConditions(text: string) {
-  return [...new Set(text.split(/\s*[+＋]\s*(?=[^+＋\s])/).map(part => part.trim()).filter(Boolean))];
+  return [...new Set(guideTerms(text))];
 }
 
 export function guideCondition(raw: string) {

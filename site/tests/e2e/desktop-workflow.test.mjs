@@ -228,3 +228,55 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
     await assertNoHorizontalOverflow(page);
   });
 });
+
+test("窄屏装备选阵保留重复来装，换词清旧限定，实戴盘能返回原条件", async t => {
+  await withSite(t, "gear-guide-return", async site => {
+    const page = await site.newPage("gear-guest", { viewport: { width: 320, height: 720 } });
+    await goto(page, "/?q=寒冰&scope=carry&cost=1");
+    const box = page.getByRole("searchbox", { name: "搜索阵容" });
+    await page.getByRole("button", { name: "主C", exact: true, pressed: true }).waitFor();
+    await box.fill("羊刀 + 反曲弓 + 反曲弓");
+    await page.waitForURL(url => url.searchParams.get("q") === "羊刀 + 反曲弓 + 反曲弓");
+    assert.equal(new URL(page.url()).searchParams.has("cost"), false);
+    assert.equal(new URL(page.url()).searchParams.has("scope"), false);
+    await page.getByRole("link", { name: "装备选阵" }).click();
+    await page.locator(".pick-result").first().waitFor();
+    assert.equal(await page.locator(".pick-bag button").count(), 3);
+    await assertNoHorizontalOverflow(page, 320);
+    await page.getByRole("button", { name: "返回阵容" }).click();
+    await box.fill("狐狸 + 青龙刀");
+    await page.waitForURL(url => url.searchParams.get("q") === "狐狸 + 青龙刀");
+    await page.getByRole("link", { name: "装备选阵" }).click();
+    await page.getByRole("button", { name: "实戴青龙刀" }).click();
+    const result = page.locator('.pick-target[href^="/guides/choreo-ahri?"]');
+    await result.waitFor();
+    const id = await result.getAttribute("data-home-board");
+    const { boards } = await (await page.request.get("/api/guides/compare")).json();
+    const ids = await page.locator(".pick-target").evaluateAll(links => links.map(link => link.dataset.homeBoard));
+    for (const key of ids) {
+      const board = boards.find(row => row.id === key);
+      assert.ok(board?.pieces.some(piece => piece.unitId === "ahri" && piece.items.includes("TFT_Item_SpearOfShojin")), key);
+    }
+    await result.click();
+    await page.locator(`[data-guide-team-id="${id}"]`).waitFor();
+    await page.locator(".guide-next-stage button").click();
+    await page.locator(".guide-board-head:focus").waitFor();
+    await page.waitForFunction(() => {
+      const board = document.querySelector("[data-guide-team-id]");
+      return board && board.getBoundingClientRect().top >= 0 && board.getBoundingClientRect().top < innerHeight;
+    });
+    await page.getByRole("link", { name: "返回阵容列表" }).click();
+    await page.getByRole("button", { name: "实戴青龙刀", pressed: true }).waitFor();
+    await page.locator(".pick-target:focus").waitFor();
+    assert.equal(await page.locator(".pick-target:focus").getAttribute("data-home-board"), id);
+    await page.getByLabel("筛选适配阵容").fill("zz-no-match");
+    await page.getByRole("button", { name: "清除筛选，保留装备" }).click();
+    assert.equal(await page.getByLabel("筛选适配阵容").inputValue(), "");
+    assert.equal(await page.locator(".pick-bag button").count(), 1);
+    await page.locator(".pick-input").getByRole("button", { name: "清空", exact: true }).click();
+    await page.locator(".pick-examples").waitFor();
+    await assertNoHorizontalOverflow(page, 320);
+    assert.ok(await page.locator(".pick-examples button").evaluateAll(choices =>
+      choices.every(button => button.scrollWidth <= button.clientWidth)));
+  });
+});

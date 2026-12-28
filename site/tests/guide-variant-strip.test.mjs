@@ -647,6 +647,7 @@ test("fixed-board comparisons show rates from 50 games without promoting small s
   assert.deepEqual(summarize(verifiedEmpty), { mean: "—", tone: "limited", sample: "0场" });
   const rows = sample => guidePromotionRows(three, () => sample, placement);
   assert.equal(rows(fixedSample)[0].scope, undefined);
+  assert.equal(rows(fixedSample)[0].basis, "固定结算");
   assert.equal(rows({ ...fixedSample, conditions: { kind: "full", augmentId: "Lifeguard on Duty" } })[0].scope, "实选强化");
   const augment = { ...at(51), mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
   assert.equal(summarize({ ...augment, games: 50 }).mean, "—");
@@ -666,6 +667,7 @@ test("fixed-board comparisons show rates from 50 games without promoting small s
   assert.equal(promoRow?.sampleUrl, promoCore.url);
   assert.deepEqual(summarize({ ...promoCore, detailOnly: false }), { mean: "—", tone: "limited", sample: "暂无数据" });
   assert.match(promoRow?.source ?? "", /^核心分层 · /);
+  assert.equal(promoRow?.basis, "核心分层");
 });
 
 test("same-level Kai comparisons select a shared fixed roster cohort over mixed fixed and core results", () => {

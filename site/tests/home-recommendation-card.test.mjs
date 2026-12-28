@@ -9,6 +9,7 @@ import * as overview from "../domain/comp-overview.ts";
 import * as reading from "../domain/guide-reading.ts";
 import * as stats from "../domain/guide-family-stats.ts";
 import * as search from "../domain/guide-search.ts";
+import * as equipment from "../domain/guide-equipment.ts";
 import { guideBoardSearchAliases } from "../domain/guide-slugs.ts";
 import * as time from "../lib/beijing-time.ts";
 import * as gameCount from "../lib/game-count.ts";
@@ -22,6 +23,7 @@ const imports = new Map([
   ["./ItemIcon", { ItemIcon: ({ item }) => createElement("img", { alt: item.name }) }],
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
   ["@/domain/comp-overview", overview],
+  ["@/domain/guide-equipment", equipment],
   ["@/domain/rank-scope.mjs", rankScope],
   ["./GameIconImage", { GameIconImage: ({ compact, defer, ...props }) => createElement("img", props) }],
   ["@/lib/beijing-time", time], ["@/lib/game-count", gameCount], ["@/lib/home-position", position],
@@ -120,6 +122,7 @@ test("推荐卡按主C身份取当前盘装备，缺少数据时不借用主坦�
   };
   const html = renderCards([card], sampledBatch);
   assert.match(html, /aria-label="后排出装 反曲之弓"/);
+  assert.ok(html.includes(`data-short="${equipment.equipmentLabel({ name: "反曲之弓" })}"`));
   assert.doesNotMatch(html, /锁子甲|missing/);
   card.team.pieces.pop();
   assert.doesNotMatch(renderCards([card], sampledBatch), /rec-loadout|锁子甲/);

@@ -1,11 +1,14 @@
 import type { Section } from "./document";
 import type { OverviewTiersByBoard } from "./comp-overview";
 import type { Item, Season, Team } from "./types";
-import { guideBoardKind, guideRoster, readingNotes } from "./guide-reading";
+import { guideBoardKind, guideRoster, readingNotes, sourceSummary } from "./guide-reading";
 import { guideEquipmentConditions } from "./guide-equipment-conditions";
-import { artifactFits, compareFits, compareUse, gearSlots, matchLoadout, partPriorities, unmetConditions, type HolderStat } from "./gear-planner";
+import { artifactFits, compareFits, compareUse, gearSlots, matchingGearUnits, matchLoadout, partPriorities, unmetConditions, type HolderStat } from "./gear-planner";
 import { sameEdition } from "./version-updates";
-import { guideSearchKey } from "./guide-search";
+import { guideSearchKey, guideWearerQuery, splitGuideConditions } from "./guide-search";
+import { equipmentLabel } from "./guide-equipment";
+import { makeItemSearchTerms } from "./item-search";
+import { unitSearchNames } from "./unit-search.mjs";
 
 export type PickEntry = { section: Section; teams: Team[]; data: Season };
 export function pickBoards(entries: PickEntry[], season: Season, patchBuild: string) {
@@ -19,7 +22,11 @@ export function pickBoards(entries: PickEntry[], season: Season, patchBuild: str
       if (!slots.length) return [];
       const gates = guideEquipmentConditions(section, teams, data, patchBuild, team);
       const kind = guideBoardKind(section, team, teams[0]);
-      return [{ section, team, members, slots, gates, kind, opening: notes.opening }];
+      const primary = team.id === (section.primaryTeamId ?? section.team?.id ?? teams[0]?.id);
+      const opening = team.pilotApplied?.opening || (primary ? sourceSummary(section) : undefined);
+      const action = team.pilotApplied?.rhythm || (team.ownerNotes ??
+        section.reroll?.stages.find(entry => entry.teamId === team.id)?.notes ?? team.notes);
+      return [{ section, team, members, slots, gates, kind, opening: opening ?? notes.opening, action }];
     });
   });
 }
@@ -50,17 +57,31 @@ function matchBoard(board: Board, owned: string[], artifact: Item | undefined, s
 }
 export type PickResult = NonNullable<ReturnType<typeof matchBoard>>;
 
-export function suggestBoards(boards: Board[], inventory: Item[], stats: HolderStat[], focus: string, tiers: OverviewTiersByBoard) {
+export function suggestBoards(boards: Board[], inventory: Item[], stats: HolderStat[], focus: string, tiers: OverviewTiersByBoard, units: Season["units"]) {
   const artifact = inventory.find(i => i.category === "artifact");
   const owned = inventory.filter(i => i !== artifact).map(i=>i.id);
   if (!inventory.length) return [];
+  const terms = makeItemSearchTerms(inventory, item => [item.name, equipmentLabel(item)]);
+  const filters = splitGuideConditions(focus).map(term => {
+    const worn = guideWearerQuery(term);
+    const unitKey = guideSearchKey(worn?.unit ?? term);
+    const exact = matchingGearUnits(units, unitKey).map(unit => unit.id);
+    const item = worn && inventory.find(i => terms(i).some(name => guideSearchKey(name) === guideSearchKey(worn.item)));
+    const includes = (text: string) => guideSearchKey(text).includes(unitKey);
+    return (board: Board) => {
+      if (!worn && !exact.length && (includes(board.section.title) || includes(board.team.webTitle ?? board.team.name))) return true;
+      return board.members.some(({ unit, piece, role }) => {
+        if (!worn) return exact.length ? exact.includes(unit.id) : unitSearchNames(unit).some(includes);
+        return item && piece.items.includes(item.id) && exact.includes(unit.id)
+          && (!worn.carry || role === "主C" || role === "主输出");
+      });
+    };
+  });
   const needle = guideSearchKey(focus);
-  const matches = (text: string) => guideSearchKey(text).includes(needle);
   const results: (PickResult & { inTitle: boolean })[] = [];
   for (const board of boards) {
-    const inTitle = !!needle && matches(board.section.title);
-    if (needle && !inTitle && !matches(board.team.webTitle ?? board.team.name) &&
-      !board.members.some(({ unit }) => [unit.name, ...(unit.aliases ?? [])].some(matches))) continue;
+    const inTitle = !!needle && guideSearchKey(board.section.title).includes(needle);
+    if (!filters.every(matches => matches(board))) continue;
     const result = matchBoard(board, owned, artifact, stats);
     if (result) results.push({ ...result, inTitle });
   }

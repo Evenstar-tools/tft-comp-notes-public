@@ -1,4 +1,13 @@
-import type { Item, Piece, Unit } from "./types";
+import type { Item, Piece, Season, Unit } from "./types";
+import { guideCondition, guideSearchKey, guideTerms } from "./guide-search.ts";
+import { unitSearchNames } from "./unit-search.mjs";
+
+export const inventoryLimit = 10;
+
+export function selectableGear(item: Item) {
+  return item.category === "artifact" || item.category === "completed" ||
+    item.category === "component" && !["TFT_Item_Spatula", "TFT_Item_FryingPan"].includes(item.id);
+}
 
 export type EquippedMember = { piece: Piece; unit: Unit; role?: string };
 export type GearSlot = { member: EquippedMember; item: Item; weight: number; parts: string[] };
@@ -151,4 +160,37 @@ export function unmetConditions<T extends { id: string; kind: string; anyOf?: st
 
 export function inventoryItemKey(item: Item) {
   return item.id.replace(/^TFT_Item_/, "").replace(/^DA_Artifact_/, "@");
+}
+
+export function matchingGearUnits(units: Unit[], term: string) {
+  const name = guideSearchKey(term);
+  return name ? units.filter(unit => unitSearchNames(unit).some(alias => guideSearchKey(alias) === name)) : [];
+}
+
+/** Search predicates are deduplicated, owned gear is a multiset. */
+export function planFromSearch(query: string, season: Season, aliases: (item: Item) => string[]) {
+  const picked: string[] = [];
+  const focus = new Set<string>();
+  let artifact = false;
+  const isUnit = (term: string) => matchingGearUnits(season.units, term).length > 0;
+  for (const term of guideTerms(query)) {
+    const clause = guideCondition(term);
+    if (clause.excluded) continue;
+    const { wearer } = clause;
+    const input = (wearer?.item ?? clause.term).replace(/^(?:我合了|已合成?|散件[：:]?)/, "").trim();
+    const twoBows = /^(?:两|二|2)把?(?:反曲之?)?弓$/.test(input);
+    const key = guideSearchKey(twoBows || input === "弓" ? "反曲弓" : input);
+    const item = season.items.find(i => selectableGear(i) && aliases(i).some(name => guideSearchKey(name) === key));
+    if (!item) {
+      if (!wearer && isUnit(input)) focus.add(input);
+      continue;
+    }
+    if (item.category === "artifact" && artifact || picked.length >= inventoryLimit) continue;
+    if (item.category === "artifact") artifact = true;
+    picked.push(inventoryItemKey(item));
+    if (twoBows && picked.length < inventoryLimit) picked.push(inventoryItemKey(item));
+    if (wearer && isUnit(wearer.unit)) focus.add(clause.term);
+  }
+  const unit = [...focus].join(" + ");
+  return { gear: picked.join(".") || "pick", gearUnit: unit.length <= 36 ? unit : "" };
 }

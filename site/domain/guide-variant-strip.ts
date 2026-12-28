@@ -446,7 +446,7 @@ export function guidePromotionRows(
         stat: { mean: mean?.toFixed(2) ?? "—", tone: stop || small ? "limited" : systemMeanTone(mean), sample: details },
         mean, games: sample?.games, sampleUrl: sample?.url,
         source: sample && [basis, sample.patch, sample.window, sample.sampleScope].filter(Boolean).join(" · "),
-        scope,
+        scope, basis: sample && basis,
         note: sample?.sampleNote, mixed };
     });
   });

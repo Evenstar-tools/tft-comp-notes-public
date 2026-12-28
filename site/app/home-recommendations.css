@@ -521,3 +521,21 @@
   .home-guide-library .owner-home-banner > .owner-page-flag { top: 50%; transform: translateY(-50%); }
   [data-reader] .home-patch-card-copy p, [data-reader] .home-patch-advice { font-size: .9375rem; }
 }
+
+/* Keep the compact card's rates. Short names need no extra mobile image requests. */
+@container recommendation-group (width < 44rem) {
+  [data-reader] .rec-loadout {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+  [data-reader] .rec-loadout small { order: -1; color: var(--accent); font-size: inherit; font-weight: 600; }
+  [data-reader] .rec-loadout > span::before { content: attr(data-short); }
+  [data-reader] .rec-loadout .item-icon { display: none; }
+}
