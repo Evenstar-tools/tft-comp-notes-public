@@ -242,6 +242,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
   const inspected = highlighted?.readings.find(point => point.at === (cursor ?? at));
   function toggle(id: string) {
     setCursor(undefined);
+    setHovered(undefined);
     setExpanded(current => current === id ? undefined : id);
   }
   const back = new URL(from, "https://tft.local");
@@ -271,7 +272,8 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
     if (window.location.hash === "#comp-trends") document.getElementById("comp-trends")?.scrollIntoView();
   }, []);
   useLayoutEffect(() => {
-    // A chart portrait can open a row above or below the visible plot.
+    // Revealing a row can move another portrait or row under a stationary pointer.
+    // Only actual pointer movement should preview another comp over the selection.
     expandedRow.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }, [expanded]);
 
@@ -370,7 +372,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
                   aria-controls={open ? id + "-history" : undefined}
                   style={{ "--curve-color": curve.color } as React.CSSProperties}
                   data-lit={(hovered ?? expanded) === track.id}
-                  onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(track.id); }}
+                  onPointerMove={e => { if (e.pointerType === "mouse") setHovered(track.id); }}
                   onPointerLeave={() => setHovered(undefined)}
                   onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setHovered(track.id); }}
                   onBlur={() => setHovered(undefined)}
