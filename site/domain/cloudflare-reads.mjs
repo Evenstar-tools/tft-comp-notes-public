@@ -1,4 +1,6 @@
 import { guideReturnSource, isWechatSource, publicReadPath, publicSlug } from "./public-read.ts";
+import { validHomeReturn } from "../lib/home-position.ts";
+import gear from "../data/conditional-gear-unit-ids.json" with { type: "json" };
 
 // These exact missing paths previously loaded the whole app just to render a 404.
 // Existing files are served before the Worker. Never match a directory or a query.
@@ -11,6 +13,7 @@ const missingPaths = new Set([
 
 const browserFilters = ["gear", "gearUnit", "q", "scope", "exclude", "rec", "rating", "category", "cost", "style", "limit",
   "metric", "direction", "fromItem", "layout", "trend"];
+const guideDisplayFields = new Set([...browserFilters, "unit", "trait", "order", "sort", "view"]);
 
 // Only the public home and guide pages ignore these attribution tags. Never
 // rewrite the actual request, a team selector, or a nested return URL.
@@ -72,6 +75,14 @@ function dropLibraryFilters(params) {
   }
 }
 
+// Guide reads its board, stage, flex, poster, stats and return link separately.
+// Only strip single display fields and numeric cache busters from the lookup.
+// Never change request.url or let arbitrary query keys select a shared file.
+function guideDisplayField(key, params) {
+  return guideDisplayFields.has(key) ||
+    ((key === "_" || key === "ts" || key === "t") && /^(?:\d{10}|\d{13})$/.test(params.get(key)));
+}
+
 // Only normalize the snapshot lookup. The original URL still carries tracking
 // data and may contain a real in-site return link in "from".
 function dropShareTags(params, guide) {
@@ -85,17 +96,33 @@ function dropShareTags(params, guide) {
   if (installed.length === 1 && (installed[0] === "0" || installed[0] === "1")) params.delete("isappinstalled");
 }
 
-export function snapshot(request, env, guides, searches, redirects, url = new URL(request.url)) {
-  const { headers, method } = request;
-  if ((method !== "GET" && method !== "HEAD") || headers.has("authorization") ||
-      headers.has("rsc") || headers.has("next-router-state-tree") || headers.has("next-action") ||
-      headers.get("accept")?.includes("text/x-component")) return;
+function publicWorker(env) {
+  return !env.DATABASE_URL && !env.OWNER_ACCESS_CODE && !env.OWNER_SESSION_SECRET;
+}
 
+function plainRead(request, url) {
+  const { headers, method } = request;
+  return (method === "GET" || method === "HEAD") && !headers.has("authorization") &&
+    !headers.has("rsc") && !headers.has("next-router-state-tree") && !headers.has("next-action") &&
+    !headers.get("accept")?.includes("text/x-component") &&
+    !url.searchParams.has("ownerEdit") && !url.searchParams.has("_rsc");
+}
+
+// Match only the public path form of gearBuildUrl. The query API handles
+// historic windows and locked items and must keep its original validation.
+export function gearRoute(request, env, url = new URL(request.url)) {
+  const match = /^\/api\/gear-builds\/(top|table)\/([a-z0-9-]+)\/([123])$/.exec(url.pathname);
+  if (!match || !publicWorker(env) || !plainRead(request, url) || !Object.hasOwn(gear.units, match[2])) return;
+  if (url.search && !(url.searchParams.size === 1 && url.searchParams.get("rum_ignore") === "1")) return;
+  return { view: match[1], unit: match[2], stars: match[3] };
+}
+
+export function snapshot(request, env, guides, searches, redirects, url = new URL(request.url)) {
+  if (!plainRead(request, url)) return;
   // Credentials from the retired host have no meaning on the public-only Worker.
-  const publicOnly = !env.DATABASE_URL && !env.OWNER_ACCESS_CODE && !env.OWNER_SESSION_SECRET;
-  if (!publicOnly && /(?:^|;\s*)tft_(?:owner_)?session=/.test(headers.get("cookie") ?? "")) return;
+  const publicOnly = publicWorker(env);
+  if (!publicOnly && /(?:^|;\s*)tft_(?:owner_)?session=/.test(request.headers.get("cookie") ?? "")) return;
   const { pathname, searchParams: params } = url;
-  if (params.has("ownerEdit") || params.has("_rsc")) return;
   if (publicOnly && missingPaths.has(pathname)) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
@@ -105,9 +132,11 @@ export function snapshot(request, env, guides, searches, redirects, url = new UR
   if (pathname === "/api/guides/catalog") return "/_tft/catalog.json";
   if (publicOnly && pathname === "/api/session") return "/_tft/session.json";
   params.delete("rum_ignore");
-  const visitorPage = publicOnly && (pathname === "/" || pathname.startsWith("/guides/"));
+  const visitorGuide = publicOnly && pathname.startsWith("/guides/");
+  const visitorPage = visitorGuide || (publicOnly && pathname === "/");
   for (const key of [...params.keys()]) {
-    if (key.startsWith("utm_") || (visitorPage && attribution.has(key) && params.getAll(key).length === 1)) params.delete(key);
+    const ignored = (visitorPage && attribution.has(key)) || (visitorGuide && guideDisplayField(key, params));
+    if (key.startsWith("utm_") || (ignored && params.getAll(key).length === 1)) params.delete(key);
   }
   if (publicOnly) {
     if (!pathname.startsWith("/api/") && params.size) dropShareTags(params, pathname.startsWith("/guides/"));
@@ -129,14 +158,16 @@ export function snapshot(request, env, guides, searches, redirects, url = new UR
     if (pathname.startsWith("/guides/") && params.size) {
       // Some copied HTML links contain a literal "&amp;from=" instead of "&from=".
       if (params.getAll("amp;from").length === 1 && !params.has("from")) params.delete("amp;from");
-      if (params.getAll("from").length === 1) {
-        dropLibraryFilters(params);
-        for (const key of [...browserFilters, "sort", "view"]) {
-          if (params.getAll(key).length === 1) params.delete(key);
-        }
+      // Old UUID links from the homepage redirect to a *built* destination.
+      // Reuse Guide's validation and keep this visitor's return path out of cache.
+      if (redirects && params.size === 2 && params.has("team") && params.has("from")) {
+        const target = redirects.get(pathname + "?team=" + params.get("team"));
+        const from = target && validHomeReturn(params.get("from"));
+        if (from) return new Response(null, { status: 308, headers: {
+          Location: target + "&" + new URLSearchParams({ from }), "Cache-Control": "private, no-store",
+        } });
       }
-      // Reuse only redirects resolved during this build. Links with return,
-      // stage or poster data still need the application's parameter validation.
+      // Other return links, stages and posters still need app validation.
       if (redirects && params.size === 1 && params.has("team")) {
         const team = params.get("team");
         const target = redirects.get(pathname + "?team=" + team);
