@@ -1512,5 +1512,60 @@
       "TFT_Item_Redemption",
       "TFT_Item_WarmogsArmor"
     ]
+  },
+  {
+    "sectionId": "classical-vladimir",
+    "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+    "board": "九级 · 四编舞阿狸",
+    "carryId": "vladimir",
+    "tankId": "thresh",
+    "anchorIds": [
+      "thresh",
+      "garen",
+      "renata-glasc",
+      "ahri"
+    ],
+    "traits": {
+      "classical": 4,
+      "choreographer": 4
+    },
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_JeweledGauntlet",
+      "TFT_Item_StatikkShiv"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_Crownguard"
+    ]
+  },
+  {
+    "sectionId": "classical-vladimir",
+    "teamId": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+    "board": "九级 · 梅尔努努",
+    "carryId": "vladimir",
+    "tankId": "thresh",
+    "anchorIds": [
+      "thresh",
+      "garen",
+      "renata-glasc",
+      "mel",
+      "nunu-willump"
+    ],
+    "traits": {
+      "classical": 4,
+      "choreographer": 3
+    },
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_JeweledGauntlet",
+      "TFT_Item_StatikkShiv"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_Crownguard"
+    ]
   }
 ]

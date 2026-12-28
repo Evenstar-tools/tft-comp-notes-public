@@ -45629,6 +45629,531 @@
           }
         ]
       }
+    },
+    {
+      "id": "classical-vladimir",
+      "title": "古典编舞吸血鬼",
+      "category": "高费阵容",
+      "kind": "guide",
+      "blocks": [
+        {
+          "id": "classical-vladimir-intro",
+          "type": "text",
+          "text": "烈娜塔和狗头来得早，能做青龙刀，连胜开局再考虑速九。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "烈娜塔和狗头来得早，能做青龙刀，连胜开局再考虑速九。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-style",
+          "type": "text",
+          "text": "打法：95",
+          "elements": [
+            {
+              "text_run": {
+                "content": "打法：95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-shared",
+          "type": "heading",
+          "text": "通用运营",
+          "elements": [
+            {
+              "text_run": {
+                "content": "通用运营"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-early",
+          "type": "bullet",
+          "text": "烈娜塔和狗头凑两古典，累计让敌人沉醉 275 秒解锁锤石。佐伊带法装打工，肉装先给塔里克，锤石来了再换。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "烈娜塔和狗头凑两古典，累计让敌人沉醉 275 秒解锁锤石。佐伊带法装打工，肉装先给塔里克，锤石来了再换。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-unlock",
+          "type": "bullet",
+          "text": "八级把其他棋子撤到后两排，让主坦单顶一轮解锁吸血鬼。没抽到就留两星佐伊配乌鸦，吸血鬼一星就能换下佐伊。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "八级把其他棋子撤到后两排，让主坦单顶一轮解锁吸血鬼。没抽到就留两星佐伊配乌鸦，吸血鬼一星就能换下佐伊。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-power",
+          "type": "bullet",
+          "text": "吸血鬼第五次施法会砸吊灯，先做回蓝装，没青龙刀用蓝霸符。鬼书给烈娜塔，灼烧能帮吸血鬼挂沉醉。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "吸血鬼第五次施法会砸吊灯，先做回蓝装，没青龙刀用蓝霸符。鬼书给烈娜塔，灼烧能帮吸血鬼挂沉醉。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-nine",
+          "type": "bullet",
+          "text": "阿狸和蕾欧娜都两星就留，别为了一星努努拆四编舞。阿狸放后两排，能吃到双倍编舞增伤。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "阿狸和蕾欧娜都两星就留，别为了一星努努拆四编舞。阿狸放后两排，能吃到双倍编舞增伤。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear",
+          "type": "heading",
+          "text": "各棋盘配装",
+          "elements": [
+            {
+              "text_run": {
+                "content": "各棋盘配装"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear-lv9",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 四编舞阿狸\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 四编舞阿狸\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear-lv8",
+          "type": "text",
+          "text": "棋盘配装 · 八级 · 三编舞过渡\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 八级 · 三编舞过渡\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：阿狸。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "classical-vladimir-gear-lv9-mel-nunu",
+          "type": "text",
+          "text": "棋盘配装 · 九级 · 梅尔努努\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：奈德丽。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。",
+          "elements": [
+            {
+              "text_run": {
+                "content": "棋盘配装 · 九级 · 梅尔努努\n主C：弗拉基米尔。朔极之矛、珠光护手、虚空之杖。\n主坦：锤石。石像鬼石板甲、振奋盔甲、冕卫。\n副C：奈德丽。蓝霸符、珠光护手、灭世者的死亡之帽。\n功能装：烈娜塔·戈拉斯克。莫雷洛秘典。"
+              }
+            }
+          ]
+        }
+      ],
+      "team": {
+        "id": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "name": "九级 · 四编舞阿狸",
+        "category": "高费阵容",
+        "notes": "九级补豹女开四编舞，没来先用佛耶戈。优先搜两星吸血鬼和锤石。",
+        "revision": 1,
+        "updatedAt": "2026-12-28T03:17:43.425Z",
+        "sectionId": "classical-vladimir",
+        "boardRole": "stage",
+        "pieces": [
+          {
+            "instanceId": "959bb778-8885-474a-a4d3-c08a6a6ccdf3",
+            "unitId": "garen",
+            "position": 1,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "81f8d7c5-7711-48e1-ada4-e4143ca44dcc",
+            "unitId": "thresh",
+            "position": 4,
+            "stars": 2,
+            "items": [
+              "TFT_Item_GargoyleStoneplate",
+              "TFT_Item_Redemption",
+              "TFT_Item_Crownguard"
+            ]
+          },
+          {
+            "instanceId": "17e89749-daa0-439f-873b-ba73a25074a2",
+            "unitId": "leona",
+            "position": 7,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "3c12713d-74ef-4c60-b4f4-94af99e2e4fd",
+            "unitId": "nasus",
+            "position": 9,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "b0c677e1-090e-4ec7-9957-c4fe4c41a1b3",
+            "unitId": "swain",
+            "position": 12,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "4819b632-26dc-4676-85ca-3f88af65addc",
+            "unitId": "vladimir",
+            "position": 17,
+            "stars": 2,
+            "items": [
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_StatikkShiv"
+            ]
+          },
+          {
+            "instanceId": "bc9c6f29-52ac-4a59-a569-ef2411a44fad",
+            "unitId": "renata-glasc",
+            "position": 24,
+            "stars": 2,
+            "items": [
+              "TFT_Item_Morellonomicon"
+            ]
+          },
+          {
+            "instanceId": "4f75f9a0-7bf4-4434-85fc-2c70e8713e58",
+            "unitId": "ahri",
+            "position": 27,
+            "stars": 2,
+            "items": [
+              "TFT_Item_BlueBuff",
+              "TFT_Item_JeweledGauntlet",
+              "TFT_Item_RabadonsDeathcap"
+            ]
+          },
+          {
+            "instanceId": "528f0467-2be7-4f3a-9a07-88cc2e6a1562",
+            "unitId": "nidalee",
+            "position": 21,
+            "stars": 1,
+            "items": []
+          }
+        ]
+      },
+      "teams": [
+        {
+          "id": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+          "name": "九级 · 四编舞阿狸",
+          "category": "高费阵容",
+          "notes": "九级补豹女开四编舞，没来先用佛耶戈。优先搜两星吸血鬼和锤石。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T03:17:43.425Z",
+          "sectionId": "classical-vladimir",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "959bb778-8885-474a-a4d3-c08a6a6ccdf3",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "81f8d7c5-7711-48e1-ada4-e4143ca44dcc",
+              "unitId": "thresh",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "17e89749-daa0-439f-873b-ba73a25074a2",
+              "unitId": "leona",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3c12713d-74ef-4c60-b4f4-94af99e2e4fd",
+              "unitId": "nasus",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "b0c677e1-090e-4ec7-9957-c4fe4c41a1b3",
+              "unitId": "swain",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "4819b632-26dc-4676-85ca-3f88af65addc",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "bc9c6f29-52ac-4a59-a569-ef2411a44fad",
+              "unitId": "renata-glasc",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "4f75f9a0-7bf4-4434-85fc-2c70e8713e58",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            },
+            {
+              "instanceId": "528f0467-2be7-4f3a-9a07-88cc2e6a1562",
+              "unitId": "nidalee",
+              "position": 21,
+              "stars": 1,
+              "items": []
+            }
+          ]
+        },
+        {
+          "id": "904fb1f9-7314-442e-bf60-58223de8e188",
+          "name": "八级 · 三编舞过渡",
+          "category": "高费阵容",
+          "notes": "前两排只留一人打一轮，解锁吸血鬼后把前排摆回去。锤石或盖伦两星就存钱上九。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T03:17:43.425Z",
+          "sectionId": "classical-vladimir",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "d43874e3-9dc3-4b8b-8b3f-7a9d801a407f",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f1b244fa-43b9-4fe9-919d-146f28d9db23",
+              "unitId": "thresh",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "8253e06e-66f9-465a-b43d-b0df09025638",
+              "unitId": "leona",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "f825a2e5-1895-4816-962b-7190a62803e4",
+              "unitId": "nasus",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "93cbd77e-a210-48e1-9fae-4923cff24fc3",
+              "unitId": "swain",
+              "position": 12,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "c091e6d9-3caa-42c6-b2f1-082904a17dbd",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "067d43eb-392e-436b-bf3d-20a61358f10e",
+              "unitId": "renata-glasc",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "a5b7a964-4300-4caa-af15-e7af8aa94b47",
+              "unitId": "ahri",
+              "position": 27,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+          "name": "九级 · 梅尔努努",
+          "category": "高费阵容",
+          "notes": "梅尔先两星，凑齐努努和奎桑提再换下阿狸、乌鸦和蕾欧娜。阿狸的法装转给豹女。",
+          "revision": 1,
+          "updatedAt": "2026-12-28T03:17:43.425Z",
+          "sectionId": "classical-vladimir",
+          "boardRole": "stage",
+          "pieces": [
+            {
+              "instanceId": "6e014340-7d6b-492d-a37f-dba42836b1ae",
+              "unitId": "garen",
+              "position": 1,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "fbb9ee26-c4a9-4bb2-8795-d8763ffe40fd",
+              "unitId": "thresh",
+              "position": 4,
+              "stars": 2,
+              "items": [
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Redemption",
+                "TFT_Item_Crownguard"
+              ]
+            },
+            {
+              "instanceId": "eb07f417-6697-4aa0-9853-82da060e096c",
+              "unitId": "k-sante",
+              "position": 7,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "3a29e35d-f1fb-4fd1-8730-c18c140ff0e1",
+              "unitId": "nasus",
+              "position": 9,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "507ecd2a-2cd8-4114-937d-d9c1211807d1",
+              "unitId": "nunu-willump",
+              "position": 12,
+              "stars": 1,
+              "items": []
+            },
+            {
+              "instanceId": "a34b8fb4-2e2f-4a4e-a372-dd803030013a",
+              "unitId": "vladimir",
+              "position": 17,
+              "stars": 2,
+              "items": [
+                "TFT_Item_SpearOfShojin",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_StatikkShiv"
+              ]
+            },
+            {
+              "instanceId": "150db805-ed0b-4dec-b96f-d642bb994e57",
+              "unitId": "renata-glasc",
+              "position": 24,
+              "stars": 2,
+              "items": [
+                "TFT_Item_Morellonomicon"
+              ]
+            },
+            {
+              "instanceId": "68f7a5af-e481-43e5-88a9-6fb5fd92c165",
+              "unitId": "mel",
+              "position": 27,
+              "stars": 2,
+              "items": []
+            },
+            {
+              "instanceId": "5f520c49-f249-405f-8f2e-3b9785fcf7f1",
+              "unitId": "nidalee",
+              "position": 21,
+              "stars": 2,
+              "items": [
+                "TFT_Item_BlueBuff",
+                "TFT_Item_JeweledGauntlet",
+                "TFT_Item_RabadonsDeathcap"
+              ]
+            }
+          ]
+        }
+      ],
+      "primaryTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+      "stageTeamIds": [
+        "904fb1f9-7314-442e-bf60-58223de8e188",
+        "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6"
+      ],
+      "summaryBlockId": "classical-vladimir-intro",
+      "reroll": {
+        "entryTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+        "stages": [
+          {
+            "teamId": "904fb1f9-7314-442e-bf60-58223de8e188",
+            "name": "八级 · 三编舞过渡",
+            "notes": "前两排只留一人打一轮，解锁吸血鬼后把前排摆回去。锤石或盖伦两星就存钱上九。",
+            "boardRole": "stage",
+            "parentTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7"
+          },
+          {
+            "teamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7",
+            "name": "九级 · 四编舞阿狸",
+            "notes": "九级补豹女开四编舞，没来先用佛耶戈。优先搜两星吸血鬼和锤石。",
+            "boardRole": "stage"
+          },
+          {
+            "teamId": "d7c25cca-e4bc-4d49-a4a9-21cf41e4bce6",
+            "name": "九级 · 梅尔努努",
+            "notes": "梅尔先两星，凑齐努努和奎桑提再换下阿狸、乌鸦和蕾欧娜。阿狸的法装转给豹女。",
+            "boardRole": "stage",
+            "parentTeamId": "eb4614ad-18b3-40a0-aae3-cb530eb4e9c7"
+          }
+        ],
+        "advice": {},
+        "added": [],
+        "corrected": []
+      }
     }
   ],
   "season": {
