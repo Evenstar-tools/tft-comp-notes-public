@@ -413,6 +413,11 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "edad46b7-e909-4233-b0c5-79d6899db862": "lv8",
     "b6deaf8a-1398-4d23-b283-80d5cdc32084": "lv8-four",
   } },
+  "true-damage-95": { slug: "true-damage-95", searchAliases: {
+    "lv9": ["真伤95", "真实伤害九五", "三真伤史密奇", "真伤亚索", "爵士亚索", "真伤史密奇", "EvilKiddoo", "TheBeastKid"],
+  }, boards: {
+    "3f4c89ec-cd23-40ea-9811-6eb66f09214a": "lv9",
+  } },
   "true-damage-akali": { slug: "true-damage-akali", searchAliases: {
     "lv9": ["真实伤害亚索", "真伤亚索阿卡丽", "阿卡丽亚索"],
     "lv10-sona": ["真伤琴女", "挂机流真伤琴女", "真伤娑娜", "挂机流琴女", "阿卡丽亚索琴女", "真伤107"],

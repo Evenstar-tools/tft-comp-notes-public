@@ -14712,6 +14712,91 @@
       "mean": 3.38,
       "topFourRate": 0.7639442231075697,
       "winRate": 0.1254980079681275
+    },
+    {
+      "sectionId": "true-damage-95",
+      "conditions": {
+        "kind": "core",
+        "teamId": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+        "coreRoster": [
+          "ekko",
+          "jax",
+          "yasuo"
+        ],
+        "traitTiers": {
+          "true-damage": [
+            "DA_TrueDamage19_1",
+            "DA_TrueDamage19_4"
+          ],
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
+        }
+      },
+      "roster": [
+        "ekko",
+        "jax",
+        "yasuo"
+      ],
+      "sampleScope": "3 真实伤害、至少 2 爵士乐，亚索、艾克、贾克斯同场。不限结算人口、星级与装备。",
+      "sampleNote": "3 真实伤害、至少 2 爵士乐，亚索、艾克、贾克斯同场。",
+      "games": 3453,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Ekko19-1&unit=DA_Jax19-1&unit=DA_Yasuo19-1&trait=DA_TrueDamage19_1%2CDA_TrueDamage19_4&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        509,
+        219,
+        210,
+        298,
+        345,
+        514,
+        670,
+        688
+      ],
+      "observedOn": "2026-12-28",
+      "mean": 5.15,
+      "topFourRate": 0.3579496090356212,
+      "winRate": 0.14740805097017087
+    },
+    {
+      "sectionId": "true-damage-95",
+      "population": 9,
+      "roster": [
+        "akali-true-damage",
+        "bard",
+        "ekko",
+        "galio",
+        "jax",
+        "nunu-willump",
+        "smeech",
+        "vi",
+        "yasuo"
+      ],
+      "querySignature": "[9,[\"akali-true-damage\",\"bard\",\"ekko\",\"galio\",\"jax\",\"nunu-willump\",\"smeech\",\"vi\",\"yasuo\"]]",
+      "build": "6179554",
+      "conditions": {
+        "kind": "full",
+        "teamId": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+        "population": 9
+      },
+      "sampleScope": "固定名单 · 不限星级、装备与纹章 · 无重复棋子",
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=comps&level=9&duplicate_unit_count=0&unit=DA_Akali_TrueDamage19-1&unit=DA_Bard19-1&unit=DA_Ekko19-1&unit=DA_Galio19-1&unit=DA_Jax19-1&unit=DA_Nunu19-1&unit=DA_Smeech19-1&unit=DA_Vi19-1&unit=DA_Yasuo19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        62,
+        50,
+        87,
+        108,
+        98,
+        119,
+        91,
+        45
+      ],
+      "games": 660,
+      "observedOn": "2026-12-28",
+      "mean": 4.63,
+      "topFourRate": 0.46515151515151515,
+      "winRate": 0.09393939393939393
     }
   ],
   "renataNasusReference": {

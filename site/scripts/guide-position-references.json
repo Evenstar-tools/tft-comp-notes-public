@@ -957,5 +957,29 @@
         "unitId": "smeech"
       }
     ]
+  },
+  {
+    "sectionId": "true-damage-95",
+    "teamId": "3f4c89ec-cd23-40ea-9811-6eb66f09214a",
+    "positions": {
+      "ekko": 1,
+      "smeech": 2,
+      "yasuo": 3,
+      "vi": 4,
+      "akali-true-damage": 5,
+      "galio": 6,
+      "jax": 7,
+      "nunu-willump": 9,
+      "bard": 21
+    },
+    "checks": [
+      {
+        "rule": "crowded-frontline"
+      },
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
   }
 ]
