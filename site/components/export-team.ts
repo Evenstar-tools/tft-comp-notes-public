@@ -1,4 +1,4 @@
-import { season, unitMap } from "@/data";
+import { season, unitLabel, unitMap } from "@/data";
 import { traitCounts, traitLines, usedPopulation } from "@/domain/team";
 import type { Team } from "@/domain/types";
 import { boardInstruments, type BoardInstrument } from "@/domain/board-instruments";
@@ -174,9 +174,10 @@ export async function exportTeamImage(team: Team): Promise<Blob> {
     ctx.font = "bold 22px sans-serif";
     ctx.lineWidth = 4;
     const nameY = y + height * (piece.items.length ? .63 : .70);
-    ctx.strokeText(unit.name, center, nameY, width * .86);
+    const name = unitLabel(unit).base;
+    ctx.strokeText(name, center, nameY, width * .86);
     ctx.fillStyle = "#fff";
-    ctx.fillText(unit.name, center, nameY, width * .86);
+    ctx.fillText(name, center, nameY, width * .86);
     piece.items.forEach((id, index) => {
       const item = season.items.find((entry) => entry.id === id);
       const itemUrl = preferredItemImage(item);

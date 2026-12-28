@@ -415,8 +415,10 @@ const guideSlugs: Record<string, GuideSlugs> = {
   } },
   "true-damage-95": { slug: "true-damage-95", searchAliases: {
     "lv9": ["真伤95", "真实伤害九五", "三真伤史密奇", "真伤亚索", "爵士亚索", "真伤史密奇", "EvilKiddoo", "TheBeastKid"],
+    "lv9-unlock": ["真伤九五留牌", "真伤95留牌", "真伤95开史密奇", "真伤95开史米奇"],
   }, boards: {
     "3f4c89ec-cd23-40ea-9811-6eb66f09214a": "lv9",
+    "38b89d1b-701c-4376-9366-9835ca3cee69": "lv9-unlock",
   } },
   "true-damage-akali": { slug: "true-damage-akali", searchAliases: {
     "lv9": ["真实伤害亚索", "真伤亚索阿卡丽", "阿卡丽亚索"],

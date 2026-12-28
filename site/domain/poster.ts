@@ -1,6 +1,6 @@
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow";
-import { allBlocks, authoredParagraphs, boardLevel, guideBoardName, guideBody, guideRoster, legacyHyperpopFinalAdvice, oceanGravesGuideId, oceanGravesUnlockBoardId, primaryFirst, readingNotes } from "./guide-reading";
+import { allBlocks, authoredParagraphs, boardLevel, guideBoardName, guideBody, guideRoster, isGuideSetupStage, legacyHyperpopFinalAdvice, oceanGravesGuideId, oceanGravesUnlockBoardId, primaryFirst, readingNotes } from "./guide-reading";
 import { unlockText } from "./unlocks";
 import { traitCounts, usedPopulation } from "./team";
 import { rerollRoute } from "./reroll-stages";
@@ -134,6 +134,7 @@ export function posterRequirements(section: Section | undefined, team: Team, dat
       item: data.items.find(item => item.id === id),
     }))).find(entry => entry.unit && entry.item);
   return [
+    isGuideSetupStage(team) && team.notes,
     notes && notes.starHint.replace(/。$/, ""),
     emblem && emblem.unit && emblem.item && emblem.unit.name + "带" + emblem.item.name,
   ].filter((text): text is string => !!text);
@@ -291,9 +292,10 @@ export function posterOperations(section: Section | undefined, current: Team, da
       const lines = distinct([...written, ...ownNotes], level === 0 ? 6 : 3);
       if (level === currentLevel) lines.push(...(newlyUnlocked.get(current.id) ?? []));
       if (lines.length) columns.push({ level, lines });
-    } else if (level === currentLevel) {
+    } else if (level === currentLevel && !isGuideSetupStage(current)) {
       // A same-level unlock board is still a separate stage from the selected finished board.
-      const lines = distinct(actions(current.notes).filter(line => /接.+装|代持|换装/.test(line)), 2);
+      const lines = stageBoards.some(isGuideSetupStage) ? distinct(actions(current.notes), 3)
+        : distinct(actions(current.notes).filter(line => /接.+装|代持|换装/.test(line)), 2);
       lines.push(...(newlyUnlocked.get(current.id) ?? []));
       if (lines.length) columns.push({ level, label: level + "级成型", lines });
     }
