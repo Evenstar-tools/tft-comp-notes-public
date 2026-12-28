@@ -3149,28 +3149,31 @@
       "roster": [
         "alune",
         "braum",
+        "ekko",
+        "ezreal",
         "illaoi",
         "k-sante",
         "leona",
-        "neeko",
-        "sett",
         "yuumi"
       ],
       "population": 8,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 0,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Braum19-1&unit=DA_Illaoi19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Neeko19-1&unit=DA_Sett19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 5,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Ezreal19-1&unit=DA_Illaoi19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         0,
         0,
+        1,
+        1,
         0,
-        0,
-        0,
-        0,
+        3,
         0
       ],
-      "observedOn": "2026-12-28"
+      "observedOn": "2026-12-28",
+      "mean": 6.0,
+      "topFourRate": 0.2,
+      "winRate": 0.0
     },
     {
       "conditions": {
@@ -3181,29 +3184,32 @@
       "roster": [
         "alune",
         "braum",
-        "dr-mundo",
+        "ekko",
+        "galio",
         "illaoi",
         "k-sante",
         "leona",
-        "neeko",
-        "sett",
+        "lucian",
         "yuumi"
       ],
       "population": 9,
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
-      "games": 0,
-      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_DrMundo19-1&unit=DA_Leona19-1&unit=DA_Braum19-1&unit=DA_Illaoi19-1&unit=DA_Sett19-1&unit=DA_KSante19-1&unit=DA_Alune19-1&unit=DA_Neeko19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 2,
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Alune19-1&unit=DA_Braum19-1&unit=DA_Ekko19-1&unit=DA_Galio19-1&unit=DA_Illaoi19-1&unit=DA_KSante19-1&unit=DA_Leona19-1&unit=DA_Lucian19-1&unit=DA_Yuumi19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
         0,
         0,
-        0,
-        0,
+        1,
+        1,
         0,
         0,
         0,
         0
       ],
-      "observedOn": "2026-12-28"
+      "observedOn": "2026-12-28",
+      "mean": 3.5,
+      "topFourRate": 1.0,
+      "winRate": 0.0
     },
     {
       "conditions": {
@@ -4392,7 +4398,6 @@
         "kind": "core",
         "coreRoster": [
           "mel",
-          "rell",
           "vladimir"
         ],
         "traits": {
@@ -4411,23 +4416,23 @@
         "vladimir"
       ],
       "population": 9,
-      "sampleScope": "4法师 · 梅尔、弗拉基米尔与芮尔同场",
-      "games": 846,
-      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&trait=DA_Arcanist19_2&unit=DA_Mel19-1&unit=DA_Vladimir19-1&unit=DA_Rell19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "4法师 · 梅尔、弗拉基米尔同场",
+      "games": 3368,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Mel19-1&unit=DA_Vladimir19-1&trait=DA_Arcanist19_2&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        68,
-        88,
-        97,
-        111,
-        139,
-        112,
-        133,
-        98
+        307,
+        373,
+        371,
+        417,
+        459,
+        456,
+        504,
+        481
       ],
       "observedOn": "2026-12-28",
-      "mean": 4.8,
-      "topFourRate": 0.4302600472813239,
-      "winRate": 0.08037825059101655
+      "mean": 4.82,
+      "topFourRate": 0.4358669833729216,
+      "winRate": 0.0911520190023753
     },
     {
       "sectionId": "arcanist-mel-vladimir",
@@ -10995,42 +11000,40 @@
         "teamId": "fcf091d9-bc82-4502-b350-ef716a60637c",
         "kind": "core",
         "coreRoster": [
-          "annie",
-          "gragas",
-          "karthus",
-          "seraphine"
+          "karthus"
         ],
         "units": [
           {
             "unitId": "karthus",
             "items": 3
           }
-        ]
+        ],
+        "traits": {
+          "juggernaut": 6,
+          "pentakill": 3
+        }
       },
       "roster": [
-        "annie",
-        "gragas",
-        "karthus",
-        "seraphine"
+        "karthus"
       ],
       "population": 8,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Karthus19-1_.%2A_3&unit=DA_Annie19-1&unit=DA_Gragas19-1&unit=DA_Seraphine19_Indie-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
-      "sampleScope": "安妮、死歌、古拉加斯、萨勒芬妮同场 · 死歌三件 · 不限人口和星级",
-      "games": 853,
+      "url": "https://www.metatft.com/explorer?set=TFTSet19&tab=units&unit=DA_Karthus19-1_.%2A_3&trait=DA_Juggernaut19_3&trait=DA_Pentakill19_1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleScope": "6主宰、3五杀 · 卡尔萨斯三件装备",
+      "games": 1647,
       "placementCounts": [
-        48,
-        103,
-        115,
-        106,
-        126,
-        110,
-        118,
-        127
+        138,
+        292,
+        315,
+        293,
+        242,
+        168,
+        137,
+        62
       ],
       "observedOn": "2026-12-28",
-      "mean": 4.87,
-      "topFourRate": 0.4361078546307151,
-      "winRate": 0.05627198124267292
+      "mean": 3.95,
+      "topFourRate": 0.6302367941712204,
+      "winRate": 0.08378870673952642
     },
     {
       "sectionId": "sample-block-0988",

@@ -5454,7 +5454,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "拿到「100%的风头归我」，卡莎和伊芙琳来得多，就停七级一起追三。有同行抢伊芙琳，别硬玩。",
+                "content": "3-2 拿到金色专属强化「100%的风头归我」才玩。卡莎、伊芙琳来得多再停七级，有人抢伊芙琳就别硬追。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -5466,7 +5466,7 @@
             }
           ],
           "level": 0,
-          "text": "拿到「100%的风头归我」，卡莎和伊芙琳来得多，就停七级一起追三。有同行抢伊芙琳，别硬玩。"
+          "text": "3-2 拿到金色专属强化「100%的风头归我」才玩。卡莎、伊芙琳来得多再停七级，有人抢伊芙琳就别硬追。"
         },
         {
           "id": "sample-block-0530",
@@ -5810,7 +5810,13 @@
           "id": "00000000-0000-4000-8000-000000000043",
           "name": "7级 · 双C慢搜",
           "category": "待分类",
-          "notes": "有专属、双 C 牌多再玩。七级追卡莎和伊芙琳双三星，艾克带肉装。",
+          "notes": "艾克先接肉装。卡莎两星接纳尔的装备，莎弥拉没解锁就留纳尔凑双花式。",
+          "guideConditions": [
+            {
+              "augmentId": "DA_19_HundredPercentChanceOfSlay",
+              "kind": "required"
+            }
+          ],
           "revision": 2,
           "updatedAt": "2026-12-16T15:05:49.380Z",
           "sectionId": "sample-block-0764",
@@ -6062,7 +6068,13 @@
         "id": "00000000-0000-4000-8000-000000000043",
         "name": "7级 · 双C慢搜",
         "category": "待分类",
-        "notes": "有专属、双 C 牌多再玩。七级追卡莎和伊芙琳双三星，艾克带肉装。",
+        "notes": "艾克先接肉装。卡莎两星接纳尔的装备，莎弥拉没解锁就留纳尔凑双花式。",
+        "guideConditions": [
+          {
+            "augmentId": "DA_19_HundredPercentChanceOfSlay",
+            "kind": "required"
+          }
+        ],
         "revision": 2,
         "updatedAt": "2026-12-16T15:05:49.380Z",
         "sectionId": "sample-block-0764",
@@ -20886,7 +20898,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "2-1 拿到凯南专属强化，艾克来得早走真伤。已解锁芬妮、狗头来得多，走六护卫。",
+                "content": "2-1 拿到凯南专属强化，狗头来得多、能解锁芬妮，优先走六护卫。艾克来得早可以转真伤。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -20898,7 +20910,7 @@
             }
           ],
           "level": 0,
-          "text": "2-1 拿到凯南专属强化，艾克来得早走真伤。已解锁芬妮、狗头来得多，走六护卫。"
+          "text": "2-1 拿到凯南专属强化，狗头来得多、能解锁芬妮，优先走六护卫。艾克来得早可以转真伤。"
         },
         {
           "id": "sample-block-0066",
@@ -22020,89 +22032,85 @@
         }
       ],
       "team": {
-        "id": "00000000-0000-4000-8000-000000000045",
-        "name": "八级成型｜5 真伤 · 7 星 K/DA 档",
+        "id": "4f7859cb-1ea7-4bfb-bbb4-69facba23a91",
+        "name": "八级 · 芬妮蔚",
         "category": "待分类",
-        "notes": "凯南、莉莉娅在五级追三。三星凯南加二星奇亚娜、二星艾克解锁亚索。凯南绕一侧收割，亚索从另一侧进场。",
+        "notes": "拿凯南专属，二阶段选秀前刷新 4 次解锁芬妮。凯南三星再升级，蔚没来先挂烈娜塔。",
         "revision": 1,
-        "updatedAt": "2026-11-19T16:07:57.587Z",
+        "updatedAt": "2026-12-20T04:00:19.200Z",
         "sectionId": "sample-block-0064",
+        "boardRole": "variant",
         "pieces": [
           {
-            "instanceId": "00000000-0000-4000-8000-000000000760",
-            "unitId": "lillia",
+            "instanceId": "1c41d203-2d31-4d99-9c14-7271175f6c8f",
+            "unitId": "nasus",
             "position": 2,
-            "stars": 3,
+            "stars": 2,
             "items": [
               "TFT_Item_GargoyleStoneplate",
               "TFT_Item_WarmogsArmor",
-              "TFT_Item_RedBuff"
+              "TFT_Item_Redemption"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000862",
-            "unitId": "ekko",
-            "position": 3,
-            "stars": 2,
-            "items": [
-              "TFT_Item_IonicSpark"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000000728",
-            "unitId": "gragas",
-            "position": 4,
-            "stars": 2,
-            "items": []
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001000",
+            "instanceId": "ed789139-6827-4bd2-807e-b6efe8048d7e",
             "unitId": "kennen",
-            "position": 9,
+            "position": 8,
             "stars": 3,
             "items": [
-              "TFT_Item_BlueBuff",
+              "TFT_Item_GuardianAngel",
               "TFT_Item_JeweledGauntlet",
               "TFT_Item_HextechGunblade"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000001002",
-            "unitId": "qiyana",
+            "instanceId": "bcbc598b-f5be-484d-88d3-b07e8e3faf96",
+            "unitId": "lillia",
+            "position": 4,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "2e7f08d8-d66a-42f3-bba3-4c74ca9201bf",
+            "unitId": "jax",
+            "position": 10,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "755fdcf2-ad97-4965-aebd-b6d596216fdf",
+            "unitId": "k-sante",
             "position": 11,
             "stars": 2,
             "items": []
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000215",
-            "unitId": "yasuo",
-            "position": 12,
+            "instanceId": "3ecb8415-18d3-4ae1-af7d-2c652b25d1d7",
+            "unitId": "leona",
+            "position": 5,
+            "stars": 2,
+            "items": []
+          },
+          {
+            "instanceId": "beb4e3f3-99dd-43ff-9bfa-419d715f2588",
+            "unitId": "seraphine",
+            "position": 21,
             "stars": 2,
             "items": [
-              "TFT_Item_InfinityEdge",
-              "TFT_Item_Bloodthirster",
-              "TFT_Item_TitansResolve"
+              "TFT_Item_SpearOfShojin",
+              "TFT_Item_Morellonomicon"
             ]
           },
           {
-            "instanceId": "00000000-0000-4000-8000-000000000919",
-            "unitId": "senna",
-            "position": 25,
-            "stars": 2,
-            "items": [
-              "TFT_Item_LastWhisper"
-            ]
-          },
-          {
-            "instanceId": "00000000-0000-4000-8000-000000001023",
-            "unitId": "neeko",
-            "position": 26,
-            "stars": 2,
+            "instanceId": "d203fe2a-525d-4d2e-ab8f-2909e6140b6f",
+            "unitId": "vi",
+            "position": 27,
+            "stars": 1,
             "items": []
           }
         ]
       },
-      "primaryTeamId": "00000000-0000-4000-8000-000000000045",
+      "primaryTeamId": "4f7859cb-1ea7-4bfb-bbb4-69facba23a91",
       "stageTeamIds": [
         "00000000-0000-4000-8000-000000000040",
         "691aac6f-de98-44de-bd17-8b1cc1779941",
@@ -29147,7 +29155,7 @@
           "elements": [
             {
               "text_run": {
-                "content": "八级先搜两星拉露恩、悠米和蕾欧娜。",
+                "content": "法装多，七级能凑齐四名不同的心之钢或天才时可以玩。",
                 "text_element_style": {
                   "bold": true,
                   "inline_code": false,
@@ -29159,7 +29167,7 @@
             },
             {
               "text_run": {
-                "content": "七级先上四名不同的心之钢或天才解锁拉露恩。只有一套法装就给先两星的，肉装先给蕾欧娜。稳血再升九，蒙多两星后接肉装，开三经纪人。",
+                "content": "用瑟提、伊泽瑞尔、奎桑提和艾克解锁拉露恩，买到她再下瑟提。八级搜拉露恩和悠米，谁先两星就先给谁回蓝装。",
                 "text_element_style": {
                   "bold": false,
                   "inline_code": false,
@@ -29171,7 +29179,7 @@
             }
           ],
           "level": 0,
-          "text": "八级先搜两星拉露恩、悠米和蕾欧娜。七级先上四名不同的心之钢或天才解锁拉露恩。只有一套法装就给先两星的，肉装先给蕾欧娜。稳血再升九，蒙多两星后接肉装，开三经纪人。"
+          "text": "法装多，七级能凑齐四名不同的心之钢或天才时可以玩。用瑟提、伊泽瑞尔、奎桑提和艾克解锁拉露恩，买到她再下瑟提。八级搜拉露恩和悠米，谁先两星就先给谁回蓝装。"
         },
         {
           "id": "alune-yuumi-playstyle",
@@ -29186,14 +29194,20 @@
           ]
         },
         {
+          "id": "alune-yuumi-role-heading",
+          "type": "heading",
+          "level": 3,
+          "text": "各棋盘配装"
+        },
+        {
           "id": "web-headliner-alune-yuumi-nine-roles",
           "type": "text",
-          "text": "棋盘配装 · 九级 · 三大触三经纪拉露恩悠米\n主C：拉露恩。虚空之杖、莫雷洛秘典、朔极之矛。\n主C：悠米。珠光护手、朔极之矛、巨人杀手。\n主坦：蒙多医生。石像鬼石板甲、冕卫、适应性头盔。"
+          "text": "棋盘配装 · 九级 · 双爵士拉露恩悠米\n主C：拉露恩。虚空之杖、莫雷洛秘典、朔极之矛。\n主C：悠米。珠光护手、朔极之矛、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、冕卫、振奋盔甲。"
         },
         {
           "id": "web-headliner-alune-yuumi-eight-roles",
           "type": "text",
-          "text": "棋盘配装 · 八级 · 三大触稳血\n主C：拉露恩。虚空之杖、莫雷洛秘典、朔极之矛。\n主C：悠米。珠光护手、朔极之矛、巨人杀手。\n主坦：蕾欧娜。石像鬼石板甲、冕卫、适应性头盔。"
+          "text": "棋盘配装 · 八级 · 三大触稳血\n主C：拉露恩。虚空之杖、莫雷洛秘典、朔极之矛。\n主C：悠米。珠光护手、朔极之矛、灭世者的死亡之帽。\n主坦：蕾欧娜。石像鬼石板甲、冕卫、振奋盔甲。"
         }
       ],
       "kind": "guide",
@@ -29202,9 +29216,9 @@
           "id": "449f6054-46e9-4bbd-ad34-5ea5b2c24a0d",
           "name": "八级 · 三大触稳血",
           "category": "待分类",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-28T16:02:02.457Z",
+          "notes": "三心之钢选拉露恩当本命。八级搜到两星蕾欧娜和一个两星主C再存钱上九。有大触转优先给拉露恩开四大触。",
+          "revision": 2,
+          "updatedAt": "2026-12-28T08:55:39.927Z",
           "sectionId": "sample-block-0870",
           "pieces": [
             {
@@ -29214,14 +29228,14 @@
               "items": [
                 "TFT_Item_GargoyleStoneplate",
                 "TFT_Item_Crownguard",
-                "TFT_Item_AdaptiveHelm"
+                "TFT_Item_Redemption"
               ],
               "position": 4
             },
             {
               "instanceId": "ad421361-3f66-45dc-8562-acefa7b3fd7c",
               "unitId": "braum",
-              "stars": 1,
+              "stars": 2,
               "items": [],
               "position": 6
             },
@@ -29233,9 +29247,9 @@
               "position": 10
             },
             {
-              "instanceId": "34c26b4d-8f0b-4030-8e82-250837ad13ad",
-              "unitId": "sett",
-              "stars": 1,
+              "instanceId": "86320d11-3dfa-42c6-baa3-c2f123f05a5b",
+              "unitId": "ekko",
+              "stars": 2,
               "items": [],
               "position": 11
             },
@@ -29258,8 +29272,8 @@
               "position": 21
             },
             {
-              "instanceId": "90f5c90e-4d62-47be-928b-26690f08e334",
-              "unitId": "neeko",
+              "instanceId": "6337c9af-2190-4bba-8ae9-994db82d29b0",
+              "unitId": "ezreal",
               "stars": 2,
               "items": [],
               "position": 22
@@ -29271,7 +29285,7 @@
               "items": [
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_MadredsBloodrazor"
+                "TFT_Item_RabadonsDeathcap"
               ],
               "position": 27
             }
@@ -29279,22 +29293,18 @@
         },
         {
           "id": "00000000-0000-4000-8000-000000001167",
-          "name": "九级 · 三大触三经纪拉露恩悠米",
+          "name": "九级 · 双爵士拉露恩悠米",
           "category": "待分类",
-          "notes": "",
-          "revision": 1,
-          "updatedAt": "2026-11-24T11:23:35.912Z",
+          "notes": "加里奥和卢锡安凑齐再下伊泽瑞尔。换完会掉三心之钢，卢锡安没来先单挂加里奥开双主唱。",
+          "revision": 2,
+          "updatedAt": "2026-12-28T08:55:39.927Z",
           "sectionId": "sample-block-0870",
           "pieces": [
             {
-              "instanceId": "00000000-0000-4000-8000-000000001148",
-              "unitId": "dr-mundo",
+              "instanceId": "eaf92746-fdbe-409d-ab75-45f70531cb1f",
+              "unitId": "galio",
               "stars": 2,
-              "items": [
-                "TFT_Item_GargoyleStoneplate",
-                "TFT_Item_Crownguard",
-                "TFT_Item_AdaptiveHelm"
-              ],
+              "items": [],
               "position": 1
             },
             {
@@ -29302,14 +29312,16 @@
               "unitId": "leona",
               "stars": 2,
               "items": [
-                "TFT_Item_RedBuff"
+                "TFT_Item_GargoyleStoneplate",
+                "TFT_Item_Crownguard",
+                "TFT_Item_Redemption"
               ],
               "position": 4
             },
             {
               "instanceId": "00000000-0000-4000-8000-000000001114",
               "unitId": "braum",
-              "stars": 1,
+              "stars": 2,
               "items": [],
               "position": 6
             },
@@ -29321,9 +29333,9 @@
               "position": 10
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000001129",
-              "unitId": "sett",
-              "stars": 1,
+              "instanceId": "05a6def3-98e7-4915-8079-551264ec7723",
+              "unitId": "ekko",
+              "stars": 2,
               "items": [],
               "position": 11
             },
@@ -29346,8 +29358,8 @@
               "position": 21
             },
             {
-              "instanceId": "00000000-0000-4000-8000-000000001141",
-              "unitId": "neeko",
+              "instanceId": "d3560e8f-2617-4aa2-a4fc-a75796e43bbc",
+              "unitId": "lucian",
               "stars": 2,
               "items": [],
               "position": 22
@@ -29359,7 +29371,7 @@
               "items": [
                 "TFT_Item_JeweledGauntlet",
                 "TFT_Item_SpearOfShojin",
-                "TFT_Item_MadredsBloodrazor"
+                "TFT_Item_RabadonsDeathcap"
               ],
               "position": 27
             }
@@ -29370,9 +29382,9 @@
         "id": "449f6054-46e9-4bbd-ad34-5ea5b2c24a0d",
         "name": "八级 · 三大触稳血",
         "category": "待分类",
-        "notes": "",
-        "revision": 1,
-        "updatedAt": "2026-11-28T16:02:02.457Z",
+        "notes": "三心之钢选拉露恩当本命。八级搜到两星蕾欧娜和一个两星主C再存钱上九。有大触转优先给拉露恩开四大触。",
+        "revision": 2,
+        "updatedAt": "2026-12-28T08:55:39.927Z",
         "sectionId": "sample-block-0870",
         "pieces": [
           {
@@ -29382,14 +29394,14 @@
             "items": [
               "TFT_Item_GargoyleStoneplate",
               "TFT_Item_Crownguard",
-              "TFT_Item_AdaptiveHelm"
+              "TFT_Item_Redemption"
             ],
             "position": 4
           },
           {
             "instanceId": "ad421361-3f66-45dc-8562-acefa7b3fd7c",
             "unitId": "braum",
-            "stars": 1,
+            "stars": 2,
             "items": [],
             "position": 6
           },
@@ -29401,9 +29413,9 @@
             "position": 10
           },
           {
-            "instanceId": "34c26b4d-8f0b-4030-8e82-250837ad13ad",
-            "unitId": "sett",
-            "stars": 1,
+            "instanceId": "86320d11-3dfa-42c6-baa3-c2f123f05a5b",
+            "unitId": "ekko",
+            "stars": 2,
             "items": [],
             "position": 11
           },
@@ -29426,8 +29438,8 @@
             "position": 21
           },
           {
-            "instanceId": "90f5c90e-4d62-47be-928b-26690f08e334",
-            "unitId": "neeko",
+            "instanceId": "6337c9af-2190-4bba-8ae9-994db82d29b0",
+            "unitId": "ezreal",
             "stars": 2,
             "items": [],
             "position": 22
@@ -29439,7 +29451,7 @@
             "items": [
               "TFT_Item_JeweledGauntlet",
               "TFT_Item_SpearOfShojin",
-              "TFT_Item_MadredsBloodrazor"
+              "TFT_Item_RabadonsDeathcap"
             ],
             "position": 27
           }
