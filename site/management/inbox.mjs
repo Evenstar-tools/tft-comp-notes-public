@@ -2,6 +2,7 @@ import { Problem } from "../pilot/storage.mjs";
 import { cleanTopic, publicSentence } from "../domain/owner-topics.ts";
 import { inboxSources } from "../domain/owner-inbox-sources.ts";
 import { evidenceFor } from "./topic-sync.mjs";
+import { prioritizeTopics } from "./topic-insights.mjs";
 
 const stale = () => new Problem(409, "选题或草稿已更新，请重新打开核对。");
 const columns = `t.uid,t.revision,t.build,t.updated,t.source,t.board,
@@ -15,7 +16,16 @@ const columns = `t.uid,t.revision,t.build,t.updated,t.source,t.board,
     ELSE '已改稿' END AS progress`;
 const joined = " FROM owner_topics t LEFT JOIN feed f ON f.edition=t.edition WHERE t.edition=?";
 
-export async function topics(db, edition, uid) {
+// Only the latest receipt for each channel is needed. Avoid one API or
+// database call per topic, and strip the evidence before returning the list.
+const latest = channel => `(SELECT json_set(e.evidence,'$.stamp',e.stamp,'$.channel',e.channel)
+  FROM topic_evidence e WHERE e.uid=t.uid AND e.channel='${channel}' AND t.board IS NULL
+    AND json_extract(t.doc,'$.status')<>'搁置' ORDER BY e.stamp DESC LIMIT 1)`;
+const observations = `,json_extract(t.doc,'$.target') AS target,
+  CASE WHEN json_extract(t.doc,'$.status')='补充变阵' THEN substr(json_extract(t.doc,'$.text'),1,72) END AS advice,${latest("scout")} AS lastScout,
+  ${latest("exact")} AS lastExact,${latest("trend")} AS lastTrend`;
+
+export async function topics(db, edition, uid, build, now=Date.now()) {
   if (uid) {
     const row = await db.prepare("SELECT "+columns+",t.doc"+joined+" AND t.uid=?").bind(edition,uid).first();
     if (!row) throw new Problem(404,"找不到选题。");
@@ -23,8 +33,8 @@ export async function topics(db, edition, uid) {
     const evidence=row.observed?await db.prepare("SELECT stamp,channel,evidence FROM topic_evidence WHERE uid=? ORDER BY stamp DESC,channel").bind(uid).all():null;
     return {...row,doc,auto:evidenceFor(evidence?.results??[],doc)};
   }
-  const rows = await db.prepare("SELECT "+columns+joined+" ORDER BY (signal='新发现') DESC,CASE WHEN signal IS NULL THEN t.updated ELSE observed END DESC,t.updated DESC,t.uid").bind(edition).all();
-  return rows.results;
+  const rows = await db.prepare("SELECT "+columns+(build?observations:"")+joined+" ORDER BY (signal='新发现') DESC,CASE WHEN signal IS NULL THEN t.updated ELSE observed END DESC,t.updated DESC,t.uid").bind(edition).all();
+  return build ? prioritizeTopics(rows.results,build,now) : rows.results;
 }
 
 export async function saveTopic(db, config, input) {

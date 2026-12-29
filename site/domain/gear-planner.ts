@@ -1,4 +1,12 @@
-import type { Item, Piece, Unit } from "./types";
+import type { Item, Piece, Season, Unit } from "./types";
+import { exactGuideUnits, guideCondition, guideSearchKey, guideTerms, guideWearerQuery, splitGuideConditions } from "./guide-search.ts";
+
+export const inventoryLimit = 10;
+
+export function selectableGear(item: Item) {
+  return item.category === "artifact" || item.category === "completed" ||
+    item.category === "component" && !["TFT_Item_Spatula", "TFT_Item_FryingPan"].includes(item.id);
+}
 
 export type EquippedMember = { piece: Piece; unit: Unit; role?: string };
 export type GearSlot = { member: EquippedMember; item: Item; weight: number; parts: string[] };
@@ -39,19 +47,27 @@ export type ArtifactFit = {
   rule?: ArtifactRule; sample?: HolderStat; replaced?: GearSlot;
 };
 
-// A wearer's global average never becomes a board's placement. Only authored
-// rules can prescribe a swap. A statistical suggestion merely needs a free slot.
+// A wearer's global average never becomes a board's placement or a swap statistic.
+// Never suggest dropping a special item or adding a fourth item to a champion.
+function canSwap(slot: GearSlot) {
+  return slot.item.category === "completed" && !/ThiefsGloves/i.test(slot.item.id);
+}
+
 export function artifactFits(members: EquippedMember[], slots: GearSlot[], artifactId: string,
   rules: ArtifactRule[], stats: HolderStat[]): ArtifactFit[] {
   const results: ArtifactFit[] = [];
   for (const member of members) {
     const own = slots.filter(s => s.member === member);
     const worn = own.some(s => s.item.id === artifactId);
-    const rule = rules.find(r => r.unitId === member.unit.id && (!r.replaces || own.some(s => s.item.id === r.replaces)));
+    const assigned = rules.filter(r => r.unitId === member.unit.id);
+    const rule = assigned.find(r => !r.replaces || own.some(s => s.item.id === r.replaces && canSwap(s)));
     const sample = stats.find(r => r.unitId === member.unit.id && Number.isFinite(r.mean));
+    if (!worn && (own.length !== member.piece.items.length || own.length > 3 ||
+      own.some(s => /ThiefsGloves/i.test(s.item.id)) || (own.length === 3 && !own.some(canSwap)) ||
+      (assigned.length && !rule))) continue;
     if (!worn && !rule && (!sample || !member.piece.items.length ||
       !["主C","主输出","副C","主坦","副坦","物理输出","后期输出"].includes(member.role ?? "") ||
-      own.some(s => s.item.category === "artifact" || s.item.id === "TFT_Item_ThiefsGloves"))) continue;
+      own.some(s => s.item.category === "artifact"))) continue;
     const replaced = !worn && rule?.replaces ? own.find(s => s.item.id === rule.replaces) : undefined;
     results.push({ member, source: worn ? "worn" : rule ? "guide" : "sample", rule, sample, replaced });
   }
@@ -104,9 +120,9 @@ function take(bag: string[], id: string) {
   return true;
 }
 
-function allocate(slots: GearSlot[], owned: string[]) {
+function allocate(slots: GearSlot[], owned: string[], swapped?: GearSlot) {
   const bag = [...owned];
-  const kept = slots.filter(slot => slot.item.category !== "artifact");
+  const kept = slots.filter(slot => slot !== swapped && slot.item.category !== "artifact");
   const ready = kept.filter(s => take(bag, s.item.id));
   const available = kept.filter(s => !ready.includes(s) && s.parts.length);
   const crafted = bestRecipes(available, bag);
@@ -118,7 +134,7 @@ function allocate(slots: GearSlot[], owned: string[]) {
   });
   const covered = owned.length - bag.length;
   const roleScore = totalWeight(ready) * 2 + totalWeight(crafted) * 2 + totalWeight(partial.map(p => p.slot));
-  return { ready, crafted, partial, remaining, unused: bag, covered, roleScore };
+  return { ready, crafted, partial, remaining, unused: bag, covered, roleScore, swapped };
 }
 
 export function compareUse(a: ReturnType<typeof allocate>, b: ReturnType<typeof allocate>) {
@@ -127,11 +143,12 @@ export function compareUse(a: ReturnType<typeof allocate>, b: ReturnType<typeof 
 }
 
 export function matchLoadout(slots: GearSlot[], owned: string[], fit?: ArtifactFit) {
-  if (fit?.replaced) return allocate(slots.filter(s => s !== fit.replaced), owned);
+  if (fit?.replaced) return allocate(slots, owned, fit.replaced);
   if (!fit || fit.source === "worn" || fit.member.piece.items.length < 3) return allocate(slots, owned);
-  // No published swap: leave a slot open, never claim four items on one champion.
-  const options = slots.filter(s => s.member === fit.member && s.item.category === "completed");
-  return options.map(option => allocate(slots.filter(s => s !== option), owned)).sort(compareUse)[0];
+  // Keep the swap that actually produced the displayed allocation. For a tie
+  // preserve the earlier items in the original board, without inferring power.
+  const options = slots.filter(s => s.member === fit.member && canSwap(s));
+  return options.reverse().map(option => allocate(slots, owned, option)).sort(compareUse)[0];
 }
 
 // Only explicit alternatives are interchangeable. Other conditions (such as
@@ -151,4 +168,41 @@ export function unmetConditions<T extends { id: string; kind: string; anyOf?: st
 
 export function inventoryItemKey(item: Item) {
   return item.id.replace(/^TFT_Item_/, "").replace(/^DA_Artifact_/, "@");
+}
+
+// Existing bookmarks encode equipment in gearUnit. Keep the query intact for
+// filtering and navigation, but expose the player's own nickname in the input.
+export function gearFilterView(focus: string) {
+  const terms = splitGuideConditions(focus);
+  const wearers = terms.flatMap(term => guideWearerQuery(term) ?? []);
+  const text = wearers.length ? terms.map(term => guideWearerQuery(term)?.unit ?? term).join(" + ") : focus;
+  return { text, wearers, wearer: terms.length === 1 ? wearers[0] : undefined };
+}
+
+/** Search predicates are deduplicated, owned gear is a multiset. */
+export function planFromSearch(query: string, season: Season, aliases: (item: Item) => string[]) {
+  const picked: string[] = [];
+  const focus = new Set<string>();
+  let artifact = false;
+  const isUnit = (term: string) => exactGuideUnits(season.units, term).length > 0;
+  for (const term of guideTerms(query)) {
+    const clause = guideCondition(term);
+    if (clause.excluded) continue;
+    const { wearer } = clause;
+    const input = (wearer?.item ?? clause.term).replace(/^(?:我合了|已合成?|散件[：:]?)/, "").trim();
+    const twoBows = /^(?:两|二|2)把?(?:反曲之?)?弓$/.test(input);
+    const key = guideSearchKey(twoBows || input === "弓" ? "反曲弓" : input);
+    const item = season.items.find(i => selectableGear(i) && aliases(i).some(name => guideSearchKey(name) === key));
+    if (!item) {
+      if (!wearer && isUnit(input)) focus.add(input);
+      continue;
+    }
+    if (item.category === "artifact" && artifact || picked.length >= inventoryLimit) continue;
+    if (item.category === "artifact") artifact = true;
+    picked.push(inventoryItemKey(item));
+    if (twoBows && picked.length < inventoryLimit) picked.push(inventoryItemKey(item));
+    if (wearer && isUnit(wearer.unit)) focus.add(clause.term);
+  }
+  const unit = [...focus].join(" + ");
+  return { gear: picked.join(".") || "pick", gearUnit: unit.length <= 36 ? unit : "" };
 }

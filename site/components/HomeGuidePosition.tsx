@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
+import { guideNavigationChange } from "@/domain/guide-navigation";
 import { homeCardTarget, validHomeReturn } from "@/lib/home-position";
 
 const storageKey = "tft-home-position";
@@ -52,7 +53,42 @@ export function HomeGuidePosition() {
       if (card) rememberCard(card, entry.from);
     }
 
-    function restore() {
+    let pending: AbortController | undefined;
+    function retryWhenReady(retry: () => void, card?: HTMLElement) {
+      const current = currentPage();
+      const controller = new AbortController();
+      pending = controller;
+      const { signal } = controller;
+      const cancel = () => {
+        controller.abort();
+        pending = undefined;
+      };
+      const scroll = window.scrollY;
+      const top = card?.getBoundingClientRect().top;
+      const resume = () => {
+        cancel();
+        // Native scroll anchoring may change scrollY without moving the card.
+        if (currentPage() !== current || (card && !card.isConnected)) return;
+        if (window.scrollY === scroll || (card && top !== undefined && Math.abs(card.getBoundingClientRect().top - top) <= 1)) retry();
+      };
+      for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "pagehide", "hashchange"]) {
+        window.addEventListener(event, cancel, { signal, capture: true, passive: true });
+      }
+      if (!card) {
+        window.addEventListener(guideNavigationChange, resume, { signal, once: true });
+        return;
+      }
+      const observer = new MutationObserver(() => {
+        if (card.querySelector(".guide-card-board")) resume();
+      });
+      observer.observe(card, { childList: true, subtree: true });
+      window.addEventListener(guideNavigationChange, () => {
+        if (currentPage() !== current || !card.isConnected) cancel();
+      }, { signal });
+      signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+    }
+
+    function restore(afterFilters = false) {
       const current = currentPage();
       const entry: Position | undefined = history.state?.homeGuideVisit;
       // The guide's own return link creates a fresh entry with an explicit card anchor.
@@ -60,7 +96,11 @@ export function HomeGuidePosition() {
       const saved = entry?.source === current ? entry : explicit?.from === current ? explicit : undefined;
       const target = homeCardTarget(saved ? new URL(saved.from, location.origin).hash : location.hash);
       const card = target && document.getElementById(target.card);
-      if (!card) return;
+      if (!card) {
+        // A public snapshot may not contain the result until its URL filters apply.
+        if (saved && target && !afterFilters) retryWhenReady(() => restore(true));
+        return;
+      }
       if (saved?.folds) {
         for (const fold of pageFolds()) {
           const value = saved.folds[fold.dataset.homeFold!];
@@ -78,22 +118,26 @@ export function HomeGuidePosition() {
       else if (saved) {
         const align = () => window.scrollBy({ top: card.getBoundingClientRect().top - saved.top, behavior: "instant" });
         align();
-        // Hydration can briefly shorten a one-result page and clamp scrollY.
-        // Retry only a missed position, before the user scrolls or navigates.
         if (Math.abs(card.getBoundingClientRect().top - saved.top) > 1) {
-          const clamped = window.scrollY;
-          frame = requestAnimationFrame(() => {
-            if (card.isConnected && currentPage() === current && window.scrollY === clamped) align();
-          });
+          // A lazy roster can appear well after the next frame, even without a resize.
+          if (link?.matches('[aria-describedby*="guide-roster-"]') && !link.querySelector(".guide-card-board")) {
+            retryWhenReady(align, card);
+          } else {
+            const clamped = window.scrollY;
+            frame = requestAnimationFrame(() => {
+              if (card.isConnected && currentPage() === current && window.scrollY === clamped) align();
+            });
+          }
         }
       } else card.scrollIntoView({ block: "start" });
       focus?.focus({ preventScroll: true });
     }
 
-    let frame = requestAnimationFrame(restore);
+    let frame = requestAnimationFrame(() => restore());
     const afterNavigation = () => {
+      pending?.abort();
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(restore);
+      frame = requestAnimationFrame(() => restore());
     };
     const onShow = (event: PageTransitionEvent) => { if (event.persisted) afterNavigation(); };
 
@@ -102,6 +146,7 @@ export function HomeGuidePosition() {
     window.addEventListener("pageshow", onShow);
     window.addEventListener("popstate", afterNavigation);
     return () => {
+      pending?.abort();
       cancelAnimationFrame(frame);
       document.removeEventListener("click", remember, true);
       window.removeEventListener("pagehide", rememberDeparture);

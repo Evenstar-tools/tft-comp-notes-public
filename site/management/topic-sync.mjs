@@ -2,6 +2,7 @@ import { cleanTopic } from "../domain/owner-topics.ts";
 import { inboxSources } from "../domain/owner-inbox-sources.ts";
 import { normalizeRank } from "../domain/rank-scope.mjs";
 import { Problem } from "../pilot/storage.mjs";
+import { scoutFacts } from "./topic-insights.mjs";
 
 const stamp = value => Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)
   ? value.replace(" ","T")+":00+08:00" : value);
@@ -28,7 +29,7 @@ export function evidenceFor(rows,doc) {
   doc.proof.split("\n").forEach(line=>add(line,true));
   let change="", first="", detected="", decision="";
   for(const row of rows){
-    const {proof,judgement}=JSON.parse(row.evidence);
+    const {proof,judgement,facts}=JSON.parse(row.evidence);
     const batch=[];
     for(const line of proof.split("\n")){
       if(!line||add(line)||line.startsWith("完整盘名单　"))continue;
@@ -39,6 +40,8 @@ export function evidenceFor(rows,doc) {
       if(line.includes("https://")||line.includes("席"))batch.push(line);
       else notes.add(line);
     }
+    if(facts?.regions?.length)batch.push("宗师及以上 · "+facts.regions.map(r=>
+      r.region+" "+r.playerCount+" 人 / "+r.lobbies+" 桌 / "+r.games+" 席").join("、"));
     if(judgement&&!decision)decision=judgement;
     if(batch.length)samples.push({at:row.stamp,channel:row.channel,proof:batch.join("\n")});
   }
@@ -85,12 +88,9 @@ function checkScout(raw,config,patch) {
         (key!=="core"&&q.get("level")!==String(row.level))||
         ["queue","patch","b_patch","days","rank"].some(k=>q.getAll(k).length!==1||q.get(k)!==scope[k]))throw bad();
     }
-    const ready=row.verdict==="值得试写";
-    const change=doc.proof.match(swap)?.[0];
-    if(ready&&row.kind==="variant"&&change){
-      doc.status="补充变阵";
-      doc.text=row.level+"级"+change+"。";
-    }else if(ready&&row.kind==="new"){
+    // A roster delta alone does not establish when to drop a unit. Keep it
+    // in the evidence until the owner supplies an actionable condition.
+    if(row.verdict==="值得试写"&&row.kind==="new"){
       doc.status="试写新阵";
       // The collector names an independent board after its first three core
       // pieces. Only build player-facing copy from confirmed catalog names.
@@ -99,7 +99,7 @@ function checkScout(raw,config,patch) {
         doc.text=row.level+"级保留"+core.join("、")+"，补"+units.filter(n=>!core.includes(n)).join("、")+"。";
       }
     }
-    return doc;
+    return {...doc,facts:scoutFacts(row)};
   });
 }
 
@@ -128,7 +128,7 @@ export async function recordBatch(db,config,channel,time,docs,now=Date.now()) {
     const source=direct?.source||(key&&alternate.get(key+"|"+doc.target))||doc.id;
     const seed=cleanTopic({...doc,proof:"",internal:""},config.names);
     return {source,uid:crypto.randomUUID(),when,updated:now-i,seed,
-      evidence:{proof:doc.proof,judgement:doc.internal}};
+      evidence:{proof:doc.proof,judgement:doc.internal,facts:doc.facts}};
   });
   // A monotone receipt and both insertions commit together. A losing retry,
   // including an older delivery arriving late, cannot add even a partial batch.

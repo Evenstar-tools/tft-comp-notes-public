@@ -8,6 +8,7 @@ import ts from "typescript";
 import * as overview from "../domain/comp-overview.ts";
 import * as reading from "../domain/guide-reading.ts";
 import * as stats from "../domain/guide-family-stats.ts";
+import * as priority from "../domain/recommendation-priority.ts";
 import * as search from "../domain/guide-search.ts";
 import { guideBoardSearchAliases } from "../domain/guide-slugs.ts";
 import * as time from "../lib/beijing-time.ts";
@@ -21,6 +22,7 @@ const imports = new Map([
   ["@/data", { itemMap: new Map([["bow", { name: "反曲之弓" }], ["vest", { name: "锁子甲" }]]) }],
   ["./ItemIcon", { ItemIcon: ({ item }) => createElement("img", { alt: item.name }) }],
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
+  ["@/domain/recommendation-priority", priority],
   ["@/domain/comp-overview", overview],
   ["@/domain/rank-scope.mjs", rankScope],
   ["./GameIconImage", { GameIconImage: ({ compact, defer, ...props }) => createElement("img", props) }],

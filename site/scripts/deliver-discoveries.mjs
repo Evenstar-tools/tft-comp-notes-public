@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 
 const destination="https://admin.tftnotes.com/api/inbox/daily";
-const sample=s=>s&&({games:s.games,mean:s.mean,url:s.url});
+const sample=s=>s&&({games:s.games,mean:s.mean,top4:s.top4,url:s.url});
 
 // Only forward the fields used for a candidate and its public match evidence.
 // No history, unrelated players, item logs or arbitrary local report fields.
@@ -11,7 +11,10 @@ export function candidateBatch({build,patch,scope,asOf,results}) {
   const {queue,patch:base,b_patch,days,rank}=scope;
   return {build,patch,asOf,scope:{queue,patch:base,b_patch,days,rank},results:results.map(({
     id,name,level,kind,roster,change,out,into,guideUrl,stats,verdict,note,firstSeen,firstDetected,source,examples,
+    games,lobbies,playerCount,truncated,regions,
   })=>({id,name,level,kind,roster,change,out,into,guideUrl,verdict,note,firstSeen,firstDetected,source,
+    ...(regions&&{games,lobbies,playerCount,truncated,regions:regions.map(({region,games,lobbies,playerCount})=>
+      ({region,games,lobbies,playerCount}))}),
     stats:{variant:sample(stats.variant),original:sample(stats.original),core:sample(stats.core)},
     examples:examples.map(({name,rank,placement,at,matchId,url,units})=>({
       name,rank,placement,at,matchId,url,units:units.map(({id,name})=>({id,name})),

@@ -14,6 +14,7 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 from guide_stats_window import current_cohort, explorer_request, EXPLORER_ITEM_ALIASES
+from research_players_source import REGIONS
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 OUTPUT = DATA / "lineup-discoveries.json"
@@ -95,6 +96,35 @@ def evidence_counts(rows):
     players = {(g["region"], g["name"]) for g in rows}
     seats = {(g["matchId"], g["placement"]) for g in rows}
     return dict(playerCount=len(players), games=len(seats), lobbies=len({m for m, _ in seats}))
+
+
+def region_counts(rows, truncated):
+    """Same seat window as row.games. A partial breakdown could misrepresent the region mix."""
+    if truncated is not False:
+        return []
+    groups = defaultdict(list)
+    for row in rows:
+        region = row.get("region")
+        if region not in REGIONS or not row["matchId"].startswith(region + "_"):
+            return []
+        groups[region].append(row)
+    return [dict(region=region, **evidence_counts(groups[region])) for region in sorted(groups)]
+
+
+def validate_regions(row):
+    if "regions" not in row:
+        return
+    parts = row["regions"]
+    check(row.get("truncated") is False and isinstance(parts, list) and parts, "区服统计缺少完整样本")
+    fields = ("games", "lobbies", "playerCount")
+    seen = set()
+    for part in parts:
+        check(isinstance(part, dict) and part.keys() == {"region", *fields}
+              and part["region"] in REGIONS and part["region"] not in seen
+              and all(type(part[k]) is int and 0 < part[k] <= part["games"] for k in fields),
+              "区服统计字段异常")
+        seen.add(part["region"])
+    check(all(sum(part[k] for part in parts) == row[k] for k in fields), "区服统计与高分样本不符")
 
 
 def absorb_history(results, prior, patch, now):
@@ -472,6 +502,9 @@ class Scout:
                     gearChanges=gear, firstSeen=rows[0]["at"], latestSeen=rows[-1]["at"], **counts,
                     recent=recent, stats=stats, verdict="值得试写" if promising else "待复核",
                     note=note, source=source, truncated=truncated)
+        regions = region_counts(rows, truncated)
+        if regions:
+            item["regions"] = regions
         return dict(item=item, trace=trace, rows=rows, priority=(promising, watched, score),
                     family=board["sectionId"] if board else frozenset(core[:3]))
 
@@ -557,6 +590,7 @@ def validate(report):
               "时间倒挂")
         check(row["games"] >= row["lobbies"] >= 2 and row["games"] >= row["playerCount"] >= 2
               and min(row["recent"]["playerCount"], row["recent"]["lobbies"]) >= 2, "复现不足")
+        validate_regions(row)
         if row["kind"] == "variant":
             check(len(before) == len(after) and before-after == set(row["out"]) and after-before == set(row["into"])
                   and row["guideUrl"].startswith(SITE+"/guides/") and row["stats"]["original"], "换人或攻略链接错误")

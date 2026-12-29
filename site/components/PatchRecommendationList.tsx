@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { CircleHelp, Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
+import { priorityTopFourRate } from "@/domain/recommendation-priority";
 import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, filterRecommendationTier, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
@@ -177,11 +178,13 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
     {open && <dialog ref={openSample} onClose={() => setOpen(false)} className="home-sample-detail" aria-labelledby={titleId}>
       <header><h3 id={titleId}>推荐规则</h3><form method="dialog"><button type="submit">关闭</button></form></header>
       <p>自动推荐须满 {homeRecommendationMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
-      <p><b>综合推荐</b> 均名 {recommendationWeights.mean * 100}%、前四率 {recommendationWeights.top4 * 100}%、登顶率 {recommendationWeights.win * 100}%。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场额外降权。</p>
+      <p><b>综合推荐</b> 前四率达到 {priorityTopFourRate * 100}% 的阵容，排序时额外加分，评级不变。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场额外降权。</p>
       <p><b>稳前四</b> 优先前四率，<b>冲第一</b> 优先登顶率。切换不改变综合评级和实测值。</p>
       <p>站主补荐只在<b>综合推荐</b>中显示，不占自动名额。重复阵容按站主选盘、顺序和评级展示。撤下的棋盘不参加推荐。</p>
       <details><summary>评分细节</summary>
+        <p>评级按均名 {recommendationWeights.mean * 100}%、前四率 {recommendationWeights.top4 * 100}%、登顶率 {recommendationWeights.win * 100}% 计算。</p>
         <p>均名每优于 4.50 一名加 {recommendationWeights.mean} 分，前四率每高于 50% 一个百分点加 {(recommendationWeights.top4 * 4 / 100).toFixed(3)} 分，登顶率每高于 12.5% 一个百分点加 {(recommendationWeights.win * 8 / 100).toFixed(3)} 分。低于基准相应扣分。</p>
+        <p>达到 {priorityTopFourRate * 100}% 后，综合排序额外计入前四率超过 50% 的部分，每个百分点加 {((recommendationWeights.mean - recommendationWeights.top4) * 4 / 100).toFixed(3)} 分，同样按场次折算。</p>
         <p>各模式得分乘以场次 ÷（场次 + {recommendationPriorGames}）。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场时，正分再乘以 √（场次 ÷ {recommendationConfidenceGames}）。</p>
         <p>综合分达到 {Object.values(dataTierCutoffs).map(value => value.toFixed(2)).join("、")} 依次评 S、A+、A，其余评 B。</p>
       </details>
@@ -238,7 +241,6 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
     {showMeta && <div className="home-patch-meta">
       {mode && (onModeChange ? <RecommendationModes mode={mode} change={next => { setSampleId(undefined); onModeChange(next); }} />
         : !previousBuild && <span className="home-rec-fallback">本版样本不足</span>)}
-      {updatedSample}
       {showTierFilter && <div className="home-patch-tier-filter" role="group" aria-label="按评级筛选推荐阵容">
         <span className="home-patch-tier-filter-label">评级</span>
         <button type="button" aria-pressed={!activeTierGroup} onClick={() => setSelectedTierGroup(undefined)}>全部</button>
@@ -248,6 +250,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
           <span>{bucket}</span>
         </button>)}
       </div>}
+      {updatedSample}
       {showJumps && <select className="home-jump-select" aria-label="跳到推荐分组" value="" onChange={event => {
         const target = document.getElementById(event.target.value);
         if (!target) return;

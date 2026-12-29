@@ -1,10 +1,65 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { assertNoHorizontalOverflow, goto, guidePath, mobile, signIn } from "./support/browser.mjs";
 import { withSite } from "./support/server.mjs";
 
+// Public snapshots restore the query before the separately loaded roster arrives.
+async function checkShortReturn(site) {
+  const manifest = JSON.parse(await readFile(new URL("../../.next/react-loadable-manifest.json", import.meta.url), "utf8"));
+  const board = Object.entries(manifest).find(([name]) => name.endsWith(" -> ./GuideCardBoard"));
+  const chunk = board?.[1].files.find(path => path.endsWith(".js"));
+  assert.ok(chunk, "需要拦住真实的阵容棋盘分包");
+  const page = await site.newPage("short-return", { viewport: { width: 320, height: 720 } });
+  await goto(page, "/");
+  const input = page.getByRole("searchbox", { name: "搜索阵容" });
+  await input.fill("爵士狐狸");
+  const result = page.locator('a.guide-result-main[href*="/guides/choreo-ahri?team=lv8-flex"]').first();
+  const roster = result.locator(".guide-card-board");
+  await roster.waitFor();
+
+  for (const manual of [false, true]) {
+    const top = await result.evaluate(link => {
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      return link.getBoundingClientRect().top;
+    });
+    await result.click();
+    const back = page.getByRole("link", { name: "返回阵容列表", exact: true });
+    await back.waitFor();
+    const gate = Promise.withResolvers();
+    const file = "**/_next/" + chunk;
+    await page.route(file, async route => { await gate.promise; await route.continue(); });
+    await page.route(url => url.pathname === "/" && url.searchParams.has("q"),
+      route => route.continue({ url: site.origin + "/" }), { times: 1 });
+    let expected = top;
+    try {
+      await back.click({ noWaitAfter: true });
+      await page.waitForFunction(() => document.activeElement?.matches("a.guide-result-main"));
+      // Let the initial scroll and its animation frame finish before unblocking the board.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await roster.count(), 0);
+      assert.ok(await result.evaluate(el => el.getBoundingClientRect().top) > top + 1);
+      if (manual) {
+        await page.mouse.wheel(0, -100);
+        await page.waitForFunction(() => window.scrollY === 0);
+        expected = await result.evaluate(el => el.getBoundingClientRect().top);
+      }
+    } finally {
+      gate.resolve();
+    }
+    await roster.waitFor();
+    await page.unroute(file);
+    await page.waitForFunction(expected => {
+      const link = document.activeElement;
+      return link?.matches(".guide-result-main") && Math.abs(link.getBoundingClientRect().top - expected) <= 1;
+    }, expected);
+    assert.equal(await input.inputValue(), "爵士狐狸");
+  }
+}
+
 test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢出", async t => {
   await withSite(t, "mobile", async site => {
+    await checkShortReturn(site);
     const guest = await site.newPage("mobile-guest", { viewport: mobile });
     await goto(guest, "/");
     await guest.getByRole("main").getByRole("link", { name: "本版推荐", exact: true }).waitFor();
@@ -132,10 +187,26 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       if (width === 390) {
         assert.equal(await panel.getByRole("button", { name: "表现分", pressed: true }).count(), 1);
         const end = panel.locator(".trend-end").last();
+        const selected = await end.getAttribute("title");
+        const expanded = () => panel.locator(".trend-row[aria-expanded=true] .trend-name strong").allTextContents();
         await end.click();
-        const lastCurve = plot.locator(".trend-curve").last();
-        const endpoint = () => lastCurve.locator("circle").last().evaluate(el => [el.getAttribute("cx"), el.getAttribute("cy")]);
-        const before = await endpoint();
+        assert.deepEqual(await expanded(), [selected]);
+        const activeRow = panel.locator(".trend-row[aria-expanded=true]");
+        const selectedValue = await activeRow.locator(".trend-value").innerText();
+        assert.equal(await panel.locator(".trend-plot-header strong").textContent(),
+          selected + "　" + selectedValue, "自动滚动后，标题应继续对应展开的阵容和分值");
+        // 悬停的曲线会画在最上层。按头像对应的唯一颜色取端点，避免依赖 SVG 绘制顺序。
+        const endpoints = () => panel.evaluate(region => {
+          const dots = new Map(Array.from(region.querySelectorAll(".trend-curve"), curve =>
+            [getComputedStyle(curve).color, curve.querySelector("circle:last-of-type")]));
+          return Array.from(region.querySelectorAll(".trend-end"), button => {
+            const color = getComputedStyle(button).color;
+            const dot = dots.get(color);
+            return [button.title, color, dot.getAttribute("cx"), dot.getAttribute("cy")];
+          });
+        });
+        const before = await endpoints();
+        assert.equal(new Set(before.map(([, color]) => color)).size, 10);
         const days = Number(await plot.getAttribute("aria-valuemax"));
         assert.ok(days >= 1 && days <= 7);
         const nodes = await plot.locator(".trend-curve circle").evaluateAll(dots =>
@@ -148,12 +219,18 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         await panel.getByRole("button", { name: "分时", pressed: true }).waitFor();
         assert.equal(await plot.locator(".trend-curve").count(), 10);
         assert.equal(await plot.locator(".trend-curve path[d*='C']").count(), 0);
-        assert.deepEqual(await endpoint(), before);
-        assert.ok(Number(await plot.getAttribute("aria-valuemax")) >= days);
+        assert.deepEqual(await endpoints(), before);
+        assert.deepEqual(await expanded(), [selected]);
+        const samples = Number(await plot.getAttribute("aria-valuemax"));
+        assert.ok(samples >= days);
+        if (samples === 1) assert.equal(await panel.locator(".trend-count").count(), 10);
         await panel.getByRole("button", { name: "按天", exact: true }).click();
         await panel.getByRole("button", { name: "按天", pressed: true }).waitFor();
         assert.equal(await panel.locator(".trend-row[aria-expanded=true]").count(), 1);
+        assert.deepEqual(await endpoints(), before);
+        assert.deepEqual(await expanded(), [selected]);
         await end.click();
+        assert.deepEqual(await expanded(), []);
         await plot.press("ArrowLeft");
         await panel.locator(".trend-plot-header time").waitFor();
         await plot.press("Escape");
@@ -165,7 +242,10 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         await dialog.getByRole("checkbox", { name }).first().waitFor();
         await dialog.getByRole("searchbox").clear();
         await dialog.getByRole("checkbox").first().check();
-        await dialog.locator(".trend-chosen button").first().click();
+        const chosen = dialog.locator(".trend-chosen button").first();
+        assert.equal(await chosen.innerText(),
+          await dialog.locator(".trend-picker-name").first().evaluate(el => el.firstChild.textContent.trim()));
+        await chosen.click();
         assert.equal(await dialog.locator("input:checked").count(), 0);
         await dialog.getByRole("checkbox").first().check();
         await dialog.getByRole("checkbox").nth(1).check();
@@ -181,6 +261,21 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
       const history = panel.locator(".trend-history");
       assert.equal(await firstRow.locator(".trend-value").innerText(), await history.locator("tbody td[data-active=true]").first().innerText());
       await assertNoHorizontalOverflow(guest, width);
+      if (width === 390) {
+        const heads = guest.getByRole("region", { name: "阵容发现" }).locator(".ld-head");
+        // Some patches have no discoveries yet.
+        if (await heads.count() > 1) {
+          await heads.first().click();
+          const next = heads.nth(1);
+          await next.evaluate(button => button.scrollIntoView({ block: "center", behavior: "instant" }));
+          await next.click();
+          assert.equal(await next.getAttribute("aria-expanded"), "true");
+          assert.ok(await next.evaluate(button => {
+            const rect = button.getBoundingClientRect();
+            return rect.top >= 0 && rect.bottom <= innerHeight;
+          }), "展开下一条变阵后，标题应留在视口内");
+        }
+      }
       await panel.getByRole("link", { name: "神器榜", exact: true }).click();
       await guest.waitForURL(url => url.hash === "#artifact-trends");
       assert.equal(await guest.getByRole("heading", { name: "四象限强度" }).count(), 0);
@@ -222,7 +317,24 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await goto(guest, "/guides/frontman-ashe?team=lv6");
     const phases = guest.getByRole("group", { name: "运营阶段", exact: true });
     const steps = phases.getByRole("button");
+    const other = guest.locator("details.guide-extra-phases");
+    assert.equal(await steps.count(), 3);
+    assert.deepEqual(await steps.evaluateAll(buttons => buttons.map(button =>
+      button.querySelector(".guide-step-label").textContent.slice(0,2))), ["六级", "八级", "九级"]);
+    // A level label can stand alone. Visible step numbers must follow the main route.
+    for (const [index,button] of (await steps.all()).entries()) {
+      const number = button.locator(".guide-step-number");
+      if (await number.count()) assert.equal(await number.innerText(), String(index + 1));
+    }
+    await other.locator("summary").click();
+    const seventh = other.getByRole("button", { name: /七级.*双迅击/ });
+    assert.equal(await other.getByRole("button").count(), 1);
+    assert.equal(await seventh.locator(".guide-step-number").count(), 0);
+    await seventh.click();
+    await guest.waitForURL("**/guides/frontman-ashe?team=lv7");
     assert.equal(await steps.count(), 4);
+    assert.equal(await steps.filter({ hasText: "七级" }).getAttribute("aria-pressed"), "true");
+    await assertNoHorizontalOverflow(guest);
     const jazz = steps.filter({ hasText: "八级" });
     await jazz.click();
     await guest.waitForURL("**/guides/frontman-ashe?team=lv8");

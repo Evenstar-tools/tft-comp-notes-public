@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { guideSubstitutions, optionalGuideStage } from "../domain/guide-choices.ts";
 import { registerHooks } from "node:module";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading.ts";
 import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { guideArchivePlacements, guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards,
-  guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
-import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
-import { resolveBoardTeamId } from "../domain/guide-slugs.ts";
+  guideSystemDisplay, guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
+import { foldedGuideBoards, rerollHeadingTeam } from "../domain/reroll-stages.ts";
+import { resolveBoardTeamId, resolveGuideSectionId } from "../domain/guide-slugs.ts";
 import { GUIDE_SECTION_IDS } from "../domain/guide-identities.ts";
 import { usedPopulation } from "../domain/team.ts";
 import { findPlacement } from "../domain/guide-placement.ts";
@@ -16,6 +17,7 @@ import { findPlacement } from "../domain/guide-placement.ts";
 // Apply the same site-authored boards as the guide route, including those absent from the public snapshot.
 const resolver = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "@/data") return next(new URL("../data/index.ts", import.meta.url).href, context);
     const target = specifier.startsWith("@/") ? new URL("../" + specifier.slice(2), import.meta.url).href : specifier;
     try { return next(target, context); } catch (error) {
       if (error.code !== "ERR_MODULE_NOT_FOUND" || !target.startsWith(".") && !target.startsWith("file:")) throw error;
@@ -27,6 +29,7 @@ const resolver = registerHooks({
   },
 });
 const { groupGuides } = await import("../domain/guide-families.ts");
+const { pickBoards } = await import("../domain/gear-suggestions.ts");
 const { includeRerollBoards } = await import("../server/reroll-guides.ts");
 const { migrateS19GuideSnapshot } = await import("../server/s19-guide-cleanup.ts");
 resolver.deregister();
@@ -341,6 +344,38 @@ test("other authored branches retain independent cores and choose the best valid
   assert.equal(rankGuideSystems([...zeri, sister])[0], sister);
 });
 
+test("装备选阵的手改开局跟随站主主盘，节奏跟随原盘，主动清空不回填", () => {
+  const section = publication.sections.find(s => s.id === "sample-block-0854");
+  const main = section.primaryTeamId;
+  const swap = resolveBoardTeamId(section.id, "lv9-mundo");
+  const teams = sectionTeams(section).map(team => ({ ...team,
+    pilotApplied: { version: 1, opening: "旧开局", rhythm: "旧节奏" },
+    ownerNotes: team.id === swap ? "" : "手改节奏",
+  }));
+  const pick = (overrides, rows = teams) => pickBoards([
+    { section: { ...section, ...overrides }, teams: rows, data: season },
+  ], season, patch.build);
+  const byId = (rows, id) => rows.find(row => row.team.id === id);
+  const chosen = pick({ ownerPrimaryTeamId: swap, ownerOpening: "手改开局" });
+  assert.equal(byId(chosen, swap).kind, "主阵");
+  assert.equal(byId(chosen, swap).opening, "手改开局");
+  assert.equal(byId(chosen, swap).action, "");
+  assert.equal(byId(chosen, main).opening, "旧开局");
+  assert.equal(byId(chosen, main).action, "手改节奏");
+  assert.equal(byId(pick({ ownerOpening: "" }), main).opening, "");
+  // applyGuideEdits also mirrors the opening into the guide's summary paragraph.
+  const summaryBlockId = `web-owner-opening-${section.id}`;
+  const clean = pick({
+    ownerPrimaryTeamId: swap, ownerOpening: "新主盘开局", summaryBlockId,
+    blocks: [{ id: summaryBlockId, type: "text", text: "新主盘开局" }, ...section.blocks],
+  }, sectionTeams(section).map(team => ({ ...team, pilotApplied: undefined })));
+  assert.deepEqual(clean.filter(row => row.opening === "新主盘开局").map(row => row.team.id), [swap]);
+  const noCopy = pick({ summaryBlockId: undefined }, teams.map(team =>
+    ({ ...team, ownerNotes: "", pilotApplied: undefined, notes: "旧盘打法" })));
+  assert.ok(!byId(noCopy, swap).opening);
+  assert.equal(byId(noCopy, swap).action, "");
+});
+
 test("Jazz Ahri and Yuumi Ahri have separate entries, boards and all-level samples", () => {
   const sections = publication.sections.filter(section => ["sample-block-0854", "yuumi-ahri"].includes(section.id));
   assert.equal(groupGuides(sections, season, () => undefined).length, 2);
@@ -433,6 +468,54 @@ test("Hyperpop keeps one streamlined three-stage route across levels six, eight 
   assert.equal(guide(hyperpopSeraphine, { ...family, rows: [] }).systems.length, 1);
 });
 
+test("archived links, folded alternatives and authored swaps retain their boards and route ownership", () => {
+  const batch = read("guide-family-stats");
+  const patch = read("current-patch");
+  for (const [slug, child, parent, kind] of [
+    ["jazz-jinx", "lv9-rell", "lv9-smeech", "stage"],
+    ["guofeng-xayah", "95-lv9", "lv9-miss-fortune", "stage"],
+    ["guofeng-xayah", "lv9-yuumi-rell", "lv8-yuumi", "stage"],
+    ["guofeng-xayah", "lv9-jazz-nunu", "lv9-miss-fortune", "backup"],
+    ["bodyguard-renata", "lv9-jugg-jax", "lv8-edm-jax", "stage"],
+    ["edm-zeri", "lv9-miss-fortune", "95-lv9", "separate"],
+    ["ocean-graves", "lv8-ashe", "lv9-taliyah", "stage"],
+    ["ocean-graves", "lv9-ocean-pyke", "lv9-taliyah", "backup"],
+    ["lifeguard-renekton", "lv8-seraphine", "lv8", "stage"],
+    ["rider-annie", "lv8", "lv8-seven-ionic", "stage"],
+    ["rider-annie", "lv8-five-ionic-ksante", "lv8-seven-ionic", "separate"],
+    ["haymaker-sett", "lv8", "lv8-seven-heartsteel", "stage"],
+    ["pentakill-kayle", "lv9-locke", "lv8-locke", "stage"],
+    ["classical-jhin", "lv8-6-classical", "lv8", "backup"],
+    ["rock-vayne", "lv10-nunu", "lv9-pyke", "backup"],
+    ["heartsteel-aphelios", "lv9-nunu", "lv9-ez-nunu", "separate"],
+    ["mosher-yasuo-yone", "lv8-four", "lv8", "stage"],
+    ["juggernaut-trickshot-vayne", "lv8-pyke", "lv8", "stage"],
+  ]) {
+    const section = publication.sections.find(entry => entry.id === resolveGuideSectionId(slug));
+    const teams = sectionTeams(section);
+    const id = resolveBoardTeamId(section.id, child);
+    const target = resolveBoardTeamId(section.id, parent);
+    const systems = guideSystems(section, batch, season.id, patch, placement.minGames);
+    const route = systems.find(system => system.boardIds.includes(target));
+    const visible = guideSystemDisplay(systems, section.id, target).ordered;
+    assert.ok(route && teams.some(team => team.id === id) && id !== target, slug);
+    const backup = foldedGuideBoards(section, teams).find(option => option.board.id === id);
+    if (kind === "backup") {
+      assert.equal(backup?.parent.id, target, slug);
+      assert.ok(!visible.some(system => system.boardIds.includes(id)), slug);
+    } else {
+      assert.equal(backup, undefined, slug);
+      assert.equal(route.boardIds.includes(id), kind === "stage", slug);
+      assert.ok(visible.some(system => system.boardIds.includes(id)), slug);
+      if (kind === "stage") {
+        const stage = section.reroll.stages.find(stage => stage.teamId === id);
+        assert.equal(stage?.boardRole, "stage", slug);
+        assert.equal(stage?.parentTeamId, target, slug);
+      }
+    }
+  }
+});
+
 test("authored upgrades and swaps remain accessible within their route", () => {
   const briar = "3356f4a8-25be-44b1-a0bf-702e866cfa63";
   const baron9 = "0dd45d5d-496c-459b-9db2-8e05355bd6c2";
@@ -458,18 +541,18 @@ test("authored upgrades and swaps remain accessible within their route", () => {
       [board.id, parent.id]).sort(), swaps, section.title);
   }
   const lifeguard = guide("sample-block-0171", batch);
-  const [main, fiveOcean, seraphine] = lifeguard.systems;
+  const [main, fiveOcean] = lifeguard.systems;
   const zac = "d78a44d5-edd8-4481-8efb-35333087cd33";
   const zeri = "6e00b313-8db2-492c-b7da-b97f0f6dad44";
-  assert.equal(lifeguard.systems.length, 3);
+  assert.equal(lifeguard.systems.length, 2);
   assert.equal(main.teamId, zac);
   assert.equal(String(main.stat?.clusterId), "430003");
   assert.deepEqual([...main.boardIds].sort(), [id("0079"), zeri, zac]);
-  assert.deepEqual(fiveOcean.boardIds, [id("0002")]);
+  assert.deepEqual([...fiveOcean.boardIds].sort(), [id("0002"), id("0032"), id("0100")]);
   assert.match(fiveOcean.title, /五海/);
   assert.equal(fiveOcean.stat, undefined);
-  assert.equal(seraphine.teamId, id("0100"));
-  assert.deepEqual([...seraphine.boardIds].sort(), [id("0032"), id("0100")]);
+  assert.deepEqual(guideSameLevelSwaps(lifeguard.section, lifeguard.boards(fiveOcean))
+    .map(({ board, parent }) => [board.id, parent.id]), [[id("0100"), id("0002")]]);
 
   const asheSystems = guide(ashe.sectionId, batch).systems;
   assert.equal(asheSystems[0].stat, ashe);
@@ -647,6 +730,7 @@ test("fixed-board comparisons show rates from 50 games without promoting small s
   assert.deepEqual(summarize(verifiedEmpty), { mean: "—", tone: "limited", sample: "0场" });
   const rows = sample => guidePromotionRows(three, () => sample, placement);
   assert.equal(rows(fixedSample)[0].scope, undefined);
+  assert.equal(rows(fixedSample)[0].basis, "固定结算");
   assert.equal(rows({ ...fixedSample, conditions: { kind: "full", augmentId: "Lifeguard on Duty" } })[0].scope, "实选强化");
   const augment = { ...at(51), mean: 7.2, topFourRate: 0.1, referencesAugment: "He's Electric" };
   assert.equal(summarize({ ...augment, games: 50 }).mean, "—");
@@ -666,6 +750,7 @@ test("fixed-board comparisons show rates from 50 games without promoting small s
   assert.equal(promoRow?.sampleUrl, promoCore.url);
   assert.deepEqual(summarize({ ...promoCore, detailOnly: false }), { mean: "—", tone: "limited", sample: "暂无数据" });
   assert.match(promoRow?.source ?? "", /^核心分层 · /);
+  assert.equal(promoRow?.basis, "核心分层");
 });
 
 test("same-level Kai comparisons select a shared fixed roster cohort over mixed fixed and core results", () => {
@@ -762,4 +847,22 @@ test("史特多保留同级解锁盘入口，结算只对照九级成型与十�
     assert.deepEqual(steps.map(step => step.team.id), [setup, main, upper]);
   }
   assert.deepEqual(guidePromotionRows(teams, () => undefined, placement, { section }).map(row => row.board.id), [upper, main]);
+});
+
+test("only reviewed substitutes with their original primary and both choices fold", () => {
+  const section = publication.sections.find(s => s.id === choreographerDravenViego);
+  const boards = sectionTeams(section);
+  const { parent, alternatives } = guideSubstitutions(section, boards);
+  assert.equal(parent.id, resolveBoardTeamId(section.id, "lv8-twisted-fate"));
+  assert.deepEqual(alternatives.map(board => board.id).sort(),
+    ["lv8-kaisa", "lv8-garen"].map(slug => resolveBoardTeamId(section.id, slug)).sort());
+  assert.equal(guideSubstitutions(section, alternatives), undefined);
+  assert.equal(guideSubstitutions(section, [parent, alternatives[0]]), undefined);
+  assert.equal(guideSubstitutions({ ...section, ownerPrimaryTeamId: alternatives[1].id }, boards), undefined);
+  assert.equal(guideSubstitutions(section, boards.map(board =>
+    board === alternatives[0] ? { ...board, ownerNotes: "站主选择" } : board)), undefined);
+  const jhin = publication.sections.find(s => s.id === classicalJhin);
+  const extra = sectionTeams(jhin).filter(board => optionalGuideStage(jhin, board));
+  assert.deepEqual(extra.map(board => board.id), [resolveBoardTeamId(jhin.id, "lv10-jazz-mf")]);
+  assert.ok(!optionalGuideStage(jhin, { ...extra[0], pilotApplied: { version: 1 } }));
 });

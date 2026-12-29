@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { Footprints } from "lucide-react";
 import { unitLabel, unitMap } from "@/data";
+import { compactBoardNames } from "@/domain/board-label";
 import { BOARD_WIDTH, HEX_HEIGHT, HEX_WIDTH, ROW_PITCH, hexPosition } from "@/domain/board-layout";
 import { duelKey, type DuelFrame, type DuelPiece } from "@/domain/duel";
 import type { SpellView } from "@/domain/duel-spells";
@@ -123,7 +124,7 @@ export function DuelField({ frame, step, animate, focus, only, editing, moving, 
         style={{ ...size, transform: "translate(" + x * 100 / HEX_WIDTH + "%," + y * 100 / HEX_HEIGHT + "%)" }}>
         {unit ? <span className="duel-piece" style={{ background: "var(--cost-" + unit.cost + ")" }}>
           <GameIconImage src={unit.image} alt="" draggable={false} />
-          <span>{unitLabel(unit).base}</span>
+          <span>{compactBoardNames[unit.id] ?? unitLabel(unit).base}</span>
         </span> : "?"}
       </span>;
     })}

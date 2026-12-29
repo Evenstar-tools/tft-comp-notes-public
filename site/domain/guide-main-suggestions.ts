@@ -13,7 +13,7 @@ import { sameEdition } from "./version-updates.ts";
 
 type Patch = NonNullable<Parameters<typeof guideSystems>[3]> & { metaTftPatch?: { patch: string; bPatch?: string } };
 type Scope = "体系均名" | "核心均名" | "名单共现";
-type Evidence = { mean: number; games: number; scope: Scope; method: string };
+type Evidence = { mean: number; games: number; topFourRate?: number; scope: Scope; method: string };
 type Route = { id: string; title: string; href: string; evidence: Evidence[] };
 export type GuideMainSuggestion = {
   sectionId: string; title: string;
@@ -89,7 +89,7 @@ function sampleFor(record: PlacementRecord, batch: PlacementBatch, board: Team, 
     edition: data.id, teamId: board.id, traitLevels, pieces: board.pieces,
   });
   if (matched?.mean === undefined) return;
-  return { evidence: { mean: matched.mean, games: matched.games, scope: kind === "core" ? "核心均名" : "名单共现", method },
+  return { evidence: { mean: matched.mean, games: matched.games, topFourRate: matched.topFourRate, scope: kind === "core" ? "核心均名" : "名单共现", method },
     approvedCore: approvedGuideSystemCore(matched, board.id, batch.build) };
 }
 
@@ -119,7 +119,7 @@ export function guideMainSuggestions(publication: Publication, family: GuideFami
       const samples: Evidence[] = [];
       let approvedCore: GuideSystem["approvedCore"];
       if (stat?.mean !== null && stat?.mean !== undefined && family.build === patch.build && family.patch === version) {
-        samples.push({ mean: stat.mean, games: stat.games, scope: "体系均名", method: "family" });
+        samples.push({ mean: stat.mean, games: stat.games, topFourRate: stat.topFourRate, scope: "体系均名", method: "family" });
       }
       for (const id of [teamId, ...system.boardIds.filter(boardId => boardId !== teamId)]) {
         const board = byId.get(id);
