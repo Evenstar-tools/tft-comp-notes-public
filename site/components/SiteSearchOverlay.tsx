@@ -10,6 +10,7 @@ import { ownerEditorPath } from "@/domain/links";
 import { requiresSearchSubmit, searchQueryLimit, searchStrategies, withoutSearchCondition, type SiteSearchContext } from "@/domain/site-search";
 import { rememberGuideEntry, trackSearchResultOpen, trackSearchResults } from "@/lib/analytics";
 import "./desktop-search.css";
+import { enterOwnerPage, useOwnerReturn } from "./owner-reader";
 import { OwnerGate } from "./OwnerGate";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 
@@ -27,6 +28,9 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   inlineQuery?: string; initialContext?: SiteSearchContext; initialSeven?: boolean;
 } = {}) {
   const inline = inlineQuery !== undefined;
+  useOwnerReturn();
+  const liveManager=process.env.NEXT_PUBLIC_TFT_LIVE_RELEASES==="1";
+  const typed=useRef(false);
   const [visit, setVisit] = useState<SearchVisit | undefined>(() => inline ? { query: inlineQuery, top: 0,
     includeSeven: initialSeven,
     submission: initialContext || requiresSearchSubmit(inlineQuery) ? { context: initialContext, attempt: 0 } : undefined } : undefined);
@@ -58,6 +62,14 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   const open = !!visit;
   const query = visit?.query ?? "";
   const ownerSearch = !isComposing && /^(站主|站主登录)$/.test(query.trim());
+  // Only a locally typed exact match opens the manager. Links and history cannot trigger a login.
+  useEffect(()=>{
+    if (!ownerSearch || !liveManager || !typed.current) return;
+    const id=window.setTimeout(()=>{
+      if(!closing.current && !composing.current) enterOwnerPage(originTop.current);
+    },380);
+    return ()=>window.clearTimeout(id);
+  },[ownerSearch,liveManager,query]);
   const pending = isComposing || (!!visit && !visit.submission && requiresSearchSubmit(visit.query));
   const search = useSiteSearch(ownerSearch ? "" : query, visit?.exclude, undefined, undefined, true,
     { pending, includeSeven: visit?.includeSeven, submission: visit?.submission });
@@ -88,6 +100,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
       takeFindSearch?: () => { query: string; submitted: boolean } | undefined;
     }>(".task-page")?.takeFindSearch?.() : undefined;
     if (early) {
+      typed.current = true;
       refine({ query: early.query, exclude: undefined, includeSeven: undefined,
         submission: early.submitted && early.query.trim() ? { attempt: ++attempt.current } : undefined });
       if (document.activeElement === document.body) input.current?.focus({ preventScroll: true });
@@ -110,7 +123,11 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
     if (layer.finishEarlySearch) {
       const submitted = layer.finishEarlySearch();
       if (layer.open) {
-        show(input.current?.value ?? "", submitted);
+        // The early overlay opens only on a local click or Ctrl+K. Preserve
+        // its input as a user action when the React handlers take over.
+        const earlyQuery = input.current?.value ?? "";
+        typed.current = !!earlyQuery;
+        show(earlyQuery, submitted);
         return;
       }
     }
@@ -195,6 +212,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   }
 
   function close() {
+    typed.current=false;
     if (!open || closing.current) return;
     closing.current = true;
     history.back();
@@ -220,6 +238,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   }
 
   function changeQuery(query: string) {
+    typed.current=true;
     setUndo(undefined);
     refine({ query, exclude: undefined, includeSeven: undefined, submission: undefined });
   }
@@ -227,6 +246,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
   function submit(query: string) {
     if (!query.trim() || composing.current) return;
     if (ownerSearch) {
+      if(liveManager){enterOwnerPage(originTop.current);return}
       results.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus();
       return;
     }
@@ -373,7 +393,7 @@ export function SiteSearchOverlay({ inlineQuery, initialContext, initialSeven }:
         {(conditions.length > 1 || currentContext?.boardLookup && !currentContext.boardLookup.group) &&
           <button type="button" onClick={clearConditions}>清除条件</button>}
       </div>}
-      {ownerSearch ? <OwnerGate fromSearch>
+      {ownerSearch ? liveManager ? <p className="site-lookup-message" role="status">站主登录 · 按回车进入管理站</p> : <OwnerGate fromSearch>
         <a className="text-link" href={ownerEditorPath}>进入阵容编辑器</a>
       </OwnerGate> : search.phase === "idle" ? <div className="site-search-examples" aria-label="搜索示例">
         {examples.map(({ label, query }) => <button key={query} type="button" onClick={() => {

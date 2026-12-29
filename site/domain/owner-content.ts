@@ -61,6 +61,8 @@ const tierPlacement = z.strictObject({
   position: z.number().int().min(1).max(500).optional(),
 });
 const homeFields = z.strictObject({
+  bannerTitle: z.string().trim().max(24).optional(),
+  cardTitles: z.record(teamId, z.string().trim().max(32)).optional(),
   introTitle: z.string().trim().max(120),
   intro: z.string().trim().max(1800),
   blocks: homeBlocks.optional(),

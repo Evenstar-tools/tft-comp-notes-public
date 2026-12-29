@@ -56,9 +56,33 @@ async function route(req,env,ctx) {
     return new Response(null,{status:204,headers:{"Cache-Control":"private, no-store"}});
   }
   await ready(env);
-  const auth=await authenticate(req,env);
+  // Only the reader's GET search vocabulary is accepted. Authenticate before
+  // using a new credential-free request to the fixed public origin.
+  const search=req.method==="GET"&&(path==="/api/search"||/^\/api\/search\/common\/[\w%.-]+$/.test(path));
+  const auth=await authenticate(search?new Request(url.origin+"/api/search",{headers:req.headers}):req,env);
   if(auth instanceof Response)return auth;
   const {user}=auth;
+  if(search){
+    const target=new URL("/api/search",env.GUEST_ORIGIN);
+    if(path!=="/api/search")target.pathname=path;
+    for(const name of ["q","exclude","seven"]){
+      const value=url.searchParams.get(name);
+      if(value)target.searchParams.set(name,value);
+    }
+    const opts={redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(5000)};
+    const result=env.LOCAL_SOURCE==="1"?await env.GUEST.fetch(target.href):await fetch(target,opts);
+    if(!result.ok||!result.headers.get("content-type")?.includes("json"))throw new Problem(503,"检索暂时不可用。");
+    return new Response(result.body,{headers:{"content-type":"application/json","cache-control":"private, no-store"}});
+  }
+  if(req.method==="GET"&&(path==="/api/home/view.js"||path==="/api/home/view.css"))
+    return serve(req,env,false);
+  if(path==="/api/home/view"&&req.method==="GET"){
+    const location="/_tft/source/home.json";
+    const response=env.LOCAL_SOURCE==="1" ? await env.ASSETS.fetch(env.ADMIN_ORIGIN+location) :
+      await fetch(env.GUEST_ORIGIN+location,{redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(6500)});
+    if(!response.ok||!response.headers.get("content-type")?.includes("json"))throw new Problem(503,"暂时读不到主站首页，请重试。");
+    return new Response(response.body,{headers:{"content-type":"application/json","cache-control":"private, no-store"}});
+  }
   const inbox=/^\/api\/inbox(?:\/(collect|[a-f0-9-]{36}))?$/.exec(path);
   if(inbox){
     const config=await source(env,"authoring");
@@ -96,7 +120,7 @@ async function route(req,env,ctx) {
     return json(await createGuide(env.DB,await body(req),await source(env,"authoring")));
   if(path==="/api/home"){
     const tiers=await source(env,"tiers");
-    if(req.method==="GET")return json({...await homeState(env.DB),tiers});
+    if(req.method==="GET")return json({...await homeState(env.DB),tiers,csrf:user.csrf,guest:env.GUEST_ORIGIN,writable:env.WRITES_DISABLED!=="1"});
     if(req.method==="POST"&&env.WRITES_DISABLED!=="1"){
       const [custom,index]=await Promise.all([createdList(env.DB),source(env,"index")]);
       return json(await saveHome(env.DB,await body(req),[...index,...custom],tiers));

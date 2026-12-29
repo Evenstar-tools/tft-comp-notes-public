@@ -2,6 +2,7 @@ import { useId } from "react";
 
 type Field = {
   name: string;
+  limit?: number;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -25,12 +26,12 @@ export function OwnerCardCopy({ title, fields, onRestore, onClose, onSave, onMan
   }}>
     <fieldset disabled={disabled || busy}>
       <div className="owner-card-copy-fields">
-        {fields.map(({ name, label, value, onChange }, index) => <div key={name}>
+        {fields.map(({ name, label, value, onChange, limit }, index) => <div key={name}>
           <div className="owner-card-copy-label">
             <label htmlFor={id + name}>{label}</label>
             <button type="button" aria-label={`清空${label}`} disabled={!value} onClick={() => onChange("")}>清空</button>
           </div>
-          <textarea id={id + name} autoFocus={index === 0} value={value} rows={2} maxLength={240}
+          <textarea id={id + name} autoFocus={index === 0} value={value} rows={limit ? 1 : 2} maxLength={limit ?? 240}
             placeholder="留空时隐藏" onChange={event => onChange(event.target.value)} />
         </div>)}
       </div>

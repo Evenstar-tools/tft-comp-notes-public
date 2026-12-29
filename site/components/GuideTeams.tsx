@@ -1157,7 +1157,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         </div>}
         {live.pending ? <div className="read-board" aria-busy="true" style={{ minHeight: "min(60vw, 390px)" }}>
           <p role="status">正在核对当前站位…</p>
-        </div> : <div className="read-board" data-guide-team-id={team.id} data-pilot-version={team.pilotApplied?.version} ref={board}>
+        </div> : <div className="read-board" data-guide-team-id={team.id} data-reader-phase={mainBoardActive && !showFlex && !showPlayerBoard ? "board" : "preview"} data-pilot-version={team.pilotApplied?.version} ref={board}>
           {leftLayout && <GuideCornerSwitch key={team.id} board={board} current={shownBoard} other={targetLeft ? officialBoard : leftLayout} left={targetLeft}
             onChange={left => { setTargetLeft(left); setPiece(""); }} />}
           <Board data={boardData} pieces={shownBoard.pieces} flexSlots={shownBoard.flexSlots} instrumentPositions={shownBoard.instrumentPositions} targeting={null} selectedId={selectedPiece} changedPositions={showFlex && flexPreview ? [flexPreview.position] : mainBoardActive ? changed : undefined} verifyReadback
