@@ -79,6 +79,54 @@ assert "emblem_count" not in source and "tactician_item_count" not in source
 `);
 });
 
+test("region totals use every deduplicated high-rank seat, never a partial window or the example shortlist", () => {
+  checkPython(String.raw`
+s=Scout.__new__(Scout)
+s.c=current_cohort(DATA)
+s.high=dict(s.c.window,rank="CHALLENGER,GRANDMASTER")
+units=tuple("abcdef")
+s.names={u:u for u in units}
+s.reverse={u:"DA_"+u for u in units}
+s.api={api:u for u,api in s.reverse.items()}
+s.cost={u:2 for u in units}
+s.items,s.boards,s.review,s.baselines={},[],[],{6:4.5}
+s.start,s.window,s.now=0,10,20
+def game(server,lobby,place,name,ms=15):
+    return dict(set=s.c.set_name,queue=s.c.match_queue,patch=s.c.window["patch"],b_patch_version=s.c.window["b_patch"],
+                __time=ms,server=server,match_id=f"{server}_{lobby}",riot_id=name+"#Tag",placement=place,level=6,
+                summoner_rating="CHALLENGER I 700 LP",unit_tier_numitems=[api+"_2_3" for api in s.api],
+                unit_buildNames=[api+"&x|y|z" for api in s.api])
+hits=[game("NA1",1,1,"A",5),game("NA1",1,2,"B"),game("NA1",2,1,"A"),
+      game("EUW1",1,3,"A"),game("EUW1",2,5,"C")]
+hits.append(hits[0])
+s.explorer=lambda kind,params:hits
+s.measure=lambda roster,fixed=True:dict(games=500,mean=4.2)
+def sample():
+    return s.sample((units,None,0,"new",False))["item"]
+item=sample()
+assert (item["games"],item["lobbies"],item["playerCount"],item["recent"]["games"])==(5,4,4,4)
+assert item["regions"]==[dict(region="EUW1",games=2,lobbies=2,playerCount=2),
+                         dict(region="NA1",games=3,lobbies=2,playerCount=2)]
+validate_regions(item)
+eu,na=item["regions"]
+for bad in [dict(truncated=True),dict(games=6),dict(regions=[dict(eu,name="A"),na]),
+            dict(regions=[dict(eu,region="NA1"),na]),dict(regions=[dict(eu,region="ZZ1"),na]),
+            dict(regions=[dict(eu,games=2.0),na])]:
+    try:
+        validate_regions(dict(item,**bad))
+    except ValueError:
+        continue
+    raise AssertionError("unsafe region breakdown accepted")
+hits.append(game("ZZ1",3,7,"D"))
+unknown=sample()
+assert "regions" not in unknown and unknown["games"]==6 and not unknown["truncated"]
+hits.pop()
+hits.extend([hits[0]]*(100-len(hits)))
+limited=sample()
+assert "regions" not in limited and limited["games"]==5 and limited["truncated"]
+`);
+});
+
 test("the all-level core does not force a five- or seven-cost flex unit", () => {
   checkPython(String.raw`
 b={"units":["carry","tank","secondary","cheap"],"roles":[{"label":"主坦","units":["tank"]},{"label":"副C","units":["secondary"]}]}

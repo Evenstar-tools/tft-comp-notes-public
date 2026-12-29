@@ -2,6 +2,7 @@ import { cleanTopic } from "../domain/owner-topics.ts";
 import { inboxSources } from "../domain/owner-inbox-sources.ts";
 import { normalizeRank } from "../domain/rank-scope.mjs";
 import { Problem } from "../pilot/storage.mjs";
+import { scoutFacts } from "./topic-insights.mjs";
 
 const stamp = value => Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)
   ? value.replace(" ","T")+":00+08:00" : value);
@@ -28,7 +29,7 @@ export function evidenceFor(rows,doc) {
   doc.proof.split("\n").forEach(line=>add(line,true));
   let change="", first="", detected="", decision="";
   for(const row of rows){
-    const {proof,judgement}=JSON.parse(row.evidence);
+    const {proof,judgement,facts}=JSON.parse(row.evidence);
     const batch=[];
     for(const line of proof.split("\n")){
       if(!line||add(line)||line.startsWith("完整盘名单　"))continue;
@@ -39,6 +40,8 @@ export function evidenceFor(rows,doc) {
       if(line.includes("https://")||line.includes("席"))batch.push(line);
       else notes.add(line);
     }
+    if(facts?.regions?.length)batch.push("宗师及以上 · "+facts.regions.map(r=>
+      r.region+" "+r.playerCount+" 人 / "+r.lobbies+" 桌 / "+r.games+" 席").join("、"));
     if(judgement&&!decision)decision=judgement;
     if(batch.length)samples.push({at:row.stamp,channel:row.channel,proof:batch.join("\n")});
   }
@@ -96,7 +99,7 @@ function checkScout(raw,config,patch) {
         doc.text=row.level+"级保留"+core.join("、")+"，补"+units.filter(n=>!core.includes(n)).join("、")+"。";
       }
     }
-    return doc;
+    return {...doc,facts:scoutFacts(row)};
   });
 }
 
@@ -125,7 +128,7 @@ export async function recordBatch(db,config,channel,time,docs,now=Date.now()) {
     const source=direct?.source||(key&&alternate.get(key+"|"+doc.target))||doc.id;
     const seed=cleanTopic({...doc,proof:"",internal:""},config.names);
     return {source,uid:crypto.randomUUID(),when,updated:now-i,seed,
-      evidence:{proof:doc.proof,judgement:doc.internal}};
+      evidence:{proof:doc.proof,judgement:doc.internal,facts:doc.facts}};
   });
   // A monotone receipt and both insertions commit together. A losing retry,
   // including an older delivery arriving late, cannot add even a partial batch.

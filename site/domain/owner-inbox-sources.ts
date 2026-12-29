@@ -92,7 +92,9 @@ function sample(label: string, source: unknown, patch: string, tab?: "comps" | "
     if (pathname !== "/explorer" || searchParams.get("tab") !== tab || searchParams.has("level") !== (tab === "comps")) return "";
   }
   const average = games >= 100 && typeof mean === "number" && mean >= 1 && mean <= 8 ? " · 均名 " + mean.toFixed(2) : "";
-  return label + " " + formatGameCount(games) + " 场" + average + " " + link;
+  const rate = source.top4 ?? source.topFourRate;
+  const top = average && typeof rate === "number" && rate >= 0 && rate <= 1 ? " · 前四 " + (rate * 100).toFixed(1) + "%" : "";
+  return label + " " + formatGameCount(games) + " 场" + average + top + " " + link;
 }
 
 function annotation(label: unknown) {
@@ -147,7 +149,8 @@ function discovery(row: Row, data: Row, names: Config["names"]): InboxSource {
   };
 }
 
-function trends(data: Row, config: Config, allRecent = false): InboxSource[] {
+type TrendSource = InboxSource & { facts?: { trend: { games: number; mean: number; top4: number } } };
+function trends(data: Row, config: Config, allRecent = false): TrendSource[] {
   // This archive spans patches. The top-level build is the initial one, not the active batch.
   const edition = str(data.seasonId).match(/^s\d+-(?:live|pbe)(?=-|$)/)?.[0];
   check(data.version === 1 && edition === config.edition && edition.endsWith("-live") && data.scope === "international" &&
@@ -179,30 +182,35 @@ function trends(data: Row, config: Config, allRecent = false): InboxSource[] {
       check(/^\d+$/.test(cluster) && str(e.name));
       const id = ["trend", batch.model, cluster, e.kind].join(".");
       const first = recent.findLast(b => events.some(x => x.batchId === b.id && numberId(x.clusterId) === cluster && x.kind === e.kind));
-      const line = sample("体系 " + cluster, { games: e.games, mean: e.mean, url: source.href }, patch);
+      const line = sample("体系 " + cluster, { games: e.games, mean: e.mean, topFourRate: e.topFourRate, url: source.href }, patch);
       check(line, "趋势的版本、战绩或来源不正确。");
       // The manager's board picker resolves both published slugs and stable section / board IDs.
+      const { games, mean, topFourRate } = e;
+      const facts = allRecent && typeof games === "number" && games >= 100 &&
+        typeof mean === "number" && mean >= 1 && mean <= 8 &&
+        typeof topFourRate === "number" && topFourRate >= 0 && topFourRate <= 1
+        ? { trend: { games, mean, top4: topFourRate } } : undefined;
       const target = guide(e.href) || guide("/guides/" + str(e.sectionId) + "?team=" + str(e.teamId));
       return {
         id, title: (e.kind === "new" ? "待核线索 · " : "打法变化 · ") + str(e.name),
-        status: topicStates[0], text: "", internal: str(e.reason), saved, target, roster: [],
+        status: topicStates[0], text: "", internal: str(e.reason), saved, target, roster: [], facts,
         proof: [patch + " · 近期首次发现 " + date(first?.capturedAt), "本批 " + saved + (rank ? " · " + rankLabel(rank) : ""), line].join("\n"),
       };
     });
   });
 }
 
-export function recentTrendTopics(raw: unknown, config: Config, latestId: string): InboxSource[] {
+export function recentTrendTopics(raw: unknown, config: Config, latestId: string): TrendSource[] {
   check(object(raw));
   const selected=rows(raw.batches).find(b=>b.id===latestId&&b.build===config.build);
   check(selected,wrongVersion);
   const batches=rows(raw.batches).filter(b=>b.build===config.build&&b.patch===selected.patch&&
     b.model===selected.model&&b.rank===selected.rank&&b.windowDays===selected.windowDays&&
     Date.parse(date(b.capturedAt))<=Date.parse(date(selected.capturedAt)));
-  const unique=new Map<string,InboxSource>();
+  const unique=new Map<string,TrendSource>();
   for(const item of trends({...raw,batches},config,true)){
     const key = item.id + "|" + item.saved;
-    if (!unique.has(key)) unique.set(key,cleanTopic(item,config.names));
+    if (!unique.has(key)) unique.set(key,{...cleanTopic(item,config.names),facts:item.facts});
   }
   return [...unique.values()];
 }

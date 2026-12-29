@@ -3,7 +3,12 @@ import type { Sheet } from "./pilot-content.ts";
 
 export const topicStates = ["继续观察", "试写新阵", "补充变阵", "修正口径", "搁置"];
 export type TopicLink = { uid: string; revision: number; field: string };
+export type TopicInsight = {
+  headline: string; lines: string[]; at: number; high?: boolean; tag?: string;
+  uid?: string; href?: string; mainHref?: string; previousAt?: number; rank?: string; version?: string;
+};
 export type TopicSummary = {
+  insight?: TopicInsight;
   uid: string; revision: number; updated: number; build: string; source: string;
   signal?: "新发现" | "补战绩" | null; observed?: number | null;
   title: string; status: string; board: string | null; progress: "草稿" | "已发布" | "已改稿" | null;

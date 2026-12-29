@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCompTrendModel, recentCompRises, dailyTrendTimes, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
+import { marketFacts } from "../management/market-facts.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
 
 // Fixed samples keep the scope and continuity checks stable as production archives roll forward.
@@ -57,6 +58,19 @@ test("Trend uses comparable daily readings, not cumulative placement or an old b
     const model = build(history, { ...season, id: history.seasonId }, active);
     return recentCompRises(history, model, { ...families, ...extra });
   }
+  const live = { ...season, id: "s19-live" };
+  const facts = (samples,extra={}) => marketFacts({
+    pub:{season:live,sections:[{id:row.sectionId,title:classical.name,blocks:[],teams:[{id:row.teamId,pieces:[]}]}]}, season:live,
+    patch:{...active,label:last.patch,seasonId:live.id},family:{...families,...extra},placement:{},
+    history:{...archive,queue:"RANKED",scope:"international",seasonId:live.id,batches,
+      series:[{...classical,points:samples}]},
+  });
+  assert.equal(facts(points).comparisons[0].gain,2);
+  assert.equal(facts(points).comparisons[0].growth,0);
+  assert.deepEqual(facts(points,{isolatedBindings:[row]}).comparisons,[]);
+  assert.equal(facts(points,{model:999}),undefined);
+  const more = points.map((p,i)=>i===2?{...p,games:4000}:p);
+  assert.equal(facts(more).comparisons[0].growth,3000);
   assert.deepEqual(rises(), { "427021": { previousMean: 4.5, mean: 4.4, topFourGain: 2 } });
   for (const change of [{ games: 999 }, { mean: 4.41 }, { topFourRate: 0.519 }]) {
     assert.deepEqual(rises([points[0], points[1], { ...points[2], ...change }]), {});

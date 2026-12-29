@@ -5,6 +5,7 @@ import { sectionTeams, sharedConditionBoard } from "../domain/document-flow.ts";
 import { boardPublicSlugFor, guidePublicSlug } from "../domain/guide-slugs.ts";
 import { checkedSheet } from "../domain/pilot-content.ts";
 import { editionScope } from "../domain/version-updates.ts";
+import { marketFacts } from "./market-facts.mjs";
 import { boardLayout } from "../domain/published-board-layout.ts";
 
 const read = async name => JSON.parse(await readFile("data/" + name + ".json","utf8"));
@@ -68,14 +69,16 @@ export async function writeBoards(dir) {
   // Public refresh identifiers only. No management state or private reports in visitor assets.
   const {patch}=meta;
   const rank=[patch.tierFilter].flat().sort().join(",");
-  const latest=(await read("comp-trends")).batches.findLast(b=>b.build===patch.build&&b.patch===patch.label&&
+  const [history,family,placement,curated]=await Promise.all(["comp-trends","guide-family-stats","guide-placement","patch-recommendations"].map(read));
+  const market=marketFacts({pub,season,patch,history,family,placement,curated});
+  const latest=history.batches.findLast(b=>b.build===patch.build&&b.patch===patch.label&&
     b.rank===rank&&b.windowDays===patch.trendWindowDays);
   const daily=(await read("stats-history")).find(h=>h.channel==="ranked"&&h.season+"-live"===patch.seasonId&&
     h.rank===rank&&h.windowDays===patch.patchWindowDays&&h.id.startsWith("ranked-"+h.season+"-"+patch.label+"-"));
   const reviewed=await read("lineup-discoveries").catch(error=>{if(error.code!=="ENOENT")throw error});
   await save("refresh-window",{patch,daily:daily?.date,trend:latest?.id,at:latest?.capturedAt,
     reviewed:reviewed?.build===patch.build&&reviewed.patch===patch.label?reviewed.asOf:undefined});
-  await Promise.all([save("authoring",{catalog:catalog.rules,
+  await Promise.all([save("authoring",{catalog:catalog.rules,market,
     edition:meta.patch.seasonId,build:meta.patch.build,names,aliases,categories}),save("index",list),save("cohort",meta),
     ...Array.from(boards,([id,b])=>save("board-"+id,b))]);
   const uses=itemUseIndex(pub),heroes=heroGuideIndex(pub.sections,season);

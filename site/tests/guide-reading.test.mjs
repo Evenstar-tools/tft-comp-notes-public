@@ -583,6 +583,19 @@ test("data recommendations use current metrics, not owner order, and shrink nois
     const row = homeRoute("fast8", id, mean, games);
     return { ...row, rating: { ...row.rating, topFourRate, winRate } };
   };
+  const close = route("close", 4.22, .59, .14);
+  const at = route("threshold", 4.30, .60, .125);
+  const before = route("rounded", 4.30, .59999, .125);
+  // Sample size and win rate still matter. Only the raw
+  // threshold gives the second team the edge over its near neighbour.
+  const lead = (candidate, mode = "auto") => selectDataRecommendations([close, candidate], mode)[0];
+  assert.equal(lead(before).rating.teamId, "close");
+  assert.equal(lead(at).rating.teamId, "threshold");
+  assert.equal(lead(at).dataTier, recommendationScore(at.rating).tier);
+  assert.equal(lead(at, "win").rating.teamId, "close");
+  assert.equal(lead(before, "top4").rating.teamId, "rounded");
+  assert.equal(lead(route("small", 4.30, .60, .125, 500)).rating.teamId, "close");
+  assert.equal(lead({ ...at, decision: { status: "review" } }).rating.teamId, "close");
   const balanced = route("balanced", 4.02, .57, .15);
   const steady = route("steady", 4.24, .60, .10);
   const winner = { ...route("winner", 4.34, .51, .20), override: "pin", position: 0, decision: { tier: "S+" } };

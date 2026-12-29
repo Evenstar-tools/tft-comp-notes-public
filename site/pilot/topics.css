@@ -17,7 +17,21 @@
 .topic-menu em {font-style:normal}
 .topic-menu em b {margin-left:8px;color:var(--accent);font-weight:600}
 .topic-sync {display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;padding:3px 16px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
-.topic-sync+.topic-menu {margin-top:7px}
+.topic-receipts {margin:0 0 4px}
+.topic-receipts summary {padding:8px 16px;color:var(--muted);font-size:13px;cursor:pointer}
+.topic-receipts summary:hover {color:var(--accent)}
+.pilot .topic-menu .topic-first span {display:none}
+@media (max-width:700px){
+  .pilot .topic-menu .topic-first span {display:block;line-height:1.55;color:var(--text);font-size:14px;text-wrap:pretty}
+}
+.topic-brief .topic-insight+.topic-insight {border-top:1px solid var(--line);margin-top:12px;padding-top:18px}
+.topic-insight {min-width:0;display:grid;gap:7px;overflow-wrap:anywhere}
+.pilot .topic-pane .topic-insight strong {font-size:16px;line-height:1.55;text-wrap:pretty;color:var(--text)}
+.pilot .topic-insight p {font-size:14px;line-height:1.7;margin:0;font-variant-numeric:tabular-nums;color:var(--text);text-wrap:pretty}
+.topic-at {display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.topic-at small {color:var(--muted);font-size:13px;line-height:1.5;margin-right:auto}
+.pilot .owner-topics .topic-at :is(a,button) {display:inline-flex;gap:4px;align-items:center;min-height:40px;color:var(--accent);font-size:14px;font-weight:600;padding:0 3px}
+.topic-at svg {height:15px;width:15px}
 .topic-lists {display:flex;gap:6px;margin:7px 10px}
 .pilot .owner-topics .topic-lists button {flex:1;min-height:42px}
 .topic-auto {display:grid;gap:7px;margin-bottom:12px}

@@ -1,4 +1,5 @@
 import type { Team } from "./types";
+import { hasPriorityTopFour, priorityMinGames } from "./recommendation-priority.ts";
 import { boardQuerySignature } from "./owner-board-query.ts";
 import { editionScope } from "./version-updates.ts";
 import { normalizeRank, rankFromUrl } from "./rank-scope.mjs";
@@ -236,7 +237,7 @@ export type HomeRecommendationRating = RecommendationStat |
 
 export type OwnerRecommendationOverride = "pin" | "include" | "exclude";
 
-export const homeRecommendationMinGames = 500;
+export const homeRecommendationMinGames = priorityMinGames;
 export const homeRecommendationCutoff = 4.40;
 export const homeDefaultVisible = 12;
 const homeMaxPerGroup = 8;
@@ -398,8 +399,13 @@ export function selectDataRecommendations<T extends DataCandidate>(routes: T[], 
     const score = recommendationScore(route.rating);
     const group = route.defaultGroup ?? route.group;
     if (!score || group === "featured") return [];
-    return [{ route, group, score }];
-  }).sort((a, b) => b.score[mode] - a.score[mode] || b.score.auto - a.score.auto ||
+    // Match placement's coefficient only in the automatic sort. The rating
+    // and both specialist lists still use their original, independent scores.
+    const bonus = mode === "auto" && route.rating.games !== undefined &&
+      hasPriorityTopFour(route.rating.games, route.rating.topFourRate)
+      ? (recommendationWeights.mean - recommendationWeights.top4) * 4 * score.top4 : 0;
+    return [{ route, group, score, order: score[mode] + bonus }];
+  }).sort((a, b) => b.order - a.order || b.score.auto - a.score.auto ||
     compareHomePerformance(a.route, b.route) || a.route.rating.teamId.localeCompare(b.route.rating.teamId));
 
   const claims = recommendationRouteClaims();
