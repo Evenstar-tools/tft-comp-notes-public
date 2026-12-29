@@ -58,6 +58,8 @@ html[data-theme="dark"] .guide-placement.weak {color:#ff9ba3;}
 .guide-variant-kind {display:inline-block;color:var(--accent);background:var(--raised);border-radius:3px;padding:1px 4px;font-size:.75rem;white-space:nowrap;}
 .placement-method {margin:3px 0 10px;padding:6px 10px;border-inline-start:2px solid var(--line);color:var(--muted);font-size:.8125rem;}
 .guide-stage-list summary {cursor:pointer;}
+.guide-backups summary,.guide-backups .stage-options button {min-height:44px;}
+.guide-backups summary {line-height:44px;color:var(--accent);font-weight:600;}
 .placement-method p {margin:0 0 3px;color:var(--text);font-size:.875rem;}
 .guide-stage-list {margin:5px 0;color:var(--muted);font-size:.875rem;}
 .reading-page:has(.guide-reader) {max-width:1080px;}

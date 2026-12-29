@@ -24,6 +24,15 @@ export function isArchivedRerollBoard(section: Section, teamId: string) {
   return section.reroll?.stages.some(stage => stage.teamId === teamId && stage.archived) ?? false;
 }
 
+export function foldedGuideBoards(section: Section, teams: Team[]) {
+  return (section.reroll?.stages ?? []).flatMap(stage => {
+    if (!stage.folded || stage.teamId === section.ownerPrimaryTeamId) return [];
+    const board = teams.find(team => team.id === stage.teamId);
+    const parent = teams.find(team => team.id === stage.parentTeamId);
+    return board && parent && board !== parent ? [{ board, parent }] : [];
+  });
+}
+
 export function rerollHeadingTeam(section: Section, team: Team) {
   const stage = section.reroll?.stages.find(entry => entry.teamId === team.id);
   if (!stage || stage.boardRole === "variant") return team;
@@ -45,13 +54,13 @@ export function rerollRoute(section: Section, current: Team) {
   const teams = sectionTeams(section);
   const primary = teams.find(team => team.id === section.primaryTeamId) ?? teams[0];
   const selected = guide.stages.find(stage => stage.teamId === current.id);
-  if (selected?.archived) return { stages: [], variants: [], final: current };
+  if (selected?.archived || selected?.folded) return { stages: [], variants: [], final: current };
   const hasOwnStages = selected?.boardRole === "variant" && guide.stages.some(stage =>
     !stage.archived && stage.parentTeamId === current.id && stage.boardRole !== "variant");
   const finalId = selected && !hasOwnStages && current.id !== section.ownerPrimaryTeamId
     ? selected.parentTeamId ?? primary?.id : current.id;
   const final = teams.find(team => team.id === finalId) ?? current;
-  const branch = guide.stages.filter(stage => !stage.archived && (stage.parentTeamId ?? primary?.id) === final.id)
+  const branch = guide.stages.filter(stage => !stage.archived && !stage.folded && (stage.parentTeamId ?? primary?.id) === final.id)
     .flatMap(stage => {
       const team = teams.find(entry => entry.id === stage.teamId);
       return team ? [{ ...stage, team }] : [];

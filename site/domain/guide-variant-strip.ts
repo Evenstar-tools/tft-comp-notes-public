@@ -19,6 +19,7 @@ type ApprovedSystemCore = {
 };
 export type GuideSystem = {
   sectionId: string; teamId: string; boardIds: string[]; title: string; level?: number; stat?: GuideFamilyStat;
+  folded?: true;
   approvedCore?: ApprovedSystemCore; preferredCore?: SystemCoreSample & Pick<PlacementRating, "tone">; change?: string;
 };
 type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
@@ -79,7 +80,7 @@ export function selectGuideSystem(
   const ranked = rankGuideSystems(systems);
   const entry = ranked.find(system => system.sectionId === authored.sectionId && authored.teamId &&
     system.boardIds.includes(authored.teamId));
-  const eligible = ranked.filter(system => (allowSibling || system.sectionId === authored.sectionId) &&
+  const eligible = ranked.filter(system => !system.folded && (allowSibling || system.sectionId === authored.sectionId) &&
     (authored.level === undefined || system.level === authored.level));
   let ordered = ranked;
   let recommended: GuideSystem | undefined;
@@ -110,7 +111,8 @@ export function selectGuideSystem(
 export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, defaultTeamId?: string) {
   const main = systems.find(system => system.sectionId === sectionId &&
     defaultTeamId !== undefined && system.boardIds.includes(defaultTeamId));
-  const leading = main ? [main, ...systems.filter(system => system !== main)] : systems;
+  const visible = systems.filter(system => !system.folded);
+  const leading = main ? [main, ...visible.filter(system => system !== main)] : visible;
   const native = (system?: GuideSystem) => Boolean(system?.stat && !system.preferredCore);
   const nativeFirst = native(leading[0]);
   // Keep unlike evidence in distinct groups without moving the default route out of first place.
@@ -243,7 +245,8 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
     const title = directoryRoutes.find(route => route.teamId === anchor.id || route.teamId === entry.id)?.directoryTitle ??
       (stat?.name || branch || (anchor.id === primary.id ? section.title : name));
     return { sectionId: section.id, teamId: entry.id, level: boardLevel(section, entry), boardIds: boards.map(board => board.id),
-      title, ...(stat && { stat }) };
+      title, ...(stat && { stat }),
+      ...(authored.get(entry.id)?.folded && section.ownerPrimaryTeamId !== entry.id && { folded: true as const }) };
   }));
 }
 

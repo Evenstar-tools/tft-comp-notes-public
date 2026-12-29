@@ -87,6 +87,7 @@ export interface Section {
       directoryTitle?: string;
       preferCoreComparison?: true;
       archived?: true;
+      folded?: true;
       roles?: { label: string; units: string[] }[];
       ownEvidenceOnly?: true;
       bilibili?: { author: string; videoId: string; startSeconds: number };

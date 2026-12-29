@@ -31,7 +31,7 @@ import { usePublishedPosition } from "@/hooks/use-published-position";
 import { compactGuideParagraph, compactUtilityCopy, hasGuideLinks, rememberGuideCopy } from "@/domain/guide-copy";
 import { auroraLeftLayout, gravesDoorLayout, guideFlexPreview, reviewedGuidePhases } from "@/domain/guide-execution";
 import { conditionFromReader, guideConditionsAnchor, guideEquipmentConditions, guideReferenceConditions, sharedConditionBoard } from "@/domain/guide-equipment-conditions";
-import { authoredDirectoryRoute, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
+import { authoredDirectoryRoute, foldedGuideBoards, isArchivedRerollBoard, rerollRoute } from "@/domain/reroll-stages";
 import { boardTraitLink } from "@/domain/trait-performance";
 import { editorLink, itemLink, posterShareLink, readPosterShare, type PosterShare } from "@/domain/links";
 import { smeechGuideHand, smeechUnlockPath } from "@/domain/smeech-links";
@@ -261,6 +261,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const mainTeamId = ownerFields?.primaryTeamId ?? (ownerEditor.editing ? ownerEditor.working?.primaryTeamId : undefined) ?? defaultTeamId;
   const variantDisplay = systems && guideSystemDisplay(systems, section.id, mainTeamId);
   const archived = isArchivedRerollBoard(section, team.id);
+  const backups = detailView ? foldedGuideBoards(section, teams) : [];
+  const backup = backups.find(option => option.board.id === team.id);
   const preferCoreComparison = authoredDirectoryRoute(section, team.id)?.preferCoreComparison;
   const systemBoards = archived ? [team] : currentSystem ? teams.filter(board => currentSystem.boardIds.includes(board.id)) : teams;
   const systemEntry = currentSystem && systemBoards.find(board => board.id === currentSystem.teamId);
@@ -284,7 +286,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const boardFields = team.id === editBoard.id ? ownerFields : undefined;
   const publicBoardName = boardFields?.boardTitle ?? team.ownerBoardTitle;
   const ownerEditTitle = ownerEditor.editing && <OwnerInlineEdit label="编辑阵容名称" onClick={() => ownerEditor.open("identity")} />;
-  const isVariantSystem = !!variantDisplay && variantDisplay.ordered.length >= 2 && !!currentSystem &&
+  const isVariantSystem = !backup && !!variantDisplay && variantDisplay.ordered.length >= 2 && !!currentSystem &&
     currentSystem !== variantDisplay.ordered[0];
   const editorBoardName = guideBoardName(team);
   const editorTitle = guideEditorTitle(section.title, editorBoardName,
@@ -318,7 +320,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const sameLevelSwaps = guideSameLevelSwaps(section, displayedSystemBoards);
   const swapIds = new Set(sameLevelSwaps.map(({ board }) => board.id));
   const phaseBoards = displayedSystemBoards.filter(board => board.id === team.id || !swapIds.has(board.id));
-  const phaseSteps = systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? [], section) : authoredPhases;
+  const phaseSteps = backup ? [] : systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? [], section) : authoredPhases;
   const existingPhases = phaseSteps ?? fallbackPhases ?? [];
   const stageRouteParent = section.reroll?.stages.find(stage => stage.teamId === team.id && stage.boardRole === "stage")?.parentTeamId;
   const extraStages = teams.filter(board => section.webStageParents?.[board.id] === (stageRouteParent ?? team.id) &&
@@ -370,9 +372,12 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
   const stageSample = managedStageStats && teamPlacement(team, section, "fixed");
   // A same-level swap can have its own all-level sample while sharing the entry route.
-  const swapCore = detailView && swapIds.has(team.id)
+  const sameLevelSwap = detailView && swapIds.has(team.id);
+  const swapCore = sameLevelSwap
     ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) : undefined;
-  const preferredCore = swapCore ?? currentSystem?.preferredCore;
+  const routeCore = currentSystem?.preferredCore;
+  const missingCarry = sameLevelSwap && routeCore?.conditions?.coreRoster?.some(id => !team.pieces.some(piece => piece.unitId === id));
+  const preferredCore = swapCore ?? (missingCarry ? undefined : routeCore);
   const systemCore = detailView && showMatchStats && managedStageStats === undefined && !fixedStatsOnly &&
     !team.publishedRosterNeedsReview && (!team.publishedRosterChanged || preferredCore?.conditions?.teamId === team.id)
     ? preferredCore : undefined;
@@ -383,7 +388,9 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     ? team.publishedRosterChanged
       ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) ??
         (editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined)
-      : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id, { systemOnly: fixedStatsOnly })
+      : fixedStatsOnly || missingCarry
+      ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true })
+      : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id)
     : undefined);
   const overview = detailView && (showMatchStats ? nativeOverview ?? placement : undefined);
   const evidence = placement && placementEvidenceKind(placement);
@@ -408,7 +415,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     <span>均名</span><strong>{overall.mean.toFixed(2)}</strong><small>{formatGameCount(overall.games)} 场</small>
   </a>;
   const routeBoardIds = new Set([...linkedPhases, ...linkedChoices].map(step => step.team?.id));
-  const otherStages = stageTeams.filter(option => !routeBoardIds.has(option.id) &&
+  const otherStages = backup ? [] : stageTeams.filter(option => !routeBoardIds.has(option.id) &&
     !section.reroll?.stages.some(stage => stage.teamId === option.id));
   const simpleStages = !systemEntry && !oceanBoards && !linkedPhases.length && !linkedChoices.length &&
     otherStages.length > 0 && otherStages.length < 3 && teams.length === otherStages.length + 1;
@@ -653,7 +660,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     </span>;
   }
   function renderVariantStrip() {
-    if (!variantDisplay || variantDisplay.ordered.length < 2) return null;
+    if (backup || !variantDisplay || variantDisplay.ordered.length < 2) return null;
     const { main: mainSystem, ordered: rankedSystems } = variantDisplay;
     const options = rankedSystems.map(system => {
       const board = system.sectionId === section.id ? teams.find(option => option.id === system.teamId) : undefined;
@@ -1061,6 +1068,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         <div className={`reader-board-title guide-board-head${boardNameInPhase && ownerEditor.editing ? " owner-page-anchor" : ""}`}
           data-owner-selected={boardNameInPhase && ownerEditor.active?.kind === "board" || undefined}>
           <h3>{boardTitle}</h3>{detailView ? phaseControls : boardActions}
+          {backup && <button type="button" className="guide-stage-toggle"
+            onClick={() => pickTeam(backup.parent)}>返回{guideBoardName(backup.parent)}</button>}
           {boardNameInPhase && editBoardName}
         </div>
         {detailView && !boardNameInPhase && (publicBoardName || ownerEditor.editing) && <div className="owner-page-anchor owner-page-board-name"
@@ -1168,6 +1177,14 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         {!currentSystem && !oceanBoards && !simpleStages && !!otherStages.length && stageOptions.length > 1 && <details className="guide-stage-list">
           <summary>其他过渡棋盘</summary>
           <div className="stage-options">{stageOptions.map(step => <button type="button" key={step.id} onClick={() => pickTeam(step)}>{step.id === primary.id ? "主阵" : guideBoardName(step)}</button>)}</div>
+        </details>}
+        {!!backups.length && !backup && <details className="guide-stage-list guide-backups">
+          <summary>备选棋盘</summary>
+          <div className="stage-options">{backups.map(option => <button key={option.board.id} type="button"
+            onClick={() => {
+              pickTeam(option.board);
+              requestAnimationFrame(() => board.current?.closest(".reader-play")?.scrollIntoView({ block: "start" }));
+            }}>{guideBoardName(option.board)}</button>)}</div>
         </details>}
         {showStage && <div className="stage-excerpt">{notes.stage}</div>}
         {!detailView && inspector}
