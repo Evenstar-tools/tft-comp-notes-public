@@ -48,6 +48,7 @@ import currentPatch from "@/data/current-patch.json";
 import type { Section } from "@/domain/document";
 import { guideContentBlocks, type GuideFields } from "@/domain/owner-content";
 import { boardRosterChange, familyVariants, groupGuides, type PosterVariant } from "@/domain/guide-families";
+import { boardDetailName } from "@/domain/board-label";
 import { currentLaunchGuideFamily, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplay, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, systemMeanTone, type GuideSystem } from "@/domain/guide-variant-strip";
 import type { BoardStage, Season, Team } from "@/domain/types";
 import { season, unitMap } from "@/data";
@@ -69,6 +70,7 @@ export type GuidePatchAdvice = { teamId: string; note: string; label: string; hr
 const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 const familyStats = familyData as GuideFamilyBatch;
 const sampleScopes = { fixed: "固定终盘", core: "核心样本", lineup: "名单共现", augment: "强化样本" };
+const stageNameParts = /^([一二三四五六七八九十\d]+)(级|人口)\s*·\s*(.+)$/;
 
 // The column heading already says 三星. Keep trait and equipment requirements visible.
 function starRowLabel({ sampleLabel, conditions }: PlacementRating & { sampleLabel: string }) {
@@ -627,8 +629,11 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     }}>{nextLabel} <ArrowRight size={15} aria-hidden /></button>
   </div>;
   function stepLabel(label: string, index: number, detail?: string) {
-    return <><span className="guide-step-number" aria-hidden>{index + 1}</span>
-      <span className="guide-step-label">{label}{detail && <small>{detail}</small>}</span></>;
+    const namedLevel = label.match(stageNameParts);
+    return <>{!/^[一二三四五六七八九十\d]+(?:级|人口)/.test(label) && <span className="guide-step-number" aria-hidden>{index + 1}</span>}
+      <span className="guide-step-label">{namedLevel
+        ? <><span className="guide-step-level">{namedLevel[1] + namedLevel[2]}<span> · </span></span>{namedLevel[3]}</>
+        : label}{detail && <small>{detail}</small>}</span></>;
   }
   function currentStep(step: (typeof linkedPhases)[number]) {
     return routeNote || !step.team ? currentPhase?.label === step.label : step.team.id === team.id;
@@ -756,13 +761,15 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     const comparisonLabel = preferCoreComparison ? "同级换卡" : "上人口与补卡对照";
     const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label={comparisonLabel}>
       <h3>{comparisonLabel}</h3>
-      {!heroGuide && !preferCoreComparison && <p>只比同级换卡。这里按结算人口分组，升到高人口的对局通常更顺，均名差不代表升级收益。</p>}
+      {!heroGuide && !preferCoreComparison && <p>只比同级换卡。高人口对局通常更顺，跨级均名差不代表升级收益。</p>}
       {promotionRows.some(row => row.mixed) && <p>同级样本暂不可比，按棋盘顺序展示。</p>}
       {levels.map(population => <div className="guide-finish-group" key={population}>
         {levels.length > 1 && <h4>{population} 级结算{population === shownLevel && " · 当前人口"}</h4>}
         <ul role="list">{promotionRows.filter(row => row.level === population).map(({ board, level, label, stat, scope, basis, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;
         const rowLabel = swapIds.has(board.id) ? level + "级换卡" : preferCoreComparison ? level + "级原盘" : label;
+        const fullName = board.ownerBoardTitle || guideBoardName(board);
+        const shortName = board.ownerBoardTitle || boardDetailName(fullName, level) || fullName;
         return <li key={board.id}>
           <button type="button" className="guide-variant-option" aria-pressed={current}
             onClick={() => {
@@ -772,7 +779,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
             }}>
             <span className="guide-variant-option-copy">
               {(levels.length === 1 || swapIds.has(board.id) || preferCoreComparison) && <small className="guide-promotion-level">{rowLabel}</small>}
-              <strong>{guideBoardName(board)}</strong>{current && <small className="guide-variant-current">当前</small>}
+              <strong title={shortName !== fullName ? fullName : undefined}>{shortName}</strong>{current && <small className="guide-variant-current">当前</small>}
               {note && <small className="guide-promotion-note">{note}</small>}
             </span>
             {optionStats(stat, scope ?? basis, source, games !== undefined && mean === undefined)}
@@ -1093,7 +1100,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         {briefActive && <div className="guide-stage-brief" aria-live="polite">
           {quickEntry && <p><b>开局</b>{displayTraitNames(quickEntry)}</p>}
           {quickAction && quickAction !== quickEntry && <p data-board-action={showBoardAction || undefined}>
-            <b>{shownLevel} 级</b><span>{displayTraitNames(quickAction)}</span>{showBoardAction && editCopy}
+            <b>运营</b><span>{displayTraitNames(quickAction)}</span>{showBoardAction && editCopy}
           </p>}
           {nextAlternative && nextAlternative !== quickAction && <p><b>后续</b>{displayTraitNames(nextAlternative)}</p>}
           {isVariantSystem && firstMainBoard && firstMainBoard.id !== team.id && <p><b>变种</b>{selectedBoardLabel}
@@ -1144,6 +1151,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
           <div className="read-board"><Board data={boardData} {...doorLayout} readOnly
             targeting={null} selectedId={null} onCell={() => {}} /></div>
         </details>}
+        {detailView && stageComparison}
         {nextStageCard}
         {boardFields?.stageBoards && <section className="owner-guide-stage-preview" aria-label="过渡盘草稿预览">
           <h4>过渡盘草稿</h4>
@@ -1153,8 +1161,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
               targeting={null} selectedId={null} onCell={() => {}} />
           </details>) : <p>当前主线无过渡盘。</p>}
         </section>}
-        {detailView && renderPromotionComparison()}
-        {stageComparison}
+        {detailView ? renderPromotionComparison() : stageComparison}
         {flexPreview && <div className="guide-flex-slot" aria-label="灵活位">
           <strong className="guide-flex-label">{showFlex ? "替换预览" : "灵活位"}</strong>
           <span className="guide-flex-swap">

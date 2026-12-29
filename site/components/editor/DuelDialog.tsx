@@ -11,6 +11,7 @@ import { usedPopulation } from "@/domain/team";
 import type { Piece, Team } from "@/domain/types";
 import { sameEdition } from "@/domain/version-updates";
 import { MatrixDialog } from "../MatrixDetails";
+import { boardDetailName } from "@/domain/board-label";
 import { GameIconImage } from "../GameIconImage";
 import { DuelField } from "./DuelField";
 import { DuelTip, duelName as name, useDuelPlayback } from "./DuelPlayback";
@@ -33,9 +34,10 @@ const sideName = { enemy: "敌方", ally: "我方" };
 const preferred = (board: Board) => [...board.pieces].sort((a, b) =>
   Number(board.title.includes(name(b))) - Number(board.title.includes(name(a))) ||
   b.items.length - a.items.length || b.position - a.position)[0];
-const rowLabel = (board: Board) => [board.title, board.name].filter(Boolean).join(" · ");
-const levelLabel = (board: CompareBoard) => /^[一二三四五六七八九十0-9]+(级|人口)/.test(board.name) ?
-  board.name : board.level + " 级 · " + board.name;
+const rowLabel = (board: Board, label = board) =>
+  [label.title, boardDetailName(label.name, usedPopulation(board.pieces), label.title)].filter(Boolean).join(" · ");
+const levelLabel = (board: CompareBoard) => !boardDetailName(board.name, board.level, board.title) ? board.level + " 级" :
+  /^[一二三四五六七八九十0-9]+(级|人口)/.test(board.name) ? board.name : board.level + " 级 · " + board.name;
 
 function Portrait({ piece }: { piece: Piece }) {
   return <GameIconImage className="duel-icon" src={unitMap.get(piece.unitId)?.image} alt="" width={40} height={40} />;
@@ -50,6 +52,10 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
     return { ally, enemy };
   });
   const [positions, setPositions] = useState({ ally: base.ally.pieces, enemy: base.enemy.pieces });
+  // A transferred board has a single editor title. Only split an exact public
+  // title + variant match, leaving custom names, flex swaps and stages intact.
+  const source = base.ally.id === draft.id ? boards.find(b => b.title + " · " + b.name === draft.title) : undefined;
+  const labels = { ally: rowLabel(base.ally, source), enemy: rowLabel(base.enemy) };
   const [side, setSide] = useState<DuelSide>("enemy");
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
@@ -63,6 +69,7 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
   const trial = previous?.trial;
   const current = boards.find(row => row.id === base[side].id);
   const variants = boards.filter(b => b.guide === current?.guide);
+  const canSwitchVariant = variants.length > 1;
   const options = useMemo(() => comparisonChoices(boards, unitMap, query, { selectedId: current?.id })
     .map(({ board }) => board), [boards, current, query]);
   const matchesCurrent = !!current && options.includes(current);
@@ -187,11 +194,13 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
       <div className="duel-list">
         {options.map(board =>
           <button type="button" key={board.id} aria-pressed={current === board} onClick={() => choose(board)}>
-            <Portrait piece={preferred(board)} /><span><strong>{board.title}</strong><small>{levelLabel(board)}</small></span>
+            <Portrait piece={preferred(board)} /><span><strong>{board.title}</strong>
+              {(board !== current || !canSwitchVariant) && <small>{levelLabel(board)}</small>}
+            </span>
           </button>)}
         {!options.length && <p role="status">没有匹配阵容，已保留当前棋盘</p>}
       </div>
-      {variants.length > 0 && <select className="duel-variant" aria-label={sideName[side] + "棋盘"}
+      {canSwitchVariant && <select className="duel-variant" aria-label={sideName[side] + "棋盘"}
         value={matchesCurrent ? base[side].id : ""} disabled={!matchesCurrent}
         onChange={event => {
           const board = variants.find(b => b.id === event.target.value);
@@ -208,17 +217,18 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
           choose(draft);
         }}>用编辑器当前盘</button>}
       <div className="duel-own">
-        <strong>我方 · {base.ally.title}</strong>
+        <strong>我方棋子</strong>
         <div>{positions.ally.map(piece =>
           <button type="button" key={piece.instanceId} title={name(piece)}
-            aria-label={"查看" + name(piece)} onClick={() => { startSpell(); setSelected("ally:" + piece.instanceId); }}>
+            aria-label={"查看" + name(piece)} aria-pressed={focused === "ally:" + piece.instanceId}
+            onClick={() => { startSpell(); setSelected("ally:" + piece.instanceId); }}>
             <Portrait piece={piece} />
           </button>)}</div>
       </div>
     </section>
     <section className="duel-stage">
       {sides.map(s => <div className={"duel-side duel-" + s} key={s}>
-        <b title={rowLabel(base[s])}>{sideName[s]} · {rowLabel(base[s])}</b>
+        <b title={labels[s]}>{sideName[s]} · {labels[s]}</b>
         <small>{usedPopulation(positions[s])} 人口</small>
         <button type="button" aria-label={"左右镜像" + sideName[s]} onClick={() => {
           edit("镜像");
@@ -303,14 +313,14 @@ function Matchup({ boards, team, selectedId }: Omit<Props, "onClose"> & { boards
           <span><Portrait piece={source} />{name(source)}</span>
           <b>{single || "–"}</b><b>{tied || "–"}</b>
         </button>)}
-        {incoming.length > 0 && <div className="duel-incoming" aria-live="polite">
-          <strong>瞄准{name(unit)}的敌人</strong>
-          {[false, true].map(tied => {
-            const names = incoming.filter(row => (row.targets.length > 1) === tied).map(row => name(row.source));
-            return names.length ? <span key={String(tied)}>{tied ? "并列候选" : "单独锁定"}　{names.join("、")}</span> : null;
-          })}
-        </div>}
       </div>
+      {incoming.length > 0 && <div className="duel-incoming" aria-live="polite">
+        <strong>瞄准{name(unit)}的敌人</strong>
+        {[false, true].map(tied => {
+          const names = incoming.filter(row => (row.targets.length > 1) === tied).map(row => name(row.source));
+          return names.length ? <span key={String(tied)}>{tied ? "并列候选" : "单独锁定"}　{names.join("、")}</span> : null;
+        })}
+      </div>}
       <div className="duel-legend"><span>我方候选</span><span>敌方候选</span></div>
       <div className="duel-actions">
         <button type="button" className="btn secondary sm" aria-pressed={only} onClick={() => setOnly(!only)}>只看选中棋子</button>

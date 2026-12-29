@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import type { BoardInstrumentId, Piece, Season, Team, Unit } from "@/domain/types";
 import { itemMap, season, unitLabel, unitMap } from "@/data";
 import { boardInstruments, boardReadbackCell } from "@/domain/board-instruments";
+import { compactBoardNames } from "@/domain/board-label";
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -20,7 +21,6 @@ import { Stars } from "./Glyphs";
 
 const ROWS = [0, 1, 2, 3];
 const COLUMNS = [0, 1, 2, 3, 4, 5, 6];
-const compactNames: Record<string, string> = { "renata-glasc": "烈娜塔", "nunu-willump": "努努", vladimir: "吸血鬼" };
 // 几何来自 domain/board-layout.ts（网页与导出图共用），这里只换算成百分比。
 const CELL_STYLE = Array.from({ length: 28 }, (_, position) => {
   const point = hexPosition(position);
@@ -199,7 +199,7 @@ export const Board = memo(function Board({
               const items = piece?.items.map((id) => itemsById.get(id)) ?? [];
               const name = unit ? unitLabel(unit).base : "";
               const narrow = unit && name.length === 4 ? narrowLabel?.(unit) : undefined;
-              const compact = unit && (compactNames[unit.id] ?? narrow);
+              const compact = unit && (compactBoardNames[unit.id] ?? narrow);
               const isSelected = piece ? piece.instanceId === selectedId : !!instrument && selectedInstrument?.id === instrument.id;
               const occupantLabel = unit
                 ? `${unit.name} ${piece!.stars}星${items.length ? ` 装备：${items.map((item) => item?.name ?? "").join("、")}` : ""}`

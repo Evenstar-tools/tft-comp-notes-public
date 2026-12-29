@@ -12,6 +12,7 @@ import { equipmentLabel } from "@/domain/guide-equipment";
 import { guideConditionName } from "@/domain/guide-equipment-conditions";
 import { boardLevel, guideActionSummary, guideBoardName, guideLink } from "@/domain/guide-reading";
 import { boardTitle } from "@/domain/guide-families";
+import { boardDetailName } from "@/domain/board-label";
 import { compTiers, type OverviewTiersByBoard } from "@/domain/comp-overview";
 import { exactGuideUnits, guideSearchKey, guideWearerQuery, splitGuideConditions } from "@/domain/guide-search";
 import { inventoryItemKey, inventoryLimit as maximum, selectableGear, type GearSlot } from "@/domain/gear-planner";
@@ -69,10 +70,13 @@ function Result({ result, artifact, items, from, count, tier }: {
 }) {
   const {section,team,fit,options,use,required,next,kind} = result;
   const key = "build-" + team.id;
-  const title = boardTitle(section, team);
+  const fullTitle = boardTitle(section, team);
+  // A non-primary board can append its entire stage name to the guide title.
+  // Keep the stage on the level line, but retain dedicated carry names.
+  const title = fullTitle.startsWith(section.title + " · ") ? section.title : fullTitle;
   const ranking = compTiers.find(row => row.id === tier);
   const population = boardLevel(section, team);
-  const stage = guideBoardName(team).replace(/^[一二三四五六七八九十\d]+(?:级|人口)\s*·?\s*/, "").trim();
+  const stage = team.ownerBoardTitle || boardDetailName(guideBoardName(team), population, title);
   const holders = fit ? [fit,...options.filter(o => o !== fit)] : [];
   const unit = fit?.member.unit ?? use.ready[0]?.member.unit ?? use.crafted[0]?.member.unit ?? use.partial[0]?.slot.member.unit;
   const description = guideActionSummary(result.opening, 57);
@@ -87,7 +91,7 @@ function Result({ result, artifact, items, from, count, tier }: {
   return <article className="pick-result" id={"guide-card-" + key}>
     <a className="pick-target" data-home-board={team.id} href={guideLink(section, team.id, homeGuideReturn(from, key, team.id))}>
       {unit?.image && <Image unoptimized src={smallPortrait(unit.image)} alt="" className={"guide-piece-portrait cost-" + unit.cost} width={38} height={38}/>}
-      <span><strong>{title}</strong><small>{ranking && <b className="pick-tier" data-tier={tier}>{ranking.label} · </b>}{population} 级 · {kind}{stage && stage !== "成型" && !title.includes(stage) ? " · " + stage : ""}</small></span>
+      <span><strong>{title}</strong><small>{ranking && <b className="pick-tier" data-tier={tier}>{ranking.label} · </b>}{population} 级 · {kind}{stage && stage !== "成型" && stage !== kind && stage !== title ? " · " + stage : ""}</small></span>
       <b data-full={ready === count && (!artifact || result.confidence > 1) && !required.length && tier !== "trap"}>
         {artifact && count === 1 ? evidence : <>
           {ready ? "可用 " + ready + "/" + count : "待合 " + use.partial.length + "/" + count}
@@ -98,27 +102,28 @@ function Result({ result, artifact, items, from, count, tier }: {
     </a>
     {artifact && <div className="pick-holders">
       {count > 1 && <small>{evidence}</small>}
-      {holders.slice(0,3).map((h,index) => <div key={h.member.piece.instanceId}>
-        <ItemIcon item={artifact} size={21}/>
-        <span>{index ? "也可看 " : ""}{h.member.unit.name}
+      {holders.slice(0,3).map(h => <div key={h.member.piece.instanceId}>
+        {h.member.unit.image && <Image unoptimized src={smallPortrait(h.member.unit.image)} alt=""
+          className={"guide-piece-portrait cost-" + h.member.unit.cost} width={25} height={25}/>}
+        <span>{h.member.unit.name}
           {h.replaced ? " · 换下" + equipmentLabel(h.replaced.item) : h.source === "worn" ? " · 已佩戴" :
             h.member.piece.items.length === 3 ? " · 需腾一格" : " · 有空位"}</span>
         {sample(h)}
       </div>)}
       {!fit && <p>攻略未指定携带者</p>}
     </div>}
-    {!!use.ready.length && <p><b>已备</b>{slotSummary(use.ready)}</p>}
-    {!!use.crafted.length && <p><b>可合</b>{slotSummary(use.crafted)}</p>}
+    {!!use.ready.length && <p><b>已备</b><span>{slotSummary(use.ready)}</span></p>}
+    {!!use.crafted.length && <p><b>可合</b><span>{slotSummary(use.crafted)}</span></p>}
     {use.partial.map(({slot, missing}, i) => {
       const held = items.get(slot.parts[0] === missing ? slot.parts[1] : slot.parts[0])!;
       const need = items.get(missing)!;
-      return <p key={i}><b>待合</b><ItemIcon item={held} size={18}/>{held.name} → {slot.member.unit.name} · {equipmentLabel(slot.item)}<span className="pick-lacks">（缺{need.name}）</span></p>;
+      return <p key={i}><b>待合</b><span><ItemIcon item={held} size={18}/>{held.name} → {slot.member.unit.name} · {equipmentLabel(slot.item)}<span className="pick-lacks">（缺{need.name}）</span></span></p>;
     })}
-    {missing && <p><b>再拿</b><ItemIcon item={missing} size={18}/>{missing.name}</p>}
-    {!!use.unused.length && <p className="pick-note"><b>多余</b>{use.unused.map(id=>items.get(id)?.name).join("、")}</p>}
-    {!!required.length && <p className="pick-required"><b>还需</b>{required.map(group => group.map(guideConditionName).join("或")).join("、")}</p>}
-    {description && !action.includes(description) && <p className="pick-note"><b>思路</b>{description}</p>}
-    {action && <p className="pick-note pick-action"><b>节奏</b>{action}</p>}
+    {missing && <p><b>再拿</b><span><ItemIcon item={missing} size={18}/>{missing.name}</span></p>}
+    {!!use.unused.length && <p className="pick-note"><b>多余</b><span>{use.unused.map(id=>items.get(id)?.name).join("、")}</span></p>}
+    {!!required.length && <p className="pick-required"><b>还需</b><span>{required.map(group => group.map(guideConditionName).join("或")).join("、")}</span></p>}
+    {description && !action.includes(description) && <p className="pick-note"><b>思路</b><span>{description}</span></p>}
+    {action && <p className="pick-note pick-action"><b>节奏</b><span>{action}</span></p>}
   </article>;
 }
 
@@ -269,19 +274,19 @@ export default function GearPlanner({ season, entries, heroEntries, value, focus
             </button>;
           })}
         </div> : <>
-          <div className="pick-row">
+          <div className="pick-row pick-filters">
             <h3 aria-live="polite">{artifact ? "神器定阵" : "适配阵容"} <small>{loading ? "核对中" : results.length + " 套"}</small></h3>
             <input ref={unitInput} type="search" placeholder="筛阵容、棋子" aria-label="筛选适配阵容" value={focus} maxLength={36}
               onChange={e => refine(e.target.value)}/>
+            {hero && !!wearable.length && <div className="pick-worn" role="group" aria-label={hero.name + "装备筛选"}>
+              <button type="button" aria-pressed={!wearer} onClick={() => refine(wearer?.unit ?? focus)}>{hero.name}在场</button>
+              {wearable.map(item => <button key={item.id} type="button"
+                aria-pressed={!!wearer && terms(item).some(term => guideSearchKey(term) === guideSearchKey(wearer.item))}
+                onClick={() => refine((wearer?.unit ?? focus.trim()) + "携带" + equipmentLabel(item))}>
+                <ItemIcon item={item} size={19} />实戴{equipmentLabel(item)}
+              </button>)}
+            </div>}
           </div>
-          {hero && !!wearable.length && <div className="pick-worn" role="group" aria-label={hero.name + "装备筛选"}>
-            <button type="button" aria-pressed={!wearer} onClick={() => refine(wearer?.unit ?? focus)}>{hero.name}在场</button>
-            {wearable.map(item => <button key={item.id} type="button"
-              aria-pressed={!!wearer && terms(item).some(term => guideSearchKey(term) === guideSearchKey(wearer.item))}
-              onClick={() => refine((wearer?.unit ?? focus.trim()) + "携带" + equipmentLabel(item))}>
-              <ItemIcon item={item} size={19} />实戴{equipmentLabel(item)}
-            </button>)}
-          </div>}
           {artifact && <p className="pick-caption"><a href={itemLink(artifact.id)}>{artifact.name} ↗</a>
             {failed ? <> 携带者战绩未加载 <button type="button" onClick={retry}>重试</button></> :
               loading ? " 正在读取携带者战绩…" : stats.length ?

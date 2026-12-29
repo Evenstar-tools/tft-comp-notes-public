@@ -1354,7 +1354,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const archiveLink = <a className="text-link" href={homeLink("regular", nextSelections("regular"), "category")}
     onClick={event => changeView(event, "regular", "category")}>查看全部攻略</a>;
   const emptyState = inlineLookupErrored ? null : queryIssue ? <p className="empty-inline" role="status">{queryIssue}</p> :
-    <div className="empty-inline quick-condition-empty"><p>{needle || hasFilter
+    <div className="empty-inline quick-condition-empty home-guide-empty"><p role="status">{needle || hasFilter
     ? recommended ? "没有匹配的本版推荐" : ranked ? "当前条件下没有可对照的体系战绩" : "没有匹配的阵容"
     : ranked ? "暂无可对照的体系战绩" : "暂无已发布阵容"}</p>
     {relaxed.map(({ term, rest, count }) => <button key={term} type="button" onClick={() => {
@@ -1363,6 +1363,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       changeQuery(next);
     }}>去掉「{term}」可看 {count} 套</button>)}
     {needle && !relaxed.length && <>
+      {!selectedGear && <button type="button" onClick={() => {
+        searchInput.current?.focus();
+        searchInput.current?.select();
+      }}>修改搜索</button>}
       <a className="text-link" href="/?sort=category">查全部攻略</a>
       <a className="text-link" href={"/heroes?" + new URLSearchParams({ q: needle })}>看相关资料</a>
     </>}
@@ -1754,6 +1758,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const styleOptions = <select aria-label="按打法筛选" value={styleKey} onChange={event => choose({ style: styles.get(event.target.value) ?? "" })}>
     <option value="">全部</option>{Array.from(styles, ([key, tag]) => <option key={key} value={key}>{tag}</option>)}
   </select>;
+  const costOptions = !showTiers && costs.length > 0 && <select aria-label="按主C费用筛选" value={cost}
+    onChange={event => choose({ cost: Number(event.target.value) })}>
+    <option value={0}>全部</option>{costs.map(gold => <option key={gold} value={gold}>{gold} 费</option>)}
+  </select>;
   const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
@@ -1783,7 +1791,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </nav>
       </div>
       {!showingOverview && !gearPlan && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
-        <div className="gear-search-row">
+        <div className="gear-search-row" data-long-query={!selectedGear && needle.length > 4 || undefined}>
         <div className="guide-search-field" data-equipment={selectedGear ? true : undefined}>
           {!selectedGear && <Search className="home-search-icon" size={16} aria-hidden />}
           {selectedGear && <button className="home-gear-chip" type="button" aria-label={"移除" + selectedGear.name}
@@ -1802,7 +1810,6 @@ export function GuideList({ index, template, season = currentSeason, initial = {
             onCompositionStart={() => { homeComposingRef.current = true; setHomeComposing(true); }}
             onCompositionEnd={() => { homeComposingRef.current = false; setHomeComposing(false); }}
             onChange={event => changeSearchField(event.target.value)} />
-          {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
           <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}
         </div>
@@ -1813,6 +1820,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         {styles.size > 0 && <label className="home-style-select">
           <span aria-hidden>打法</span>
           {styleOptions}
+        </label>}
+        {recommendationTab && costOptions && <label className="home-style-select home-cost-select">
+          <span aria-hidden>主C费用</span>{costOptions}
         </label>}
         {(showTiers || costs.length > 0 || styles.size > 0 || buckets.length > 0) && <details ref={filterPanel} className="guide-extra-filters" open={filtersOpen}>
           <summary onClick={event => { event.preventDefault(); setFiltersOpen(!filtersOpen); }}>
@@ -1832,12 +1842,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
                 {tierOrder.map(value => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>}
-            {!showTiers && costs.length > 0 && <label className="guide-filter-field">
-              <span>主C费用</span>
-              <select aria-label="按主C费用筛选" value={cost} onChange={event => choose({ cost: Number(event.target.value) })}>
-                <option value={0}>全部</option>{costs.map(gold => <option key={gold} value={gold}>{gold} 费</option>)}
-              </select>
-            </label>}
+            {costOptions && <label className="guide-filter-field"><span>主C费用</span>{costOptions}</label>}
             <footer className="guide-filter-sheet-actions">
               {(activeRating || hasFilter) && <button type="button" onClick={clearHomeFilters}>重置</button>}
               <button type="button" onClick={closeFilters}>收起</button>
@@ -1847,7 +1852,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </details>}
         {(hasUnitQuery || filterChips.length > 0 || canClearFilters || (!ranked && needle && displayedCount > 0) ||
           modeSwitch || undoQuery?.next === needle || (!selectedGear && conditions.length>1)) && <div className="guide-filter-chips">
-          {modeSwitch && <button className="guide-filter-chip" type="button" onClick={() => changeQuery(modeSwitch.query)}>{modeSwitch.mode} · {modeSwitch.label}</button>}
+          {modeSwitch && <button className="guide-filter-chip" type="button" title={modeSwitch.mode} onClick={() => changeQuery(modeSwitch.query)}>{modeSwitch.label}</button>}
           {undoQuery?.next === needle && <button className="guide-filter-chip" type="button" onClick={() => {
             changeQuery(undoQuery.previous);
             setUndoQuery(undefined);
@@ -1860,6 +1865,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           {filterChips.map(chip => <button key={chip.id} type="button" className="guide-filter-chip" aria-label={"移除" + chip.text} onClick={chip.remove}>{chip.text} <span aria-hidden="true">×</span></button>)}
           {!ranked && displayedCount > 0 && <span className="guide-result-count" aria-hidden="true">{displayedCount} 套阵容</span>}
           {canClearFilters && <button type="button" className="guide-filter-clear" onClick={clearHomeFilters}>清除筛选</button>}
+          {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
         </div>}
       </div>}
     </div>

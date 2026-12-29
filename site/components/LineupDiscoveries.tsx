@@ -21,7 +21,7 @@ function Face({ unit }: { unit?: Unit }) {
 
 function SampleMean({ title, sample }: { title: string; sample: ScoutSample | null }) {
   return <span className="ld-score">
-    <small>{title}均名</small>
+    <small className="ld-local-label">{title}均名</small>
     <b>{sample?.mean?.toFixed(2) ?? "—"}</b>
     {sample && <small>{formatGameCount(sample.games)} 场</small>}
   </span>;
@@ -65,10 +65,10 @@ function Evidence({ row, season, units }: { row: LineupClue; season: Season; uni
   return <div className="ld-evidence">
     <div className="ld-left">
       <div className="ld-title">
-        <h4>{row.guide ? "换人与羁绊" : "新阵容"}</h4>
-        {row.guideUrl && <External href={row.guideUrl} label={"原攻略 · " + row.guide} />}
+        <h4>{row.guide ? "变阵分析" : "新阵容"}</h4>
+        {row.guideUrl && <External href={row.guideUrl} label="原攻略" />}
       </div>
-      <p>{row.change}</p>
+      {row.kind === "new" && <p>{row.change}</p>}
       <p className="ld-muted"><strong>{row.verdict}</strong>　{row.note}</p>
       {changes.length > 0 && <p className="ld-traits">天然羁绊　{changes.join(" · ")}</p>}
       <table>
@@ -120,7 +120,7 @@ export default function LineupDiscoveries({ season, sections }: { season: Season
   if (patch.build !== snapshot.build || !rows.length) return null;
   const groups = [["all", "全部"], ["new", "新阵容"], ["variant", "变阵"]];
   const visible = rows.filter(r => filter === "all" || filter === r.kind);
-  return <section id="lineup-discoveries" className="ld" aria-label="阵容发现">
+  return <section id="lineup-discoveries" className="ld" aria-label="阵容发现" data-filter={filter}>
     <header className="ld-title">
       <h3>阵容发现</h3>
       <div className="ld-toggles">
@@ -130,16 +130,25 @@ export default function LineupDiscoveries({ season, sections }: { season: Season
       <small>{snapshot.patch} · {snapshot.asOf.slice(5)} 北京时间</small>
       <small className="ld-scope">钻石以上 · {filter !== "new" && "原盘与变阵同级，"}核心不限人口</small>
     </header>
+    {visible.length > 0 && <div className="ld-columns" aria-hidden="true">
+      <span>阵容与换人</span><span>上场棋子</span><span>近 3 天宗师以上</span>
+      <span className="ld-samples">
+        {filter !== "new" && <span>原盘均名</span>}
+        <span>{filter === "all" ? "本盘" : filter === "new" ? "固定盘" : "变阵"}均名</span>
+        <span>核心均名</span>
+      </span>
+    </div>}
     {visible.map(row => <div className="ld-entry" key={row.id}>
       <button type="button" className="ld-head" aria-expanded={active === row.id} ref={active === row.id ? activeHead : null}
         onClick={() => select(active === row.id ? "" : row.id)}>
         <span className="ld-kind">{row.kind === "new" ? "新阵容" : "变阵"}</span>
         <span className="ld-name"><b>{row.guide || row.name}</b>
-          <small>{row.level} 级 · {row.kind === "new" ? row.roster.join("、") : row.change}</small>
+          <small>{row.level} 级 · {(row.kind === "new" ? row.roster.join("、") : row.change)
+            .split(/(?<=[、，])/).map((part, index) => <span key={index}>{part}</span>)}</small>
         </span>
         <span className="ld-roster">{row.examples[0].units.map(u =>
           <span key={u.id} className={row.into.includes(u.name) ? "ld-added" : ""}><Face unit={units.get(u.id)} /></span>)}</span>
-        <span className="ld-recent">3 天内 {row.recent.playerCount} 人<small>宗师以上</small></span>
+        <span className="ld-recent"><span className="ld-local-label">3 天内 </span>{row.recent.playerCount} 人<small className="ld-local-label">宗师以上</small></span>
         <span className="ld-samples">
           {row.kind === "variant" && <SampleMean title="原盘" sample={row.stats.original} />}
           <SampleMean title={row.kind === "variant" ? "变阵" : "固定盘"} sample={row.stats.variant} />

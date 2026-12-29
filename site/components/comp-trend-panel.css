@@ -113,6 +113,7 @@
 .trend-plot, .trend-legend { min-width: 0; }
 .trend-legend { border-left: 1px solid var(--line); padding-inline-start: 18px; }
 .trend-sample-note { color: var(--muted); font-size: .84rem; padding-block: 7px 3px; }
+.trend-sample-note > :is(details, button), .trend-snapshot-time { display: none; }
 .trend-plot-header, .trend-presets, .trend-picker :is(header, footer, label) {
   display: flex;
   align-items: center;
@@ -188,6 +189,19 @@
 .trend-picker footer button:last-child { margin-left: auto; color: var(--panel); background: var(--accent); }
 .trend-picker :is(header, footer) button { color: var(--accent); min-height: 38px; border: 1px solid var(--line); border-radius: 5px; padding: 0 10px; }
 .trend-picker button:disabled { opacity: .55; cursor: default; }
+@media (min-width: 900px) {
+  .trend-picker { width: min(850px, calc(100vw - 48px)); }
+  .trend-picker > div { height: min(708px, 100dvh - 60px); gap: 12px; }
+  .trend-picker .trend-tabs { gap: 6px; }
+  .trend-picker .trend-tabs button { flex: none; padding-inline: 16px; }
+  .trend-picker ul:has(> li:nth-child(2)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: 24px;
+  }
+  .trend-picker label { height: 100%; padding-inline: 5px; }
+}
 .trend-canvas { position: relative; height: 300px; }
 .trend-canvas[data-dense=true] { height: 436px; }
 .trend-canvas svg { display: block; touch-action: pan-y; cursor: crosshair; }
@@ -254,6 +268,49 @@
   .trend-comparison[data-single=true] .trend-grid {
     grid-template-columns: minmax(0, 1fr) repeat(5, minmax(3.6rem, 10%)) 4rem 16px;
   }
+  .trend-comparison[data-single=true][data-chart=false] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 0;
+  }
+  .trend-comparison[data-single=true][data-chart=false] .trend-plot { display: none; }
+  .trend-comparison[data-single=true][data-chart=false] .trend-legend { border: 0; padding: 0; }
+  .trend-comparison[data-single=true][data-chart=false] .trend-grid {
+    grid-template-columns: minmax(0, 1fr) repeat(5, 11.5%) 8% 16px;
+    padding-inline: 10px;
+  }
+  .trend-comparison[data-single=true][data-chart=false] .trend-name strong { color: var(--text); }
+  .trend-comparison[data-single=true][data-chart=false] .trend-sample-note details {
+    display: block;
+    position: relative;
+  }
+  .trend-sample-note .trend-score-rule > div { width: 24rem; }
+  .trend-comparison[data-single=true] .trend-sample-note {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 8px;
+    min-height: 42px;
+  }
+  .trend-sample-note > button {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 38px;
+    color: var(--accent);
+    padding-inline: 6px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .trend-sample-note > button[aria-expanded=true] svg { transform: rotate(180deg); }
+  .trend-comparison[data-single=true] .trend-history-scroll { display: none; }
+  .trend-comparison[data-single=true] .trend-snapshot-time {
+    display: flex;
+    gap: 20px;
+    margin-inline-end: auto;
+    color: var(--muted);
+  }
+  .trend-comparison[data-single=true] .trend-history-links { padding-inline: 8px; }
   .trend-secondary { display: block; }
 }
 .trend-list > li { border-top: 1px solid var(--line); scroll-margin-block: calc(var(--masthead-height) + 12px) 8px; }
@@ -295,11 +352,11 @@
 .trend-history :is(td, th) { font-weight: 450; padding: 5px 0; }
 .trend-history th { color: var(--muted); }
 .trend-history tr > :first-child { text-align: start; }
-.trend-history time { display: inline-block; width: 3em; }
+.trend-history table time { display: inline-block; width: 3em; }
 .trend-history tr[data-prior="true"] { background: var(--raised); }
 .trend-history thead { position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--line); }
 .trend-history [data-active="true"] { color: var(--accent); font-weight: 670; }
-.trend-history > div:last-child { display: flex; align-items: center; justify-content: flex-end; min-height: 40px; gap: 16px; font-size: .875rem; }
+.trend-history-links { display: flex; align-items: center; justify-content: flex-end; min-height: 40px; gap: 16px; font-size: .875rem; }
 .comp-trend-footer { align-items: start; position: relative; border-top: 1px solid var(--line); }
 .comp-trend-sources { margin-inline-start: auto; gap: 14px; color: var(--muted); font-size: .8125rem; }
 .comp-trend-panel summary { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; cursor: pointer; list-style: none; }
