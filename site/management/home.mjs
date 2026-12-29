@@ -7,13 +7,14 @@ const blank={introTitle:"",intro:"",blocks:["intro","recommendations"]};
 const sentence=n=>z.string().max(n).trim().refine(t=>!/[<>]|https?:\/\/|[\x00-\x09\x0b-\x1f]/i.test(t));
 const order=z.number().int().min(1).max(500);
 const fieldsSchema=z.strictObject({
+  bannerTitle:sentence(24).optional(), cardTitles:z.record(z.uuid(),sentence(32)).optional(),
   introTitle:sentence(120),intro:sentence(1800),
   blocks:z.union([z.tuple([z.literal("intro"),z.literal("recommendations")]),z.tuple([z.literal("recommendations"),z.literal("intro")])]),
   cardNotes:z.record(z.uuid(),sentence(240)).optional(),
   tierConditions:z.record(z.uuid(),sentence(18)).optional(),
   tierPlacements:z.record(z.uuid(),z.strictObject({tier:z.enum(["t0","t1","t2","trap","hero-augment","unranked"]),position:order.optional()})).optional(),
   recommendations:z.array(z.strictObject({teamId:z.uuid(),sectionId:z.string().max(100),
-    override:z.enum(["pin","include","exclude"]),group:z.enum(["featured","fast8","fast9","reroll","heroAugment"]).optional(),
+    override:z.enum(["pin","include","exclude"]).optional(),group:z.enum(["featured","fast8","fast9","reroll","heroAugment"]).optional(),
     tier:z.enum(["OP","S+","S","S-","A+","A","A-","B","C"]).optional(),position:order.optional(),
     timing:sentence(240).optional(),upgrade:sentence(240).optional()})).max(260).optional()
 });
@@ -27,7 +28,7 @@ export function validateHome(input,boards,tiers){
     if(r.position>({featured:9,heroAugment:2}[r.group]??8))throw new Problem(400,"这个推荐位置超出了分组上限。");
     seen.add(r.teamId);
   }
-  if(Object.keys(f.cardNotes??{}).some(k=>!ids.has(k))||
+  if(Object.keys(f.cardTitles??{}).some(k=>!ids.has(k))||Object.keys(f.cardNotes??{}).some(k=>!ids.has(k))||
     Object.keys(f.tierConditions??{}).some(k=>!tiers.some(([id])=>id===k))||
     Object.keys(f.tierPlacements??{}).some(k=>!tiers.some(([,id])=>id===k)))
     throw new Problem(409,"首页名单已变化，请重新核对棋盘和梯队。");

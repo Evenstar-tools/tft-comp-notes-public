@@ -44,9 +44,11 @@ test("private seed, first publication, simultaneous sample completion and home h
   assert.equal((await read()).boards[b.id].created.copy.p_alt,"优先做防装");
   const list=await createdList(db);
   const home=(action,revision,fields,target)=>saveHome(db,{revision,action,operation:crypto.randomUUID(),fields,target},list,[]);
-  const fields={introTitle:"本周阵容",intro:"开局拿反曲弓",blocks:["recommendations","intro"],cardNotes:{[b.id]:"合羊刀"}};
+  const fields={bannerTitle:"本版阵容",cardTitles:{[b.id]:"八级变阵"},introTitle:"本周阵容",intro:"开局拿反曲弓",blocks:["recommendations","intro"],cardNotes:{[b.id]:"合羊刀"}};
   await assert.rejects(home("publish",0,{...fields,untrusted:"x"}),e=>e.status===400);
   await assert.rejects(home("publish",0,{...fields,cardNotes:{[crypto.randomUUID()]:"x"}}));
+  await assert.rejects(home("draft",0,{...fields,cardTitles:{[crypto.randomUUID()]:"旧棋盘"}}),e=>e.status===409);
+  await assert.rejects(home("publish",0,{...fields,bannerTitle:"<i>标题</i>"}),e=>e.status===400);
   await home("draft",0,fields);
   assert.equal((await read()).home,undefined);
   assert.ok((await homeState(db)).draft);

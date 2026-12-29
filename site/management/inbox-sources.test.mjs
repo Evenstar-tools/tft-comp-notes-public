@@ -78,6 +78,9 @@ test("公开发现跨来源复用编号，去重，拒绝非公开证据和外�
   const [item, extra] = inboxSources(discoveries(result, result), config);
   assert.equal(extra, undefined);
   assert.equal(item.id, study.id);
+  const [unknown] = inboxSources(discoveries({...result,firstDetected:undefined}),config);
+  assert.doesNotMatch(unknown.proof,/首次发现/);
+  assert.match(unknown.proof,/最早战绩/);
   assert.equal(item.saved, "2026-01-05 20:00");
   assert.deepEqual(item.roster, ["one", "two"]);
   assert.equal(item.target, "");
@@ -104,6 +107,9 @@ test("趋势从同构建同口径最近有线索的批次取值，保留首次�
   assert.equal(item.target, "/guides/example?team=demo");
   assert.equal(item.saved, saved);
   assert.match(item.proof, /首次发现 2026-01-03/);
+  const older = {...archive,batches:[...archive.batches,{...batch,id:"prior",capturedAt:"2025-12-23T12:00:00Z"}],
+    discoveries:[...archive.discoveries,{...event,batchId:"prior"}]};
+  assert.match(inboxSources(older,config)[0].proof,/首次发现 2025-12-23/);
   assert.match(item.proof, /180 场/);
   assert.ok(item.proof.includes(archive.sourceUrl));
   assert.throws(() => inboxSources(archive, { ...config, build: "other" }), /构建/);

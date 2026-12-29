@@ -95,7 +95,8 @@ export async function refreshTopics(db,source,get=fetch,now=Date.now()){
   const tasks=[];
   if(trend&&due("trend",Date.parse(at)))tasks.push(async()=>{
     const raw=await published("comp-trends",get);
-    const config={edition:patch.seasonId,build:patch.build,names:{}};
+    const config=await source("authoring");
+    if (config.edition!==patch.seasonId || config.build!==patch.build) throw Error("cohort");
     const docs=recentTrendTopics(raw,config,trend);
     await recordBatch(db,config,"trend",at,docs,now);
   });

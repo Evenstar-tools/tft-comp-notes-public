@@ -44,7 +44,7 @@ import { useOwnerSession } from "./OwnerSession";
 import { OwnerEditBar, OwnerEditFlag, OwnerInlineEdit, OwnerPageDrawer, useOwnerPageEditor, type TierMove } from "./OwnerPageEditor";
 import { OwnerCardCopy } from "./OwnerCardCopy";
 import { applyOwnerHomeRecommendations, homeContentBlocks, setHomeRecommendationTier, type HomeFields } from "@/domain/owner-content";
-import { reorderRecommendation, type RecommendationSlot } from "./RecommendationPlacement";
+import { reorderRecommendation, type ProjectPlacements, type RecommendationChoice, type RecommendationSlot } from "./RecommendationPlacement";
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
@@ -170,11 +170,19 @@ function homeOpening(text: string, title: string, augment?: ReturnType<typeof he
   return (text.match(/^[^。！；\n]+[。！；]?/)?.[0].trim() ?? "").replace(/；$/, "。");
 }
 
-const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } = familyData;
-const familyStats = homeFamilyStats;
-const coreStats: RecommendationStats = coreData;
+export type HomeWorkspace = Pick<ReturnType<typeof useOwnerPageEditor<HomeFields>>,
+  "editing" | "busy" | "unsaved" | "conflict" | "working" | "published" | "change" | "open"> & {
+  active?: {kind: string; entry?: string};
+  releases: ReturnType<typeof useGuideReleases>;
+  family: GuideFamilySnapshot & {previous?: GuideFamilySnapshot};
+  core: RecommendationStats;
+  persist: () => Promise<void>;
+  renderPanel: (props: {choices:RecommendationChoice[];project:ProjectPlacements;tierConditionName?:string;tierMove?:TierMove}) => React.ReactNode;
+  bannerAction: React.ReactNode;
+};
 
-export function GuideList({ index, template, season = currentSeason, initial = {}, initialSearch, patch, fromItem: initialItem, checkedAt }: {
+export function GuideList({ workspace, index, template, season = currentSeason, initial = {}, initialSearch, patch, fromItem: initialItem, checkedAt }: {
+  workspace?: HomeWorkspace;
   index: string; template?: HomeGuideTemplate; season?: Season; initial?: GuideFilters;
   initialSearch?: SiteSearchResponse;
   patch?: { seasonId: string; build: string; label: string; updateId: string; effectiveAt: string; launchTransition?: boolean;
@@ -182,7 +190,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   fromItem?: string;
   checkedAt: number;
 }) {
-  const releases=useGuideReleases();
+  const liveFeed = useGuideReleases(!workspace);
+  const releases = workspace?.releases ?? liveFeed;
+  const homeFamilyStats: GuideFamilySnapshot & { previous?: GuideFamilySnapshot } = workspace?.family ?? familyData;
+  const familyStats = homeFamilyStats;
+  const coreStats: RecommendationStats = workspace?.core ?? coreData;
   const { sections, heroSections, artifactRanking, recommendations: publishedRecommendations, baseRecommendations,
     cardCopies, ownerHome, retainedHomeSelections, overview, overviewFamilies,
   } = useMemo(() => {
@@ -210,10 +222,11 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   for(const [id,tier] of liveTiers)if(tier==="unranked")delete overviewTiers[id];else overviewTiers[id]=tier;
   const overviewFeatures = overview?.featuresByBoard;
   const { session } = useOwnerSession();
-  const ownerEditor = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
+  const legacy = useOwnerPageEditor<HomeFields>(patch && session?.isOwner && session.databaseConfigured ? { home: true } : undefined);
+  const ownerEditor = workspace ? { ...workspace, enabled: true, available: true,
+    previewFields: workspace.working, persist: workspace.persist } : legacy;
   const preview = ownerEditor.previewFields;
   const [inlineCopy, setInlineCopy] = useState<string>();
-  const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict;
   const cardNotes = (ownerEditor.editing ? ownerEditor.working?.cardNotes : preview?.cardNotes) ?? ownerHome?.cardNotes;
   const tierConditions = (ownerEditor.editing ? ownerEditor.working?.tierConditions : preview?.tierConditions) ?? ownerHome?.tierConditions;
   const tierPlacements = (ownerEditor.editing ? ownerEditor.working?.tierPlacements : preview?.tierPlacements) ?? ownerHome?.tierPlacements;
@@ -235,6 +248,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const [view, setView] = useState<View>(initialView);
   const [ratingFilter, setRatingFilter] = useState(initial.rating);
   const [preference, setPreference] = useState(() => recommendationMode(initial));
+  const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict &&
+    (!workspace || preference === "auto" || view === "tier-wall" || initial.sort === "category");
   const [gearPlan, setGearPlan] = useState(initial.gear);
   const [gearUnit, setGearUnit] = useState(initial.gearUnit ?? "");
   const [query, setQuery] = useState(initial.q ?? "");
@@ -321,9 +336,9 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     return link({
       ...archiveParams(layout, targetSort, target === "hero-augments"),
       view: target === "hero-augments" ? target : undefined, q: query, category: archiveCategory,
-      rec: !ownerEditor.enabled && target === "regular" && targetSort === "recommended" && (preference !== "auto" || ratingFilter)
+      rec: (!ownerEditor.enabled || !!workspace) && target === "regular" && targetSort === "recommended" && (preference !== "auto" || ratingFilter)
         ? preference : undefined,
-      rating: !ownerEditor.editing && target === "regular" && targetSort === "recommended" && !query ? ratingFilter : undefined,
+      rating: (!ownerEditor.editing || !!workspace) && target === "regular" && targetSort === "recommended" && !query ? ratingFilter : undefined,
       style, cost: cost ? String(cost) : undefined, sort: targetSort, scope, exclude, metric, direction,
       limit: targetSort === "latest" && limit === latestExpandedLimit ? "20" : undefined,
     });
@@ -401,6 +416,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const url = new URL(home, window.location.href);
     const current = new URLSearchParams(window.location.search);
     if (current.get("ownerEdit") === "1") url.searchParams.set("ownerEdit", "1");
+    if (workspace) for (const field of ["back","at"]) {
+      const v = current.get(field);
+      if (v) url.searchParams.set(field,v);
+    }
     if (showingTrends && current.has("trend")) url.searchParams.set("trend", current.get("trend")!);
     if (url.searchParams.get("view") === "tier-wall" && current.get("layout") === "cost") url.searchParams.set("layout", "cost");
     if (homeUrl.current !== null && homeUrl.current !== home && hash.startsWith("#guide-card-")) {
@@ -590,7 +609,12 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     if (target === view && targetSort === sort) return;
     const selections = nextSelections(target);
     // A fresh history entry lets Next sync useSearchParams (including the tier wall layout).
-    window.history.pushState({ homeGuideVisit: null }, "", event.currentTarget.href);
+    const nextUrl=new URL(event.currentTarget.href);
+    if(workspace)for(const name of ["back","at"]){
+      const value=new URLSearchParams(location.search).get(name);
+      if(value)nextUrl.searchParams.set(name,value);
+    }
+    window.history.pushState({ homeGuideVisit: null }, "", nextUrl);
     window.dispatchEvent(new Event(guideNavigationChange));
     setChoices({ ...choices, [target]: selections });
     setFiltersOpen(false);
@@ -1146,7 +1170,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   // Choose the batch independently of a visitor's search or filters.
   const currentHomeCandidates = recommended || showingTrends
     ? homeRouteCandidates(currentHomeSnapshot, homeEntries, true) : [];
-  const requestedMode = ownerEditor.enabled || showingTrends ? "auto" : preference;
+  const requestedMode = ownerEditor.enabled && !workspace || showingTrends ? "auto" : preference;
   const canRankHome = currentHomeEvidence && !launchTransition;
   const automatic = canRankHome ? dataRoutes(currentHomeCandidates, requestedMode) : undefined;
   const dataMode = automatic?.length ? requestedMode : undefined;
@@ -1168,11 +1192,12 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     : selectHomeRoutes(homeCandidates, recommendationSnapshot, filteredHomeEntries, currentHomeReady, rules,
       canRankHome ? dataRoutes(homeCandidates, "auto") : undefined);
   function cardTitle(entry: HomeEntry, team: Team, name: string) {
-    return guideTitleWithoutPlaystyle(displayGuideName(authoredDirectoryRoute(entry.section, team.id)?.directoryTitle ?? name), entry.playstyle);
+    const custom = ownerHome?.cardTitles?.[team.id];
+    return custom || guideTitleWithoutPlaystyle(displayGuideName(authoredDirectoryRoute(entry.section, team.id)?.directoryTitle ?? name), entry.playstyle);
   }
   function projectPlacements(rows: NonNullable<HomeFields["recommendations"]>): RecommendationSlot[] {
     const source = ownerHome?.recommendations ? baseRecommendations : publishedRecommendations;
-    const unchanged = JSON.stringify(rows) === JSON.stringify(ownerEditor.published?.recommendations ?? []);
+    const unchanged = !workspace && JSON.stringify(rows) === JSON.stringify(ownerEditor.published?.recommendations ?? []);
     const batch = unchanged ? publishedRecommendations : patch && applyOwnerHomeRecommendations(source, rows, patch);
     const draftRules = recommendationRules(batch, unchanged ? ownerHome?.recommendations : rows);
     const routes = homeRouteCandidates(currentHomeSnapshot, homeEntries, true, draftRules);
@@ -1280,11 +1305,16 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     const manualCopy = !dataMode || dataMode === "auto"
       ? releases.home?.fields.recommendations?.find(matchesBoard) : undefined;
     return {
-      group, tier: dataTier ?? decision?.tier, dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
+      // Moving an automatic card changes position only. Keep its live grade unless explicitly overridden.
+      group, tier: dataTier ?? decision?.tier ?? (manualCopy?.position
+        ? automatic?.find(route=>route.team.id===team.id)?.dataTier : undefined), dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
       rise: !systemCore && shownRating === rating ? overviewFamilies?.[familyId]?.rise : undefined,
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
       title: cardTitle(entry, team, rating.name),
+      sourceLabel: workspace && ownerEditor.editing && (!dataMode || dataMode === "auto")
+        ? manualCopy?.override || manualCopy?.tier ? "站主编排" : manualCopy || ownerHome?.cardTitles?.[team.id] ? "自动 · 已改文案" : "自动推荐"
+        : undefined,
       coreMean: systemCore || shownRating !== rating, avatars, opening: displayOpening(advice),
       timing: manualCopy?.timing ?? (team.pilotApplied?.opening ? guideActionSummary(team.pilotApplied.opening, 60) : timing && displayOpening(timing)),
       upgrade: manualCopy?.upgrade ?? (team.pilotApplied?.rhythm ? guideActionSummary(team.pilotApplied.rhythm, 60) : upgrade && displayTraitNames(upgrade)),
@@ -1374,7 +1404,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     {recommended && archiveLink}
   </div>;
 
-  const editRecommendation = ownerEditor.editing
+  const editRecommendation = canEditCopy
     ? (sectionId: string, teamId: string) => ownerEditor.open("recommendations", sectionId + ":" + teamId)
     : undefined;
   const copyFormActions = {
@@ -1699,7 +1729,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
 
   const introTitle = preview?.introTitle ?? ownerHome?.introTitle;
   const introText = preview?.intro ?? ownerHome?.intro;
-  const intro = (introTitle || introText || ownerEditor.editing) && <section className="owner-home-intro" aria-label="首页介绍">
+  const intro = (introTitle || introText || ownerEditor.editing && !workspace) && <section className="owner-home-intro" aria-label="首页介绍">
     <div className="owner-page-anchor" data-owner-selected={ownerEditor.active?.kind === "intro" || undefined}>
       <h2>{introTitle || "首页介绍"}</h2>
       {ownerEditor.editing && <OwnerInlineEdit label="编辑首页介绍" onClick={() => ownerEditor.open("intro")} />}
@@ -1765,13 +1795,16 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
-    {ownerEditor.available ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={ownerEditor} /></div>
-      : <HomeGuideBanner patch={patch} />}
-    <OwnerEditBar editor={ownerEditor}
-      onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
-    <OwnerPageDrawer editor={ownerEditor} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
-      project={projectPlacements} onPlaced={showPlacement} tierItems={season.items}
-      tierConditionName={tierEntry ? tierNames?.[tierEntry] : undefined} tierMove={tierMove} tierNames={tierNames} />
+    {legacy.available && !workspace ? <div className="owner-home-banner"><HomeGuideBanner patch={patch} /><OwnerEditFlag editor={legacy} /></div>
+      : <HomeGuideBanner patch={patch} title={ownerHome?.bannerTitle} action={workspace?.bannerAction} />}
+    {workspace ? workspace.renderPanel({choices:recommendationChoices,project:projectPlacements,
+      tierConditionName:tierEntry ? tierNames?.[tierEntry] : undefined,tierMove}) : <>
+      <OwnerEditBar editor={legacy}
+        onAddRecommendation={recommendationTab ? () => ownerEditor.open("addRecommendation") : undefined} />
+      <OwnerPageDrawer editor={legacy} kind="home" scope={patch?.label ?? "首页"} choices={recommendationChoices}
+        project={projectPlacements} onPlaced={showPlacement} tierItems={season.items}
+        tierConditionName={tierEntry ? tierNames?.[tierEntry] : undefined} tierMove={tierMove} tierNames={tierNames} />
+    </>}
     {fromItem && <a className="text-link guide-gear-return" href={fromItem}>返回装备图鉴</a>}
     <div className="home-browse-controls">
       <div className="guide-order-row">
@@ -1975,14 +2008,14 @@ export function GuideList({ index, template, season = currentSeason, initial = {
     {recommended && <>
       {homeOrder[0] === "intro" && intro}
       <PatchRecommendationList stats={!launchTransition || homeSelections.some(route => hasHomeRecommendationSample(route.rating)) ? recommendationSnapshot : undefined}
-        mode={ownerEditor.enabled ? undefined : dataMode ?? "auto"}
+        mode={ownerEditor.enabled && !workspace ? undefined : dataMode ?? "auto"}
         onModeChange={automatic?.length
           ? next => { setPreference(next); setRatingFilter(undefined); } : undefined}
         cards={recommendationCards} home={home} cohort={patch} tierFilter={{ ...tierSelection, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
         onAddFeatured={canEditCopy && !ownerEditor.busy ? () => ownerEditor.open("addRecommendation") : undefined}
-        onReorder={ownerEditor.editing && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude ? reorderHome : undefined}
+        onReorder={canEditCopy && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude && !ratingFilter ? reorderHome : undefined}
         onEdit={editRecommendation}
         onEditCopy={canEditCopy ? (sectionId, teamId) => setInlineCopy("recommendation:" + sectionId + ":" + teamId) : undefined}
         onEditTier={canEditCopy && !ownerEditor.busy ? (sectionId, teamId, tier) => {
@@ -1995,12 +2028,18 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           if (!canEditCopy || ownerEditor.active || inlineCopy !== "recommendation:" + sectionId + ":" + teamId) return;
           const opening = card.timing === undefined && card.upgrade === undefined ? card.opening : "";
           const setCopy = (copy: { timing?: string; upgrade?: string }) => setRecommendationCopy(sectionId, teamId, copy);
+          const setTitle = (value?: string) => {
+            const titles={...ownerEditor.working?.cardTitles};
+            if (value === undefined) delete titles[teamId]; else titles[teamId]=value;
+            ownerEditor.change({cardTitles: titles});
+          };
           return <OwnerCardCopy title={card.title} {...copyFormActions}
             fields={[
-              { name: "timing", label: "进场时机", value: card.timing ?? opening, onChange: timing => setCopy({ timing }) },
-              { name: "upgrade", label: "升等", value: card.upgrade ?? "", onChange: upgrade => setCopy(opening ? { timing: opening, upgrade } : { upgrade }) },
+              ...workspace ? [{name:"title",label:"卡片标题",limit:32,value:ownerEditor.working?.cardTitles?.[teamId] ?? card.title,onChange:setTitle}] : [],
+              { name: "timing", label: workspace ? "开局" : "进场时机", value: card.timing ?? opening, onChange: timing => setCopy({ timing }) },
+              { name: "upgrade", label: workspace ? "节奏" : "升等", value: card.upgrade ?? "", onChange: upgrade => setCopy(opening ? { timing: opening, upgrade } : { upgrade }) },
             ]}
-            onRestore={() => setCopy({ timing: undefined, upgrade: undefined })}
+            onRestore={() => { setCopy({ timing: undefined, upgrade: undefined }); if (workspace) setTitle(); }}
             onManage={editRecommendation && (() => { setInlineCopy(undefined); editRecommendation(sectionId, teamId); })} />;
         }} />
       {homeOrder[0] === "recommendations" && intro}

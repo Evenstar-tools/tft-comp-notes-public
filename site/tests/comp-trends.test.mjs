@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCompTrendModel, recentCompRises, dailyTrendTimes, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
+import { buildCompTrendModel, recentCompRises, dailyTrendTimes, trendGroupChanges, formatTrendMetric, trendScore, selectTrendRows, trendPatchLabel, trendReadings, trendChange } from "../domain/comp-trends.ts";
 import { appendCompTrendBatch, importCompTrendObservation } from "../scripts/refresh-comp-trends.mjs";
 import { marketFacts } from "../management/market-facts.mjs";
 import { validHomeReturn } from "../lib/home-position.ts";
@@ -160,7 +160,10 @@ test("the Classical Jhin track keeps both samples across the 427 to 428 change a
   assert.equal(track.points.at(-2).at, earlier.capturedAt);
   assert.equal(track.points.at(-1).at, latest.capturedAt);
   assert.notEqual(track.points.at(-2).segment, track.points.at(-1).segment);
-  assert.deepEqual(trendReadings(track, track.points.at(-1)), [track.points.at(-1)]);
+  const readings = trendReadings(track, track.points.at(-1));
+  assert.deepEqual(readings.map(p => p.at), batches.map(b => b.capturedAt));
+  const changes = trendGroupChanges(trend.timeline, [readings]);
+  assert.deepEqual(changes.map(c => [c.before.at, c.after.at]), [[earlier.capturedAt, latest.capturedAt]]);
   assert.equal(trendPatchLabel("19.1b 实装"), "19.1b 热补");
   assert.equal(trendPatchLabel("19.1 实装"), "19.1");
   assert.equal(track.points.at(-1).previous, undefined);
@@ -252,7 +255,7 @@ test("a missing sample rules out the delta until the following comparable batch"
   assert.equal(partial.name, "四大触打击乐德莱文");
   assert.deepEqual(partial.points.map(point => point.at), [batches[0].capturedAt, batches[2].capturedAt]);
   assert.notEqual(partial.points[0].segment, partial.points[1].segment);
-  assert.deepEqual(trendReadings(partial, partial.points.at(-1)), [partial.points.at(-1)]);
+  assert.deepEqual(trendReadings(partial, partial.points.at(-1)), partial.points);
   assert.equal(partial.points.at(-1).previous, undefined);
 
   const resumed = build({ ...archive, batches, series: [series] }).tracks[0];
@@ -356,7 +359,8 @@ test("discoveries keep their observed batch dates and omit events without an arc
   }] });
   const events = new Map(archive.discoveries.map(event => [event.id, event]));
   const batches = new Map(archive.batches.map(batch => [batch.id, batch]));
-  assert.ok(trend.discoveries.some(event => event.kind === "新阵容"));
+  assert.equal(trend.discoveries.find(event=>event.id==="jhin-miss-fortune").kind,"分组记录");
+  assert.ok(!trend.discoveries.some(event=>event.kind==="新阵容" && !event.units?.length));
   assert.ok(trend.discoveries.some(event => event.kind === "打法变化"));
   assert.ok(trend.discoveries.every(event => event.id !== "no-matching-batch"));
   for (const [index, event] of trend.discoveries.entries()) {
@@ -412,7 +416,8 @@ test("family changes keep the old observations without linking two different boa
   const trend = buildCompTrendModel(history, season, allBoards);
   const jhin = trend.tracks.find(t => t.name === "古典乐烬");
   assert.equal(jhin.points[3].previous, undefined);
-  assert.deepEqual(trendReadings(jhin, jhin.points[4]), jhin.points.slice(3));
+  assert.deepEqual(trendReadings(jhin, jhin.points[4]), jhin.points);
+  assert.notEqual(jhin.points[2].segment, jhin.points[3].segment);
   assert.deepEqual(jhin.points.map(p => p.at), dates.map(date => date + "T15:00:00Z"));
   assert.equal(jhin.points[0].board.name, variants[0]);
   assert.equal(jhin.points.at(-1).board.name, variants[1]);
@@ -456,7 +461,12 @@ test("nearby daily closes use the actual observation closest to 24 hours ago, ne
     const series = [{ ...classical, points: [classical.points[0], middle, classical.points[2]].filter(Boolean) }];
     const isolated = build({ ...archive, batches, series }).tracks[0];
     assert.equal(isolated.points.at(-1).previous, undefined);
-    assert.deepEqual(trendReadings(isolated, isolated.points.at(-1)).map(p => p.at), [dates[2]]);
+    const kept = trendReadings(isolated, isolated.points.at(-1));
+    const rebound = middle?.clusterId === "other";
+    assert.deepEqual(kept.map(p => p.at), rebound ? dates : [dates[0], dates[2]]);
+    assert.equal(new Set(kept.map(p => p.segment)).size, kept.length);
+    assert.equal(trendGroupChanges(batches.map(b => ({ at: b.capturedAt, model: b.model })), [kept]).length,
+      rebound ? 2 : 0, "缺测不等于分组调整");
   }
 });
 
@@ -467,7 +477,7 @@ test("趋势图每个北京时间日期只取与终点最接近的一批，缺�
     "2026-12-09T19:00:00Z", "2026-12-10T06:00:00Z", "2026-12-10T08:00:00Z", "2026-12-10T13:00:00Z",
     "2026-12-11T07:00:00Z",
   ];
-  assert.deepEqual(dailyTrendTimes(times), [times[1], times[4], times[6]]);
+  assert.deepEqual(dailyTrendTimes(times), [times[0], times[1], times[4], times[6]]);
   assert.deepEqual(dailyTrendTimes(times.slice(2, 6)), [times[5]]);
 });
 
@@ -489,14 +499,52 @@ test("the selected date re-ranks the full cohort, including new entries and excl
   assert.ok(!ids(a.capturedAt).includes("12"));
 });
 
-test("daily observations remain available beyond the previous 20-day chart limit", () => {
+test("日期菜单保留全季，按天和分时以所选日期为止只显示七个自然日", () => {
   const batches = Array.from({ length: 23 }, (_, i) => ({
     ...archive.batches[0], id: "day-" + i, capturedAt: new Date(Date.UTC(2026, 10, i + 1, 12)).toISOString(),
   }));
   const series = [{ ...classical, points: batches.map(batch => ({ ...classical.points[0], batchId: batch.id })) }];
-  const { days } = build({ ...archive, batches, series });
+  const { days, tracks: [track] } = build({ ...archive, batches, series });
   assert.deepEqual(days, batches.map(batch => batch.capturedAt));
-  assert.deepEqual(dailyTrendTimes(days), days.slice(-7));
+  for (const i of [2, 12, 22]) {
+    const times = trendReadings(track, track.points[i]).map(p => p.at);
+    const expected = days.slice(Math.max(0, i - 6), i + 1);
+    assert.deepEqual(times, expected);
+    assert.deepEqual(dailyTrendTimes(times), expected);
+  }
+});
+
+test("周视图从北京时间零点开始，缺日不向前补，切分组不丢旧点", () => {
+  const dates = ["2026-12-22T15:59Z", "2026-12-22T16:00Z", "2026-12-23T00:12Z",
+    "2026-12-28T13:48Z", "2026-12-29T00:07Z"];
+  const batches = oldBatches.map((b, i) => ({ ...b, capturedAt: dates[i], model: i < 3 ? 431 : 432 }));
+  const model = build({ ...archive, batches, series: [classical] });
+  const track = model.tracks[0];
+  const week = trendReadings(track, track.points.at(-1));
+  assert.deepEqual(week.map(p => p.at), dates.slice(1));
+  assert.deepEqual(dailyTrendTimes(week.map(p => p.at)), dates.slice(2));
+  assert.notEqual(week[1].segment, week[2].segment);
+  assert.equal(track.points.at(-1).previous, undefined);
+});
+
+test("日内分组切换保留原始两侧且不穿越所选日期，失去收盘数据也保留早盘", () => {
+  const dates = ["2026-12-27T00:03Z", "2026-12-27T12:02Z", "2026-12-28T00:03Z",
+    "2026-12-28T13:48Z", "2026-12-29T00:07Z"];
+  const batches = oldBatches.map((b, i) => ({ ...b, capturedAt: dates[i], model: i < 3 ? 431 : 432 }));
+  const points = batches.map((b, i) => ({ ...classical.points[i], clusterId: i < 3 ? 431018 : 432018 }));
+  const model = build({ ...archive, batches, series: [{ ...classical, points }] });
+  const track = model.tracks[0];
+  const full = trendReadings(track, track.points.at(-1));
+  assert.deepEqual(full.map(s => s.at), dates);
+  assert.deepEqual(dailyTrendTimes(dates), [dates[0], dates[2], dates[4]]);
+  assert.deepEqual(trendReadings(track, track.points[0]).map(s => s.at), dates.slice(0, 2));
+  assert.notEqual(full[2].segment, full[3].segment);
+  assert.equal(track.points.at(-1).previous, undefined);
+  const [mark] = trendGroupChanges(model.timeline, [full]);
+  assert.deepEqual([mark.before.at, mark.after.at], dates.slice(2, 4));
+  const missing = build({ ...archive, batches, series: [{ ...classical, points: points.filter((_, i) => i !== 1) }] });
+  const other = missing.tracks[0];
+  assert.deepEqual(trendReadings(other, other.points.at(-1)).map(s => s.at), dates.filter((_, i) => i !== 1));
 });
 
 test("performance converts actual placement points, not popularity, to a lobby baseline of 100", () => {
@@ -566,4 +614,27 @@ test("appendCompTrendBatch rejects malformed >=100-game regular rows while skipp
     ...baseInput,
     rows: [{ ...classical, clusterId: "429003", games: 180, mean: 4.1, topFourRate: 0.30, winRate: 0.50 }],
   }), /字段缺失或指标异常/);
+});
+
+test("趋势从同一组整行映射代表盘，缺卡、重卡、跨组或主力不符只保留分组记录",()=>{
+  const ids=["jhin","a","b","c","d","e","f","g","h"];
+  const units=ids.map(id=>({id,name:id,image:"/"+id,cost:4,nameEn:id}));
+  const unitNames=new Map(ids.map(id=>[id,id])), unitIds=new Map(ids.map(id=>["src_"+id,id]));
+  const input={...archive,model:427,days:3,patch:"19.1",updatedAt:oldBatches[0].capturedAt,rows:[]};
+  const review={...input,matchQueue:input.queue,queue:{normal:[{id:"427032",source:{builds:[{role:"输出",unitId:"jhin"}]}}]}};
+  const event = list => {
+    const allGroups=[{id:"427032",games:1234,mean:4.2,topFourRate:.54,winRate:.11,
+      roster:list.map(id=>"src_"+id).join(", ")}];
+    const history=appendCompTrendBatch(undefined,input,{review:{...review,allGroups},unitNames,unitIds});
+    return history.discoveries[0];
+  };
+  const complete=event(ids);
+  assert.deepEqual(complete.representativeIds,ids);
+  assert.equal(complete.games,1234);
+  const model=build({...archive,discoveries:[{...complete,batchId:"nov23-morning"}]},{...season,units});
+  assert.equal(model.discoveries[0].kind,"新阵容");
+  assert.equal(model.discoveries[0].level,9);
+  assert.deepEqual(model.discoveries[0].units.map(u=>u.name),ids);
+  for(const invalid of [ids.slice(1),["jhin"],[...ids,"bad"],[...ids,"a"]])
+    assert.equal(event(invalid).representativeIds,undefined);
 });

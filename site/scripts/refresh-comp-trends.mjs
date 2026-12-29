@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { heroAugmentSourceUnits } from "./family-review.mjs";
+import { representativeRoster } from "../domain/trend-roster.ts";
 import { rankFromUrl } from "../domain/rank-scope.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -26,7 +27,7 @@ function metrics(row) {
   return { mean: row.mean, topFourRate: row.topFourRate, winRate: row.winRate, games: row.games };
 }
 
-function reviewDiscoveries(review, batch, batchId, unitNames, archiveSnapshot) {
+function reviewDiscoveries(review, batch, batchId, unitNames, archiveSnapshot, unitIds) {
   const sourceQueue = review?.matchQueue ?? (typeof review?.queue === "string" ? review.queue :
     https(review?.statsUrl) ? new URL(review.statsUrl).searchParams.get("queue") : undefined);
   if (!review || sourceQueue?.toUpperCase() !== batch.queue.toUpperCase() ||
@@ -59,14 +60,18 @@ function reviewDiscoveries(review, batch, batchId, unitNames, archiveSnapshot) {
       archivedName ? "历史攻略关联待复核" : "尚未关联攻略，" + (entry.proposal ?? "待核对阵容");
     const verified = entry.verification?.secondSourceChecked && entry.verification?.secondBuildChecked;
     const kind = newGroup || unbound && !changed.length && !archivedName ? "new" : "change";
+    // Keep the model's entire row together. Output roles alone never identify a lineup.
+    const representativeIds = typeof group.roster === "string" && unitIds && unitNames
+      ? representativeRoster(group.roster.split(",").map(name => unitIds.get(name.trim())), carryIds, id => unitNames.has(id))
+      : undefined;
     const sectionId = known?.sectionId;
     const teamId = known?.teamId;
-    return [{ id: batchId + ":" + clusterId, batchId, clusterId, kind, name, carryIds, ...point, reason,
+    return [{ id: batchId + ":" + clusterId, batchId, clusterId, kind, name, carryIds, ...(representativeIds ? { representativeIds } : {}), ...point, reason,
       status: newGroup || unbound ? "待交叉核对" : verified ? "已交叉核对" : "待复核", sectionId, teamId }];
   });
 }
 
-export function appendCompTrendBatch(history, input, { review, patch, unitNames, archiveSnapshot } = {}) {
+export function appendCompTrendBatch(history, input, { review, patch, unitNames, archiveSnapshot, unitIds } = {}) {
   const capturedAt = iso(input.updatedAt);
   const ranked = input.rankedScope === "international" && ["1100", "RANKED", "RANKED_TFT"].includes(input.queue);
   const scope = input.queue === "PBE" && edition(input.seasonId)?.endsWith("-pbe") ? "PBE" :
@@ -156,7 +161,7 @@ export function appendCompTrendBatch(history, input, { review, patch, unitNames,
   }
   output.series = [...seriesById.values()].sort((a, b) => a.id.localeCompare(b.id));
   if (review) {
-    const discovered = reviewDiscoveries(review, input, id, unitNames, archiveSnapshot)
+    const discovered = reviewDiscoveries(review, input, id, unitNames, archiveSnapshot, unitIds)
       .filter(entry => !isolated.has(entry.clusterId));
     if (discovered.length) {
       output.discoveries = [...output.discoveries.filter(entry => entry.batchId !== id), ...discovered];
@@ -235,6 +240,8 @@ async function cli() {
   const review = values.review ? await readJson(values.review) : undefined;
   const season = await readJson(new URL("data/season.json", root));
   const unitNames = new Map(season.units.map(unit => [unit.id, unit.name]));
+  const lookup = await readJson(new URL("data/conditional-gear-unit-ids.json", root));
+  const unitIds = lookup.set === snapshot.set && new Map(Object.entries(lookup.units).map(([id, api]) => [api,id]));
   const bindings = values.bindings ? await readJson(values.bindings) : undefined;
   const archiveSnapshot = values["archive-snapshot"] ? await readJson(values["archive-snapshot"]) : undefined;
   if (archiveSnapshot && (!bindings || ["model", "set", "queue"].some(key => archiveSnapshot[key] !== bindings[key]))) {
@@ -244,10 +251,10 @@ async function cli() {
     const observation = await readJson(file);
     for (const row of observation.latest ? [observation.previous, observation.latest].filter(Boolean) : [observation]) {
       const batch = importCompTrendObservation(row, bindings, snapshot, archiveSnapshot);
-      await saveCompTrendBatch(resolve(values.output), batch, { review: row.queue?.normal ? row : undefined, unitNames, archiveSnapshot });
+      await saveCompTrendBatch(resolve(values.output), batch, { review: row.queue?.normal ? row : undefined, unitNames, unitIds, archiveSnapshot });
     }
   }
-  const result = await saveCompTrendBatch(resolve(values.output), snapshot, { review, patch, unitNames });
+  const result = await saveCompTrendBatch(resolve(values.output), snapshot, { review, patch, unitNames, unitIds });
   console.log("已记录 " + result.batches.length + " 个批次、" + result.series.length + " 条阵容序列、" + result.discoveries.length + " 条复核线索。");
 }
 

@@ -21,11 +21,19 @@ const joined = " FROM owner_topics t LEFT JOIN feed f ON f.edition=t.edition WHE
 const latest = channel => `(SELECT json_set(e.evidence,'$.stamp',e.stamp,'$.channel',e.channel)
   FROM topic_evidence e WHERE e.uid=t.uid AND e.channel='${channel}' AND t.board IS NULL
     AND json_extract(t.doc,'$.status')<>'搁置' ORDER BY e.stamp DESC LIMIT 1)`;
+// Older imports may put the detection line after a long URL. Project only
+// the marker and timestamp, never the full evidence into a list row.
+const detection = expr => `substr(${expr},instr(${expr},'首次发现 '),40)`;
 const observations = `,json_extract(t.doc,'$.target') AS target,
+  json_extract(t.doc,'$.roster') AS unitList,
+  (SELECT ${detection("json_extract(e.evidence,'$.proof')")} FROM topic_evidence e WHERE e.uid=t.uid
+    AND e.channel IN ('trend','scout') AND instr(json_extract(e.evidence,'$.proof'),'首次发现 ')>0 ORDER BY e.stamp LIMIT 1) AS detection,
+  json_extract(t.doc,'$.saved') AS saved,
+  ${detection("json_extract(t.doc,'$.proof')")} AS initialProof,
   CASE WHEN json_extract(t.doc,'$.status')='补充变阵' THEN substr(json_extract(t.doc,'$.text'),1,72) END AS advice,${latest("scout")} AS lastScout,
   ${latest("exact")} AS lastExact,${latest("trend")} AS lastTrend`;
 
-export async function topics(db, edition, uid, build, now=Date.now()) {
+export async function topics(db, edition, uid, build, now=Date.now(), market) {
   if (uid) {
     const row = await db.prepare("SELECT "+columns+",t.doc"+joined+" AND t.uid=?").bind(edition,uid).first();
     if (!row) throw new Problem(404,"找不到选题。");
@@ -34,7 +42,7 @@ export async function topics(db, edition, uid, build, now=Date.now()) {
     return {...row,doc,auto:evidenceFor(evidence?.results??[],doc)};
   }
   const rows = await db.prepare("SELECT "+columns+(build?observations:"")+joined+" ORDER BY (signal='新发现') DESC,CASE WHEN signal IS NULL THEN t.updated ELSE observed END DESC,t.updated DESC,t.uid").bind(edition).all();
-  return build ? prioritizeTopics(rows.results,build,now) : rows.results;
+  return build ? prioritizeTopics(rows.results,build,now,market) : rows.results;
 }
 
 export async function saveTopic(db, config, input) {
@@ -54,12 +62,19 @@ export async function saveTopic(db, config, input) {
     if (old.revision!==input.revision || old.build!==build || old.source!==doc.id) throw stale();
     if (old.board && (old.doc.text!==doc.text || old.doc.status!==doc.status))
       throw new Problem(409,"已生成攻略草稿，请在棋盘中修改玩家文案。");
+    // Only an explicit change in the signed-in editor establishes who closed it.
+    // Historic rows have no author. Never infer a reason from the analysis.
+    if (doc.status==="搁置") {
+      if (old.doc.status!=="搁置" && input.closeByOwner===true) doc.shelvedByOwner=true;
+      else if (old.doc.shelvedByOwner) doc.shelvedByOwner=true;
+    }
     const result = await db.prepare(`UPDATE owner_topics SET doc=?,revision=revision+1,updated=?
       WHERE edition=? AND uid=? AND revision=?`).bind(JSON.stringify(doc),now,edition,input.uid,input.revision).run();
     if (!result.meta.changes) throw stale();
     return {uid:input.uid};
   }
   // A repeated import may contain an older version of a hand-edited topic.
+  if (!batch && input.closeByOwner===true && doc.status==="搁置") doc.shelvedByOwner=true;
   const ids = docs.map(()=>crypto.randomUUID());
   const insert = db.prepare(`INSERT INTO owner_topics(uid,edition,build,source,revision,updated,doc)
     VALUES(?,?,?,?,1,?,?) ON CONFLICT(edition,build,source) DO NOTHING`);
