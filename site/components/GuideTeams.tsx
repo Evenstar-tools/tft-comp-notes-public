@@ -615,7 +615,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     }}>{nextLabel} <ArrowRight size={15} aria-hidden /></button>
   </div>;
   function stepLabel(label: string, index: number, detail?: string) {
-    return <>{index >= 0 && <span className="guide-step-number" aria-hidden>{index + 1}</span>}
+    return <><span className="guide-step-number" aria-hidden>{index + 1}</span>
       <span className="guide-step-label">{label}{detail && <small>{detail}</small>}</span></>;
   }
   function currentStep(step: (typeof linkedPhases)[number]) {
@@ -628,7 +628,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     return <button type="button" key={step.team?.id ?? step.label} aria-label={compactChoices ? step.label : undefined}
       aria-pressed={currentStep(step)}
       onClick={() => step.team ? pickTeam(step.team) : setRouteNote(step.label)}>
-      {detailView ? stepLabel(label, commonPhases.indexOf(step), detail)
+      {detailView && !commonPhases.includes(step) ? <span className="guide-step-label">{label}{detail && <small>{detail}</small>}</span>
+        : detailView ? stepLabel(label, commonPhases.indexOf(step), detail)
         : reviewedPhases ? <><strong>{step.label}</strong>{detail && <small>{detail}</small>}</> : label}
     </button>;
   }

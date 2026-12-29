@@ -224,7 +224,13 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     const steps = phases.getByRole("button");
     const other = guest.locator("details.guide-extra-phases");
     assert.equal(await steps.count(), 3);
-    assert.deepEqual(await phases.locator(".guide-step-number").allInnerTexts(), ["1", "2", "3"]);
+    assert.deepEqual(await steps.evaluateAll(buttons => buttons.map(button =>
+      button.querySelector(".guide-step-label").textContent.slice(0,2))), ["六级", "八级", "九级"]);
+    // A level label can stand alone. Visible step numbers must follow the main route.
+    for (const [index,button] of (await steps.all()).entries()) {
+      const number = button.locator(".guide-step-number");
+      if (await number.count()) assert.equal(await number.innerText(), String(index + 1));
+    }
     await other.locator("summary").click();
     const seventh = other.getByRole("button", { name: /七级.*双迅击/ });
     assert.equal(await other.getByRole("button").count(), 1);
