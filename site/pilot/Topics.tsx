@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ExternalLink, FileUp, Plus, Search, Send } from "lucide-react";
 import { unitMap } from "@/data";
 import { inboxSources, readInboxFile, type InboxSource } from "@/domain/owner-inbox-sources";
-import { addToSheet, cleanTopic, publicSentence, supplementTopic, topicStates, type SavedTopic, type TopicInsight, type TopicSummary } from "@/domain/owner-topics";
+import { addToSheet, cleanTopic, publicSentence, supplementTopic, topicStates, type SavedTopic, type TopicInsight, type TopicLineup, type TopicSummary } from "@/domain/owner-topics";
+import { usedPopulation } from "@/domain/team";
 import { expandSheet, type Sheet } from "@/domain/pilot-content";
 import { NewGuide, Panel } from "./Authoring";
 import { findBoard, type BoardInfo } from "./BoardPicker";
@@ -25,17 +26,35 @@ const proofTime=(line:string)=>line.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?
   const time=new Date(d);
   return isNaN(+time)?d:time.toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Shanghai"})+" 北京时间";
 });
-function Insight({entry,choose}:{entry:TopicInsight;choose?:(id:string)=>void}){
+function statusLabel(value:string) {
+  return ({"修正口径":"核对统计条件","搁置":"收起","补战绩":"战绩更新","新发现":"首次发现"} as Record<string,string>)[value]??value;
+}
+
+function Lineup({lineup}:{lineup:TopicLineup}){
+  const ids=lineup.roster;
+  const count=ids?.length ? usedPopulation(ids.map(unitId=>({unitId}))) : 0;
+  return <div className="topic-preview">
+    <div className="topic-caption">
+      <h2>{lineup.title}</h2>
+      {count>0&&<small>{count} 人口{lineup.example?" · 分组代表盘":""}</small>}
+    </div>
+    {ids&&<Roster units={ids}/>}
+    {lineup.change&&<b>{lineup.change}</b>}
+  </div>;
+}
+
+function Insight({entry,choose,detail}:{entry:TopicInsight;detail?:boolean;choose?:(id:string)=>void}){
   const guide=(path?:string)=>path && /^\/guides\/[\w-]+(?:\?team=[\w-]+)?$/.test(path)
     ? "https://tftnotes.com"+path+(path.includes("?")?"&":"?")+"rum_ignore=1" : undefined;
   const link=guide(entry.href), main=guide(entry.mainHref);
   return <section className="topic-insight">
+    {entry.lineup&&!detail&&<Lineup lineup={entry.lineup}/>}
     <strong>{entry.headline.replace(/(\d) (?=名|场|个百分点|位)/g,"$1\u00a0")}</strong>
-    <div>{entry.lines.map((line,i)=><p key={i}>{line}</p>)}</div>
+    <div className="topic-statistics">{entry.lines.map((line,i)=><p key={i}>{line}</p>)}</div>
     <div className="topic-at">
       <small>{[entry.version,entry.rank,(entry.previousAt?batchTime(entry.previousAt)+" → ":"")+batchTime(entry.at)].filter(Boolean).join(" · ")}</small>
       {choose&&entry.uid&&<button onClick={()=>choose(entry.uid!)}>看选题<ArrowRight/></button>}
-      {link&&<a href={link} target="_blank" rel="noreferrer">{main?"看变阵":"看攻略"}<ExternalLink/></a>}
+      {link&&<a href={link} target="_blank" rel="noreferrer">{main?"看变阵":entry.lineup?.example?"对照原盘":"看攻略"}<ExternalLink/></a>}
       {main&&<a href={main} target="_blank" rel="noreferrer">看主线<ExternalLink/></a>}
     </div>
   </section>;
@@ -48,7 +67,7 @@ const blank = (): InboxSource => ({id:"manual."+crypto.randomUUID(),title:"",ros
 function Roster({units}:{units:string[]}){
   return units.length ? <div className="topic-units">{units.map(id=>{
     const unit=unitMap.get(id);
-    return <span key={id} title={unit?.name}><img src={unit?.image} alt=""/>{unit?.name}</span>;
+    return <span key={id} title={unit?.name??id}><img src={unit?.image} alt=""/>{unit?.name??id}</span>;
   })}</div> : null;
 }
 
@@ -200,7 +219,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   async function read(uid?:string,focus=false,opening=false){
     const data:Config=await request("inbox");
     if(opening&&!uid&&data.brief?.length){
-      configure(data);openBrief(false);return;
+      configure(data);openBrief(true);return;
     }
     const direct=data.rows.find(r=>r.uid===uid);
     const chosen=direct??data.rows.find(r=>!shelved(r));
@@ -215,9 +234,10 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     const checked=cleanTopic(doc,config.names);
     if(proceed)publicSentence(checked);
     if(!item||dirty){
-      const r=await request("inbox",{build:config.build,doc:checked,uid:item?.uid,revision:item?.revision});
+      const r=await request("inbox",{build:config.build,doc:checked,uid:item?.uid,revision:item?.revision,
+        closeByOwner:checked.status==="搁置"&&item?.status!=="搁置"});
       if(checked.status==="搁置"&&!item?.board&&item?.status!=="搁置"){
-        await read();say("已移至搁置");return;
+        await read();say("已收起，可在「已收起」中恢复");return;
       }
       current=await read(r.uid,true);
       say("已存入选题箱");
@@ -272,17 +292,34 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   function back(){
     void run(async()=>{if(leave())await read(item?.uid)});
   }
+  const previewFor=(r:TopicSummary)=>config?.brief?.find(b=>b.uid===r.uid)?.lineup??r.lineup;
+  const brief=config?.brief;
+  const sourceRow=config?.rows.find(r=>r.uid===item?.uid);
+  const current=item&&sourceRow&&sourceRow.revision===item.revision&&sourceRow.observed===item.observed?sourceRow:undefined;
   if(step&&item){
     const previous=()=>{setStep(undefined);void run(async()=>{await read(item.uid,true)})};
-    return step==="new"?<NewGuide {...props} initial={[]} topic={item} close={previous}/>:
+    // Starting a guide is explicit. Prefill the displayed example only in this
+    // draft, without turning a trend observation into a fixed-board query.
+    const sample=current&&previewFor(current);
+    const seed=!item.doc.roster.length&&sample?.example&&sample.roster
+      ? {...item,doc:{...item.doc,roster:sample.roster}} : item;
+    return step==="new"?<NewGuide {...props} initial={[]} topic={seed} close={previous}/>:
       <MergeTopic {...props} topic={item} close={previous}/>;
   }
   const shelvedCount=config?.rows.filter(shelved).length??0;
   const query=term.trim().toLowerCase();
-  const menu=batch?.map(d=>({key:d.id,title:d.title,status:taken.has(d.id)?"已收录":d.status,sub:d.saved,active:d.id===doc?.id,signal:null,keywords:""}))??
-    config?.rows.filter(r=>query||shelved(r)===showShelved).map(r=>({key:r.uid,title:r.title,status:r.progress??r.status,sub:r.signal&&r.observed?r.observed:r.updated,active:r.uid===item?.uid,
-      signal:r.build===config.build?(r.insight?.high?"前四 ≥ 60%":r.status==="继续观察"?(r.insight?.tag??r.signal):r.signal):null,
-      keywords:[r.signal,r.insight?.tag].join(" ")}))??[];
+  const namesFor=(ids?:string[])=>ids?.map(id=>config?.names[id]).join(" ")??"";
+  const groupNames={new:"今天首次发现",updated:"今天战绩更新",older:"此前及其他"};
+  const menu=batch?.map(d=>({key:d.id,title:d.title,status:taken.has(d.id)?"已收录":statusLabel(d.status),
+    sub:d.saved,active:d.id===doc?.id,signal:"",keywords:namesFor(d.roster.length?d.roster:d.representativeIds),group:""}))??
+    config?.rows.filter(r=>query||shelved(r)===showShelved).map(r=>{
+      const lineup=previewFor(r);
+      const group=query||showShelved?"":groupNames[r.activity??"older"];
+      return {key:r.uid,title:lineup?.title??r.title,status:r.progress??(shelved(r)?"已收起":statusLabel(r.status)),
+        sub:shelved(r)?r.updated:r.observed??r.firstAt??r.updated,active:r.uid===item?.uid,group,
+        signal:r.build===config.build&&!shelved(r)?(r.insight?.high?"前四 ≥ 60%":r.status==="继续观察"?r.insight?.tag:""):"",
+        keywords:[r.title,r.status,r.signal,r.insight?.tag,namesFor(lineup?.roster)].join(" ")};
+    }).sort((a,b)=>Object.values(groupNames).indexOf(a.group)-Object.values(groupNames).indexOf(b.group))??[];
   const options=menu.filter(m=>!query||[m.title,m.status,m.signal,m.keywords].join(" ").toLowerCase().includes(query));
   const choose=(id:string,focus=true)=>{
     if(dirty&&item?.uid===id){setShelved(shelved(item));showDetail(focus);return}
@@ -310,11 +347,18 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     edit(combined);say("已补到原稿，核对后保存");
   }
   const auto=item?.auto;
-  const brief=config?.brief;
-  const sourceRow=config?.rows.find(r=>r.uid===item?.uid);
-  const insight=item&&sourceRow&&sourceRow.revision===item.revision&&sourceRow.observed===item.observed&&
-    doc?.status===item.status&&doc?.text===item.doc.text
-    ? brief?.find(e=>e.uid===item.uid&&e.href)??sourceRow.insight : undefined;
+  const discovery=brief?.find(e=>e.uid===current?.uid&&!!e.uid);
+  const insight=current&&doc?.status===item?.status&&doc?.text===item?.doc.text
+    ? discovery??current.insight : undefined;
+  const sample=current?previewFor(current):undefined;
+  const units=doc?.roster.length?doc.roster:sample?.roster??doc?.representativeIds;
+  const example=!!units?.length&&!doc?.roster.length;
+  const label=example&&sample&&doc?.title===current?.title?sample.title:doc?.title;
+  const lineup=label?{title:label,roster:units,example}:undefined;
+  const timing=current&&[
+    current.firstAt&&"首次发现 "+dateLabel(current.firstAt),
+    current.observed&&current.observed!==insight?.at&&"最近战绩 "+batchTime(current.observed)
+  ].filter(Boolean).join(" · ");
   const editProof=doc&&!frozen&&<button onClick={()=>note(!writeProof)}>{writeProof?"查看链接":doc.proof?"编辑依据":"添加依据"}</button>;
   const matches=new Set(doc?.proof.match(/https:\/\/www\.metatft\.com\/player\/[a-z0-9]+\/[^/?\\\s]+\?match=[a-z0-9]+_\d+/gi)).size+(auto?.matches.length??0);
   const change=doc?.proof.match(/^下[^\n]{1,45}[，,]上[^\n]{1,45}$/m)?.[0]||auto?.change;
@@ -356,17 +400,20 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
         </div>)}
       </details>}
       {!batch&&!!shelvedCount&&!query&&<div className="topic-lists" role="group" aria-label="选题列表">
-        <button type="button" aria-pressed={!showShelved} disabled={busy} onClick={()=>switchList(false)}>日常 {total-shelvedCount}</button>
-        <button type="button" aria-pressed={showShelved} disabled={busy} onClick={()=>switchList(true)}>已搁置 {shelvedCount}</button>
+        <button type="button" aria-pressed={!showShelved} disabled={busy} onClick={()=>switchList(false)}>选题 {total-shelvedCount}</button>
+        <button type="button" aria-pressed={showShelved} disabled={busy} onClick={()=>switchList(true)}>已收起 {shelvedCount}</button>
       </div>}
       <div className="topic-menu">
         {!batch&&!showShelved&&!query&&!!brief?.length&&<button className="topic-first" aria-current={summary}
           onClick={()=>openBrief(true)} disabled={busy}><strong>本期发现 · {brief.length}</strong>
           <span>{brief[0].headline}</span></button>}
-        {options.map(m=><button key={m.key} aria-current={m.active} onClick={()=>choose(m.key)} disabled={busy}>
+        {showShelved&&!query&&!batch&&<p className="topic-restore">打开选题，改为「继续观察」并保存即可恢复。</p>}
+        {options.map((m,i)=><Fragment key={m.key}>
+          {m.group&&m.group!==options[i-1]?.group&&<h3>{m.group} · {options.filter(x=>x.group===m.group).length}</h3>}
+          <button aria-current={m.active} onClick={()=>choose(m.key)} disabled={busy}>
           <strong>{m.title}</strong><span><em>{m.status}{m.signal&&<b>{m.signal}</b>}</em>{dateLabel(m.sub)}</span>
-        </button>)}
-        {!busy&&!options.length&&<small>{!total?"暂无选题":query?"没有匹配的选题":"日常暂无选题"}</small>}
+        </button></Fragment>)}
+        {!busy&&!options.length&&<small>{!total?"暂无选题":query?"没有匹配的选题":"暂无选题"}</small>}
       </div>
     </div>
     <div className="topic-pane" ref={pane}>
@@ -377,21 +424,27 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
         {!busy&&!total&&writable&&<p>日更后自动收录，也可新建手记。</p>}</div>:
       <>
         <button className="topic-back" type="button" disabled={busy} onClick={()=>{if(dirty)back();else showDetail(false)}}><ArrowLeft/>选题列表</button>
-        {batch||archived?<div className="topic-meta"><h2>{doc.title}</h2><b>{doc.status}</b></div>:
+        {lineup&&<Lineup lineup={lineup}/>}
+        {timing&&<small className="topic-time">{timing}{!insight&&" · 北京时间"}</small>}
+        {item&&shelved(item)&&<p className="topic-restore">{item.doc.shelvedByOwner?"站主手动收起":"已收起"}
+          {item.doc.reason&&" · "+item.doc.reason}。{!archived&&writable&&"改为「继续观察」并保存即可恢复。"}</p>}
+        {doc.id.startsWith("trend.")&&!units?.length&&<p className="topic-restore">这批只有分组战绩，没有完整名单。</p>}
+        {insight&&<Insight entry={insight} detail/>}
+        {(change||bound||matched||doc.proof||auto)&&<div className="topic-origin">
+          <div>{change?<strong>{change}</strong>:!bound&&!matched&&!timing&&(doc.proof||auto)&&<small>{dateLabel(doc.saved)} · {statusLabel(doc.status)}</small>}
+            {(bound||matched)&&<small>{bound?"关联攻略":"原攻略"}　{(bound||matched)?.title} · {(bound||matched)?.name}</small>}</div>
+          {(doc.proof||auto)&&<button type="button" onClick={()=>{evidence.current?.focus({preventScroll:true});evidence.current?.scrollIntoView({block:"start"})}}>
+            {matches?matches+" 条战绩":"战绩与依据"}<ArrowDown/></button>}
+        </div>}
+        {!batch&&!archived&&
         <div className="topic-meta">
           <input aria-label="选题名称" placeholder="填写选题名称" maxLength={96} value={doc.title} disabled={frozen} onChange={e=>update({title:e.target.value})}/>
           <select aria-label="处理方式" value={doc.status} disabled={frozen||!!item?.board} onChange={e=>update({status:e.target.value})}>
-            {topicStates.map(s=><option key={s}>{s}</option>)}
+            {topicStates.map(s=><option key={s} value={s}>{statusLabel(s)}</option>)}
           </select>
         </div>}
-        {insight&&<Insight entry={insight}/>}
-        <Roster units={doc.roster}/>
-        {(change||bound||matched||doc.proof||auto)&&<div className="topic-origin">
-          <div>{change?<strong>{change}</strong>:!bound&&!matched&&(doc.proof||auto)&&<small>{dateLabel(doc.saved)} · {doc.roster.length?"完整名单":"待核名单"}</small>}
-            {(bound||matched)&&<small>{bound?"关联攻略":"原攻略"}　{(bound||matched)?.title} · {(bound||matched)?.name}</small>}</div>
-          {(doc.proof||auto)&&<button type="button" onClick={()=>{evidence.current?.focus({preventScroll:true});evidence.current?.scrollIntoView({block:"start"})}}>
-            {matches?matches+" 条战绩":"查依据"}<ArrowDown/></button>}
-        </div>}
+        {doc.status==="搁置"&&!frozen&&!item?.board&&<label>收起原因（可选）<input aria-label="收起原因" maxLength={160}
+          value={doc.reason??""} onChange={e=>update({reason:e.target.value})}/></label>}
         {(doc.text||!frozen)&&<label>玩家文案<textarea rows={2} aria-label="玩家文案" disabled={frozen||!!item?.board} value={doc.text} maxLength={4000}
           placeholder="写进攻略的进场、搜牌或换人建议" onChange={e=>update({text:e.target.value})}/></label>}
         {(doc.internal||!frozen)&&<label>站主备注<textarea rows={3} aria-label="站主备注" disabled={frozen} value={doc.internal} maxLength={4000}

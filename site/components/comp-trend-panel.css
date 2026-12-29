@@ -397,6 +397,10 @@
 .comp-trend-discovery-group ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; }
 .comp-trend-discovery { min-width: 0; padding-inline-start: 9px; border-inline-start: 2px solid var(--line); }
 .comp-trend-discovery h4 { font-size: .86rem; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
+.comp-trend-example { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px 2px; margin-block:6px; font-size:.78rem; }
+.comp-trend-example b { grid-column:1/-1; }
+.comp-trend-example span { min-width:0; text-align:center; overflow-wrap:anywhere; text-wrap:balance; }
+.comp-trend-example img { display:block; margin:0 auto 3px; max-width:100%; border-radius:5px; }
 .comp-trend-discovery p { color: var(--muted); font-size: .77rem; line-height: 1.45; overflow-wrap: anywhere; }
 .comp-trend-discovery small { color: var(--muted); font-size: .72rem; }
 .comp-trend-panel .comp-trend-empty { padding-block: 10px; color: var(--muted); font-size: .875rem; }

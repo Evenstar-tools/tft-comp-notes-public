@@ -1,5 +1,7 @@
 import { patchReferences } from "../data/patch-notes.ts";
 import { familyPickRate, type GuideFamilyBatch } from "./guide-family-stats.ts";
+import { representativeRoster } from "./trend-roster.ts";
+import { usedPopulation } from "./team.ts";
 import { unitSearchNames } from "./unit-search.mjs";
 import { canonicalGuidePath, guideAlias, guideBoardSearchAliases } from "./guide-slugs.ts";
 import type { Season } from "./types";
@@ -24,7 +26,8 @@ export type TrendTrack = {
 };
 export type TrendPatch = { at: string; label: string; href?: string };
 export type TrendDiscovery = {
-  id: string; name: string; at: string; kind: "新阵容" | "打法变化";
+  id: string; name: string; at: string; kind: "新阵容" | "打法变化" | "分组记录";
+  level?: number; units?: {name: string; image: string}[];
   patch: string; sampleScope?: string; reason: string; status?: string; href?: string; games?: number; mean?: number;
 };
 export type CompTrendModel = {
@@ -47,7 +50,7 @@ type HistoryTrack = {
 };
 type HistoryDiscovery = {
   id: string; batchId: string; name: string; kind: string; reason: string;
-  clusterId?: string | number; status?: string;
+  clusterId?: string | number; status?: string; carryIds?: string[]; representativeIds?: string[];
   sectionId?: string; teamId?: string; href?: string; games?: number; mean?: number;
 };
 export type CompTrendHistory = {
@@ -397,19 +400,25 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     if (seenEvents.has(key)) return [];
     seenEvents.add(key);
     const local = event.sectionId && guideHref(event.sectionId, event.teamId, boards);
+    const ids = representativeRoster(event.representativeIds, event.carryIds, id => unitIndex.has(id));
+    const units = ids?.map(id => {
+      const { name, image } = unitIndex.get(id)!;
+      return { name, image };
+    });
     return [{
       id: event.id, name: displayGuideName(event.name), at: entry.batch.capturedAt,
-      kind: event.kind === "change" ? "打法变化" : "新阵容",
+      kind: event.kind === "change" ? "打法变化" : ids ? "新阵容" : "分组记录",
+      units, level: ids && usedPopulation(ids.map(unitId => ({ unitId }))),
       patch: entry.batch.patch, sampleScope,
       reason: displayTraitNames(event.reason ?? "")
-        .replace("尚未关联攻略，核对是否补变阵", "未收录")
+        .replace("尚未关联攻略，核对是否补变阵", "分组未关联攻略")
         .replace("历史攻略关联待复核", "旧攻略关联")
         .replaceAll("代表棋盘有变", "代表棋盘变化")
         .replaceAll("代表配装分工有变", "配装变化")
         .replaceAll("搜牌节奏有变", "搜牌节奏变化"),
       status: event.status === "待交叉核对" ? "待复核" : event.status,
       games: event.games, mean: event.mean,
-      href: local || event.href || entry.batch.sourceUrl || history.sourceUrl,
+      href: local || event.href,
     }];
   });
   const scope = [history.source, currentEra.replace("-", " ").toUpperCase()].join(" · ");

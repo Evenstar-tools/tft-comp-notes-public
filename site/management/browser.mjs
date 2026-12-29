@@ -260,13 +260,13 @@ try {
     await act("保存选题");await form.getByText("已存入选题箱").waitFor();
     const topicStatus=form.getByLabel("处理方式"), topicSearch=form.getByLabel("搜索选题");
     const topicRow=form.locator(".topic-menu button").filter({hasText:doc.title});
-    await topicStatus.selectOption("搁置");await act("保存选题");await form.getByText("已移至搁置").waitFor();
+    await topicStatus.selectOption("搁置");await act("保存选题");await form.getByText("已收起，可在「已收起」中恢复").waitFor();
     assert.equal(await topicRow.count(),0);
     assert.notEqual(await form.getByLabel("选题名称").inputValue(),doc.title);
     await topicSearch.fill(doc.title);await topicRow.waitFor();await topicSearch.clear();
-    await act("已搁置 1");await topicRow.waitFor();
+    await act("已收起 1");await topicRow.waitFor();
     const note=form.getByLabel("站主备注");
-    await note.fill("私有手改");await act("日常 2");await act("已搁置 1");
+    await note.fill("私有手改");await act("选题 2");await act("已收起 1");
     assert.equal(await note.inputValue(),"私有手改");
     await topicStatus.selectOption(doc.status);await act("保存选题");await form.getByText("已存入选题箱").waitFor();
     await topicRow.waitFor();assert.equal(await note.inputValue(),"私有手改");

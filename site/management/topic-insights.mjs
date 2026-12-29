@@ -79,8 +79,8 @@ function conclusion(topic,raw,now) {
     ({tag,headline,lines,at,priority:rank,high:strong});
   if (trend) {
     lines.push(metrics("国际服体系",trend));
-    if (!topic.target) return result("查缺", "这套还没关联攻略，先核对站内有没有同一套打法。",1,priority(trend));
-    return result("查变化","已有对应攻略，先看主力和装备变了什么。",1,priority(trend));
+    if (!topic.target) return result("未关联攻略", "分组里有多种搭配，先保留为线索。",1,priority(trend));
+    return result("打法变化","分组战绩包含不同搭配，不能用来判断单张棋盘强弱。",1,priority(trend));
   }
   if (!variant) return;
   lines.push(metrics("完整盘",variant));
@@ -93,17 +93,17 @@ function conclusion(topic,raw,now) {
     regions[r.region]+" "+r.playerCount+" 人、"+r.lobbies+" 桌").join(" / "));
   if (!topic.target && facts.coverage)
     lines.push("复核时同级攻略最多重合 "+facts.coverage.overlap+" 人");
-  if (topic.status === "修正口径") return result("复核","先核对原攻略的统计条件，再决定是否改档。",4);
+  if (topic.status === "修正口径") return result("复核","统计条件待确认，暂时保留原评级。",4);
   const conditional = /高分 (\d+) 条里 (\d+) 条有([^\s，。]{2,12}纹章)/.exec(latest.judgement ?? "");
   if (conditional && conditional[1]===conditional[2]) {
     lines.push("高分样本 "+conditional[1]+" 条均有"+conditional[3]);
-    return result("有条件","先查没有"+conditional[3]+"时能不能玩，暂不当常规阵容推荐。");
+    return result("有条件","没有"+conditional[3]+"时缺少对照，只保留有纹章的打法。");
   }
   const scout = current.find(r => r.channel === "scout");
   const blocked = /核心同场均名未优于|需单验无转/.test(scout?.judgement ?? "");
   if ((supported(core) && core.mean >= 4.50) || blocked)
     return result("看过渡",supported(variant) && variant.mean < 4.50 ?
-      "成型后表现好，开局别硬追。先查怎么过渡。" : "核心同场表现偏弱，继续观察。");
+      "成型后表现好，核心同场表现偏弱，开局别硬追。" : "核心同场表现偏弱，继续观察。");
   if (!supported(variant)) return result("等样本","完整盘样本太少，先等更多对局。");
   if (variant.mean >= 4.50) return result("观察","这张完整盘均名偏低，先看其他补位。");
   const high = priority(core ?? variant);
@@ -113,17 +113,17 @@ function conclusion(topic,raw,now) {
     const ahead = original.mean > variant.mean;
     const gap = Math.abs(original.mean - variant.mean).toFixed(2);
     if (!ahead) return result("保留原盘","变阵比原盘平均低 "+gap+" 名，先保留原盘。");
-    return result("查变阵","变阵成型后比原盘平均高 "+gap+" 名。"+(advice ?? "先核对换人条件。"),rank,high);
+    return result("比较换人","两张成型盘均名相差 "+gap+"，换人盘更靠前。"+(advice ?? "先核对换人条件。"),rank,high);
   }
   if (topic.status === "补充变阵") return result(advice?"看条件":"补条件",advice ?? "补进原攻略，写清什么时候换人、换掉谁。",rank,high);
   if (!topic.target && regional[0]?.playerCount >= 10) {
     const r = regional[0];
     const seen = regions[r.region]+"已有 "+r.playerCount+" 位高分玩家用过，";
     const action = facts.coverage ? "复核时站内还缺这张 "+facts.coverage.level+" 级盘。" : "先查站内是否缺攻略。";
-    return result("查缺",seen+action,rank,high);
+    return result("可能缺阵容",seen+action,rank,high);
   }
   if (!topic.target && facts.coverage && topic.status === "试写新阵")
-    return result("查缺","同级攻略里还没这张完整盘，优先核实开局和转阵。",rank,high);
+    return result("可能缺阵容","同级攻略里还没这张完整盘，优先核实开局和转阵。",rank,high);
   if (topic.status === "试写新阵") return result("试写","先写开局要什么牌，什么时候该转走。",rank,high);
   if (high) return result("看前四",core ? "核心同场前四率高，优先核对进场条件。" :
     "成型盘前四率高，先看过渡能否站住。",rank,true);
@@ -131,12 +131,35 @@ function conclusion(topic,raw,now) {
   return result("观察","先查过渡和进场条件，暂不单开攻略。");
 }
 
-// Keep raw evidence, matches and internal notes out of the list response.
-export function prioritizeTopics(rows,build,now=Date.now()) {
-  const scored = rows.map(({lastScout,lastExact,lastTrend,target,advice,...row}) => {
+// Acquisition time, owner edits and first detection are different clocks.
+// A duplicate or late import must not look like a discovery today.
+function detectedAt(proof) {
+  const value = /首次发现 (\d{4}-\d\d-\d\d(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d)| \d\d:\d\d))/.exec(proof ?? "")?.[1];
+  return value ? Date.parse(value.includes(" ") ? value.replace(" ","T")+":00+08:00" : value) : NaN;
+}
+
+export function topicActivity(firstAt, observed, now) {
+  const today = value => Number.isFinite(value) && value <= now && day(now)===day(value);
+  return today(firstAt) ? "new" : today(observed) ? "updated" : "older";
+}
+
+export function prioritizeTopics(rows,build,now=Date.now(),market) {
+  const scored = rows.map(({lastScout,lastExact,lastTrend,target,advice,unitList,detection,saved,initialProof,...row}) => {
     const raw = [lastScout,lastExact,lastTrend].filter(Boolean).map(value => JSON.parse(value));
-    const insight = row.build === build ? conclusion({...row,target,advice},raw,now) : undefined;
-    return insight ? {...row,insight} : row;
+    const sameBuild = row.build === build;
+    const first = [detectedAt(initialProof),detectedAt(detection)].filter(t=>Number.isFinite(t)&&t<=now);
+    const firstAt = first.length ? Math.min(...first) : undefined;
+    const activity = topicActivity(firstAt,row.observed,now);
+    const insight = sameBuild ? conclusion({...row,target,advice},raw,now) : undefined;
+    const own = unitList && JSON.parse(unitList);
+    const trend = raw.find(r=>r.channel==="trend");
+    const at = trend?.stamp ?? Date.parse(saved);
+    const example = sameBuild && row.source?.startsWith("trend.") && (trend?.facts?.representativeIds ??
+      (market?.build===build && market.examples?.find(e=>e.source===row.source && e.at===at)?.ids));
+    const roster = own?.length ? own : example || undefined;
+    const change = raw.find(r=>r.channel==="scout")?.proof?.match(/^下[^<>\n:]{1,45}[，,]上[^<>\n:]{1,45}$/m)?.[0];
+    const lineup = roster?.length ? {title:row.title,roster,example:!own?.length,change} : undefined;
+    return {...row,activity,firstAt,lineup,insight};
   });
   return scored.sort((a,b) => (b.insight?.priority ?? 0) - (a.insight?.priority ?? 0)
     || Number(!!b.insight?.high) - Number(!!a.insight?.high));
@@ -153,7 +176,7 @@ export function ownerBrief(market,build,topics,changed=[],now=Date.now()) {
   const add = (r,headline,lines,extra={}) => entries.push({headline,lines,at:Date.parse(r.at ?? market.at),
     rank:market.rank,version:market.version,high:!!priority(r),...extra});
   if (valid) {
-    const open = r => !sections.has(r.section);
+    const open = r => r.roster?.length && !sections.has(r.section);
     const changedMain = best(market.variants.filter(r => open(r) && fresh(r.at)),"delta");
     if (changedMain) {
       const r = changedMain;
@@ -161,7 +184,7 @@ export function ownerBrief(market,build,topics,changed=[],now=Date.now()) {
         (validRate(rate) ? " · 前四 "+pct(rate) : "");
       add(r,r.title+"的"+r.name+"比主线平均高 "+r.delta.toFixed(2)+" 名，复核是否换主线。",
         [line(r.name,r.mean,r.games,r.top4),line(r.mainTitle,r.was,r.prior,r.priorTop4)],
-        {href:r.href,mainHref:r.mainHref});
+        {href:r.href,mainHref:r.mainHref,lineup:{title:r.title+" · "+r.name,roster:r.roster}});
       sections.add(r.section);
     }
     const increase = best(market.comparisons.filter(r => open(r) && r.gain > 0),"gain");
@@ -169,7 +192,7 @@ export function ownerBrief(market,build,topics,changed=[],now=Date.now()) {
       const r=increase;
       add(r,r.name+"的前四率提高 "+r.gain.toFixed(1)+" 个百分点，优先复查攻略。",
         ["均名 "+r.was.toFixed(2)+" → "+r.mean.toFixed(2)+" · 前四 "+pct(r.top4)+" · "+count(r.prior)+" → "+count(r.games)+" 场"],
-        {href:r.href,previousAt:Date.parse(r.previousAt)});
+        {href:r.href,previousAt:Date.parse(r.previousAt),lineup:{title:r.name,roster:r.roster}});
       sections.add(r.section);
     }
     const rising = best(market.comparisons.filter(r => open(r) && r.growth > 0),"growth");
@@ -177,28 +200,41 @@ export function ownerBrief(market,build,topics,changed=[],now=Date.now()) {
       const r=rising;
       add(r,r.name+"出场增多，近 24 小时比上个窗口多 "+count(r.growth)+" 场。",
         [count(r.prior)+" → "+count(r.games)+" 场 · 均名 "+r.mean.toFixed(2)+" · 前四 "+pct(r.top4)],
-        {href:r.href,previousAt:Date.parse(r.previousAt)});
+        {href:r.href,previousAt:Date.parse(r.previousAt),lineup:{title:r.name,roster:r.roster}});
     }
     const linked = r => topics.find(t => t.source === r.source && t.build === build);
     const gap = best(market.gaps.filter(r => {
       const t=linked(r);
-      return supported(r) && validRate(r.top4) && (!t || !t.board && t.status==="继续观察" && t.insight?.tag==="查缺");
+      return supported(r) && validRate(r.top4) && t?.lineup?.example &&
+        t.observed===Date.parse(market.at) && !t.board && t.status==="继续观察" &&
+        r.roster?.length===t.lineup.roster.length && r.roster.every(id=>t.lineup.roster.includes(id)) &&
+        (!r.compare || !sections.has(r.compare.section));
     }),"games");
     if (gap) {
-      const owner = linked(gap);
-      const peer = gap.compare && open(gap.compare) ? gap.compare : undefined;
-      const check = peer ? "先和「"+peer.name+"」对照。" : "先核对站内有没有同一套打法。";
-      add(gap,gap.name+"这组战绩还没关联攻略，"+check,
-        [metrics("国际服近 24 小时",gap)],{uid:owner?.uid,href:peer?.href});
+      const owner = linked(gap), peer = gap.compare;
+      const title = peer ? peer.name+" · "+peer.board.replace(/^.+?级\s*·\s*/,"")+"补"+peer.into :
+        gap.name+" · 分组代表盘";
+      const lineup={...owner.lineup,title:owner.title==="待核线索 · "+gap.name ? title : owner.title};
+      const headline = peer ? "只换一张，"+peer.out+" → "+peer.into+"。建议补作备选。" :
+        "暂未找到只换一人的同级原盘，保留为候选。";
+      const lines = [metrics("整个分组 · 近 24 小时",gap)];
+      if (gap.fixed && gap.fixed.at<=now) {
+        const time = new Date(gap.fixed.at+8*3600000).toISOString().slice(11,16);
+        lines.push("这张固定盘 · 近 24 小时 "+count(gap.fixed.games)+" 场（"+time+" 单独查询）");
+      }
+      add(gap,headline,lines,
+        {uid:owner.uid,href:peer?.href,lineup});
     }
   }
-  const relevant = topics.filter(t => t.insight && t.build===build && !t.board &&
-    t.status!=="搁置" && !entries.some(e => e.uid===t.uid) &&
-    (t.insight.priority>=3 || t.insight.high || t.insight.tag==="查缺" || t.insight.tag==="查变阵"));
-  const key = t => Number(t.insight.high)*4 + Number(t.insight.tag==="查缺")*2 + Number(t.insight.tag==="查变阵");
+  const relevant = topics.filter(t => t.insight && t.build===build && !t.board && t.lineup?.roster?.length>=6 &&
+    !t.source?.startsWith("trend.") && t.status!=="搁置" && !entries.some(e => e.uid===t.uid) &&
+    (t.insight.priority>=3 || t.insight.high || t.insight.tag==="可能缺阵容" || t.insight.tag==="比较换人"));
+  const key = t => Number(t.insight.high)*4 + Number(t.insight.tag==="可能缺阵容")*2 + Number(t.insight.tag==="比较换人");
   for(const t of relevant.sort((a,b)=>key(b)-key(a)).slice(0,2)){
     const {headline,lines,at,high}=t.insight;
-    entries.push({headline:t.title.replace(/ · .+$/,"")+" · "+headline,lines,at,high,uid:t.uid});
+    const lineup={...t.lineup};
+    if (lineup.change && headline.includes(lineup.change.split(/[，,]上/)[1])) delete lineup.change;
+    entries.push({headline,lines,at,high,uid:t.uid,lineup});
   }
   return entries.sort((a,b)=>Number(b.high)-Number(a.high));
 }

@@ -356,7 +356,8 @@ test("discoveries keep their observed batch dates and omit events without an arc
   }] });
   const events = new Map(archive.discoveries.map(event => [event.id, event]));
   const batches = new Map(archive.batches.map(batch => [batch.id, batch]));
-  assert.ok(trend.discoveries.some(event => event.kind === "新阵容"));
+  assert.equal(trend.discoveries.find(event=>event.id==="jhin-miss-fortune").kind,"分组记录");
+  assert.ok(!trend.discoveries.some(event=>event.kind==="新阵容" && !event.units?.length));
   assert.ok(trend.discoveries.some(event => event.kind === "打法变化"));
   assert.ok(trend.discoveries.every(event => event.id !== "no-matching-batch"));
   for (const [index, event] of trend.discoveries.entries()) {
@@ -566,4 +567,27 @@ test("appendCompTrendBatch rejects malformed >=100-game regular rows while skipp
     ...baseInput,
     rows: [{ ...classical, clusterId: "429003", games: 180, mean: 4.1, topFourRate: 0.30, winRate: 0.50 }],
   }), /字段缺失或指标异常/);
+});
+
+test("趋势从同一组整行映射代表盘，缺卡、重卡、跨组或主力不符只保留分组记录",()=>{
+  const ids=["jhin","a","b","c","d","e","f","g","h"];
+  const units=ids.map(id=>({id,name:id,image:"/"+id,cost:4,nameEn:id}));
+  const unitNames=new Map(ids.map(id=>[id,id])), unitIds=new Map(ids.map(id=>["src_"+id,id]));
+  const input={...archive,model:427,days:3,patch:"19.1",updatedAt:oldBatches[0].capturedAt,rows:[]};
+  const review={...input,matchQueue:input.queue,queue:{normal:[{id:"427032",source:{builds:[{role:"输出",unitId:"jhin"}]}}]}};
+  const event = list => {
+    const allGroups=[{id:"427032",games:1234,mean:4.2,topFourRate:.54,winRate:.11,
+      roster:list.map(id=>"src_"+id).join(", ")}];
+    const history=appendCompTrendBatch(undefined,input,{review:{...review,allGroups},unitNames,unitIds});
+    return history.discoveries[0];
+  };
+  const complete=event(ids);
+  assert.deepEqual(complete.representativeIds,ids);
+  assert.equal(complete.games,1234);
+  const model=build({...archive,discoveries:[{...complete,batchId:"nov23-morning"}]},{...season,units});
+  assert.equal(model.discoveries[0].kind,"新阵容");
+  assert.equal(model.discoveries[0].level,9);
+  assert.deepEqual(model.discoveries[0].units.map(u=>u.name),ids);
+  for(const invalid of [ids.slice(1),["jhin"],[...ids,"bad"],[...ids,"a"]])
+    assert.equal(event(invalid).representativeIds,undefined);
 });

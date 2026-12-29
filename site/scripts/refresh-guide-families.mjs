@@ -315,7 +315,7 @@ if (trendOutput) {
       const metric = trendStats.distributions.get(group.id);
       return metric ? [{ ...group, ...metric, playersPerLobby: 8 * metric.games / trendStats.total }] : [];
     }) };
-  await saveCompTrendBatch(resolve(trendOutput), trendBatch, { review: trendReview, patch: currentPatch, unitNames });
+  await saveCompTrendBatch(resolve(trendOutput), trendBatch, { review: trendReview, patch: currentPatch, unitNames, unitIds });
 }
 if (!trendsOnly) await writeJson(out,accepted);
 console.log(`${patch}，${updatedAt}，${rows.length} 个体系已对应攻略，${total} 次选手结算。复核清单 ${review.length} 项。`);

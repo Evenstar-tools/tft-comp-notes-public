@@ -79,9 +79,13 @@ function DiscoveryCard({ item, from }: { item: TrendDiscovery; from: string }) {
   const Icon = external ? ArrowUpRight : ChevronRight;
   return <li className="comp-trend-discovery">
     <h4>{href ? <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>{item.name}<Icon size={13} aria-hidden="true" /></a> : item.name}</h4>
+    {item.units&&<div className="comp-trend-example">
+      <b>{item.level} 人口 · 分组代表盘</b>
+      {item.units.map(unit=><span key={unit.image}><img loading="lazy" src={unit.image} alt="" width={32} height={32}/>{unit.name}</span>)}
+    </div>}
     <p>{[item.reason, item.status].filter(Boolean).join(" · ")}</p>
     {(typeof item.games === "number" || typeof item.mean === "number") && <small>
-      {typeof item.mean === "number" && "均名 " + item.mean.toFixed(2)}
+      分组{typeof item.mean === "number" && "均名 " + item.mean.toFixed(2)}
       {typeof item.mean === "number" && typeof item.games === "number" && " · "}
       {typeof item.games === "number" && formatGameCount(item.games) + " 场"}
     </small>}

@@ -109,12 +109,12 @@ test("前四按原值排序，成型偏差、样本不足、跨版本和搁置�
 
 test("同一攻略只报一次，变阵不覆盖站主改盘，场次增长不冒充日新增",()=>{
   const at=new Date(now).toISOString(),previousAt=new Date(now-day).toISOString();
-  const base={name:"样例",at,previousAt,href:"/guides/test",games:1500,prior:1000,mean:4,was:4.2,top4:.57};
+  const base={name:"样例",roster:ids,at,previousAt,href:"/guides/test",games:1500,prior:1000,mean:4,was:4.2,top4:.57};
   const data={build,at,variants:[{...base,section:"v",title:"同级",delta:.20,mainTitle:"原盘",scope:"体系均名"}],
     comparisons:[{...base,section:"rise",gain:3,growth:500},{...base,section:"popular",prior:1250,growth:250,top4:.6}],
     gaps:[{...base,source:"trend.example"}]};
   const brief=ownerBrief(data,build,[],[],now);
-  assert.equal(brief.length,4);
+  assert.equal(brief.length,3); // no representative roster, no new lineup alert
   assert.match(brief[0].headline,/上个窗口多 250 场/);
   assert.equal(brief.filter(x=>x.headline.includes("百分点")).length,1);
   assert.ok(brief.some(x=>x.headline.includes("比主线")));
@@ -149,6 +149,7 @@ test("concurrent deliveries seed once, later games append without touching an op
   const current=await topics(db,edition,uid);
   assert.deepEqual(current.doc,next);
   assert.equal(current.revision,3);
+  assert.equal(current.doc.shelvedByOwner,undefined);
   assert.equal(current.auto.matches.length,2);
   assert.equal(current.auto.samples.length,3);
   assert.match(current.auto.info,/首次发现 2026-12-21/);
@@ -273,4 +274,58 @@ test("off-list player links require the current rank, public profile, eight plac
   participants[5].units[0].tier=2;
   participants.pop();
   assert.equal(await latestMatch(query,get,now,[]),"");
+});
+
+test("旧趋势按原批次只读补显，后续整盘变化不写手稿、不串组、不冒充固定盘",async t=>{
+  const db=await open(t), source="trend.2.20.new", at=new Date(now).toISOString();
+  const doc={id:source,title:"原手记",saved:at,roster:[],status:"继续观察",target:"",internal:"保留",text:"",proof:""};
+  const {uid}=await saveTopic(db,config,{build,doc});
+  const trend={games:1370,mean:4.35,top4:.526};
+  const seed={...doc,proof:"原始战绩".repeat(70)+"\n近期首次发现 "+at,facts:{trend}};
+  await recordBatch(db,config,"trend",at,[seed],now);
+  const sample={source,at:now,ids};
+  const read=async example=>(await topics(db,edition,undefined,build,now+day,{build,examples:[example]}))[0];
+  const gap={source,name:"原分组",...trend,roster:ids,compare:{section:"s",name:"原稿",board:"六级 · 原盘",
+    href:"/guides/example?team=lv6",out:"庚",into:"丙"}};
+  const market={build,at,gaps:[gap],variants:[],comparisons:[]};
+  const seen=await read(sample);
+  assert.equal(seen.uid,uid);
+  assert.deepEqual(seen.lineup.roster,ids);
+  assert.equal(seen.activity,"older");
+  assert.equal(seen.firstAt,now);
+  const [card]=ownerBrief(market,build,[seen],[],now);
+  assert.equal(card.href,gap.compare.href);
+  assert.match(card.headline,/庚 → 丙/);
+  assert.match(card.lines[0],/整个分组/);
+  assert.deepEqual(card.lineup.roster,seen.lineup.roster);
+  for(const other of [{...sample,source:"trend.2.21.new"},{...sample,at:now-1}]){
+    const missing=await read(other);
+    assert.equal(missing.lineup,undefined);
+    assert.deepEqual(ownerBrief(market,build,[missing],[],now),[]);
+  }
+  const next=new Date(now+day).toISOString(), changed=[..."abcdefg"];
+  await recordBatch(db,config,"trend",next,[{...seed,saved:next,facts:{trend,representativeIds:changed}}],now+day);
+  const refreshed=await read(sample);
+  assert.equal(refreshed.activity,"updated");
+  assert.deepEqual(refreshed.lineup.roster,changed);
+  assert.deepEqual((await topics(db,edition,uid)).doc,doc);
+  assert.deepEqual(ownerBrief(market,build,[refreshed],[],now+day),[]);
+  const shelve={...doc,status:"搁置",reason:"已有同级原盘"};
+  await saveTopic(db,config,{build,uid,revision:seen.revision,doc:shelve,closeByOwner:true});
+  const closed=await topics(db,edition,uid);
+  assert.equal(closed.doc.shelvedByOwner,true);
+  assert.equal(closed.doc.reason,shelve.reason);
+  await saveTopic(db,config,{build,uid,revision:closed.revision,doc:{...closed.doc,status:"继续观察"}});
+  assert.deepEqual((await topics(db,edition,uid)).doc,doc);
+});
+
+test("北京时间首次发现、战绩更新和此前互斥，手改、回补不冒充新发现",()=>{
+  const at=Date.parse("2026-12-28T16:00:20Z");
+  const row={build,observed:at,updated:at,source:"manual"};
+  const classify=props=>prioritizeTopics([{...row,...props}],build,at)[0].activity;
+  assert.equal(classify({detection:"首次发现 2026-12-29 00:00"}),"new");
+  assert.equal(classify({detection:"近期首次发现 2026-12-28T15:59:00Z"}),"updated");
+  assert.equal(classify({}),"updated");
+  assert.equal(classify({observed:at-60000}),"older");
+  assert.equal(classify({observed:null}),"older");
 });

@@ -66,8 +66,8 @@ async function route(req,env,ctx) {
       if(inbox[1]==="collect")return json(await discoveries(config));
       if(inbox[1])return json(await topics(env.DB,config.edition,inbox[1]));
       const {edition,build,names,market}=config;
-      const [rows,sync,edited]=await Promise.all([topics(env.DB,edition,undefined,build),lastRuns(env.DB,edition,build),
-        market?.variants.length||market?.comparisons.length ? env.DB.prepare(
+      const [rows,sync,edited]=await Promise.all([topics(env.DB,edition,undefined,build,Date.now(),market),lastRuns(env.DB,edition,build),
+        market?.variants.length||market?.comparisons.length||market?.gaps.length ? env.DB.prepare(
           "SELECT DISTINCT json_extract(b.value,'$.section') AS section FROM feed f,json_each(f.body,'$.boards') b "+
           "WHERE f.edition=? AND json_extract(b.value,'$.changed')=1").bind(edition).all() : null]);
       const brief=ownerBrief(market,build,rows,edited?.results.map(r=>r.section));
