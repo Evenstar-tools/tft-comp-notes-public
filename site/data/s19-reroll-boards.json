@@ -150,7 +150,7 @@
         "name": "9级 · 厄斐琉斯",
         "notes": "两星永恩或两星拉露恩上场解锁厄斐琉斯。女枪没来就先用厄斐琉斯，霞自己带轻语。",
         "parentTeamId": "00000000-0000-4000-8000-000000000070",
-        "boardRole": "variant",
+        "boardRole": "stage",
         "roles": [
           {
             "label": "主C",
@@ -410,7 +410,8 @@
               "TFT_Item_SpearOfShojin"
             ]
           }
-        ]
+        ],
+        "folded": true
       },
       {
         "teamId": "00000000-0000-4000-8000-000000000015",
@@ -522,6 +523,13 @@
             ]
           }
         ]
+      },
+      {
+        "teamId": "babcd0ee-adcf-4468-88a1-55a36b788a5c",
+        "name": "九级 · 悠米补芮尔",
+        "notes": "霞和悟空都两星再升九，芮尔站悟空身旁，霞和悠米同侧集火。",
+        "parentTeamId": "5495f31c-c02c-4670-b563-df71cf9cb074",
+        "boardRole": "stage"
       }
     ],
     "edits": [
@@ -1191,7 +1199,7 @@
         "teamId": "00000000-0000-4000-8000-000000000061",
         "parentTeamId": "fa42ec77-c55b-45ac-89ca-822d172ae052",
         "name": "八级五心之钢",
-        "boardRole": "variant",
+        "boardRole": "stage",
         "notes": "没解锁厄斐琉斯时先用五心之钢过渡。",
         "ownEvidenceOnly": true
       }
@@ -2087,8 +2095,8 @@
         "teamId": "00000000-0000-4000-8000-000000000084",
         "name": "九级 · 双主宰贾克斯",
         "notes": "八级稳血后再升九，补酒桶开双主宰。莉莉娅、蕾欧娜各两星就到 5 星 K/DA。泽丽接剩余物理装。",
-        "boardRole": "variant",
-        "parentTeamId": "00000000-0000-4000-8000-000000000044",
+        "boardRole": "stage",
+        "parentTeamId": "00000000-0000-4000-8000-000000000023",
         "pieces": [
           {
             "unitId": "gragas",
@@ -2620,6 +2628,13 @@
         "name": "九级 · 补泽丽",
         "notes": "鳄鱼、艾希三星且扎克两星稳住后再上九，补泽丽开四迅击鼓手，接多余攻速装。",
         "boardRole": "stage"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000100",
+        "name": "鳄鱼加芬妮",
+        "notes": "2-4 选秀前刷四次开芬妮，赶在雷克顿三星前上场，八级用她占男枪位，接蓝霸符和鬼书。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000002",
+        "boardRole": "stage"
       }
     ],
     "edits": [
@@ -2668,9 +2683,10 @@
       {
         "teamId": "00000000-0000-4000-8000-000000000035",
         "name": "八级成型 · 五离子三天才",
-        "boardRole": "variant",
+        "boardRole": "stage",
         "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
-        "notes": "格温没开，用旧五离子稳血。"
+        "ownEvidenceOnly": true,
+        "notes": "格温没开先留两星艾克、玛尔扎哈，玛尔扎哈带青龙刀和鬼书，希瓦娜、阿萝拉和格温齐了再转七离子。"
       },
       {
         "teamId": "3668cf87-59d4-444c-ac9a-c3da39ea816a",
@@ -2691,7 +2707,7 @@
         "parentTeamId": "41eb2d7f-98a7-4ded-b81d-2f093efb6ec5",
         "name": "八级 · 五离子奎桑提",
         "boardRole": "variant",
-        "notes": "八级同样带熊时，五离子样本平均名次更靠前。这份固定名单样本较少，先在斯维因、艾克两星时用。",
+        "notes": "八级保留格温和奎桑提。提伯斯三星、斯维因和艾克都两星就留五离子，离子火花给斯维因。",
         "ownEvidenceOnly": true
       }
     ],
@@ -3899,7 +3915,23 @@
   },
   {
     "sectionId": "sample-block-0251",
-    "stages": [],
+    "stages": [
+      {
+        "teamId": "00000000-0000-4000-8000-000000000075",
+        "name": "8级成型 · 七海之歌",
+        "notes": "八级先搜两星男枪和扎克，岩雀解锁后上九，下艾希、斯维因，上俄洛伊、塔莉垭、悠米。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000076",
+        "boardRole": "stage"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000030",
+        "name": "9级 · 五海之歌三摇滚恶魔派克",
+        "notes": "七级以上战后留 85 金开派克，能上九再配奥拉夫、斯维因开三摇滚，男枪带血手、泰坦、正义。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000076",
+        "boardRole": "variant",
+        "folded": true
+      }
+    ],
     "edits": [
       {
         "teamId": "00000000-0000-4000-8000-000000000062",
@@ -4265,7 +4297,15 @@
   {
     "sectionId": "sample-block-1110",
     "entryTeamId": "00000000-0000-4000-8000-000000001252",
-    "stages": []
+    "stages": [
+      {
+        "teamId": "00000000-0000-4000-8000-000000001253",
+        "name": "九级补芮尔",
+        "notes": "史密奇没解锁，九级先补芮尔，和梅尔开双 R&B。",
+        "parentTeamId": "00000000-0000-4000-8000-000000001251",
+        "boardRole": "stage"
+      }
+    ]
   },
   {
     "sectionId": "sample-block-0338",
@@ -4286,7 +4326,9 @@
         "name": "10人口 · 七摇滚转努努",
         "notes": "",
         "archived": true,
-        "boardRole": "variant"
+        "boardRole": "variant",
+        "parentTeamId": "00000000-0000-4000-8000-000000000078",
+        "folded": true
       },
       {
         "teamId": "00000000-0000-4000-8000-000000001283",
@@ -4724,6 +4766,13 @@
             "items": []
           }
         ]
+      },
+      {
+        "teamId": "7f18bb65-1662-403f-b1e2-fff9634c755f",
+        "name": "九级 · 洛克补芮尔上限",
+        "notes": "洛克和约里克两星稳住再升九补芮尔，史密奇已解锁且有余战士装就换他。",
+        "parentTeamId": "19b143ef-e315-4b8e-8081-31e13a6ec3f0",
+        "boardRole": "stage"
       }
     ],
     "edits": [
@@ -4859,6 +4908,14 @@
         "name": "十级 · 三爵士女枪",
         "boardRole": "stage",
         "notes": ""
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000006",
+        "name": "八级 · 六古典烬猫",
+        "notes": "六古典已齐又有余法装，悠米带青龙刀、法爆、大天使，内瑟斯带薄暮，烬可省轻语。",
+        "parentTeamId": "00000000-0000-4000-8000-000000000059",
+        "boardRole": "variant",
+        "folded": true
       }
     ],
     "edits": [
@@ -5362,6 +5419,30 @@
             ]
           }
         ]
+      }
+    ]
+  },
+  {
+    "sectionId": "mosher-yasuo-yone",
+    "stages": [
+      {
+        "teamId": "b6deaf8a-1398-4d23-b283-80d5cdc32084",
+        "name": "八级 · 四舞者亚索永恩",
+        "notes": "蕾欧娜先两星且阿狸有余法装，就换下卡蜜尔和贝蕾亚开四舞者，盖伦继续主坦。",
+        "parentTeamId": "edad46b7-e909-4233-b0c5-79d6899db862",
+        "boardRole": "stage"
+      }
+    ]
+  },
+  {
+    "sectionId": "juggernaut-trickshot-vayne",
+    "stages": [
+      {
+        "teamId": "ec6aa6c4-de92-4201-8e08-81c935a8709c",
+        "name": "八级 · 薇恩派克",
+        "notes": "派克已开就换下纳尔，站第二排带窃贼手套，九级补莎弥拉恢复四花式。",
+        "parentTeamId": "e0b040c0-33fd-4518-ad07-ee92367599af",
+        "boardRole": "stage"
       }
     ]
   }

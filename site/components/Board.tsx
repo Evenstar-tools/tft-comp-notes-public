@@ -3,9 +3,10 @@ import { GameIconImage } from "./GameIconImage";
 import { Fragment, memo, useCallback, useMemo, useRef, useState } from "react";
 import { useBoardDrag, type BoardDragPreview } from "@/hooks/use-board-drag";
 import { Plus } from "lucide-react";
-import type { BoardInstrumentId, Piece, Season, Team } from "@/domain/types";
+import type { BoardInstrumentId, Piece, Season, Team, Unit } from "@/domain/types";
 import { itemMap, season, unitLabel, unitMap } from "@/data";
 import { boardInstruments, boardReadbackCell } from "@/domain/board-instruments";
+import { compactBoardNames } from "@/domain/board-label";
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -20,7 +21,6 @@ import { Stars } from "./Glyphs";
 
 const ROWS = [0, 1, 2, 3];
 const COLUMNS = [0, 1, 2, 3, 4, 5, 6];
-const compactNames: Record<string, string> = { "renata-glasc": "烈娜塔", "nunu-willump": "努努", vladimir: "吸血鬼" };
 // 几何来自 domain/board-layout.ts（网页与导出图共用），这里只换算成百分比。
 const CELL_STYLE = Array.from({ length: 28 }, (_, position) => {
   const point = hexPosition(position);
@@ -56,6 +56,7 @@ export const Board = memo(function Board({
   positionStats,
   verifyReadback = false,
   readOnly = false,
+  narrowLabel,
 }: {
   flexSlots?: Team["flexSlots"];
   data?: Season;
@@ -65,6 +66,7 @@ export const Board = memo(function Board({
   positionStats?: PositionStats | null;
   verifyReadback?: boolean;
   readOnly?: boolean;
+  narrowLabel?: (unit: Unit) => string | undefined;
   pieces: Piece[];
   /** 当前选中的棋盘棋子 instanceId。 */
   selectedId: string | null;
@@ -196,6 +198,8 @@ export const Board = memo(function Board({
               const portrait = unit?.image ?? summon?.image;
               const items = piece?.items.map((id) => itemsById.get(id)) ?? [];
               const name = unit ? unitLabel(unit).base : "";
+              const narrow = unit && name.length === 4 ? narrowLabel?.(unit) : undefined;
+              const compact = unit && (compactBoardNames[unit.id] ?? narrow);
               const isSelected = piece ? piece.instanceId === selectedId : !!instrument && selectedInstrument?.id === instrument.id;
               const occupantLabel = unit
                 ? `${unit.name} ${piece!.stars}星${items.length ? ` 装备：${items.map((item) => item?.name ?? "").join("、")}` : ""}`
@@ -283,10 +287,10 @@ export const Board = memo(function Board({
                       <span className="board-rank" data-stars={piece!.stars} aria-hidden="true">
                         <Stars count={piece!.stars} size={14} />
                       </span>
-                      <span className="board-unit-name">
-                        {compactNames[unit.id] ? <>
+                      <span className="board-unit-name" data-narrow={narrow ? true : undefined}>
+                        {compact ? <>
                           <span className="board-full-name">{name}</span>
-                          <span className="board-compact-name">{compactNames[unit.id]}</span>
+                          <span className="board-compact-name">{compact}</span>
                         </> : name}
                       </span>
                       {!!items.length && (

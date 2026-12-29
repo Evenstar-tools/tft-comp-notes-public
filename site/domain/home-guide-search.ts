@@ -1,7 +1,7 @@
 import type { Section } from "./document";
 import { guideTraitCounts, authoredParagraphs, boardLevel, guideBody, guideUnitMatch, readingNotes, sourceSummary, type GuideSearchScope } from "./guide-reading";
 import type { GuideFamilyStat } from "./guide-family-stats";
-import { guideBoardBySearchAlias, guideSearchKey, guideStyleKey, guideTraitNames, guideWearerQuery, openingCondition, homeGuideFilter, matchOpeningSearch, openingSearch } from "./guide-search";
+import { exactGuideUnits, guideBoardBySearchAlias, guideSearchKey, guideStyleKey, guideTraitNames, guideWearerQuery, openingCondition, homeGuideFilter, matchOpeningSearch, openingSearch } from "./guide-search";
 
 import type { Season, Team, Unit } from "./types";
 import { unitSearchNames } from "./unit-search.mjs";
@@ -47,7 +47,7 @@ export function homeSearchIntent(query: string, scope: GuideSearchScope) {
 export function searchUnitIds(query: string, data: Season, exactOnly = false) {
   const term = guideSearchKey(query);
   if (!term) return new Set<string>();
-  const exact = data.units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name) === term));
+  const exact = exactGuideUnits(data.units, term);
   const matches = exact.length || exactOnly ? exact : data.units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name).includes(term)));
   return new Set(matches.map(unit => unit.id));
 }
@@ -80,7 +80,7 @@ export function matchHomeGuide(query: string, { section, data, catalog, teams, s
 
   // Published guides can embed only the heroes on their own boards. Resolve a
   // season-wide nickname first, so 天使 never becomes a search for 大天使之杖.
-  const exactUnits = catalog.units.filter(unit => unitSearchNames(unit).some(name => guideSearchKey(name) === term));
+  const exactUnits = exactGuideUnits(catalog.units, term);
   const unitIds = exactUnits.length ? new Set(exactUnits.map(unit => unit.id)) : searchUnitIds(unitQuery, data);
   const exactUnit = exactUnits.length > 0 || data.units.some(unit => unitIds.has(unit.id) && unitSearchNames(unit).some(name => guideSearchKey(name) === term));
   const itemNames = (name: string) => [name, ...Object.entries(itemAliases)

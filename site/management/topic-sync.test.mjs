@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { start } from "../pilot/runtime.mjs";
 import { topics, saveTopic } from "./inbox.mjs";
+import { prioritizeTopics, ownerBrief } from "./topic-insights.mjs";
+import { candidateBatch } from "../scripts/deliver-discoveries.mjs";
 import { refreshTopics } from "./topic-refresh.mjs";
 import { latestMatch } from "./topic-match.mjs";
 import { acceptScout, lastRuns, recordBatch, scoutItems } from "./topic-sync.mjs";
@@ -33,12 +35,17 @@ async function open(t){
 
 test("only verified same-cohort rosters enter the inbox and small samples keep counts only",()=>{
   const [doc]=scoutItems(report(),config,patch);
-  assert.equal(doc.text,"6级下庚，上己。");
+  assert.equal(doc.status,"继续观察");
+  assert.equal(doc.text,"");
+  assert.match(doc.proof,/下庚，上己/);
+  assert.equal(doc.target,"/guides/variant?team=test");
   assert.match(doc.proof,/完整盘 14 场 https:/);
   assert.match(doc.proof,/宽核心 400 场 · 均名 3.60/);
   const solo=report();
   Object.assign(solo.results[0],{kind:"new",name:"甲、丙、己",guideUrl:"",change:""});
-  assert.equal(scoutItems(solo,config,patch)[0].text,"6级保留甲、丙、己，补乙、丁、戊。");
+  const independent=scoutItems(solo,config,patch)[0];
+  assert.equal(independent.status,"试写新阵");
+  assert.equal(independent.text,"6级保留甲、丙、己，补乙、丁、戊。");
   for(const change of [
     r=>r.build="old",r=>r.scope.rank="MASTER",r=>r.scope.queue="1090",r=>r.scope.days="7",
     r=>r.results[0].stats.variant.url=r.results[0].stats.variant.url.replace("days=30","days=7"),
@@ -51,6 +58,76 @@ test("only verified same-cohort rosters enter the inbox and small samples keep c
   }
 });
 
+test("投递只带完整区服计数，个人资料不上列表，缺换人条件不拟稿",async t=>{
+  const db=await open(t),raw=report("22","NA1_111"),r=raw.results[0];
+  const us={region:"NA1",playerCount:12,lobbies:14,games:15};
+  Object.assign(r,{kind:"new",guideUrl:"",change:"同级已收录棋盘最多重合 3 人",verdict:"待复核",truncated:false,
+    games:26,lobbies:22,playerCount:18,regions:[{...us,debug:"private"},{
+      region:"EUW1",playerCount:6,lobbies:8,games:11}]});
+  r.stats.original=null;
+  Object.assign(r.stats.core,{games:500,mean:4.2,top4:.6});
+  Object.assign(r.stats.variant,{games:700,mean:3.2,top4:.8});
+  const batch=candidateBatch(raw);
+  assert.deepEqual(batch.results[0].regions[0],us);
+  for(const bad of [{truncated:true},{games:25},{regions:[us,us]},{regions:[{...us,region:"ZZ1"}]},
+    {regions:[{...us,playerCount:16},r.regions[1]]}]){
+    assert.throws(()=>scoutItems({...batch,results:[{...batch.results[0],...bad}]},config,patch),e=>e.status===400);
+  }
+  await acceptScout(db,config,patch,batch,now);
+  const [s]=await topics(db,edition,undefined,build,now);
+  assert.match(s.insight.headline,/北美服.*12 位.*还缺这张 6 级盘/);
+  assert.match(s.insight.lines.join(" "),/西欧服 6 人、8 桌/);
+  assert.equal(s.insight.high,true);
+  assert.doesNotMatch(JSON.stringify(s),/private|https:|Test-KR1|lastScout|judgement/);
+  const saved=await topics(db,edition,s.uid);
+  assert.equal(saved.doc.status,"继续观察");
+  assert.equal(saved.doc.facts,undefined);
+  assert.match(saved.auto.samples[0].proof,/前四 60.0%/);
+  assert.match(saved.auto.samples[0].proof,/NA1 12 人/);
+  assert.equal((await topics(db,edition,undefined,build,now+day*2))[0].insight,undefined);
+});
+
+test("前四按原值排序，成型偏差、样本不足、跨版本和搁置不抬权",()=>{
+  const fixed={games:500,mean:3.62,top4:.72};
+  const item=(uid,core,props={})=>({uid,build,status:"继续观察",title:"测试",...props,
+    lastScout:JSON.stringify({stamp:now,channel:"scout",facts:{variant:fixed,core},judgement:""})});
+  const rows=[item("rounded",{...fixed,top4:.59999}),item("small",{...fixed,games:499}),
+    item("weak",{...fixed,mean:4.65}),item("old",fixed,{build:"76"}),item("later",fixed,{status:"搁置"}),
+    item("linked",fixed,{board:"b"}),item("strong",{...fixed,top4:.60})];
+  const ranked=prioritizeTopics(rows,build,now);
+  assert.equal(ranked[0].uid,"strong");
+  assert.deepEqual(ranked.filter(x=>x.insight?.high).map(x=>x.uid),["strong"]);
+  assert.match(ranked.find(x=>x.uid==="weak").insight.headline,/别硬追/);
+  const proof="钻石以上 · 完整盘 3K 场 · 均名 3.80 https://www.metatft.com/explorer\n"+
+    "钻石以上 · 宽核心 11K 场 · 均名 4.60 https://www.metatft.com/explorer";
+  const prior=(judgement="")=>prioritizeTopics([{build,lastScout:JSON.stringify({
+    stamp:now,channel:"scout",proof,judgement})}],build,now)[0].insight;
+  assert.match(prior().headline,/别硬追/);
+  assert.match(prior("高分 12 条里 12 条有护卫纹章").headline,/没有护卫纹章/);
+  assert.doesNotMatch(prior().lines.join(" "),/北美|西欧/);
+});
+
+test("同一攻略只报一次，变阵不覆盖站主改盘，场次增长不冒充日新增",()=>{
+  const at=new Date(now).toISOString(),previousAt=new Date(now-day).toISOString();
+  const base={name:"样例",at,previousAt,href:"/guides/test",games:1500,prior:1000,mean:4,was:4.2,top4:.57};
+  const data={build,at,variants:[{...base,section:"v",title:"同级",delta:.20,mainTitle:"原盘",scope:"体系均名"}],
+    comparisons:[{...base,section:"rise",gain:3,growth:500},{...base,section:"popular",prior:1250,growth:250,top4:.6}],
+    gaps:[{...base,source:"trend.example"}]};
+  const brief=ownerBrief(data,build,[],[],now);
+  assert.equal(brief.length,4);
+  assert.match(brief[0].headline,/上个窗口多 250 场/);
+  assert.equal(brief.filter(x=>x.headline.includes("百分点")).length,1);
+  assert.ok(brief.some(x=>x.headline.includes("比主线")));
+  const high={...data.variants[0],name:"稳前四",top4:.60,mean:4.08,priorTop4:.57,delta:.12};
+  const candidate=ownerBrief({...data,variants:[...data.variants,high]},build,[],[],now)[0];
+  assert.match(candidate.headline,/稳前四/);
+  assert.match(candidate.lines[0],/前四 60\.0%/);
+  assert.match(candidate.lines[1],/前四 57\.0%/);
+  assert.deepEqual(ownerBrief(data,build,[{build,source:"trend.example",status:"搁置"}],["v","rise","popular"],now),[]);
+  assert.deepEqual(ownerBrief(data,build,[],[],now+day*2),[]);
+  assert.deepEqual(ownerBrief(data,"76",[],[],now),[]);
+});
+
 test("concurrent deliveries seed once, later games append without touching an open editor, drafts or releases",async t=>{
   const db=await open(t);
   const send=(r,at=now)=>acceptScout(db,config,patch,r,at);
@@ -59,6 +136,7 @@ test("concurrent deliveries seed once, later games append without touching an op
   const first=await topics(db,edition);
   assert.equal(first.length,1);assert.equal(first[0].signal,"新发现");
   const {uid}=first[0], saved=await topics(db,edition,uid);
+  assert.equal(saved.auto.change,"下庚，上己");
   const edited={...saved.doc,title:"保留改名",text:"",proof:"手写证据",internal:"私密备注",status:"搁置",target:"/guides/other"};
   await saveTopic(db,config,{build,uid,revision:saved.revision,doc:edited});
   const tab=await topics(db,edition,uid);

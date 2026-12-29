@@ -258,6 +258,18 @@ try {
     assert.equal(await form.getByText("私有证据",{exact:true}).count(),1);
     await form.getByText("私有复查",{exact:true}).waitFor();
     await act("保存选题");await form.getByText("已存入选题箱").waitFor();
+    const topicStatus=form.getByLabel("处理方式"), topicSearch=form.getByLabel("搜索选题");
+    const topicRow=form.locator(".topic-menu button").filter({hasText:doc.title});
+    await topicStatus.selectOption("搁置");await act("保存选题");await form.getByText("已移至搁置").waitFor();
+    assert.equal(await topicRow.count(),0);
+    assert.notEqual(await form.getByLabel("选题名称").inputValue(),doc.title);
+    await topicSearch.fill(doc.title);await topicRow.waitFor();await topicSearch.clear();
+    await act("已搁置 1");await topicRow.waitFor();
+    const note=form.getByLabel("站主备注");
+    await note.fill("私有手改");await act("日常 2");await act("已搁置 1");
+    assert.equal(await note.inputValue(),"私有手改");
+    await topicStatus.selectOption(doc.status);await act("保存选题");await form.getByText("已存入选题箱").waitFor();
+    await topicRow.waitFor();assert.equal(await note.inputValue(),"私有手改");
     await act("补入攻略");
     await form.locator("mark").filter({hasText:"前排够稳"}).waitFor();
     await act("保存到攻略草稿");await btn(owner,"预览与发布").waitFor();

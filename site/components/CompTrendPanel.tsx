@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, CircleHelp, ListFilter, Search, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
@@ -32,7 +32,7 @@ function ScoreRule() {
   return <details className="trend-score-rule" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
   }}>
-    <summary>100 分为全场平均 <CircleHelp size={15} /></summary>
+    <summary>全场平均 100 分 <CircleHelp size={15} /></summary>
     <div>
       <strong>表现分怎么算？</strong>
       <p>每超过一人得 1 分，进前四加 2 分，登顶再加 1 分。第一名得 10 分，第四名得 6 分，第五名得 3 分。</p>
@@ -62,7 +62,11 @@ function TrendHistory({ readings, metric, href, from, source, prior }: {
         <td>{formatGameCount(reading.games)}</td>
       </tr>)}</tbody>
     </table></div>
-    <div>
+    <div className="trend-history-links">
+      {readings.length === 1 && <span className="trend-snapshot-time">
+        <time dateTime={readings[0].at}>{timestamp(readings[0].at)} 北京时间</time>
+        <span>{readings[0].games.toLocaleString("zh-CN")} 场</span>
+      </span>}
       {source && <a href={source} target="_blank" rel="noopener">MetaTFT <ArrowUpRight size={14} /></a>}
       {href && <a href={overviewGuideHref(href, from)}>查看攻略 <ChevronRight size={15} /></a>}
     </div>
@@ -94,12 +98,12 @@ function CurvePicker({ options, selected, onApply, metric }: {
   const [draft, setDraft] = useState<string[]>([]);
   const [group, setGroup] = useState("");
   const words = query.toLowerCase().trim().split(/\s+/);
-  const matches = open ? options.filter(({ track, point }) => {
+  const searchResults = open ? options.filter(({ track, point }) => {
     const board = point.board ?? track;
-    if (group && board.playstyle !== group) return false;
     const names = [board.name, track.name, ...(track.searchNames ?? [])].join(" ").toLowerCase();
     return words.every(word => names.includes(word));
   }) : [];
+  const matches = group ? searchResults.filter(({ track, point }) => (point.board ?? track).playstyle === group) : searchResults;
   return <>
     <button type="button" aria-haspopup="dialog" aria-pressed={selected.length > 0}
       aria-label="自选阵容" onClick={() => {
@@ -110,13 +114,13 @@ function CurvePicker({ options, selected, onApply, metric }: {
         dialog.current?.showModal();
         dialog.current?.querySelector("input")?.focus();
       }}>
-      <ListFilter size={15} aria-hidden="true" />自选 · {options.length} 套
+      <ListFilter size={15} aria-hidden="true" />自选阵容
     </button>
     <dialog className="trend-picker" ref={dialog} aria-label="自选阵容" onClose={() => setOpen(false)}
       onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
       <div>
         <header>
-          <strong>自选阵容</strong>
+          <strong>自选阵容 <small>{options.length} 套 · 按{labels[metric]}排序</small></strong>
           <button aria-label="关闭自选" type="button" onClick={() => dialog.current?.close()}><X size={18} /></button>
         </header>
         <div className="trend-search">
@@ -135,7 +139,7 @@ function CurvePicker({ options, selected, onApply, metric }: {
             const board = row.point.board ?? row.track;
             return <button type="button" key={id} aria-label={"移除" + board.name} title={board.name}
               onClick={() => setDraft(draft.filter(key => key !== id))}>
-              {board.image ? <img src={board.image} alt="" /> : board.name}<X size={12} />
+              {board.image && <img src={board.image} alt="" />}<span>{board.name}</span><X size={14} aria-hidden />
             </button>;
           })}
         </div>}
@@ -155,7 +159,15 @@ function CurvePicker({ options, selected, onApply, metric }: {
               </label>
             </li>;
           })}
-          {!matches.length && <li className="comp-trend-empty">没有匹配的阵容</li>}
+          {!matches.length && <li className="comp-trend-empty trend-picker-empty">
+            <span role="status">{searchResults.length ? group + "中没有匹配的阵容" : "没有匹配的阵容"}</span>
+            {searchResults.length > 0
+              ? <button type="button" onClick={() => setGroup("")}>全部打法</button>
+              : query.trim() && <button type="button" onClick={() => {
+                setQuery("");
+                dialog.current?.querySelector("input")?.focus();
+              }}>清除搜索</button>}
+          </li>}
         </ul>}
         <footer>
           <button type="button" onClick={() => setDraft([])} disabled={!draft.length}>清空</button>
@@ -180,7 +192,9 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
   const [hovered, setHovered] = useState<string>();
   const [cursor, setCursor] = useState<string>();
   const [expanded, setExpanded] = useState<string>();
+  const expandedRow = useRef<HTMLLIElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showChart, setShowChart] = useState(false);
   const snapshots = model.snapshots ?? [];
   const snapshot = snapshots.find(sample => sample.at === date) ?? snapshots.at(-1);
   const at = snapshot?.at ?? "";
@@ -223,12 +237,17 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
     return { options, customIds, visible, curves };
   }, [active, at, metric, order, filter, fee, picks, limit, model.tracks, current, latest]);
   const custom = customIds.length > 0;
+  const singleSample = curves.every(curve => curve.readings.length === 1);
+  const otherMetrics = singleSample ? metrics.filter(key => key !== metric) : [];
+  const hasComparison = visible.some(row => row.change !== undefined);
+  const showGames = !!cursor || !hasComparison;
   const orderLabel = order !== "value" ? trendOrders[order] : custom ? "自选 " + customIds.length + " 套"
     : limit === 5 ? "Top 5" : trendOrders.value;
   const highlighted = curves.find(curve => curve.id === (hovered ?? expanded));
   const inspected = highlighted?.readings.find(point => point.at === (cursor ?? at));
   function toggle(id: string) {
     setCursor(undefined);
+    setHovered(undefined);
     setExpanded(current => current === id ? undefined : id);
   }
   const back = new URL(from, "https://tft.local");
@@ -257,6 +276,11 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
   useEffect(() => {
     if (window.location.hash === "#comp-trends") document.getElementById("comp-trends")?.scrollIntoView();
   }, []);
+  useLayoutEffect(() => {
+    // Revealing a row can move another portrait or row under a stationary pointer.
+    // Only actual pointer movement should preview another comp over the selection.
+    expandedRow.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [expanded]);
 
   return <section className="comp-trend-panel" id="comp-trends" aria-label="阵容趋势">
     <header className="comp-trend-header">
@@ -314,8 +338,8 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
     </div>
     {model.currentPatchPending && current && <p className="comp-trend-empty">当前补丁暂无样本，以下为历史数据。</p>}
     {curves.length > 0 ? (
-      <div className="trend-comparison">
-        <div className="trend-plot">
+      <div className="trend-comparison" data-single={singleSample} data-chart={showChart}>
+        <div className="trend-plot" id={id + "-plot"}>
           <div className="trend-plot-header">
             {cursor && <time dateTime={cursor}>{timestamp(cursor)}</time>}
             {highlighted && <strong className={cursor && inspected ? "trend-touch-label" : undefined}
@@ -332,24 +356,33 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
             focus={highlighted?.id} onFocus={setHovered} onToggle={toggle} cursor={cursor} setCursor={setCursor} />
         </div>
         <div className="trend-legend">
+          {singleSample ? <div className="trend-sample-note">
+            {!hasComparison && <span>仅一批同口径数据，暂无涨跌</span>}
+            {metric === "score" && <ScoreRule />}
+            <button type="button" aria-controls={id + "-plot"} aria-expanded={showChart}
+              onClick={() => { setShowChart(!showChart); setCursor(undefined); setHovered(undefined); }}>
+              {showChart ? "收起图表" : "展开图表"}<ChevronDown size={15} aria-hidden />
+            </button>
+          </div> : !hasComparison && <p className="trend-sample-note">暂无可比的昨日战绩</p>}
           <div className="trend-grid trend-labels" aria-hidden="true">
             <span>{custom ? "自选阵容" : "阵容"}</span><span>{labels[metric]}</span>
-            <span>{cursor ? "场次" : trendIsRate(metric) ? "变化（百分点）" : "较昨日"}</span>
+            {otherMetrics.map(key => <span key={key} className="trend-secondary">{labels[key]}</span>)}
+            <span>{showGames ? "场次" : trendIsRate(metric) ? "变化（百分点）" : "较昨日"}</span>
           </div>
           <ol className="trend-list" data-dense={visible.length > 6}>
             {visible.map(({ track, point, change: delta, improvement }, index) => {
               const curve = curves[index];
               const open = expanded === track.id;
               const reading = cursor ? curve.readings.find(r => r.at === cursor) : point;
-              return <li key={track.id}>
+              return <li key={track.id} ref={open ? expandedRow : null}>
                 <button type="button" className="trend-grid trend-row" aria-expanded={open}
                   aria-label={[curve.name, labels[metric], formatTrendMetric(reading, metric),
-                    cursor ? (reading ? formatGameCount(reading.games) + " 场" : "暂无数据") :
-                      "变化 " + formatChange(delta, metric) + (delta && trendIsRate(metric) ? " 个百分点" : ""), "查看历史"].join(" ")}
+                    showGames ? (reading ? formatGameCount(reading.games) + " 场" : "暂无数据") :
+                      "变化 " + formatChange(delta, metric) + (delta && trendIsRate(metric) ? " 个百分点" : ""), singleSample ? "战绩详情" : "查看历史"].join(" ")}
                   aria-controls={open ? id + "-history" : undefined}
                   style={{ "--curve-color": curve.color } as React.CSSProperties}
                   data-lit={(hovered ?? expanded) === track.id}
-                  onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(track.id); }}
+                  onPointerMove={e => { if (e.pointerType === "mouse") setHovered(track.id); }}
                   onPointerLeave={() => setHovered(undefined)}
                   onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setHovered(track.id); }}
                   onBlur={() => setHovered(undefined)}
@@ -360,7 +393,8 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
                     <strong>{curve.name}</strong>
                   </span>
                   <strong className="trend-value">{formatTrendMetric(reading, metric)}</strong>
-                  {cursor ? <span className="trend-count">{reading ? formatGameCount(reading.games) : "—"}</span>
+                  {otherMetrics.map(key => <span key={key} className="trend-secondary">{formatTrendMetric(reading, key)}</span>)}
+                  {showGames ? <span className="trend-count">{reading ? formatGameCount(reading.games) : "—"}</span>
                     : <span className="trend-change" data-move={improvement > 0 ? "up" : improvement < 0 ? "down" : undefined}
                     data-heat={metric === "pickRate"}>{formatChange(delta, metric)}</span>}
                   <ChevronDown size={16} aria-hidden="true" />

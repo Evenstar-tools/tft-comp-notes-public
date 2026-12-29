@@ -31,12 +31,14 @@ function exactEvidence(counts,query,patch) {
     url.searchParams.set(k,q.get(k));
   for(const unit of q.getAll("unit_unique"))url.searchParams.append("unit",unit);
   const info=[rankLabel(q.get("rank"))+" · "+q.get("level")+" 级完整盘",games.toLocaleString("zh-CN")+" 场"];
+  const variant={games};
   if(games>=100){
     const mean=counts.reduce((n,v,i)=>n+(i+1)*v,0)/games;
     const top4=counts.slice(0,4).reduce((n,v)=>n+v,0)/games;
+    Object.assign(variant,{mean,top4});
     info.push("均名 "+mean.toFixed(2),"前四 "+(100*top4).toFixed(1)+"%");
   }
-  return {proof:info.join(" · ")+" "+url.href};
+  return {proof:info.join(" · ")+" "+url.href,facts:{variant}};
 }
 
 // Fresh ranked data can change the relative strength of a board even when

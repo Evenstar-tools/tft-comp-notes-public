@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { equipItem, indexRecipes, transferEquipment, wornCombinations } from "../domain/equipment.ts";
 import { thirdItems } from "../domain/guide-equipment.ts";
-import { artifactFits, gearSlots, matchLoadout, partPriorities, unmetConditions } from "../domain/gear-planner.ts";
+import { makeItemSearchTerms } from "../domain/item-search.ts";
+import { artifactFits, gearFilterView, gearSlots, matchLoadout, partPriorities, planFromSearch, unmetConditions } from "../domain/gear-planner.ts";
 import { conditionalGearCohorts, conditionalGearRows } from "../domain/conditional-gear.ts";
 import { gearBuildCohort, gearBuildUnit } from "../domain/gear-build-source.ts";
 import { compareGearWearerSamples, gearSampleMinimum, gearWearerMatches, gearWearerStats, parseGearOrder, visibleGearSample } from "../domain/gear-wearer.ts";
@@ -20,6 +21,31 @@ const spatula = "TFT_Item_Spatula";
 const slayer = "TFT_Item_MadredsBloodrazor";
 const blade = "TFT_Item_Deathblade";
 const pick = (worn, id) => equipItem(worn, catalog.get(id), recipes);
+
+test("装备选阵保留重复散件、同行棋子和佩戴条件，排除项不入袋", () => {
+  const names = makeItemSearchTerms(items, item => [item.name]);
+  const plan = q => planFromSearch(q, { units, items }, names);
+  const expected = { gear: "GuinsoosRageblade.RecurveBow.RecurveBow", gearUnit: "" };
+  assert.deepEqual(plan("羊刀 + 反曲弓 + 反曲弓"), expected);
+  assert.deepEqual(plan("羊刀＋两弓"), expected);
+  assert.deepEqual(plan("狐狸 + 青龙刀 + 排除羊刀"), { gear: "SpearOfShojin", gearUnit: "狐狸" });
+  assert.deepEqual(plan("狐狸携带青龙刀"), { gear: "SpearOfShojin", gearUnit: "狐狸携带青龙刀" });
+  assert.deepEqual(plan("排除狐狸 + 铲子"), { gear: "pick", gearUnit: "" });
+  assert.equal(plan(Array(6).fill("两弓").join("+")).gear.split(".").length, 10);
+});
+
+test("装备筛选只回显原棋子昵称，旧链接仍区分佩戴条件与主C", () => {
+  assert.equal(gearFilterView("狐狸").text, "狐狸");
+  assert.equal(gearFilterView("狐狸").wearer, undefined);
+  const selected = gearFilterView("狐狸携带青龙刀");
+  assert.equal(selected.text, "狐狸");
+  assert.deepEqual(selected.wearer, { unit: "狐狸", item: "青龙刀", carry: false });
+  assert.equal(gearFilterView("阿狸主C佩戴朔极之矛").wearer.carry, true);
+  const many = gearFilterView("狐狸携带青龙刀 + 梅尔");
+  assert.equal(many.text, "狐狸 + 梅尔");
+  assert.equal(many.wearers.length, 1);
+  assert.equal(many.wearer, undefined);
+});
 
 test("散件按本盘角色排序，双腰带算两份，已合成的羊刀不能再消耗散件", () => {
   const belt = "TFT_Item_GiantsBelt", rage = "TFT_Item_GuinsoosRageblade";
@@ -50,17 +76,51 @@ test("抢用散件时优先凑齐两件，同一把弓不能重复使用", () =>
   assert.equal(matched.partial.length, 0);
 });
 
-test("神器保留指定替换，统计候选给神器留位置，无样本不猜携带者", () => {
+test("神器优先攻略指定换装，统计候选保留实际用得上的装备", () => {
   const ez = { unit: { id: "ezreal" }, role: "主C", piece: { items: [blade, slayer, "TFT_Item_LastWhisper"] } };
   const slots = gearSlots([ez],catalog);
   const fits = (rules, stats) => artifactFits([ez], slots, "DA_Artifact_SilvermereDawn", rules, stats);
   assert.deepEqual(fits([], []), []);
   const [fit] = fits([{kind: "required", unitId: "ezreal", replaces: blade}], []);
   assert.equal(fit.source, "guide");
-  assert.deepEqual(matchLoadout(slots,ez.piece.items,fit).unused,[blade]);
+  const prescribed = matchLoadout(slots,ez.piece.items,fit);
+  assert.deepEqual(prescribed.unused,[blade]);
+  assert.equal(prescribed.swapped, fit.replaced);
   const [inferred] = fits([], [{unitId: "ezreal", games: 105, mean: 3.9}]);
   assert.equal(inferred.source, "sample");
-  assert.equal(matchLoadout(slots,ez.piece.items,inferred).covered, 2);
+  assert.equal(inferred.replaced, undefined);
+  const all = matchLoadout(slots, ez.piece.items, inferred);
+  assert.equal(all.covered, 2);
+  assert.equal(all.swapped.item.id, ez.piece.items[2]);
+  assert.deepEqual(all.unused, [all.swapped.item.id]);
+  const mixed = matchLoadout(slots, [ez.piece.items[2], sword, bow], inferred);
+  assert.equal(mixed.swapped.item.id, blade);
+  assert.deepEqual(mixed.ready.map(s => s.item.id), [ez.piece.items[2]]);
+  assert.deepEqual(mixed.crafted.map(s => s.item.id), [slayer]);
+  assert.ok(!mixed.remaining.includes(mixed.swapped));
+  assert.deepEqual(ez.piece.items, [blade, slayer, "TFT_Item_LastWhisper"]);
+});
+
+test("神器不占窃贼手套或特殊锁装，不猜失效的攻略替换，不给已有神器重复换装", () => {
+  const id = "DA_Artifact_LichBane";
+  const special = ["DA_ThiefsGlovesRadiant", "DA_BlueBuffRadiant", "emblem", "support", id];
+  const index = new Map(catalog);
+  for (const key of special) index.set(key, { id: key, category: key === id ? "artifact" : "radiant" });
+  function resolve(items, rules = []) {
+    const member = { unit: { id: "jax" }, role: "主C", piece: { items } };
+    const slots = gearSlots([member], index);
+    const [fit] = artifactFits([member], slots, id, rules, [{unitId: "jax", games: 999, mean: 4.1}]);
+    return fit && { fit, use: matchLoadout(slots, [], fit) };
+  }
+  assert.equal(resolve(["TFT_Item_ThiefsGloves"]), undefined);
+  assert.equal(resolve(["DA_ThiefsGlovesRadiant"], [{kind: "required", unitId: "jax"}]), undefined);
+  assert.equal(resolve(["DA_BlueBuffRadiant", "emblem", "support"]), undefined);
+  assert.equal(resolve([blade, "emblem", "support"]).use.swapped.item.id, blade);
+  assert.equal(resolve([blade], [{kind: "upgrade", unitId: "jax", replaces: slayer}]), undefined);
+  assert.equal(resolve([blade]).use.swapped, undefined);
+  const worn = resolve([id, slayer, blade]);
+  assert.equal(worn.fit.source, "worn");
+  assert.equal(worn.use.swapped, undefined);
 });
 
 test("密银黎明和光明蓝霸符可以二选一，独立海克斯要求仍生效", () => {

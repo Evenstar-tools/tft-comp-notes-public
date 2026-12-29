@@ -5,6 +5,7 @@ import { manageState, manageSave, context, feed } from "./records.mjs";
 import { collect, queryFor, drain } from "./sample.mjs";
 import {createGuide,createdList,createdBoard} from "./authored.mjs";
 import { homeState,saveHome } from "./home.mjs";
+import { ownerBrief } from "./topic-insights.mjs";
 import { topics,saveTopic,discoveries } from "./inbox.mjs";
 import { acceptScout, lastRuns } from "./topic-sync.mjs";
 import { refreshTopics } from "./topic-refresh.mjs";
@@ -64,8 +65,13 @@ async function route(req,env,ctx) {
     if(req.method==="GET"){
       if(inbox[1]==="collect")return json(await discoveries(config));
       if(inbox[1])return json(await topics(env.DB,config.edition,inbox[1]));
-      const [rows,sync]=await Promise.all([topics(env.DB,config.edition),lastRuns(env.DB,config.edition,config.build)]);
-      return json({edition:config.edition,build:config.build,names:config.names,rows,sync});
+      const {edition,build,names,market}=config;
+      const [rows,sync,edited]=await Promise.all([topics(env.DB,edition,undefined,build),lastRuns(env.DB,edition,build),
+        market?.variants.length||market?.comparisons.length ? env.DB.prepare(
+          "SELECT DISTINCT json_extract(b.value,'$.section') AS section FROM feed f,json_each(f.body,'$.boards') b "+
+          "WHERE f.edition=? AND json_extract(b.value,'$.changed')=1").bind(edition).all() : null]);
+      const brief=ownerBrief(market,build,rows,edited?.results.map(r=>r.section));
+      return json({edition,build,names,rows,sync,brief});
     }
     if(!inbox[1] && req.method==="POST" && env.WRITES_DISABLED!=="1")
       return json(await saveTopic(env.DB,config,await body(req,384000)));
