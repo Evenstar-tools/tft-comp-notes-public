@@ -109,6 +109,10 @@ function formatRate(rate?: number | null) {
   return rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1 ? (rate * 100).toFixed(1) + "%" : undefined;
 }
 
+function recommendationMeanLabel({ features, coreMean }: RecommendationCard) {
+  return features?.length || coreMean === "approved" ? "体系均名" : coreMean ? "核心均名" : "均名";
+}
+
 // Keep the summary and accessible tooltip in the HTML. Only mount the selected
 // dialog, using the very same snapshot as the card (no second network request).
 export function RecommendationSample({ card, stats, labelId, open, onToggle }: {
@@ -126,7 +130,7 @@ export function RecommendationSample({ card, stats, labelId, open, onToggle }: {
   const tone = value > 0 ? "strong" : value < 0 ? "weak" : "middle";
   const mean = overviewTier ? overviewMeanLabel({ mean: rating.mean }) : formatRecommendationMean(rating.mean);
   const topFour = formatRate(rating.topFourRate), winRate = formatRate(rating.winRate);
-  const meanLabel = features?.length || coreMean === "approved" ? "体系均名" : coreMean ? "核心均名" : "均名";
+  const meanLabel = recommendationMeanLabel(card);
   const smallSample = rating.games < recommendationConfidenceGames;
   const gamesLabel = formatGameCount(rating.games) + " 场";
   const sample = [(coreMean ? meanLabel : "平均排名") + " " + mean, topFour && "前四 " + topFour, winRate && "夺冠率 " + winRate,
@@ -239,7 +243,6 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
     {showMeta && <div className="home-patch-meta">
       {mode && (onModeChange ? <RecommendationModes mode={mode} change={next => { setSampleId(undefined); onModeChange(next); }} />
         : !previousBuild && <span className="home-rec-fallback">本版样本不足</span>)}
-      {updatedSample}
       {showTierFilter && <div className="home-patch-tier-filter" role="group" aria-label="按评级筛选推荐阵容">
         <span className="home-patch-tier-filter-label">评级</span>
         <button type="button" aria-pressed={!activeTierGroup} onClick={() => setSelectedTierGroup(undefined)}>全部</button>
@@ -249,6 +252,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
           <span>{bucket}</span>
         </button>)}
       </div>}
+      {updatedSample}
       {showJumps && <select className="home-jump-select" aria-label="跳到推荐分组" value="" onChange={event => {
         const target = document.getElementById(event.target.value);
         if (!target) return;
@@ -314,10 +318,10 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
                     </small>}
                   </span>)}
                 </div>
-                {card.dataMode && rating.mean !== undefined && <div className="home-rec-comparison" aria-hidden="true">
-                  {card.dataMode !== "auto" && <span>均名 <b>{formatRecommendationMean(rating.mean)}</b></span>}
-                  {card.dataMode !== "top4" && <span>前四 <b>{formatRate(rating.topFourRate)}</b></span>}
-                  {card.dataMode !== "win" && <span>登顶 <b>{formatRate(rating.winRate)}</b></span>}
+                {!pending && card.dataMode && rating.mean !== undefined && <div className="home-rec-comparison" aria-hidden="true">
+                  {card.dataMode !== "auto" && <span>{recommendationMeanLabel(card)} <b>{formatRecommendationMean(rating.mean)}</b></span>}
+                  {card.dataMode !== "top4" && rating.topFourRate != null && <span>前四 <b>{formatRate(rating.topFourRate)}</b></span>}
+                  {card.dataMode !== "win" && rating.winRate != null && <span>登顶 <b>{formatRate(rating.winRate)}</b></span>}
                 </div>}
                 <div className="home-patch-card-copy">
                   <div className="home-patch-title">

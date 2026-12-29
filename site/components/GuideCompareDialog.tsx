@@ -10,6 +10,7 @@ import type { Piece, Unit } from "@/domain/types";
 import { unitSearchNames } from "@/domain/unit-search.mjs";
 import { formatGameCount } from "@/lib/game-count";
 import { Board } from "./Board";
+import { boardDetailName } from "@/domain/board-label";
 import { ItemIcon } from "./ItemIcon";
 
 // Keep full names in the roster and accessible cell labels when the board is too narrow.
@@ -69,12 +70,21 @@ function Changes({ diff }: { diff: ReturnType<typeof compareRosters> }) {
     </div>
     {changed.length ? <details>
       <summary>{retained}<span>{counts.join(" · ")}<ChevronDown size={16} aria-hidden /></span></summary>
-      {changed.map(({ from, to, gear, stars, moved }) => <div key={from.instanceId} className="gc-change">
-        <b>{pieceName(from)}</b>
-        {stars && <span>{from.stars} 星 → {to.stars} 星</span>}
-        {moved && <span>{cell(from)} → {cell(to)}</span>}
-        {gear && <><Gear items={from.items} />→<Gear items={to.items} /></>}
-      </div>)}
+      <div className="gc-breakdown">
+        {changed.some(row => row.moved || row.stars) && <div>
+          {changed.map(({ from, to, stars, moved }) => (moved || stars) && <div key={from.instanceId} className="gc-change">
+            <b>{pieceName(from)}</b>
+            {moved && <span>{cell(from)} → {cell(to)}</span>}
+            {stars && <span>{from.stars} 星 → {to.stars} 星</span>}
+          </div>)}
+        </div>}
+        {changed.some(row => row.gear) && <div>
+          {changed.map(({ from, to, gear }) => gear && <div key={from.instanceId} className="gc-change gc-loadout">
+            <b>{pieceName(from)}</b>
+            <Gear items={from.items} /><span>→</span><Gear items={to.items} />
+          </div>)}
+        </div>}
+      </div>
     </details> : <p>{retained}</p>}
   </section>;
 }
@@ -97,14 +107,8 @@ function Heading({ samples = [], onClose }: { samples?: CompareBoard[]; onClose:
   </>;
 }
 
-function routeName(board: CompareBoard) {
-  const level = "〇一二三四五六七八九十"[board.level];
-  const name = board.name.replace(new RegExp("^(" + board.level + "|" + level + ")级\\s*·\\s*"), "");
-  return name === board.title ? "" : name;
-}
-
 function caption(board: CompareBoard) {
-  return [board.level + " 人口", routeName(board)].filter(Boolean).join(" · ");
+  return [board.level + " 人口", boardDetailName(board.name, board.level, board.title)].filter(Boolean).join(" · ");
 }
 
 function Comparison({ boards, current, onClose }: { boards: CompareBoard[]; current: CompareBoard; onClose: () => void }) {
@@ -194,7 +198,7 @@ function Comparison({ boards, current, onClose }: { boards: CompareBoard[]; curr
                 if (next < 0) field.current?.focus();
                 else list.current?.children[next]?.querySelector("button")?.focus();
               }}>
-              <span><b>{board.title}</b>{routeName(board)}</span>
+              <span><b>{board.title}</b>{boardDetailName(board.name, board.level, board.title)}</span>
               <span>{board.level} 人口</span><span>共用 {shared} 人</span>
             </button></li>)}</ul> : <div className="gc-empty">
             <p role="status">{sameLevel ? "没有匹配的 " + current.level + " 人口棋盘" : "没有匹配的棋盘"}</p>

@@ -17,6 +17,7 @@ import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { homeTab, homeTabs } from "../domain/home-view.ts";
 import { latestGuideActivity } from "../domain/guide-recency.ts";
 import { comparisonBoards, comparisonChoices, compareRosters } from "../domain/guide-compare.ts";
+import { boardDetailName } from "../domain/board-label.ts";
 import { homeGuidePreview } from "../domain/home-guide-preview.ts";
 import { guideNavigationHref } from "../domain/guide-navigation.ts";
 
@@ -1093,6 +1094,15 @@ test("board summaries preserve substitution conditions and never cut a sentence 
   assert.equal(guideActionSummary("主C：贾克斯。"), "");
   assert.equal(parseGuideFilters({ rating: "S" }).rating, "S");
   assert.equal(parseGuideFilters({ rating: "T0" }).rating, undefined);
+});
+
+test("棋盘副标题只省略独占一段且与当前人口相同的等级", () => {
+  assert.equal(boardDetailName("九级 · 爵士狐狸", 9, "爵士狐狸"), "");
+  assert.equal(boardDetailName("9人口｜补洛", 9), "补洛");
+  assert.equal(boardDetailName("八级 · 双编舞师双法阿狸", 8), "双编舞师双法阿狸");
+  for (const name of ["8级追三星", "八人口前不搜", "9级 · 补洛", "9级上限 · 七海之歌岩雀"]) {
+    assert.equal(boardDetailName(name, 8), name);
+  }
 });
 
 test("对比阵容按实际棋盘取交集，区分留场英雄调位和换装，跨人口不误报下场", () => {
