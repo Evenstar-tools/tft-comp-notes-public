@@ -156,14 +156,17 @@ function reading(sample: RankSample, batch: HistoryBatch): TrendReading {
   };
 }
 
-// Display all observed segments of this identity. Comparisons still use only
-// the same-segment baseline attached to the selected close.
-export function trendReadings(track: TrendTrack, point: TrendPoint): TrendSample[] {
-  return track.points.filter(sample => Date.parse(sample.at) <= Date.parse(point.at))
-    .flatMap(sample => [...(sample.intraday ?? []), sample]);
-}
-
 export const beijingTrendDay = (at: string) => Math.floor((Date.parse(at) + 8 * 3_600_000) / dayMs);
+
+// Seven Beijing calendar days ending at the selected observation. Filter after
+// expanding intraday data so the first day starts at midnight, even across rebindings.
+export function trendReadings(track: TrendTrack, point: TrendPoint): TrendSample[] {
+  const firstDay = beijingTrendDay(point.at) - 6;
+  const end = Date.parse(point.at);
+  return track.points.filter(sample => Date.parse(sample.at) <= end && beijingTrendDay(sample.at) >= firstDay)
+    .flatMap(sample => [...(sample.intraday ?? []), sample])
+    .filter(sample => beijingTrendDay(sample.at) >= firstDay);
+}
 
 // A shared time per local date, nearest to the selected close's time of day.
 // A missing day leaves earlier readings intact. Equal distances favour the later batch.

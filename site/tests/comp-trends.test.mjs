@@ -498,14 +498,32 @@ test("the selected date re-ranks the full cohort, including new entries and excl
   assert.ok(!ids(a.capturedAt).includes("12"));
 });
 
-test("daily observations remain available beyond the previous 20-day chart limit", () => {
+test("日期菜单保留全季，按天和分时以所选日期为止只显示七个自然日", () => {
   const batches = Array.from({ length: 23 }, (_, i) => ({
     ...archive.batches[0], id: "day-" + i, capturedAt: new Date(Date.UTC(2026, 10, i + 1, 12)).toISOString(),
   }));
   const series = [{ ...classical, points: batches.map(batch => ({ ...classical.points[0], batchId: batch.id })) }];
   const { days, tracks: [track] } = build({ ...archive, batches, series });
   assert.deepEqual(days, batches.map(batch => batch.capturedAt));
-  assert.deepEqual(dailyTrendTimes(trendReadings(track, track.points.at(-1)).map(p => p.at)), days);
+  for (const i of [2, 12, 22]) {
+    const times = trendReadings(track, track.points[i]).map(p => p.at);
+    const expected = days.slice(Math.max(0, i - 6), i + 1);
+    assert.deepEqual(times, expected);
+    assert.deepEqual(dailyTrendTimes(times), expected);
+  }
+});
+
+test("周视图从北京时间零点开始，缺日不向前补，切分组不丢旧点", () => {
+  const dates = ["2026-12-22T15:59Z", "2026-12-22T16:00Z", "2026-12-23T00:12Z",
+    "2026-12-28T13:48Z", "2026-12-29T00:07Z"];
+  const batches = oldBatches.map((b, i) => ({ ...b, capturedAt: dates[i], model: i < 3 ? 431 : 432 }));
+  const model = build({ ...archive, batches, series: [classical] });
+  const track = model.tracks[0];
+  const week = trendReadings(track, track.points.at(-1));
+  assert.deepEqual(week.map(p => p.at), dates.slice(1));
+  assert.deepEqual(dailyTrendTimes(week.map(p => p.at)), dates.slice(2));
+  assert.notEqual(week[1].segment, week[2].segment);
+  assert.equal(track.points.at(-1).previous, undefined);
 });
 
 test("日内分组切换保留原始两侧且不穿越所选日期，失去收盘数据也保留早盘", () => {

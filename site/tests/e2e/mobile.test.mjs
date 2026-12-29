@@ -208,7 +208,7 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         const before = await endpoints();
         assert.equal(new Set(before.map(([, color]) => color)).size, 10);
         const days = Number(await plot.getAttribute("aria-valuemax"));
-        assert.ok(days >= 1);
+        assert.ok(days >= 1 && days <= 7);
         const nodes = await plot.locator(".trend-curve circle").evaluateAll(dots =>
           [...new Set(dots.map(dot => Number(dot.getAttribute("cx"))))].sort((a, b) => a - b));
         assert.equal(nodes.length, days, "日期、可见节点和键盘停靠点应一一对应");
@@ -219,6 +219,7 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
           new Date(Date.parse(dot.dataset.at) + 8 * 3600000).toISOString().slice(0, 10)))].sort());
         const daily = await daysOnAxis();
         assert.equal(daily.length, days);
+        assert.ok(Date.parse(daily.at(-1)) - Date.parse(daily[0]) <= 6 * 86400000, "仅展示最近七个北京时间日期");
         for (let i = 2; i < days; i++) {
           const perDay = j => (nodes[j] - nodes[j - 1]) * 86400000 / (Date.parse(daily[j]) - Date.parse(daily[j - 1]));
           assert.ok(Math.abs(perDay(i) - perDay(1)) < .01, "缺日保留间距");
