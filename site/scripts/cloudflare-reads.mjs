@@ -113,6 +113,8 @@ try {
     const { exportAiGuides } = await import("./ai-guides.mjs");
     const { currentGuideSeason } = await import("./export-family-catalog.mjs");
     await exportAiGuides(dist + "/client", catalog, currentGuideSeason);
+    const { writeHomeView } = await import("./home-workspace.mjs");
+    await writeHomeView(dist + "/client/_tft/source", catalog.pub);
   }
   console.log("Cloudflare public reads:", saved);
 } finally {

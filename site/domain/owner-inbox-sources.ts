@@ -1,11 +1,13 @@
 import { formatGameCount } from "../lib/game-count.ts";
 import { cleanTopic, topicStates } from "./owner-topics.ts";
 import { rankLabel } from "./rank-scope.mjs";
+import { representativeRoster } from "./trend-roster.ts";
 import { akaliForms, usedPopulation } from "./team.ts";
 
 export type InboxSource = {
   id: string; title: string; status: string; text: string; internal: string;
-  proof: string; saved: string; roster: string[]; target: string;
+  proof: string; saved: string; roster: string[]; target: string; representativeIds?: string[];
+  reason?: string; shelvedByOwner?: boolean;
 };
 type Config = { edition: string; build: string; names: Record<string, string> };
 type Row = Record<string, unknown>;
@@ -111,7 +113,7 @@ function discovery(row: Row, data: Row, names: Config["names"]): InboxSource {
   const traits = rows(row.traitChanges??[]).filter(t=>t.name&&Number.isSafeInteger(t.before)&&Number.isSafeInteger(t.after))
     .map(t=>annotation(t.name)+" "+t.before+" → "+t.after);
   const evidence = [
-    patch + " · 首次发现 " + date(row.firstDetected ?? row.firstSeen),
+    row.firstDetected && patch + " · 首次发现 " + date(row.firstDetected),
     row.firstSeen && seen + "最早战绩 " + date(row.firstSeen),
     units.length && "完整盘名单　" + units.map(id => names[id]).join("、"),
     annotation(row.change) || swap,
@@ -149,7 +151,7 @@ function discovery(row: Row, data: Row, names: Config["names"]): InboxSource {
   };
 }
 
-type TrendSource = InboxSource & { facts?: { trend: { games: number; mean: number; top4: number } } };
+type TrendSource = InboxSource & { facts?: { representativeIds?: string[]; trend: { games: number; mean: number; top4: number } } };
 function trends(data: Row, config: Config, allRecent = false): TrendSource[] {
   // This archive spans patches. The top-level build is the initial one, not the active batch.
   const edition = str(data.seasonId).match(/^s\d+-(?:live|pbe)(?=-|$)/)?.[0];
@@ -160,8 +162,9 @@ function trends(data: Row, config: Config, allRecent = false): TrendSource[] {
   check(batches.length, wrongVersion);
   const events = rows(data.discoveries).filter(e => e.kind === "new" || e.kind === "change");
   const latest = batches[0];
-  const recent = batches.filter(b => b.patch === latest.patch && b.model === latest.model && b.rank === latest.rank &&
-    b.windowDays === latest.windowDays && Date.parse(date(latest.capturedAt)) - Date.parse(date(b.capturedAt)) < 7 * 86400000);
+  const cohort = batches.filter(b => b.patch === latest.patch && b.model === latest.model && b.rank === latest.rank &&
+    b.windowDays === latest.windowDays);
+  const recent = cohort.filter(b => Date.parse(date(latest.capturedAt)) - Date.parse(date(b.capturedAt)) < 7 * 86400000);
   const active = recent.filter(b => events.some(e => e.batchId === b.id));
   // The manual picker shows one batch. A catch-up after downtime must not drop
   // intervening discoveries. Each item retains its own observation time.
@@ -181,19 +184,20 @@ function trends(data: Row, config: Config, allRecent = false): TrendSource[] {
       const cluster = numberId(e.clusterId);
       check(/^\d+$/.test(cluster) && str(e.name));
       const id = ["trend", batch.model, cluster, e.kind].join(".");
-      const first = recent.findLast(b => events.some(x => x.batchId === b.id && numberId(x.clusterId) === cluster && x.kind === e.kind));
+      const first = cohort.findLast(b => events.some(x => x.batchId === b.id && numberId(x.clusterId) === cluster && x.kind === e.kind));
       const line = sample("体系 " + cluster, { games: e.games, mean: e.mean, topFourRate: e.topFourRate, url: source.href }, patch);
       check(line, "趋势的版本、战绩或来源不正确。");
       // The manager's board picker resolves both published slugs and stable section / board IDs.
       const { games, mean, topFourRate } = e;
+      const representativeIds = representativeRoster(e.representativeIds, e.carryIds, id => Object.hasOwn(config.names, id));
       const facts = allRecent && typeof games === "number" && games >= 100 &&
         typeof mean === "number" && mean >= 1 && mean <= 8 &&
         typeof topFourRate === "number" && topFourRate >= 0 && topFourRate <= 1
-        ? { trend: { games, mean, top4: topFourRate } } : undefined;
+        ? { trend: { games, mean, top4: topFourRate }, ...(representativeIds && { representativeIds }) } : undefined;
       const target = guide(e.href) || guide("/guides/" + str(e.sectionId) + "?team=" + str(e.teamId));
       return {
         id, title: (e.kind === "new" ? "待核线索 · " : "打法变化 · ") + str(e.name),
-        status: topicStates[0], text: "", internal: str(e.reason), saved, target, roster: [], facts,
+        status: topicStates[0], text: "", internal: str(e.reason), saved, target, roster: [], facts, representativeIds,
         proof: [patch + " · 近期首次发现 " + date(first?.capturedAt), "本批 " + saved + (rank ? " · " + rankLabel(rank) : ""), line].join("\n"),
       };
     });
@@ -241,7 +245,11 @@ export function inboxSources(raw: unknown, config: Config): InboxSource[] {
     check(raw.key === "tft-insights-" + config.edition + "-" + config.build, wrongVersion);
     for (const item of rows(raw.entries)) add(draft(item, config.names));
   } else if ("discoveries" in raw) {
-    trends(raw, config).forEach(add);
+    for (const source of trends(raw, config)) {
+      if (result.has(source.id)) continue;
+      add(source);
+      if (source.representativeIds) result.get(source.id)!.representativeIds = source.representativeIds;
+    }
   } else {
     const full = "suggestions" in raw || "studies" in raw;
     check(full || "results" in raw);

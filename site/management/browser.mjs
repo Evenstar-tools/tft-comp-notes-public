@@ -27,7 +27,12 @@ modules.unshift({type:"ESModule",path:resolve(modulesRoot,"local-gate.mjs"),cont
   "import app from './"+built.main+"'; export default {fetch(req,env,ctx){const p=new URL(req.url).pathname;return ['/assets/','/_next/','/_tft/','/favicon'].some(prefix=>p.startsWith(prefix))?env.ASSETS.fetch(req):app.fetch(req,env,ctx)}}".replace("././","./")});
 const bindings={ADMIN_ORIGIN:admin,GUEST_ORIGIN:guest};
 const common={modules:true,compatibilityDate:"2026-12-20"};
-const local=assets(false,"dist/client");
+const readAsset=assets(false,"dist/client");
+const local=async req=>{
+  const response=await readAsset(req);
+  if(!response.ok||!new URL(req.url).pathname.endsWith(".js"))return response;
+  return new Response((await response.text()).replaceAll("https://admin.tftnotes.com",admin),{headers:response.headers});
+};
 await readFile("dist/client/_tft/source/index.json");
 const ui=assets(false,"out/management/assets");
 const {edition,build,names}=JSON.parse(await readFile("dist/client/_tft/source/authoring.json","utf8"));
@@ -39,7 +44,7 @@ const opts=convertV4MiniflareOptions({port:19797,host:"127.0.0.1",workers:[
   {...common,name:"manager",script:await readFile("out/management/worker.mjs","utf8"),
     unsafeDirectSockets:[{host:"127.0.0.1",port:19796}],d1Databases:{DB:"rehearsal"},
     bindings:{...bindings,LOCAL_SOURCE:"1",SESSION_SECRET:crypto.randomUUID(),OWNER_ACCESS_CODE:code},
-    serviceBindings:{ASSETS:async req=>{
+    serviceBindings:{GUEST:{name:"guest"},ASSETS:async req=>{
       if(new URL(req.url).pathname.startsWith("/_tft/")){
         const r=await local(req);if(r.ok)return r;
       }
@@ -88,9 +93,58 @@ try {
   await mf.ready;
   assert.equal((await fetch(admin+"/api/boards")).status,401);
   assert.equal((await fetch(admin+"/api/inbox")).status,401);
-  await owner.goto(admin+href);
+  for(const path of ["/api/home/view","/api/home/view.js","/api/home/view.css"])
+    assert.equal((await fetch(admin+path)).status,401);
+  const openEditor=async query=>{
+    await owner.locator(".site-search-trigger[aria-keyshortcuts]").first().waitFor();
+    await owner.keyboard.press("Control+k");
+    await owner.locator('dialog[open] input[type="search"]').fill(query);
+    await owner.waitForURL(admin+"/**");
+  };
+  await owner.goto(guest+"/");
+  const cards=()=>owner.locator(".home-patch-card-link").evaluateAll(rows=>rows.map(r=>r.dataset.homeBoard));
+  await owner.locator(".home-patch-card-link").first().waitFor();
+  const publishedCards=await cards();
+  assert.equal(await btn(owner,"编辑本页").count(),0);
+  await openEditor("站主");
   await owner.locator("input[type=password]").fill(code);
   await click("登录管理站");
+  await btn(owner,"编辑本页").waitFor();
+  assert.deepEqual(await cards(),publishedCards);
+  await click("编辑本页");
+  await owner.locator(".owner-home-card-action .owner-page-pencil").first().click();
+  await owner.getByLabel("卡片标题",{exact:true}).fill("取消后不能出现在公开卡片上");
+  await click("取消");
+  assert.equal((await read()).home,undefined);
+  // A mobile visitor can finish typing before the client bundle arrives.
+  // Keep the initial search usable, then resume this exact board without retyping.
+  await owner.setViewportSize({width:320,height:820});
+  let release;
+  const scripts=new Promise(resolve=>{release=resolve});
+  const gate=async route=>{
+    if(route.request().resourceType()==="script")await scripts;
+    return route.fallback();
+  };
+  await owner.route(guest+"/**",gate);
+  try{
+    await owner.goto(guest+href,{waitUntil:"commit"});
+    await owner.waitForFunction(()=>typeof document.querySelector(".site-search-dialog")?.finishEarlySearch==="function");
+    await owner.locator(".site-search-trigger").first().click();
+    await owner.locator('dialog[open] input[type="search"]').fill("站主登录");
+  }finally{
+    release();
+  }
+  await owner.waitForURL(admin+"/**");
+  await owner.unroute(guest+"/**",gate);
+  const currentId=(await (await owner.request.get(admin+"/api/boards")).json()).find(row=>row.href===href).id;
+  assert.equal(new URL(owner.url()).searchParams.get("team"),currentId);
+  await owner.setViewportSize({width:1366,height:768});
+  await click("编辑本页");
+  assert.equal(await owner.getByLabel("同篇棋盘").inputValue(),currentId);
+  await click("退出编辑");
+  await owner.getByRole("link",{name:"回主站"}).click();
+  await owner.locator('[data-guide-team-id="'+currentId+'"]').waitFor();
+  await owner.goto(admin+href);
   await btn(owner,"切换阵容").waitFor();
   assert.equal((await owner.request.post(admin+"/api/inbox",{headers:{Origin:admin},data:{}})).status(),403);
   const list=await owner.evaluate(async()=>await(await fetch("/api/boards")).json());
@@ -260,13 +314,13 @@ try {
     await act("保存选题");await form.getByText("已存入选题箱").waitFor();
     const topicStatus=form.getByLabel("处理方式"), topicSearch=form.getByLabel("搜索选题");
     const topicRow=form.locator(".topic-menu button").filter({hasText:doc.title});
-    await topicStatus.selectOption("搁置");await act("保存选题");await form.getByText("已移至搁置").waitFor();
+    await topicStatus.selectOption("搁置");await act("保存选题");await form.getByText("已收起，可在「已收起」中恢复").waitFor();
     assert.equal(await topicRow.count(),0);
     assert.notEqual(await form.getByLabel("选题名称").inputValue(),doc.title);
     await topicSearch.fill(doc.title);await topicRow.waitFor();await topicSearch.clear();
-    await act("已搁置 1");await topicRow.waitFor();
+    await act("已收起 1");await topicRow.waitFor();
     const note=form.getByLabel("站主备注");
-    await note.fill("私有手改");await act("日常 2");await act("已搁置 1");
+    await note.fill("私有手改");await act("选题 2");await act("已收起 1");
     assert.equal(await note.inputValue(),"私有手改");
     await topicStatus.selectOption(doc.status);await act("保存选题");await form.getByText("已存入选题箱").waitFor();
     await topicRow.waitFor();assert.equal(await note.inputValue(),"私有手改");

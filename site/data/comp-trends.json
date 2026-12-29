@@ -28219,6 +28219,22 @@
       "carryIds": [
         "xayah"
       ],
+      "representativeIds": [
+        "xayah",
+        "wukong",
+        "miss-fortune",
+        "jinx",
+        "lucian",
+        "galio",
+        "lee-sin",
+        "janna",
+        "nunu-willump"
+      ],
+      "fixedCheck": {
+        "at": "2026-12-29T14:54:04+08:00",
+        "games": 93,
+        "level": 9
+      },
       "mean": 4.354744525547445,
       "topFourRate": 0.5262773722627737,
       "winRate": 0.17518248175182483,

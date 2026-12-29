@@ -121,7 +121,7 @@
 }
 .trend-plot-header, .trend-picker header { justify-content: space-between; }
 .trend-plot-header { position: relative; color: var(--muted); font-size: .875rem; min-height: 40px; }
-.trend-plot-header time { flex: none; }
+.trend-plot-header time { flex: none; max-width: 65%; }
 .trend-reference { margin-left: auto; }
 .trend-line-style { flex: none; }
 .trend-line-style > button { padding-inline: 9px; font-size: inherit; }
@@ -204,6 +204,51 @@
 }
 .trend-canvas { position: relative; height: 300px; }
 .trend-canvas[data-dense=true] { height: 436px; }
+.trend-markers { position: absolute; inset: 0 0 auto; height: 34px; z-index: 2; }
+.trend-boundary {
+  position: absolute;
+  top: 0;
+  width: 72px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.trend-boundary:hover, .trend-boundary[aria-expanded=true] { background: var(--raised); border-radius: 5px; }
+.trend-boundary-info {
+  position: absolute;
+  top: 34px;
+  width: min(382px, 100%);
+  max-height: min(52vh, 390px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 12%);
+  font-size: .8125rem;
+}
+.trend-boundary-info table { width: 100%; text-align: end; border-collapse: collapse; table-layout: fixed; }
+.trend-boundary-info :is(th, td) { padding-block: 5px; line-height: 1.3; font-weight: 600; }
+.trend-boundary-info th:first-child { text-align: start; text-wrap: balance; }
+.trend-boundary-info thead { position: sticky; top: -10px; background: var(--panel); }
+.trend-boundary-info section + section { margin-top: 12px; }
+.trend-boundary-info tbody tr { border-top: 1px solid var(--line); }
+.trend-boundary-info small, .trend-plot-header time small, .trend-history time + small {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 450;
+}
+.trend-plot-header time small { line-height: 1.3; }
 .trend-canvas svg { display: block; touch-action: pan-y; cursor: crosshair; }
 .trend-canvas svg:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .trend-canvas text { fill: var(--muted); font-size: 13px; }
@@ -397,6 +442,10 @@
 .comp-trend-discovery-group ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; }
 .comp-trend-discovery { min-width: 0; padding-inline-start: 9px; border-inline-start: 2px solid var(--line); }
 .comp-trend-discovery h4 { font-size: .86rem; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
+.comp-trend-example { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px 2px; margin-block:6px; font-size:.78rem; }
+.comp-trend-example b { grid-column:1/-1; }
+.comp-trend-example span { min-width:0; text-align:center; overflow-wrap:anywhere; text-wrap:balance; }
+.comp-trend-example img { display:block; margin:0 auto 3px; max-width:100%; border-radius:5px; }
 .comp-trend-discovery p { color: var(--muted); font-size: .77rem; line-height: 1.45; overflow-wrap: anywhere; }
 .comp-trend-discovery small { color: var(--muted); font-size: .72rem; }
 .comp-trend-panel .comp-trend-empty { padding-block: 10px; color: var(--muted); font-size: .875rem; }
@@ -448,6 +497,7 @@
 }
 @media (max-width: 374px) {
   .trend-context { flex-wrap: wrap; gap: 2px; }
+  .trend-plot-header time { max-width: 48%; }
   .trend-window { display: block; }
   .trend-window::before { content: none; }
   .trend-presets > button[aria-pressed] svg { display: none; }

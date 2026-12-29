@@ -701,6 +701,7 @@ export async function applyPublishedOwnerContent(publication: Publication, rows?
 
 const fieldLabels: Record<keyof GuideFields | keyof HomeFields, string> = {
   title: "攻略标题", opening: "整套进场说明", boardTitle: "棋盘名称", notes: "当前棋盘运营",
+  bannerTitle: "首页标题栏", cardTitles: "推荐卡标题",
   blocks: "区块顺序", introTitle: "首页介绍标题", intro: "首页介绍", recommendations: "本版推荐", cardNotes: "攻略卡片短评",
   tierConditions: "梯队条件", tierPlacements: "梯队排位",
   unlockExample: "解锁组别", stageBoards: "过渡盘", primaryTeamId: "主线棋盘",

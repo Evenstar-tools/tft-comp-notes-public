@@ -35,6 +35,7 @@ export type RecommendationCard = {
   rating: HomeRecommendationRating;
   team: Team;
   title: string;
+  sourceLabel?: string;
   opening: string;
   coreMean?: boolean | "approved";
   timing?: string;
@@ -351,6 +352,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
               {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
                 onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}
+              {card.sourceLabel && <small className="workspace-source">{card.sourceLabel}</small>}
               {copyEditor}
               {!!conditions?.length && <div className="guide-featured-conditions home-patch-conditions" aria-label="定阵条件">
                 <span>定阵条件</span>

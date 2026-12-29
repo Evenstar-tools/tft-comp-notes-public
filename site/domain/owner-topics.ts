@@ -3,12 +3,17 @@ import type { Sheet } from "./pilot-content.ts";
 
 export const topicStates = ["继续观察", "试写新阵", "补充变阵", "修正口径", "搁置"];
 export type TopicLink = { uid: string; revision: number; field: string };
+export type TopicLineup = {
+  title: string; roster?: string[]; example?: boolean; change?: string;
+};
 export type TopicInsight = {
+  lineup?: TopicLineup;
   headline: string; lines: string[]; at: number; high?: boolean; tag?: string;
   uid?: string; href?: string; mainHref?: string; previousAt?: number; rank?: string; version?: string;
 };
 export type TopicSummary = {
-  insight?: TopicInsight;
+  insight?: TopicInsight; lineup?: TopicLineup;
+  activity?: "new" | "updated" | "older"; firstAt?: number;
   uid: string; revision: number; updated: number; build: string; source: string;
   signal?: "新发现" | "补战绩" | null; observed?: number | null;
   title: string; status: string; board: string | null; progress: "草稿" | "已发布" | "已改稿" | null;
@@ -51,7 +56,8 @@ export function cleanTopic(input: InboxSource, names: Record<string, string>): I
     throw Error("选题名称、分类或关联攻略有误。");
   if (!Array.isArray(roster) || roster.length > 10 || new Set(roster).size !== roster.length ||
       roster.some(id => typeof id !== "string" || !Object.hasOwn(names, id))) throw Error("有棋子与本赛季不符。");
-  return { id, title, status, text: field("text", 4000), internal: field("internal", 4000),
+  const reason = status==="搁置" && input.reason ? field("reason", 160) : "";
+  return { id, title, status, ...(reason ? {reason} : {}), text: field("text", 4000), internal: field("internal", 4000),
     proof: field("proof", 12000), saved: field("saved", 64), roster, target };
 }
 
