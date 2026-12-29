@@ -25,6 +25,7 @@ const proofTime=(line:string)=>line.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?
   const time=new Date(d);
   return isNaN(+time)?d:time.toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Shanghai"})+" 北京时间";
 });
+const shelved = (row:TopicSummary) => row.status==="搁置"&&!row.board;
 const blank = (): InboxSource => ({id:"manual."+crypto.randomUUID(),title:"",roster:[],target:"",status:"继续观察",
   proof:"",text:"",internal:"",saved:new Date().toISOString()});
 
@@ -152,6 +153,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   const [term,search]=useState(""),[hint,say]=useState(""),[error,fail]=useState("");
   const [detail,showDetail]=useState(false), [busy,wait]=useState(true);
   const [writeProof,note]=useState(false);
+  const [showShelved,setShelved]=useState(false);
   const file=useRef<HTMLInputElement>(null),pane=useRef<HTMLDivElement>(null),evidence=useRef<HTMLDivElement>(null);
   const lock=useRef(false),leaving=useRef(false);
   const dirty=!!doc&&!batch&&(item ? JSON.stringify(doc)!==JSON.stringify(item.doc) :
@@ -165,6 +167,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   const matched=doc?.target?findBoard(boards,doc.target):undefined;
   function select(source?:InboxSource,saved?:SavedTopic,focus=true){
     pick(saved);edit(source);note(false);showDetail(focus);
+    setShelved(!!saved&&shelved(saved));
     if(pane.current)pane.current.scrollTop=0;
   }
   async function run(action:()=>Promise<void>){
@@ -174,9 +177,10 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   }
   async function read(uid?:string,focus=false){
     const data:Config=await request("inbox");
-    const chosen=data.rows.find(r=>r.uid===uid)??data.rows[0];
+    const direct=data.rows.find(r=>r.uid===uid);
+    const chosen=direct??data.rows.find(r=>!shelved(r));
     const saved:SavedTopic|undefined=chosen?await request("inbox/"+chosen.uid):undefined;
-    configure(data);preview(undefined);search("");select(saved?.doc,saved,focus&&!!saved);
+    configure(data);preview(undefined);search("");select(saved?.doc,saved,focus&&!!direct);
     return saved;
   }
   useEffect(()=>{void run(async()=>{await read(initial,!!initial)})},[]);
@@ -187,6 +191,9 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     if(proceed)publicSentence(checked);
     if(!item||dirty){
       const r=await request("inbox",{build:config.build,doc:checked,uid:item?.uid,revision:item?.revision});
+      if(checked.status==="搁置"&&!item?.board&&item?.status!=="搁置"){
+        await read();say("已移至搁置");return;
+      }
       current=await read(r.uid,true);
       say("已存入选题箱");
     }
@@ -245,17 +252,28 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     return step==="new"?<NewGuide {...props} initial={[]} topic={item} close={previous}/>:
       <MergeTopic {...props} topic={item} close={previous}/>;
   }
+  const shelvedCount=config?.rows.filter(shelved).length??0;
+  const query=term.trim().toLowerCase();
   const menu=batch?.map(d=>({key:d.id,title:d.title,status:taken.has(d.id)?"已收录":d.status,sub:d.saved,active:d.id===doc?.id,signal:null}))??
-    config?.rows.map(r=>({key:r.uid,title:r.title,status:r.progress??r.status,sub:r.signal&&r.observed?r.observed:r.updated,active:r.uid===item?.uid,
+    config?.rows.filter(r=>query||shelved(r)===showShelved).map(r=>({key:r.uid,title:r.title,status:r.progress??r.status,sub:r.signal&&r.observed?r.observed:r.updated,active:r.uid===item?.uid,
       signal:r.build===config.build?r.signal:null}))??[];
-  const options=menu.filter(m=>!term||[m.title,m.status,m.signal].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
-  const choose=(id:string)=>{
+  const options=menu.filter(m=>!query||[m.title,m.status,m.signal].join(" ").toLowerCase().includes(query));
+  const choose=(id:string,focus=true)=>{
+    if(dirty&&item?.uid===id){setShelved(shelved(item));showDetail(focus);return}
     if(!leave())return;
     void run(async()=>{
       if(batch)select(batch.find(d=>d.id===id));
-      else {const saved:SavedTopic=await request("inbox/"+id); select(saved.doc,saved)}
+      else {const saved:SavedTopic=await request("inbox/"+id); select(saved.doc,saved,focus)}
     });
   };
+  function switchList(next:boolean){
+    if(showShelved===next)return;
+    // Browsing the other list must not replace an unsaved note in the editor.
+    if(dirty){setShelved(next);return}
+    const first=config?.rows.find(r=>shelved(r)===next);
+    if(first)choose(first.uid,false);
+    else select(undefined,undefined,false);
+  }
   const known=doc&&batch&&taken.get(doc.id);
   async function supplement(){
     if(!known||!doc)return;
@@ -269,7 +287,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   const editProof=doc&&!frozen&&<button onClick={()=>note(!writeProof)}>{writeProof?"查看链接":doc.proof?"编辑依据":"添加依据"}</button>;
   const matches=new Set(doc?.proof.match(/https:\/\/www\.metatft\.com\/player\/[a-z0-9]+\/[^/?\\\s]+\?match=[a-z0-9]+_\d+/gi)).size+(auto?.matches.length??0);
   const change=doc?.proof.match(/^下[^\n]{1,45}[，,]上[^\n]{1,45}$/m)?.[0]||auto?.change;
-  const none=!menu.length;
+  const total=batch?.length??config?.rows.length??0;
   const title=batch?"收录预览":"选题箱";
   return <Panel title={title} dirty={dirty} busy={busy} leaving={leaving} close={close} className={"owner-topics"+(detail?" topic-reading":"")} footer={<>
     <span className={error?"issue":""} role={error?"alert":"status"}>{error||hint||(busy?"正在读取…":!writable?"当前只读":batch?
@@ -290,7 +308,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
       </>}
   </>}>
     <div className="topic-rail">
-      <div className="topic-search"><Search/><input aria-label="搜索选题" placeholder={"搜索 "+menu.length+" 条选题"} value={term} onChange={e=>search(e.target.value)}/></div>
+      <div className="topic-search"><Search/><input type="search" aria-label="搜索选题" placeholder={"搜索全部 "+total+" 条选题"} value={term} onChange={e=>search(e.target.value)}/></div>
       {!batch&&config&&writable&&<div className="topic-sources">
         <button onClick={()=>void run(collect)} disabled={busy}><Search/>阵容发现</button>
         <button onClick={()=>file.current?.click()} disabled={busy}><FileUp/>导入早报</button>
@@ -303,16 +321,20 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
         <span>{run.channel==="scout"?"高分复核":run.channel==="exact"?"完整盘":"趋势"} {batchTime(run.stamp)}</span>
         <span>{[run.added&&"新增 "+run.added,run.total>run.added&&"补充 "+(run.total-run.added)].filter(Boolean).join(" · ")||"无新增"}</span>
       </div>)}
+      {!batch&&!!shelvedCount&&!query&&<div className="topic-lists" role="group" aria-label="选题列表">
+        <button type="button" aria-pressed={!showShelved} disabled={busy} onClick={()=>switchList(false)}>日常 {total-shelvedCount}</button>
+        <button type="button" aria-pressed={showShelved} disabled={busy} onClick={()=>switchList(true)}>已搁置 {shelvedCount}</button>
+      </div>}
       <div className="topic-menu">
         {options.map(m=><button key={m.key} aria-current={m.active} onClick={()=>choose(m.key)} disabled={busy}>
           <strong>{m.title}</strong><span><em>{m.status}{m.signal&&<b>{m.signal}</b>}</em>{dateLabel(m.sub)}</span>
         </button>)}
-        {!busy&&!options.length&&<small>{none?"暂无选题":"没有匹配的选题"}</small>}
+        {!busy&&!options.length&&<small>{!total?"暂无选题":query?"没有匹配的选题":"日常暂无选题"}</small>}
       </div>
     </div>
     <div className="topic-pane" ref={pane}>
-      {!doc?<div className="topic-empty"><h2>{busy?"正在读取…":"还没有选题"}</h2>
-        {!busy&&writable&&<p>日更后自动收录，也可新建手记。</p>}</div>:
+      {!doc?<div className="topic-empty"><h2>{busy?"正在读取…":total?"选择一条选题":"还没有选题"}</h2>
+        {!busy&&!total&&writable&&<p>日更后自动收录，也可新建手记。</p>}</div>:
       <>
         <button className="topic-back" type="button" disabled={busy} onClick={()=>{if(dirty)back();else showDetail(false)}}><ArrowLeft/>选题列表</button>
         {batch||archived?<div className="topic-meta"><h2>{doc.title}</h2><b>{doc.status}</b></div>:
@@ -340,7 +362,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
             {!!doc.proof&&<strong>原有依据{Number.isFinite(+localDate(doc.saved))?" · "+batchTime(+localDate(doc.saved))+" 录入":""}</strong>}
             {editProof}
           </div>}
-          {writeProof?<textarea rows={6} aria-label="战绩与依据" value={doc.proof} maxLength={12000}
+          {writeProof?<textarea rows={6} aria-label="战绩与依据" disabled={frozen} value={doc.proof} maxLength={12000}
             placeholder="记录来源、场数，或粘贴 MetaTFT 战绩链接" onChange={e=>update({proof:e.target.value})}/>:<Evidence proof={doc.proof} hasRoster={!!doc.roster.length} change={change}/>}
         </div>
       </>}

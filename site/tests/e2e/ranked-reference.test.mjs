@@ -295,6 +295,11 @@ test("骑熊安妮优先使用达标的七离子核心，不足时回退原生�
 
     const comparison = guest.getByRole("region", { name: "上人口与补卡对照", exact: true });
     for (const [name, id] of [["梅尔", "3668cf87-59d4-444c-ac9a-c3da39ea816a"], ["斯维因", "5fbffcf8-a789-40e9-848c-7d039e389b20"]]) {
+      if (name === "斯维因") {
+        const reserve = comparison.locator("details").filter({ hasText: "梅尔没来" });
+        assert.equal(await reserve.getByRole("button", { name: /斯维因/ }).count(), 0);
+        await reserve.locator("summary").click();
+      }
       await comparison.getByRole("button", { name: new RegExp(name) }).click();
       await hasBoard(id);
     }

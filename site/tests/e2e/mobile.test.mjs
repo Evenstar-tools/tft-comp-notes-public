@@ -222,7 +222,18 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
     await goto(guest, "/guides/frontman-ashe?team=lv6");
     const phases = guest.getByRole("group", { name: "运营阶段", exact: true });
     const steps = phases.getByRole("button");
+    const other = guest.locator("details.guide-extra-phases");
+    assert.equal(await steps.count(), 3);
+    assert.deepEqual(await phases.locator(".guide-step-number").allInnerTexts(), ["1", "2", "3"]);
+    await other.locator("summary").click();
+    const seventh = other.getByRole("button", { name: /七级.*双迅击/ });
+    assert.equal(await other.getByRole("button").count(), 1);
+    assert.equal(await seventh.locator(".guide-step-number").count(), 0);
+    await seventh.click();
+    await guest.waitForURL("**/guides/frontman-ashe?team=lv7");
     assert.equal(await steps.count(), 4);
+    assert.equal(await steps.filter({ hasText: "七级" }).getAttribute("aria-pressed"), "true");
+    await assertNoHorizontalOverflow(guest);
     const jazz = steps.filter({ hasText: "八级" });
     await jazz.click();
     await guest.waitForURL("**/guides/frontman-ashe?team=lv8");

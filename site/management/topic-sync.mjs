@@ -85,12 +85,9 @@ function checkScout(raw,config,patch) {
         (key!=="core"&&q.get("level")!==String(row.level))||
         ["queue","patch","b_patch","days","rank"].some(k=>q.getAll(k).length!==1||q.get(k)!==scope[k]))throw bad();
     }
-    const ready=row.verdict==="值得试写";
-    const change=doc.proof.match(swap)?.[0];
-    if(ready&&row.kind==="variant"&&change){
-      doc.status="补充变阵";
-      doc.text=row.level+"级"+change+"。";
-    }else if(ready&&row.kind==="new"){
+    // A roster delta alone does not establish when to drop a unit. Keep it
+    // in the evidence until the owner supplies an actionable condition.
+    if(row.verdict==="值得试写"&&row.kind==="new"){
       doc.status="试写新阵";
       // The collector names an independent board after its first three core
       // pieces. Only build player-facing copy from confirmed catalog names.

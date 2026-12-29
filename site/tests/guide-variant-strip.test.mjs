@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { guideSubstitutions, optionalGuideStage } from "../domain/guide-choices.ts";
 import { registerHooks } from "node:module";
 import { sectionTeams } from "../domain/document-flow.ts";
 import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading.ts";
@@ -762,4 +763,22 @@ test("史特多保留同级解锁盘入口，结算只对照九级成型与十�
     assert.deepEqual(steps.map(step => step.team.id), [setup, main, upper]);
   }
   assert.deepEqual(guidePromotionRows(teams, () => undefined, placement, { section }).map(row => row.board.id), [upper, main]);
+});
+
+test("only reviewed substitutes with their original primary and both choices fold", () => {
+  const section = publication.sections.find(s => s.id === choreographerDravenViego);
+  const boards = sectionTeams(section);
+  const { parent, alternatives } = guideSubstitutions(section, boards);
+  assert.equal(parent.id, resolveBoardTeamId(section.id, "lv8-twisted-fate"));
+  assert.deepEqual(alternatives.map(board => board.id).sort(),
+    ["lv8-kaisa", "lv8-garen"].map(slug => resolveBoardTeamId(section.id, slug)).sort());
+  assert.equal(guideSubstitutions(section, alternatives), undefined);
+  assert.equal(guideSubstitutions(section, [parent, alternatives[0]]), undefined);
+  assert.equal(guideSubstitutions({ ...section, ownerPrimaryTeamId: alternatives[1].id }, boards), undefined);
+  assert.equal(guideSubstitutions(section, boards.map(board =>
+    board === alternatives[0] ? { ...board, ownerNotes: "站主选择" } : board)), undefined);
+  const jhin = publication.sections.find(s => s.id === classicalJhin);
+  const extra = sectionTeams(jhin).filter(board => optionalGuideStage(jhin, board));
+  assert.deepEqual(extra.map(board => board.id), [resolveBoardTeamId(jhin.id, "lv10-jazz-mf")]);
+  assert.ok(!optionalGuideStage(jhin, { ...extra[0], pilotApplied: { version: 1 } }));
 });

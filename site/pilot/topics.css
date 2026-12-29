@@ -18,6 +18,8 @@
 .topic-menu em b {margin-left:8px;color:var(--accent);font-weight:600}
 .topic-sync {display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;padding:3px 16px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .topic-sync+.topic-menu {margin-top:7px}
+.topic-lists {display:flex;gap:6px;margin:7px 10px}
+.pilot .owner-topics .topic-lists button {flex:1;min-height:42px}
 .topic-auto {display:grid;gap:7px;margin-bottom:12px}
 .topic-auto summary {cursor:pointer;color:var(--accent);font-size:14px}
 .topic-auto details[open]>div {margin:8px 0}

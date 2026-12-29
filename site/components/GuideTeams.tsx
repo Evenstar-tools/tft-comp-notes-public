@@ -24,6 +24,7 @@ import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlaye
 import { sectionTeams } from "@/domain/document-flow";
 import { guideTraitCounts, allBlocks, boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
+import { guideSubstitutions, optionalGuideStage } from "@/domain/guide-choices";
 import { placementEvidenceKind, type PlacementRating } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { pilot } from "@/domain/position-pilot";
@@ -316,7 +317,9 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const authoredPhases = reviewedPhases ?? route?.phases;
   const fallbackPhases = (!currentSystem || systemBoards.includes(primary)) ? mainRoute?.phases.filter(step => step.team) : undefined;
   const sameLevelSwaps = guideSameLevelSwaps(section, displayedSystemBoards);
+  const substitutes = detailView && !ownerEditor.editing ? guideSubstitutions(section, displayedSystemBoards) : undefined;
   const swapIds = new Set(sameLevelSwaps.map(({ board }) => board.id));
+  for (const board of substitutes?.alternatives ?? []) swapIds.add(board.id);
   const phaseBoards = displayedSystemBoards.filter(board => board.id === team.id || !swapIds.has(board.id));
   const phaseSteps = systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? [], section) : authoredPhases;
   const existingPhases = phaseSteps ?? fallbackPhases ?? [];
@@ -324,9 +327,11 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const extraStages = teams.filter(board => section.webStageParents?.[board.id] === (stageRouteParent ?? team.id) &&
     !existingPhases.some(step => step.team?.id === board.id));
   const linkedPhases = [...extraStages.map(board => ({ label: guideBoardName(board), text: "", team: board })), ...existingPhases];
-  // 四个阶段可直接排成两行，避免把唯一的中间盘单独藏在折叠栏。
-  const firstPhases = linkedPhases.length <= 4 ? linkedPhases
-    : linkedPhases.at(-1)?.team ? [...linkedPhases.slice(0, 2), linkedPhases.at(-1)!] : linkedPhases.slice(0, 3);
+  // 收起单纯补位的阶段，下一步、解锁提示和当前直达盘仍按完整路线显示。
+  const commonPhases = detailView && !ownerEditor.editing ? linkedPhases.filter(step =>
+    !step.team || step.team.id === team.id || !optionalGuideStage(section, step.team)) : linkedPhases;
+  const firstPhases = commonPhases.length <= 4 ? commonPhases
+    : commonPhases.at(-1)?.team ? [...commonPhases.slice(0, 2), commonPhases.at(-1)!] : commonPhases.slice(0, 3);
   const remainingPhases = linkedPhases.filter(step => !firstPhases.includes(step));
   const boardNameInPhase = detailView && firstPhases.some(step => step.team?.id === team.id);
   const editBoardName = ownerEditor.editing && <OwnerInlineEdit label="编辑棋盘名称" onClick={() => ownerEditor.open("board")} />;
@@ -610,7 +615,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     }}>{nextLabel} <ArrowRight size={15} aria-hidden /></button>
   </div>;
   function stepLabel(label: string, index: number, detail?: string) {
-    return <><span className="guide-step-number" aria-hidden>{index + 1}</span>
+    return <>{index >= 0 && <span className="guide-step-number" aria-hidden>{index + 1}</span>}
       <span className="guide-step-label">{label}{detail && <small>{detail}</small>}</span></>;
   }
   function currentStep(step: (typeof linkedPhases)[number]) {
@@ -623,7 +628,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     return <button type="button" key={step.team?.id ?? step.label} aria-label={compactChoices ? step.label : undefined}
       aria-pressed={currentStep(step)}
       onClick={() => step.team ? pickTeam(step.team) : setRouteNote(step.label)}>
-      {detailView ? stepLabel(label, linkedPhases.indexOf(step), detail)
+      {detailView ? stepLabel(label, commonPhases.indexOf(step), detail)
         : reviewedPhases ? <><strong>{step.label}</strong>{detail && <small>{detail}</small>}</> : label}
     </button>;
   }
@@ -734,14 +739,20 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     const visibleIds = new Set(showPromotionComparison ? promotionRows.map(row => row.board.id) : []);
     const fallbackChoices = [...new Set(sameLevelSwaps.filter(({ board, parent }) =>
       !visibleIds.has(board.id) || !visibleIds.has(parent.id)).flatMap(({ board, parent }) => [parent, board]))];
-    const levels = [...new Set(promotionRows.map(row => row.level))].sort((a, b) =>
-      Number(b === shownLevel) - Number(a === shownLevel) || a - b);
     const comparisonLabel = preferCoreComparison ? "同级换卡" : "上人口与补卡对照";
-    const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label={comparisonLabel}>
+    const heading = <>
       <h3>{comparisonLabel}</h3>
       {!heroGuide && !preferCoreComparison && <p>名次按结算人口分组，能升到高人口的局本身更强，不能用来估计升人口的收益，仅用于比较同级补卡。</p>}
       {promotionRows.some(row => row.mixed) && <p>同级样本暂不可比，按棋盘顺序展示。</p>}
-      {levels.map(population => <div className="guide-finish-group" key={population}>
+    </>;
+    const choices = substitutes && visibleIds.has(substitutes.parent.id) &&
+      substitutes.alternatives.every(board => visibleIds.has(board.id)) ? substitutes : undefined;
+    const regular = choices ? promotionRows.filter(row => !choices.alternatives.includes(row.board)) : promotionRows;
+    const situational = choices ? promotionRows.filter(row => choices.alternatives.includes(row.board)) : [];
+    function renderLevels(promotionRows: typeof allPromotionRows) {
+      const levels = [...new Set(promotionRows.map(row => row.level))].sort((a, b) =>
+        Number(b === shownLevel) - Number(a === shownLevel) || a - b);
+      return levels.map(population => <div className="guide-finish-group" key={population}>
         {levels.length > 1 && <h4>{population} 级结算{population === shownLevel && " · 当前人口"}</h4>}
         <ul role="list">{promotionRows.filter(row => row.level === population).map(({ board, level, label, stat, scope, source, games, mean, note }) => {
         const current = mainBoardActive && !showFlex && board.id === team.id;
@@ -762,7 +773,16 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
           </button>
         </li>;
         })}</ul>
-      </div>)}
+      </div>);
+    }
+    const comparison = showPromotionComparison && <section className="guide-promotion-comparison" aria-label={comparisonLabel}>
+      {heading}
+      {renderLevels(regular)}
+      {choices && <details className="guide-conditional" key={choices.parent.id}
+        open={choices.alternatives.some(board => board.id === team.id) || undefined}>
+        <summary>{boardLevel(section, choices.parent)} 级 · {choices.prompt}</summary>
+        {renderLevels(situational)}
+      </details>}
     </section>;
     return <>
       {comparison}

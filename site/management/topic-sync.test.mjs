@@ -33,12 +33,17 @@ async function open(t){
 
 test("only verified same-cohort rosters enter the inbox and small samples keep counts only",()=>{
   const [doc]=scoutItems(report(),config,patch);
-  assert.equal(doc.text,"6级下庚，上己。");
+  assert.equal(doc.status,"继续观察");
+  assert.equal(doc.text,"");
+  assert.match(doc.proof,/下庚，上己/);
+  assert.equal(doc.target,"/guides/variant?team=test");
   assert.match(doc.proof,/完整盘 14 场 https:/);
   assert.match(doc.proof,/宽核心 400 场 · 均名 3.60/);
   const solo=report();
   Object.assign(solo.results[0],{kind:"new",name:"甲、丙、己",guideUrl:"",change:""});
-  assert.equal(scoutItems(solo,config,patch)[0].text,"6级保留甲、丙、己，补乙、丁、戊。");
+  const independent=scoutItems(solo,config,patch)[0];
+  assert.equal(independent.status,"试写新阵");
+  assert.equal(independent.text,"6级保留甲、丙、己，补乙、丁、戊。");
   for(const change of [
     r=>r.build="old",r=>r.scope.rank="MASTER",r=>r.scope.queue="1090",r=>r.scope.days="7",
     r=>r.results[0].stats.variant.url=r.results[0].stats.variant.url.replace("days=30","days=7"),
@@ -59,6 +64,7 @@ test("concurrent deliveries seed once, later games append without touching an op
   const first=await topics(db,edition);
   assert.equal(first.length,1);assert.equal(first[0].signal,"新发现");
   const {uid}=first[0], saved=await topics(db,edition,uid);
+  assert.equal(saved.auto.change,"下庚，上己");
   const edited={...saved.doc,title:"保留改名",text:"",proof:"手写证据",internal:"私密备注",status:"搁置",target:"/guides/other"};
   await saveTopic(db,config,{build,uid,revision:saved.revision,doc:edited});
   const tab=await topics(db,edition,uid);
