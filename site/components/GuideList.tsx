@@ -48,7 +48,7 @@ import { reorderRecommendation, type RecommendationSlot } from "./Recommendation
 import { GuideConditionIcon } from "./GuideEquipmentConditions";
 import { guideConditionName, guideConditionsAnchor, guideEquipmentConditions } from "@/domain/guide-equipment-conditions";
 import { HomeGearSearch, isHomeGear } from "./HomeGearSearch";
-import { inventoryItemKey } from "@/domain/gear-planner";
+import { planFromSearch } from "@/domain/gear-planner";
 import { ArchiveLayoutSwitch, CompactGuideRow, CompactHeader } from "./CompactGuideRow";
 import { archiveParams, archiveView, sortedArchive, type ArchiveView } from "@/domain/archive-layout";
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
@@ -299,6 +299,13 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const equipmentQuery = Boolean(selectedGear || (conditions.length === 1 && gearHits.length));
   const extraGearTerms = selectedGear ? query.trimStart().slice(lookupTerm.length).replace(/^\s*[+＋]\s?/, "") : "";
   function changeSearchField(value: string) {
+    // A new search starts globally. Keep deliberate refinements of the same search.
+    if (!selectedGear && (!needle || !value.trim() || !value.startsWith(needle))) {
+      clearHomeFilters();
+      setScope("all");
+      setExclude(undefined);
+      setUndoQuery(undefined);
+    }
     changeQuery(selectedGear ? lookupTerm + (value ? " + " + value : "") : value);
   }
   function homeLink(target: View, { category, style, cost }: Selections, targetSort: GuideSort, limit = latestLimit) {
@@ -324,18 +331,15 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const baseHome = homeLink(view, active, sort);
   const planParams = gearPlan && new URLSearchParams({ gear: gearPlan, ...(gearUnit.trim() && { gearUnit }) });
   const home = planParams ? baseHome + (baseHome.includes("?") ? "&" : "?") + planParams : baseHome;
+  const hand = useMemo(() => planFromSearch(needle, season, itemTerms), [needle, season, itemTerms]);
+  const planHref = baseHome + (baseHome.includes("?") ? "&" : "?") +
+    new URLSearchParams({ gear: hand.gear, ...(hand.gearUnit && { gearUnit: hand.gearUnit }) });
   function startPlan(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const picked = conditions.flatMap(term => {
-      const name = guideSearchKey(term.replace(/^(?:我合了|已合成?|散件[：:]?)/, ""));
-      const item = season.items.find(i => ["component","completed","artifact"].includes(i.category ?? "") &&
-        itemTerms(i).some(alias => guideSearchKey(alias) === name));
-      return item ? [inventoryItemKey(item)] : [];
-    });
     setFiltersOpen(false);
-    setGearUnit("");
-    setGearPlan(picked.slice(0, 10).join(".") || "pick");
+    setGearUnit(hand.gearUnit);
+    setGearPlan(hand.gear);
   }
   // A visitor may be returning to a card on a different snapshot filter.
   // Only a later change made on this page should discard the return anchor.
@@ -1350,7 +1354,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const archiveLink = <a className="text-link" href={homeLink("regular", nextSelections("regular"), "category")}
     onClick={event => changeView(event, "regular", "category")}>查看全部攻略</a>;
   const emptyState = inlineLookupErrored ? null : queryIssue ? <p className="empty-inline" role="status">{queryIssue}</p> :
-    <div className="empty-inline quick-condition-empty"><p>{needle || hasFilter
+    <div className="empty-inline quick-condition-empty home-guide-empty"><p role="status">{needle || hasFilter
     ? recommended ? "没有匹配的本版推荐" : ranked ? "当前条件下没有可对照的体系战绩" : "没有匹配的阵容"
     : ranked ? "暂无可对照的体系战绩" : "暂无已发布阵容"}</p>
     {relaxed.map(({ term, rest, count }) => <button key={term} type="button" onClick={() => {
@@ -1359,6 +1363,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
       changeQuery(next);
     }}>去掉「{term}」可看 {count} 套</button>)}
     {needle && !relaxed.length && <>
+      {!selectedGear && <button type="button" onClick={() => {
+        searchInput.current?.focus();
+        searchInput.current?.select();
+      }}>修改搜索</button>}
       <a className="text-link" href="/?sort=category">查全部攻略</a>
       <a className="text-link" href={"/heroes?" + new URLSearchParams({ q: needle })}>看相关资料</a>
     </>}
@@ -1605,6 +1613,8 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   };
 
   const filterChips = [
+    ...(styleKey ? [{ id: "style", text: styles.get(styleKey) ?? style, remove: () => choose({ style: "" }) }] : []),
+    ...(activeRating ? [{ id: "rating", text: activeRating + " 档", remove: () => setRatingFilter(undefined) }] : []),
     ...(category ? [{ id: "category", text: category, remove: () => choose({ category: "" }) }] : []),
     ...(!showTiers && cost ? [{ id: "cost", text: cost + " 费主C", remove: () => choose({ cost: 0 }) }] : []),
   ];
@@ -1748,6 +1758,10 @@ export function GuideList({ index, template, season = currentSeason, initial = {
   const styleOptions = <select aria-label="按打法筛选" value={styleKey} onChange={event => choose({ style: styles.get(event.target.value) ?? "" })}>
     <option value="">全部</option>{Array.from(styles, ([key, tag]) => <option key={key} value={key}>{tag}</option>)}
   </select>;
+  const costOptions = !showTiers && costs.length > 0 && <select aria-label="按主C费用筛选" value={cost}
+    onChange={event => choose({ cost: Number(event.target.value) })}>
+    <option value={0}>全部</option>{costs.map(gold => <option key={gold} value={gold}>{gold} 费</option>)}
+  </select>;
   const showRankedSummary = showTiers && ranked && (statsRows.length > 0 || coreStatsRows.length > 0);
   return <div ref={libraryRoot} className="home-guide-library" data-archive={activeTab === "archive" || undefined}
     data-overview={showingOverview || undefined} onClickCapture={handleLibraryClickCapture}>
@@ -1777,7 +1791,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </nav>
       </div>
       {!showingOverview && !gearPlan && <div className="filters guide-filters" data-inline-style={styles.size ? true : undefined}>
-        <div className="gear-search-row">
+        <div className="gear-search-row" data-long-query={!selectedGear && needle.length > 4 || undefined}>
         <div className="guide-search-field" data-equipment={selectedGear ? true : undefined}>
           {!selectedGear && <Search className="home-search-icon" size={16} aria-hidden />}
           {selectedGear && <button className="home-gear-chip" type="button" aria-label={"移除" + selectedGear.name}
@@ -1789,18 +1803,17 @@ export function GuideList({ index, template, season = currentSeason, initial = {
             {selectedGear.image && <img src={selectedGear.image} alt="" width={21} height={21} />}
             <span className="home-gear-chip-label">{selectedGear.name}</span><X size={12} aria-hidden />
           </button>}
-          <input ref={searchInput} type="search" aria-label="搜索阵容" placeholder={selectedGear ? "再搜棋子、装备" : "搜阵容、棋子"}
+          <input ref={searchInput} type="search" aria-label="搜索阵容" placeholder={selectedGear ? "再搜棋子、装备" : "阵容、棋子、装备"}
             title="多个条件用 +，如 凯尔主C + 羊刀" maxLength={selectedGear ? Math.max(0, searchQueryLimit - lookupTerm.length - 3) : searchQueryLimit}
             value={selectedGear ? extraGearTerms : query}
             onKeyDown={handleGuideKey} onBlur={clearGuideSelection}
             onCompositionStart={() => { homeComposingRef.current = true; setHomeComposing(true); }}
             onCompositionEnd={() => { homeComposingRef.current = false; setHomeComposing(false); }}
             onChange={event => changeSearchField(event.target.value)} />
-          {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
           <span className="sr-only" role="status" ref={guideAnnouncement} />
           {query && !selectedGear && <button type="button" className="guide-search-clear" aria-label="清空搜索" onClick={clearQuery}>×</button>}
         </div>
-        <a className="gear-pick-open" href={baseHome + (baseHome.includes("?") ? "&" : "?") + "gear=pick"} onClick={startPlan}>
+        <a className="gear-pick-open" href={planHref} onClick={startPlan}>
           <Backpack size={16} aria-hidden />{selectedGear?.gear.type === "artifact" ? "神器定阵" : "装备选阵"}
         </a>
         </div>
@@ -1808,9 +1821,12 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           <span aria-hidden>打法</span>
           {styleOptions}
         </label>}
+        {recommendationTab && costOptions && <label className="home-style-select home-cost-select">
+          <span aria-hidden>主C费用</span>{costOptions}
+        </label>}
         {(showTiers || costs.length > 0 || styles.size > 0 || buckets.length > 0) && <details ref={filterPanel} className="guide-extra-filters" open={filtersOpen}>
           <summary onClick={event => { event.preventDefault(); setFiltersOpen(!filtersOpen); }}>
-            筛选{(activeRating || styleKey) && <span className="home-mobile-filter">{activeRating || "已选"}</span>}{filterChips.length > 0 && <span className="guide-filter-number">{filterChips.length}</span>}
+            筛选{filterChips.length > 0 && <span className="guide-filter-number">{filterChips.length}</span>}
           </summary>
           <div className="guide-filter-sheet" role="region" aria-label="筛选阵容">
             {styles.size > 0 && <label className="guide-filter-field home-mobile-filter"><span>打法</span>{styleOptions}</label>}
@@ -1826,12 +1842,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
                 {tierOrder.map(value => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>}
-            {!showTiers && costs.length > 0 && <label className="guide-filter-field">
-              <span>主C费用</span>
-              <select aria-label="按主C费用筛选" value={cost} onChange={event => choose({ cost: Number(event.target.value) })}>
-                <option value={0}>全部</option>{costs.map(gold => <option key={gold} value={gold}>{gold} 费</option>)}
-              </select>
-            </label>}
+            {costOptions && <label className="guide-filter-field"><span>主C费用</span>{costOptions}</label>}
             <footer className="guide-filter-sheet-actions">
               {(activeRating || hasFilter) && <button type="button" onClick={clearHomeFilters}>重置</button>}
               <button type="button" onClick={closeFilters}>收起</button>
@@ -1841,7 +1852,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
         </details>}
         {(hasUnitQuery || filterChips.length > 0 || canClearFilters || (!ranked && needle && displayedCount > 0) ||
           modeSwitch || undoQuery?.next === needle || (!selectedGear && conditions.length>1)) && <div className="guide-filter-chips">
-          {modeSwitch && <button className="guide-filter-chip" type="button" onClick={() => changeQuery(modeSwitch.query)}>{modeSwitch.mode} · {modeSwitch.label}</button>}
+          {modeSwitch && <button className="guide-filter-chip" type="button" title={modeSwitch.mode} onClick={() => changeQuery(modeSwitch.query)}>{modeSwitch.label}</button>}
           {undoQuery?.next === needle && <button className="guide-filter-chip" type="button" onClick={() => {
             changeQuery(undoQuery.previous);
             setUndoQuery(undefined);
@@ -1854,6 +1865,7 @@ export function GuideList({ index, template, season = currentSeason, initial = {
           {filterChips.map(chip => <button key={chip.id} type="button" className="guide-filter-chip" aria-label={"移除" + chip.text} onClick={chip.remove}>{chip.text} <span aria-hidden="true">×</span></button>)}
           {!ranked && displayedCount > 0 && <span className="guide-result-count" aria-hidden="true">{displayedCount} 套阵容</span>}
           {canClearFilters && <button type="button" className="guide-filter-clear" onClick={clearHomeFilters}>清除筛选</button>}
+          {canPickGuide && <span className="guide-search-keys" aria-hidden="true">↑↓ 选阵　↵ 打开</span>}
         </div>}
       </div>}
     </div>

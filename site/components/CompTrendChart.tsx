@@ -147,7 +147,7 @@ export function CompTrendChart({ curves, metric, raw, focus, onFocus, onToggle, 
         return <g key={curve.id} className="trend-curve" opacity={focus && !selected ? .16 : 1} color={curve.color}>
           <path d={path} fill="none" stroke="currentColor" strokeWidth={selected ? 3.8 : 2.5} strokeLinejoin="round" strokeLinecap="round" />
           <path d={path} stroke="transparent" strokeWidth="12" fill="none" pointerEvents="stroke"
-            onPointerEnter={e => { if (e.pointerType === "mouse") onFocus(curve.id); }} onPointerLeave={() => onFocus()}
+            onPointerMove={e => { if (e.pointerType === "mouse") onFocus(curve.id); }} onPointerLeave={() => onFocus()}
             onClick={event => {
               if ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch") return;
               onToggle(curve.id);
@@ -166,12 +166,17 @@ export function CompTrendChart({ curves, metric, raw, focus, onFocus, onToggle, 
           (labelY > height / 2 ? "calc(-100% - 12px)" : "12px") + ")" }}>
       {selected.name}　{formatTrendMetric(marked, metric)}
     </div>}
-    {times.length === 1 && <span className="trend-first">{raw ? "仅一次采样" : "仅一天数据"}，暂无走势</span>}
+    {times.length === 1 && !raw && curves.some(curve => curve.readings.length > 1) &&
+      <span className="trend-first">仅一天数据，切到分时查看</span>}
     {curves.map((curve, i) => <button type="button" key={curve.id}
       className="trend-end" aria-label={"查看" + curve.name + "走势"} title={curve.name}
       data-dim={!!focus && focus !== curve.id} data-lit={focus === curve.id}
       style={{ top: ends.find(end => end.id === curve.id)!.pos, color: curve.color, height: gap }}
-      onPointerEnter={event => { setCursor(undefined); if (event.pointerType === "mouse") onFocus(curve.id); }}
+      onPointerMove={event => {
+        if (event.pointerType !== "mouse") return;
+        setCursor(undefined);
+        onFocus(curve.id);
+      }}
       onPointerLeave={() => onFocus()} onClick={() => onToggle(curve.id)}>
       <span>{curve.image ? <img src={curve.image} alt="" /> : i + 1}</span>
     </button>)}

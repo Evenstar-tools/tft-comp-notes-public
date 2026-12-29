@@ -238,7 +238,6 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
     {showMeta && <div className="home-patch-meta">
       {mode && (onModeChange ? <RecommendationModes mode={mode} change={next => { setSampleId(undefined); onModeChange(next); }} />
         : !previousBuild && <span className="home-rec-fallback">本版样本不足</span>)}
-      {updatedSample}
       {showTierFilter && <div className="home-patch-tier-filter" role="group" aria-label="按评级筛选推荐阵容">
         <span className="home-patch-tier-filter-label">评级</span>
         <button type="button" aria-pressed={!activeTierGroup} onClick={() => setSelectedTierGroup(undefined)}>全部</button>
@@ -248,6 +247,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
           <span>{bucket}</span>
         </button>)}
       </div>}
+      {updatedSample}
       {showJumps && <select className="home-jump-select" aria-label="跳到推荐分组" value="" onChange={event => {
         const target = document.getElementById(event.target.value);
         if (!target) return;

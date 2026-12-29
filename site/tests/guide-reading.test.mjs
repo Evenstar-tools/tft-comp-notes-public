@@ -17,6 +17,7 @@ import { rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { homeTab, homeTabs } from "../domain/home-view.ts";
 import { latestGuideActivity } from "../domain/guide-recency.ts";
 import { comparisonBoards, comparisonChoices, compareRosters } from "../domain/guide-compare.ts";
+import { boardDetailName } from "../domain/board-label.ts";
 import { homeGuidePreview } from "../domain/home-guide-preview.ts";
 import { guideNavigationHref } from "../domain/guide-navigation.ts";
 
@@ -1095,11 +1096,21 @@ test("board summaries preserve substitution conditions and never cut a sentence 
   assert.equal(parseGuideFilters({ rating: "T0" }).rating, undefined);
 });
 
+test("棋盘副标题只省略独占一段且与当前人口相同的等级", () => {
+  assert.equal(boardDetailName("九级 · 爵士狐狸", 9, "爵士狐狸"), "");
+  assert.equal(boardDetailName("9人口｜补洛", 9), "补洛");
+  assert.equal(boardDetailName("八级 · 双编舞师双法阿狸", 8), "双编舞师双法阿狸");
+  for (const name of ["8级追三星", "八人口前不搜", "9级 · 补洛", "9级上限 · 七海之歌岩雀"]) {
+    assert.equal(boardDetailName(name, 8), name);
+  }
+});
+
 test("对比阵容按实际棋盘取交集，区分留场英雄调位和换装，跨人口不误报下场", () => {
   const snapshot = json("../data/public-preview.json");
   const boards = comparisonBoards(snapshot.sections, data.id);
   const current = boards.find(b => b.guide === "frontman-ashe" && b.level === 6);
-  const candidates = comparisonChoices(boards, new Map(data.units.map(unit => [unit.id, unit])), "主宰寒冰", current);
+  const units = new Map(data.units.map(unit => [unit.id, unit]));
+  const candidates = comparisonChoices(boards, units, "主宰寒冰", { source: current });
   assert.equal(candidates.length, 1);
   const target = candidates[0].board;
   assert.equal(target.href, "/guides/ocean-ashe-lulu?team=lv6");
@@ -1110,8 +1121,34 @@ test("对比阵容按实际棋盘取交集，区分留场英雄调位和换装�
   assert.equal(changes.removed.length, 4);
   assert.equal(changes.added.length, 4);
 
+  // Equipment transferred to another unit still counts. Track duplicate copies individually.
+  const loadout = (...items) => ({ pieces: items.map((gear, i) => ({ ...current.pieces[i], items: gear })) });
+  const swap = compareRosters(loadout(["bow", "bow"], ["tear"]), loadout(["tear"], ["bow", "rod"]));
+  assert.deepEqual(swap.fewer, ["bow"]);
+  assert.deepEqual(swap.more, ["rod"]);
+
   const nine = boards.find(b => b.guide === current.guide && b.level === 9);
   const promotion = compareRosters(current, nine);
   assert.equal(promotion.removed.length, 0);
   assert.deepEqual(promotion.added.map(p => p.unitId).sort(), ["bard", "galio", "nunu-willump"]);
+});
+
+test("同人口筛选和双棋盘搜索先命中实际变阵，旧选盘不覆盖新结果", () => {
+  const boards = comparisonBoards(json("../data/public-preview.json").sections, data.id);
+  const units = new Map(data.units.map(unit => [unit.id, unit]));
+  const choices = (query, options) => comparisonChoices(boards, units, query, options).map(row => row.board);
+  assert.equal(choices("三爵士乐巴德", { level: 8 })[0].href, "/guides/jazz-bard?team=lv8");
+
+  const jinx = choices("爵士金克丝", { level: 8 })[0];
+  const selected = { selectedId: jinx.id };
+  const match = choices("金克丝 芮尔", selected).find(board => board.guide === jinx.guide);
+  assert.ok(match.pieces.some(piece => piece.unitId === "rell"));
+  assert.notEqual(match.id, jinx.id);
+  assert.ok(choices("金克丝＋芮尔").some(board => board.id === match.id));
+  for (const [query, id] of [["洛", "rakan"], ["洛克", "locke"], ["烬", "jhin"], ["安妮", "annie"]]) {
+    const results = choices(query);
+    assert.ok(results.length);
+    assert.ok(results.every(board => board.pieces.some(piece => piece.unitId === id)), query);
+  }
+  assert.equal(choices("爵士金克丝", { selectedId: match.id })[0].id, match.id);
 });
