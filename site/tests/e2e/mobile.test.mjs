@@ -208,12 +208,29 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         const before = await endpoints();
         assert.equal(new Set(before.map(([, color]) => color)).size, 10);
         const days = Number(await plot.getAttribute("aria-valuemax"));
-        assert.ok(days >= 1 && days <= 7);
+        assert.ok(days >= 1);
         const nodes = await plot.locator(".trend-curve circle").evaluateAll(dots =>
           [...new Set(dots.map(dot => Number(dot.getAttribute("cx"))))].sort((a, b) => a - b));
         assert.equal(nodes.length, days, "日期、可见节点和键盘停靠点应一一对应");
-        for (let i = 2; i < nodes.length; i++) {
-          assert.ok(Math.abs(nodes[i] - nodes[i - 1] - (nodes[1] - nodes[0])) < .01, "不同采样时间不应改变每日间距");
+        const labels = await plot.locator('text[text-anchor="middle"]').evaluateAll(list =>
+          list.map(t => t.getBoundingClientRect().toJSON()));
+        assert.ok(labels.length && labels.every((rect, i) => !i || rect.left > labels[i - 1].right), "日期不应重叠");
+        const daysOnAxis = () => plot.locator("circle[data-at]").evaluateAll(dots => [...new Set(dots.map(dot =>
+          new Date(Date.parse(dot.dataset.at) + 8 * 3600000).toISOString().slice(0, 10)))].sort());
+        const daily = await daysOnAxis();
+        assert.equal(daily.length, days);
+        for (let i = 2; i < days; i++) {
+          const perDay = j => (nodes[j] - nodes[j - 1]) * 86400000 / (Date.parse(daily[j]) - Date.parse(daily[j - 1]));
+          assert.ok(Math.abs(perDay(i) - perDay(1)) < .01, "缺日保留间距");
+        }
+        if (await plot.locator("[data-group-change]").count()) {
+          const marker = panel.getByRole("button", { name: /^分组调整/ }).last();
+          await marker.click();
+          const detail = panel.getByRole("region", { name: "分组调整前后" });
+          await detail.waitFor();
+          assert.ok(await detail.locator("time").count() >= 2);
+          await guest.keyboard.press("Escape");
+          await detail.waitFor({ state: "hidden" });
         }
         await panel.getByRole("button", { name: "分时", exact: true }).click();
         await panel.getByRole("button", { name: "分时", pressed: true }).waitFor();
@@ -223,6 +240,7 @@ test("手机端首页、梯队、神器榜、攻略和发布管理无横向溢�
         assert.deepEqual(await expanded(), [selected]);
         const samples = Number(await plot.getAttribute("aria-valuemax"));
         assert.ok(samples >= days);
+        assert.deepEqual(await daysOnAxis(), daily, "按天和分时应覆盖同一段历史");
         if (samples === 1) assert.equal(await panel.locator(".trend-count").count(), 10);
         await panel.getByRole("button", { name: "按天", exact: true }).click();
         await panel.getByRole("button", { name: "按天", pressed: true }).waitFor();

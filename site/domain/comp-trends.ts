@@ -10,11 +10,15 @@ import { normalizeRank, rankFromUrl, rankLabel } from "./rank-scope.mjs";
 type RankSample = { games: number; mean: number; topFourRate: number; winRate: number };
 export type TrendReading = RankSample & { at: string; score: number; pickRate: number | null };
 export type TrendStyle = "低费慢搜" | "84" | "95";
-export type TrendPoint = TrendReading & {
-  patch: string; build?: string; rank?: string; sourceUrl?: string; segment: string;
+export type TrendBatch = { at: string; patch: string; rank: string; windowDays: number; model?: string | number };
+export type TrendSample = TrendReading & {
+  segment: string; clusterId?: string | number;
   board?: { name: string; href?: string; playstyle?: TrendStyle; image?: string; secondary?: string; costs: number[] };
+};
+export type TrendPoint = TrendSample & {
+  patch: string; build?: string; rank?: string; sourceUrl?: string;
   previous?: TrendReading;
-  intraday?: TrendReading[];
+  intraday?: TrendSample[];
 };
 export type TrendMetric = "score" | "mean" | "pickRate" | "winRate" | "topFourRate";
 export type TrendOrder = "value" | "up" | "down";
@@ -30,7 +34,8 @@ export type TrendDiscovery = {
 export type CompTrendModel = {
   scope: string; note?: string; currentPatchPending?: boolean;
   windowDays?: number; sampleRank?: string;
-  snapshots?: { at: string; patch: string; rank: string; windowDays: number; previousAt?: string }[];
+  snapshots?: (TrendBatch & { previousAt?: string })[];
+  timeline?: TrendBatch[];
   days: string[]; tracks: TrendTrack[]; patches: TrendPatch[]; discoveries: TrendDiscovery[];
   rankChanges?: TrendPatch[];
 };
@@ -151,35 +156,43 @@ function reading(sample: RankSample, batch: HistoryBatch): TrendReading {
   };
 }
 
-// Include the actual comparison point even when it was not the UTC close.
-// Keep older segments available via the date picker, never draw across them.
-export function trendReadings(track: TrendTrack, point: TrendPoint): TrendReading[] {
-  const end = Date.parse(point.at);
-  const readings: TrendReading[] = track.points.filter(sample => sample.segment === point.segment &&
-    Date.parse(sample.at) <= end).flatMap(sample => [...(sample.intraday ?? []), sample])
-    .filter(sample => Date.parse(sample.at) > end - 7 * dayMs);
-  const prior = point.previous;
-  if (prior && !readings.some(sample => sample.at === prior.at)) readings.push(prior);
-  return readings.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+// Display all observed segments of this identity. Comparisons still use only
+// the same-segment baseline attached to the selected close.
+export function trendReadings(track: TrendTrack, point: TrendPoint): TrendSample[] {
+  return track.points.filter(sample => Date.parse(sample.at) <= Date.parse(point.at))
+    .flatMap(sample => [...(sample.intraday ?? []), sample]);
 }
 
-// The chart shares one real batch per Beijing calendar day across all curves.
-// Input is chronological. Traverse backwards so ties favour the newer batch.
+export const beijingTrendDay = (at: string) => Math.floor((Date.parse(at) + 8 * 3_600_000) / dayMs);
+
+// A shared time per local date, nearest to the selected close's time of day.
+// A missing day leaves earlier readings intact. Equal distances favour the later batch.
 export function dailyTrendTimes(times: string[]): string[] {
   if (!times.length) return [];
-  const beijingDay = (ms: number) => Math.floor((ms + 8 * 3_600_000) / dayMs);
-  const end = Date.parse(times.at(-1)!);
-  const daily: string[] = [];
-  for (let i = times.length - 1; i >= 0; i--) {
-    const time = Date.parse(times[i]);
-    const age = beijingDay(end) - beijingDay(time);
-    if (age >= 7 || age > daily.length) break;
-    const target = end - age * dayMs;
-    if (age === daily.length || Math.abs(time - target) < Math.abs(Date.parse(daily[age]) - target)) {
-      daily[age] = times[i];
-    }
+  const end = times.at(-1)!;
+  const origin = Date.parse(end) - beijingTrendDay(end) * dayMs;
+  const daily = new Map<number, string>();
+  for (const at of times) {
+    const day = beijingTrendDay(at);
+    const target = origin + day * dayMs;
+    const previous = daily.get(day);
+    if (!previous || Math.abs(Date.parse(at) - target) <= Math.abs(Date.parse(previous) - target)) daily.set(day, at);
   }
-  return daily.reverse();
+  return [...daily.values()];
+}
+
+export function trendGroupChanges(timeline: TrendBatch[], series: TrendSample[][]) {
+  const samples = series.map(rows => new Map(rows.map(row => [row.at, row])));
+  return timeline.flatMap((after, i) => {
+    const before = timeline[i - 1];
+    if (!before) return [];
+    const modelChanged = before.model != null && after.model != null && String(before.model) !== String(after.model);
+    const rebound = samples.some(rows => {
+      const a = rows.get(before.at), b = rows.get(after.at);
+      return a?.clusterId != null && b?.clusterId != null && String(a.clusterId) !== String(b.clusterId);
+    });
+    return modelChanged || rebound ? [{ before, after, modelChanged }] : [];
+  });
 }
 
 function era(edition: string) {
@@ -281,19 +294,23 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
     let from = 0;
     for (const { batch, prior } of observations) {
       const until = batchIndex.get(batch.id)!.index;
-      const interval = archive.slice(from, until);
-      from = until + 1;
       const sample = pointIndex.get(batch.id);
       const segment = segments.get(batch.id);
       if (!sample || !segment) continue;
-      const intraday = interval.flatMap(entry => segments.get(entry.id) === segment
-        ? [reading(pointIndex.get(entry.id)!, entry)] : []);
+      // A missing close or a model switch during the day must not swallow
+      // valid measurements made since the previous published point.
+      const intraday = archive.slice(from, until).flatMap(entry => {
+        const part = segments.get(entry.id);
+        const value = pointIndex.get(entry.id);
+        return part && value ? [{ ...reading(value, entry), segment: part, clusterId: value.clusterId }] : [];
+      });
+      from = until + 1;
       const before = prior && segments.get(prior.id) === segment ? pointIndex.get(prior.id) : undefined;
       points.push({
         ...reading(sample, batch), intraday: intraday.length ? intraday : undefined,
         previous: before && prior ? reading(before, prior) : undefined,
         patch: batch.patch, build: batch.build ?? undefined, rank: batchRank(batch) || undefined,
-        sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment,
+        sourceUrl: batch.sourceUrl ?? history.sourceUrl, segment, clusterId: sample.clusterId,
       });
     }
     if (!points.length) return [];
@@ -329,10 +346,13 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       const prior = readings[index - 1];
       const switched = prior && prior.member !== member;
       if (switched) segment++;
-      return { ...point, segment: segment + ":" + member.id + ":" + point.segment,
-        intraday: switched ? undefined : point.intraday, previous: switched ? undefined : point.previous,
-        board: { name: member.name, href: member.href, playstyle: member.playstyle, costs: member.costs,
-          image: member.image, secondary: member.secondary } };
+      const board = { name: member.name, href: member.href, playstyle: member.playstyle, costs: member.costs,
+        image: member.image, secondary: member.secondary };
+      const prefix = segment + ":" + member.id + ":";
+      const intraday = point.intraday?.filter(p => !prior || Date.parse(p.at) > Date.parse(prior.point.at))
+        .map(p => ({ ...p, board, segment: prefix + p.segment }));
+      return { ...point, segment: prefix + point.segment, board, intraday,
+        previous: switched ? undefined : point.previous };
     });
     for (const member of members) tracks.splice(tracks.indexOf(member), 1);
     tracks.push({ ...current, id: family.members[0], name: family.name, points });
@@ -412,13 +432,15 @@ export function buildCompTrendModel(history: CompTrendHistory, season: Season, b
       href: local || event.href || entry.batch.sourceUrl || history.sourceUrl,
     }];
   });
+  const describe = (batch: HistoryBatch): TrendBatch => ({
+    at: batch.capturedAt, patch: batch.patch, rank: batchRank(batch), windowDays: batch.windowDays, model: batch.model,
+  });
   const scope = [history.source, currentEra.replace("-", " ").toUpperCase()].join(" · ");
   return {
     scope, windowDays: latest.windowDays, sampleRank: batchRank(latest) || undefined,
     days: batches.map(batch => batch.capturedAt), tracks, patches, rankChanges, discoveries,
-    snapshots: observations.map(({ batch, prior }) => ({
-      at: batch.capturedAt, patch: batch.patch, rank: batchRank(batch), windowDays: batch.windowDays, previousAt: prior?.capturedAt,
-    })),
+    timeline: archive.map(describe),
+    snapshots: observations.map(({ batch, prior }) => ({ ...describe(batch), previousAt: prior?.capturedAt })),
     currentPatchPending: Boolean(active && (!latestIsCurrent || !tracks.some(track => track.recommended))),
     note: "日期菜单取每天 UTC 最后一批，间隔不足 3 小时取较新批。较昨日取距 24 小时前最近的一批，最多相差 3 小时。换盘、换统计口径或中间缺样时不比较。",
   };

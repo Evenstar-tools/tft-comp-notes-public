@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUpRight, ChevronDown, ChevronRight, CircleHelp, ListFilter, Search, X } from "lucide-react";
 import { formatGameCount } from "@/lib/game-count";
 import { formatTrendMetric, trendIsRate, publishedTrendPoint, selectTrendRows, trendPatchLabel, trendReadings, type CompTrendModel, type TrendDiscovery,
-  type TrendMetric, type TrendOrder, type TrendReading } from "@/domain/comp-trends";
+  type TrendBatch, type TrendMetric, type TrendOrder, type TrendSample } from "@/domain/comp-trends";
 import { overviewGuideHref } from "@/domain/comp-overview";
 import { rankLabel } from "@/domain/rank-scope.mjs";
 import { beijingDateTime } from "@/lib/beijing-time";
@@ -50,14 +50,17 @@ function formatChange(change: number | undefined, metric: TrendMetric) {
   return (change < 0 ? "−" : "+") + value;
 }
 
-function TrendHistory({ readings, metric, href, from, source, prior }: {
-  readings: TrendReading[]; metric: TrendMetric; href?: string; from: string; source?: string; prior?: string;
+function TrendHistory({ readings, metric, href, from, source, prior, batches }: {
+  batches: Map<string, TrendBatch>;
+  readings: TrendSample[]; metric: TrendMetric; href?: string; from: string; source?: string; prior?: string;
 }) {
   return <div className="trend-history">
     <div className="trend-history-scroll"><table>
       <thead><tr><th>北京时间</th>{metrics.map(key => <th key={key} data-active={key === metric}>{labels[key]}</th>)}<th>场次</th></tr></thead>
       <tbody>{readings.slice().reverse().map(reading => <tr key={reading.at} data-prior={reading.at === prior}>
-        <th scope="row"><time dateTime={reading.at}>{timestamp(reading.at)}</time></th>
+        <th scope="row"><time dateTime={reading.at}>{timestamp(reading.at)}</time>
+          {batches.get(reading.at) && <small>{batches.get(reading.at)?.patch}</small>}
+        </th>
         {metrics.map(key => <td key={key} data-active={key === metric}>{formatTrendMetric(reading, key)}</td>)}
         <td>{formatGameCount(reading.games)}</td>
       </tr>)}</tbody>
@@ -199,6 +202,9 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
   const snapshot = snapshots.find(sample => sample.at === date) ?? snapshots.at(-1);
   const at = snapshot?.at ?? "";
   const latest = model.days.at(-1) ?? "";
+  const timeline = model.timeline ?? snapshots;
+  const batches = useMemo(() => new Map(timeline.map(b => [b.at, b])), [timeline]);
+  const inspectedBatch = cursor ? batches.get(cursor) : undefined;
   const current = at === latest;
   const windowLabel = snapshot && (snapshot.windowDays === 1 ? "近 24 小时" : "近 " + snapshot.windowDays + " 天");
   const { active, costs } = useMemo(() => {
@@ -341,18 +347,21 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
       <div className="trend-comparison" data-single={singleSample} data-chart={showChart}>
         <div className="trend-plot" id={id + "-plot"}>
           <div className="trend-plot-header">
-            {cursor && <time dateTime={cursor}>{timestamp(cursor)}</time>}
+            {cursor && <time dateTime={cursor}>{timestamp(cursor)}
+              {inspectedBatch && <small>{inspectedBatch.patch} · {rankLabel(inspectedBatch.rank)} · {inspectedBatch.windowDays === 1 ? "24 小时" : inspectedBatch.windowDays + " 天"}</small>}
+            </time>}
             {highlighted && <strong className={cursor && inspected ? "trend-touch-label" : undefined}
-              style={{ color: highlighted.color }}>{highlighted.name}　{formatTrendMetric(inspected, metric)}</strong>}
+              style={{ color: highlighted.color }}>{inspected?.board?.name ?? highlighted.name}　{formatTrendMetric(inspected, metric)}</strong>}
             {!cursor && !highlighted && (metric === "score" ? <ScoreRule />
               : <span>{metric === "mean" ? "名次越好，线越高" : labels[metric] + "走势"}</span>)}
-            {snapshot?.previousAt && !highlighted && <span className="trend-reference">对比 {timestamp(snapshot.previousAt)}</span>}
+            {snapshot?.previousAt && !highlighted && !cursor && <span className="trend-reference">对比 {timestamp(snapshot.previousAt)}</span>}
             <div className="trend-tabs trend-line-style" role="group" aria-label="曲线显示">
               <button type="button" aria-pressed={!raw} onClick={() => change({ raw: false })}>按天</button>
               <button type="button" aria-pressed={raw} onClick={() => change({ raw: true })}>分时</button>
             </div>
           </div>
           <CompTrendChart key={metric + at + picks + filter + order + fee} curves={curves} metric={metric} raw={raw}
+            timeline={timeline} label={labels[metric]}
             focus={highlighted?.id} onFocus={setHovered} onToggle={toggle} cursor={cursor} setCursor={setCursor} />
         </div>
         <div className="trend-legend">
@@ -374,9 +383,10 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
               const curve = curves[index];
               const open = expanded === track.id;
               const reading = cursor ? curve.readings.find(r => r.at === cursor) : point;
+              const board = reading?.board ?? curve;
               return <li key={track.id} ref={open ? expandedRow : null}>
                 <button type="button" className="trend-grid trend-row" aria-expanded={open}
-                  aria-label={[curve.name, labels[metric], formatTrendMetric(reading, metric),
+                  aria-label={[board.name, labels[metric], formatTrendMetric(reading, metric),
                     showGames ? (reading ? formatGameCount(reading.games) + " 场" : "暂无数据") :
                       "变化 " + formatChange(delta, metric) + (delta && trendIsRate(metric) ? " 个百分点" : ""), singleSample ? "战绩详情" : "查看历史"].join(" ")}
                   aria-controls={open ? id + "-history" : undefined}
@@ -389,8 +399,8 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
                   onClick={() => toggle(track.id)}>
                   <span className="trend-name">
                     <i />
-                    <Portraits board={curve} />
-                    <strong>{curve.name}</strong>
+                    <Portraits board={board} />
+                    <strong>{board.name}</strong>
                   </span>
                   <strong className="trend-value">{formatTrendMetric(reading, metric)}</strong>
                   {otherMetrics.map(key => <span key={key} className="trend-secondary">{formatTrendMetric(reading, key)}</span>)}
@@ -399,7 +409,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
                     data-heat={metric === "pickRate"}>{formatChange(delta, metric)}</span>}
                   <ChevronDown size={16} aria-hidden="true" />
                 </button>
-                {open && <div id={id + "-history"}><TrendHistory readings={curve.readings} metric={metric}
+                {open && <div id={id + "-history"}><TrendHistory readings={curve.readings} metric={metric} batches={batches}
                   href={point.board ? point.board.href : track.href} from={returnPath} source={point.sourceUrl} prior={point.previous?.at} /></div>}
               </li>;
             })}
@@ -433,7 +443,7 @@ export function CompTrendPanel({ model, from, hasArtifacts }: { model: CompTrend
             {snapshot && <p>趋势按{windowLabel}的原生分组统计。梯队按本版累计，优先采用核定核心。</p>}
             <p>按天取每天最接近所选时刻的一批，分时显示全部采样。{snapshot?.previousAt && "对比时间为 " + timestamp(snapshot.previousAt) + "。"}</p>
             <p>均名越低越好。出场率按该体系场次占同批选手结算数计算，反映热度。比率变化用百分点表示。</p>
-            <p>{model.note} 走势只画近 7 天连续可比的数据。自选默认按选择顺序显示。</p>
+            <p>{model.note} 自选默认按选择顺序显示。</p>
             {[...model.patches, ...(model.rankChanges ?? [])].filter(mark => mark.at <= at).map(mark =>
               <p key={mark.at + mark.label}>{timestamp(mark.at)} {mark.href ? <a href={mark.href}>{trendPatchLabel(mark.label)}</a> : mark.label}</p>)}
           </div>
