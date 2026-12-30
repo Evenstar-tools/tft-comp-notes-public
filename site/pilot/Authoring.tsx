@@ -34,7 +34,7 @@ export function Panel({title,dirty,busy,close,children,footer,leaving,className=
 const costs = [0,...new Set(season.units.map(u => u.cost).sort((a,b) => a-b))];
 export function NewGuide({request,close,initial,open,topic}:{initial:string[];open:(b:BoardInfo)=>void;topic?:SavedTopic}&Common){
   const roster = topic?.doc.roster ?? [];
-  const [title,setTitle] = useState(""), [customName,setName] = useState<string>(), [category,setCategory] = useState(categories[0]);
+  const [title,setTitle] = useState(""), [customName,setName] = useState<string>(), [manualCategory,setCategory] = useState<string>();
   const [term,search] = useState(""), [cost,filter] = useState(0), [selected,choose] = useState<string[]>(roster);
   const [importing,setImporting] = useState(false), [source,setSource] = useState(""), [preview,setPreview] = useState<GuideDraft>();
   const [error,fail] = useState(""), [busy,wait] = useState(false);
@@ -44,8 +44,9 @@ export function NewGuide({request,close,initial,open,topic}:{initial:string[];op
   const units = season.units.filter(u => (!cost || u.cost === cost) &&
     [u.name,u.nameEn,...u.aliases].some(n => n.toLowerCase().includes(term.trim().toLowerCase())));
   const population = usedPopulation(selected.map(unitId => ({unitId})));
+  const category = manualCategory ?? (population >= 9 ? categories[1] : categories[0]);
   const name = customName ?? (population ? population + "级成型" : "成型阵容");
-  const manualDirty = !!(title || selected.join() !== roster.join() || customName !== undefined || category !== categories[0]);
+  const manualDirty = !!(title || selected.join() !== roster.join() || customName !== undefined || manualCategory !== undefined);
   const invalid = population > 10 ? "上阵人口不能超过 10。" :
     akaliForms.every(u => selected.includes(u)) ? "请只保留一种阿卡丽形态。" : "";
   const ready = importing ? !!preview : !!(title.trim() && name.trim() && population && !invalid);
@@ -87,7 +88,7 @@ export function NewGuide({request,close,initial,open,topic}:{initial:string[];op
     } catch(e){ leaving.current = creating.current = false; fail(errorText(e)); wait(false); }
   }
   const hint = importing ? (preview ? "战绩只供核对，发布后按成稿重查。" : "文件和战绩仅在本页预览。") :
-    invalid || "创建后可摆盘、写攻略，人数和分类固定。";
+    invalid || (population ? population + " 人口 · " + category + "，创建后人数和分类固定。" : "选英雄后可摆盘、写攻略。");
   return <Panel className="new-guide" leaving={leaving} title="新建攻略" close={close}
     dirty={manualDirty || !!source} busy={busy} footer={<>
       <span role="status" className={error || (!importing && invalid) ? "issue" : ""}>{error || hint}</span>
@@ -146,7 +147,7 @@ export function NewGuide({request,close,initial,open,topic}:{initial:string[];op
             <label>攻略标题<input ref={titleInput} placeholder="例：爵士金克丝" maxLength={42} value={title} onChange={e => setTitle(e.target.value)}/></label>
             <label>棋盘名称<input ref={nameInput} maxLength={24} value={name} onChange={e => setName(e.target.value)}/></label>
             <label>分类<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
-            <small>草稿仅自己可见，原盘保持不变。</small>
+            <small>只新建草稿，原盘保持不变。</small>
           </div>
         </div>
       </>}

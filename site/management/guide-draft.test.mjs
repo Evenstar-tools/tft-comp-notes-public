@@ -5,11 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkedGuideDraft } from "../domain/guide-draft.ts";
+import { checkedGuideDraft, guideDraftSheet } from "../domain/guide-draft.ts";
 import { boardsForBuild } from "./catalog.mjs";
 import { evidenceQuery, offlineReview } from "./guide-draft-evidence.mjs";
 import sample from "./guide-draft.example.json" with {type:"json"};
-import { createGuideDraft } from "./guide-draft.mjs";
+import { createGuideDraft, guideSources } from "./guide-draft.mjs";
+import { draftPreview } from "./guide-draft-preview.mjs";
+import { planCreatedSample } from "./created-sample.mjs";
+import { season } from "./guide-draft-source.mjs";
+import roster from "./guide-roster.example.json" with { type: "json" };
+import newBoard from "./guide-draft.vayne.example.json" with { type: "json" };
 
 const catalog=await boardsForBuild();
 const {rules,meta}=catalog;
@@ -61,6 +66,72 @@ test("research accepts roster-only input and keeps per-unit gear separate from f
   const changed=await createGuideDraft({...draft,notes:"",review:{games:99999999}},{catalog});
   assert.equal(changed.review.games,draft.review.games);
   assert.match(changed.review.warnings.join(""),/本盘说明/);
+});
+
+test("a new roster can consult an authored opener without borrowing the example's results",async()=>{
+  const first=await createGuideDraft(roster,{catalog,research:true});
+  assert.deepEqual(first.transitionSources,[]);
+  const x=await createGuideDraft(roster,{catalog,research:true,carry:"薇恩"});
+  const actual=await createGuideDraft(newBoard,{catalog});
+  assert.deepEqual(actual.pieces.map(p=>p.unitId).sort(),x.units.map(u=>u.unitId));
+  assert.deepEqual(first.review,x.review);
+  assert.deepEqual(actual.review,x.review);
+  assert.ok(x.units.find(u=>u.unitId==="vayne").unlock);
+  const source=x.transitionSources.find(s=>s.href.includes("/guides/juggernaut-trickshot-vayne?team=lv8&"));
+  assert.ok(source?.href.endsWith("&rum_ignore=1"));
+  assert.deepEqual(source.sourceOnly,["扎克"]);
+  assert.deepEqual(source.draftOnly,["蔚"]);
+  assert.match(source.opening,/过渡/);
+  assert.ok(!("mean" in source || "games" in source || "review" in source));
+  await assert.rejects(createGuideDraft(roster,{catalog,research:true,carry:"凯尔",online:true,
+    get:()=>assert.fail("invalid target must not query")}),/主 C 必须在/);
+  assert.throws(()=>checkedGuideDraft(x,rules),/草稿/);
+
+  const q=evidenceQuery(actual.pieces,rules,meta);
+  const without=id=>q.ids.filter(v=>v!==id);
+  const base={carries:["vayne"],opening:"先带装备过渡。",roster:without("vi")};
+  const nearby=[
+    {...base,name:"同级",roster:[...base.roster,"zac"]},
+    {...base,name:"更高",roster:[...q.ids,"zac"]},
+    {...base,name:"其他主C",carries:["draven"]},
+    {...base,name:"不同档位",roster:without("gnar")},
+    {...base,name:"无过渡原文",opening:"补前排。"},
+    {...base,name:"低级"},
+  ];
+  assert.deepEqual(guideSources(q,nearby,"vayne").transitionSources.map(s=>s.name),["低级","同级"]);
+  assert.deepEqual(guideSources({...q,holders:[["vayne","emblem"]]},nearby,"vayne").transitionSources,[]);
+});
+
+test("private preview keeps positions and nonzero rare rates; publishing uses the confirmed board's queue filters",async t=>{
+  const dir=await mkdtemp(join(tmpdir(),"tft-preview-"));
+  const preview=join(dir,"核对.md"),file=join(dir,"导入.json");
+  t.after(async()=>{for (const p of [preview,file]) await unlink(p).catch(()=>{});await rmdir(dir);});
+  const input=JSON.stringify(newBoard);
+  const run=cli(["-","--out",file,"--preview",preview],input);
+  assert.equal(run.status,0,run.stderr);
+  const d=JSON.parse(await readFile(file,"utf8"));
+  const md=await readFile(preview,"utf8");
+  assert.match(md,/D 后排 \| 薇恩 2星/);
+  assert.match(md,/D1 薇恩 2星.*鬼索的狂暴之刃/);
+  assert.equal(cli(["-","--preview",preview],input).status,2);
+  assert.equal(cli(["-","--research","--preview",join(dir,"查数.md")],input).status,2);
+  assert.equal(await readFile(preview,"utf8"),md);
+  const q=evidenceQuery(d.pieces,rules,meta);
+  const trace={links:q.links,playerMatches:[]};
+  const rendered=draftPreview({...d,review:{...d.review,playRate:93/2861104,winRate:0}},trace,
+    new Map(season.units.map(u=>[u.id,u])),new Map(season.items.map(i=>[i.id,i])));
+  assert.match(rendered,/登顶率 0% · 出场率 0\.0033%/);
+  const board={build:meta.patch.build,edition:d.edition,catalog:rules};
+  const layout=guideDraftSheet(checkedGuideDraft(d,rules));
+  assert.equal("review" in layout,false);
+  assert.equal(planCreatedSample({action:"draft",board,layout,meta}),null);
+  const plan=planCreatedSample({action:"publish",board,layout,meta});
+  assert.equal(plan.query.params,q.query.params);
+  assert.ok(plan.queued);
+  const changed={...layout,pieces:layout.pieces.map(p=>p.unitId==="vi"?{...p,unitId:"zac"}:p)};
+  const edited=planCreatedSample({action:"publish",board,layout:changed,meta,active:plan});
+  assert.ok(edited.queued);
+  assert.notEqual(edited.query.params,plan.query.params);
 });
 
 test("rejects ambiguous names, malformed cells, fabricated statistics and extra keys before network access",async()=>{
@@ -166,7 +237,10 @@ test("online GET uses public filters only, isolates denominators and verifies pe
       {...game,match_id:"KR_104",patch:"old"},{...game,match_id:"KR_105",__time:0}]);
   };
   const mock={...catalog,meta:{...meta,patch:{...meta.patch,effectiveAt:new Date(Date.now()-60000).toISOString()}}};
-  const {review:r}=await createGuideDraft({...sample,title:"PRIVATE",notes:"SECRET"},{catalog:mock,online:true,get});
+  const trace={};
+  const {review:r}=await createGuideDraft({...sample,title:"PRIVATE",notes:"SECRET"},{catalog:mock,online:true,get,trace});
+  assert.deepEqual(trace.playerMatches,["KR_100"]);
+  assert.ok(!JSON.stringify(r).includes("KR_100"));
   assert.equal(calls.length,3);
   for (const {url,opts} of calls) {
     assert.equal(new URL(url).origin,"https://api-hc.metatft.com");

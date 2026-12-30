@@ -28,6 +28,8 @@
 .pilot .topic-restore,.topic-time {color:var(--muted);font-size:14px;line-height:1.6;margin:0}
 .pilot .topic-menu .topic-restore {padding:8px 12px}
 .topic-preview {display:grid;gap:7px;min-width:0}
+/* A text-only note already has its editable title in the first field. */
+html[data-manager] .topic-pane:has(.topic-meta) .topic-preview:not(:has(.topic-units)) {display:none}
 .topic-caption {display:flex;gap:3px 14px;align-items:baseline;flex-wrap:wrap}
 .pilot .topic-caption h2 {font-size:18px;font-weight:700;line-height:1.4;margin:0}
 .pilot .topic-caption small {font-size:14px;color:var(--accent);font-weight:600}
@@ -115,6 +117,9 @@
   .pilot .topic-pane :is(textarea,select,input) {font-size:16px}
 }
 @media (max-width:440px){
+  html[data-manager] .pilot .topic-pane {gap:8px}
+  html[data-manager] .pilot .owner-topics :is(header,footer) {padding-block:7px}
+  html[data-manager] .pilot .topic-pane label {gap:4px}
   .pilot-head>div:has(.topic-trigger) {width:calc(100% - 12px);gap:0}
   .pilot-head>div:has(.topic-trigger)>button {padding:4px 3px;white-space:nowrap;font-size:13px}
 }

@@ -95,19 +95,22 @@ function denominator(batch, ctx, day) {
   if (totals.size===1) return [...totals][0];
 }
 
-function localPlayers(ctx, report, row) {
+function localPlayers(ctx, report, row, trace) {
   const {games,lobbies,playerCount,truncated} = row;
   if (!sameQuery(row.source,ctx.links.high) || ![games,lobbies,playerCount].every(natural) ||
       !playerCount || playerCount>games || !lobbies || lobbies>games || games>8*lobbies ||
       typeof truncated!=="boolean") return null;
-  const examples = row.examples.filter(e=>e.matchId.startsWith(e.region+"_") && safeName(e.name) &&
-    /^(王者|宗师)( |$)/u.test(e.rank) && equal(e.units.map(u=>u.id),ctx.ids) &&
-    e.lobby?.some(s=>s.level===ctx.level && s.placement===e.placement && equal(s.units,ctx.ids)))
-    .slice(0,3).map(({name,region,rank,placement,at})=>({name,region,rank,placement,at}));
+  if (!Array.isArray(row.examples)) return null;
+  const seats=row.examples.filter(e=>/^[A-Z0-9]+_[0-9]+$/.test(e.matchId) && e.matchId.startsWith(e.region+"_") &&
+    safeName(e.name) && /^(王者|宗师)( |$)/u.test(e.rank) && natural(e.placement) && e.placement>0 && e.placement<=8 &&
+    Array.isArray(e.units) && equal(e.units.map(u=>u.id),ctx.ids) && Array.isArray(e.lobby) &&
+    e.lobby.some(s=>s.level===ctx.level && s.placement===e.placement && equal(s.units,ctx.ids))).slice(0,3);
+  const examples=seats.map(({name,region,rank,placement,at})=>({name,region,rank,placement,at}));
+  trace.playerMatches=seats.map(e=>e.matchId);
   return examples.length ? {asOf:report.asOf,games,lobbies,playerCount,truncated,examples} : null;
 }
 
-export function offlineReview(ctx, batch, report) {
+export function offlineReview(ctx, batch, report, trace={}) {
   const r = reviewFor(ctx,"仓库快照");
   const {patch,ids,level,links} = ctx;
   const active = batch.build===patch.build && batch.patch==="Ranked "+patch.label &&
@@ -128,7 +131,7 @@ export function offlineReview(ctx, batch, report) {
     fields.every(k=>report.scope?.[k]===ctx.params.get(k)) &&
     report.results.find(x=>x.id===ids.join(".") && x.level===level);
   if (match) {
-    r.players=localPlayers(ctx,report,match);
+    r.players=localPlayers(ctx,report,match,trace);
     const variant=match.stats?.variant;
     if (!first && natural(variant?.games) && sameQuery(variant.url,links.fixed)) {
       r.source="MetaTFT · lineup-discoveries.json";
@@ -147,17 +150,18 @@ export function offlineReview(ctx, batch, report) {
   return r;
 }
 
-function recentPlayers(ctx, hits, now) {
+function recentPlayers(ctx, hits, now, trace) {
   const start = Math.max(Date.parse(ctx.patch.effectiveAt),now-ctx.patch.patchWindowDays*86400000);
   const seats = new Map();
   for (const g of hits) {
-    const tier = g?.summoner_rating?.split(" ")[0];
+    const tier = typeof g?.summoner_rating==="string" && g.summoner_rating.split(" ")[0];
     if (!Object.hasOwn(high,tier) || g.set!==ctx.set || String(g.queue)!==ctx.params.get("queue") ||
         g.patch!==ctx.params.get("patch") || g.b_patch_version!==ctx.params.get("b_patch") ||
         !natural(g.__time) || g.__time<start || g.__time>now || String(g.level)!==String(ctx.level) ||
         !natural(g.placement) || !g.placement || g.placement>8 || !safeName(g.riot_id) ||
         !/^[A-Z0-9]+_[0-9]+$/.test(g.match_id) || !g.match_id.startsWith(g.server+"_") ||
-        !equal(g.unit_tier_numitems?.map(v=>v.replace(/_\d+_\d+$/,"")),ctx.query.fixed)) continue;
+        !Array.isArray(g.unit_tier_numitems) || !g.unit_tier_numitems.every(v=>typeof v==="string") ||
+        !equal(g.unit_tier_numitems.map(v=>v.replace(/_\d+_\d+$/,"")),ctx.query.fixed)) continue;
     if (!ctx.holders.every(([unit,item])=>g.unit_buildNames?.some(v=>{
       const [u,items] = v.split("&");
       return unit===u && items?.split("|").includes(item);
@@ -168,10 +172,12 @@ function recentPlayers(ctx, hits, now) {
   if (!rows.length) return null;
   const players=new Set(rows.map(g=>g.server+"/"+g.riot_id));
   const examples=[];
+  trace.playerMatches=[];
   for (const g of [rows[0],rows.find(g=>g.placement>4),...rows]) {
     if (!g || examples.some(e=>e.name===g.riot_id && e.region===g.server)) continue;
     examples.push({name:g.riot_id,region:g.server,rank:high[g.summoner_rating.split(" ")[0]],
       placement:g.placement,at:localTime(g.__time)});
+    trace.playerMatches.push(g.match_id);
     if (examples.length===3) break;
   }
   return {asOf:localTime(now),games:rows.length,lobbies:new Set(rows.map(g=>g.match_id)).size,
@@ -180,7 +186,7 @@ function recentPlayers(ctx, hits, now) {
 
 // Only send generated filters to these three public endpoints. No input strings, credentials,
 // profile lookups, retries or redirections. A failed request is never silently filled from disk.
-export async function onlineReview(ctx, get=fetch) {
+export async function onlineReview(ctx, get=fetch, trace={}) {
   const r = reviewFor(ctx,"MetaTFT · Explorer 在线查询");
   let limited=false;
   async function read(url,opts) {
@@ -212,7 +218,7 @@ export async function onlineReview(ctx, get=fetch) {
     try {
       const response=await read("https://api-hc.metatft.com/tft-explorer-api/recent_matches?"+ctx.highParams,
         {redirect:"manual",signal:AbortSignal.timeout(14000),headers:{Accept:"application/json"}});
-      r.players=recentPlayers(ctx,(await response.json()).data,Date.now());
+      r.players=recentPlayers(ctx,(await response.json()).data,Date.now(),trace);
       if (!r.players) r.warnings.push("近期对局中未核到本人为宗师或王者且同条件的使用者。");
       else if (r.players.truncated) r.warnings.push("高分接口仅返回最近 100 条，人数仅代表已核实的席位。");
     } catch { r.warnings.push("高分对局查询失败，使用者留空。"); }

@@ -9,11 +9,13 @@ import { transfer } from "./inbox.mjs";
 
 export const edition=guideDraftEdition;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+export const isGuideId=id=>typeof id==="string"&&uuid.test(id);
 const labels={p_title:"攻略标题",p_board:"棋盘名称",p_open:"开局与转阵",p_play:"运营与搜牌",p_alt:"装备与变阵"};
 const fields=Object.fromEntries(Object.entries(labels).map(([key,label])=>[key,[key.slice(2),label]]));
 const clean=(v,n)=>typeof v==="string" && v.trim().length>0 && v.length<=n && !/[\x00-\x1f<>]|https?:\/\//i.test(v);
 const info=({id,section,title,name,heroes},published)=>({id,section,title,name,heroes,primary:true,created:true,
   unpublished:!published,href:"/guides/"+section+"?team="+id});
+export { info as createdInfo };
 
 export async function createdList(db){
   const rows=await db.prepare(`SELECT s.id, s.section, s.title, s.name, s.heroes,
@@ -36,7 +38,7 @@ function manualSheet(input,config){
 }
 
 export function prepareSeed(input,config){
-  if(typeof input?.id!=="string"||!uuid.test(input.id))throw new Problem(400,"草稿编号无效，请重新打开。");
+  if(!isGuideId(input?.id))throw new Problem(400,"草稿编号无效，请重新打开。");
   const {id}=input, importing=Object.hasOwn(input,"draft");
   const allowed=importing?["id","draft"]:["id","title","name","category","units","topic"];
   if(Object.keys(input).some(k=>!allowed.includes(k)) || (importing&&Object.hasOwn(input.draft??{},"review")))
@@ -100,13 +102,18 @@ export async function createGuide(db,input,config){
 export async function createdBoard(db,id,config){
   const s=await db.prepare("SELECT * FROM authored WHERE id=? AND edition=?").bind(id,edition).first();
   if(!s||config.edition!==edition)throw new Problem(404,"未找到当前赛季的攻略。");
+  return boardFromSeed(s,config);
+}
+export const createdScope=(section,id)=>[edition,section,id,"late"].join("/");
+export function boardFromSeed(s,config){
+  const {id}=s;
   const sheet=JSON.parse(s.sheet);
   const team={id,name:s.name,category:s.category,pieces:sheet.pieces,revision:0,updatedAt:new Date(s.created).toISOString()};
-  return {...info(s,false),edition,team,scope:[edition,s.section,id,"late"].join("/"),fields,base:boardLayout(team),sheet,
+  return {...info(s,false),edition,team,scope:createdScope(s.section,id),fields,base:boardLayout(team),sheet,
     catalog:config.catalog,shared:[],build:config.build};
 }
-export function checkCreated(sheet,publishing){
+export function checkCreated(sheet,finalizing,action="发布"){
   if(!clean(sheet.copy.p_title,42)||!clean(sheet.copy.p_board,24))throw new Problem(400,"攻略标题限 42 字，棋盘名称限 24 字。");
-  if(publishing&&(!sheet.copy.p_open.trim()||!sheet.notes.trim()))
-    throw new Problem(400,"发布前请在「攻略文案」补齐本盘说明和开局与转阵。");
+  if(finalizing&&(!sheet.copy.p_open.trim()||!sheet.notes.trim()))
+    throw new Problem(400,action+"前请在「攻略文案」补齐本盘说明和开局与转阵。");
 }

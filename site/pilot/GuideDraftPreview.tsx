@@ -17,7 +17,11 @@ export function parseGuideDraft(source: string) {
   return checkedGuideDraft(data, catalog);
 }
 
-const percent = (v: number) => (v * 100).toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + "%";
+const percent = (v: number) => {
+  const value = v * 100;
+  if (value > 0 && value < 0.0001) return "<0.0001%";
+  return value.toLocaleString("zh-CN", { maximumFractionDigits: value < 0.01 ? 4 : 2 }) + "%";
+};
 function Review({ review: r }: { review?: GuideDraftReview }) {
   if (!r) return <p className="draft-no-data">未附战绩。发布后系统按实际棋盘查数。</p>;
   const p = r.players;

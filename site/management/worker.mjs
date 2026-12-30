@@ -3,13 +3,15 @@ import { body, json, authenticate, serve } from "../pilot/admin.mjs";
 import { Problem } from "../pilot/storage.mjs";
 import { manageState, manageSave, context, feed } from "./records.mjs";
 import { collect, queryFor, drain } from "./sample.mjs";
-import {createGuide,createdList,createdBoard} from "./authored.mjs";
+import {createGuide,createdList,createdBoard,edition as authoredEdition} from "./authored.mjs";
 import { homeState,saveHome } from "./home.mjs";
 import { ownerBrief } from "./topic-insights.mjs";
 import { topics,saveTopic,discoveries } from "./inbox.mjs";
 import { acceptScout, lastRuns } from "./topic-sync.mjs";
 import { refreshTopics } from "./topic-refresh.mjs";
 import { requireDailyJob } from "./daily-delivery.mjs";
+import { authorsRoute, writerRoute } from "./authors.mjs";
+import { researchQueue } from "./research-queue.mjs";
 import schema from "../pilot/schema.sql";
 
 let initialized;
@@ -33,7 +35,15 @@ async function source(env,file) {
   const path="/_tft/source/"+file+".json";
   const r=env.LOCAL_SOURCE==="1" ? await env.ASSETS.fetch(env.ADMIN_ORIGIN+path) :
     await fetch(env.GUEST_ORIGIN+path,{redirect:"manual",signal:AbortSignal.timeout(5000),cache:"no-store"});
-  if(!r.ok||!r.headers.get("content-type")?.includes("json")) throw new Problem(503,"公开底稿尚未就绪，请稍后再试。");
+  if(!r.ok||!r.headers.get("content-type")?.includes("json")){
+    // An unknown deep link is not an outage. If the public catalogue still
+    // contains the board, keep the normal retryable error for a missing asset.
+    if(file.startsWith("board-") && (r.status===404 || r.ok)){
+      const id=file.slice(6), index=await source(env,"index");
+      if(Array.isArray(index)&&!index.some(b=>b.id===id))throw new Problem(404,"找不到这张棋盘，请重新选择。");
+    }
+    throw new Problem(503,"公开底稿尚未就绪，请稍后再试。");
+  }
   return r.json();
 }
 
@@ -59,9 +69,15 @@ async function route(req,env,ctx) {
   // Only the reader's GET search vocabulary is accepted. Authenticate before
   // using a new credential-free request to the fixed public origin.
   const search=req.method==="GET"&&(path==="/api/search"||/^\/api\/search\/common\/[\w%.-]+$/.test(path));
-  const auth=await authenticate(search?new Request(url.origin+"/api/search",{headers:req.headers}):req,env);
+  const auth=await authenticate(search?new Request(url.origin+"/api/search",{headers:req.headers}):req,env,true);
   if(auth instanceof Response)return auth;
   const {user}=auth;
+  if(user.authorId)return writerRoute(req,env,user,source);
+  if(path==="/api/authors")return authorsRoute(req,env);
+  if(path==="/api/research" && req.method==="GET"){
+    const [config,meta]=await Promise.all([source(env,"authoring"),source(env,"cohort")]);
+    return json(await researchQueue(env.DB,{...config,meta}));
+  }
   if(search){
     const target=new URL("/api/search",env.GUEST_ORIGIN);
     if(path!=="/api/search")target.pathname=path;
@@ -102,17 +118,22 @@ async function route(req,env,ctx) {
     throw new Problem(403,"未开放操作。");
   }
   if(path==="/api/boards"&&req.method==="GET"){
-    const [custom,index]=await Promise.all([createdList(env.DB),source(env,"index")]);
+    const [custom,index,handed]=await Promise.all([createdList(env.DB),source(env,"index"),
+      env.DB.prepare(`SELECT d.id, a.name, d.submitted,
+        (SELECT json_group_array(json_extract(u.value,'$.unitId')) FROM json_each(d.sheet,'$.pieces') u) AS roster
+        FROM author_drafts d JOIN authors a ON a.id=d.author WHERE d.edition=? AND d.submitted IS NOT NULL`)
+        .bind(authoredEdition).all()]);
+    const writers=new Map(handed.results.map(r=>[r.id,{author:r.name,received:r.submitted,roster:JSON.parse(r.roster)}]));
     const edits=await env.DB.prepare(`SELECT e.scope,e.action,e.layout FROM edits e
       JOIN (SELECT scope,MAX(rev) AS rev FROM edits WHERE scope LIKE 's19-live/%/%/%' GROUP BY scope) h
       ON e.scope=h.scope AND e.rev=h.rev`).all();
     const latest=new Map(edits.results.map(row=>[row.scope.split("/")[2],row]));
     const names=latest.size?(await source(env,"authoring")).names:{};
-    return json([...index,...custom].map(b=>{
+    return json([...index,...custom.map(b=>({...b,...writers.get(b.id)}))].map(b=>{
       const row=latest.get(b.id);
       if(!row)return b;
       const {pieces,copy}=JSON.parse(row.layout);
-      return {...b,draft:row.action==="draft",heroes:pieces.map(p=>names[p.unitId]).join(" "),
+      return {...b,draft:row.action==="draft",...(b.author&&{roster:pieces.map(p=>p.unitId)}),heroes:pieces.map(p=>names[p.unitId]).join(" "),
         ...(b.created&&{title:copy.p_title,name:copy.p_board})};
     }));
   }

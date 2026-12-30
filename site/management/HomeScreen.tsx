@@ -10,6 +10,7 @@ import {visitorReturn} from "../pilot/visitor-return";
 import {NewGuide,Panel} from "../pilot/Authoring";
 import {BoardDirectory,type BoardInfo} from "../pilot/BoardPicker";
 import {TopicDesk} from "../pilot/Topics";
+import {ReviewDesk} from "../pilot/ReviewDesk";
 
 
 type Request=(path:string,data?:unknown,csrf?:string)=>Promise<any>;
@@ -17,8 +18,8 @@ type Entry={version:number;created?:number;fields:HomeFields};
 type State={fields: HomeFields; draft:boolean; revision:number; versions:Entry[];guest:string;csrf:string;writable:boolean};
 type Projection=Pick<ComponentProps<typeof GuideList>,"index"|"template"|"patch"> & Pick<HomeWorkspace,"family"|"core">;
 type Feed=HomeWorkspace["releases"];
-type Desk="topics"|"guides"|"new";
-const deskNames={topics:"选题箱",guides:"攻略管理",new:"新建攻略"};
+type Desk="topics"|"guides"|"new"|"review";
+const deskNames={review:"收稿与查数",topics:"选题箱",guides:"攻略管理",new:"新建攻略"};
 const key=(value:unknown)=>JSON.stringify(value);
 const message=(error:unknown)=>error instanceof Error?error.message:"读取失败，请重试。";
 const here=()=>new URLSearchParams(location.search);
@@ -59,14 +60,14 @@ function Workspace({api,state:initial,live,model}:{api:Request;state:State;live:
       if(!confirm("首页有未保存的修改。先保存为私有草稿，再打开"+deskNames[next]+"？"))return;
       if(!await save("draft"))return;
     }
-    visit(next);report("");open(undefined);
+    list(undefined);visit(next);report("");open(undefined);
   }
   useEffect(()=>{
     const initial=location.hash.slice(1);
-    if(initial==="topics"||initial==="guides"||initial==="new")void goToDesk(initial);
+    if(initial==="topics"||initial==="guides"||initial==="review"||initial==="new")void goToDesk(initial);
   },[]);
   useEffect(()=>{
-    if(!desk||desk==="new"||boards||deskError)return;
+    if(!desk||desk==="new"||desk==="review"||boards||deskError)return;
     let active=true;
     api("boards").then(data=>{if(active)list(data)}).catch(e=>{if(active)report(message(e))});
     return ()=>{active=false};
@@ -169,12 +170,13 @@ function Workspace({api,state:initial,live,model}:{api:Request;state:State;live:
   const info=error||hint||(history?"历史预览":dirty?"未保存":state.draft?(entered?"已存草稿":"另有草稿"):"与主站一致");
   return <div className="owner-workspace">
     {desk&&<div className="pilot manager-panels">
-      {desk==="new"?<NewGuide request={request} initial={[]} close={leaveDesk} open={b=>openBoard(b)}/>:
+      {desk==="review"?<ReviewDesk request={request} writable={state.writable} close={leaveDesk} open={b=>openBoard(b)}/>:
+        desk==="new"?<NewGuide request={request} initial={[]} close={leaveDesk} open={b=>openBoard(b)}/>:
         !boards||deskError?<Panel title={deskNames[desk]} dirty={false} busy={false} close={leaveDesk} footer={null}>
           {deskError?<p role="alert">{deskError} <button onClick={()=>report("")}>重试</button></p>:<p role="status">正在读取攻略…</p>}
         </Panel>:desk==="topics"?<TopicDesk request={request} boards={boards} writable={state.writable}
           close={leaveDesk} open={b=>openBoard(b,true)}/>:
-          <div className="board-picker"><BoardDirectory boards={boards} close={leaveDesk} onSwitch={b=>openBoard(b)}/></div>}
+          <div className="board-picker"><BoardDirectory boards={boards} review={()=>visit("review")} close={leaveDesk} onSwitch={b=>openBoard(b)}/></div>}
     </div>}
     <header className="workspace-strip"><div>
       <a href={back}><ArrowLeft/>回主站</a>

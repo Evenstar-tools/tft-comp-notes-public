@@ -88,7 +88,13 @@
 @media(max-width:840px) {
   .new-guide .guide-manual,.new-guide .draft-check {grid-template-columns:minmax(0,1fr);gap:12px}
   .new-guide .guide-settings {grid-template-columns:1.4fr 1fr 1fr;border:none;padding:0;gap:8px}
+  html[data-manager] .new-guide .guide-settings {grid-row:1;border-bottom:1px solid var(--line);padding-bottom:10px}
   .guide-settings small {grid-column:1/-1}
+}
+@media(max-width:700px), (max-height:760px) {
+  html[data-manager] .pilot .new-guide :is(header,footer,.author-body) {padding-block:8px}
+  html[data-manager] .new-guide :is(fieldset,.guide-picker,.guide-manual,.draft-preview) {gap:8px}
+  html[data-manager] .new-guide :is(label,.guide-settings) {gap:5px}
 }
 @media(max-width:700px) {
   .new-guide-toolbar {display:grid;grid-template-columns:minmax(0,1fr)}

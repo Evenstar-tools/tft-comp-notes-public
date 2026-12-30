@@ -56,8 +56,8 @@ export function CompareText({ from, to, fields=paragraphs }: { from: Sheet; to: 
   </details>;
 }
 
-export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, onChange, onMode, history, blocked, preview }: {
-  fields?:Fields; sheet: Sheet; choice: string; active: Mode; onSelect: (id:string) => void; onChange: (s:Sheet) => void;
+export function Inspector({ writer, fields=paragraphs, sheet, choice, active, onSelect, onChange, onMode, history, blocked, preview }: {
+  writer?:boolean; fields?:Fields; sheet: Sheet; choice: string; active: Mode; onSelect: (id:string) => void; onChange: (s:Sheet) => void;
   onMode: (tab:Mode) => void; history: ReactNode; blocked:boolean; preview:boolean;
 }) {
   const noteLabel=fields===paragraphs?"八级盘说明":"本盘说明";
@@ -82,7 +82,7 @@ export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, 
   const units = season.units.filter(u=>(u.id==="baron-nashor")===(p.unitId==="baron-nashor") && (!cost || u.cost===cost) && [u.name,u.nameEn,...u.aliases].some(n=>n.toLowerCase().includes(normalized)));
   const worn = new Set(sheet.pieces.flatMap(x=>[x.unitId,x.alternate?.unitId]));
   function focus(id: string) { setSlot(undefined); setTerm(""); onSelect(id); }
-  const tabs = <div className="edit-tabs" aria-label="编辑项目">{modes.map(tab=>
+  const tabs = <div className="edit-tabs" aria-label="编辑项目">{modes.filter(tab=>!writer||tab!=="历史").map(tab=>
     <button type="button" key={tab} aria-pressed={tab===active} disabled={blocked && !preview && active!==tab} onClick={()=>{
       setTerm(""); setCost(0);setSlot(undefined);setKind(tab==="定阵条件"?"artifact":"completed");onMode(tab);
     }}>{tab==="历史"&&<History/>}{tab}</button>)}</div>;
