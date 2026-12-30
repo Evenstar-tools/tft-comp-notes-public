@@ -59,14 +59,15 @@ function HomeMount(){
     }).catch(()=>fail(true));
     return ()=>{closed=true;dispose?.()};
   },[]);
-  return failed?<p role="alert">首页编辑载入失败。<button onClick={()=>location.reload()}>重试</button></p>:
+  return failed?<main className="pilot-login"><p role="alert">首页编辑载入失败。</p>
+    <button onClick={()=>location.reload()}>重试</button> <a href="/#topics">选题箱</a> · <a href="/">攻略管理</a></main>:
     <div ref={root}><p role="status">正在打开主站首页…</p></div>;
 }
 
 function App() {
   const [panel,show]=useState<"create"|"home"|"topics"|"release">();
   const [homeReady,setHomeReady]=useState(false);
-  const launchTopics=useRef(online&&location.hash==="#topics");
+  const launch=useRef(online?location.hash:"");
   const [state, setState] = useState<Snapshot>();
   const [layout, setLayout] = useState<Sheet>();
   const [selected, select] = useState<string | null>(null);
@@ -131,7 +132,10 @@ function App() {
       if (v) v.layout = expandSheet(v.layout,s.board.sheet);
     }
     setState(s);
-    if (launchTopics.current) { launchTopics.current=false;show("topics"); }
+    if(launch.current==="#topics")show("topics");
+    if(launch.current==="#new"&&s.writable)show("create");
+    launch.current="";
+    if(s.board.created&&!s.current.version)edit(true);
     if(online)setBoards(list=>list.map(b=>b.id===s.board.team.id?{...b,
       draft:!!s.draft,unpublished:!!s.board.created&&!s.current.version,
       ...(s.board.created&&{title:(s.draft??s.current).layout.copy.p_title,name:(s.draft??s.current).layout.copy.p_board})}:b));
@@ -217,7 +221,7 @@ function App() {
       setHint("已生效 · 游客版已核对");
     } catch { setHint("已保存，待核对。无需重复发布。"); }
   }
-  function submit(action: Job["action"], again?: Job, destination?: string) {
+  function submit(action: Job["action"], again?: Job, destination?: string | (() => void)) {
     if (!state || !layout) return;
     const positions = boardLayout(layout);
     const simple = !online && !state.extended && positions.pieces.every(p=>state.board.sheet.pieces.some(x=>x.instanceId===p.instanceId && x.unitId===p.unitId)) &&
@@ -235,7 +239,8 @@ function App() {
         setRetry(undefined);
         load(s);
         if (s.revision > result.version) { setHint("这次操作已保存，当前显示更新的版本。"); return; }
-        if (action === "draft" && destination) { navigate(destination);return; }
+        if (action === "draft" && typeof destination === "string") { navigate(destination);return; }
+        if (action === "draft" && typeof destination === "function") { setHint("草稿已保存");destination();return; }
         if (action === "draft") { setHint(result.unchanged ? "内容未变" : "草稿已保存"); return; }
         await check(s, s.current);
       } catch (e) {
@@ -313,6 +318,7 @@ function App() {
   if (!state || !layout) return <p role="status">正在读取棋盘…</p>;
   const { board, current, draft } = state;
   const base: Version = { version: 0, layout: state.baseLayout??board.sheet };
+  const fresh=board.created&&!current.version;
   const reading=fromReader&&(!readerEditing||preview);
   const shown = history?.layout ?? (readerEditing?layout:current.layout);
   const returnTo=fromReader?visitorReturn(location.search,state.guest,board.href):state.guest+source;
@@ -320,7 +326,8 @@ function App() {
     .filter(t=>traitGroup(t)==="已开常规"):[];
   const variant=fromReader&&!boards.find(b=>b.id===board.team.id)?.primary
     ? guideBoardName(board.team).replace(/^[一二三四五六七八九十\d]+(?:级|人口)\s*·\s*/,"") : "";
-  const fresh=board.created&&!current.version;
+  const previewRequired=online&&!!(state.topic||fromReader||board.created);
+  const incomplete=fresh&&(!shown.notes.trim()||!shown.copy.p_open.trim());
   const pending = board.created||needsSample(board.sheet, shown, board.catalog);
   const changes = differences(current.layout, shown,board.fields);
   const canEdit = !reading && state.writable && !busy && !history && !conflict && !retry;
@@ -341,7 +348,7 @@ function App() {
   const unsaved = dirty || !!retry;
   function switchTo(b:BoardInfo){
     if(b.id===boardId.current){setPaste(false);setError("");if(!fromReader)window.history.replaceState(null,"",b.href);return;}
-    if(fromReader){
+    if(fromReader&&!b.unpublished){
       const dest=new URL(b.href,location.origin);
       dest.searchParams.set("ownerEdit","1");
       dest.searchParams.set("back",b.href);
@@ -352,8 +359,12 @@ function App() {
   }
   const request=(path:string,data?:unknown)=>api(path,data,state.csrf);
   function enter(mode:"create"|"home"|"topics"){
-    if(unsaved){setError("请先保存当前棋盘的草稿。");return}
-    setError("");setPaste(false);show(mode);
+    if(frozen)return;
+    const open=()=>{setError("");setPaste(false);show(mode)};
+    if(!dirty){open();return}
+    if(!canPublish||current.conflict||history){setError("请先返回编辑、核对当前版本，再保存草稿。");return}
+    const name={create:"新建攻略",home:"首页排版",topics:"选题箱"}[mode];
+    if(confirm("先把当前棋盘保存为私有草稿，再打开「"+name+"」？"))submit("draft",undefined,open);
   }
   function leaveEdit(){
     if(frozen || (dirty&&!confirm("放弃本次未保存的修改？已存草稿仍保留。")))return;
@@ -382,11 +393,17 @@ function App() {
       </footer>
     </dialog>
     <header className="pilot-head"><div>
-      {fromReader?<a className="read-back" href={returnTo}><ArrowLeft/>回主站</a>:<BrandMark size={34} />}<strong>云顶笔记</strong><span>{fromReader?(preview?"游客预览":readerEditing?"编辑当前盘":"站主 · 攻略"):"攻略管理"}</span>
+      {fromReader&&!fresh?<a className="read-back" href={returnTo}><ArrowLeft/>回主站</a>:<BrandMark size={34} />}<strong>云顶笔记</strong><span>{fromReader?(preview?"游客预览":readerEditing?"编辑当前盘":"站主 · 攻略"):"攻略管理"}</span>
       {online&&<>
-        <button className="start-guide" disabled={fromReader?!canPublish:!canEdit} onClick={()=>enter("create")}><FilePlus2/>新建攻略</button>
+        <button className="open-home" disabled={frozen} onClick={()=>{
+          const path="/?ownerEdit=1";
+          if(!dirty){navigate(path);return}
+          if(canPublish&&!current.conflict&&!history&&confirm("保存当前草稿，再打开站主首页？"))submit("draft",undefined,path);
+          else if(!canPublish||current.conflict||history)setError("请先返回编辑、核对版本并保存草稿。");
+        }}><PanelsTopLeft/>站主首页</button>
         <button className="topic-trigger" disabled={frozen} onClick={()=>enter("topics")}><Inbox/>选题箱</button>
-        <button disabled={fromReader?!canPublish:!canEdit} onClick={()=>enter("home")}><PanelsTopLeft/>首页排版</button>
+        <button className="start-guide" disabled={fromReader?!canPublish:!canEdit} onClick={()=>enter("create")}><FilePlus2/>新建攻略</button>
+        <button disabled={fromReader?!canPublish:!canEdit} onClick={()=>enter("home")}>首页排版</button>
       </>}
       {!fromReader&&<button disabled={frozen} onClick={() => setPaste(!paste)}><Link2 />粘贴链接</button>}
       <button disabled={busy} onClick={() => {
@@ -417,14 +434,14 @@ function App() {
         <nav>{fromReader&&state.writable&&!history&&(!readerEditing?
           <button className="btn primary" disabled={frozen} onClick={()=>edit(true)}><Pencil/>编辑本页</button>:
           <><button className="btn secondary" disabled={frozen} onClick={()=>{view(!preview);setEditing(false);select(null)}}><Eye/>{preview?"返回编辑":"预览"}</button>
-          {!preview&&<button className="btn secondary" disabled={frozen} onClick={leaveEdit}>{dirty?"取消":"退出编辑"}</button>}</>)}
+          {!preview&&!fresh&&<button className="btn secondary" disabled={frozen} onClick={leaveEdit}>{dirty?"取消":"退出编辑"}</button>}</>)}
           {!fresh&&!fromReader&&<a href={returnTo} target="_blank" rel="noreferrer">查看已发布版 <ExternalLink /></a>}
           {!online&&<a href={"https://tftnotes.com" + pilot.href + "&rum_ignore=1"} target="_blank" rel="noreferrer">查看正式页 <ExternalLink /></a>}</nav>
       </div>
       {illustration&&<p className="pending">刚才查看的是临时变化，以下为对应的原盘。只有原盘可以保存。</p>}
       <div className="pilot-grid">
         <section className="workspace">
-          <div className="tools"><h2>{fromReader&&<>{board.team.name} <small>{shown.pieces.length} 人口</small></>}{reading ? (preview?"预览":draft?"已发布 · 另有草稿":"") : history ? label(history.version) + " · 预览" : dirty ? "未保存" : draft ? "未发布草稿" : online ? "已发布版" : "试点公开版"}</h2>
+          <div className="tools"><h2>{fromReader&&<>{board.team.name} <small>{shown.pieces.length} 人口</small></>}{reading ? (preview?"预览":draft?"已发布 · 另有草稿":"") : history ? label(history.version) + " · 预览" : dirty ? "未保存" : draft||fresh ? "未发布草稿" : online ? "已发布版" : "试点公开版"}</h2>
             {reading?null:history ? <button onClick={() => {setHistory(undefined);setTab("装备与星级")}}>返回编辑</button> :
               <div className="board-tools"><button aria-pressed={editing} disabled={!canEdit} onClick={()=>{setEditing(!editing);select(null)}}><Move/>{editing?"结束换位":"改站位"}</button>
               <button title="撤销上一步 (Ctrl+Z)" disabled={!undo.length || !canEdit} onClick={undoLast}><Undo2/>撤销</button></div>}
@@ -448,8 +465,9 @@ function App() {
           {!reading&&<p className="help">{!state.writable ? "当前仅可查看" : history ? "确认恢复会新增一条发布记录，替换现有草稿。" :
             editing ? "点选棋子，再点目标格移动或交换。A 至 D 从前排到后排。" : "点英雄改装备或星级，拖动棋子换位。"}</p>}
           {!reading&&!!changes.length && <div className="deltas">{changes.map(x => <span key={x}>{x}</span>)}</div>}
-          {fresh&&(!shown.notes.trim()||!shown.copy.p_open.trim())&&<button className="complete-copy" onClick={()=>{setTab("攻略文案");setEditing(false);select(null)}}>
-            发布前请填「本盘说明」和「开局与转阵」 · 编辑文案</button>}
+          {fresh&&!reading&&(incomplete?<button className="complete-copy" onClick={()=>{setTab("攻略文案");setEditing(false);select(null)}}>
+            发布前补齐{[!shown.notes.trim()&&"「本盘说明」",!shown.copy.p_open.trim()&&"「开局与转阵」"].filter(Boolean).join("和")} · 编辑文案</button>:
+            <p className="pending">草稿仅自己可见。发布后系统会按这张棋盘查战绩。</p>)}
           {pending && !fresh && <p className="pending" role="status">{online ? dirty||draft||history ? "换人或必备条件改变后，发布时自动重采。" :
             state.sample ? state.sample.counts.every(n=>n===0)?"本次查询没有匹配的对局。":state.sample.patch+" · 新名单已采集 "+state.sample.counts.reduce((a,b)=>a+b,0)+" 场" :
             state.job?.failed?"战绩暂未返回，后台将自动重试，无需重复发布。":state.job?"已发布，正在重新采集战绩。离开页面后采集会继续。":"暂未取得当前版本的战绩，请核对采集条件。" : "战绩待更新 · 名单或必备条件已变化，暂停展示旧样本。"}</p>}
@@ -477,8 +495,8 @@ function App() {
                 onClick={() => { if (confirm("恢复到" + label(history.version) + "并发布？"+(online?"\n将恢复本盘及同篇共享文案，替换本盘现有草稿。":""))) submit("restore"); }}>确认恢复并发布</button>
               : !conflict && <>
                 <button className="btn secondary" disabled={!canPublish || !dirty || current.conflict} onClick={() => submit("draft")}><Save />保存草稿</button>
-                <button className="btn primary" disabled={!canPublish || !changes.length && !draft && !current.conflict}
-                  onClick={() => state.topic||fromReader ? show("release") : submit(current.conflict ? "resolve" : "publish")}><Send/>{state.topic||fromReader?"预览与发布":"保存并发布"}</button>
+                <button className="btn primary" disabled={!canPublish || !!incomplete || !changes.length && !draft && !fresh && !current.conflict}
+                  onClick={() => previewRequired ? show("release") : submit(current.conflict ? "resolve" : "publish")}><Send/>{previewRequired?"预览与发布":"保存并发布"}</button>
               </>}
           </div>}
         </section>

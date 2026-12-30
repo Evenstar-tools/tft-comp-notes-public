@@ -72,6 +72,11 @@
 .pilot .board-picker header {display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:12px}
 .pilot .board-picker input {width:100%}
 .pilot .board-picker p {font-size:13px;color:var(--muted);padding:10px 0}
+.pilot .board-summary {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-block:8px}
+.pilot .board-summary button,.pilot .board-menu p button {font-size:13px;padding:5px 8px;color:var(--accent);white-space:nowrap}
+.pilot .board-summary [aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+.pilot .board-picker .board-menu button {color:var(--text);background:transparent;min-width:0;overflow-wrap:anywhere}
+.pilot .board-picker .board-menu button:is(:hover,:focus-visible,[aria-current=true]) {background:var(--raised);color:var(--accent)}
 .pilot .switch-confirm {width:min(510px,94vw);margin:auto;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
 .pilot .switch-confirm::backdrop {background:#100b0755}
 .pilot .switch-confirm p {margin:10px 0 20px;line-height:1.6}

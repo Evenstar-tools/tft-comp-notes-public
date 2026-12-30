@@ -15,10 +15,10 @@
 .author fieldset {display:grid;gap:14px;padding:0;margin:0;min-width:0;border:0}
 .author label {display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
 .pilot .author :is(input,textarea,select) {border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-width:0;width:100%;color:var(--text);background:var(--bg);font:400 15px/1.55 system-ui;resize:vertical}
-.pilot .author button:not(.btn) {background:none;border:0;padding:7px 9px;color:var(--text);border-radius:6px;min-height:36px}
-.pilot .author button:not(.btn):is(:hover,[aria-pressed=true]) {background:color-mix(in srgb,var(--accent) 11%,var(--panel));color:var(--accent)}
+.pilot .author button:not(.btn,.board-hex) {background:none;border:0;padding:7px 9px;color:var(--text);border-radius:6px;min-height:36px}
+.pilot .author button:not(.btn,.board-hex):is(:hover,[aria-pressed=true]) {background:color-mix(in srgb,var(--accent) 11%,var(--panel));color:var(--accent)}
 .pilot .author button[aria-pressed=true] {font-weight:650;box-shadow:inset 0 0 0 1px var(--accent)}
-.pilot .author button:disabled {opacity:.52}
+.pilot .author button:disabled:not(.board-hex) {opacity:.52}
 .guide-meta,.home-pick,.home-fields {display:grid;gap:14px;grid-template-columns:1.4fr 1fr 1fr;min-width:0}
 .home-pick {grid-template-columns:1fr 1.4fr}
 .home-fields {grid-template-columns:1fr}
@@ -28,18 +28,70 @@
 .chosen img {width:24px;height:24px;border-radius:4px}
 .chosen svg {width:14px}
 .roster-filter input {flex:1}
-.roster {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));min-height:90px;max-height:clamp(155px,35vh,345px);overflow:auto;gap:6px;padding:1px 5px 1px 1px}
-.roster small {grid-column:1/-1}
+.roster {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start;height:236px;overflow:auto;gap:6px;padding:1px 5px 1px 1px}
+@media(min-height:840px) and (min-width:841px) {.roster {height:316px}}
+.roster-empty {grid-column:1/-1;text-align:center;color:var(--muted)}
+.pilot .author .roster-empty button:not(.btn) {min-height:40px;padding:8px;color:var(--accent);font-size:14px}
 .pilot .author .roster button {position:relative;flex-direction:column;padding:6px 1px;gap:4px;font-size:13px;min-height:74px;white-space:normal;line-height:1.2}
 .roster img {width:40px;height:40px;border-radius:7px}
 .roster svg {position:absolute;right:4px;top:4px;color:white;background:var(--accent);border-radius:50%}
+.pilot .new-guide {width:min(972px,96vw)}
+.new-guide-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.new-guide-modes {display:flex;gap:6px;align-items:center}
+.pilot .new-guide-modes button:not(.btn) {min-height:40px;padding-inline:16px}
+.new-guide :is(.guide-manual,.guide-settings,.draft-preview,.draft-check,.draft-copy) {display:grid;align-items:start;gap:16px;min-width:0}
+.new-guide .guide-manual {grid-template-columns:minmax(0,1fr) minmax(220px,28%);gap:24px}
+.guide-picker {display:grid;gap:10px;min-width:0}
+.new-guide .guide-settings {padding:8px 0 8px 22px;border-left:1px solid var(--line)}
+.pilot .new-guide .author-row button:not(.btn) {color:var(--accent)}
+.pilot .new-guide .roster-filter {gap:4px}
+.pilot .new-guide .roster button small {font-size:12px;color:inherit}
+.new-guide footer .btn {flex-shrink:0}
+.new-guide footer>span {overflow-wrap:anywhere}
+.new-guide .draft-file {flex-wrap:wrap}
+.draft-file strong {margin-right:auto}
+.pilot .author .draft-source {font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.new-guide .draft-preview {overflow-wrap:anywhere}
+.draft-preview h2 {font-size:19px}
+.new-guide .draft-check {grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px}
+.pilot .draft-formation .read-board {width:100%;margin:0;padding:10px}
+/* The home dialog crosses the layout breakpoint independently of the page beneath it.
+   In Chromium a size container here can lose its children on resize. */
+.manager-panels .draft-formation .board {container-type:normal}
+.manager-panels .draft-formation .board-unit-name {font-size:clamp(10px,1vw,12px)}
+.manager-panels .draft-formation .board-items .board-item {--board-item-size:clamp(10px,1.2vw,14px)}
+.pilot .author h2,.draft-preview h2,.draft-review h3 {font-weight:650}
+.draft-review :is(small,.draft-warning) {text-wrap:pretty}
+.pilot .draft-formation .board-rank svg {width:clamp(11px,2.75cqw,17px);height:auto}
+.manager-panels .draft-formation .board-rank svg {width:clamp(11px,1.2vw,15px)}
+.draft-preview details {margin-top:8px;font-size:14px}
+.draft-preview summary {color:var(--accent);font-weight:600;cursor:pointer;padding:6px 0}
+.draft-preview details p {margin-block:5px}
+.draft-preview .draft-review {display:grid;gap:5px}
+.draft-review h3 {margin:0;font-size:16px}
+.draft-review h3 small {margin-left:5px;font-weight:400}
+.draft-stats {display:flex;gap:10px 18px;flex-wrap:wrap;margin:5px 0}
+.draft-stats span {font-size:14px;color:var(--muted)}
+.draft-stats b {display:block;color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
+.draft-review small,.draft-copy small {display:block}
+.draft-review h3 small {display:inline}
+.draft-review .draft-warning,.draft-preview .draft-no-data {color:var(--muted);font-size:14px}
+.new-guide .draft-copy {border-top:1px solid var(--line);padding-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.draft-copy strong {display:block;margin-bottom:4px}
+.draft-copy p {line-height:1.7}
 .author .home-history select {width:auto;max-width:65%}
 .author a {display:flex;align-items:center;gap:6px;font-size:14px}
 .home-tabs {margin:18px 0;gap:4px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .home-tabs button {flex:1}
 .pilot .guide-fields textarea[rows="1"] {min-height:42px}
 .pilot .pilot-title h1,.pilot .author-row {overflow-wrap:anywhere}
+@media(max-width:840px) {
+  .new-guide .guide-manual,.new-guide .draft-check {grid-template-columns:minmax(0,1fr);gap:12px}
+  .new-guide .guide-settings {grid-template-columns:1.4fr 1fr 1fr;border:none;padding:0;gap:8px}
+  .guide-settings small {grid-column:1/-1}
+}
 @media(max-width:700px) {
+  .new-guide-toolbar {display:grid;grid-template-columns:minmax(0,1fr)}
   .pilot-head>div:has(.start-guide)>strong,.pilot-head>div:has(.start-guide)>svg,.pilot-head>div:has(.start-guide)>button svg {display:none}
   .pilot-head>div:has(.start-guide) {justify-content:space-between;font-size:14px}
   .pilot-head .start-guide:first-of-type {margin-left:0}
@@ -47,10 +99,25 @@
   .author footer,.roster-filter {flex-wrap:wrap}
   .author footer>span,.roster-filter input {flex:1 0 100%}
   .author .btn {flex:1;padding:8px}
-  .roster-filter {gap:1px}
+  .new-guide-modes button {flex:1}
+  .new-guide .guide-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .new-guide .guide-settings label:first-child {grid-column:1/-1}
+  .new-guide .draft-copy {grid-template-columns:minmax(0,1fr)}
+  .new-guide .draft-file .btn {flex:0 0 auto}
+  .pilot .new-guide .roster-filter {gap:1px}
+  .new-guide .roster-filter button {flex:1;white-space:nowrap}
   .pilot .author .roster-filter button,.pilot .home-tabs button:not(.btn) {font-size:13px;padding:6px}
   .guide-meta,.home-pick {grid-template-columns:1fr 1fr;gap:8px}
   .guide-meta label:first-child {grid-column:1/-1}
-  .roster {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .roster {grid-template-columns:repeat(4,minmax(0,1fr));height:156px}
   .author-row,.chosen {font-size:13px}
+}
+@media(max-width:540px) {
+  .pilot .draft-formation .read-board {padding:8px 2px}
+  .draft-formation .read-cost {display:none}
+  .pilot .author.new-guide {max-width:calc(100vw - 12px);width:calc(100vw - 12px)}
+  .new-guide .chosen:has(button) {display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .pilot .new-guide .chosen button {position:relative;flex-direction:column;padding:4px 1px;gap:3px;min-height:62px;font-size:13px;line-height:1.25}
+  .new-guide .chosen img {width:29px;height:29px}
+  .new-guide .chosen svg {position:absolute;top:2px;right:1px;border-radius:50%;background:var(--panel)}
 }

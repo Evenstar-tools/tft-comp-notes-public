@@ -28,6 +28,7 @@ export type RecommendationCard = {
   group: RecommendationGroup;
   isHeroAugment?: boolean;
   tier?: RecommendationTier;
+  editorTier?: { automatic?: RecommendationTier; selected?: RecommendationTier };
   dataMode?: DataRecommendationMode;
   overviewTier?: typeof compTiers[number];
   features?: GuideFeature[];
@@ -193,7 +194,7 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
   </div>;
 }
 
-export function PatchRecommendationList({ stats, cohort, cards, home, mode, onModeChange, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, onReorder: reorder, selectedEntry, initialTierGroup, tierFilter }: {
+export function PatchRecommendationList({ stats, cohort, cards, home, mode, onModeChange, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, addFeaturedLabel, onReorder: reorder, selectedEntry, initialTierGroup, tierFilter }: {
   stats?: RecommendationStats;
   cohort?: Parameters<typeof homeCohortLabel>[0];
   cards: RecommendationCard[];
@@ -206,6 +207,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
   onEditTier?: (sectionId: string, teamId: string, tier?: RecommendationTier) => void;
   renderCopyEditor?: (card: RecommendationCard) => ReactNode;
   onAddFeatured?: () => void;
+  addFeaturedLabel?: string;
   onReorder?: (from: string, to: string | undefined, group?: RecommendationGroup, after?: boolean) => boolean | void;
   selectedEntry?: string;
   initialTierGroup?: RecommendationTierGroup;
@@ -275,7 +277,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
           <h2 id={heading}>{label}</h2>
           {!showMeta && jumpGroups[0]?.id === group && updatedSample}
           {group === "featured" && onAddFeatured && <button type="button" className="owner-add-featured" onClick={onAddFeatured}>
-            <span aria-hidden="true">+</span> 添加推荐阵容
+            <span aria-hidden="true">+</span> {addFeaturedLabel ?? "添加推荐阵容"}
           </button>}
         </div>
         {entries.length === 0 && reorder && group !== "featured" && <button className="recommendation-empty-drop" type="button"
@@ -344,13 +346,17 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
               {ratingId && <RecommendationSample card={card} stats={stats} labelId={labelId}
                 open={sampleId === id} onToggle={open => setSampleId(open ? id : undefined)} />}
               {onEditTier && <Suspense fallback={tierMark}>
-                <RecommendationTierEdit title={title} tier={tier} onChange={next => {
+                <RecommendationTierEdit title={title} tier={card.editorTier ? card.editorTier.selected : tier}
+                  resetLabel={card.editorTier && (card.editorTier.automatic ? "自动（" + card.editorTier.automatic + "）" : "自动")} onChange={next => {
                   if (activeTierGroup && recommendationTierGroup(next) !== activeTierGroup) setSelectedTierGroup(undefined);
                   onEditTier(rating.sectionId, team.id, next);
                 }}>{tierMark ?? <Star size={16} aria-hidden />}</RecommendationTierEdit>
               </Suspense>}
-              {edit && <div className="owner-home-card-action"><OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
-                onClick={() => edit(rating.sectionId, team.id)} />
+              {edit && (!card.sourceLabel || !copyEditor) && <div className="owner-home-card-action">
+                {card.sourceLabel && onEdit && onEditCopy && <button type="button" className="owner-place-card"
+                  aria-label={"调整" + title + "的推荐"} onClick={() => onEdit(rating.sectionId,team.id)}>调整推荐</button>}
+                <OwnerInlineEdit label={onEditCopy ? "编辑" + title + "的卡片文案" : "调整" + title + "的推荐"}
+                  caption={card.sourceLabel && onEditCopy ? "文案" : undefined} onClick={() => edit(rating.sectionId, team.id)} />
                 {reorder && <SortHandle title={title} />}</div>}
               {card.sourceLabel && <small className="workspace-source">{card.sourceLabel}</small>}
               {copyEditor}

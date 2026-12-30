@@ -27,6 +27,8 @@
     "guides:audit": "node scripts/audit-guide-boards.mjs",
     "guides:recency": "node scripts/refresh-guide-recorded-at.mjs --worktree",
     "notes": "node scripts/notes.mjs",
+    "guide:draft": "node --experimental-strip-types management/guide-draft.mjs",
+    "guide:draft:pack": "node --experimental-strip-types management/pack-guide-draft.mjs",
     "check": "npm run typecheck && npm test && npm run verify:public && npm run data:verify && node scripts/refresh-guide-recorded-at.mjs --check",
     "pilot:build": "node --experimental-strip-types pilot/build.mjs",
     "pilot:start": "node --experimental-strip-types pilot/start.mjs",

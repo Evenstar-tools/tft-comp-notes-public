@@ -172,7 +172,8 @@ function homeOpening(text: string, title: string, augment?: ReturnType<typeof he
 
 export type HomeWorkspace = Pick<ReturnType<typeof useOwnerPageEditor<HomeFields>>,
   "editing" | "busy" | "unsaved" | "conflict" | "working" | "published" | "change" | "open"> & {
-  active?: {kind: string; entry?: string};
+  active?: {kind: string; entry?: string; featured?: boolean};
+  addFeatured: () => void;
   releases: ReturnType<typeof useGuideReleases>;
   family: GuideFamilySnapshot & {previous?: GuideFamilySnapshot};
   core: RecommendationStats;
@@ -248,8 +249,6 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
   const [view, setView] = useState<View>(initialView);
   const [ratingFilter, setRatingFilter] = useState(initial.rating);
   const [preference, setPreference] = useState(() => recommendationMode(initial));
-  const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict &&
-    (!workspace || preference === "auto" || view === "tier-wall" || initial.sort === "category");
   const [gearPlan, setGearPlan] = useState(initial.gear);
   const [gearUnit, setGearUnit] = useState(initial.gearUnit ?? "");
   const [query, setQuery] = useState(initial.q ?? "");
@@ -257,6 +256,13 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
     [initialView]: { category: initial.category ?? "", style: initial.style ?? "", cost: Number(initial.cost) || 0 },
   });
   const [sort, setSort] = useState<GuideSort>(defaultSort(initialView, initial));
+  const canEditCopy = ownerEditor.editing && !!ownerEditor.working && !ownerEditor.conflict &&
+    (!workspace || preference === "auto" || view === "tier-wall" || sort === "category");
+  // Close a completed/discarded inline form without resetting the current filters or scroll.
+  const workspaceEditing = workspace?.editing, workspaceDirty = workspace?.unsaved;
+  useEffect(() => {
+    if (workspaceEditing === false || workspaceDirty === false) setInlineCopy(undefined);
+  }, [workspaceEditing, workspaceDirty, view, sort]);
   const [layout, setLayout] = useState<ArchiveView>(() => archiveView(initial));
   const [latestLimit, setLatestLimit] = useState(initial.limit ? latestExpandedLimit : latestDefaultLimit);
   const nextLatestCard = useRef<HTMLAnchorElement>(null);
@@ -1304,10 +1310,15 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
     const upgrade = copy.upgrade ?? fallback?.upgrade;
     const manualCopy = !dataMode || dataMode === "auto"
       ? releases.home?.fields.recommendations?.find(matchesBoard) : undefined;
+    const autoTier = workspace || manualCopy?.position || manualCopy?.override === "include"
+      ? automatic?.find(route => route.team.id === team.id)?.dataTier : undefined;
+    const liveTier = dataTier ?? (!decision?.tier && (manualCopy?.position || manualCopy?.override === "include")
+      ? autoTier : undefined);
     return {
       // Moving an automatic card changes position only. Keep its live grade unless explicitly overridden.
-      group, tier: dataTier ?? decision?.tier ?? (manualCopy?.position
-        ? automatic?.find(route=>route.team.id===team.id)?.dataTier : undefined), dataMode: dataTier ? dataMode : undefined, overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
+      group, tier: liveTier ?? decision?.tier, dataMode: liveTier ? dataMode : undefined,
+      editorTier: workspace && ownerEditor.editing ? { automatic: autoTier, selected: decision?.tier } : undefined,
+      overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
       rise: !systemCore && shownRating === rating ? overviewFamilies?.[familyId]?.rise : undefined,
       rating: shownRating, team, isHeroAugment: section.category === heroAugmentCategory,
@@ -1754,6 +1765,7 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
       sectionId: entry.section.id, teamId: team.id, title, boardTitle, group: route.group, defaultGroup: route.defaultGroup,
       inheritedTiming: timings.get(team.id) ?? cardCopies?.authored.find(copy => copy.sectionId === entry.section.id && copy.teamId === team.id)?.timing,
       currentlyRecommended: recommendedBoards?.has(team.id),
+      automaticTier: workspace ? automatic?.find(r => r.entry.section.id === entry.section.id && r.team.id === team.id)?.dataTier : undefined,
       tier: decisions.get(`${entry.section.id}:${team.id}`)?.tier,
       names: [entry.section.title, title, boardTitle,
         ...entry.data.units.filter(unit => roster.has(unit.id)).flatMap(unitSearchNames),
@@ -2014,9 +2026,10 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
         cards={recommendationCards} home={home} cohort={patch} tierFilter={{ ...tierSelection, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
-        onAddFeatured={canEditCopy && !ownerEditor.busy ? () => ownerEditor.open("addRecommendation") : undefined}
+        onAddFeatured={canEditCopy && !ownerEditor.busy ? workspace?.addFeatured ?? (() => ownerEditor.open("addRecommendation")) : undefined}
+        addFeaturedLabel={workspace ? "加到推荐栏" : undefined}
         onReorder={canEditCopy && ownerEditor.working && !ownerEditor.busy && !ownerEditor.conflict && !hasFilter && !needle && !exclude && !ratingFilter ? reorderHome : undefined}
-        onEdit={editRecommendation}
+        onEdit={editRecommendation && ((sectionId, teamId) => { setInlineCopy(undefined); editRecommendation(sectionId, teamId); })}
         onEditCopy={canEditCopy ? (sectionId, teamId) => setInlineCopy("recommendation:" + sectionId + ":" + teamId) : undefined}
         onEditTier={canEditCopy && !ownerEditor.busy ? (sectionId, teamId, tier) => {
           const rows = ownerEditor.working?.recommendations ?? [];
