@@ -8219,6 +8219,394 @@
       "winRate": 0.14596273291925466
     },
     {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "kind": "full",
+        "population": 9
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nunu19-1&unit=DA_Smeech19-1&unit=DA_Thresh19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        1098,
+        953,
+        876,
+        928,
+        815,
+        688,
+        568,
+        310
+      ],
+      "games": 6236,
+      "observedOn": "2026-12-30",
+      "mean": 3.85,
+      "topFourRate": 0.6181847338037203,
+      "winRate": 0.1760744066709429
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "teamId": "4d6104e3-713e-4681-b57c-1f561ce20c9c",
+        "kind": "full",
+        "population": 8
+      },
+      "roster": [
+        "bard",
+        "galio",
+        "jax",
+        "k-sante",
+        "mel",
+        "nasus",
+        "swain",
+        "vladimir"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Swain19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        4
+      ],
+      "games": 6,
+      "observedOn": "2026-12-30",
+      "mean": 7.67,
+      "topFourRate": 0.0,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "teamId": "700d1da1-7cc0-4fb0-9ee4-c38b0924a03f",
+        "kind": "full",
+        "population": 10
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "rakan",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 10,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nunu19-1&unit=DA_Rakan19-1&unit=DA_Smeech19-1&unit=DA_Thresh19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        425,
+        95,
+        32,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      "games": 562,
+      "observedOn": "2026-12-30",
+      "mean": 1.34,
+      "topFourRate": 0.998220640569395,
+      "winRate": 0.7562277580071174
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax"
+        ],
+        "traits": {
+          "jazz": 2,
+          "classical": 2
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ],
+          "classical": [
+            "DA_Virtuosos19_1",
+            "DA_Virtuosos19_2",
+            "DA_Virtuosos19_3"
+          ]
+        }
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 吸血鬼、巴德、贾克斯同场 · 至少 2 古典、2 爵士 · 排除凯尔 · 不限星级和装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_Kayle19&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_Kayle19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
+        }
+      ],
+      "systemSample": true,
+      "sampleNote": "原图九人、八级过渡和十级补洛都计入。己方有凯尔的对局全部排除。",
+      "placementCounts": [
+        3954,
+        2486,
+        2092,
+        2268,
+        2478,
+        2932,
+        3385,
+        3429
+      ],
+      "games": 23024,
+      "observedOn": "2026-12-30",
+      "totalFinishes": 2838048,
+      "mean": 4.577093467685893,
+      "topFourRate": 0.46907574704656013,
+      "winRate": 0.1717338429464906
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax",
+          "vi",
+          "smeech"
+        ],
+        "traits": {
+          "jazz": 2,
+          "classical": 2
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ],
+          "classical": [
+            "DA_Virtuosos19_1",
+            "DA_Virtuosos19_2",
+            "DA_Virtuosos19_3"
+          ]
+        }
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 吸血鬼、巴德、贾克斯同场 · 至少 2 古典、2 爵士 · 排除凯尔 · 蔚和史密奇同场",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_Vi19-1&unit=DA_Smeech19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_Kayle19&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "sampleLabel": "蔚、史密奇护排",
+      "detailOnly": true,
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_Vi19-1&unit=DA_Smeech19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_Vi19-1&unit=DA_Smeech19-1&unit=DA_Kayle19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
+        }
+      ],
+      "placementCounts": [
+        3656,
+        2241,
+        1789,
+        1741,
+        1622,
+        1496,
+        1292,
+        759
+      ],
+      "games": 14596,
+      "observedOn": "2026-12-30",
+      "mean": 3.61,
+      "topFourRate": 0.6458618799671143,
+      "winRate": 0.25047958344751986
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax"
+        ],
+        "units": [
+          {
+            "unitId": "vladimir",
+            "stars": 1,
+            "items": 3
+          }
+        ],
+        "traits": {
+          "jazz": 2,
+          "classical": 2
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ],
+          "classical": [
+            "DA_Virtuosos19_1",
+            "DA_Virtuosos19_2",
+            "DA_Virtuosos19_3"
+          ]
+        }
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 吸血鬼、巴德、贾克斯同场 · 至少 2 古典、2 爵士 · 排除凯尔 · 1星吸血鬼三件装",
+      "detailOnly": true,
+      "sampleLabel": "1星吸血鬼三件装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1_1_3&unit=DA_Bard19-1&unit=DA_Jax19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_Kayle19&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1_1_3&unit=DA_Bard19-1&unit=DA_Jax19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1_1_3&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_Kayle19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
+        }
+      ],
+      "placementCounts": [
+        217,
+        309,
+        484,
+        930,
+        1407,
+        1958,
+        2494,
+        2645
+      ],
+      "games": 10444,
+      "observedOn": "2026-12-30",
+      "mean": 6.07,
+      "topFourRate": 0.18575258521639218,
+      "winRate": 0.020777479892761394
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax"
+        ],
+        "units": [
+          {
+            "unitId": "vladimir",
+            "stars": 2,
+            "items": 3
+          }
+        ],
+        "traits": {
+          "jazz": 2,
+          "classical": 2
+        },
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ],
+          "classical": [
+            "DA_Virtuosos19_1",
+            "DA_Virtuosos19_2",
+            "DA_Virtuosos19_3"
+          ]
+        }
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "全人口 · 吸血鬼、巴德、贾克斯同场 · 至少 2 古典、2 爵士 · 排除凯尔 · 2星吸血鬼三件装",
+      "detailOnly": true,
+      "sampleLabel": "2星吸血鬼三件装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1_2_3&unit=DA_Bard19-1&unit=DA_Jax19-1&sf%5B0%5D%5B%21or%5D%5B0%5D%5Bunit_unique%5D=DA_Kayle19&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "queryParts": [
+        {
+          "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1_2_3&unit=DA_Bard19-1&unit=DA_Jax19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+          "excludeUrl": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&trait=DA_Virtuosos19_1%2CDA_Virtuosos19_2%2CDA_Virtuosos19_3&unit=DA_Vladimir19-1_2_3&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_Kayle19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER"
+        }
+      ],
+      "placementCounts": [
+        3657,
+        2140,
+        1571,
+        1284,
+        983,
+        825,
+        654,
+        409
+      ],
+      "games": 11523,
+      "observedOn": "2026-12-30",
+      "mean": 3.08,
+      "topFourRate": 0.7508461338193179,
+      "winRate": 0.31736526946107785
+    },
+    {
       "sectionId": "jazz-vladimir-zeri",
       "conditions": {
         "kind": "core",

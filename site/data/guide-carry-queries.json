@@ -1618,5 +1618,54 @@
       "TFT_Item_Redemption",
       "TFT_Item_Crownguard"
     ]
+  },
+  {
+    "sectionId": "vladimir-smeech",
+    "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+    "board": "九级 · 吸血鬼史密奇",
+    "carryId": "vladimir",
+    "tankId": "thresh",
+    "anchorIds": [
+      "bard",
+      "jax",
+      "thresh",
+      "smeech"
+    ],
+    "traits": {},
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_BlueBuff",
+      "TFT_Item_JeweledGauntlet"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_WarmogsArmor"
+    ]
+  },
+  {
+    "sectionId": "vladimir-smeech",
+    "teamId": "700d1da1-7cc0-4fb0-9ee4-c38b0924a03f",
+    "board": "十级 · 补洛",
+    "carryId": "vladimir",
+    "tankId": "thresh",
+    "anchorIds": [
+      "bard",
+      "jax",
+      "thresh",
+      "smeech",
+      "rakan"
+    ],
+    "traits": {},
+    "carryItems": [
+      "TFT_Item_SpearOfShojin",
+      "TFT_Item_BlueBuff",
+      "TFT_Item_JeweledGauntlet"
+    ],
+    "tankItems": [
+      "TFT_Item_GargoyleStoneplate",
+      "TFT_Item_Redemption",
+      "TFT_Item_WarmogsArmor"
+    ]
   }
 ]

@@ -44,10 +44,6 @@
         "taliyah"
       ],
       "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Yuumi19",
-      "landingTeamId": "00000000-0000-4000-8000-000000000075",
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000075"
-      ],
       "representativeUnits": [
         "DA_Graves19",
         "DA_Illaoi19",
@@ -222,9 +218,6 @@
         "DA_MissFortune19",
         "DA_Wukong19",
         "DA_Xayah19"
-      ],
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000104"
       ]
     },
     {
@@ -1069,6 +1062,29 @@
         "DA_Viego19",
         "DA_Yorick19"
       ]
+    },
+    {
+      "clusterId": "432046",
+      "sourceName": "Virtuosos Thresh Bard",
+      "name": "吸血鬼爵士95",
+      "sectionId": "vladimir-smeech",
+      "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+      "carryIds": [
+        "vladimir"
+      ],
+      "url": "https://www.metatft.com/comps#DA_Virtuosos19-DA_Thresh19-DA_Bard19",
+      "representativeUnits": [
+        "DA_Bard19",
+        "DA_Jax19",
+        "DA_KSante19",
+        "DA_Mel19",
+        "DA_Nunu19",
+        "DA_Smeech19",
+        "DA_Thresh19",
+        "DA_Vi19",
+        "DA_Vladimir19"
+      ],
+      "trendOnly": true
     }
   ]
 }
