@@ -530,6 +530,39 @@
         "notes": "霞和悟空都两星再升九，芮尔站悟空身旁，霞和悠米同侧集火。",
         "parentTeamId": "5495f31c-c02c-4670-b563-df71cf9cb074",
         "boardRole": "stage"
+      },
+      {
+        "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+        "name": "九级 · 史密奇芮尔",
+        "notes": "九级先下巴德，临时上卡特琳娜和内瑟斯，开九个非唯一羁绊打一轮。买到史密奇后用他和芮尔换下两张临时牌，战士装从李青转给史密奇。",
+        "parentTeamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+        "boardRole": "stage",
+        "roles": [
+          {
+            "label": "主C",
+            "units": [
+              "xayah"
+            ]
+          },
+          {
+            "label": "主坦",
+            "units": [
+              "wukong"
+            ]
+          },
+          {
+            "label": "副C",
+            "units": [
+              "smeech"
+            ]
+          },
+          {
+            "label": "功能装",
+            "units": [
+              "yuumi"
+            ]
+          }
+        ]
       }
     ],
     "edits": [
@@ -5381,44 +5414,6 @@
         "parentTeamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
         "boardRole": "stage",
         "notes": "崔斯特先两星、还有多余的攻速装再换。梅尔已两星就留原盘。"
-      }
-    ]
-  },
-  {
-    "sectionId": "jazz-xayah",
-    "stages": [
-      {
-        "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
-        "name": "九级 · 史密奇芮尔",
-        "notes": "九级先下巴德，临时上卡特琳娜和内瑟斯，开九个非唯一羁绊打一轮。买到史密奇后用他和芮尔换下两张临时牌，战士装从李青转给史密奇。",
-        "parentTeamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
-        "boardRole": "stage",
-        "roles": [
-          {
-            "label": "主C",
-            "units": [
-              "xayah"
-            ]
-          },
-          {
-            "label": "主坦",
-            "units": [
-              "wukong"
-            ]
-          },
-          {
-            "label": "副C",
-            "units": [
-              "smeech"
-            ]
-          },
-          {
-            "label": "功能装",
-            "units": [
-              "yuumi"
-            ]
-          }
-        ]
       }
     ]
   },

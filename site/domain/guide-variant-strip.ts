@@ -1,6 +1,7 @@
 import { formatGameCount } from "../lib/game-count.ts";
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
+import { guideSubstitutions } from "./guide-choices.ts";
 import { currentFamilyBatch, currentRecommendationEvidence, familyBoardIds, familyRosterMatches, guideFamilyMinGames, guideFamilyRows, recommendationTier, type GuideFamilyBatch, type GuideFamilySmallSample, type GuideFamilyStat } from "./guide-family-stats.ts";
 import { fixedBoardPlacementDetail, isApprovedSystemSample, isLevelScopedPlacement, placementEvidenceKind, type PlacementBatch, type PlacementRating } from "./guide-placement.ts";
 import { boardLevel, guideBoardName, guideMainLevel, guideMainTeam, isGuideSetupStage, primaryFirst } from "./guide-reading.ts";
@@ -252,6 +253,11 @@ export function guideSystems(section: Section, batch: GuideFamilyBatch, edition:
 
 export type GuideArchivePlacement<Core> = { family: GuideFamilySmallSample; core?: never } | { core: Core; family?: never };
 
+export function guideStageEvidenceOnly(section: Section, teamId: string) {
+  return section.webStageStats?.[teamId] !== undefined ||
+    !!section.reroll?.stages.some(stage => stage.teamId === teamId && stage.ownEvidenceOnly);
+}
+
 export function guideArchivePlacements<Core extends Pick<PlacementRating, "games">>(
   section: Section, boards: Team[], batch: GuideFamilyBatch, edition: string,
   patch: GuidePatch, { rankable, cores, reviewedRollingPatch }: {
@@ -268,14 +274,16 @@ export function guideArchivePlacements<Core extends Pick<PlacementRating, "games
   if (!current.rows.length && !current.smallSamples?.length) return ratings;
   // Count-only rows have only verified their own board.
   for (const { stat, team } of guideFamilyRows(current, edition, section.id, boards, { includeSmallSamples: true })) {
-    if (stat.games < guideFamilyMinGames && !isApprovedSystemSample(cores.get(team.id))) ratings.set(team.id, { family: { ...stat, mean: null } });
+    if (stat.games < guideFamilyMinGames && !guideStageEvidenceOnly(section, team.id) &&
+        !isApprovedSystemSample(cores.get(team.id))) ratings.set(team.id, { family: { ...stat, mean: null } });
   }
   const byId = new Map(boards.map(board => [board.id, board]));
   for (const { stat, boardIds } of guideSystems(section, current, edition, patch, guideFamilyMinGames, reviewedRollingPatch)) {
     if (!stat) continue;
     for (const id of boardIds) {
       const board = byId.get(id);
-      if (board && familyRosterMatches(stat, board) && !isApprovedSystemSample(cores.get(id))) ratings.set(id, { family: stat });
+      if (board && !guideStageEvidenceOnly(section, id) && familyRosterMatches(stat, board) &&
+          !isApprovedSystemSample(cores.get(id))) ratings.set(id, { family: stat });
     }
   }
   return ratings;
@@ -310,6 +318,14 @@ export function guideSameLevelSwaps(section: Section, boards: Team[]) {
     const parent = byId.get(stage.parentTeamId);
     return board && parent && board !== parent && boardLevel(section, board) === boardLevel(section, parent) ? [{ board, parent }] : [];
   });
+}
+
+export function guideBoardSwaps(section: Section, boards: Team[], includeSubstitutions = true) {
+  const sameLevelSwaps = guideSameLevelSwaps(section, boards);
+  const substitutes = includeSubstitutions ? guideSubstitutions(section, boards) : undefined;
+  const swapIds = new Set(sameLevelSwaps.map(({ board }) => board.id));
+  for (const board of substitutes?.alternatives ?? []) swapIds.add(board.id);
+  return { sameLevelSwaps, substitutes, swapIds };
 }
 
 export function guideSystemPhases(boards: Team[], entry: Team, current: Team, authored: Phase[], section?: Section) {

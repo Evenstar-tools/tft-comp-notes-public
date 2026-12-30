@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ExternalLink, FileUp, Plus, Search, Send } from "lucide-react";
-import { unitMap } from "@/data";
+import { season, unitMap } from "@/data";
+import { Board } from "@/components/Board";
 import { inboxSources, readInboxFile, type InboxSource } from "@/domain/owner-inbox-sources";
 import { addToSheet, cleanTopic, publicSentence, supplementTopic, topicStates, type SavedTopic, type TopicInsight, type TopicLineup, type TopicSummary } from "@/domain/owner-topics";
 import { usedPopulation } from "@/domain/team";
@@ -160,18 +161,21 @@ function MergeTopic({topic,boards,open,request,close}:Context&{topic:SavedTopic}
   </Panel>;
 }
 
-export function ReleasePreview({state,sheet,changes,close,publish}:{
+export function ReleasePreview({state,sheet,changes,close,publish,writer}:{
+  writer?:boolean;
   state:Snapshot;sheet:Sheet;changes:string[];close:()=>void;publish:()=>void;
 }){
   const {board}=state;
   return <Panel title="发布预览" busy={false} dirty={false} close={close} footer={<>
-    <span>只发布棋盘和攻略文案</span>
+    <span>{writer?"确认后，玩家就能看到这版攻略。":"只发布棋盘和攻略文案"}</span>
     <button className="btn secondary" onClick={close}>返回编辑</button>
     <button className="btn primary" onClick={publish}><Send/>确认发布</button>
   </>}>
-    <div className="release-copy">
+    <div className={"release-copy"+(board.created?" release-new":"")}>
       <h2>{sheet.copy.p_title||board.title} · {sheet.copy.p_board||board.team.name}</h2>
-      <Roster units={sheet.pieces.map(p=>p.unitId)}/>
+      {board.created?<div className="draft-formation"><div className="read-board">
+        <Board pieces={sheet.pieces} data={season} readOnly selectedId={null} targeting={null} onCell={()=>{}}/>
+      </div></div>:<Roster units={sheet.pieces.map(p=>p.unitId)}/>}
       {!!changes.length&&<small>{changes.join("、")}</small>}
       <div><strong>本盘说明</strong><p>{sheet.notes||"未填写"}</p></div>
       {Object.entries(board.fields??{}).map(([k,[,name]])=>!["p_title","p_board"].includes(k)&&sheet.copy[k]?
@@ -359,12 +363,13 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
     current.firstAt&&"首次发现 "+dateLabel(current.firstAt),
     current.observed&&current.observed!==insight?.at&&"最近战绩 "+batchTime(current.observed)
   ].filter(Boolean).join(" · ");
-  const editProof=doc&&!frozen&&<button onClick={()=>note(!writeProof)}>{writeProof?"查看链接":doc.proof?"编辑依据":"添加依据"}</button>;
+  const editProof=doc&&!frozen&&<button onClick={()=>note(!writeProof)}>{writeProof?"收起编辑":doc.proof?"编辑依据":"添加依据"}</button>;
   const matches=new Set(doc?.proof.match(/https:\/\/www\.metatft\.com\/player\/[a-z0-9]+\/[^/?\\\s]+\?match=[a-z0-9]+_\d+/gi)).size+(auto?.matches.length??0);
   const change=doc?.proof.match(/^下[^\n]{1,45}[，,]上[^\n]{1,45}$/m)?.[0]||auto?.change;
   const total=batch?.length??config?.rows.length??0;
   const title=batch?"收录预览":"选题箱";
-  return <Panel title={title} dirty={dirty} busy={busy} leaving={leaving} close={close} className={"owner-topics"+(detail?" topic-reading":"")} footer={<>
+  // An initial read can be dismissed. Keep protecting edits, imports and saves once loaded.
+  return <Panel title={title} dirty={dirty} busy={busy&&!!config} leaving={leaving} close={close} className={"owner-topics"+(detail?" topic-reading":"")} footer={<>
     <span className={error?"issue":""} role={error?"alert":"status"}>{error||hint||(busy?"正在读取…":!writable?"当前只读":batch?
       pending.length+" 条新选题 · 已有 "+(batch.length-pending.length)+" 条":dirty?"选题尚未保存":archived?"旧版本选题 · 只读":item?.progress?
         "攻略"+item.progress:"仅站主可见")}</span>
@@ -383,7 +388,8 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
       </>}
   </>}>
     <div className="topic-rail">
-      <div className="topic-search"><Search/><input type="search" aria-label="搜索选题" placeholder={"搜索全部 "+total+" 条选题"} value={term} onChange={e=>search(e.target.value)}/></div>
+      <div className="topic-search"><Search/><input type="search" aria-label="搜索选题" disabled={!config}
+        placeholder={config?"搜索全部 "+total+" 条选题":busy?"正在读取选题…":"选题未加载"} value={term} onChange={e=>search(e.target.value)}/></div>
       {!batch&&config&&writable&&<div className="topic-sources">
         <button onClick={()=>void run(collect)} disabled={busy}><Search/>阵容发现</button>
         <button onClick={()=>file.current?.click()} disabled={busy}><FileUp/>导入早报</button>
@@ -456,7 +462,7 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
             {!!doc.proof&&<strong>原有依据{Number.isFinite(+localDate(doc.saved))?" · "+batchTime(+localDate(doc.saved))+" 录入":""}</strong>}
             {editProof}
           </div>}
-          {writeProof?<textarea rows={6} aria-label="战绩与依据" disabled={frozen} value={doc.proof} maxLength={12000}
+          {writeProof?<textarea autoFocus rows={6} aria-label="战绩与依据" disabled={frozen} value={doc.proof} maxLength={12000}
             placeholder="记录来源、场数，或粘贴 MetaTFT 战绩链接" onChange={e=>update({proof:e.target.value})}/>:<Evidence proof={doc.proof} hasRoster={!!doc.roster.length} change={change}/>}
         </div>
       </>}

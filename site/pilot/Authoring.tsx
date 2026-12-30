@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, X, Check, ExternalLink } from "lucide-react";
+import { ArrowRight, X, Check, ExternalLink, FileUp } from "lucide-react";
 import { season, unitMap, unitLabel } from "@/data";
-import { usedPopulation } from "@/domain/team";
+import { akaliForms, usedPopulation } from "@/domain/team";
+import { guideDraftCategories as categories, type GuideDraft } from "@/domain/guide-draft";
+import { GuideDraftPreview, maxDraftBytes, parseGuideDraft } from "./GuideDraftPreview";
 import type { BoardInfo } from "./BoardPicker";
 import type { SavedTopic } from "@/domain/owner-topics";
 import type { HomeFields } from "@/domain/owner-content";
@@ -29,54 +31,126 @@ export function Panel({title,dirty,busy,close,children,footer,leaving,className=
     <footer>{footer}</footer>
   </dialog>;
 }
-const categories=["八级运营","高费阵容","慢搜阵容","连胜成型阵容","条件定阵阵容","纹章阵容"];
+const costs = [0,...new Set(season.units.map(u => u.cost).sort((a,b) => a-b))];
 export function NewGuide({request,close,initial,open,topic}:{initial:string[];open:(b:BoardInfo)=>void;topic?:SavedTopic}&Common){
-  const roster=topic?.doc.roster??[];
-  const boardName=roster.length ? usedPopulation(roster.map(unitId=>({unitId})))+"级成型" : "成型阵容";
-  const [title,setTitle]=useState(""),[name,setName]=useState(boardName),[category,setCategory]=useState(categories[0]);
-  const [term,search]=useState(""),[cost,filter]=useState(0),[selected,choose]=useState<string[]>(roster);
-  const [error,fail]=useState(""),[busy,wait]=useState(false);
-  const [id]=useState(()=>crypto.randomUUID());
-  const leaving=useRef(false);
-  const units=season.units.filter(u=>(!cost||u.cost===cost)&&[u.name,u.nameEn,...u.aliases].some(n=>n.toLowerCase().includes(term.trim().toLowerCase())));
-  const population=usedPopulation(selected.map(unitId=>({unitId})));
-  const dirty=!!(title||selected.join()!==roster.join()||name!==boardName||category!==categories[0]);
-  function remove(u:string){choose(selected.filter(k=>k!==u))}
-  async function submit(){
-    wait(true);fail("");
-    try{
-      const created=await request("create",{id,title,name,category,units:selected,
-        ...(topic&&{topic:{uid:topic.uid,revision:topic.revision,field:"notes"}})});
-      leaving.current=true;
-      open(created);
-    }
-    catch(e){fail(errorText(e));wait(false)}
+  const roster = topic?.doc.roster ?? [];
+  const [title,setTitle] = useState(""), [customName,setName] = useState<string>(), [manualCategory,setCategory] = useState<string>();
+  const [term,search] = useState(""), [cost,filter] = useState(0), [selected,choose] = useState<string[]>(roster);
+  const [importing,setImporting] = useState(false), [source,setSource] = useState(""), [preview,setPreview] = useState<GuideDraft>();
+  const [error,fail] = useState(""), [busy,wait] = useState(false);
+  const [id] = useState(() => crypto.randomUUID());
+  const leaving = useRef(false), creating = useRef(false), file = useRef<HTMLInputElement>(null);
+  const titleInput = useRef<HTMLInputElement>(null), nameInput = useRef<HTMLInputElement>(null);
+  const units = season.units.filter(u => (!cost || u.cost === cost) &&
+    [u.name,u.nameEn,...u.aliases].some(n => n.toLowerCase().includes(term.trim().toLowerCase())));
+  const population = usedPopulation(selected.map(unitId => ({unitId})));
+  const category = manualCategory ?? (population >= 9 ? categories[1] : categories[0]);
+  const name = customName ?? (population ? population + "级成型" : "成型阵容");
+  const manualDirty = !!(title || selected.join() !== roster.join() || customName !== undefined || manualCategory !== undefined);
+  const invalid = population > 10 ? "上阵人口不能超过 10。" :
+    akaliForms.every(u => selected.includes(u)) ? "请只保留一种阿卡丽形态。" : "";
+  const ready = importing ? !!preview : !!(title.trim() && name.trim() && population && !invalid);
+  const missing = !importing && population && !invalid && (!title.trim() ? "攻略标题" : !name.trim() ? "棋盘名称" : "");
+  function select(next:string[]){ choose(next); fail(""); }
+  function remove(u:string){ select(selected.filter(k => k !== u)); }
+  function resetRoster(){
+    if (!selected.length || confirm("替换已选英雄？已填的标题和分类会保留。")) select(topic ? roster : initial);
   }
-  return <Panel leaving={leaving} title="新建攻略" close={close} dirty={dirty} busy={busy} footer={<>
-    <span role="status" className={error?"issue":""}>{error||"创建后分类和人数固定，可再换人、排站位、写攻略。"}</span>
-    <button className="btn primary" disabled={busy||!title.trim()||!name.trim()||!population||population>10} onClick={submit}>
-      {busy?"正在创建…":"创建草稿"} <ArrowRight/></button></>}>
+  function inspect(text:string){
+    fail(""); setPreview(undefined);
+    try { setPreview(parseGuideDraft(text)); }
+    catch(e){ fail(errorText(e)); }
+  }
+  async function readFile(input:HTMLInputElement){
+    const picked = input.files?.[0];
+    input.value = "";
+    if (!picked) return;
+    setPreview(undefined); wait(true); fail("");
+    try {
+      if (picked.size > maxDraftBytes) throw Error("文件超过 64 KB，请选择单份攻略 JSON。");
+      const text = await picked.text();
+      setSource(text); inspect(text);
+    } catch(e){ fail(e instanceof DOMException ? "文件读取失败，请重新选择或粘贴 JSON。" : errorText(e)); }
+    finally { wait(false); }
+  }
+  async function submit(){
+    if (!ready || busy || creating.current) return;
+    if ((importing ? manualDirty : source) &&
+      !confirm(importing ? "创建导入草稿后，未保存的手写内容会丢失。继续？" : "创建手写草稿后，未保存的导入内容会丢失。继续？")) return;
+    creating.current = true; wait(true); fail("");
+    try {
+      // The reference sample and player details stay in this tab, including on retries.
+      const {review: _private, ...draft} = preview ?? {};
+      const created = await request("create", importing ? {id,draft} : {id,title,name,category,units:selected,
+        ...(topic && {topic:{uid:topic.uid,revision:topic.revision,field:"notes"}})});
+      leaving.current = true;
+      open(created);
+    } catch(e){ leaving.current = creating.current = false; fail(errorText(e)); wait(false); }
+  }
+  const hint = importing ? (preview ? "战绩只供核对，发布后按成稿重查。" : "文件和战绩仅在本页预览。") :
+    invalid || (population ? population + " 人口 · " + category + "，创建后人数和分类固定。" : "选英雄后可摆盘、写攻略。");
+  return <Panel className="new-guide" leaving={leaving} title="新建攻略" close={close}
+    dirty={manualDirty || !!source} busy={busy} footer={<>
+      <span role="status" className={error || (!importing && invalid) ? "issue" : ""}>{error || hint}</span>
+      {importing && !preview ?
+        <button className="btn primary" disabled={busy || !source.trim()} onClick={() => inspect(source)}>
+          {busy ? "正在读取…" : "预览草稿"} <ArrowRight/></button> :
+        missing ? <button className="btn primary" disabled={busy} onClick={() => {
+          const field = title.trim() ? nameInput.current : titleInput.current;
+          field?.focus(); field?.scrollIntoView({block:"center"});
+        }}>填写{missing} <ArrowRight/></button> :
+        <button className="btn primary" disabled={busy || !ready} onClick={submit}>
+          {busy ? "正在创建…" : importing ? "确认创建私有草稿" : "创建草稿"} <ArrowRight/></button>}
+    </>}>
     <fieldset disabled={busy}>
-      {topic&&<div className="topic-copy"><strong>本盘说明</strong><p>{topic.doc.text}</p></div>}
-      <div className="guide-meta">
-        <label>攻略标题<input autoFocus placeholder="例：爵士金克丝" maxLength={42} value={title} onChange={e=>setTitle(e.target.value)}/></label>
-        <label>棋盘名称<input maxLength={24} value={name} onChange={e=>setName(e.target.value)}/></label>
-        <label>分类<select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
-      </div>
-      <div className="author-row"><strong>上阵英雄 · {population}/10 人口</strong>
-        {topic ? !!roster.length&&<button onClick={()=>choose(roster)}>恢复选题名单</button> :
-          <button onClick={()=>{if(!selected.length||confirm("用当前盘的英雄替换已选名单？"))choose(initial)}}>带入当前盘英雄</button>}</div>
-      <div className="chosen">{selected.map(u=><button key={u} onClick={()=>remove(u)} aria-label={"移除"+unitMap.get(u)?.name}>
-        <img alt="" src={unitMap.get(u)?.image}/>{unitMap.get(u)?.name}<X/></button>)}
-        {!selected.length&&<small>点下方英雄加入，再点移除。</small>}</div>
-      <div className="roster-filter"><input type="search" aria-label="搜索上阵英雄" placeholder="搜索英雄" value={term} onChange={e=>search(e.target.value)}/>
-        {[0,...new Set(season.units.map(u=>u.cost).sort((a,b)=>a-b))].map(n=><button key={n} aria-pressed={cost===n} onClick={()=>filter(n)}>{n?n+"费":"全部"}</button>)}</div>
-      <div className="roster">{units.map(u=>{
-        const on=selected.includes(u.id);
-        return <button key={u.id} aria-pressed={on} title={u.name+" · "+u.cost+"费"}
-          disabled={!on&&population+(u.id==="baron-nashor"?2:1)>10} onClick={()=>on?remove(u.id):choose([...selected,u.id])}>
-          <img alt="" src={u.image}/>{unitLabel(u).base}{on&&<Check/>}</button>
-      })}{!units.length&&<small>没有匹配，试试其他英雄名或费用。</small>}</div>
+      {!topic && <div className="new-guide-toolbar">
+        <div className="new-guide-modes" role="group" aria-label="新建方式">
+          {["手写攻略","导入 AI 草稿"].map((label,i) => <button key={label} aria-pressed={importing === !!i}
+            onClick={() => {setImporting(!!i); fail("");}}>{label}</button>)}
+        </div>
+        {importing && <div className="author-row draft-file">
+          <strong>{preview ? "私有预览" : "AI CLI 草稿"}</strong>
+          <input ref={file} type="file" hidden accept=".json,application/json" aria-label="选择 AI 草稿文件"
+            onChange={e => void readFile(e.currentTarget)}/>
+          {preview && <button onClick={() => {setPreview(undefined); fail("");}}>修改 JSON</button>}
+          <button className="btn secondary" onClick={() => file.current?.click()}><FileUp/>{preview ? "换文件" : "选择 JSON 文件"}</button>
+        </div>}
+      </div>}
+      {importing ? <>
+        {preview ? <GuideDraftPreview draft={preview}/> : <label>粘贴草稿 JSON
+          <textarea className="draft-source" aria-label="粘贴草稿 JSON" autoComplete="off" spellCheck={false} rows={9} value={source}
+            placeholder="粘贴 AI CLI 生成的 tft-guide-draft/v1 文件内容" onChange={e => {setSource(e.target.value); fail("");}}/>
+        </label>}
+      </> : <>
+        {topic && <div className="topic-copy"><strong>本盘说明</strong><p>{topic.doc.text}</p></div>}
+        <div className="guide-manual">
+          <section className="guide-picker">
+            <div className="author-row"><strong aria-live="polite">上阵英雄 · {population}/10 人口</strong>
+              {!!(topic ? roster : initial).length &&
+                <button onClick={resetRoster}>{topic ? "恢复选题名单" : "带入当前盘英雄"}</button>}</div>
+            <div className="chosen">{selected.map(u => <button key={u} onClick={() => remove(u)} aria-label={"移除" + unitMap.get(u)?.name}>
+              <img alt="" src={unitMap.get(u)?.image}/><span>{unitMap.get(u)?.name}</span><X/></button>)}
+              {!selected.length && <small>点选英雄上阵，再点可移除。</small>}</div>
+            <div className="roster-filter"><input type="search" aria-label="搜索上阵英雄" placeholder="搜索英雄" value={term} onChange={e => search(e.target.value)}/>
+              {costs.map(n => <button key={n} aria-pressed={cost === n} onClick={() => filter(n)}>{n ? n+"费" : "全部"}</button>)}</div>
+            <div className="roster" key={cost+":"+term}>{units.map(u => {
+              const on = selected.includes(u.id);
+              const conflict = akaliForms.some(id => id === u.id) && akaliForms.some(id => selected.includes(id));
+              const blocked = !on && (conflict || population + usedPopulation([{unitId:u.id}]) > 10);
+              const {base,form} = unitLabel(u);
+              return <button key={u.id} aria-pressed={on} title={blocked ? conflict ? "已上阵另一种阿卡丽形态" : "人口不足" : u.name+" · "+u.cost+"费"}
+                disabled={blocked} onClick={() => on ? remove(u.id) : select([...selected,u.id])}>
+                <img alt="" src={u.image}/>{base}{form && <small>{form}</small>}{on && <Check/>}</button>;
+            })}{!units.length && <div className="roster-empty">没有匹配的英雄<button onClick={() => {filter(0); search("");}}>清空筛选</button></div>}</div>
+          </section>
+          <div className="guide-settings" onChange={() => fail("")}>
+            <label>攻略标题<input ref={titleInput} placeholder="例：爵士金克丝" maxLength={42} value={title} onChange={e => setTitle(e.target.value)}/></label>
+            <label>棋盘名称<input ref={nameInput} maxLength={24} value={name} onChange={e => setName(e.target.value)}/></label>
+            <label>分类<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
+            <small>只新建草稿，原盘保持不变。</small>
+          </div>
+        </div>
+      </>}
     </fieldset>
   </Panel>;
 }

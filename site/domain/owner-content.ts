@@ -185,6 +185,8 @@ export function applyOwnerHomeRecommendations(
     entries.set(key(entry), {
       ...data,
       ...(group && (openingCard || group !== "featured") && { group }),
+      // A patch exclusion also applies in automatic mode. An explicit owner include or pin below can restore it.
+      ...(override === "exclude" && { override }),
       ...((openingCard || entry.retainWithoutStats) && override === "include" && { override }),
     });
   }

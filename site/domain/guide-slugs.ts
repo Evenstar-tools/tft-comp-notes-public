@@ -56,20 +56,17 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001202": "lv7",
     "00000000-0000-4000-8000-000000001203": "lv9-nidalee",
   } },
-  "jazz-xayah": { slug: "jazz-xayah", searchAliases: {
-    "lv8": ["爵士国风", "国风爵士", "2国风3爵士", "爵士霞", "两国风霞"],
-    "lv9-smeech": ["爵士国风史密奇", "国风史密奇"],
-  }, boards: {
-    "c0a97a32-a345-41f5-b26e-b8b201b0e21f": "lv8",
-    "d8a93948-f865-4f52-95e7-5e9d62286dbd": "lv9-smeech",
-  } },
   "sample-block-0214": { slug: "guofeng-xayah", searchAliases: {
+    "lv8-jazz": ["爵士国风霞", "爵士国风", "国风爵士", "2国风3爵士", "爵士霞", "爵士乐霞", "两国风霞", "巴德三爵士", "八级 · 巴德三爵士"],
+    "lv9-jazz-smeech": ["爵士国风史密奇", "国风史密奇", "爵士霞史密奇", "九级 · 史密奇芮尔"],
     "lv9-miss-fortune": ["4国风", "4国风霞", "四国风九五", "国风女枪", "国风霞女枪", "四国风女枪"],
     "lv9-ionic-jinx": ["五离子四国风", "离子国风"],
     "lv9-hitmaker": ["四制作人国风", "4国风4制作人"],
     "lv8-yuumi": ["四国风悠米", "四国风霞悠米", "国风霞猫咪", "国风霞悠米"],
     "lv9-yuumi-rell": ["国风霞芮尔", "国风悠米芮尔"],
   }, boards: {
+    "c0a97a32-a345-41f5-b26e-b8b201b0e21f": "lv8-jazz",
+    "d8a93948-f865-4f52-95e7-5e9d62286dbd": "lv9-jazz-smeech",
     "80fbdbf5-0353-4628-b0b1-165b36196084": "lv9-hitmaker",
     "5495f31c-c02c-4670-b563-df71cf9cb074": "lv8-yuumi",
     "babcd0ee-adcf-4468-88a1-55a36b788a5c": "lv9-yuumi-rell",
@@ -396,6 +393,17 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "83cebafb-502e-4f5d-8a17-db9871730b44": "95-lv9",
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
     "db0d4b33-b66d-41bb-9e62-1aa357e06d0b": "lv9-nunu",
+  } },
+  "vladimir-smeech": { slug: "vladimir-smeech", searchAliases: {
+    "lv9": ["吸血鬼史密奇", "史密奇吸血鬼", "弗拉基米尔史密奇", "吸血鬼爵士", "吸血鬼爵士95", "爵士吸血鬼95", "吸血鬼九五", "巴德吸血鬼", "吸血鬼史米奇", "coloshiya", "koyui"],
+    "lv8": ["吸血鬼爵士过渡"],
+    "lv9-unlock": ["吸血鬼开史密奇"],
+    "lv10-rakan": ["吸血鬼补洛"],
+  }, boards: {
+    "600858ba-f843-40e7-b967-3c27d36bece6": "lv9",
+    "4d6104e3-713e-4681-b57c-1f561ce20c9c": "lv8",
+    "c729eeb0-7789-4052-963e-3b326ba671b9": "lv9-unlock",
+    "700d1da1-7cc0-4fb0-9ee4-c38b0924a03f": "lv10-rakan",
   } },
   "jazz-vladimir-zeri": { slug: "jazz-vladimir-zeri", searchAliases: { "lv9": ["爵士吸血鬼", "爵士弗拉基米尔", "吸血鬼泽丽", "Vlad Romance"], "lv8": ["爵士吸血鬼八级"] }, boards: {
     "4de5a5f1-f428-4fa0-a6dd-f50bc407f265": "lv9",

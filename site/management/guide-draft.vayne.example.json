@@ -1,0 +1,21 @@
+{
+  "schema": "tft-guide-draft/v1",
+  "edition": "s19-live",
+  "title": "薇恩蔚花式射手",
+  "name": "八级 · 蔚前排",
+  "category": "八级运营",
+  "pieces": [
+    { "unitId": "约里克", "position": 1, "stars": 2, "items": [] },
+    { "unitId": "蔚", "position": 2, "stars": 1, "items": [] },
+    { "unitId": "布隆", "position": 3, "stars": 2, "items": ["板甲","狂徒"] },
+    { "unitId": "奥拉夫", "position": 5, "stars": 2, "items": [] },
+    { "unitId": "纳尔", "position": 15, "stars": 2, "items": [] },
+    { "unitId": "薇恩", "position": 21, "stars": 2, "items": ["羊刀","无尽"] },
+    { "unitId": "德莱文", "position": 24, "stars": 2, "items": [] },
+    { "unitId": "卡牌", "position": 27, "stars": 1, "items": [] }
+  ],
+  "notes": "七级及以上，场上不同名的摇滚恶魔或花式射手弈子合计达到五星，解锁薇恩。",
+  "opening": "纳尔来得早、能合羊刀时让他过渡。七级仍凑不齐解锁条件，先保留打工阵容，不为薇恩强搜。",
+  "play": "4-2 升八，薇恩和布隆都到两星就停搜。",
+  "alternatives": "留一张纳尔补羁绊，薇恩到场后接羊刀和无尽。没蔚时先让扎克顶前排。"
+}

@@ -111,7 +111,60 @@ try {
   await click("登录管理站");
   await btn(owner,"编辑本页").waitFor();
   assert.deepEqual(await cards(),publishedCards);
+  // The shell renders before the first inbox response. Esc must work during that read.
+  let resumeInbox;
+  const pendingInbox=new Promise(resolve=>{resumeInbox=resolve});
+  await owner.route(admin+"/api/inbox",async route=>{await pendingInbox;await route.continue()},{times:1});
+  try{
+    const loading=owner.waitForRequest(admin+"/api/inbox");
+    await click("选题箱");
+    await loading;
+    const search=owner.getByLabel("搜索选题");
+    await search.waitFor();
+    assert.ok(await search.isDisabled());
+    await owner.keyboard.press("Escape");
+    await search.waitFor({state:"detached"});
+  }finally{resumeInbox()}
+  await click("攻略管理");
+  await owner.getByLabel("搜索攻略或英雄").fill("金克丝");
+  await owner.locator(".board-menu button").first().waitFor();
+  await click("关闭选择");
   await click("编辑本页");
+  await owner.locator(".owner-place-card").first().click();
+  const drawer=owner.locator("dialog.home-adjust[open]");
+  await drawer.getByLabel("组内位置").waitFor();
+  assert.equal(await drawer.locator(".owner-board-guide").count(),0);
+  await drawer.getByRole("button",{name:"切换阵容"}).click();
+  await drawer.getByRole("searchbox").fill("德莱文");
+  await drawer.locator(".owner-board-guide").first().waitFor();
+  await owner.keyboard.press("Escape");
+  assert.equal(await drawer.getByRole("searchbox").inputValue(),"");
+  await owner.keyboard.press("Escape");
+  await drawer.getByLabel("组内位置").waitFor();
+  await drawer.getByRole("button",{name:"取消",exact:true}).click();
+  // The section action must not silently leave an existing pick in its normal group.
+  await click("加到推荐栏");
+  await drawer.getByRole("searchbox").fill("探戈爵士卡牌");
+  await drawer.locator(".owner-board-guide").click();
+  assert.equal(await drawer.getByLabel("推荐分组").inputValue(),"featured");
+  await drawer.locator("button.owner-page-primary").click();
+  const movedCard=owner.locator('[aria-labelledby="home-patch-featured"] article').filter({hasText:"探戈爵士乐卡牌"});
+  await movedCard.waitFor();
+  await click("撤销");
+  await movedCard.waitFor({state:"detached"});
+  await click("加推荐");
+  await drawer.getByRole("searchbox").fill("探戈爵士卡牌");
+  await drawer.locator(".owner-board-guide").click();
+  assert.notEqual(await drawer.getByLabel("推荐分组").inputValue(),"featured");
+  await drawer.getByRole("button",{name:"取消",exact:true}).click();
+  await owner.getByRole("link",{name:"全部攻略",exact:true}).first().click();
+  const avatars=owner.locator(".guide-card-avatars").first();
+  await avatars.waitFor();
+  const columns=await avatars.locator(".guide-card-avatar").evaluateAll(items=>
+    new Set(items.map(item=>Math.round(item.getBoundingClientRect().x))).size);
+  assert.ok(columns>1,"棋子头像不应排成一列");
+  await avatars.locator(".guide-card-portrait img").first().evaluate(img=>img.decode());
+  await owner.getByRole("link",{name:"本版推荐",exact:true}).first().click();
   await owner.locator(".owner-home-card-action .owner-page-pencil").first().click();
   await owner.getByLabel("卡片标题",{exact:true}).fill("取消后不能出现在公开卡片上");
   await click("取消");
@@ -234,7 +287,9 @@ try {
     await owner.reload();await click("攻略文案");
     assert.equal(await owner.getByLabel("运营与搜牌").inputValue(),"八级搜两星布隆。");
     assert.equal((await read()).boards[key],undefined);
-    await click("保存并发布");await ready();
+    await click("预览与发布");
+    assert.equal((await read()).boards[key],undefined);
+    await act("确认发布");await ready();
     await reader.goto(guest+created);await reader.getByText("爵士金克丝进阶",{exact:true}).first().waitFor();
     await reader.getByText(/八级搜两星布隆/).first().waitFor();
     await reader.getByRole("status").filter({hasText:"新阵容暂无样本"}).waitFor();
@@ -358,6 +413,175 @@ try {
     assert.deepEqual(await read(),published);
     assert.deepEqual(errors,[]);
     console.log("Owner inbox signed delivery, concurrent save and visitor isolation passed");
+    // Import the CLI output into the real editor. Evidence stays in this tab.
+    const {createGuideDraft}=await import("../management/guide-draft.mjs");
+    const prepared=await createGuideDraft(JSON.parse(await readFile("management/guide-draft.example.json","utf8")));
+    await owner.goto(admin+"/?ownerEdit=1");
+    await click("新建攻略");await act("导入 AI 草稿");
+    await form.getByLabel("粘贴草稿 JSON").fill("{");
+    await act("预览草稿");await form.getByText(/JSON 无法解析/).waitFor();
+    await form.getByLabel("选择 AI 草稿文件").setInputFiles({name:"checked.json",mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(prepared))});
+    await form.locator(".draft-review").waitFor();
+    const previewPieces=form.locator(".draft-formation .board-hex.is-filled:not(.is-summon)");
+    for(const width of [390,1366]){
+      await owner.setViewportSize({width,height:844});
+      await form.locator(".draft-formation .board").waitFor();
+      assert.equal(await previewPieces.count(),prepared.pieces.length);
+      assert.ok(await previewPieces.evaluateAll(pieces=>pieces.every(p=>p.getBoundingClientRect().width>0)),
+        "切换宽窄屏后，导入的英雄仍须显示");
+    }
+    assert.deepEqual(await read(),published);
+    const sending=owner.waitForRequest(r=>r.url()===admin+"/api/create");
+    await act("确认创建私有草稿");
+    const {id:createdId,draft:sent}=(await sending).postDataJSON();
+    assert.equal("review" in sent,false);
+    await owner.waitForURL(/guides\/notes-/);
+    await btn(owner,"预览与发布").waitFor();
+    const privateBoard=(await (await owner.request.get(admin+"/api/state/"+createdId)).json()).board.sheet;
+    assert.deepEqual(privateBoard.pieces.map(({unitId,position,stars,items})=>({unitId,position,stars,items})),prepared.pieces);
+    assert.equal(privateBoard.copy.p_alt,prepared.alternatives);
+    await click("站主首页");await click("攻略管理");
+    await owner.getByRole("button",{name:/只看草稿/}).click();
+    await owner.locator(".board-menu button").filter({hasText:prepared.title}).first().click();
+    await click("攻略文案");
+    assert.equal(await owner.getByLabel("运营与搜牌").inputValue(),prepared.play);
+    await click("预览与发布");await act("返回编辑");
+    assert.deepEqual(await read(),published);
+    await click("预览与发布");await act("确认发布");await ready();
+    const released=(await read()).boards[createdId];
+    assert.equal(released.title,prepared.title);
+    assert.doesNotMatch(JSON.stringify(released),/"review"|"players"|"totalFinishes"/);
+    assert.deepEqual(errors,[]);
+    console.log("CLI draft, private review, reopening from home and confirmed publication passed");
+    // Run on the same disposable pair after the owner and guest round trip.
+    const original=await read(), contributor=await page(1280,720), peer=await page(1280,720);
+    const codeRow=owner.locator(".writer-row").filter({hasText:"试稿作者"});
+    const desk=owner.locator("dialog.review-desk");
+    await click("作者与战绩");await click("作者口令");
+    const issueCode=async name=>{
+      await desk.getByLabel("作者名",{exact:true}).fill(name);
+      await click("生成作者口令");
+      const value=await desk.getByLabel("新作者口令").inputValue();
+      await btn(desk,"收起").click();
+      return value;
+    };
+    const personal=await issueCode("试稿作者"), peerCode=await issueCode("同组作者");
+    await btn(desk,"关闭").click();
+    const signIn=(p,code)=>p.request.post(admin+"/api/login",{headers:{Origin:admin},data:{code}});
+    assert.equal((await signIn(peer,peerCode)).status(),200);
+    await contributor.goto(admin+"/#topics");
+    await contributor.locator('input[name="code"]').fill(personal);
+    const write=name=>btn(contributor,name).click();
+    await write("登录管理站");
+    await contributor.getByRole("heading",{name:"我的稿件"}).waitFor();
+    for(const path of ["home","home/view","inbox","research","authors"])
+      assert.equal((await contributor.request.get(admin+"/api/"+path)).status(),403);
+    const {csrf}=await (await contributor.request.get(admin+"/api/session")).json();
+    assert.ok(csrf);
+    assert.equal((await contributor.request.post(admin+"/api/home",{
+      headers:{Origin:admin,"X-CSRF-Token":csrf},data:{action:"draft"}
+    })).status(),403);
+    assert.equal((await contributor.request.get(admin+"/api/state/"+createdId)).status(),404);
+    assert.deepEqual(await (await contributor.request.get(admin+"/api/boards")).json(),[]);
+    await peer.goto(admin+"/?ownerEdit=1");
+    await peer.getByRole("heading",{name:"我的稿件"}).waitFor();
+    await write("新建攻略");await write("导入 AI 草稿");
+    const submission={...prepared,title:"作者凯尔",play:"八级稳住血量，再升九补齐前排。"};
+    await contributor.getByLabel("选择 AI 草稿文件").setInputFiles({
+      name:"攻略.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(submission))});
+    await write("确认创建私有草稿");
+    await contributor.waitForURL(/guides\/notes-/);
+    const submittedId=new URL(contributor.url()).searchParams.get("team");
+    const addr=admin+"/api/state/"+submittedId;
+    await btn(contributor,"预览与发布").waitFor();
+    for(const name of ["站主首页","首页排版","选题箱","作者与战绩","预览并交稿","确认发布"])
+      assert.equal(await btn(contributor,name).count(),0);
+    const publishedGuide=contributor.getByRole("link",{name:"查看已发布版"});
+    assert.equal(await publishedGuide.count(),0);
+    assert.equal((await owner.request.get(addr)).status(),404);
+    assert.equal((await peer.request.get(addr)).status(),404);
+    await write("预览与发布");
+    const preview=contributor.locator("dialog.author[open]");
+    await preview.getByText(submission.play,{exact:true}).waitFor();
+    assert.equal(await preview.locator(".draft-formation .board-hex.is-filled:not(.is-summon)").count(),prepared.pieces.length);
+    await write("返回编辑");
+    assert.deepEqual(await read(),original);
+    const saveURL=admin+"/api/save/"+submittedId;
+    const publishing=contributor.waitForRequest(r=>r.url()===saveURL&&r.method()==="POST");
+    await write("预览与发布");await write("确认发布");
+    const publishJob=(await publishing).postDataJSON();
+    assert.equal(publishJob.action,"publish");
+    await contributor.getByText("已生效",{exact:false}).first().waitFor();
+    const guestURL=new URL(await publishedGuide.getAttribute("href"),admin);
+    assert.equal(guestURL.origin,guest);
+    assert.equal(guestURL.searchParams.get("team"),submittedId);
+    await reader.goto(guestURL.href);
+    await reader.getByText(submission.title,{exact:true}).first().waitFor();
+    await reader.getByText(/八级稳住血量，再升九补齐前排/).first().waitFor();
+    const authorFeed=await read(), activeGuide=authorFeed.boards[submittedId];
+    assert.equal(activeGuide.title,submission.title);
+    assert.equal(activeGuide.layout.notes,submission.notes);
+    assert.deepEqual(activeGuide.layout.pieces.map(({unitId,position,stars,items})=>({unitId,position,stars,items})),prepared.pieces);
+    assert.doesNotMatch(JSON.stringify(activeGuide),/"review"|"players"|"totalFinishes"/);
+    const previous=structuredClone(authorFeed);
+    delete previous.boards[submittedId];
+    delete previous.stories[activeGuide.section];
+    assert.deepEqual(previous,original);
+    const privateNotes="续写草稿的站位测试，仅本人可见。";
+    await write("攻略文案");await contributor.getByLabel("本盘说明").fill(privateNotes);
+    await write("保存草稿");await contributor.getByText("草稿已保存").waitFor();
+    await contributor.reload();await write("攻略文案");
+    assert.equal(await contributor.getByLabel("本盘说明").inputValue(),privateNotes);
+    await reader.reload();await reader.getByText(submission.title,{exact:true}).first().waitFor();
+    assert.equal(await reader.getByText(privateNotes,{exact:false}).count(),0);
+    assert.deepEqual(await read(),authorFeed);
+    await peer.goto(contributor.url());
+    await peer.getByRole("heading",{name:"我的稿件"}).waitFor();
+    assert.equal(await peer.getByText(submission.title,{exact:false}).count(),0);
+    assert.equal((await peer.request.get(addr)).status(),404);
+    assert.deepEqual(await (await peer.request.get(admin+"/api/boards")).json(),[]);
+    const peerSession=await (await peer.request.get(admin+"/api/session")).json();
+    for(const action of ["draft","publish"]){
+      const denied=await peer.request.post(saveURL,{
+        headers:{Origin:admin,"X-CSRF-Token":peerSession.csrf},
+        data:{...publishJob,action,operation:crypto.randomUUID()}
+      });
+      assert.equal(denied.status(),404);
+    }
+    const ownerView=await owner.request.get(addr);
+    assert.equal(ownerView.status(),200);
+    const ownerState=await ownerView.json();
+    assert.equal(ownerState.current.layout.notes,submission.notes);
+    assert.ok(!JSON.stringify(ownerState).includes(privateNotes));
+    await click("作者与战绩");
+    assert.equal(await btn(desk,"作者攻略").getAttribute("aria-pressed"),"true");
+    const received=desk.locator(".writer-row").filter({hasText:submission.title});
+    await received.waitFor();
+    assert.match(await received.innerText(),/试稿作者 · 已发布/);
+    assert.match(await received.innerText(),/查看攻略/);
+    assert.equal(await received.locator(".topic-units img").count(),prepared.pieces.length);
+    await received.click();
+    await owner.waitForURL(url=>url.searchParams.get("team")===submittedId);
+    await click("攻略文案");
+    assert.equal(await owner.getByLabel("本盘说明").inputValue(),submission.notes);
+    await click("作者与战绩");await click("作者口令");
+    await btn(codeRow,"换口令").click();
+    const nextCode=await desk.getByLabel("新作者口令").inputValue();
+    await click("收起");
+    assert.equal((await contributor.request.get(addr)).status(),401);
+    assert.equal((await signIn(contributor,personal)).status(),401);
+    assert.equal((await signIn(contributor,nextCode)).status(),200);
+    assert.equal((await (await contributor.request.get(addr)).json()).draft.layout.notes,privateNotes);
+    await btn(codeRow,"停用").click();
+    await codeRow.waitFor({state:"hidden"});
+    assert.equal((await contributor.request.get(addr)).status(),401);
+    assert.equal((await signIn(contributor,nextCode)).status(),401);
+    assert.equal((await owner.request.get(addr)).status(),200);
+    assert.equal((await peer.request.get(admin+"/api/boards")).status(),200);
+    assert.deepEqual(await read(),authorFeed);
+    assert.deepEqual(errors,[]);
+    console.log("Author publication, guest readback, private revision, role isolation and revocation passed");
   }
   console.log("Guest data, search, history and isolation passed");
 }catch(e){

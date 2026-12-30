@@ -78,7 +78,13 @@ export async function writeBoards(dir) {
   const reviewed=await read("lineup-discoveries").catch(error=>{if(error.code!=="ENOENT")throw error});
   await save("refresh-window",{patch,daily:daily?.date,trend:latest?.id,at:latest?.capturedAt,
     reviewed:reviewed?.build===patch.build&&reviewed.patch===patch.label?reviewed.asOf:undefined});
-  await Promise.all([save("authoring",{catalog:catalog.rules,market,
+  const itemNames=Object.fromEntries(season.items.map(i=>[i.id,i.name]));
+  const researchTraits={
+    units:season.units.map(({id,nameEn,traits})=>({id,nameEn,traits})),
+    traits:season.traits.map(({id,name,thresholds,countMode,dynamic})=>({id,name,thresholds,countMode,dynamic})),
+    items:season.items.filter(i=>i.traitId).map(({id,traitId})=>({id,traitId})),
+  };
+  await Promise.all([save("authoring",{catalog:catalog.rules,market,itemNames,researchTraits,
     edition:meta.patch.seasonId,build:meta.patch.build,names,aliases,categories}),save("index",list),save("cohort",meta),
     ...Array.from(boards,([id,b])=>save("board-"+id,b))]);
   const uses=itemUseIndex(pub),heroes=heroGuideIndex(pub.sections,season);

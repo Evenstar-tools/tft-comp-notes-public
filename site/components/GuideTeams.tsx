@@ -10,7 +10,7 @@ import { GuideCornerSwitch } from "./GuideCornerSwitch";
 import { GuideEquipment } from "./GuideEquipment";
 import { GuideEquipmentConditions } from "./GuideEquipmentConditions";
 import { GuideEditorLink } from "./GuideEditorLink";
-import { guideCorePlacement, guideFeaturesForSystem, guideStarComparisons, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
+import { guideBoardCorePlacement, guideCorePlacement, guideSettlementLevels, guideFeaturesForSystem, guideStarComparisons, guideStatsLaunch, teamPlacement } from "./GuidePlacement";
 import { GuideFeatureBadges } from "./GuideFeatureBadges";
 import { GuideFixedMatchSummary, GuideMatchStats, guideMatchEvidence, type MatchStatsView } from "./GuideMatchStats";
 import { ItemIcon } from "./ItemIcon";
@@ -24,7 +24,7 @@ import { findPlayerGuideTeam, isPlayerTeamStorageKey, readPlayerTeams, samePlaye
 import { sectionTeams } from "@/domain/document-flow";
 import { guideTraitCounts, allBlocks, boardLevel, guideActionSummary, guideBoardKind, guideBoardName, guideEditorTitle, guideFacets, guideLink, guidePlaystyle, guideRoute, guideStageCredit, guideStrategyLabel, oceanGravesUnlockBoardId, primaryFirst, readingNotes, sourceSummary, type GuideRole } from "@/domain/guide-reading";
 import { canonicalGuidePath, resolveBoardTeamIdFor } from "@/domain/guide-slugs";
-import { guideSubstitutions, optionalGuideStage } from "@/domain/guide-choices";
+import { optionalGuideStage } from "@/domain/guide-choices";
 import { placementEvidenceKind, type PlacementRating } from "@/domain/guide-placement";
 import placementBatch from "@/data/guide-placement.json";
 import { pilot } from "@/domain/position-pilot";
@@ -50,7 +50,7 @@ import type { Section } from "@/domain/document";
 import { guideContentBlocks, type GuideFields } from "@/domain/owner-content";
 import { boardRosterChange, familyVariants, groupGuides, type PosterVariant } from "@/domain/guide-families";
 import { boardDetailName } from "@/domain/board-label";
-import { currentLaunchGuideFamily, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplay, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, systemMeanTone, type GuideSystem } from "@/domain/guide-variant-strip";
+import { currentLaunchGuideFamily, guideBoardSwaps, guidePromotionRows, guideSystemDisplay, guideSystemDisplayBoards, guideSystemPhases, guideSystemSample, systemMeanTone, type GuideSystem } from "@/domain/guide-variant-strip";
 import type { BoardStage, Season, Team } from "@/domain/types";
 import { season, unitMap } from "@/data";
 import { sameEdition } from "@/domain/version-updates";
@@ -331,10 +331,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const reviewedPhases = reviewedGuidePhases(section.id, teams, data);
   const authoredPhases = reviewedPhases ?? route?.phases;
   const fallbackPhases = (!currentSystem || systemBoards.includes(primary)) ? mainRoute?.phases.filter(step => step.team) : undefined;
-  const sameLevelSwaps = guideSameLevelSwaps(section, displayedSystemBoards);
-  const substitutes = detailView && !ownerEditor.editing ? guideSubstitutions(section, displayedSystemBoards) : undefined;
-  const swapIds = new Set(sameLevelSwaps.map(({ board }) => board.id));
-  for (const board of substitutes?.alternatives ?? []) swapIds.add(board.id);
+  const { sameLevelSwaps, substitutes, swapIds } = guideBoardSwaps(section, displayedSystemBoards, detailView && !ownerEditor.editing);
   const phaseBoards = displayedSystemBoards.filter(board => board.id === team.id || !swapIds.has(board.id));
   const phaseSteps = backup ? [] : systemEntry ? guideSystemPhases(phaseBoards, systemEntry, team, authoredPhases ?? fallbackPhases ?? [], section) : authoredPhases;
   const existingPhases = phaseSteps ?? fallbackPhases ?? [];
@@ -375,7 +372,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const inlineAugment = augment && equipmentConditions?.rows.some(row => row.id === augment.id);
   const augmentUnitName = inlineAugment ? data.units.find(unit => unit.id === augment.unitId)?.name : undefined;
   const heroGuide = !!augment || section.category === heroAugmentCategory;
-  const fixedStatsOnly = section.reroll?.stages.some(stage => stage.teamId === team.id && stage.ownEvidenceOnly);
+  const { fixedStatsOnly, swapCore, missingCarry, preferredCore } = guideBoardCorePlacement(
+    section, team, currentSystem?.preferredCore, detailView && swapIds.has(team.id));
   const familyRows = systems ? systems.flatMap(system => {
     const anchor = system.sectionId === section.id && teams.find(board => board.id === system.teamId);
     return anchor && system.stat ? [{ stat: system.stat, team: anchor, boards: teams.filter(board => system.boardIds.includes(board.id)) }] : [];
@@ -385,29 +383,19 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
     : [];
   const matchingFamily = familyRows.filter(row => row.boards.some(board => board.id === team.id) && familyRosterMatches(row.stat, team));
   const managedStageStats = section.webStageStats?.[team.id];
-  const overall = managedStageStats === undefined && !fixedStatsOnly && matchingFamily.length === 1 ? matchingFamily[0].stat : undefined;
+  const overall = !fixedStatsOnly && matchingFamily.length === 1 ? matchingFamily[0].stat : undefined;
   const showMatchStats = !(team.pilotApplied && team.publishedRosterNeedsReview) && mainBoardActive && !showFlex && managedStageStats !== false;
   const editedBoardSample = team.publishedRosterChanged && teamPlacement(team, section, "fixed");
   const stageSample = managedStageStats && teamPlacement(team, section, "fixed");
-  // A same-level swap can have its own all-level sample while sharing the entry route.
-  const sameLevelSwap = detailView && swapIds.has(team.id);
-  const swapCore = sameLevelSwap
-    ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) : undefined;
-  const routeCore = currentSystem?.preferredCore;
-  const missingCarry = sameLevelSwap && routeCore?.conditions?.coreRoster?.some(id => !team.pieces.some(piece => piece.unitId === id));
-  const preferredCore = swapCore ?? (missingCarry ? undefined : routeCore);
-  const systemCore = detailView && showMatchStats && managedStageStats === undefined && !fixedStatsOnly &&
-    !team.publishedRosterNeedsReview && (!team.publishedRosterChanged || preferredCore?.conditions?.teamId === team.id)
-    ? preferredCore : undefined;
+  const systemCore = detailView && showMatchStats && !fixedStatsOnly ? preferredCore : undefined;
   const nativeOverview = systemCore ? undefined : overall;
   const placement = systemCore ?? (managedStageStats !== undefined
     ? detailView && showMatchStats && stageSample && !stageSample.sourcePeriod && stageSample.games >= placementBatch.minGames ? stageSample : undefined
-    : detailView && showMatchStats && !overall && !heroGuide && (!fixedStatsOnly || !team.publishedRosterChanged)
+    : detailView && showMatchStats && !overall && !heroGuide
     ? team.publishedRosterChanged
-      ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true }) ??
-        (editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined)
+      ? !fixedStatsOnly && editedBoardSample && !editedBoardSample.sourcePeriod && editedBoardSample.games >= placementBatch.minGames ? editedBoardSample : undefined
       : fixedStatsOnly || missingCarry
-      ? guideCorePlacement(section, [team], team.id, { boundOnly: true, systemOnly: true })
+      ? preferredCore
       : guideCorePlacement(section, systemBoards, systemEntry?.id ?? team.id)
     : undefined);
   const overview = detailView && (showMatchStats ? nativeOverview ?? placement : undefined);
@@ -418,7 +406,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const featureTeam = nativeOverview ? nativeOverview.teamId ?? matchingFamily[0]?.team.id : placement?.systemSample ? placement.conditions?.teamId : undefined;
   const features = featureTeam && mean !== undefined ? guideFeaturesForSystem({ sectionId: section.id, teamId: featureTeam,
     clusterId: nativeOverview && String(nativeOverview.clusterId) }, mean, data.id) : [];
-  const meanLabel = systemCore ? "体系均名" : nativeOverview ? "均名" : evidence === "core" ? "核心均名" : evidence === "lineup" ? "名单共现均名" : evidence === "fixed" ? "棋盘均名" : "均名";
+  const settlements = guideSettlementLevels(section, systemBoards, systemCore);
+  const meanLabel = settlements.length ? "全等级均名" : systemCore ? "体系均名" : nativeOverview ? "均名" : evidence === "core" ? "核心均名" : evidence === "lineup" ? "名单共现均名" : evidence === "fixed" ? "棋盘均名" : "均名";
   const topFour = overview && overview.topFourRate !== undefined && mean !== undefined
     ? percent.format(overview.topFourRate) : undefined;
   const win = overview && overview.winRate !== undefined && mean !== undefined
@@ -927,7 +916,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const starComparisons = overview && mean !== undefined && !heroGuide && !fixedStatsOnly &&
     !archived && !team.publishedRosterNeedsReview && managedStageStats === undefined
     ? guideStarComparisons(section, currentSystem && !swapCore ? displayedSystemBoards : [team], data.id) : [];
-  const overviewMeanLabel = features.length || systemCore || (starComparisons.length && nativeOverview)
+  const overviewMeanLabel = settlements.length ? meanLabel : features.length || systemCore || (starComparisons.length && nativeOverview)
     ? "体系均名" : starComparisons.length ? meanLabel : "平均名次";
   const sampleAnchorAtOverview = compactFixed || overviewClusterId !== undefined && !matchStats;
   const linkToOverview = placement?.systemSample || starComparisons.length > 0;
@@ -1027,6 +1016,17 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         {showPlayerBoard && "官方原盘 · "}{(preferCoreComparison || placement?.systemSample) && placement?.sampleScope ? placement.sampleScope : scope} · {formatGameCount(overview.games)} 场
         {placement && overview.games < placementBatch.minGames && " · 少量样本"}
       </p>
+      {settlements.length > 0 && <>
+        <table className="guide-star-comparisons" aria-label="同一体系按结算等级拆分">
+          <thead><tr><th scope="col">结算等级</th><th scope="col">均名</th><th scope="col">前四率</th><th scope="col">场次</th></tr></thead>
+          <tbody>{settlements.map(row => <tr key={row.level}>
+            <th scope="row">{row.level} 级</th><td><strong>{row.mean.toFixed(2)}</strong></td>
+            <td>{row.topFourRate === undefined ? "—" : percent.format(row.topFourRate)}</td>
+            <td>{formatGameCount(row.games)}</td>
+          </tr>)}</tbody>
+        </table>
+        <p className="guide-overview-source">能升到高等级的对局往往更顺，不能用两行均名之差估算升级收益。</p>
+      </>}
       {starComparisons.length > 0 && <table className="guide-star-comparisons" aria-label="三星成型均名">
         <thead><tr><th scope="col">三星棋子</th><th scope="col">均名</th><th scope="col">场次</th></tr></thead>
         <tbody>{starComparisons.map(sample => <tr key={sample.url}>

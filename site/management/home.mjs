@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Problem } from "../pilot/storage.mjs";
 import { edition } from "./authored.mjs";
+import { guideBoardMoves } from "../domain/guide-identities.ts";
 
 const scope=edition+"/home";
 const blank={introTitle:"",intro:"",blocks:["intro","recommendations"]};
@@ -24,7 +25,10 @@ export function validateHome(input,boards,tiers){
   const f=parsed.data,ids=new Map(boards.filter(b=>!b.unpublished).map(b=>[b.id,b.section]));
   const seen=new Set();
   for(const r of f.recommendations??[]){
-    if(ids.get(r.teamId)!==r.sectionId||seen.has(r.teamId))throw new Problem(400,"请选择已发布的棋盘，每盘只能设置一次推荐。");
+    // A published layout or saved revision can predate a documented board move.
+    const current=ids.get(r.teamId);
+    if(current!==r.sectionId&&guideBoardMoves.some(move=>move.from===r.sectionId&&move.to===current&&move.teamIds.includes(r.teamId)))r.sectionId=current;
+    if(!current||current!==r.sectionId||seen.has(r.teamId))throw new Problem(400,"请选择已发布的棋盘，每盘只能设置一次推荐。");
     if(r.position>({featured:9,heroAugment:2}[r.group]??8))throw new Problem(400,"这个推荐位置超出了分组上限。");
     seen.add(r.teamId);
   }

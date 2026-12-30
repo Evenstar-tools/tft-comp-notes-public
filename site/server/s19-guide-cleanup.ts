@@ -64,6 +64,35 @@ function boardBlockIds(section: Section, board: NonNullable<Section["team"]>) {
   return [...blocks, ...(loadout ? [loadout] : [])].map(block => block.id);
 }
 
+/** Join an old, still separate guide without replacing published boards or editing the target's default. */
+function joinRetiredGuide(source: Section, target: Section, template: Section, ids: Set<string>): Section {
+  const teams = sectionTeams(target);
+  const saved = new Map(sectionTeams(source).map(board => [board.id, board]));
+  const moved = sectionTeams(template).filter(board => ids.has(board.id));
+  const missing = moved.filter(board => !teams.some(team => team.id === board.id));
+  const added = missing.map(board => ({
+    ...board, ...saved.get(board.id), sectionId: target.id, boardRole: board.boardRole,
+  }));
+  const passages = new Set(moved.flatMap(board => boardBlockIds(template, board)));
+  const blocks = [...target.blocks];
+  // Keep original paragraph order and apply the new route boundaries even to hand-edited copy.
+  let cursor = 0;
+  for (const block of template.blocks) {
+    const index = blocks.findIndex(entry => entry.id === block.id);
+    if (index >= 0) {
+      if (block.boardIds && !blocks[index].boardIds) blocks[index] = { ...blocks[index], boardIds: block.boardIds };
+      cursor = index + 1;
+    } else if (passages.has(block.id) || block.boardIds?.some(id => ids.has(id))) {
+      const original = source.blocks.find(entry => entry.id === block.id);
+      blocks.splice(cursor++, 0, { ...block, ...original, ...(block.boardIds && { boardIds: block.boardIds }) });
+    }
+  }
+  return {
+    ...target, teams: [...teams, ...added], blocks,
+    stageTeamIds: [...new Set([...(target.stageTeamIds ?? []), ...(template.stageTeamIds ?? []).filter(id => ids.has(id))])],
+  };
+}
+
 function movePublishedGuideBoards(snapshot: Publication): Publication {
   let sections = snapshot.sections;
   for (const move of guideBoardMoves) {
@@ -76,6 +105,12 @@ function movePublishedGuideBoards(snapshot: Publication): Publication {
     const previous = [...extra, ...sourceTeams].filter(board => ids.has(board.id));
     const target = sections.find(section => section.id === move.to);
     if (!previous.length && (target || !source)) continue;
+
+    if (source && target && retiredGuides.has(source.id)) {
+      const joined = joinRetiredGuide(source, target, template, ids);
+      sections = sections.filter(section => section !== source).map(section => section === target ? joined : section);
+      continue;
+    }
 
     if (source && sourceTeams.some(board => ids.has(board.id))) {
       const retained = sourceTeams.filter(board => !ids.has(board.id));

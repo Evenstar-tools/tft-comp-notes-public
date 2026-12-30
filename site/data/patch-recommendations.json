@@ -224,7 +224,29 @@
       "sectionId": "sample-block-1180",
       "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
       "status": "conditional",
+      "override": "exclude",
       "note": "早做羊刀、能连胜，七级有机会存 85 金开派克。"
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
+      "status": "conditional",
+      "override": "exclude",
+      "note": "两星崔斯特与芮尔稳住，已解锁洛再拉十。"
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "teamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+      "status": "conditional",
+      "override": "exclude",
+      "note": "九级爵士牌先到就用这盘，卡牌上场后每回合至少刷一次商店。"
+    },
+    {
+      "sectionId": "sample-block-1180",
+      "teamId": "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
+      "status": "conditional",
+      "override": "exclude",
+      "note": "八级阿狸稳血，留钱上九。"
     },
     {
       "sectionId": "pentakill-mordekaiser",
@@ -280,6 +302,20 @@
         "https://www.metatft.com/comps#DA_Heavenscale19-DA_Xayah19-DA_Leona19"
       ],
       "note": "三阶段早来霞，能连胜做李青任务。一星霞能稳就存钱上九找女枪、蒙多，掉血快先搜两星霞和悟空。霞来晚转爵士国风。"
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+      "status": "conditional",
+      "override": "exclude",
+      "note": "蓝霸符或青龙刀配无尽，3-5 还没来霞，八级走爵士国风。"
+    },
+    {
+      "sectionId": "sample-block-0214",
+      "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+      "status": "conditional",
+      "override": "exclude",
+      "note": "霞和悟空两星后留钱上九，解锁史密奇后补芮尔。"
     },
     {
       "sectionId": "sample-block-0764",

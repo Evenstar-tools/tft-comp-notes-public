@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { guideSubstitutions, optionalGuideStage } from "../domain/guide-choices.ts";
 import { registerHooks } from "node:module";
 import { sectionTeams } from "../domain/document-flow.ts";
-import { guideMainTeam, guideRoute, readingNotes } from "../domain/guide-reading.ts";
+import { guideBody, guideMainTeam, guidePlaystyle, guideRoute, readingNotes } from "../domain/guide-reading.ts";
+import { resolveGuideRequest } from "../domain/legacy-guide-redirects.ts";
 import { guideFamilyRows } from "../domain/guide-family-stats.ts";
 import { guideArchivePlacements, guideHeaderCoreSample, guidePromotionRows, guideSameLevelSwaps, guideSystemDisplayBoards,
   guideSystemDisplay, guideSystemPhases, guideSystemSample, guideSystems, rankGuideSystems, selectGuideSystem, systemMeanTone } from "../domain/guide-variant-strip.ts";
 import { foldedGuideBoards, rerollHeadingTeam } from "../domain/reroll-stages.ts";
 import { resolveBoardTeamId, resolveGuideSectionId } from "../domain/guide-slugs.ts";
-import { GUIDE_SECTION_IDS } from "../domain/guide-identities.ts";
+import { GUIDE_SECTION_IDS, JAZZ_XAYAH_BOARD_IDS } from "../domain/guide-identities.ts";
 import { usedPopulation } from "../domain/team.ts";
 import { findPlacement } from "../domain/guide-placement.ts";
 
@@ -29,6 +30,7 @@ const resolver = registerHooks({
   },
 });
 const { groupGuides } = await import("../domain/guide-families.ts");
+const { matchHomeGuide } = await import("../domain/home-guide-search.ts");
 const { pickBoards } = await import("../domain/gear-suggestions.ts");
 const { includeRerollBoards } = await import("../server/reroll-guides.ts");
 const { migrateS19GuideSnapshot } = await import("../server/s19-guide-cleanup.ts");
@@ -468,6 +470,44 @@ test("Hyperpop keeps one streamlined three-stage route across levels six, eight 
   assert.equal(guide(hyperpopSeraphine, { ...family, rows: [] }).systems.length, 1);
 });
 
+test("old Jazz Xayah links, board edits and searches retain the independent 8→9 route", () => {
+  const preview = read("public-preview");
+  const section = preview.sections.find(guide => guide.id === GUIDE_SECTION_IDS.guofengXayah);
+  const [eight, nine] = JAZZ_XAYAH_BOARD_IDS;
+  const moved = section.teams.filter(team => JAZZ_XAYAH_BOARD_IDS.includes(team.id));
+  const original = { ...section, teams: section.teams.filter(team => !moved.includes(team)),
+    stageTeamIds: section.stageTeamIds.filter(id => id !== nine),
+    blocks: section.blocks.filter(block => !block.id.startsWith("jazz-xayah-")).map(({ boardIds, ...block }) => block) };
+  const old = { id: "jazz-xayah", blocks: [], teams: moved.map(team => ({ ...team, sectionId: "jazz-xayah", notes: "站主手改" })) };
+  const migrated = migrateS19GuideSnapshot({ ...preview, sections: [original, old],
+    boardEdits: [{ sectionId: old.id, teamId: nine }] });
+  assert.deepEqual(migrated.boardEdits, [{ sectionId: section.id, teamId: nine }]);
+  assert.equal(migrated.sections[0].teams.find(team => team.id === eight).notes, "站主手改");
+  for (const { sections } of [preview, migrated]) {
+    assert.ok(!sections.some(guide => guide.id === old.id));
+    const guide = sections.find(guide => guide.id === section.id);
+    const teams = sectionTeams(guide);
+    assert.equal(guideMainTeam(guide, teams).id, resolveBoardTeamId(guide.id, "lv9-miss-fortune"));
+    for (const [name, id, slug, links] of [
+      ["爵士国风霞", eight, "lv8-jazz", [undefined, "lv8", eight]],
+      ["爵士霞", eight, "lv8-jazz", []],
+      ["国风史密奇", nine, "lv9-jazz-smeech", ["lv9-smeech", nine]],
+    ]) {
+      const matches = matchHomeGuide(name, { section: guide, teams, data: season, catalog: season, isTransition: () => false });
+      assert.deepEqual(matches.map(hit => hit.board.id), [id]);
+      for (const link of links) assert.equal(resolveGuideRequest(old.id, link, sections)?.redirectTo, "/guides/guofeng-xayah?team=" + slug);
+    }
+    for (const team of teams) {
+      const jazz = JAZZ_XAYAH_BOARD_IDS.includes(team.id);
+      const body = guideBody(guide, team).current.map(block => block.id);
+      assert.equal(guidePlaystyle(guide, team), jazz ? "84" : "95");
+      assert.equal(body.includes("jazz-xayah-intro"), jazz);
+      assert.equal(body.includes("guofeng-scroll"), !jazz);
+      assert.equal(body.includes("jazz-xayah-swap"), team.id === nine);
+    }
+  }
+});
+
 test("archived links, folded alternatives and authored swaps retain their boards and route ownership", () => {
   const batch = read("guide-family-stats");
   const patch = read("current-patch");
@@ -475,6 +515,8 @@ test("archived links, folded alternatives and authored swaps retain their boards
     ["jazz-jinx", "lv9-rell", "lv9-smeech", "stage"],
     ["guofeng-xayah", "95-lv9", "lv9-miss-fortune", "stage"],
     ["guofeng-xayah", "lv9-yuumi-rell", "lv8-yuumi", "stage"],
+    ["guofeng-xayah", "lv9-jazz-smeech", "lv8-jazz", "stage"],
+    ["guofeng-xayah", "lv8-jazz", "lv9-miss-fortune", "separate"],
     ["guofeng-xayah", "lv9-jazz-nunu", "lv9-miss-fortune", "backup"],
     ["bodyguard-renata", "lv9-jugg-jax", "lv8-edm-jax", "stage"],
     ["edm-zeri", "lv9-miss-fortune", "95-lv9", "separate"],
