@@ -44,10 +44,6 @@
         "taliyah"
       ],
       "url": "https://www.metatft.com/comps#DA_OceanSong19-DA_Zac19-DA_Yuumi19",
-      "landingTeamId": "00000000-0000-4000-8000-000000000075",
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000075"
-      ],
       "representativeUnits": [
         "DA_Graves19",
         "DA_Illaoi19",
@@ -222,9 +218,6 @@
         "DA_MissFortune19",
         "DA_Wukong19",
         "DA_Xayah19"
-      ],
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000104"
       ]
     },
     {
