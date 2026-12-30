@@ -679,6 +679,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   function renderVariantStrip() {
     if (backup || !variantDisplay || variantDisplay.ordered.length < 2) return null;
     const { main: mainSystem, ordered: rankedSystems } = variantDisplay;
+    const parent = section.variantOf && !section.ownerPrimaryTeamId && !ownerEditor.editing
+      ? rankedSystems.find(system => system.sectionId === section.variantOf) : undefined;
     const options = rankedSystems.map(system => {
       const board = system.sectionId === section.id ? teams.find(option => option.id === system.teamId) : undefined;
       const current = system === currentSystem;
@@ -687,8 +689,8 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
       const distant = !!swap && Math.max(swap.add.length, swap.drop.length) >= 4;
       const change = distant ? undefined : swap?.describe(3) || system.change;
       const family = system.preferredCore ? undefined : system.stat;
-      const core = system.preferredCore ?? (!family && !heroGuide ? system.approvedCore?.sample ?? (board && guideCorePlacement(section,
-        teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined);
+      const core = system.preferredCore ?? (!family && !heroGuide ? system.approvedCore?.sample ?? system.variantCore ??
+        (board && guideCorePlacement(section, teams.filter(option => system.boardIds.includes(option.id)), board.id, { boundOnly: true })) : undefined);
       return { system, board, current, change, fullChange: distant ? undefined : swap?.describe() || system.change, core, family };
     });
     const mixed = options.some(option => option.family) && options.some(option => !option.family);
@@ -715,7 +717,7 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
         const contents = <>
           <span className="guide-variant-option-copy">
             <strong>{system.title}</strong>
-            {system === mainSystem && <small className="guide-variant-kind">主线</small>}
+            {system === (parent ?? mainSystem) && <small className="guide-variant-kind">主线</small>}
             {current && <small className="guide-variant-current">当前</small>}
             {change && <small className="guide-variant-change" title={fullChange}>{change}</small>}
             {variantCondition && <small className="guide-variant-condition">{displayTraitNames(variantCondition)}</small>}

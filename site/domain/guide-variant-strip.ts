@@ -21,6 +21,8 @@ type ApprovedSystemCore = {
 export type GuideSystem = {
   sectionId: string; teamId: string; boardIds: string[]; title: string; level?: number; stat?: GuideFamilyStat;
   folded?: true;
+  /** Bound evidence for a linked variant card only. Never used to rank or select a route. */
+  variantCore?: SystemCoreSample;
   approvedCore?: ApprovedSystemCore; preferredCore?: SystemCoreSample & Pick<PlacementRating, "tone">; change?: string;
 };
 type Group = { anchor: Team; boards: Team[]; row?: GuideFamilyStat };
