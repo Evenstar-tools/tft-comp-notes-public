@@ -334,20 +334,39 @@ test("trait partitions reject overlapping tiers, incomplete queries, and a misma
   }
 });
 
-test("Jazz Twisted Fate requires any one to three items on the carry, without locking Vladimir or level", t => {
+test("Tango Twisted Fate requires Vladimir and one to three items, with separate matching settlement samples", t => {
   const cwd = fixture(t);
   const file = join(cwd, "data", "guide-placement.json");
   const batch = readJson(file);
   const row = batch.records.find(r => r.systemSample && !r.sourcePeriod && r.conditions?.equippedCarry === "twisted-fate");
   const url = new URL(row.url);
   const units = [1, 2, 3].map(n => "DA_TwistedFate19-1_.*_" + n);
-  assert.deepEqual(url.searchParams.getAll("unit"), [units.join(",")]);
+  assert.deepEqual(url.searchParams.getAll("unit"), [units.join(","), "DA_Vladimir19-1"]);
   assert.deepEqual(url.searchParams.getAll("trait"), ["DA_Jazz19_1,DA_Jazz19_2,DA_Jazz19_3"]);
   assert.equal(url.searchParams.has("level"), false);
   assert.equal(url.searchParams.get("duplicate_unit_count"), "0");
-  assert.deepEqual(row.conditions.coreRoster, ["twisted-fate"]);
+  assert.deepEqual(row.conditions.coreRoster, ["twisted-fate", "vladimir"]);
+  const splits = batch.records.filter(r => r.sectionId === row.sectionId && r.promotionCore && !r.sourcePeriod);
+  assert.deepEqual(splits.map(r => r.conditions.population).sort((a, b) => a - b), [9, 10]);
+  for (const split of splits) {
+    const query = new URL(split.url);
+    assert.equal(split.detailOnly, true);
+    assert.ok(!split.systemSample);
+    assert.equal(query.searchParams.get("level"), String(split.conditions.population));
+    query.searchParams.delete("level");
+    assert.deepEqual([...query.searchParams], [...url.searchParams]);
+  }
+  const split = splits[0], original = split.url;
+  split.url = original.replace("duplicate_unit_count=0&", "");
+  writeFileSync(file, JSON.stringify(batch));
+  const drift = run(cwd, "--verify");
+  assert.equal(drift.status, 1, drift.stdout);
+  assert.ok(JSON.parse(drift.stdout).errors.some(error => error.includes(split.conditions.teamId) &&
+    error.includes("分级对照仅能增加结算等级")), drift.stdout);
+  split.url = original;
   for (const changed of [units.slice(1), [...units, "DA_TwistedFate19-1_.*_0"], [units[0], units[1], "DA_Vladimir19-1_.*_3"]]) {
     url.searchParams.set("unit", changed.join(","));
+    url.searchParams.append("unit", "DA_Vladimir19-1");
     row.url = url.href;
     writeFileSync(file, JSON.stringify(batch));
     const result = run(cwd, "--verify");
@@ -903,7 +922,9 @@ test("the homepage counts approved system cores with the current native cohort a
   assert.equal(lowCount(check([])), undefined);
   const checkedPlacement = readJson(placementFile);
   writeFileSync(placementFile, JSON.stringify({ ...checkedPlacement,
-    records: checkedPlacement.records.filter(row => !row.systemSample && !row.featureOf),
+    // Remove dependent settlement splits together with their all-level source.
+    records: checkedPlacement.records.filter(row => !row.systemSample && !row.featureOf &&
+      !(row.promotionCore && row.conditions?.equippedCarry)),
   }));
   assert.match(lowCount(check([])), /仅 2 套/);
 

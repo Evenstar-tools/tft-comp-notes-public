@@ -37,7 +37,7 @@ import { HomeGuideBanner } from "./GuideNavigation";
 import { SiteSearchResults, useSiteSearch } from "./SiteSearchResults";
 import { searchQueryLimit, siteSearchIntent, type SiteSearchResponse } from "@/domain/site-search";
 import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
-import { guideCorePlacement, guideDirectoryCorePlacements, type GuideCorePlacement } from "./GuidePlacement";
+import { guideCorePlacement, guideDirectoryCorePlacements, guideSettlementLevels, type GuideCorePlacement } from "./GuidePlacement";
 import { formationCoreResult } from "./GuideFormationStats";
 import { PatchRecommendationList, type RecommendationCard } from "./PatchRecommendationList";
 import { useOwnerSession } from "./OwnerSession";
@@ -54,6 +54,7 @@ import { archiveParams, archiveView, sortedArchive, type ArchiveView } from "@/d
 import { GuideStatsTable, guideStatsMetricLabels, type GuideStatsTableRow } from "./GuideStatsTable";
 import { homeCohortLabel } from "@/domain/rank-scope.mjs";
 import { GUIDE_SECTION_IDS } from "@/domain/guide-identities";
+import { rekeyMovedBoardEdits } from "@/domain/published-board-layout";
 import { ArtifactTrendRanking } from "./ArtifactTrendRanking";
 import { createdSections, releasedSection, useGuideReleases } from "@/hooks/use-guide-releases";
 import { decodeHomeGuideIndex, type HomeGuideTemplate } from "@/lib/home-guide-index";
@@ -233,7 +234,8 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
   const workingRows = ownerEditor.editing && ownerEditor.working?.recommendations;
   const draftRows = preview?.recommendations ?? (workingRows && JSON.stringify(workingRows) !== JSON.stringify(ownerEditor.published?.recommendations) ? workingRows : releases.home?.fields.recommendations?.length ? ownerHome?.recommendations : undefined);
   const recommendations = patch && draftRows
-    ? applyOwnerHomeRecommendations(baseRecommendations ?? publishedRecommendations, draftRows, patch)
+    ? applyOwnerHomeRecommendations(baseRecommendations ?? publishedRecommendations,
+      rekeyMovedBoardEdits(sections, draftRows), patch)
     : publishedRecommendations;
   const launchTransition = isLiveLaunchTransition(patch);
   const [fromItem, setFromItem] = useState(initialItem);
@@ -1454,7 +1456,8 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
         ? familySample ? shownFamily?.features : sampleBoardId ? overviewFeatures?.[sampleBoardId] : undefined
         : undefined;
       const coreScope = core ? (placementEvidenceKind(core) === "lineup" ? "名单共现" : "核心") : undefined;
-      const meanLabel = familySample || features?.length || approvedCore ? "体系均名" : coreScope ? coreScope + "均名" : "均名";
+      const settlements = approvedCore && shownMean !== undefined ? guideSettlementLevels(section, teams, core) : [];
+      const meanLabel = settlements.length ? "全等级均名" : familySample || features?.length || approvedCore ? "体系均名" : coreScope ? coreScope + "均名" : "均名";
       const ratingSource = familySample ? ["游戏原生体系", familyBuild && `构建 ${familyBuild}`].filter(Boolean).join(" · ")
         : core ? [core.patch, core.sampleScope].filter(Boolean).join(" · ")
         : familyStats.patch + " · 体系样本";
@@ -1579,6 +1582,9 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
               <small>{formatGameCount(rating.games)} 场{sampleLabel && " · " + sampleLabel}</small>
             </span>}
           </div>
+          {settlements.length > 0 && <small className="guide-result-meta">
+            结算均名　{settlements.map(row => row.level + " 级 " + row.mean.toFixed(2)).join("　·　")}
+          </small>}
           {newBranch && <small id={branchId} className="guide-result-meta guide-new-branch"><span className="guide-variant-kind">新变阵</span> {newBranch}</small>}
           {!companion && description && (!newBranch || heroCondition) && <small className="guide-result-meta" id={conditionId}>
             {heroCondition && augment ? <span className="guide-hero-condition">

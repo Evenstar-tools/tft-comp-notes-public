@@ -4,8 +4,21 @@ import { start } from "../pilot/runtime.mjs";
 import { boardsForBuild } from "./catalog.mjs";
 import { context,manageSave,manageState,feed } from "./records.mjs";
 import { createGuide,createdBoard,createdList } from "./authored.mjs";
-import { saveHome,homeState } from "./home.mjs";
+import { saveHome,homeState,validateHome } from "./home.mjs";
 import { drain } from "./sample.mjs";
+
+test("a moved lineup keeps its existing home exclusion and unranked slot without accepting unrelated boards",()=>{
+  const teamId="c0a97a32-a345-41f5-b26e-b8b201b0e21f",section="sample-block-0214";
+  const row={teamId,sectionId:"jazz-xayah",override:"exclude"};
+  const fields={introTitle:"",intro:"",blocks:["intro","recommendations"],tierPlacements:{[teamId]:{tier:"unranked"}},recommendations:[row]};
+  const tiers=[[teamId,teamId,"t0"]],boards=[{id:teamId,section}];
+  const saved=validateHome(fields,boards,tiers);
+  assert.deepEqual(saved,{...fields,recommendations:[{...row,sectionId:section}]});
+  assert.equal(fields.recommendations[0].sectionId,"jazz-xayah");
+  assert.throws(()=>validateHome(fields,[{id:teamId,section:"another"}],tiers),e=>e.status===400);
+  assert.throws(()=>validateHome({...fields,recommendations:[row,{...row,sectionId:section}]},boards,tiers),e=>e.status===400);
+  assert.throws(()=>validateHome(fields,[{...boards[0],unpublished:true}],tiers),e=>e.status===400);
+});
 
 test("private seed, first publication, simultaneous sample completion and home history",async t=>{
   const {boards,meta,rules}=await boardsForBuild();

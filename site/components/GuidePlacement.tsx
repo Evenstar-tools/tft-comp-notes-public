@@ -8,7 +8,7 @@ import type { OverviewUnapprovedCore } from "@/domain/comp-overview";
 import { normalizeRank, rankFromUrl } from "@/domain/rank-scope.mjs";
 import { featureReviewReason } from "@/domain/guide-features.mjs";
 import { resolveGuideFeature } from "@/domain/guide-feature-condition";
-import { guideHeaderCoreSample, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
+import { guideBoardSwaps, guideHeaderCoreSample, guideStageEvidenceOnly, guideSystemDisplayBoards, guideSystems, systemMeanTone } from "@/domain/guide-variant-strip";
 import { boardLevel, primaryFirst } from "@/domain/guide-reading";
 import { AD_GRAVES_BOARD_IDS } from "@/domain/guide-identities";
 import { oceanGravesGuideId, oceanGravesUnlockBoardId } from "@/domain/guide-reading";
@@ -138,6 +138,21 @@ export type GuideCorePlacement = Pick<PlacementRating,
   "patch" | "date" | "sampleNote" | "window" | "url" | "sampleScope" | "tone" | "systemSample" | "allowLowAppearance" |
   "build" | "sourcePeriod" | "queryParts" | "detailOnly" | "promotionCore" | "windowHours">;
 
+// Show a settlement breakdown only for the same all-level query, never an exact board or a different carry.
+export function guideSettlementLevels(section: Section, boards: Team[], core?: GuideCorePlacement) {
+  if (!core?.systemSample || !core.conditions?.equippedCarry || core.sourcePeriod || !core.url) return [];
+  const filters = (url: string) => JSON.stringify([...new URL(url).searchParams].filter(([key]) => key !== "level").sort());
+  const base = filters(core.url);
+  const levels = boards.flatMap(board => {
+    const row = teamPlacement(board, section, "promotion");
+    const level = row?.conditions?.population;
+    if (!row || !level || row.sourcePeriod || row.date !== core.date || row.conditions?.teamId !== board.id ||
+        row.games < placementBatch.minGames || row.mean === undefined || filters(row.url) !== base) return [];
+    return [{ level, games: row.games, mean: row.mean, topFourRate: row.topFourRate }];
+  }).sort((a, b) => a.level - b.level);
+  return levels.length >= 2 && new Set(levels.map(r => r.level)).size === levels.length ? levels : [];
+}
+
 export function guideCorePlacement(section: Section, boards: Team[], entryId: string | undefined,
   { boundOnly = false, systemOnly = false } = {}): GuideCorePlacement | undefined {
   const ordered = primaryFirst(boards, entryId);
@@ -165,6 +180,18 @@ export function guideCorePlacement(section: Section, boards: Team[], entryId: st
   }
 }
 
+/** A route can keep its shared ranking while a selected board has different evidence. */
+export function guideBoardCorePlacement(section: Section, board: Team, routeCore: GuideCorePlacement | undefined, swap: boolean) {
+  const fixedStatsOnly = guideStageEvidenceOnly(section, board.id);
+  const own = (swap || fixedStatsOnly || board.publishedRosterChanged) && !board.publishedRosterNeedsReview &&
+    section.webStageStats?.[board.id] === undefined && !(fixedStatsOnly && board.publishedRosterChanged)
+    ? guideCorePlacement(section, [board], board.id, { boundOnly: true, systemOnly: true }) : undefined;
+  const missingCarry = swap && routeCore?.conditions?.coreRoster?.some(id => !board.pieces.some(piece => piece.unitId === id));
+  const preferredCore = own ?? (missingCarry || fixedStatsOnly || board.publishedRosterNeedsReview || board.publishedRosterChanged
+    ? undefined : routeCore);
+  return { preferredCore, fixedStatsOnly, swapCore: swap ? own : undefined, missingCarry };
+}
+
 export function guideDirectoryCorePlacements(section: Section, teams: Team[], data: GuideFamilyBatch, reviewedRollingPatch?: string,
   { systemOnly = false } = {}) {
   const ratings = new Map<string, GuideCorePlacement>();
@@ -179,7 +206,17 @@ export function guideDirectoryCorePlacements(section: Section, teams: Team[], da
       return board ? [board] : [];
     });
     const core = guideCorePlacement(section, boards, teamId, { systemOnly: systemOnly || !!stat });
-    if (core && (!stat || isApprovedSystemSample(core))) for (const id of boardIds) ratings.set(id, core);
+    if (!core || (stat && !isApprovedSystemSample(core))) continue;
+    // Tier and recommendation callers use the route's original IDs, even for independently measured swaps.
+    if (systemOnly) {
+      for (const id of boardIds) ratings.set(id, core);
+      continue;
+    }
+    for (const board of boards) {
+      const { swapIds } = guideBoardSwaps(section, guideSystemDisplayBoards(section, boards, board));
+      const { preferredCore } = guideBoardCorePlacement(section, board, core, swapIds.has(board.id));
+      if (preferredCore) ratings.set(board.id, preferredCore);
+    }
   }
   return ratings;
 }

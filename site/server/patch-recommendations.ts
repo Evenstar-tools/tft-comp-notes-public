@@ -5,6 +5,7 @@ import { recommendationTier } from "@/domain/guide-family-stats";
 import { sectionTeams } from "@/domain/document-flow";
 import { applyOwnerHomeRecommendations } from "@/domain/owner-content";
 import { applyHomeRecommendationOverrides, getPublishedPatchRecommendations, type HomepageCardCopies, type PatchRecommendationBatch } from "@/domain/patch-recommendations";
+import { rekeyMovedBoardEdits } from "@/domain/published-board-layout";
 import { isLiveLaunchTransition, sameEdition } from "@/domain/version-updates";
 
 const initial = initialRecommendations as PatchRecommendationBatch | null;
@@ -28,7 +29,8 @@ export function currentPatchRecommendations(publication: Publication | null): Pa
   const defaults = initial && initial.seasonId === patch.seasonId && initial.build === patch.build &&
     Date.parse(initial.reviewedAt) >= patchStart ? initial : undefined;
   const batch = published.batch ?? (!published.declared || isLiveLaunchTransition(patch) ? defaults : undefined);
-  if (!batch) return applyOwnerHomeRecommendations(undefined, publication.ownerHome?.recommendations, patch);
+  const ownerRows = rekeyMovedBoardEdits(publication.sections, publication.ownerHome?.recommendations);
+  if (!batch) return applyOwnerHomeRecommendations(undefined, ownerRows, patch);
   const boardsByGuide = new Map(publication.sections.map(guide => [guide.id, new Set(sectionTeams(guide).map(team => team.id))]));
   const configured = batch === defaults ? batch.entries : applyHomeRecommendationOverrides(batch, defaults);
   const entries = configured.filter(record => boardsByGuide.get(record.sectionId)?.has(record.teamId));
@@ -41,5 +43,5 @@ export function currentPatchRecommendations(publication: Publication | null): Pa
   const recommendations = { ...recommendationBatch, reviewedRollingPatch: batch.reviewedRollingPatch ?? defaults?.reviewedRollingPatch,
     fixedBoardRecommendations, entries,
     ...(entries.length !== configured.length && { summary: undefined }) };
-  return applyOwnerHomeRecommendations(recommendations, publication.ownerHome?.recommendations, patch);
+  return applyOwnerHomeRecommendations(recommendations, ownerRows, patch);
 }
