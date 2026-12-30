@@ -146,6 +146,49 @@
     ]
   },
   {
+    "sectionId": "vladimir-smeech",
+    "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+    "positions": {
+      "thresh": 4,
+      "nunu-willump": 17,
+      "vi": 19,
+      "smeech": 20,
+      "mel": 21,
+      "jax": 22,
+      "k-sante": 23,
+      "vladimir": 26,
+      "bard": 27
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
+    "sectionId": "vladimir-smeech",
+    "teamId": "700d1da1-7cc0-4fb0-9ee4-c38b0924a03f",
+    "positions": {
+      "thresh": 4,
+      "nunu-willump": 17,
+      "vi": 19,
+      "smeech": 20,
+      "mel": 21,
+      "jax": 22,
+      "k-sante": 23,
+      "vladimir": 26,
+      "bard": 27,
+      "rakan": 12
+    },
+    "checks": [
+      {
+        "rule": "melee-flank",
+        "unitId": "smeech"
+      }
+    ]
+  },
+  {
     "sectionId": "jazz-vladimir-zeri",
     "teamId": "4de5a5f1-f428-4fa0-a6dd-f50bc407f265",
     "positions": {

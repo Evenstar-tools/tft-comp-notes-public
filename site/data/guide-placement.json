@@ -8219,6 +8219,258 @@
       "winRate": 0.14596273291925466
     },
     {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "kind": "full",
+        "population": 9
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nunu19-1&unit=DA_Smeech19-1&unit=DA_Thresh19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        1070,
+        915,
+        855,
+        901,
+        792,
+        671,
+        554,
+        300
+      ],
+      "games": 6058,
+      "observedOn": "2026-12-30",
+      "mean": 3.85,
+      "topFourRate": 0.6175305381313965,
+      "winRate": 0.176625949158138
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "teamId": "4d6104e3-713e-4681-b57c-1f561ce20c9c",
+        "kind": "full",
+        "population": 8
+      },
+      "roster": [
+        "bard",
+        "galio",
+        "jax",
+        "k-sante",
+        "mel",
+        "nasus",
+        "swain",
+        "vladimir"
+      ],
+      "population": 8,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=8&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Galio19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nasus19-1&unit=DA_Swain19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        3
+      ],
+      "games": 5,
+      "observedOn": "2026-12-30",
+      "mean": 7.6,
+      "topFourRate": 0.0,
+      "winRate": 0.0
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "teamId": "700d1da1-7cc0-4fb0-9ee4-c38b0924a03f",
+        "kind": "full",
+        "population": 10
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "rakan",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 10,
+      "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
+      "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Bard19-1&unit=DA_Jax19-1&unit=DA_KSante19-1&unit=DA_Mel19-1&unit=DA_Nunu19-1&unit=DA_Rakan19-1&unit=DA_Smeech19-1&unit=DA_Thresh19-1&unit=DA_Vi19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        416,
+        92,
+        32,
+        9,
+        1,
+        0,
+        0,
+        0
+      ],
+      "games": 550,
+      "observedOn": "2026-12-30",
+      "mean": 1.34,
+      "topFourRate": 0.9981818181818182,
+      "winRate": 0.7563636363636363
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax"
+        ]
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "吸血鬼、巴德、贾克斯同场 · 不限结算人口、星级与装备",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Vladimir19-1&unit=DA_Bard19-1&unit=DA_Jax19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        4160,
+        2609,
+        2220,
+        2400,
+        2685,
+        3249,
+        3918,
+        4315
+      ],
+      "games": 25556,
+      "observedOn": "2026-12-30",
+      "mean": 4.72,
+      "topFourRate": 0.44564877132571606,
+      "winRate": 0.16277977774299576
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax"
+        ],
+        "units": [
+          {
+            "unitId": "vladimir",
+            "stars": 1,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "巴德、贾克斯同场 · 吸血鬼 1 星三件装 · 不限结算人口",
+      "detailOnly": true,
+      "sampleLabel": "1星吸血鬼三件装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Vladimir19-1_1_3&unit=DA_Bard19-1&unit=DA_Jax19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        249,
+        333,
+        509,
+        969,
+        1517,
+        2141,
+        2853,
+        3279
+      ],
+      "games": 11850,
+      "observedOn": "2026-12-30",
+      "mean": 6.16,
+      "topFourRate": 0.17383966244725738,
+      "winRate": 0.0210126582278481
+    },
+    {
+      "sectionId": "vladimir-smeech",
+      "conditions": {
+        "kind": "core",
+        "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
+        "coreRoster": [
+          "vladimir",
+          "bard",
+          "jax"
+        ],
+        "units": [
+          {
+            "unitId": "vladimir",
+            "stars": 2,
+            "items": 3
+          }
+        ]
+      },
+      "roster": [
+        "bard",
+        "jax",
+        "k-sante",
+        "mel",
+        "nunu-willump",
+        "smeech",
+        "thresh",
+        "vi",
+        "vladimir"
+      ],
+      "population": 9,
+      "sampleScope": "巴德、贾克斯同场 · 吸血鬼 2 星三件装 · 不限结算人口",
+      "detailOnly": true,
+      "sampleLabel": "2星吸血鬼三件装",
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&unit=DA_Vladimir19-1_2_3&unit=DA_Bard19-1&unit=DA_Jax19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "placementCounts": [
+        3666,
+        2161,
+        1598,
+        1330,
+        1044,
+        916,
+        765,
+        517
+      ],
+      "games": 11997,
+      "observedOn": "2026-12-30",
+      "mean": 3.19,
+      "topFourRate": 0.7297657747770276,
+      "winRate": 0.3055763940985246
+    },
+    {
       "sectionId": "jazz-vladimir-zeri",
       "conditions": {
         "kind": "core",

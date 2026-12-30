@@ -397,6 +397,17 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "3f5c63e5-1ea1-4310-bbc0-9871308b936d": "95-lv8",
     "db0d4b33-b66d-41bb-9e62-1aa357e06d0b": "lv9-nunu",
   } },
+  "vladimir-smeech": { slug: "vladimir-smeech", searchAliases: {
+    "lv9": ["吸血鬼史密奇", "史密奇吸血鬼", "弗拉基米尔史密奇", "吸血鬼爵士", "吸血鬼爵士95", "爵士吸血鬼95", "吸血鬼九五", "巴德吸血鬼", "吸血鬼史米奇", "coloshiya", "koyui"],
+    "lv8": ["吸血鬼爵士过渡"],
+    "lv9-unlock": ["吸血鬼开史密奇"],
+    "lv10-rakan": ["吸血鬼补洛"],
+  }, boards: {
+    "600858ba-f843-40e7-b967-3c27d36bece6": "lv9",
+    "4d6104e3-713e-4681-b57c-1f561ce20c9c": "lv8",
+    "c729eeb0-7789-4052-963e-3b326ba671b9": "lv9-unlock",
+    "700d1da1-7cc0-4fb0-9ee4-c38b0924a03f": "lv10-rakan",
+  } },
   "jazz-vladimir-zeri": { slug: "jazz-vladimir-zeri", searchAliases: { "lv9": ["爵士吸血鬼", "爵士弗拉基米尔", "吸血鬼泽丽", "Vlad Romance"], "lv8": ["爵士吸血鬼八级"] }, boards: {
     "4de5a5f1-f428-4fa0-a6dd-f50bc407f265": "lv9",
     "c19618a3-8e1f-4c56-9468-9c49d1d819a8": "lv8",
