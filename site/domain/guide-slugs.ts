@@ -56,20 +56,17 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "00000000-0000-4000-8000-000000001202": "lv7",
     "00000000-0000-4000-8000-000000001203": "lv9-nidalee",
   } },
-  "jazz-xayah": { slug: "jazz-xayah", searchAliases: {
-    "lv8": ["爵士国风", "国风爵士", "2国风3爵士", "爵士霞", "两国风霞"],
-    "lv9-smeech": ["爵士国风史密奇", "国风史密奇"],
-  }, boards: {
-    "c0a97a32-a345-41f5-b26e-b8b201b0e21f": "lv8",
-    "d8a93948-f865-4f52-95e7-5e9d62286dbd": "lv9-smeech",
-  } },
   "sample-block-0214": { slug: "guofeng-xayah", searchAliases: {
+    "lv8-jazz": ["爵士国风霞", "爵士国风", "国风爵士", "2国风3爵士", "爵士霞", "爵士乐霞", "两国风霞", "巴德三爵士", "八级 · 巴德三爵士"],
+    "lv9-jazz-smeech": ["爵士国风史密奇", "国风史密奇", "爵士霞史密奇", "九级 · 史密奇芮尔"],
     "lv9-miss-fortune": ["4国风", "4国风霞", "四国风九五", "国风女枪", "国风霞女枪", "四国风女枪"],
     "lv9-ionic-jinx": ["五离子四国风", "离子国风"],
     "lv9-hitmaker": ["四制作人国风", "4国风4制作人"],
     "lv8-yuumi": ["四国风悠米", "四国风霞悠米", "国风霞猫咪", "国风霞悠米"],
     "lv9-yuumi-rell": ["国风霞芮尔", "国风悠米芮尔"],
   }, boards: {
+    "c0a97a32-a345-41f5-b26e-b8b201b0e21f": "lv8-jazz",
+    "d8a93948-f865-4f52-95e7-5e9d62286dbd": "lv9-jazz-smeech",
     "80fbdbf5-0353-4628-b0b1-165b36196084": "lv9-hitmaker",
     "5495f31c-c02c-4670-b563-df71cf9cb074": "lv8-yuumi",
     "babcd0ee-adcf-4468-88a1-55a36b788a5c": "lv9-yuumi-rell",

@@ -11,6 +11,37 @@ test("legacy co-occurrence keeps its own scope even when the query lists all uni
   assert.equal(placementEvidenceKind({ url: url + "builds", referencesAugment: "hero augment" }), "augment");
 });
 
+test("directory cards use each swap's evidence without splitting the ranked route", async () => {
+  const { loadSite } = await import("../scripts/notes/site.mjs");
+  const { live, mod, data, season } = await loadSite();
+  const reviewed = mod.patchRecommendations.currentPatchRecommendations(live)?.reviewedRollingPatch;
+  function ratings(slug, variant) {
+    const section = live.sections.find(row => row.id === mod.slugs.resolveGuideSectionId(slug));
+    const teams = mod.documentFlow.sectionTeams(section);
+    const board = name => mod.slugs.resolveBoardTeamId(section.id, name);
+    const id = board(variant);
+    const cores = systemOnly => mod.guidePlacement.guideDirectoryCorePlacements(section, teams, data.familyStats,
+      reviewed, { systemOnly });
+    const ranked = cores(true);
+    const cards = mod.variantStrip.guideArchivePlacements(section, teams, data.familyStats, season.id, data.currentPatch,
+      { rankable: true, cores: cores(false), reviewedRollingPatch: reviewed });
+    return { id, board, cards, ranked, sample: cards.get(id) };
+  }
+  const dancers = ratings("mosher-yasuo-yone", "lv8-four");
+  const six = dancers.board("lv8");
+  assert.equal(dancers.sample.core.conditions.teamId, dancers.id);
+  assert.equal(dancers.cards.get(six).core.conditions.teamId, six);
+  assert.equal(dancers.ranked.get(dancers.id).conditions.teamId, six);
+  const pyke = ratings("juggernaut-trickshot-vayne", "lv8-pyke");
+  assert.ok(pyke.ranked.get(pyke.id).conditions.coreRoster.includes("gnar"));
+  assert.equal(pyke.sample.family.teamId, pyke.board("lv9-pyke"));
+  assert.equal(pyke.sample.family.landingTeamId, pyke.board("lv8"));
+  assert.equal(pyke.cards.get(pyke.board("lv8")).core.conditions.teamId, pyke.board("lv8"));
+  const jazz = ratings("jazz-smeech", "lv8");
+  assert.ok(jazz.ranked.has(jazz.id));
+  assert.equal(jazz.sample, undefined);
+});
+
 test("a formation comparison attaches only to the exact roster, level and edition", () => {
   const group = { edition: "s19-pbe-19.1", population: 2, boards: [{ roster: ["kayle", "smeech"] }] };
   assert.equal(formationComparisonFor([group], "s19-pbe-19.1.0", ["smeech", "kayle"], 2)?.board, group.boards[0]);

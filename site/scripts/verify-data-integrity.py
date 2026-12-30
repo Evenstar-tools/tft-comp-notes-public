@@ -1054,7 +1054,24 @@ def check_core_carry_loadout(row, scope, query, source_ids):
         raise ValueError("法系主C查询须与同一持有者的声明装备名单完全一致")
 
 
-def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors):
+def same_equipped_system(row, scope, records):
+    # A settlement split may narrow one approved all-level query by level only.
+    if (row.get("detailOnly") is not True or row.get("promotionCore") is not True
+            or type(scope.get("population")) is not int or not row.get("sectionId")
+            or not isinstance(scope.get("equippedCarry"), str) or not isinstance(row.get("url"), str)):
+        return False
+    def signature(url):
+        return sorted((key, value) for key, value in parse_qsl(urlsplit(url).query, keep_blank_values=True)
+                      if key != "level")
+    base = {k: v for k, v in scope.items() if k not in ("teamId", "population")}
+    return any(isinstance(r, dict) and r.get("sectionId") == row["sectionId"] and r.get("systemSample") is True
+               and not r.get("sourcePeriod") and isinstance(r.get("conditions"), dict)
+               and {k: v for k, v in r["conditions"].items() if k != "teamId"} == base
+               and isinstance(r.get("url"), str) and signature(r["url"]) == signature(row["url"])
+               for r in records)
+
+
+def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors, records=()):
     core = set(scope["coreRoster"])
     unit_filters = {unit_id: (None, None) for unit_id in core}
     declared = scope.get("units", [])
@@ -1069,8 +1086,9 @@ def check_core_query(row, scope, placement_window, source_ids, trait_tiers, path
     unit_filters.update({unit["unitId"]: (unit.get("stars"), unit.get("items")) for unit in declared})
     if "equippedCarry" in scope:
         holders = scope["equippedCarry"]
-        if not row.get("systemSample") or any(k in scope for k in ("traitPartition", "carryLoadout")) or "queryParts" in row:
-            errors.append(f"{path}：带装主 C 须使用单次全人口核心查询")
+        if ((not row.get("systemSample") and not same_equipped_system(row, scope, records))
+                or any(k in scope for k in ("traitPartition", "carryLoadout")) or "queryParts" in row):
+            errors.append(f"{path}：带装主 C 须使用单次全人口核心查询，分级对照仅能增加结算等级")
             return
         if isinstance(holders, list):
             if (len(holders) != 2 or not all(isinstance(uid, str) for uid in holders)
@@ -1526,7 +1544,7 @@ def check_sample_bindings(placement, boards, current, errors):
             elif row.get("sectionId", section_id) != section_id:
                 errors.append(f"{path}：核心样本绑到了其他攻略")
             elif source_ids:
-                check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors)
+                check_core_query(row, scope, placement_window, source_ids, trait_tiers, path, errors, placement["records"])
             continue
         try:
             url = urlsplit(row.get("url") or "")

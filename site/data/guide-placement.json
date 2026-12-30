@@ -3994,7 +3994,10 @@
       "observedOn": "2026-12-29",
       "mean": 3.22,
       "topFourRate": 0.6928074245939675,
-      "winRate": 0.4139211136890951
+      "winRate": 0.4139211136890951,
+      "detailOnly": true,
+      "sampleLabel": "史密奇成型后",
+      "sampleNote": "只看史密奇已经上场、蒙多和崔斯特同场的对局。"
     },
     {
       "sectionId": "smeech-tf-mundo",
@@ -8734,7 +8737,8 @@
         "kind": "core",
         "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
         "coreRoster": [
-          "twisted-fate"
+          "twisted-fate",
+          "vladimir"
         ],
         "traitTiers": {
           "jazz": [
@@ -8746,27 +8750,29 @@
         "equippedCarry": "twisted-fate"
       },
       "roster": [
-        "twisted-fate"
+        "twisted-fate",
+        "vladimir"
       ],
-      "sampleScope": "全人口 · 2–4爵士乐 · 崔斯特至少1件装备 · 不限星级 · 无重复棋子",
+      "sampleScope": "全人口 · 2–4爵士乐 · 崔斯特至少1件装备、弗拉基米尔同场 · 不限星级 · 无重复棋子",
       "systemSample": true,
-      "games": 16326,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&unit=DA_TwistedFate19-1_.%2A_1%2CDA_TwistedFate19-1_.%2A_2%2CDA_TwistedFate19-1_.%2A_3&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 2862,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&unit=DA_TwistedFate19-1_.%2A_1%2CDA_TwistedFate19-1_.%2A_2%2CDA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        3709,
-        1958,
-        1667,
-        1658,
-        1676,
-        1805,
-        2004,
-        1849
+        688,
+        318,
+        273,
+        270,
+        297,
+        345,
+        368,
+        303
       ],
-      "observedOn": "2026-12-29",
-      "totalFinishes": 2632256,
-      "mean": 4.12152394952836,
-      "topFourRate": 0.5507779002817591,
-      "winRate": 0.2271836334680877
+      "observedOn": "2026-12-30",
+      "totalFinishes": 2858872,
+      "mean": 4.115303983228512,
+      "topFourRate": 0.5412299091544375,
+      "winRate": 0.24039133473095736,
+      "sampleNote": "只算崔斯特带装、弗拉基米尔在场的爵士乐阵容。包含升十的对局，停九表现看下方分级战绩。"
     },
     {
       "sectionId": "sample-block-1180",
@@ -8787,22 +8793,22 @@
         "vladimir"
       ],
       "sampleScope": "崔斯特、弗拉基米尔、史密奇、派克同场 · 不限结算人口、星级与装备 · 无重复棋子",
-      "games": 996,
+      "games": 1183,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        278,
-        148,
-        110,
-        111,
-        93,
-        96,
-        101,
-        59
+        330,
+        172,
+        142,
+        130,
+        105,
+        116,
+        114,
+        74
       ],
-      "observedOn": "2026-12-29",
+      "observedOn": "2026-12-30",
       "mean": 3.58,
-      "topFourRate": 0.6495983935742972,
-      "winRate": 0.2791164658634538,
+      "topFourRate": 0.6542688081149619,
+      "winRate": 0.2789518174133559,
       "sampleNote": "四名核心棋子都已上场，用于看后期成型表现。",
       "detailOnly": true,
       "sampleLabel": "四卡成型对照"
@@ -8832,25 +8838,25 @@
         "vladimir"
       ],
       "sampleScope": "崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 不限结算人口",
-      "games": 655,
+      "games": 783,
       "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        204,
-        108,
-        79,
-        72,
+        246,
+        132,
+        97,
+        88,
+        70,
+        60,
         63,
-        49,
-        59,
-        21
+        27
       ],
-      "observedOn": "2026-12-29",
+      "observedOn": "2026-12-30",
       "sampleNote": "只统计崔斯特带三件装备的对局，包含十级结算。",
       "detailOnly": true,
       "sampleLabel": "崔斯特三件对照",
-      "mean": 3.26,
-      "topFourRate": 0.7068702290076336,
-      "winRate": 0.3114503816793893
+      "mean": 3.22,
+      "topFourRate": 0.719029374201788,
+      "winRate": 0.31417624521072796
     },
     {
       "sectionId": "sample-block-1180",
@@ -8872,24 +8878,24 @@
       ],
       "population": 9,
       "sampleScope": "9级结算 · 固定棋盘名单 · 不限星级和装备 · 无重复棋子",
-      "games": 117,
+      "games": 143,
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Camille19-1&unit=DA_Galio19-1&unit=DA_Pyke19-1&unit=DA_Rell19-1&unit=DA_Samira19-1&unit=DA_Smeech19-1&unit=DA_Swain19-1&unit=DA_TwistedFate19-1&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "querySignature": "[9,[\"camille\",\"galio\",\"pyke\",\"rell\",\"samira\",\"smeech\",\"swain\",\"twisted-fate\",\"vladimir\"]]",
       "build": "6179554",
       "placementCounts": [
-        12,
-        9,
-        16,
-        14,
-        25,
-        22,
-        11,
-        8
+        15,
+        10,
+        21,
+        18,
+        26,
+        26,
+        15,
+        12
       ],
-      "observedOn": "2026-12-29",
-      "mean": 4.55,
-      "topFourRate": 0.4358974358974359,
-      "winRate": 0.10256410256410256
+      "observedOn": "2026-12-30",
+      "mean": 4.59,
+      "topFourRate": 0.44755244755244755,
+      "winRate": 0.1048951048951049
     },
     {
       "sectionId": "sample-block-1180",
@@ -8919,16 +8925,16 @@
       "placementCounts": [
         11,
         4,
-        1,
+        2,
         0,
-        1,
+        0,
         0,
         0,
         0
       ],
-      "observedOn": "2026-12-29",
-      "mean": 1.59,
-      "topFourRate": 0.9411764705882353,
+      "observedOn": "2026-12-30",
+      "mean": 1.47,
+      "topFourRate": 1.0,
       "winRate": 0.6470588235294118
     },
     {
@@ -9044,7 +9050,10 @@
       "observedOn": "2026-12-29",
       "mean": 2.46,
       "topFourRate": 0.8141741623010774,
-      "winRate": 0.5482850647425126
+      "winRate": 0.5482850647425126,
+      "detailOnly": true,
+      "sampleLabel": "琴女、史密奇同场",
+      "sampleNote": "只看开出三合奏、娑娜和史密奇都已上场的对局。未解锁的对局没有计入。"
     },
     {
       "sectionId": "sample-block-0327",
@@ -10538,7 +10547,10 @@
       "observedOn": "2026-12-29",
       "mean": 2.95,
       "topFourRate": 0.7739130434782608,
-      "winRate": 0.3289855072463768
+      "winRate": 0.3289855072463768,
+      "detailOnly": true,
+      "sampleLabel": "史密奇成型后",
+      "sampleNote": "只看薇恩、约里克、崔斯特和史密奇都在场的对局。"
     },
     {
       "sectionId": "jazz-demon-vayne",
@@ -11822,17 +11834,17 @@
         "teamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
         "population": 9,
         "coreRoster": [
-          "pyke",
-          "smeech",
           "twisted-fate",
           "vladimir"
         ],
-        "units": [
-          {
-            "unitId": "twisted-fate",
-            "items": 3
-          }
-        ]
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
+        },
+        "equippedCarry": "twisted-fate"
       },
       "roster": [
         "camille",
@@ -11846,26 +11858,26 @@
         "vladimir"
       ],
       "population": 9,
-      "sampleScope": "9级结算 · 崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 无重复棋子",
-      "sampleNote": "核心分层：9级结算崔斯特三件 + 弗拉基米尔、史密奇、派克（不含十级天胡局）",
+      "sampleScope": "9级结算 · 2–4爵士乐 · 崔斯特至少1件装备、弗拉基米尔同场 · 不限星级 · 无重复棋子",
+      "sampleNote": "只看九级结算，已升十的对局另列。",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 345,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 1573,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=9&duplicate_unit_count=0&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&unit=DA_TwistedFate19-1_.%2A_1%2CDA_TwistedFate19-1_.%2A_2%2CDA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        45,
-        36,
-        49,
-        48,
-        51,
-        42,
-        55,
-        19
+        134,
+        120,
+        170,
+        197,
+        228,
+        264,
+        272,
+        188
       ],
-      "observedOn": "2026-12-29",
-      "mean": 4.35,
-      "topFourRate": 0.5159420289855072,
-      "winRate": 0.13043478260869565
+      "observedOn": "2026-12-30",
+      "mean": 4.96,
+      "topFourRate": 0.3947870311506675,
+      "winRate": 0.08518753973299428
     },
     {
       "sectionId": "sample-block-1180",
@@ -11874,17 +11886,17 @@
         "teamId": "74823877-3731-4b5b-8271-3d48df5ea911",
         "population": 10,
         "coreRoster": [
-          "pyke",
-          "smeech",
           "twisted-fate",
           "vladimir"
         ],
-        "units": [
-          {
-            "unitId": "twisted-fate",
-            "items": 3
-          }
-        ]
+        "traitTiers": {
+          "jazz": [
+            "DA_Jazz19_1",
+            "DA_Jazz19_2",
+            "DA_Jazz19_3"
+          ]
+        },
+        "equippedCarry": "twisted-fate"
       },
       "roster": [
         "camille",
@@ -11899,26 +11911,26 @@
         "vladimir"
       ],
       "population": 10,
-      "sampleScope": "10级结算 · 崔斯特三格装备 · 弗拉基米尔、史密奇、派克同场 · 无重复棋子",
-      "sampleNote": "核心分层：10级结算崔斯特三件 + 弗拉基米尔、史密奇、派克（拉十上限局）",
+      "sampleScope": "10级结算 · 2–4爵士乐 · 崔斯特至少1件装备、弗拉基米尔同场 · 不限星级 · 无重复棋子",
+      "sampleNote": "只看升十后结算的对局，不能据此判断升十能提升多少名次。",
       "detailOnly": true,
       "promotionCore": true,
-      "games": 310,
-      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=10&duplicate_unit_count=0&unit=DA_Pyke19-1&unit=DA_Smeech19-1&unit=DA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
+      "games": 985,
+      "url": "https://www.metatft.com/explorer?tab=units&set=TFTSet19&level=10&duplicate_unit_count=0&trait=DA_Jazz19_1%2CDA_Jazz19_2%2CDA_Jazz19_3&unit=DA_TwistedFate19-1_.%2A_1%2CDA_TwistedFate19-1_.%2A_2%2CDA_TwistedFate19-1_.%2A_3&unit=DA_Vladimir19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        159,
-        72,
-        30,
-        24,
-        12,
-        7,
-        4,
-        2
+        551,
+        196,
+        99,
+        59,
+        29,
+        29,
+        16,
+        6
       ],
-      "observedOn": "2026-12-29",
-      "mean": 2.05,
-      "topFourRate": 0.9193548387096774,
-      "winRate": 0.5129032258064516
+      "observedOn": "2026-12-30",
+      "mean": 1.98,
+      "topFourRate": 0.9187817258883249,
+      "winRate": 0.5593908629441624
     },
     {
       "sectionId": "bodyguard-jax-seraphine",
@@ -13955,7 +13967,10 @@
       "observedOn": "2026-12-29",
       "mean": 2.69,
       "topFourRate": 0.7853403141361257,
-      "winRate": 0.4712041884816754
+      "winRate": 0.4712041884816754,
+      "detailOnly": true,
+      "sampleLabel": "补琴女后",
+      "sampleNote": "只看已经补上娑娜的成型对局。"
     },
     {
       "sectionId": "true-damage-akali",
@@ -14633,7 +14648,7 @@
       "winRate": 0.0
     },
     {
-      "sectionId": "jazz-xayah",
+      "sectionId": "sample-block-0214",
       "conditions": {
         "kind": "full",
         "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
@@ -14656,20 +14671,20 @@
         2,
         1,
         1,
-        15,
-        23,
-        48,
-        52,
-        40
+        17,
+        24,
+        53,
+        50,
+        46
       ],
-      "games": 182,
-      "observedOn": "2026-12-29",
-      "mean": 6.34,
-      "topFourRate": 0.1043956043956044,
-      "winRate": 0.01098901098901099
+      "games": 194,
+      "observedOn": "2026-12-30",
+      "mean": 6.35,
+      "topFourRate": 0.10824742268041238,
+      "winRate": 0.010309278350515464
     },
     {
-      "sectionId": "jazz-xayah",
+      "sectionId": "sample-block-0214",
       "conditions": {
         "kind": "full",
         "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",
@@ -14690,20 +14705,20 @@
       "sampleScope": "固定名单 · 不限星级与装备 · 无重复棋子 · 纹章与人口装不限",
       "url": "https://www.metatft.com/explorer?tab=comps&set=TFTSet19&level=9&duplicate_unit_count=0&unit=DA_Xayah19-1&unit=DA_Wukong19-1&unit=DA_Galio19-1&unit=DA_Lucian19-1&unit=DA_Yone19-1&unit=DA_Illaoi19-1&unit=DA_Yuumi19-1&unit=DA_Smeech19-1&unit=DA_Rell19-1&queue=1100&patch=19.2&b_patch=b&days=30&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER",
       "placementCounts": [
-        101,
-        205,
-        232,
-        218,
-        159,
-        114,
-        64,
-        32
+        118,
+        226,
+        260,
+        223,
+        173,
+        125,
+        69,
+        37
       ],
-      "games": 1125,
-      "observedOn": "2026-12-29",
-      "mean": 3.79,
-      "topFourRate": 0.672,
-      "winRate": 0.08977777777777778
+      "games": 1231,
+      "observedOn": "2026-12-30",
+      "mean": 3.77,
+      "topFourRate": 0.6718115353371243,
+      "winRate": 0.0958570268074736
     },
     {
       "sectionId": "sample-block-0214",
@@ -14743,7 +14758,7 @@
       "winRate": 0.125
     },
     {
-      "sectionId": "jazz-xayah",
+      "sectionId": "sample-block-0214",
       "conditions": {
         "kind": "core",
         "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
@@ -14788,7 +14803,7 @@
       "winRate": 0.1353829557713053
     },
     {
-      "sectionId": "jazz-xayah",
+      "sectionId": "sample-block-0214",
       "conditions": {
         "kind": "core",
         "teamId": "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
@@ -14835,7 +14850,7 @@
       "winRate": 0.0125
     },
     {
-      "sectionId": "jazz-xayah",
+      "sectionId": "sample-block-0214",
       "conditions": {
         "kind": "core",
         "teamId": "d8a93948-f865-4f52-95e7-5e9d62286dbd",

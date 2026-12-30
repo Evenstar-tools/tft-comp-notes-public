@@ -8,6 +8,8 @@
 export const GUIDE_SECTION_IDS = {
   /** 四古典烬 */
   classicalJhin: "sample-block-0051",
+  /** 四国风霞 */
+  guofengXayah: "sample-block-0214",
   /** 五杀天使 */
   pentakillKayle: "sample-block-0219",
   /** 四保镖烈娜塔 */
@@ -53,7 +55,17 @@ export const AD_GRAVES_BOARD_IDS = [
   "00000000-0000-4000-8000-000000001262",
 ] as const;
 
+export const JAZZ_XAYAH_BOARD_IDS = [
+  "c0a97a32-a345-41f5-b26e-b8b201b0e21f",
+  "d8a93948-f865-4f52-95e7-5e9d62286dbd",
+] as const;
+
 export const guideBoardMoves = [
+  {
+    from: "jazz-xayah",
+    to: GUIDE_SECTION_IDS.guofengXayah,
+    teamIds: JAZZ_XAYAH_BOARD_IDS,
+  },
   {
     from: GUIDE_SECTION_IDS.pentakillKayle,
     to: "pentakill-mordekaiser",

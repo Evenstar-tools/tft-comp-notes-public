@@ -1,9 +1,10 @@
 import type { Section } from "./document";
 import { sectionTeams } from "./document-flow.ts";
-import { AD_GRAVES_BOARD_IDS, DRAVEN_VIEGO_BOARD_ID, GUIDE_SECTION_IDS, guideBoardMoves, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
+import { AD_GRAVES_BOARD_IDS, DRAVEN_VIEGO_BOARD_ID, GUIDE_SECTION_IDS, guideBoardMoves, JAZZ_XAYAH_BOARD_IDS, PYKE_GRAVES_BOARD_ID } from "./guide-identities.ts";
 import { boardPublicSlugFor, canonicalGuidePath, guidePublicSlug, resolveBoardTeamId, resolveBoardTeamIdFor, resolveGuideSectionId } from "./guide-slugs.ts";
 
 const [adGraves, adGravesTwistedFate] = AD_GRAVES_BOARD_IDS;
+const [jazzXayah, jazzXayahSmeech] = JAZZ_XAYAH_BOARD_IDS;
 
 const legacyGuideRedirects: Record<string, { sectionId: string; teamId: string; teams?: Record<string, string> }> = {
   "sample-block-1055": {
@@ -33,6 +34,11 @@ const legacyGuideRedirects: Record<string, { sectionId: string; teamId: string; 
     sectionId: GUIDE_SECTION_IDS.oceanGraves,
     teamId: adGraves,
     teams: { [PYKE_GRAVES_BOARD_ID]: PYKE_GRAVES_BOARD_ID, [adGraves]: adGraves, [adGravesTwistedFate]: adGravesTwistedFate },
+  },
+  "jazz-xayah": {
+    sectionId: GUIDE_SECTION_IDS.guofengXayah,
+    teamId: jazzXayah,
+    teams: { lv8: jazzXayah, "lv9-smeech": jazzXayahSmeech, [jazzXayah]: jazzXayah, [jazzXayahSmeech]: jazzXayahSmeech },
   },
   "swiftstriker-locke": {
     sectionId: GUIDE_SECTION_IDS.pentakillKayle,
