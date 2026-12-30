@@ -52,6 +52,7 @@
 .pilot .choice-help small {white-space:nowrap; font-size:12px;}
 .pilot .library p {grid-column:1/-1;font-size:14px;color:var(--muted);padding-block:20px;}
 .pilot .guide-fields {display:grid;gap:12px;max-height:clamp(380px,calc(100dvh - 270px),625px);overflow:auto;scrollbar-width:thin;padding-right:7px; }
+.pilot .guide-fields.guide-new {gap:9px;max-height:clamp(380px,calc(100dvh - 260px),740px)}
 .pilot .guide-fields label {display:block;font-size:14px;font-weight:600; }
 .pilot .guide-fields small {margin-left:10px;}
 .pilot .guide-fields textarea {display:block;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;resize:vertical;min-height:65px;padding:8px 10px;margin-top:5px;width:100%;font:400 14px/1.55 system-ui; }
@@ -140,5 +141,5 @@
  .pilot .filter-picks button {font-size:12px;padding:6px 4px;}
  .pilot .library {max-height:310px;grid-template-columns:repeat(4,minmax(0,1fr));}
  .pilot .inspect h2 {font-size:16px;}
- .pilot .guide-fields {max-height:none;}
+ .pilot .guide-fields,.pilot .guide-fields.guide-new {max-height:none;}
 }

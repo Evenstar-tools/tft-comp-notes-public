@@ -1,6 +1,7 @@
 import { authorDigest, body, json } from "../pilot/admin.mjs";
 import { Problem } from "../pilot/storage.mjs";
 import { authorDraftList, authorDraftState, createAuthorDraft, saveAuthorDraft } from "./contributions.mjs";
+import { drain } from "./sample.mjs";
 
 // Only the owner can issue or revoke a credential. Plaintext is returned once.
 export async function authorsRoute(req, env) {
@@ -38,15 +39,15 @@ export async function authorsRoute(req, env) {
   return json({ id, name, code, created });
 }
 
-// A writer never falls through to the owner handler. No reads of the owner's
-// feed, inbox, review list, editor history, collection job, or live boards.
-export async function writerRoute(req, env, user, source) {
+// Writers only work on their own records. Never fall through to the owner's
+// home settings, inbox, draft history, or credentials.
+export async function writerRoute(req, env, user, source, ctx) {
   const { pathname } = new URL(req.url);
   const writable = env.WRITES_DISABLED !== "1";
   const config = () => source(env, "authoring");
-  const writeConfig = async () => {
-    const [base, index] = await Promise.all([config(), source(env, "index")]);
-    return { ...base, index };
+  const writeConfig = async (publish = false) => {
+    const [base, index, meta] = await Promise.all([config(), source(env, "index"), publish ? source(env, "cohort") : null]);
+    return { ...base, index, meta };
   };
   const db = env.DB;
   if (req.method === "GET" && pathname === "/api/boards")
@@ -58,7 +59,12 @@ export async function writerRoute(req, env, user, source) {
     const state = await authorDraftState(db, user, match[2], await config());
     return json({ ...state, csrf: user.csrf, guest: env.GUEST_ORIGIN, writable: writable && !state.submitted });
   }
-  if (match?.[1] === "save" && req.method === "POST" && writable)
-    return json(await saveAuthorDraft(db, user, match[2], await body(req), await writeConfig()));
+  if (match?.[1] === "save" && req.method === "POST" && writable) {
+    const input = await body(req);
+    const settings = input?.action === "publish" ? await writeConfig(true) : await config();
+    const result = await saveAuthorDraft(db, user, match[2], input, settings);
+    if (result.queued) ctx.waitUntil(drain(db, match[2]));
+    return json(result);
+  }
   throw new Problem(403, "作者只能管理自己的稿件。");
 }

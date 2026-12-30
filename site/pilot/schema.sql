@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS author_drafts (
   PRIMARY KEY(author,edition,id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS author_handoff ON author_drafts(edition,id) WHERE submitted IS NOT NULL;
+CREATE TABLE IF NOT EXISTS author_publications (
+  edition TEXT NOT NULL, id TEXT NOT NULL, author TEXT NOT NULL,
+  base INTEGER NOT NULL CHECK(base > 0), draft INTEGER NOT NULL CHECK(draft IN (0,1)),
+  published INTEGER NOT NULL,
+  PRIMARY KEY(edition,id)
+);
 CREATE TABLE IF NOT EXISTS collection (id TEXT PRIMARY KEY, edition TEXT NOT NULL, rev INTEGER NOT NULL, query TEXT NOT NULL, due INTEGER NOT NULL, attempt INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS collection_due ON collection(due);
 CREATE TABLE IF NOT EXISTS owner_topics (

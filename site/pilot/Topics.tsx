@@ -166,10 +166,10 @@ export function ReleasePreview({state,sheet,changes,close,publish,writer}:{
   state:Snapshot;sheet:Sheet;changes:string[];close:()=>void;publish:()=>void;
 }){
   const {board}=state;
-  return <Panel title={writer?"交稿预览":"发布预览"} busy={false} dirty={false} close={close} footer={<>
-    <span>{writer?"只交站主审核，提交后只读":"只发布棋盘和攻略文案"}</span>
+  return <Panel title="发布预览" busy={false} dirty={false} close={close} footer={<>
+    <span>{writer?"确认后，玩家就能看到这版攻略。":"只发布棋盘和攻略文案"}</span>
     <button className="btn secondary" onClick={close}>返回编辑</button>
-    <button className="btn primary" onClick={publish}><Send/>{writer?"确认交稿":"确认发布"}</button>
+    <button className="btn primary" onClick={publish}><Send/>确认发布</button>
   </>}>
     <div className={"release-copy"+(board.created?" release-new":"")}>
       <h2>{sheet.copy.p_title||board.title} · {sheet.copy.p_board||board.team.name}</h2>

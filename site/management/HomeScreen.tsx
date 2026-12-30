@@ -1,6 +1,6 @@
 import {useRef,useState,useEffect,useMemo, type ComponentProps} from "react";
 import {createRoot} from "react-dom/client";
-import {ArrowLeft,BookOpen,Check,Eye,FilePlus2,History,Inbox,Plus,Undo2,LogOut,Pencil} from "lucide-react";
+import {ArrowLeft,BookOpen,Check,Eye,FilePlus2,History,Inbox,Plus,Undo2,LogOut,Pencil,Users} from "lucide-react";
 import {GuideList, type HomeWorkspace} from "@/components/GuideList";
 import {RecommendationPlacement} from "@/components/RecommendationPlacement";
 import {parseGuideFilters} from "@/domain/guide-reading";
@@ -19,7 +19,7 @@ type State={fields: HomeFields; draft:boolean; revision:number; versions:Entry[]
 type Projection=Pick<ComponentProps<typeof GuideList>,"index"|"template"|"patch"> & Pick<HomeWorkspace,"family"|"core">;
 type Feed=HomeWorkspace["releases"];
 type Desk="topics"|"guides"|"new"|"review";
-const deskNames={review:"收稿与查数",topics:"选题箱",guides:"攻略管理",new:"新建攻略"};
+const deskNames={review:"作者与战绩",topics:"选题箱",guides:"攻略管理",new:"新建攻略"};
 const key=(value:unknown)=>JSON.stringify(value);
 const message=(error:unknown)=>error instanceof Error?error.message:"读取失败，请重试。";
 const here=()=>new URLSearchParams(location.search);
@@ -185,6 +185,7 @@ function Workspace({api,state:initial,live,model}:{api:Request;state:State;live:
       <nav aria-label="站主管理" className="workspace-desk">
         <button disabled={busy} onClick={()=>goToDesk("topics")}><Inbox/>选题箱</button>
         <button disabled={busy} onClick={()=>goToDesk("guides")}><BookOpen/>攻略管理</button>
+        <button disabled={busy} onClick={()=>goToDesk("review")}><Users/>作者与战绩</button>
         {state.writable&&<button disabled={busy} onClick={()=>goToDesk("new")}><FilePlus2/>新建攻略</button>}
       </nav>
       <nav aria-label="首页操作" className="workspace-actions">

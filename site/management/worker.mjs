@@ -72,7 +72,7 @@ async function route(req,env,ctx) {
   const auth=await authenticate(search?new Request(url.origin+"/api/search",{headers:req.headers}):req,env,true);
   if(auth instanceof Response)return auth;
   const {user}=auth;
-  if(user.authorId)return writerRoute(req,env,user,source);
+  if(user.authorId)return writerRoute(req,env,user,source,ctx);
   if(path==="/api/authors")return authorsRoute(req,env);
   if(path==="/api/research" && req.method==="GET"){
     const [config,meta]=await Promise.all([source(env,"authoring"),source(env,"cohort")]);
@@ -121,8 +121,10 @@ async function route(req,env,ctx) {
     const [custom,index,handed]=await Promise.all([createdList(env.DB),source(env,"index"),
       env.DB.prepare(`SELECT d.id, a.name, d.submitted,
         (SELECT json_group_array(json_extract(u.value,'$.unitId')) FROM json_each(d.sheet,'$.pieces') u) AS roster
-        FROM author_drafts d JOIN authors a ON a.id=d.author WHERE d.edition=? AND d.submitted IS NOT NULL`)
-        .bind(authoredEdition).all()]);
+        FROM author_drafts d JOIN authors a ON a.id=d.author WHERE d.edition=? AND d.submitted IS NOT NULL
+        UNION ALL
+        SELECT p.id, a.name, p.published, '[]' FROM author_publications p JOIN authors a ON a.id=p.author WHERE p.edition=?`)
+        .bind(authoredEdition,authoredEdition).all()]);
     const writers=new Map(handed.results.map(r=>[r.id,{author:r.name,received:r.submitted,roster:JSON.parse(r.roster)}]));
     const edits=await env.DB.prepare(`SELECT e.scope,e.action,e.layout FROM edits e
       JOIN (SELECT scope,MAX(rev) AS rev FROM edits WHERE scope LIKE 's19-live/%/%/%' GROUP BY scope) h

@@ -1,9 +1,13 @@
-.writer-page{width:min(1020px,calc(100% - 40px));margin:clamp(26px,5vh,60px) auto}
+.pilot .writer-page{width:min(1020px,calc(100% - 40px));margin:clamp(26px,5vh,60px) auto}
 .writer-page section{margin-top:30px}
 .writer-top,.writer-form,.writer-tabs,.writer-buttons{display:flex;align-items:center;gap:10px}
 .writer-top h1,.writer-codes .writer-form input{flex:1;min-width:0}
 .writer-top h1{min-width:4em}
 .writer-top,.writer-buttons{flex-wrap:wrap}
+.writer-empty{text-align:center;padding:clamp(24px,5vh,56px) 8px}
+.pilot .writer-empty>svg{width:28px;height:28px;color:var(--accent)}
+.pilot .writer-empty h2{justify-content:center;margin:10px 0 6px}
+.pilot .writer-empty p{margin:0 auto 18px;line-height:1.65;color:var(--muted)}
 .writer-area .writer-welcome{padding:clamp(26px,6vw,64px) 16px;border-block:1px solid var(--line);text-align:center}
 .writer-area .writer-welcome h2{justify-content:center;margin:8px auto}
 .pilot .writer-welcome>svg{color:var(--accent);height:32px;width:32px}
@@ -19,7 +23,8 @@
 .pilot a.writer-row:hover,.pilot button.writer-row:not(.board-hex):hover{background:var(--bg)}
 .writer-tabs{gap:16px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .pilot .writer-tabs button:not(.board-hex){background:transparent;border:0;border-radius:0;padding:10px 3px;min-height:42px;color:var(--muted)}
-.pilot .writer-tabs button[aria-pressed=true]:not(.board-hex){border-bottom:2px solid var(--accent);color:var(--accent)}
+.pilot .writer-tabs button[aria-pressed=true]:not(.board-hex){border-bottom:2px solid var(--accent);color:var(--accent);font-weight:650}
+.pilot .review-desk .writer-tabs button[aria-pressed=true]:not(.board-hex){background:transparent;border:0;border-bottom:2px solid var(--accent)}
 .pilot .writer-tabs .writer-refresh{margin-left:auto;min-width:38px}
 .writer-codes .issued{background:var(--bg);padding:14px;border-radius:10px;overflow-wrap:anywhere}
 .writer-codes .issued p{margin:6px 0 12px}
@@ -29,27 +34,31 @@
 .pilot .board-summary{flex-wrap:wrap;gap:8px}
 .pilot .board-summary>p{flex:1 1 auto}
 @media(max-width:540px){
-  .writer-page{width:calc(100% - 24px)}
+  .pilot .writer-page{width:calc(100% - 24px)}
   .writer-top h1{flex-basis:100%}
   .writer-tabs{gap:6px;flex-wrap:wrap}
   .pilot .writer-tabs button:not(.board-hex){font-size:14px;padding:9px 2px}
   .pilot .writer-tabs .writer-refresh{min-width:28px}
   .writer-codes .writer-form input{min-width:100%}
-  .writer-codes .writer-row,.review-desk .writer-row{flex-wrap:wrap}
+  .pilot .writer-row,.pilot button.writer-row:not(.board-hex){flex-wrap:wrap}
+  .pilot .writer-row>span{width:100%}
+  .pilot .writer-row .topic-units{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 3px}
+  .pilot .writer-row .topic-units:has(> :nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pilot .writer-row .topic-units>span{width:auto}
   .pilot .review-desk footer{flex-wrap:wrap}
   .writer-codes .writer-buttons{width:100%}
   .pilot .writer-row,.pilot button.writer-row:not(.board-hex){gap:8px}
 }
-.pilot .review-desk .writer-row .topic-units{margin-top:6px;align-items:start;gap:6px}
-.pilot .review-desk .writer-row .topic-units>span{overflow-wrap:anywhere;white-space:normal}
+.pilot .writer-row .topic-units{margin-block:6px;align-items:start;gap:6px}
+.pilot .writer-row .topic-units>span{overflow-wrap:anywhere;white-space:normal}
 .pilot .board-picker .writer-name{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .pilot .release-new .draft-formation{width:min(100%,466px);align-self:center}
 .pilot .release-new .read-board{width:100%;padding:9px;margin:0}
 .pilot .release-new{padding:10px 0;gap:12px}
 .pilot .release-new>small{color:var(--muted)}
 @media(max-width:760px){
-  .pilot .review-desk .writer-row .topic-units>span{width:46px}
-  .pilot .review-desk .writer-row .topic-units img{width:38px;height:38px}
+  .pilot .writer-row .topic-units>span{width:46px}
+  .pilot .writer-row .topic-units img{width:38px;height:38px}
   .pilot .release-new{padding:0}
   .pilot .board-picker .writer-name{flex:1 1 100px}
 }

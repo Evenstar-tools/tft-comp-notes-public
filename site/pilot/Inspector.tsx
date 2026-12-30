@@ -88,12 +88,12 @@ export function Inspector({ writer, fields=paragraphs, sheet, choice, active, on
     }}>{tab==="历史"&&<History/>}{tab}</button>)}</div>;
   return <div className="inspect">{tabs}
     {active==="历史" ? history : <fieldset disabled={blocked}>
-      {active==="攻略文案" ? <div className="guide-fields">
-        <label>{noteLabel} <small>当前棋盘</small>
+      {active==="攻略文案" ? <div className={fields.p_title?"guide-fields guide-new":"guide-fields"}>
+        <label>{noteLabel} <small>{fields.p_title?"发布必填":"当前棋盘"}</small>
           <textarea aria-label={noteLabel} maxLength={300} rows={2} value={sheet.notes} onChange={e=>onChange({...sheet,notes:e.target.value})}/>
         </label>
-        <p>{fields.p_title?"本盘说明与开局必填，运营和装备段落可留空。":"下方段落由本篇攻略的各变阵共用"}</p>
-        {Object.keys(fields).map(k=><label key={k}>{fields[k][1]}
+        {!fields.p_title&&<p>下方段落由本篇攻略的各变阵共用</p>}
+        {Object.keys(fields).map(k=><label key={k}>{fields[k][1]}{k==="p_open"&&<small>发布必填</small>}
           <textarea aria-label={fields[k][1]} maxLength={k==="p_title"?42:k==="p_board"?24:300} rows={k==="p_title"||k==="p_board"?1:k==="step3"?4:3} value={sheet.copy[k]}
             onChange={e=>onChange({...sheet,copy:{...sheet.copy,[k]:e.target.value}})} />
         </label>)}

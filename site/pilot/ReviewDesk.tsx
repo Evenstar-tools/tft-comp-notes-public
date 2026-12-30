@@ -22,11 +22,21 @@ const describe=(e:unknown)=>e instanceof Error?e.message:"读取失败，请重�
 const when=(ms?:number|null)=>ms?new Date(ms).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"";
 const pct=(rate:number)=>(rate*100).toLocaleString("zh-CN",{maximumFractionDigits:2})+"%";
 
+const byName=new Map([...unitMap.values()].map(u=>[u.name,u]));
+function HeroLine({units}:{units:string[]}){
+  return <span className="topic-units">{units.map((id,i)=>{
+    const u=unitMap.get(id)??byName.get(id);
+    return <span key={id+"-"+i}>{u&&<img src={u.image} alt="" loading="lazy"/>}{u?.name??id}</span>;
+  })}</span>;
+}
+
 export function WriterHome({session,boards,request,reload}:{
   session:AuthorSession;boards:BoardInfo[];request:Request;reload:()=>Promise<BoardInfo[]>
 }){
   const [writing,start]=useState(false), [error,fail]=useState(""), [busy,wait]=useState(false);
-  const drafts=boards.filter(b=>!b.submitted),sent=boards.filter(b=>b.submitted);
+  const drafts=boards.filter(b=>!b.submitted&&b.unpublished);
+  const published=boards.filter(b=>!b.submitted&&!b.unpublished);
+  const sent=boards.filter(b=>b.submitted);
   async function action(exit=false){
     wait(true);fail("");
     try{if(exit){await request("logout",{});location.replace("/")}else await reload()}
@@ -44,13 +54,15 @@ export function WriterHome({session,boards,request,reload}:{
       {error&&<p role="alert" className="issue">{error} <a href="/">重新登录</a></p>}
       {!boards.length?<section className="writer-welcome"><BookOpen/><h2>写第一篇攻略</h2>
         <p>手写可以先选英雄，再摆棋盘。已有 AI 起稿文件，选「导入 AI 草稿」。</p>
-        <p>草稿仅自己可见。交稿后由站主审核、查数和发布。</p></section>:
-        [drafts,sent].map((rows,i)=>!!rows.length&&<section key={i}>
-          <h2>{i?"已交稿":"继续写"} · {rows.length}</h2>
-          {!!i&&<p>这里保留交稿时的版本。站主后续的调整和发布状态不会同步到这份存档。</p>}
+        <p>草稿只有你能看。确认发布后，玩家就能看到这篇攻略。</p></section>:
+        [drafts,published,sent].map((rows,i)=>!!rows.length&&<section key={i}>
+          <h2>{["草稿","已发布","旧投稿"][i]} · {rows.length}</h2>
+          {i===2&&<p>旧投稿由站主接收，这里保留交稿时的版本。</p>}
           {rows.map(b=><a key={b.id} href={b.href} className="writer-row">
-            <span><strong>{b.title}</strong><small>{b.name} · {b.heroes}</small></span>
-            <b>{i?"看原稿":"继续编辑"} <ArrowRight/></b></a>)}
+            <span><strong>{b.title} · {b.name}</strong>
+              {i===1&&b.draft&&<b>有未发布的修改</b>}
+              {b.roster?.length?<HeroLine units={b.roster}/>:<small>{b.heroes}</small>}</span>
+            <b>{i===2?"看原稿":i===0||b.draft?"继续编辑":"修改攻略"} <ArrowRight/></b></a>)}
         </section>)}
     </main>
   </div>;
@@ -69,7 +81,7 @@ function AuthorCodes({request,writable}:{request:Request;writable:boolean}){
   async function setCode(action:"issue"|"revoke"|"rotate",p?:Person){
     if(busy||!writable)return;
     if(p&&!confirm(action==="rotate"?"为「"+p.name+"」换新口令？旧口令和已登录的会话都会失效，私稿保留。":
-      "停用「"+p.name+"」？该作者将无法登录和打开未交稿件。换口令请用「换口令」。已交稿件保留。"))return;
+      "停用「"+p.name+"」？该作者将无法登录和打开未交稿件。换口令请用「换口令」。已发布的攻略会保留。"))return;
     fail("");lock(true);
     try{
       const result=await request("authors",{action,...p?{id:p.id}:{name:name.trim()}});
@@ -79,7 +91,7 @@ function AuthorCodes({request,writable}:{request:Request;writable:boolean}){
     finally{lock(false)}
   }
   return <section className="writer-codes">
-    <p>每人一份口令，只能写自己的稿件。交稿后你可以审核和发布。</p>
+    <p>每人一份口令。作者能直接发布和修改自己的攻略，不能改别人的稿件或首页。</p>
     {issued?<div className="issued">
       <strong>{issued.name} 的作者口令仅显示这一次</strong>
       <p>只交给这位作者，登录地址为 {location.origin}/</p>
@@ -126,42 +138,42 @@ export function ReviewDesk({request,writable,close,open}:{
     }).catch(e=>{if(active)fail(describe(e))});
     return ()=>{active=false};
   },[mode,round]);
-  const pending=(boards??[]).filter(b=>b.author&&b.unpublished).sort((a,b)=>(b.received??0)-(a.received??0));
+  const articles=(boards??[]).filter(b=>b.author).sort((a,b)=>Number(!!b.unpublished)-Number(!!a.unpublished)||(b.received??0)-(a.received??0));
   const reports=rows?.filter(r=>r.status!=="unpublished");
   const verified=reports?.filter(r=>r.roster.length&&r.patch)||[];
-  return <Panel title="收稿与查数" className="review-desk" busy={false} dirty={false} close={close} footer={
+  return <Panel title="作者与战绩" className="review-desk" busy={false} dirty={false} close={close} footer={
     mode==="战绩"&&verified.length?<><span>只导出已核对版本的公开名单与战绩</span>
       <button className="btn secondary" onClick={()=>reportText(verified)}><Download/>导出给 AI 巡查</button></>:null
   }>
-    <nav aria-label="收稿与查数" className="writer-tabs">
+    <nav aria-label="作者与战绩" className="writer-tabs">
       {(["稿件","战绩","作者"] as const).map((m,i)=><button key={m} aria-pressed={mode===m} onClick={()=>show(m)}>
-        {["待审核","新稿战绩","作者口令"][i]}</button>)}
+        {["作者攻略","新稿战绩","作者口令"][i]}</button>)}
       {mode!=="作者"&&<button className="writer-refresh" onClick={()=>refresh(i=>i+1)} aria-label="刷新列表"><RefreshCw/></button>}
     </nav>
     {mode==="作者"?<AuthorCodes request={request} writable={writable}/>:
       error?<p role="alert" className="issue">{error} <button onClick={()=>refresh(i=>i+1)}>重试</button></p>:
       !boards?<p role="status">读取中…</p>:mode==="稿件"?
-      <section>{pending.length?<><p>{pending.length} 篇待审核。检查站位、装备和运营后，再预览发布。</p>
-        {pending.map(b=><button key={b.id} className="writer-row" onClick={()=>open(b)}>
+      <section>{articles.length?<>{articles.map(b=><button key={b.id} className="writer-row" onClick={()=>open(b)}>
           <span><strong>{b.title} · {b.name}</strong>
-            <small>{b.author} · {when(b.received)} 交稿</small>
-            {b.roster?.length?<span className="topic-units">{b.roster.map(id=>{
-              const u=unitMap.get(id);
-              return <span key={id}>{u&&<img src={u.image} alt=""/>}{u?.name??id}</span>;
-            })}</span>:<small>{b.heroes}</small>}</span>
-          <b>审稿 <ArrowRight/></b></button>)}</>:<p>暂无待审核稿件。作者交稿后会出现在这里，未提交的草稿只有作者能看。</p>}</section>:
-      <section>{reports?.length?<><p>仅看管理站新建并发布的攻略。按结算名单查数，关联到哪套体系需另行核对。</p>
+            <small>{b.author} · {b.unpublished?"待审核":b.draft?"已发布 · 另有站主草稿":"已发布"}{b.received?" · "+when(b.received):""}</small>
+            {b.roster?.length?<HeroLine units={b.roster}/>:<small>{b.heroes}</small>}</span>
+          <b>{b.unpublished?"审核旧稿":"查看攻略"} <ArrowRight/></b></button>)}</>:<div className="writer-empty">
+          <BookOpen/><h2>还没有作者发布攻略</h2>
+          <p>给作者一份独立口令，发布后就能在这里看棋盘。私稿仅作者可见。</p>
+          <button className="btn secondary" onClick={()=>show("作者")}>管理作者口令</button>
+        </div>}</section>:
+      <section>{reports?.length?<><p>按已发布的棋盘查战绩。每个变阵分开统计。</p>
         {reports.map(r=>{
           const b=boards.find(b=>b.id===r.id);
           return <div className="writer-row" key={r.id}><span>
             <strong>{r.title} · {r.name}</strong>
-            <small>{[r.patch,r.level&&r.level+" 人口",...r.roster].filter(Boolean).join(" · ")}</small>
+            {!!r.roster.length&&<HeroLine units={r.roster}/>}
             <b>{labels[r.status]}{r.games!==null&&r.games>0?" · "+r.games+" 场":""}
               {r.mean!==null&&" · 均名 "+r.mean.toFixed(2)}
               {r.top4Rate!==null&&" · 前四 "+pct(r.top4Rate)}
               {r.winRate!==null&&" · 登顶 "+pct(r.winRate)}</b>
-            {r.sampledAt&&<small>采集于 {when(r.sampledAt)}（北京时间）</small>}
-            {r.status==="empty"&&<small>先核对名单和必备装，保留空结果，避免套用其他变阵的战绩。</small>}
+            <small>{[r.patch,r.level&&r.level+" 人口",r.sampledAt&&when(r.sampledAt)+" 采集（北京时间）"].filter(Boolean).join(" · ")}</small>
+            {r.status==="empty"&&<small>核对名单和必备装。这个条件下还没有匹配对局。</small>}
             {r.status==="retry"&&<small>无需重复发布，稍后刷新查看。</small>}
             {r.status==="low"&&<small>{r.mean===null?"不足 50 场，只列场次。":"样本不足 100 场，暂不据此调整推荐。"}</small>}
           </span>{b&&<button className="btn secondary" onClick={()=>open(b)}>核对棋盘</button>}</div>

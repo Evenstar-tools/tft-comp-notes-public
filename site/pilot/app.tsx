@@ -22,13 +22,13 @@ import type { Team } from "@/domain/types";
 const online=document.documentElement.hasAttribute("data-manager");
 type Version = { version: number; created?: number; layout: Sheet; conflict?: boolean };
 export type Snapshot = {
-  topic?:string; submitted?:boolean;
+  topic?:string; submitted?:boolean; publishBlocked?:boolean;
   job?:{attempt:number;failed:number;due:number}; sample?:{counts:number[];patch:string};
   baseLayout?:Sheet;
   board: { created?:boolean;scope:string;href:string;fields?:Record<string,[string,string]>; title: string; team: Team; baseline: string; base: BoardLayout; sheet: Sheet; catalog: Catalog };
   guest: string; extended?:boolean; revision: number; csrf: string; current: Version; draft: Version | null; versions: Version[]; writable: boolean;
 };
-type Job = { action: "draft" | "submit" | "publish" | "resolve" | "restore"; operation: string; baseline: string;
+type Job = { action: "draft" | "publish" | "resolve" | "restore"; operation: string; baseline: string;
   revision: number; scope: string; layout?: BoardLayout; target?: number };
 const label = (v: number) => v ? "第 " + v + " 版" : "部署底稿";
 const time = (ts?: number) => ts ? new Date(ts).toLocaleString("zh-CN", { hour12: false }) : "";
@@ -260,15 +260,10 @@ function App() {
       setRetry(job);
       try {
         const result = await api(online?"save/"+boardId.current:"save", job, state.csrf);
-        if (action !== "draft") setHint(action==="submit"?"正在核对交稿结果…":"已保存，正在核对…");
+        if (action !== "draft") setHint("已保存，正在核对…");
         const s: Snapshot = await readState();
         setRetry(undefined);
         load(s);
-        if(action==="submit"){
-          if(!s.submitted){setRetry(job);setHint("");setError("尚未核实交稿结果，请重试。");return}
-          setHint("已交给站主审核。");
-          return;
-        }
         if (s.revision > result.version) { setHint("这次操作已保存，当前显示更新的版本。"); return; }
         if (action === "draft" && typeof destination === "string") { navigate(destination);return; }
         if (action === "draft" && typeof destination === "function") { setHint("草稿已保存");destination();return; }
@@ -336,7 +331,7 @@ function App() {
       });
     }}>
       <BrandMark size={48} /><h1>云顶笔记 · {editingHome?"编辑首页":new URLSearchParams(location.search).has("ownerEdit")?"编辑当前盘":"站主管理"}</h1>
-      <p>{online?"作者交稿后由站主审核。只有站主能发布。":"编辑仅修改测试副本，正式站保持原样。"}</p>
+      <p>{online?"作者可直接发布自己的攻略。管理首页和选题请用站主口令。":"编辑仅修改测试副本，正式站保持原样。"}</p>
       <label>{online?"站主或作者口令":"本次试用口令"}<input type="password" name="code" autoFocus required autoComplete="current-password" /></label>
       {error && <p className="issue" role="alert">{error}</p>}
       <button className="btn primary" disabled={busy}>登录管理站</button>
@@ -351,13 +346,15 @@ function App() {
   const received=boards.find(b=>b.id===board.team.id)?.author;
   const reading=fromReader&&(!readerEditing||preview);
   const shown = history?.layout ?? (readerEditing?layout:current.layout);
-  const returnTo=fromReader?visitorReturn(location.search,state.guest,board.href):state.guest+source;
+  const returnTo=fromReader?visitorReturn(location.search,state.guest,board.href):state.guest+(writer?board.href:source);
   const activeTraits=fromReader?guideTraitCounts({...board.team,pieces:shown.pieces},season)
     .filter(t=>traitGroup(t)==="已开常规"):[];
   const variant=fromReader&&!boards.find(b=>b.id===board.team.id)?.primary
     ? guideBoardName(board.team).replace(/^[一二三四五六七八九十\d]+(?:级|人口)\s*·\s*/,"") : "";
   const previewRequired=online&&!!(state.topic||fromReader||board.created);
-  const incomplete=fresh&&(!shown.notes.trim()||!shown.copy.p_open.trim());
+  const incomplete=board.created&&(!shown.notes.trim()||!shown.copy.p_open.trim());
+  const staleDraft=!!writer&&!!draft?.conflict;
+  const comparison=staleDraft?current.layout:previous!;
   const pending = board.created||needsSample(board.sheet, shown, board.catalog);
   // The auto-placed starting grid is private scaffolding, not a previous publication.
   const changes = fresh ? [] : differences(current.layout, shown,board.fields);
@@ -394,8 +391,15 @@ function App() {
     const open=()=>{setError("");setPaste(false);show(mode)};
     if(!dirty){open();return}
     if(!canPublish||current.conflict||history){setError("请先返回编辑、核对当前版本，再保存草稿。");return}
-    const name={create:"新建攻略",home:"首页排版",topics:"选题箱",review:"收稿与查数"}[mode];
+    const name={create:"新建攻略",home:"首页排版",topics:"选题箱",review:"作者与战绩"}[mode];
     if(confirm("先把当前棋盘保存为私有草稿，再打开「"+name+"」？"))submit("draft",undefined,open);
+  }
+  function rebaseDraft(next:Sheet){
+    if(!state||!staleDraft||!state.writable||busy||retry)return;
+    // Save a private revision against the latest public board. A second, explicit
+    // preview/confirmation is always required before that draft can be published.
+    submit("draft",{action:"draft",operation:crypto.randomUUID(),scope:state.board.scope,
+      baseline:state.board.baseline,revision:state.revision,layout:next});
   }
   function leaveEdit(){
     if(frozen || (dirty&&!confirm("放弃本次未保存的修改？已存草稿仍保留。")))return;
@@ -407,7 +411,7 @@ function App() {
     {panel==="topics"&&!writer&&<TopicDesk request={request} boards={boards} initial={state.topic} writable={state.writable}
       open={b=>navigate(b.href+"#copy")} close={()=>show(undefined)}/>}
     {panel==="release"&&<ReleasePreview writer={!!writer} state={state} sheet={shown} changes={changes} close={()=>show(undefined)}
-      publish={()=>{show(undefined);submit(writer?"submit":current.conflict?"resolve":"publish")}}/>}
+      publish={()=>{show(undefined);submit(!writer&&current.conflict?"resolve":"publish")}}/>}
     {panel==="create"&&<NewGuide request={request} initial={layout.pieces.map(p=>p.unitId)}
       open={b=>navigate(b.href)} close={()=>show(undefined)}/>}
     {panel==="home"&&!writer&&<HomeEditor request={request} current={board.team.id} guest={state.guest} boards={boards} close={()=>show(undefined)}/>}
@@ -438,7 +442,7 @@ function App() {
           else if(!canPublish||current.conflict||history)setError("请先返回编辑、核对版本并保存草稿。");
         }}><PanelsTopLeft/>站主首页</button>
         <button className="topic-trigger" disabled={frozen} onClick={()=>enter("topics")}><Inbox/>选题箱</button>
-        <button disabled={frozen} onClick={()=>enter("review")}>收稿与查数</button>
+        <button disabled={frozen} onClick={()=>enter("review")}>作者与战绩</button>
         <button className="start-guide" disabled={fromReader?!canPublish:!canEdit} onClick={()=>enter("create")}><FilePlus2/>新建攻略</button>
         <button disabled={fromReader?!canPublish:!canEdit} onClick={()=>enter("home")}>首页排版</button>
       </>}
@@ -464,7 +468,7 @@ function App() {
       }}><input type="text" name="href" aria-label="攻略地址" placeholder="粘贴 tftnotes.com 的攻略链接" required />
         <button className="btn secondary">打开</button></form>}
       <div className="pilot-title">
-        <div><p>{fromReader?board.title:"云顶之弈 · S19 正式服"} <b>{writer?"作者 · "+writer.authorName:online?received?"作者来稿 · "+received:"站主管理":"测试副本"}</b></p>
+        <div><p>{fromReader?board.title:"云顶之弈 · S19 正式服"} <b>{writer?"作者 · "+writer.authorName:online?received?"作者 · "+received:"站主管理":"测试副本"}</b></p>
         <h1>{board.created?shown.copy.p_title:variant||board.title}{!online&&<span>{board.team.name}</span>}</h1></div>
         {online&&<BoardPicker writer={!!writer} review={()=>enter("review")} refresh={refreshBoards} onSwitch={switchTo} boards={boards} id={board.team.id} disabled={frozen}/>}
         <nav>{fromReader&&state.writable&&!history&&(!readerEditing?
@@ -477,7 +481,7 @@ function App() {
       {illustration&&<p className="pending">刚才查看的是临时变化，以下为对应的原盘。只有原盘可以保存。</p>}
       <div className="pilot-grid">
         <section className="workspace">
-          <div className="tools"><h2>{fromReader&&<>{board.team.name} <small>{shown.pieces.length} 人口</small></>}{reading ? (preview?"预览":draft?"已发布 · 另有草稿":"") : history ? label(history.version) + " · 预览" : state.submitted ? "已交稿 · 只读" : dirty ? "未保存" : draft||fresh ? "未发布草稿" : online ? "已发布版" : "试点公开版"}</h2>
+          <div className="tools"><h2>{fromReader&&<>{board.team.name} <small>{shown.pieces.length} 人口</small></>}{reading ? (preview?"预览":draft?"已发布 · 另有草稿":"") : history ? label(history.version) + " · 预览" : state.submitted ? "已交稿 · 只读" : dirty ? "未保存" : writer&&draft&&!fresh ? "已发布 · 另有草稿" : draft||fresh ? "未发布草稿" : online ? "已发布版" : "试点公开版"}</h2>
             {reading||state.submitted?null:history ? <button onClick={() => {setHistory(undefined);setTab("装备与星级")}}>返回编辑</button> :
               <div className="board-tools"><button aria-pressed={editing} disabled={!canEdit} onClick={()=>{setEditing(!editing);select(null)}}><Move/>{editing?"结束换位":"改站位"}</button>
               <button title="撤销上一步 (Ctrl+Z)" disabled={!undo.length || !canEdit} onClick={undoLast}><Undo2/>撤销</button></div>}
@@ -501,24 +505,38 @@ function App() {
           {!reading&&<p className="help">{state.submitted ? "这是你交给站主时的版本，后续改动以站主审核为准。" : !state.writable ? "当前仅可查看" : history ? "确认恢复会新增一条发布记录，替换现有草稿。" :
             editing ? "点选棋子，再点目标格移动或交换。A 至 D 从前排到后排。" : "点英雄改装备或星级，拖动棋子换位。"}</p>}
           {!reading&&!state.submitted&&!!changes.length && <div className="deltas">{changes.map(x => <span key={x}>{x}</span>)}</div>}
-          {fresh&&!state.submitted&&!reading&&(incomplete?<button className="complete-copy" onClick={()=>{setTab("攻略文案");setEditing(false);select(null)}}>
-            {writer?"交稿":"发布"}前补齐{[!shown.notes.trim()&&"「本盘说明」",!shown.copy.p_open.trim()&&"「开局与转阵」"].filter(Boolean).join("和")} · 编辑文案</button>:
-            <p className="pending">{writer?"提交后由站主审核，原稿保留为只读。":"发布后系统会按这张棋盘查战绩。"}</p>)}
+          {board.created&&!state.submitted&&!reading&&state.writable&&(incomplete?<button className="complete-copy" onClick={()=>{setTab("攻略文案");setEditing(false);select(null)}}>
+            发布前补齐{[!shown.notes.trim()&&"「本盘说明」",!shown.copy.p_open.trim()&&"「开局与转阵」"].filter(Boolean).join("和")} · 编辑文案</button>:
+            fresh&&<p className="pending">发布后系统会按这张棋盘查战绩。</p>)}
+          {writer&&state.publishBlocked&&!conflict&&<div className="conflict" role="status">
+            <strong>站主有未发布的修改</strong>
+            <p>你可以先保存自己的草稿。等站主处理后，再核对公开版。</p>
+            <button className="btn secondary" disabled={frozen} onClick={()=>{
+              if(dirty)submit("draft");
+              else void run(async()=>{setHint("");load(await readState())});
+            }}>{dirty?"先保存草稿":"重新检查"}</button>
+          </div>}
           {pending && !fresh && <p className="pending" role="status">{online ? dirty||draft||history ? "换人或必备条件改变后，发布时自动重采。" :
             state.sample ? state.sample.counts.every(n=>n===0)?"本次查询没有匹配的对局。":state.sample.patch+" · 新名单已采集 "+state.sample.counts.reduce((a,b)=>a+b,0)+" 场" :
             state.job?.failed?"战绩暂未返回，后台将自动重试，无需重复发布。":state.job?"已发布，正在重新采集战绩。离开页面后采集会继续。":"暂未取得当前版本的战绩，请核对采集条件。" : "战绩待更新 · 名单或必备条件已变化，暂停展示旧样本。"}</p>}
           {!reading&&conflict && <div role="alert" className="conflict">
-            <strong>请核对两个版本</strong><p>棋盘上保留了你的操作。{draft && " 另一设备有草稿。"}</p>
-            <p>最新保存版 → 你的修改</p>
-            <p>{differences(previous!, layout,board.fields).join("、") || "内容一致"}</p>
-            <CompareText fields={board.fields} from={previous!} to={layout} />
+            <strong>{staleDraft?"公开版已更新，请核对自己的草稿":"请核对两个版本"}</strong>
+            <p>{staleDraft?"以下操作只改你的私稿。":"棋盘上保留了你的操作。"}{!staleDraft&&draft&&" 另有已保存的草稿。"}</p>
+            <p>{staleDraft?"最新公开版":"最新保存版"} → 你的修改</p>
+            <p>{differences(comparison,layout,board.fields).join("、") || "内容一致"}</p>
+            <CompareText fields={board.fields} from={comparison} to={layout} />
+            {staleDraft?<><button className="btn secondary" disabled={frozen||!state.writable} onClick={()=>{
+              if(confirm("用最新公开版替换你的草稿？现有草稿中的修改会丢失。"))rebaseDraft(current.layout);
+            }}>用公开版替换草稿</button>
+            <button className="btn primary" disabled={frozen||!state.writable}
+              onClick={()=>rebaseDraft(layout)}>保留我的修改并存草稿</button></>:<>
             <button className="btn secondary" disabled={frozen} onClick={() => {
               setLayout(previous); setEditing(true); setConflict(false); setError(""); setUndo([]);
               if (current.conflict || draft?.conflict) setLayout(board.sheet);
             }}>{current.conflict || draft?.conflict ? "采用新底稿" : "载入最新保存版"}</button>
             <button className="btn secondary" disabled={frozen} onClick={() => {
               setConflict(false); setEditing(true); setError("");
-            }}>保留我的修改</button>
+            }}>保留我的修改</button></>}
           </div>}
           <div aria-live="polite">
             {hint && <p className="result" role="status"><Check />{hint}</p>}
@@ -531,8 +549,8 @@ function App() {
                 onClick={() => { if (confirm("恢复到" + label(history.version) + "并发布？"+(online?"\n将恢复本盘及同篇共享文案，替换本盘现有草稿。":""))) submit("restore"); }}>确认恢复并发布</button>
               : !conflict && <>
                 <button className="btn secondary" disabled={!canPublish || !dirty || current.conflict} onClick={() => submit("draft")}><Save />保存草稿</button>
-                <button className="btn primary" disabled={!canPublish || !!incomplete || !changes.length && !draft && !fresh && !current.conflict}
-                  onClick={() => previewRequired ? show("release") : submit(current.conflict ? "resolve" : "publish")}><Send/>{writer?"预览并交稿":previewRequired?"预览与发布":"保存并发布"}</button>
+                <button className="btn primary" disabled={!canPublish || state.publishBlocked || !!incomplete || !changes.length && !draft && !fresh && !current.conflict}
+                  onClick={() => previewRequired ? show("release") : submit(current.conflict ? "resolve" : "publish")}><Send/>{previewRequired?"预览与发布":"保存并发布"}</button>
               </>}
           </div>}
         </section>
