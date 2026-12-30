@@ -904,7 +904,8 @@
       "games": 29060,
       "mean": 4.848830006882312,
       "winRate": 0.15216792842395044,
-      "topFourRate": 0.42267721954576737
+      "topFourRate": 0.42267721954576737,
+      "trendOnly": true
     },
     {
       "clusterId": "432024",

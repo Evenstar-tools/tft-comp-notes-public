@@ -1083,7 +1083,8 @@
         "DA_Thresh19",
         "DA_Vi19",
         "DA_Vladimir19"
-      ]
+      ],
+      "trendOnly": true
     }
   ]
 }
