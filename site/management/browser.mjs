@@ -111,9 +111,20 @@ try {
   await click("登录管理站");
   await btn(owner,"编辑本页").waitFor();
   assert.deepEqual(await cards(),publishedCards);
-  await click("选题箱");
-  await owner.getByLabel("搜索选题").waitFor();
-  await owner.keyboard.press("Escape");
+  // The shell renders before the first inbox response. Esc must work during that read.
+  let resumeInbox;
+  const pendingInbox=new Promise(resolve=>{resumeInbox=resolve});
+  await owner.route(admin+"/api/inbox",async route=>{await pendingInbox;await route.continue()},{times:1});
+  try{
+    const loading=owner.waitForRequest(admin+"/api/inbox");
+    await click("选题箱");
+    await loading;
+    const search=owner.getByLabel("搜索选题");
+    await search.waitFor();
+    assert.ok(await search.isDisabled());
+    await owner.keyboard.press("Escape");
+    await search.waitFor({state:"detached"});
+  }finally{resumeInbox()}
   await click("攻略管理");
   await owner.getByLabel("搜索攻略或英雄").fill("金克丝");
   await owner.locator(".board-menu button").first().waitFor();

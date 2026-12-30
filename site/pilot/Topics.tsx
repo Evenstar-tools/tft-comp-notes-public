@@ -364,7 +364,8 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
   const change=doc?.proof.match(/^下[^\n]{1,45}[，,]上[^\n]{1,45}$/m)?.[0]||auto?.change;
   const total=batch?.length??config?.rows.length??0;
   const title=batch?"收录预览":"选题箱";
-  return <Panel title={title} dirty={dirty} busy={busy} leaving={leaving} close={close} className={"owner-topics"+(detail?" topic-reading":"")} footer={<>
+  // An initial read can be dismissed. Keep protecting edits, imports and saves once loaded.
+  return <Panel title={title} dirty={dirty} busy={busy&&!!config} leaving={leaving} close={close} className={"owner-topics"+(detail?" topic-reading":"")} footer={<>
     <span className={error?"issue":""} role={error?"alert":"status"}>{error||hint||(busy?"正在读取…":!writable?"当前只读":batch?
       pending.length+" 条新选题 · 已有 "+(batch.length-pending.length)+" 条":dirty?"选题尚未保存":archived?"旧版本选题 · 只读":item?.progress?
         "攻略"+item.progress:"仅站主可见")}</span>
@@ -383,7 +384,8 @@ export function TopicDesk(props:Context&{initial?:string;writable:boolean}){
       </>}
   </>}>
     <div className="topic-rail">
-      <div className="topic-search"><Search/><input type="search" aria-label="搜索选题" placeholder={"搜索全部 "+total+" 条选题"} value={term} onChange={e=>search(e.target.value)}/></div>
+      <div className="topic-search"><Search/><input type="search" aria-label="搜索选题" disabled={!config}
+        placeholder={config?"搜索全部 "+total+" 条选题":busy?"正在读取选题…":"选题未加载"} value={term} onChange={e=>search(e.target.value)}/></div>
       {!batch&&config&&writable&&<div className="topic-sources">
         <button onClick={()=>void run(collect)} disabled={busy}><Search/>阵容发现</button>
         <button onClick={()=>file.current?.click()} disabled={busy}><FileUp/>导入早报</button>
