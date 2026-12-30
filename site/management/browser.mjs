@@ -112,6 +112,14 @@ try {
   await btn(owner,"编辑本页").waitFor();
   assert.deepEqual(await cards(),publishedCards);
   await click("编辑本页");
+  await owner.getByRole("link",{name:"全部攻略",exact:true}).first().click();
+  const avatars=owner.locator(".guide-card-avatars").first();
+  await avatars.waitFor();
+  const columns=await avatars.locator(".guide-card-avatar").evaluateAll(items=>
+    new Set(items.map(item=>Math.round(item.getBoundingClientRect().x))).size);
+  assert.ok(columns>1,"棋子头像不应排成一列");
+  await avatars.locator(".guide-card-portrait img").first().evaluate(img=>img.decode());
+  await owner.getByRole("link",{name:"本版推荐",exact:true}).first().click();
   await owner.locator(".owner-home-card-action .owner-page-pencil").first().click();
   await owner.getByLabel("卡片标题",{exact:true}).fill("取消后不能出现在公开卡片上");
   await click("取消");

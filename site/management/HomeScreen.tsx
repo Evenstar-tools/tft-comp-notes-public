@@ -92,7 +92,7 @@ function Workspace({api,state:initial,live,model}:{api:Request;state:State;live:
       const rows=fields.recommendations??[],condition=fields.tierConditions?.[id];
       const placement=active.kind==="addRecommendation"||active.kind==="recommendations";
       const caption=active.kind==="history"?"首页发布历史":active.kind==="intro"?"首页标题与介绍":placement?"调整推荐":tierConditionName??"梯队设置";
-      return <Panel title={caption} dirty={false} busy={busy} close={close} className="home-adjust"
+      return <div className="pilot manager-panels"><Panel title={caption} dirty={false} busy={busy} close={close} className="home-adjust"
         footer={<>{placement&&id&&<button className="btn secondary" onClick={()=>{
           change({recommendations:rows.filter(r=>r.teamId!==id)});close();
         }}>恢复自动推荐</button>}
@@ -112,7 +112,7 @@ function Workspace({api,state:initial,live,model}:{api:Request;state:State;live:
         }}>{Object.entries(tierPlacementLabels).map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label>
         <label>上榜条件<input maxLength={18} value={typeof condition==="string"?condition:""} onChange={e=>change({tierConditions:{...fields.tierConditions,[id]:e.target.value}})}/></label>
         {tierMove.moved&&<button onClick={tierMove.reset}>恢复自动排序</button>}</div>}
-      </Panel>;
+      </Panel></div>;
     }
   };
   function follow(e:React.MouseEvent){
