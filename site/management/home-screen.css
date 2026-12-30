@@ -4,6 +4,7 @@
 .owner-workspace .home-library{width:min(1380px,calc(100% - 60px));margin:24px auto 48px}
 .owner-workspace .season-banner .home-caption{width:auto;height:auto;min-height:36px;white-space:nowrap;background:var(--panel)}
 .owner-workspace .home-adjust :is(input,textarea,select){width:100%;background:var(--panel);color:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.owner-workspace .home-adjust .owner-board-search input{padding-inline-start:34px}
 .owner-workspace .home-adjust button{cursor:pointer}
 .owner-workspace .home-adjust .page-caption{max-width:100%;margin:0}
 .owner-workspace .workspace-source{padding-inline:14px;grid-column:1/-1}
