@@ -56,8 +56,8 @@ export function CompareText({ from, to, fields=paragraphs }: { from: Sheet; to: 
   </details>;
 }
 
-export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, onChange, onMode, history, blocked, preview }: {
-  fields?:Fields; sheet: Sheet; choice: string; active: Mode; onSelect: (id:string) => void; onChange: (s:Sheet) => void;
+export function Inspector({ writer, fields=paragraphs, sheet, choice, active, onSelect, onChange, onMode, history, blocked, preview }: {
+  writer?:boolean; fields?:Fields; sheet: Sheet; choice: string; active: Mode; onSelect: (id:string) => void; onChange: (s:Sheet) => void;
   onMode: (tab:Mode) => void; history: ReactNode; blocked:boolean; preview:boolean;
 }) {
   const noteLabel=fields===paragraphs?"八级盘说明":"本盘说明";
@@ -82,18 +82,18 @@ export function Inspector({ fields=paragraphs, sheet, choice, active, onSelect, 
   const units = season.units.filter(u=>(u.id==="baron-nashor")===(p.unitId==="baron-nashor") && (!cost || u.cost===cost) && [u.name,u.nameEn,...u.aliases].some(n=>n.toLowerCase().includes(normalized)));
   const worn = new Set(sheet.pieces.flatMap(x=>[x.unitId,x.alternate?.unitId]));
   function focus(id: string) { setSlot(undefined); setTerm(""); onSelect(id); }
-  const tabs = <div className="edit-tabs" aria-label="编辑项目">{modes.map(tab=>
+  const tabs = <div className="edit-tabs" aria-label="编辑项目">{modes.filter(tab=>!writer||tab!=="历史").map(tab=>
     <button type="button" key={tab} aria-pressed={tab===active} disabled={blocked && !preview && active!==tab} onClick={()=>{
       setTerm(""); setCost(0);setSlot(undefined);setKind(tab==="定阵条件"?"artifact":"completed");onMode(tab);
     }}>{tab==="历史"&&<History/>}{tab}</button>)}</div>;
   return <div className="inspect">{tabs}
     {active==="历史" ? history : <fieldset disabled={blocked}>
-      {active==="攻略文案" ? <div className="guide-fields">
-        <label>{noteLabel} <small>当前棋盘</small>
+      {active==="攻略文案" ? <div className={fields.p_title?"guide-fields guide-new":"guide-fields"}>
+        <label>{noteLabel} <small>{fields.p_title?"发布必填":"当前棋盘"}</small>
           <textarea aria-label={noteLabel} maxLength={300} rows={2} value={sheet.notes} onChange={e=>onChange({...sheet,notes:e.target.value})}/>
         </label>
-        <p>{fields.p_title?"本盘说明与开局必填，运营和装备段落可留空。":"下方段落由本篇攻略的各变阵共用"}</p>
-        {Object.keys(fields).map(k=><label key={k}>{fields[k][1]}
+        {!fields.p_title&&<p>下方段落由本篇攻略的各变阵共用</p>}
+        {Object.keys(fields).map(k=><label key={k}>{fields[k][1]}{k==="p_open"&&<small>发布必填</small>}
           <textarea aria-label={fields[k][1]} maxLength={k==="p_title"?42:k==="p_board"?24:300} rows={k==="p_title"||k==="p_board"?1:k==="step3"?4:3} value={sheet.copy[k]}
             onChange={e=>onChange({...sheet,copy:{...sheet.copy,[k]:e.target.value}})} />
         </label>)}

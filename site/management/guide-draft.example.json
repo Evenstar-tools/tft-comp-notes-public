@@ -1,0 +1,22 @@
+{
+  "schema": "tft-guide-draft/v1",
+  "edition": "s19-live",
+  "title": "爵士乐天使史密奇",
+  "name": "九级 · 洛克",
+  "category": "高费阵容",
+  "pieces": [
+    { "unitId": "加里奥", "position": 3, "stars": 2, "items": [] },
+    { "unitId": "约里克", "position": 2, "stars": 2, "items": ["板甲", "狂徒", "TFT_Item_Redemption"] },
+    { "unitId": "乌鸦", "position": 5, "stars": 2, "items": [] },
+    { "unitId": "洛克", "position": 4, "stars": 2, "items": [] },
+    { "unitId": "史密奇", "position": 14, "stars": 1, "items": ["饮血", "血手", "TFT_Item_TitansResolve"] },
+    { "unitId": "奥拉夫", "position": 6, "stars": 2, "items": [] },
+    { "unitId": "凯尔", "position": 21, "stars": 2, "items": ["羊刀", "法爆", "链枷"] },
+    { "unitId": "巴德", "position": 27, "stars": 2, "items": ["虚空之杖", "鬼书", "青龙刀"] },
+    { "unitId": "梅尔", "position": 24, "stars": 1, "items": [] }
+  ],
+  "notes": "九级先留凯隐开出九个非唯一羁绊，史密奇解锁后再换下凯隐。",
+  "opening": "开局有羊刀和法装，用五杀过渡。七级上四名不同的五杀或迅击弈子解锁凯尔。",
+  "play": "八级搜到两星凯尔和约里克，能稳血再存钱升九。",
+  "alternatives": "战士装多且史密奇先两星时，用卡蜜尔替换洛克开双舞者。"
+}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, registerHooks } from "node:module";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
@@ -18,10 +18,17 @@ import * as utils from "../lib/utils.ts";
 import * as rankScope from "../domain/rank-scope.mjs";
 
 const require = createRequire(import.meta.url);
+const resolver = registerHooks({
+  resolve(id, context, next) {
+    return next(/^\.\.?\/[^.]+$/.test(id) ? id + ".ts" : id, context);
+  },
+});
+const ownerContent = await import("../domain/owner-content.ts").finally(() => resolver.deregister());
 const imports = new Map([
   ["@/data", { itemMap: new Map([["bow", { name: "反曲之弓" }], ["vest", { name: "锁子甲" }]]) }],
   ["./ItemIcon", { ItemIcon: ({ item }) => createElement("img", { alt: item.name }) }],
   ["@/domain/guide-reading", reading], ["@/domain/guide-family-stats", stats],
+  ["@/domain/owner-content", ownerContent],
   ["@/domain/recommendation-priority", priority],
   ["@/domain/comp-overview", overview],
   ["@/domain/rank-scope.mjs", rankScope],
@@ -30,7 +37,6 @@ const imports = new Map([
   ["@/lib/utils", utils],
   ["@/domain/guide-search", search], ["./recommendation-board-picker.css", {}],
   ["@/domain/guide-equipment-conditions", {}], ["./GuideEquipmentConditions", {}],
-  ["./RecommendationGuidePicker", { RecommendationGuidePicker: "board-picker" }],
   ["./OwnerPageEditor", { OwnerInlineEdit: ({ label }) => createElement("button", { "aria-label": label }) }],
 ]);
 function loadComponent(name) {
@@ -41,11 +47,12 @@ function loadComponent(name) {
   return exports;
 }
 imports.set("./RecommendationSort", loadComponent("RecommendationSort"));
+imports.set("./RecommendationGuidePicker", loadComponent("RecommendationGuidePicker"));
 imports.set("./ui/popover", loadComponent("ui/popover"));
 imports.set("./GuideFeatureBadges", loadComponent("GuideFeatureBadges"));
 imports.set("./TrendBadge", loadComponent("TrendBadge"));
 const { PatchRecommendationList, RecommendationSample } = loadComponent("PatchRecommendationList");
-const { reorderRecommendation } = loadComponent("RecommendationPlacement");
+const { reorderRecommendation, RecommendationPlacement, changeRecommendationVisibility } = loadComponent("RecommendationPlacement");
 
 test("feature labels and descriptions use the same format with or without a holder", () => {
   const { guideFeatureText } = imports.get("./GuideFeatureBadges");
@@ -62,7 +69,7 @@ test("feature labels and descriptions use the same format with or without a hold
 });
 
 test("searching a phase or an alias still selects the whole guide's eight-level main board", () => {
-  const { matchingRecommendationGuides } = loadComponent("RecommendationGuidePicker");
+  const { matchingRecommendationGuides } = imports.get("./RecommendationGuidePicker");
   const { sections } = JSON.parse(readFileSync(new URL("../data/public-preview.json", import.meta.url), "utf8"));
   const guide = sections.find(section => section.id === "juggernaut-taliyah");
   const main = guide.teams.find(board => board.id === guide.primaryTeamId);
@@ -80,6 +87,46 @@ test("searching a phase or an alias still selects the whole guide's eight-level 
   for (const query of ["", "主宰", "岩雀主宰", "岩雀 双法吸血鬼", "四大触岩雀", "岩雀大触", "塔莉垭大触"]) {
     assert.deepEqual(matchingRecommendationGuides(choices, query), [entry]);
   }
+});
+
+test("管理站从卡片直接调整当前变阵，新增仍按整篇攻略选择主阵", () => {
+  const main = { sectionId: "guide", teamId: "main", title: "岩雀", boardTitle: "八级成型", defaultGroup: "fast8", group: "fast8", names: ["岩雀"] };
+  const variant = { ...main, teamId: "variant", boardTitle: "九级 · 四大触", group: "featured", automaticTier: "S" };
+  const rows = [{ sectionId: "guide", teamId: "variant", group: "featured", override: "include", position: 1 }];
+  const render = (initialTeam, manage = true) => renderToStaticMarkup(createElement(RecommendationPlacement, {
+    manage, initialTeam, choices: [main, variant], rows, project: () => [variant],
+  }));
+  const editing = render("variant");
+  assert.match(editing, /九级 · 四大触/);
+  assert.match(editing, /<option value="featured" selected="">/);
+  assert.match(editing, /组内位置.*第 1 位/);
+  assert.match(editing, /<option value="" selected="">自动（S）<\/option>/);
+  assert.doesNotMatch(editing, /无评级/);
+  assert.match(editing, /移出本版推荐/);
+  assert.doesNotMatch(editing, /搜索全部攻略|八级成型/);
+  const adding = render();
+  assert.match(adding, /搜索全部攻略.*八级成型/);
+  assert.doesNotMatch(adding, /九级 · 四大触|移出本版推荐|推荐分组/);
+  assert.match(render("variant", false), /搜索全部攻略.*推荐分组/);
+  rows[0].tier = "A+";
+  assert.match(render("variant"), /<option value="">自动（S）<\/option>.*<option value="A\+" selected="">A\+<\/option>/);
+});
+
+test("移出和恢复自动仅作用于当前盘，保留站主手改和主动留空", () => {
+  const sibling = { sectionId: "guide", teamId: "main", override: "include", position: 1 };
+  const board = { sectionId: "guide", teamId: "variant" };
+  const copy = { ...board, timing: "", upgrade: "七级小搜" };
+  const row = { ...copy, override: "pin", group: "featured", position: 2, tier: "A+" };
+  const rows = [sibling, row];
+  assert.deepEqual(changeRecommendationVisibility(rows, board, "exclude"), [
+    sibling, { ...copy, override: "exclude", group: "featured", tier: "A+" },
+  ]);
+  assert.deepEqual(changeRecommendationVisibility(rows, board, "auto"), [sibling, copy]);
+  const excluded = changeRecommendationVisibility([sibling], board, "exclude");
+  assert.deepEqual(excluded, [sibling, { ...board, override: "exclude" }]);
+  assert.deepEqual(changeRecommendationVisibility(excluded, board, "auto"), [sibling]);
+  assert.equal(row.position, 2);
+  assert.equal(row.override, "pin");
 });
 
 test("dragging tiered featured cards preserves their ratings and does not move regular or other featured siblings", () => {

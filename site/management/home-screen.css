@@ -4,13 +4,21 @@
 .owner-workspace .home-library{width:min(1380px,calc(100% - 60px));margin:24px auto 48px}
 .owner-workspace .season-banner .home-caption{width:auto;height:auto;min-height:36px;white-space:nowrap;background:var(--panel)}
 .owner-workspace .home-adjust :is(input,textarea,select){width:100%;background:var(--panel);color:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.owner-workspace .home-adjust .owner-board-search input{padding-inline-start:34px}
 .owner-workspace .home-adjust button{cursor:pointer}
+.home-rating-options .owner-rating-auto{grid-column:1/-1;font-family:inherit}
 .owner-workspace .home-adjust .page-caption{max-width:100%;margin:0}
 .owner-workspace .workspace-source{padding-inline:14px;grid-column:1/-1}
 .workspace-strip{z-index:20;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line)}
 .workspace-strip>div,.workspace-strip nav,.workspace-strip :is(a,button),.owner-workspace .home-caption{display:flex;align-items:center;gap:6px}
 .workspace-strip>div{min-height:56px;width:min(1380px,calc(100% - 60px));margin:auto;gap:16px;font-size:14px;flex-wrap:wrap;padding:6px 0}
-.workspace-strip nav{margin-left:auto;flex-wrap:wrap}
+.workspace-strip nav{flex-wrap:wrap}
+.workspace-strip .workspace-desk{margin-left:auto}
+.workspace-strip .workspace-actions{border-inline-start:1px solid var(--line);padding-inline-start:14px;gap:3px}
+.workspace-strip .workspace-actions:empty{display:none}
+.workspace-strip .workspace-logout{padding:7px}
+.workspace-strip [role=status]{max-width:32em}
+.workspace-strip strong{white-space:nowrap}
 .workspace-strip :is(a,button),.owner-workspace .home-caption{font-size:14px;line-height:1.4;font-weight:550;color:var(--owner-accent);border:1px solid transparent;border-radius:6px;padding:7px 9px;background:none}
 .workspace-strip button:disabled{opacity:.48}
 .workspace-strip button.line,.owner-workspace .home-caption{border-color:var(--line);background:var(--panel)}
@@ -24,9 +32,23 @@
 .owner-workspace .home-adjust{width:min(740px,calc(100% - 26px))}
 .owner-workspace .page-caption,.owner-workspace .page-caption label,.owner-workspace .page-versions{display:grid;gap:10px}
 .owner-workspace .page-versions button{min-height:40px;text-align:left;background:var(--raised);border:1px solid var(--line);color:inherit;border-radius:6px;padding:8px}
+@media(min-width:1321px) and (max-width:1460px){
+  .workspace-strip>div{gap:8px}
+  .workspace-strip nav{gap:4px}
+  .workspace-strip .workspace-actions{padding-inline-start:8px}
+  .workspace-strip :is(a,button){padding-inline:6px}
+}
+@media(min-width:821px) and (max-height:760px){
+  .owner-workspace .home-library{margin-top:14px}
+}
+@media(max-width:1320px){
+  .workspace-strip>div{gap:5px 10px}
+  .workspace-strip .workspace-actions:has(button:nth-child(4)){order:1;width:100%;padding:4px 0 0;border-inline-start:0;border-top:1px solid var(--line)}
+}
 @media(max-width:820px){
   .workspace-strip>div{gap:4px 8px;width:calc(100% - 20px);font-size:13px}
-  .workspace-strip nav{gap:3px;width:100%}
+  .workspace-strip nav{gap:3px}
+  .workspace-strip .workspace-actions{padding-inline-start:4px}
   .workspace-strip :is(a,button){padding:6px;font-size:13px;min-height:35px}
   .workspace-strip nav button:not([aria-label]) svg{display:none}
   .owner-workspace .home-library{width:calc(100% - 20px);margin-block:10px 36px}
@@ -35,15 +57,49 @@
 }
 
 .owner-workspace .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.owner-workspace .home-patch-card .workspace-source{padding-bottom:8px}
+/* Keep the card controls out of the linked statistics and equipment. */
+.owner-workspace .home-patch-card[data-owner-editing]{padding-bottom:48px}
+.owner-workspace .home-patch-card[data-owner-editing]>.home-patch-mean{right:8px}
+.owner-workspace .home-patch-card[data-owner-editing] .home-patch-card-link{grid-template-columns:minmax(0,1fr) 6.75rem}
+.owner-workspace .home-patch-card-link:has(.home-rec-comparison) .home-patch-title{min-height:46px;align-content:start}
+.owner-workspace .home-patch-card .workspace-source{position:absolute;bottom:0;left:12px;height:48px;padding:0;margin:0;display:flex;align-items:center}
+.owner-workspace .home-patch-card .owner-home-card-action{display:flex;align-items:center;justify-content:flex-end;gap:6px;inset:auto 8px 0 auto;height:48px}
+.owner-workspace .home-patch-card .owner-home-card-action button{width:36px;height:36px;color:var(--accent);border:1px solid var(--line);background:var(--panel)}
+.owner-workspace .home-patch-card .owner-home-card-action :is(.owner-place-card,[data-caption]){width:auto;min-width:0;padding:0 9px;white-space:nowrap;font-family:inherit;font-size:13px;line-height:1.4}
+.owner-workspace .home-patch-card .owner-home-card-action .owner-place-card{font-size:13px;font-weight:550}
+.owner-workspace .home-patch-card .owner-home-card-action [data-caption] svg{width:14px}
+.owner-workspace .home-patch-card .owner-home-card-action .recommendation-grip{cursor:grab}
+.owner-workspace .home-patch-card .owner-home-card-action button:is(:hover,:focus-visible){background:var(--raised);border-color:var(--accent)}
+@media(pointer:coarse){
+  .owner-workspace .home-patch-card .owner-home-card-action button{width:42px;height:42px}
+}
 .owner-workspace .home-patch-card[data-owner-selected] .owner-card-copy-fields{display:grid;grid-template-columns:1fr}
 .owner-workspace .owner-card-copy textarea{width:100%}
 .owner-workspace .owner-card-copy-actions{flex-wrap:wrap}
 .owner-workspace .owner-card-copy textarea[maxlength="240"]{min-height:5.5em}
 .owner-workspace .home-guide-library{scroll-padding-top:60px}
 @media(max-width:600px){
- .owner-workspace .workspace-strip nav{max-height:116px;overflow-y:auto}
+ .owner-workspace .workspace-strip>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:3px 6px}
+ .owner-workspace .workspace-logout{grid-area:1/4;min-width:36px}
+ .owner-workspace .home-patch-card .owner-home-card-action :is(.owner-place-card,[data-caption]){padding-inline:6px}
+ .owner-workspace .home-patch-card .workspace-source{left:9px;font-size:12px}
+ .owner-workspace .workspace-strip nav{grid-column:1/-1;width:100%;padding:0;justify-content:space-between;border:0}
+ .owner-workspace .workspace-strip .workspace-desk{border-block:1px solid var(--line)}
+ .owner-workspace .workspace-strip .workspace-desk button{flex:1}
+ .owner-workspace .workspace-strip .workspace-actions{justify-content:flex-start;gap:2px}
+ .owner-workspace .workspace-strip>div:has(.home-pencil){grid-template-columns:auto auto minmax(0,1fr) auto auto}
+ .owner-workspace .workspace-strip>div:has(.home-pencil) .workspace-logout{grid-column:5}
+ .owner-workspace .workspace-strip .workspace-actions:has(.home-pencil){grid-area:1/4;width:auto}
+ .owner-workspace .workspace-strip>div:has(.home-pencil) [role=status]:not(.issue){grid-area:1/3;max-width:100%}
+ .owner-workspace .workspace-strip .workspace-actions:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .owner-workspace .workspace-strip .workspace-actions:has(button:nth-child(4)) button{padding:5px 1px;min-height:36px;width:100%}
+ .owner-workspace .workspace-strip [role=status]{justify-self:end;max-width:36vw;overflow-wrap:anywhere}
+ .owner-workspace .workspace-strip [role=status].issue{grid-column:1/-1;max-width:100%}
  .owner-workspace .season-banner .home-caption{white-space:nowrap;font-size:13px;padding:5px;height:36px}
  .owner-workspace .season-banner-title{gap:4px}
  .owner-workspace .season-banner-title h1{font-size:18px;max-width:10em;overflow-wrap:anywhere}
+}
+@media(max-width:379px){
+ .owner-workspace .workspace-strip>div:has(.home-pencil) strong{display:none}
+ .owner-workspace .workspace-strip>div:has(.home-pencil) [role=status]:not(.issue){grid-column:2/4}
 }

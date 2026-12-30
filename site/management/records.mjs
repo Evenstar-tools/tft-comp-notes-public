@@ -54,10 +54,13 @@ export async function manageState(db,ctx){
     job:job.results[0],sample:active?.sample?.build===board.build?active.sample:null};
 }
 
-export async function manageSave(db,ctx,input,meta) {
+// A writer publication supplies a server-built ownership guard and private
+// bookkeeping statements. They run in the same batch as the public revision.
+export async function manageSave(db,ctx,input,meta,writer) {
   const {board:b,story,path,original,active}=ctx;
   const {scope,operation,revision,action,target}=input;
   const restoring=action==="restore", draft=action==="draft";
+  if(writer&&(!b.created||action!=="publish"||input.topic))throw new Problem(403,"只能发布自己的新建攻略。");
   if(input.topic&&!draft)throw new Problem(400,"选题只能先存为草稿。");
   if(scope!==b.scope||!Number.isSafeInteger(revision)||revision<0||typeof operation!=="string"||
     !/^[a-f0-9-]{36}$/.test(operation)||!["publish","resolve","draft","restore"].includes(action)||
@@ -122,11 +125,13 @@ export async function manageSave(db,ctx,input,meta) {
       created:{category:b.team.category,recordedAt:active?.created?.recordedAt??now,updatedAt:now,copy:layout.copy}});
   }
   const guard="EXISTS(SELECT 1 FROM edits WHERE scope=? AND rev=? AND operation=?)";
+  const gate=writer??topic;
   const stmt=[db.prepare(`INSERT INTO edits(scope,rev,operation,action,source,layout,target,created)
     SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT MAX(rev) FROM edits WHERE scope=?),0)=?
-    AND COALESCE((SELECT json_extract(body,?) FROM feed WHERE edition=?),0)=?`+(topic?.guard??""))
+    AND COALESCE((SELECT json_extract(body,?) FROM feed WHERE edition=?),0)=?`+(gate?.guard??""))
     .bind(scope,rev,operation,action,JSON.stringify(draft?b.sheet:original),JSON.stringify(layout),target??null,Date.now(),
-      scope,revision,path+".rev",b.edition,story.rev,...topic?.params??[])];
+      scope,revision,path+".rev",b.edition,story.rev,...gate?.params??[])];
+  if(writer)stmt.push(...writer.statements);
   if(topic)stmt.push(topic.bind(b,rev,"changes()=1 AND "+guard,[scope,rev,operation]));
   if(!draft){
     const args=[scope,rev,operation];
