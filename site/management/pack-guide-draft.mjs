@@ -1,4 +1,4 @@
-// Package just the public guide inputs. No account, manager service or deployment key is needed at runtime.
+// The offline package stays credential-free. --author adds the optional standalone publishing client.
 import { build } from "esbuild";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -9,7 +9,7 @@ import { deepStrictEqual } from "node:assert";
 import { boardsForBuild, readData, researchBoards, season } from "./guide-draft-source.mjs";
 import { createGuideDraft } from "./guide-draft.mjs";
 
-const {values:{out}}=parseArgs({options:{out:{type:"string"}}});
+const {values:{out,author}}=parseArgs({options:{out:{type:"string"},author:{type:"boolean"}}});
 if (!out) throw Error("请用 --out 指定一个新目录。");
 const folder=resolve(out);
 const root=dirname(fileURLToPath(import.meta.url));
@@ -69,7 +69,19 @@ await save("guide-draft.mjs",result.outputFiles[0].contents);
 await save(exampleFile,example);
 await save(rosterFile,roster);
 await save(newBoardFile,newBoard);
-await save("使用说明.md",usage);
+if(author){
+  const [intro,guide]= (await readFile(resolve(root,"guide-author.md"),"utf8")).split("## 给 AI 看");
+  if(!intro?.trim()||!guide?.trim())throw Error("缺少作者操作说明。");
+  await save("先读我.txt",intro.trim().replace(/^# /,"").replace(/\r?\n/g,"\r\n")+"\r\n");
+  await save("给 AI 看.md","# 给 AI 看"+guide);
+  await save("查数和起稿.md",usage);
+  await save("guide-author.mjs",await readFile(resolve(root,"guide-author.mjs")));
+  const help=execFileSync(process.execPath,["guide-author.mjs","--help"],
+    {cwd:folder,windowsHide:true,encoding:"utf8",stdio:["ignore","pipe","pipe"]});
+  if(!help.includes("--code-file"))throw Error("作者工具启动失败。");
+}else{
+  await save("使用说明.md",usage);
+}
 for(const [file,input,research,carry] of [[exampleFile,example,false],[exampleFile,example,true],
   [rosterFile,roster,true,"薇恩"],[newBoardFile,newBoard,false]]){
   const expected=await createGuideDraft(JSON.parse(input),{research,carry,catalog});

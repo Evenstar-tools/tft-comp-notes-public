@@ -55,6 +55,8 @@
 
 ## 作者发稿与站主查战绩
 
+- 作者也可用[本机 AI 工具](guide-author.md)新建、编辑和发布自己的攻略。运行 `npm run -s guide:draft:pack -- --author --out 目录名` 生成作者工具包。只交付新目录的内容，口令单独交给本人。省略 `--author` 仍只生成起稿包。
+
 - 站主在[作者与战绩](https://admin.tftnotes.com/#review)的「作者口令」给每位可信作者单独生成一份口令。口令只展示一次。遗失时用「换口令」，原登录失效，稿件保留。停用后，作者不能登录、保存或发布。已公开的攻略仍保留。站主口令留给自己。
 - 作者用同一登录页进入「我的稿件」，可以手写或导入 AI 草稿。点「保存草稿」后，只有本人能看到这些修改。点「预览与发布」核对棋盘和文案，再点「确认发布」，新稿或修改就会公开。无需等站主审核。核对成功后可打开「查看已发布版」。作者不能改他人攻略或首页，也不能管理口令、查看站主选题或恢复历史。
 - 「作者攻略」显示作者发布过的攻略。站主可以打开棋盘继续修改。站主另有草稿时，作者仍能存自己的私稿，发布需等站主处理。站主先公开了新版本时，作者须核对两版，再选保留修改或用公开版替换私稿。旧版已交稿的存档仍只读。
@@ -71,6 +73,6 @@
 
 ## 开发与部署
 
-在 `site` 下执行 `npm run manager:build`、`npm run manager:test` 和 `npm run build:vinext`。再运行 `npm run manager:browser -- --all`。最后一项使用本机临时 D1 和两个回环服务，仅战绩查询读取真实上游。验证后关闭测试服务。常规仓库检查仍按 AGENTS.md 执行。
+新工作树先按仓库规范在 `site` 下运行 `npx next build --webpack`，生成后台集成测试要用的首页路由和装备索引。再执行 `npm run manager:build`、`npm run manager:test` 和 `npm run build:vinext`。最后运行 `npm run manager:browser -- --all`。该命令使用本机临时 D1 和两个回环服务，仅战绩查询读取真实上游。验证后关闭测试服务。常规仓库检查仍按 AGENTS.md 执行。
 
 独立管理端更新时在已核对的工作树先生成管理包，再用 `npx wrangler deploy --config management/wrangler.jsonc --dry-run` 检查。正式管理端只绑定 `tft-guide-admin` 与管理域名，同名 D1 由管理端按幂等建表语句初始化。发布按 `npx wrangler deploy --config management/wrangler.jsonc` 执行，核对管理域、拒绝未登录访问及只读绑定。游客端仍按[主线发布](../docs/双站发布.md)执行，严禁将管理密钥交给游客端。日常改盘无需重新构建。
