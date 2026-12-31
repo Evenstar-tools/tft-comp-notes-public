@@ -1782,6 +1782,22 @@
       "rank": "CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
       "effectiveAt": "2026-12-18T19:09:14.000Z",
       "patchUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/#mid-patch-updates"
+    },
+    {
+      "id": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+      "capturedAt": "2026-12-31T00:03:39.510Z",
+      "patch": "19.2b",
+      "build": "6179554",
+      "model": 432,
+      "familyUpdatedAt": "2026-12-31T00:03:39.632Z",
+      "windowDays": 1,
+      "windowStart": null,
+      "windowEnd": null,
+      "totalFinishes": 495240,
+      "statsUrl": "https://api-hc.metatft.com/tft-comps-api/comps_stats?queue=1100&patch=19.2&b_patch=b&days=1&rank=CHALLENGER%2CDIAMOND%2CGRANDMASTER%2CMASTER&permit_filter_adjustment=false",
+      "rank": "CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+      "effectiveAt": "2026-12-18T19:09:14.000Z",
+      "patchUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/#mid-patch-updates"
     }
   ],
   "series": [
@@ -2391,6 +2407,14 @@
           "topFourRate": 0.5387096774193548,
           "winRate": 0.18045352922389013,
           "games": 31310
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432009",
+          "mean": 4.23234400708771,
+          "topFourRate": 0.5475889127958486,
+          "winRate": 0.18447032021263132,
+          "games": 31604
         }
       ],
       "teamId": "ffb93b66-c3cc-4630-8cf4-fef7a19055ee",
@@ -3242,6 +3266,14 @@
           "topFourRate": 0.4579450139794967,
           "winRate": 0.11404939422180801,
           "games": 8584
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432017",
+          "mean": 4.651092961806389,
+          "topFourRate": 0.45988469853471053,
+          "winRate": 0.11337977420129715,
+          "games": 8326
         }
       ],
       "teamId": "f4ce186b-90a8-44ac-996a-ea5a7e5af056",
@@ -4106,6 +4138,14 @@
           "topFourRate": 0.3744959677419355,
           "winRate": 0.07258064516129033,
           "games": 1984
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432026",
+          "mean": 5.204819277108434,
+          "topFourRate": 0.37650602409638556,
+          "winRate": 0.06526104417670683,
+          "games": 1992
         }
       ],
       "teamId": "6308c680-360d-4afe-8326-bdd5b4622582",
@@ -4869,6 +4909,14 @@
           "topFourRate": 0.3874066168623266,
           "winRate": 0.06830309498399147,
           "games": 937
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432043",
+          "mean": 5.1781115879828326,
+          "topFourRate": 0.3723175965665236,
+          "winRate": 0.05793991416309013,
+          "games": 932
         }
       ],
       "teamId": "a7c9e241-5b38-4d6f-9c1a-8e4b2d719039",
@@ -5951,6 +5999,14 @@
           "topFourRate": 0.5394158945917353,
           "winRate": 0.09203988074247427,
           "games": 31193
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432014",
+          "mean": 4.381197116891257,
+          "topFourRate": 0.5376057662174867,
+          "winRate": 0.094359135067377,
+          "games": 31910
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000001262",
@@ -6803,6 +6859,14 @@
           "topFourRate": 0.5157001414427157,
           "winRate": 0.08656294200848656,
           "games": 7070
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432010",
+          "mean": 4.4961832061068705,
+          "topFourRate": 0.5111676562058242,
+          "winRate": 0.08849307322589765,
+          "games": 7074
         }
       ],
       "teamId": "f0f82999-ddbc-47e7-b111-9199774b1400",
@@ -6911,6 +6975,14 @@
           "topFourRate": 0.4493626062322946,
           "winRate": 0.0679886685552408,
           "games": 2824
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432030",
+          "mean": 4.831918081918082,
+          "topFourRate": 0.4420579420579421,
+          "winRate": 0.06318681318681318,
+          "games": 4004
         }
       ],
       "teamId": "b6deaf8a-1398-4d23-b283-80d5cdc32084",
@@ -8567,6 +8639,14 @@
           "topFourRate": 0.5403749098774333,
           "winRate": 0.07005527517423696,
           "games": 8322
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432004",
+          "mean": 4.3966203983101995,
+          "topFourRate": 0.5365117682558841,
+          "winRate": 0.0700060350030175,
+          "games": 8285
         }
       ],
       "teamId": "e2b6876c-da3d-4d8f-9561-c1e4bd502ca0",
@@ -8675,6 +8755,14 @@
           "topFourRate": 0.5414945919370698,
           "winRate": 0.14857423795476893,
           "games": 10170
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432001",
+          "mean": 4.2370030581039755,
+          "topFourRate": 0.542144495412844,
+          "winRate": 0.15558103975535167,
+          "games": 10464
         }
       ],
       "teamId": "09c6f57b-7de3-4a88-a5ad-487a47204fc9",
@@ -9334,6 +9422,14 @@
           "topFourRate": 0.6046816422323144,
           "winRate": 0.1574263159498918,
           "games": 32809
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432002",
+          "mean": 3.976132388818671,
+          "topFourRate": 0.6043620116986567,
+          "winRate": 0.15355221774786162,
+          "games": 34021
         }
       ],
       "teamId": "2d07dc6c-5546-494e-94c4-dc5e8eb9f978",
@@ -10226,6 +10322,14 @@
           "topFourRate": 0.28909090909090907,
           "winRate": 0.07272727272727272,
           "games": 550
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432060",
+          "mean": 5.5531197301854975,
+          "topFourRate": 0.2917369308600337,
+          "winRate": 0.048903878583473864,
+          "games": 593
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000067",
@@ -11157,6 +11261,14 @@
           "topFourRate": 0.4889686814282865,
           "winRate": 0.12862557350887693,
           "games": 25065
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432003",
+          "mean": 4.5107289173731395,
+          "topFourRate": 0.4938547032815479,
+          "winRate": 0.12371719466190727,
+          "games": 24653
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000059",
@@ -12445,6 +12557,14 @@
           "topFourRate": 0.4861753520402919,
           "winRate": 0.15685065268784049,
           "games": 9729
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432018",
+          "mean": 4.499693126022914,
+          "topFourRate": 0.4902823240589198,
+          "winRate": 0.15210720130932898,
+          "games": 9776
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000070",
@@ -12528,6 +12648,14 @@
           "topFourRate": 0.4539054642976869,
           "winRate": 0.11196781763325511,
           "games": 2983
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432029",
+          "mean": 4.68816199376947,
+          "topFourRate": 0.4501557632398754,
+          "winRate": 0.11806853582554518,
+          "games": 3210
         }
       ],
       "teamId": "babcd0ee-adcf-4468-88a1-55a36b788a5c",
@@ -13460,6 +13588,14 @@
           "topFourRate": 0.43901622887736325,
           "winRate": 0.10155596453070102,
           "games": 5977
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432027",
+          "mean": 4.794186046511628,
+          "topFourRate": 0.43853820598006643,
+          "winRate": 0.10448504983388704,
+          "games": 6020
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000019",
@@ -14391,6 +14527,14 @@
           "topFourRate": 0.5301285261225172,
           "winRate": 0.14338173927558004,
           "games": 5991
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432005",
+          "mean": 4.3593973037272,
+          "topFourRate": 0.522283901665345,
+          "winRate": 0.14274385408406026,
+          "games": 6305
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000017",
@@ -15058,6 +15202,14 @@
           "topFourRate": 0.38312153212815464,
           "winRate": 0.13629855020583498,
           "games": 11174
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432061",
+          "mean": 5.204983418481671,
+          "topFourRate": 0.3767141704759344,
+          "winRate": 0.13426548355292642,
+          "games": 11157
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000105",
@@ -15989,6 +16141,14 @@
           "topFourRate": 0.5202924124023192,
           "winRate": 0.12150239475674313,
           "games": 3967
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432007",
+          "mean": 4.367824773413897,
+          "topFourRate": 0.5188821752265861,
+          "winRate": 0.12361530715005035,
+          "games": 3972
         }
       ],
       "teamId": "3356f4a8-25be-44b1-a0bf-702e866cfa63",
@@ -16921,6 +17081,14 @@
           "topFourRate": 0.49911099822199645,
           "winRate": 0.09575819151638303,
           "games": 3937
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432000",
+          "mean": 4.5794369029663144,
+          "topFourRate": 0.491955756661639,
+          "winRate": 0.08949220713926596,
+          "games": 3978
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000076",
@@ -18372,6 +18540,14 @@
           "topFourRate": 0.3246951219512195,
           "winRate": 0.04725609756097561,
           "games": 656
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432051",
+          "mean": 5.455223880597015,
+          "topFourRate": 0.3238805970149254,
+          "winRate": 0.03880597014925373,
+          "games": 670
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000050",
@@ -19032,6 +19208,14 @@
           "topFourRate": 0.5420857419721322,
           "winRate": 0.08179904434123032,
           "games": 29927
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432012",
+          "mean": 4.332295152579437,
+          "topFourRate": 0.5426924223849442,
+          "winRate": 0.08213776879493721,
+          "games": 30181
         }
       ],
       "teamId": "0fefbce5-45df-4a09-b2ea-60978adafe14",
@@ -19964,6 +20148,14 @@
           "topFourRate": 0.517589792757578,
           "winRate": 0.13581385057895126,
           "games": 27118
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432020",
+          "mean": 4.401821898647921,
+          "topFourRate": 0.509772979951942,
+          "winRate": 0.13065308610981602,
+          "games": 27883
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000031",
@@ -20343,6 +20535,14 @@
           "topFourRate": 0.34811529933481156,
           "winRate": 0.06430155210643015,
           "games": 451
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432050",
+          "mean": 5.605326876513317,
+          "topFourRate": 0.29539951573849876,
+          "winRate": 0.06779661016949153,
+          "games": 413
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000054",
@@ -21250,6 +21450,14 @@
           "topFourRate": 0.40796393688955673,
           "winRate": 0.08039068369646882,
           "games": 1331
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432024",
+          "mean": 4.8860103626943,
+          "topFourRate": 0.4137675795706884,
+          "winRate": 0.09548482605477424,
+          "games": 1351
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000078",
@@ -22769,6 +22977,14 @@
           "topFourRate": 0.5444239063462724,
           "winRate": 0.1668823166974738,
           "games": 32460
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432006",
+          "mean": 4.1970582916390375,
+          "topFourRate": 0.5459039122309964,
+          "winRate": 0.1670986798480921,
+          "games": 33178
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000000029",
@@ -23428,6 +23644,14 @@
           "topFourRate": 0.4268609347951529,
           "winRate": 0.12680323139065205,
           "games": 6932
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432028",
+          "mean": 4.846242111302352,
+          "topFourRate": 0.43158347676419967,
+          "winRate": 0.12908777969018934,
+          "games": 6972
         }
       ],
       "teamId": "d83f9ed7-b171-45c7-ab38-22840c872813",
@@ -24503,6 +24727,14 @@
           "topFourRate": 0.45104814558857403,
           "winRate": 0.17092835752130844,
           "games": 4341
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432042",
+          "mean": 4.6253363228699556,
+          "topFourRate": 0.454932735426009,
+          "winRate": 0.17511210762331839,
+          "games": 4460
         }
       ],
       "teamId": "1c6360bc-59b9-4134-98d3-3795b30cf53a",
@@ -25698,6 +25930,14 @@
           "topFourRate": 0.4980682549903413,
           "winRate": 0.1751448808757244,
           "games": 3106
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432008",
+          "mean": 4.488556606652426,
+          "topFourRate": 0.48977723527616723,
+          "winRate": 0.17454989319499542,
+          "games": 3277
         }
       ],
       "teamId": "e03d922e-b5be-490c-aaa2-374ec0dc94bd",
@@ -26302,6 +26542,14 @@
           "topFourRate": 0.5123649109142245,
           "winRate": 0.09380780839256159,
           "games": 20542
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432031",
+          "mean": 4.525899074692359,
+          "topFourRate": 0.5136888295335305,
+          "winRate": 0.09300772679576458,
+          "games": 20966
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000001241",
@@ -27233,6 +27481,14 @@
           "topFourRate": 0.502311107043156,
           "winRate": 0.0864948972587067,
           "games": 21851
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432011",
+          "mean": 4.518419015527526,
+          "topFourRate": 0.5043941532717089,
+          "winRate": 0.08492327307499659,
+          "games": 21961
         }
       ],
       "teamId": "00000000-0000-4000-8000-000000001251",
@@ -28140,6 +28396,14 @@
           "topFourRate": 0.3076923076923077,
           "winRate": 0.09591642924976258,
           "games": 1053
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432056",
+          "mean": 5.594961240310077,
+          "topFourRate": 0.3081395348837209,
+          "winRate": 0.09496124031007752,
+          "games": 1032
         }
       ],
       "teamId": "bace6643-9e7b-4b21-9ceb-36e58a535ee4",
@@ -28744,6 +29008,14 @@
           "topFourRate": 0.5083376488865873,
           "winRate": 0.1592957017089591,
           "games": 9655
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432015",
+          "mean": 4.447384185303514,
+          "topFourRate": 0.5105830670926518,
+          "winRate": 0.16044329073482427,
+          "games": 10016
         }
       ],
       "teamId": "152e1480-2d40-47d0-a9c4-293a5818bd06",
@@ -28771,6 +29043,14 @@
           "topFourRate": 0.42522414271189574,
           "winRate": 0.152879194010537,
           "games": 21638
+        },
+        {
+          "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+          "clusterId": "432046",
+          "mean": 4.8154874149381,
+          "topFourRate": 0.4276871361810281,
+          "winRate": 0.15376731983274575,
+          "games": 24394
         }
       ],
       "teamId": "600858ba-f843-40e7-b967-3c27d36bece6",
@@ -28781,6 +29061,33 @@
     }
   ],
   "discoveries": [
+    {
+      "id": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER:432045",
+      "batchId": "432|19.2b|1|2026-12-31T00:03:39.510Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
+      "clusterId": "432045",
+      "kind": "new",
+      "name": "霞",
+      "carryIds": [
+        "xayah"
+      ],
+      "representativeIds": [
+        "xayah",
+        "galio",
+        "janna",
+        "jinx",
+        "lee-sin",
+        "lucian",
+        "miss-fortune",
+        "nunu-willump",
+        "wukong"
+      ],
+      "mean": 4.34102833158447,
+      "topFourRate": 0.5152151101783841,
+      "winRate": 0.18310598111227702,
+      "games": 1906,
+      "reason": "尚未关联攻略，核对是否补变阵",
+      "status": "待交叉核对"
+    },
     {
       "id": "432|19.2b|1|2026-12-30T12:02:25.419Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER:432045",
       "batchId": "432|19.2b|1|2026-12-30T12:02:25.419Z|CHALLENGER,DIAMOND,GRANDMASTER,MASTER",
