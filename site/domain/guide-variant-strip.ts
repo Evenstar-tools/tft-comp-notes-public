@@ -109,10 +109,10 @@ export function selectGuideSystem(
   };
 }
 
-export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, defaultTeamId?: string) {
+export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, defaultTeamId?: string, showLocalBackups = false) {
   const main = systems.find(system => system.sectionId === sectionId &&
     defaultTeamId !== undefined && system.boardIds.includes(defaultTeamId));
-  const visible = systems.filter(system => !system.folded);
+  const visible = systems.filter(system => !system.folded || (showLocalBackups && system.sectionId === sectionId));
   const leading = main ? [main, ...visible.filter(system => system !== main)] : visible;
   const native = (system?: GuideSystem) => Boolean(system?.stat && !system.preferredCore);
   const nativeFirst = native(leading[0]);
@@ -304,6 +304,8 @@ export function guideSystemDisplayBoards(section: Section, boards: Team[], curre
   const replaced = equivalents.get(current.id);
   return boards.filter(board => {
     if (board.id === current.id) return true;
+    // A folded level can still belong to the active system for stats and direct links.
+    if (board.id !== section.ownerPrimaryTeamId && section.reroll?.stages.some(stage => stage.teamId === board.id && stage.folded)) return false;
     if (board.id === replaced || equivalents.has(board.id)) return false;
     const parent = variantParents.get(board.id);
     return !parent || parent.id === currentRoute || boardLevel(section, board) <= boardLevel(section, parent);

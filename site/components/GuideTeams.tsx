@@ -273,9 +273,12 @@ export function GuideTeams({ section: source, data, initialTeam, defaultTeam, in
   const launchStats = guideStatsLaunch(data.id);
   const currentSystem = systems?.find(system => system.sectionId === section.id && system.boardIds.includes(team.id));
   const mainTeamId = ownerFields?.primaryTeamId ?? (ownerEditor.editing ? ownerEditor.working?.primaryTeamId : undefined) ?? defaultTeamId;
-  const variantDisplay = systems && guideSystemDisplay(systems, section.id, mainTeamId);
+  // Publishers can still promote a folded route while editing. Draft previews use the reader’s choices.
+  const editVariants = !!canPublishPage && ownerEditor.editing && !ownerEditor.previewing;
+  const variantDisplay = systems && guideSystemDisplay(systems, section.id, mainTeamId, editVariants);
   const archived = isArchivedRerollBoard(section, team.id);
-  const backups = detailView ? foldedGuideBoards(section, teams) : [];
+  const backups = detailView ? foldedGuideBoards(section, teams).filter(({ board }) =>
+    !editVariants || !variantDisplay?.ordered.some(system => system.sectionId === section.id && system.teamId === board.id)) : [];
   const backup = backups.find(option => option.board.id === team.id);
   const preferCoreComparison = authoredDirectoryRoute(section, team.id)?.preferCoreComparison;
   const systemBoards = archived ? [team] : currentSystem ? teams.filter(board => currentSystem.boardIds.includes(board.id)) : teams;

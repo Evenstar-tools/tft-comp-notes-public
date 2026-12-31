@@ -10,12 +10,21 @@
         "notes": ""
       },
       {
+        "teamId": "00000000-0000-4000-8000-000000001094",
+        "parentTeamId": "00000000-0000-4000-8000-000000001122",
+        "name": "八级 · 三海六法开门",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
+      },
+      {
         "teamId": "00000000-0000-4000-8000-000000001126",
         "parentTeamId": "00000000-0000-4000-8000-000000001094",
         "name": "六级 · 三海之歌四法开门",
         "entry": true,
         "boardRole": "stage",
-        "notes": ""
+        "notes": "",
+        "folded": true
       }
     ]
   },
@@ -2122,7 +2131,8 @@
               "zeri"
             ]
           }
-        ]
+        ],
+        "folded": true
       },
       {
         "teamId": "00000000-0000-4000-8000-000000000084",
@@ -2217,7 +2227,8 @@
               "zeri"
             ]
           }
-        ]
+        ],
+        "folded": true
       },
       {
         "teamId": "e7e90230-9e32-438b-8bbe-68fef038874c",
@@ -2414,7 +2425,8 @@
         "name": "8级补扎克蔚",
         "boardRole": "stage",
         "parentTeamId": "00000000-0000-4000-8000-000000000054",
-        "notes": "六级追出三星艾希和雷克顿再升八。扎克换塔里克，再补蔚和奎桑提。蔚未到先留塔里克开双主宰，砂槌贴艾希。"
+        "notes": "六级追出三星艾希和雷克顿再升八。扎克换塔里克，再补蔚和奎桑提。蔚未到先留塔里克开双主宰，砂槌贴艾希。",
+        "folded": true
       },
       {
         "teamId": "00000000-0000-4000-8000-000000000020",
@@ -2653,7 +2665,8 @@
               "ashe"
             ]
           }
-        ]
+        ],
+        "folded": true
       },
       {
         "teamId": "6e00b313-8db2-492c-b7da-b97f0f6dad44",
@@ -2667,7 +2680,16 @@
         "name": "鳄鱼加芬妮",
         "notes": "2-4 选秀前刷四次开芬妮，赶在雷克顿三星前上场，八级用她占男枪位，接蓝霸符和鬼书。",
         "parentTeamId": "00000000-0000-4000-8000-000000000002",
-        "boardRole": "stage"
+        "boardRole": "stage",
+        "folded": true
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000002",
+        "parentTeamId": "d78a44d5-edd8-4481-8efb-35333087cd33",
+        "name": "八级成型 · 五海之歌",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
       }
     ],
     "edits": [
@@ -4519,6 +4541,22 @@
         "parentTeamId": "00000000-0000-4000-8000-000000000105",
         "notes": "",
         "archived": true
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000049",
+        "parentTeamId": "00000000-0000-4000-8000-000000000105",
+        "name": "九级双电子 · 女枪",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000001275",
+        "parentTeamId": "00000000-0000-4000-8000-000000000105",
+        "name": "九级 · 三爵士乐泽丽",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
       }
     ],
     "wording": [
@@ -4798,7 +4836,8 @@
             "stars": 2,
             "items": []
           }
-        ]
+        ],
+        "folded": true
       },
       {
         "teamId": "7f18bb65-1662-403f-b1e2-fff9634c755f",
@@ -4806,6 +4845,14 @@
         "notes": "洛克和约里克两星稳住再升九补芮尔，史密奇已解锁且有余战士装就换他。",
         "parentTeamId": "19b143ef-e315-4b8e-8081-31e13a6ec3f0",
         "boardRole": "stage"
+      },
+      {
+        "teamId": "00000000-0000-4000-8000-000000000106",
+        "parentTeamId": "00000000-0000-4000-8000-000000000064",
+        "name": "九级 · 四主宰派克泽丽",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
       }
     ],
     "edits": [
@@ -5068,14 +5115,16 @@
         "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
         "name": "三真伤爵士",
         "boardRole": "variant",
-        "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。"
+        "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。",
+        "folded": true
       },
       {
         "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
         "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
         "name": "三心钢三真伤",
         "boardRole": "variant",
-        "notes": "赛娜和奎桑提来得早再进。最迟 4-1 上七找两星赛娜和两星前排，收奖励后切回 A 面，再留利息追赛娜三星。"
+        "notes": "赛娜和奎桑提来得早再进。最迟 4-1 上七找两星赛娜和两星前排，收奖励后切回 A 面，再留利息追赛娜三星。",
+        "folded": true
       },
       {
         "teamId": "2fb69b33-383b-428d-ab44-c370b784a0ea",
@@ -5083,7 +5132,8 @@
         "name": "9级巴德",
         "boardRole": "stage",
         "notes": "赛娜三星且八级锁血再上九，补巴德开三爵士。",
-        "ownEvidenceOnly": true
+        "ownEvidenceOnly": true,
+        "folded": true
       },
       {
         "teamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
@@ -5237,7 +5287,16 @@
         "teamId": "9294d9e9-bdbd-42c3-ae67-d1884a0198d6",
         "parentTeamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
         "name": "八级 · 阿狸稳血",
-        "boardRole": "stage"
+        "boardRole": "stage",
+        "folded": true
+      },
+      {
+        "teamId": "752a22a6-a1e1-4c6a-b4ab-a66ae4fc3b80",
+        "parentTeamId": "6c279cdc-c5f2-4983-abc9-8fc4a463a2d4",
+        "name": "九级 · 探戈爵士乐卡牌成型",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
       }
     ]
   },
@@ -5375,7 +5434,8 @@
         "name": "八级 · 四主宰双法师补齐",
         "boardRole": "variant",
         "notes": "八级下玛尔扎哈转四主宰与双法师，约里克两星可替换艾克接主坦装。",
-        "ownEvidenceOnly": true
+        "ownEvidenceOnly": true,
+        "folded": true
       },
       {
         "teamId": "a281cc9a-3387-42fb-b9e6-0146139e1069",
@@ -5384,7 +5444,8 @@
         "boardRole": "stage",
         "notes": "六级卡 50 金同追三星拉克丝与三星安妮，开三离子火花、三天才与双主宰。",
         "entry": true,
-        "ownEvidenceOnly": true
+        "ownEvidenceOnly": true,
+        "folded": true
       }
     ]
   },
