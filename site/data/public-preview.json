@@ -3674,7 +3674,7 @@
           "id": "80fbdbf5-0353-4628-b0b1-165b36196084",
           "name": "九级 · 四制作人",
           "category": "连胜",
-          "notes": "七级让霞带满三件解锁金克丝。物理装够养第二个输出再开四制作人，女枪带轻语；凑不齐第二套就留三经纪人。",
+          "notes": "七级让霞带满三件解锁金克丝。能给女枪再凑一套带轻语的物理装就开四制作人，否则留三经纪人。九级霞和悟空都两星满装后，用努努换下俄洛伊，没来不用硬搜。",
           "revision": 1,
           "updatedAt": "2026-12-18T03:14:08.234Z",
           "sectionId": "sample-block-0214",
@@ -3724,7 +3724,13 @@
               "unitId": "illaoi",
               "position": 2,
               "stars": 2,
-              "items": []
+              "items": [],
+              "alternate": {
+                "instanceId": "00761520-0dea-45e9-a321-a2cd12ddeb6a",
+                "unitId": "nunu-willump",
+                "stars": 1,
+                "items": []
+              }
             },
             {
               "instanceId": "904a24bb-70c4-4713-8eea-331c1312a1e4",
