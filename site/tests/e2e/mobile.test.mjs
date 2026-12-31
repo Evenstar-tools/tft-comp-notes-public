@@ -27,9 +27,12 @@ async function checkShortReturn(site) {
     const back = page.getByRole("link", { name: "返回阵容列表", exact: true });
     await back.waitFor();
     const gate = Promise.withResolvers();
-    const file = "**/_next/" + chunk;
-    await page.route(file, async route => { await gate.promise; await route.continue(); });
-    await page.route(url => url.pathname === "/" && url.searchParams.has("q"),
+    // Use the existing isolated context router. Removing a page-level router while
+    // another request falls through to the context can continue it twice.
+    const routes = page.context();
+    const file = site.origin + "/_next/" + chunk;
+    await routes.route(file, async route => { await gate.promise; await route.continue(); });
+    await routes.route(url => url.origin === site.origin && url.pathname === "/" && url.searchParams.has("q"),
       route => route.continue({ url: site.origin + "/" }), { times: 1 });
     let expected = top;
     try {
@@ -48,7 +51,7 @@ async function checkShortReturn(site) {
       gate.resolve();
     }
     await roster.waitFor();
-    await page.unroute(file);
+    await routes.unroute(file);
     await page.waitForFunction(expected => {
       const link = document.activeElement;
       return link?.matches(".guide-result-main") && Math.abs(link.getBoundingClientRect().top - expected) <= 1;
