@@ -378,6 +378,7 @@
     },
     {
       "clusterId": "431027",
+      "reviewHold": true,
       "trendOnly": true,
       "sourceName": "Renekton Hero Augment Zac",
       "name": "救生员鳄鱼",
@@ -506,6 +507,7 @@
     },
     {
       "clusterId": "431043",
+      "reviewHold": true,
       "sourceName": "Kennen Hero Augment Leona",
       "name": "六护卫凯南",
       "sectionId": "sample-block-0064",

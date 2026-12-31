@@ -259,6 +259,27 @@ function recommendation(group, id, tier) {
   return { group, tier, title: id, team: { id }, rating: { sectionId: id }, avatars: [], stages: [] };
 }
 
+test("综合推荐仅在两张卡都可见时并排提供两条德莱文攻略，编辑和专项排序仍各自独立", () => {
+  const a = recommendation("reroll", "sample-block-0407", "A+");
+  const b = recommendation("reroll", "choreographer-draven-viego", "B");
+  const jinx = { ...recommendation("fast8", "sample-block-0307", "A"), dataOrder: 2, strategy: "8级成型" };
+  const iron = { ...recommendation("fast9", "pentakill-mordekaiser", "A"), dataOrder: 1 };
+  const ahri = recommendation("fast8", "sample-block-0854", "B");
+  const opening = recommendation("reroll", "ocean-ashe-lulu", "B");
+  const options = { useReaderLayout: true, mode: "auto" };
+  const html = renderCards([a, b, jinx, ahri, iron, opening], undefined, options);
+  assert.equal(html.match(/<article /g).length, 5);
+  assert.doesNotMatch(html, /8级成型/);
+  assert.match(html, /佛耶戈来得早 · choreographer-draven-viego/);
+  assert.match(html, /能上九再选<\/h2>.*pentakill-mordekaiser.*sample-block-0307.*sample-block-0854.*特定开局<\/h2>.*ocean-ashe-lulu/);
+  for (const alternate of [{ initialTierGroup: "B" }, { mode: "win" }, { mode: "top4" }, { onEdit: () => {} }]) {
+    const rendered = renderCards([a, b], undefined, { ...options, ...alternate });
+    assert.match(rendered, /id="guide-card-patch-choreographer-draven-viego-/);
+    assert.doesNotMatch(rendered, /佛耶戈来得早/);
+  }
+  assert.doesNotMatch(renderCards([a], undefined, options), /choreographer-draven-viego/);
+});
+
 test("each card's short accessibility references resolve locally and preserve its public return anchor", () => {
   const cards = [recommendation("featured", "first-board", "S"), recommendation("fast8", "second-board", "A")];
   const html = renderCards(cards);

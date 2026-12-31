@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { augmentBoardSamples, byBestMean, findPlacement, fixedBoardPlacementDetail, formationComparisonFor, formationSourcePeriod, heroAugmentSortingMinGames, isLowWinRate, orderByPlacement, placementEvidenceKind, placementSortTier, remainingPlacements } from "../domain/guide-placement.ts";
+import { isApprovedSystemSample, augmentBoardSamples, byBestMean, findPlacement, fixedBoardPlacementDetail, formationComparisonFor, formationSourcePeriod, heroAugmentSortingMinGames, isLowWinRate, orderByPlacement, placementEvidenceKind, placementSortTier, remainingPlacements } from "../domain/guide-placement.ts";
+
+test("recommendation cores keep all final levels, including ten, on both sides of a query", () => {
+  const url = "https://www.metatft.com/explorer?tab=units&unit=DA_Ahri19-1";
+  const core = { url, systemSample: true, conditions: { kind: "core" }, games: 1000, mean: 4.3, winRate: .14, topFourRate: .55 };
+  const excludeUrl = url + "&unit=DA_Kayle19-1";
+  assert.ok(isApprovedSystemSample({ ...core, queryParts: [{ url, excludeUrl }] }));
+  assert.ok(!isApprovedSystemSample({ ...core, url: url + "&level=9" }));
+  assert.ok(!isApprovedSystemSample({ ...core, queryParts: [{ url, excludeUrl: excludeUrl + "&level=10" }] }));
+});
 
 test("legacy co-occurrence keeps its own scope even when the query lists all units", () => {
   const url = "https://www.metatft.com/explorer?level=9&unit=DA_Kayle19-1&tab=";

@@ -47,8 +47,8 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   }
   if (reviewHold) mapped[0] = { ...mapped[0], reviewHold: true };
   if (widespread) mapped.push(binding("430036", "另一路线", "third", vayne, "vayne"));
-  if (incompatibleVariants) mapped[0] = { ...mapped[0], landingTeamId: "landing-wrong",
-    sharedTeamIds: ["shared-good", "shared-wrong"] };
+  if (incompatibleVariants) mapped[0] = { ...mapped[0], landingTeamId: "landing",
+    sharedTeamIds: ["shared-good", "shared-removed"] };
   write("data/season.json", { id: seasonId, units: names.map(name => ({
     nameEn: name, id: name.toLowerCase(), name: { Aurora: "阿萝拉", Taliyah: "塔莉垭" }[name] ?? name,
   })) });
@@ -71,8 +71,9 @@ function collect(t, { model = 430, missingGroup = false, mainBoardChanged = fals
   if (ownerRosterChanged) Object.assign(boards[0], {
     publishedRosterChanged: true, familyQueryEligible: true, querySignature: JSON.stringify([1, ["graves"]]),
   });
-  if (incompatibleVariants) boards.push(board("graves", "landing-wrong", "aurora"),
-    board("graves", "shared-good", "graves"), board("graves", "shared-wrong", "aurora"));
+  if (incompatibleVariants) boards.push(board("graves", "landing", incompatibleVariants === "landing" ? "aurora" : "graves"),
+    board("graves", "shared-good", "graves"));
+  if (incompatibleVariants === "landing") boards.push(board("graves", "shared-removed", "graves"));
   write("catalog.json", { seasonId, boards });
   const groups = { "430014": { units_string: vayne.map(apiId).join(", "), builds: [build("Vayne")] } };
   if (isolated) for (const row of mapped.slice(2)) {
@@ -167,7 +168,7 @@ test("the collector isolates a missing group or a missing anchor", async t => {
 });
 
 test("the collector keeps the main row for review-only changes", async t => {
-  for (const option of ["ownerRosterChanged", "incompatibleVariants", "roleOnly"]) {
+  for (const option of ["ownerRosterChanged", "roleOnly"]) {
     await t.test(option, sub => {
       const { result, read } = collect(sub, { [option]: true });
       assert.equal(result.status, 0, result.stderr);
@@ -181,12 +182,26 @@ test("the collector keeps the main row for review-only changes", async t => {
         assert.ok(review.some(item => item.id === row.clusterId && item.teamIds?.includes(row.teamId) &&
           item.reason.includes("站主换人后")));
       }
-      if (option === "incompatibleVariants") {
-        assert.equal(row.landingTeamId, undefined);
-        assert.deepEqual(row.sharedTeamIds, ["shared-good"]);
-        assert.deepEqual(review.find(item => item.reason === "变阵主 C、搜牌条件或目录已变")?.teamIds,
-          ["landing-wrong", "shared-wrong"]);
-      }
+    });
+  }
+});
+
+test("invalid variants isolate the whole family without false recovery or lost history", async t => {
+  for (const [variant, id] of [["landing", "landing"], ["removed", "shared-removed"]]) {
+    await t.test(variant, sub => {
+      const recovering = variant === "landing";
+      const { result, read } = collect(sub, { incompatibleVariants: variant, recovering });
+      assert.equal(result.status, 0, result.stderr);
+      const stats = read("stats.json");
+      assert.deepEqual(stats.rows.map(row => row.clusterId), ["430014"]);
+      assert.deepEqual(stats.previous.rows.map(row => row.clusterId), ["430014"]);
+      assert.equal(stats.isolatedBindings[0].clusterId, "430029");
+      const { review } = read("review.json");
+      assert.deepEqual(review.find(row => row.id === "430029" && row.status === "待复核").teamIds, [id]);
+      assert.deepEqual(read("diagnostics/review.json").review[0].teamIds, [id]);
+      assert.ok(!review.some(row => row.id === "430029" && row.match === "exact"));
+      const old = read("trends.json").series.find(row => row.sectionId === "graves");
+      assert.equal(old?.points.length ?? 0, recovering ? 0 : 1);
     });
   }
 });

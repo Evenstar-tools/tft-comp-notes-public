@@ -110,7 +110,7 @@ export interface PlacementBatch {
 export function isLevelScopedPlacement(record: Pick<PlacementRecord, "conditions" | "queryParts"> & { url?: string }) {
   const hasLevel = (url?: string) => !!url && URL.canParse(url) && new URL(url).searchParams.has("level");
   return record.conditions?.population !== undefined || hasLevel(record.url) ||
-    !!record.queryParts?.some(part => hasLevel(part.url));
+    !!record.queryParts?.some(part => hasLevel(part.url) || hasLevel(part.excludeUrl));
 }
 
 export function isApprovedSystemSample(sample?: Pick<PlacementRecord,

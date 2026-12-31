@@ -1234,6 +1234,7 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
     ownerEditor.change({ recommendations: moved });
     return true;
   }
+  const dataOrder = new Map(automatic?.map((route, index) => [route.team.id, index]));
   const recommendationCards: RecommendationCard[] = homeSelections.map(({ entry, exact, team, group, rating, strategy, decision, upgradeTeam, familyId, systemCore, dataTier }) => {
     const { section, data } = entry;
     const directoryRoute = authoredDirectoryRoute(section, team.id);
@@ -1318,7 +1319,7 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
       ? autoTier : undefined);
     return {
       // Moving an automatic card changes position only. Keep its live grade unless explicitly overridden.
-      group, tier: liveTier ?? decision?.tier, dataMode: liveTier ? dataMode : undefined,
+      group, dataOrder: dataOrder.get(team.id), tier: liveTier ?? decision?.tier, dataMode: liveTier ? dataMode : undefined,
       editorTier: workspace && ownerEditor.editing ? { automatic: autoTier, selected: decision?.tier } : undefined,
       overviewTier: compTiers.find(tier => tier.id === overviewTiers?.[team.id]),
       features: overviewFeatures?.[team.id],
@@ -2029,6 +2030,10 @@ export function GuideList({ workspace, index, template, season = currentSeason, 
         mode={ownerEditor.enabled && !workspace ? undefined : dataMode ?? "auto"}
         onModeChange={automatic?.length
           ? next => { setPreference(next); setRatingFilter(undefined); } : undefined}
+        useReaderLayout={season.id.startsWith("s19-live-") && recommendationSnapshot?.patch === "19.2b" &&
+          !ownerEditor.enabled && !workspace && !needle && !hasFilter &&
+          !homeSelections.some(row => row.override === "pin" || row.position !== undefined || row.decision?.group) &&
+          !releases.home?.fields.recommendations?.some(row => row.override !== "exclude")}
         cards={recommendationCards} home={home} cohort={patch} tierFilter={{ ...tierSelection, change: setRatingFilter }}
         previousBuild={!!recommendationSnapshot && !currentHomeReady}
         selectedEntry={ownerEditor.active?.kind === "recommendations" ? ownerEditor.active.entry : undefined}
