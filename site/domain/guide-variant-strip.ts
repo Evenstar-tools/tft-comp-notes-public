@@ -109,10 +109,10 @@ export function selectGuideSystem(
   };
 }
 
-export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, defaultTeamId?: string) {
+export function guideSystemDisplay(systems: GuideSystem[], sectionId: string, defaultTeamId?: string, showLocalBackups = false) {
   const main = systems.find(system => system.sectionId === sectionId &&
     defaultTeamId !== undefined && system.boardIds.includes(defaultTeamId));
-  const visible = systems.filter(system => !system.folded);
+  const visible = systems.filter(system => !system.folded || (showLocalBackups && system.sectionId === sectionId));
   const leading = main ? [main, ...visible.filter(system => system !== main)] : visible;
   const native = (system?: GuideSystem) => Boolean(system?.stat && !system.preferredCore);
   const nativeFirst = native(leading[0]);

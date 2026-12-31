@@ -10,12 +10,21 @@
         "notes": ""
       },
       {
+        "teamId": "00000000-0000-4000-8000-000000001094",
+        "parentTeamId": "00000000-0000-4000-8000-000000001122",
+        "name": "八级 · 三海六法开门",
+        "boardRole": "variant",
+        "notes": "",
+        "folded": true
+      },
+      {
         "teamId": "00000000-0000-4000-8000-000000001126",
         "parentTeamId": "00000000-0000-4000-8000-000000001094",
         "name": "六级 · 三海之歌四法开门",
         "entry": true,
         "boardRole": "stage",
-        "notes": ""
+        "notes": "",
+        "folded": true
       }
     ]
   },
@@ -5068,14 +5077,16 @@
         "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
         "name": "三真伤爵士",
         "boardRole": "variant",
-        "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。"
+        "notes": "加里奥、斯维因两星到得早就走爵士线。七级先让赛娜和艾克两星稳血，再卡利息追双三星。",
+        "folded": true
       },
       {
         "teamId": "bbba1636-14ed-42cf-85fd-7d5b02ceca7f",
         "parentTeamId": "cfd4c9e6-f92d-4fd6-819b-486ec2461c03",
         "name": "三心钢三真伤",
         "boardRole": "variant",
-        "notes": "赛娜和奎桑提来得早再进。最迟 4-1 上七找两星赛娜和两星前排，收奖励后切回 A 面，再留利息追赛娜三星。"
+        "notes": "赛娜和奎桑提来得早再进。最迟 4-1 上七找两星赛娜和两星前排，收奖励后切回 A 面，再留利息追赛娜三星。",
+        "folded": true
       },
       {
         "teamId": "2fb69b33-383b-428d-ab44-c370b784a0ea",
@@ -5083,7 +5094,8 @@
         "name": "9级巴德",
         "boardRole": "stage",
         "notes": "赛娜三星且八级锁血再上九，补巴德开三爵士。",
-        "ownEvidenceOnly": true
+        "ownEvidenceOnly": true,
+        "folded": true
       },
       {
         "teamId": "25351603-7061-4e01-bfe7-2c1181f3ebfa",
@@ -5375,7 +5387,8 @@
         "name": "八级 · 四主宰双法师补齐",
         "boardRole": "variant",
         "notes": "八级下玛尔扎哈转四主宰与双法师，约里克两星可替换艾克接主坦装。",
-        "ownEvidenceOnly": true
+        "ownEvidenceOnly": true,
+        "folded": true
       },
       {
         "teamId": "a281cc9a-3387-42fb-b9e6-0146139e1069",
@@ -5384,7 +5397,8 @@
         "boardRole": "stage",
         "notes": "六级卡 50 金同追三星拉克丝与三星安妮，开三离子火花、三天才与双主宰。",
         "entry": true,
-        "ownEvidenceOnly": true
+        "ownEvidenceOnly": true,
+        "folded": true
       }
     ]
   },

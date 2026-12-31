@@ -522,6 +522,13 @@ test("archived links, folded alternatives and authored swaps retain their boards
     ["edm-zeri", "lv9-miss-fortune", "95-lv9", "separate"],
     ["ocean-graves", "lv8-ashe", "lv9-taliyah", "stage"],
     ["ocean-graves", "lv9-ocean-pyke", "lv9-taliyah", "backup"],
+    ["true-damage-senna", "lv7-jazz", "lv7", "backup"],
+    ["true-damage-senna", "lv8-heartsteel", "lv7", "backup"],
+    ["true-damage-senna", "lv9-heartsteel-bard", "lv8-heartsteel", "backup"],
+    ["ocean-zoe", "lv8-6-spellweaver", "lv8", "backup"],
+    ["ocean-zoe", "lv6-4-spellweaver", "lv8-6-spellweaver", "backup"],
+    ["ionic-prodigy-lux", "lv8", "lv8-prodigy", "backup"],
+    ["ionic-prodigy-lux", "lv6", "lv8", "backup"],
     ["lifeguard-renekton", "lv8-seraphine", "lv8", "stage"],
     ["rider-annie", "lv8", "lv8-seven-ionic", "stage"],
     ["rider-annie", "lv8-five-ionic-ksante", "lv8-seven-ionic", "separate"],
@@ -539,12 +546,17 @@ test("archived links, folded alternatives and authored swaps retain their boards
     const target = resolveBoardTeamId(section.id, parent);
     const systems = guideSystems(section, batch, season.id, patch, placement.minGames);
     const route = systems.find(system => system.boardIds.includes(target));
-    const visible = guideSystemDisplay(systems, section.id, target).ordered;
+    // A nested backup returns to another backup. Only the default route is pinned on entry.
+    const visible = guideSystemDisplay(systems, section.id, route?.folded ? section.primaryTeamId : target).ordered;
     assert.ok(route && teams.some(team => team.id === id) && id !== target, slug);
     const backup = foldedGuideBoards(section, teams).find(option => option.board.id === id);
     if (kind === "backup") {
       assert.equal(backup?.parent.id, target, slug);
       assert.ok(!visible.some(system => system.boardIds.includes(id)), slug);
+      if (slug === "true-damage-senna" && child === "lv8-heartsteel") {
+        const editing = guideSystemDisplay(systems, section.id, section.primaryTeamId, true);
+        assert.ok(editing.ordered.some(system => system.teamId === id));
+      }
     } else {
       assert.equal(backup, undefined, slug);
       assert.equal(route.boardIds.includes(id), kind === "stage", slug);
