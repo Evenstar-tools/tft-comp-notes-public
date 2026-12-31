@@ -255,6 +255,27 @@ test("首页三列推荐与键盘选阵，攻略对比固定来源盘，桌面�
   });
 });
 
+test("跨篇变种只显示自身绑定的核心战绩，切换后原篇仍是主线", async t => {
+  await withSite(t, "linked-variant", async site => {
+    const page = await site.newPage("reader");
+    await goto(page, "/guides/juggernaut-taliyah?team=lv8");
+    const strip = page.getByRole("navigation", { name: "同套变种" });
+    const branch = strip.locator('a[href*="/guides/juggernaut-mage-taliyah?team=lv8"]');
+    const core = placement.records.find(row => row.sectionId === "juggernaut-mage-taliyah" &&
+      row.conditions?.kind === "core" && !row.detailOnly && !row.sourcePeriod && row.conditions.population === undefined);
+    if (core?.games >= placement.minGames && !core.systemSample) {
+      assert.match(await branch.innerText(), /核心均名/);
+      assert.equal(await branch.locator(".guide-variant-mean-line strong").innerText(), core.mean.toFixed(2));
+    }
+    await branch.click();
+    const parent = strip.locator('a[href*="/guides/juggernaut-taliyah?team=lv8"]');
+    await parent.waitFor();
+    assert.equal(await parent.locator(".guide-variant-kind").innerText(), "主线");
+    assert.equal(await strip.locator('[aria-pressed=true] .guide-variant-kind').count(), 0);
+    assert.equal(await strip.locator(".guide-variant-current").count(), 1);
+  });
+});
+
 test("窄屏装备选阵保留重复来装，换词清旧限定，实戴盘能返回原条件", async t => {
   await withSite(t, "gear-guide-return", async site => {
     const page = await site.newPage("gear-guest", { viewport: { width: 320, height: 720 } });

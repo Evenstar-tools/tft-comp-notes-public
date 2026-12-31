@@ -414,11 +414,18 @@ const guideSlugs: Record<string, GuideSlugs> = {
     "b3e4f819-7a2c-4e51-8d3b-6c1a9f820039": "lv8",
     "9b6c4e0f-7361-4d29-bc11-d45984b7c5df": "lv9-smeech-tf",
   } },
-  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭", "双法吸血鬼", "岩雀吸血鬼双法"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
+  "juggernaut-taliyah": { slug: "juggernaut-taliyah", searchAliases: { "lv8": ["岩雀主宰", "主宰岩雀", "主宰塔莉垭", "安可塔利亚", "塔利亚悠米", "塔莉垭悠米", "猫岩", "六主宰岩雀", "主宰猫咪", "六主宰猫咪", "主宰悠米"], "lv9-mel": ["六主宰法系", "扎克猫咪岩雀", "六主宰塔莉垭", "双法吸血鬼", "岩雀吸血鬼双法"], "lv9-illbeats": ["四大触岩雀", "岩雀大触", "塔莉垭大触"], "lv9-vladimir": ["六主宰吸血鬼"] }, boards: {
     "6c5640b7-20cc-42c4-936b-9e6f90573ec2": "lv9-mel",
     "0d46e6e0-95ac-4126-8d1b-508ea1fbe121": "lv8",
     "a7407a4a-b5cc-486a-877e-cfd52c2379e7": "lv9-illbeats",
     "e44b90c4-8435-4f5e-b46c-e1b26fac6c05": "lv9-vladimir",
+  } },
+  "juggernaut-mage-taliyah": { slug: "juggernaut-mage-taliyah", searchAliases: {
+    "lv8": ["六主宰双法", "6主宰双法", "主宰双法", "主宰双法岩雀", "主宰岩雀吸血鬼", "六主宰岩雀吸血鬼", "主宰吸血鬼岩雀", "主宰猫咪变种", "主宰猫咪变阵", "双法岩雀", "主宰双法吸血鬼"],
+    "lv9-jhin": ["六主宰补烬", "主宰双法烬", "九级补烬", "岩雀吸血鬼烬", "六主宰双法烬", "六主宰双法九烬"],
+  }, boards: {
+    "a1236b9e-2c35-416a-8f50-4ab1e7215144": "lv8",
+    "9b6c3f05-ad80-4677-ace2-9a316eaa3cf2": "lv9-jhin",
   } },
   "classical-vladimir": { slug: "classical-vladimir", searchAliases: {
     "lv9": ["四古典吸血鬼", "古典吸血鬼", "编舞吸血鬼", "四编舞吸血鬼", "古典编舞弗拉基米尔"],

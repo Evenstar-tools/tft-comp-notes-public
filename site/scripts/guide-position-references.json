@@ -399,6 +399,37 @@
     "checks": []
   },
   {
+    "sectionId": "juggernaut-mage-taliyah",
+    "teamId": "a1236b9e-2c35-416a-8f50-4ab1e7215144",
+    "positions": {
+      "zac": 1,
+      "taric": 8,
+      "braum": 10,
+      "vi": 11,
+      "annie": 12,
+      "yorick": 13,
+      "taliyah": 14,
+      "vladimir": 15
+    },
+    "checks": []
+  },
+  {
+    "sectionId": "juggernaut-mage-taliyah",
+    "teamId": "9b6c3f05-ad80-4677-ace2-9a316eaa3cf2",
+    "positions": {
+      "zac": 1,
+      "taric": 8,
+      "braum": 10,
+      "vi": 11,
+      "annie": 12,
+      "yorick": 13,
+      "taliyah": 14,
+      "vladimir": 15,
+      "jhin": 27
+    },
+    "checks": []
+  },
+  {
     "sectionId": "yuumi-aurora",
     "teamId": "9a1d021b-fea0-4be8-b52c-a2f655ef025a",
     "positions": {

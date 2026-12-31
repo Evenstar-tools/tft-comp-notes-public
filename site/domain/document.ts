@@ -64,6 +64,8 @@ export interface Section {
   stageTeamIds?: string[];
   boardSlugs?: Record<string, string>;
   summaryBlockId?: string;
+  /** Parent guide ID for a variant with separate opening and equipment advice. */
+  variantOf?: string;
   /** Guide-level search nicknames written on the site; they open the default board. */
   searchAliases?: string[];
   /** Temporary unlock rosters shown in the guide prose. */
