@@ -518,8 +518,11 @@ test("archived links, folded alternatives and authored swaps retain their boards
     ["guofeng-xayah", "lv9-jazz-smeech", "lv8-jazz", "stage"],
     ["guofeng-xayah", "lv8-jazz", "lv9-miss-fortune", "separate"],
     ["guofeng-xayah", "lv9-jazz-nunu", "lv9-miss-fortune", "backup"],
-    ["bodyguard-renata", "lv9-jugg-jax", "lv8-edm-jax", "stage"],
-    ["edm-zeri", "lv9-miss-fortune", "95-lv9", "separate"],
+    ["prodigy-baron", "95-lv9", "lv7", "separate"],
+    ["bodyguard-renata", "lv8-edm-jax", "lv8-6-bodyguard", "backup"],
+    ["bodyguard-renata", "lv9-jugg-jax", "lv8-edm-jax", "backup"],
+    ["edm-zeri", "lv9-miss-fortune", "95-lv9", "backup"],
+    ["edm-zeri", "lv9-jazz", "95-lv9", "backup"],
     ["ocean-graves", "lv8-ashe", "lv9-taliyah", "stage"],
     ["ocean-graves", "lv9-ocean-pyke", "lv9-taliyah", "backup"],
     ["true-damage-senna", "lv7-jazz", "lv7", "backup"],
@@ -529,7 +532,13 @@ test("archived links, folded alternatives and authored swaps retain their boards
     ["ocean-zoe", "lv6-4-spellweaver", "lv8-6-spellweaver", "backup"],
     ["ionic-prodigy-lux", "lv8", "lv8-prodigy", "backup"],
     ["ionic-prodigy-lux", "lv6", "lv8", "backup"],
-    ["lifeguard-renekton", "lv8-seraphine", "lv8", "stage"],
+    ["lifeguard-renekton", "lv8", "lv8-ashe", "backup"],
+    ["lifeguard-renekton", "lv8-seraphine", "lv8", "backup"],
+    ["lifeguard-renekton", "lv6-seraphine", "lv8-seraphine", "backup"],
+    ["pentakill-kayle", "lv9-pyke-zeri", "lv8", "backup"],
+    ["pentakill-kayle", "lv8-jugg-zeri", "lv9-pyke-zeri", "backup"],
+    ["tango-twisted-fate", "95-lv9", "lv9-smeech-vlad", "backup"],
+    ["tango-twisted-fate", "95-lv8", "95-lv9", "backup"],
     ["rider-annie", "lv8", "lv8-seven-ionic", "stage"],
     ["rider-annie", "lv8-five-ionic-ksante", "lv8-seven-ionic", "separate"],
     ["haymaker-sett", "lv8", "lv8-seven-heartsteel", "stage"],
@@ -568,6 +577,17 @@ test("archived links, folded alternatives and authored swaps retain their boards
       }
     }
   }
+});
+
+test("Ashe keeps the level-eight board in the same system but outside regular level choices", () => {
+  const { section, systems, boards } = guide(GUIDE_SECTION_IDS.oceanAshe);
+  const primary = resolveBoardTeamId(section.id, "lv6-jazz");
+  const id = resolveBoardTeamId(section.id, "lv8-zac-vi");
+  const group = boards(systems.find(system => system.boardIds.includes(primary)));
+  const option = foldedGuideBoards(section, group).find(item => item.board.id === id);
+  assert.equal(option?.parent.id, primary);
+  assert.ok(!guideSystemDisplayBoards(section, group, option.parent).some(board => board.id === id));
+  assert.ok(guideSystemDisplayBoards(section, group, option.board).includes(option.board));
 });
 
 test("authored upgrades and swaps remain accessible within their route", () => {
