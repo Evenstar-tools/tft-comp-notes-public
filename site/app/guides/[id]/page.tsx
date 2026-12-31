@@ -81,7 +81,10 @@ export default async function Guide({
       if (system.stat) return system;
       const boundBoard = sample?.conditions?.teamId;
       const approvedCore = boundBoard && approvedGuideSystemCore(sample, boundBoard, currentPatch.build);
-      return approvedCore ? { ...system, approvedCore } : system;
+      if (approvedCore) return { ...system, approvedCore };
+      if (candidate.variantOf !== section.id) return system;
+      const variantCore = guideCorePlacement(candidate, boards, system.teamId, { boundOnly: true });
+      return variantCore?.conditions?.teamId === system.teamId ? { ...system, variantCore } : system;
     });
   };
   const localSystems = systemsFor(section);

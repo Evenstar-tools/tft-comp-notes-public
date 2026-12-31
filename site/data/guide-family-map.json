@@ -507,12 +507,9 @@
     {
       "clusterId": "431043",
       "sourceName": "Kennen Hero Augment Leona",
-      "name": "电能凯南",
+      "name": "六护卫凯南",
       "sectionId": "sample-block-0064",
       "teamId": "00000000-0000-4000-8000-000000000012",
-      "sharedTeamIds": [
-        "00000000-0000-4000-8000-000000000045"
-      ],
       "carryIds": [
         "kennen"
       ],

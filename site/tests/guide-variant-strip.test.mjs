@@ -191,7 +191,7 @@ const family = {
     row("sample-block-0171", "0011", "救生员鳄鱼 · 扎克三追", 4.24, {
       clusterId: "430003", teamId: "d78a44d5-edd8-4481-8efb-35333087cd33", heroAugment: true,
     }),
-    row("sample-block-0064", "0012", "电能凯南", 4.38, { heroAugment: true, landingTeamId: id("0045") }),
+    row("sample-block-0064", "0012", "六护卫凯南", 4.38, { heroAugment: true }),
     row("sample-block-0064", "vi", "六护卫凯南芬妮", 4.44, {
       clusterId: "431003", heroAugment: true, teamId: resolveBoardTeamId("sample-block-0064", "lv8-vi"),
     }),
@@ -670,16 +670,25 @@ test("Viego keeps the six-Slayer board at level seven when moving to and from th
   assert(!oldLink.includes(seven));
 });
 
-test("Kennen opens the authored five-level reroll board within its system", () => {
-  const { systems } = guide("sample-block-0064");
-  assert.equal(systems.length, 2);
-  const branch = ["lv7-seraphine", "lv8-vi", "lv9-zeri"].map(slug => resolveBoardTeamId("sample-block-0064", slug));
-  assert.deepEqual([...systems[1].boardIds].sort(), branch.sort());
-  assert.equal(systems[1].stat.clusterId, "431003");
-  assert.equal(systems[1].stat.heroAugment, true);
-  assert.equal(systems[0].teamId, id("0040"));
-  assert(systems[0].boardIds.includes(id("0045")));
-  assert.equal(systems[0].stat.name, "电能凯南");
+test("Kennen keeps Seraphine and Vi as the main route and never borrows Bodyguard stats for True Damage", () => {
+  const { section, systems } = guide("sample-block-0064");
+  const board = slug => resolveBoardTeamId(section.id, slug);
+  const main = systems.find(system => system.boardIds.includes(board("lv8-vi")));
+  assert.equal(section.primaryTeamId, board("lv8-vi"));
+  assert.equal(main.teamId, section.primaryTeamId);
+  assert.deepEqual([...main.boardIds].sort(), ["lv7-seraphine", "lv8-vi", "lv9-zeri"].map(board).sort());
+  assert.equal(main.stat.clusterId, "431003");
+  assert.equal(main.stat.heroAugment, true);
+  const trueDamage = systems.find(system => system.boardIds.includes(board("lv8")));
+  assert.equal(trueDamage.teamId, board("lv5"));
+  assert.equal(trueDamage.stat, undefined);
+  assert.ok(systems.some(system => system.boardIds.includes(board("lv8-6-bodyguard")) && system.stat));
+  for (const file of ["guide-family-map", "guide-family-stats"]) {
+    for (const row of read(file).rows.filter(row => row.sectionId === section.id)) {
+      if (row.teamId !== board("lv8-6-bodyguard")) continue;
+      assert.ok(!row.sharedTeamIds?.includes(board("lv8")));
+    }
+  }
 });
 
 test("K/DA Seraphine shows each stage once while an existing legacy link still selects its board", () => {
