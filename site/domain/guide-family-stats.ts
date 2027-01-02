@@ -1,3 +1,4 @@
+import { GUIDE_SECTION_IDS } from "./guide-identities.ts";
 import type { Team } from "./types";
 import { hasPriorityTopFour, priorityMinGames } from "./recommendation-priority.ts";
 import { boardQuerySignature } from "./owner-board-query.ts";
@@ -187,6 +188,37 @@ export const recommendationGroups = [
 ] as const;
 
 export type RecommendationGroup = typeof recommendationGroups[number]["id"];
+
+// Reader-only presentation after ranking and filtering. Never rewrite owner slots or pool stats.
+type ReaderCard = { group: RecommendationGroup; rating: { sectionId: string }; dataOrder?: number };
+export function readerRecommendationLayout<T extends ReaderCard>(visible: T[]) {
+  const { showoffDraven, choreographerDravenViego, prodigyMalzahar } = GUIDE_SECTION_IDS;
+  const primary = visible.find(c => c.rating.sectionId === showoffDraven);
+  const alternate = primary && visible.find(c => c.rating.sectionId === choreographerDravenViego);
+  const groups = [
+    { id: "featured", label: "推荐" }, { id: "reroll", label: "优先考虑" },
+    { id: "fast8", label: "八级发力" }, { id: "fast9", label: "能上九再选" },
+    { id: "opening", label: "特定开局" }, { id: "heroAugment", label: "英雄强化" },
+  ] as const;
+  function destination(card: T) {
+    switch (card.rating.sectionId) {
+      case prodigyMalzahar:
+      case "ocean-ashe-lulu": return "opening";
+      case "sample-block-0307":
+      case "sample-block-0854": return "fast9";
+      default: return card.group;
+    }
+  }
+  return {
+    primary, alternate,
+    groups: groups.map(group => ({
+      ...group,
+      // Moving between groups must not carry the old group order into the new one.
+      entries: visible.filter(card => card !== alternate && destination(card) === group.id)
+        .sort((a, b) => (a.dataOrder ?? homeDefaultVisible) - (b.dataOrder ?? homeDefaultVisible)),
+    })).filter(group => group.entries.length),
+  };
+}
 
 export const recommendationTiers = ["OP", "S+", "S", "S-", "A+", "A", "A-", "B", "C"] as const;
 export type RecommendationStrengthTier = typeof recommendationTiers[number];

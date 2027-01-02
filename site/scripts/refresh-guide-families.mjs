@@ -135,13 +135,13 @@ const rows = [];
 const review = [];
 const smallSamples = [];
 const isolatedBindings = [];
-function isolate(binding, group, match, reason) {
+function isolate(binding, group, match, reason, teamIds) {
   const sourceCarries = [...new Set(sourceProfile(group, unitIds).builds.filter(build => build.role === "输出")
     .map(build => unitNames.get(build.unitId) ?? build.apiId))];
   const { roster, added, removed } = match;
   const item = { clusterId: binding.clusterId, guide: binding.name, reason, roster, sourceCarries };
   isolatedBindings.push(item);
-  review.push({ ...item, id: item.clusterId, added, removed, status: "待复核" });
+  review.push({ ...item, id: item.clusterId, added, removed, ...(teamIds && { teamIds }), status: "待复核" });
 }
 const updatedAt = new Date(stats.updated).toISOString();
 if ([prior, published].some(batch => Date.parse(updatedAt) < Date.parse(batch?.updatedAt))) {
@@ -179,6 +179,14 @@ for (const b of bindings.rows) {
     isolate(b, group, match, "主盘已变或应独立检索");
     continue;
   }
+  // The verifier compares the complete binding. Never publish a partial set of boards.
+  const ids = [...new Set([info.landingTeamId, ...(info.sharedTeamIds ?? [])].filter(Boolean))];
+  const sourceRoster = landingRoster && sameRoster ? match.roster.map(id => unitIds.get(id)) : undefined;
+  const invalid = ids.filter(id => !compatibleFamilyBoard(b, publicBoardById.get(id), anchor, sourceRoster));
+  if (invalid.length) {
+    isolate(b, group, match, "变阵主 C、搜牌条件或目录已变", invalid);
+    continue;
+  }
   if (published.isolatedBindings?.some(row => row.clusterId === b.clusterId)) {
     const evidence = { id: b.clusterId, guide: b.name, teamId: b.teamId, reason: "原隔离体系重新匹配",
       match: match.status, roster: match.roster, added: match.added, removed: match.removed };
@@ -207,17 +215,8 @@ for (const b of bindings.rows) {
     review.push({id:b.clusterId,guide:b.name,reason:"不足 100 场，留在攻略检索",games:metric.games});
     continue;
   }
-  const ids = [...new Set([info.landingTeamId, ...(info.sharedTeamIds ?? [])].filter(Boolean))];
-  const sourceRoster = landingRoster && sameRoster ? match.roster.map(id => unitIds.get(id)) : undefined;
-  const compatible = ids.filter(id => compatibleFamilyBoard({ ...info, landingRoster }, publicBoardById.get(id), anchor, sourceRoster));
-  if (info.sharedTeamIds) info.sharedTeamIds = info.sharedTeamIds.filter(id => compatible.includes(id));
-  if (info.landingTeamId && !compatible.includes(info.landingTeamId)) delete info.landingTeamId;
-  if (compatible.length !== ids.length) {
-    review.push({ id: b.clusterId, guide: b.name, reason: "变阵主 C、搜牌条件或目录已变",
-      teamIds: ids.filter(id => !compatible.includes(id)) });
-  }
-  for (const id of compatible) verifyBoard(publicBoardById.get(id));
-  const teamIds = [...new Set([info.teamId, ...compatible])];
+  for (const id of ids) verifyBoard(publicBoardById.get(id));
+  const teamIds = [...new Set([info.teamId, ...ids])];
   if (teamIds.some(id => matchedBoardIds.has(id))) throw Error("同一棋盘绑定多个体系：" + teamIds.join(", "));
   for (const id of teamIds) matchedBoardIds.add(id);
   rows.push({...info,...metric});
@@ -258,8 +257,8 @@ await writeJson(reviewPath,reviewSnapshot);
 const { count, limit, held: holds, summary: capacity } = isolationCapacity(isolatedBindings, bindings.rows);
 // Only export public binding fields. The complete local review includes the catalog, URLs and raw groups.
 const diagnostics = review.filter(row => row.status === "待复核" || modelChanged)
-  .map(({ id, guide, reason, roster, sourceCarries, added, removed }) => ({
-    id, guide, reason, roster, sourceCarries, added, removed, reviewHold: holds.has(id),
+  .map(({ id, guide, reason, teamIds, roster, sourceCarries, added, removed }) => ({
+    id, guide, reason, teamIds, roster, sourceCarries, added, removed, reviewHold: holds.has(id),
     reviewer: holds.has(id) ? "站主暂缓，须站主核定" : "数据维护人复核后交站主核定",
   }));
 await writeJson(resolve(dirname(reviewPath), "diagnostics/review.json"), {

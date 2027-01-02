@@ -7,7 +7,7 @@ import { CircleHelp, Star } from "lucide-react";
 import { guideLink, repeatsFormationLabel } from "@/domain/guide-reading";
 import { guideConditionName, guideConditionsAnchor, type GuideCondition } from "@/domain/guide-equipment-conditions";
 import { priorityTopFourRate } from "@/domain/recommendation-priority";
-import { recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, filterRecommendationTier, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
+import { readerRecommendationLayout, recommendationModes, recommendationPriorGames, recommendationConfidenceGames, recommendationWeights, dataTierCutoffs, homeRecommendationCutoff, homeRecommendationMinGames, homeDefaultVisible, type RecommendationMode, type DataRecommendationMode, filterRecommendationTier, recommendationGroupAllowsGuide, formatRecommendationMean, recommendationGroups, recommendationTierGroup, type GuideFamilyBatch, type HomeRecommendationRating, type RecommendationGroup, type RecommendationStrengthTier as RecommendationTier, type RecommendationTierGroup } from "@/domain/guide-family-stats";
 import type { Team, Unit } from "@/domain/types";
 import { beijingDateTime } from "@/lib/beijing-time";
 import { homeGuideReturn } from "@/lib/home-position";
@@ -30,6 +30,7 @@ export type RecommendationCard = {
   tier?: RecommendationTier;
   editorTier?: { automatic?: RecommendationTier; selected?: RecommendationTier };
   dataMode?: DataRecommendationMode;
+  dataOrder?: number;
   overviewTier?: typeof compTiers[number];
   features?: GuideFeature[];
   rise?: CompRise;
@@ -179,7 +180,7 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
     </button>
     {open && <dialog ref={openSample} onClose={() => setOpen(false)} className="home-sample-detail" aria-labelledby={titleId}>
       <header><h3 id={titleId}>推荐规则</h3><form method="dialog"><button type="submit">关闭</button></form></header>
-      <p>自动推荐须满 {homeRecommendationMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。每批战绩更新后按打法分组重排。</p>
+      <p>自动推荐须满 {homeRecommendationMinGames} 场、均名不高于 {homeRecommendationCutoff.toFixed(2)}，最多选 {homeDefaultVisible} 套。十级局计入全人口战绩，按打法分组。</p>
       <p><b>综合推荐</b> 前四率达到 {priorityTopFourRate * 100}% 的阵容，排序时额外加分，评级不变。不足 {recommendationConfidenceGames.toLocaleString("zh-CN")} 场额外降权。</p>
       <p><b>稳前四</b> 优先前四率，<b>冲第一</b> 优先登顶率。切换不改变综合评级和实测值。</p>
       <p>站主补荐只在<b>综合推荐</b>中显示，不占自动名额。重复阵容按站主选盘、顺序和评级展示。撤下的棋盘不参加推荐。</p>
@@ -194,7 +195,8 @@ function RecommendationModes({ mode, change }: { mode: RecommendationMode; chang
   </div>;
 }
 
-export function PatchRecommendationList({ stats, cohort, cards, home, mode, onModeChange, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, addFeaturedLabel, onReorder: reorder, selectedEntry, initialTierGroup, tierFilter }: {
+export function PatchRecommendationList({ useReaderLayout, stats, cohort, cards, home, mode, onModeChange, previousBuild, onEdit, onEditCopy, onEditTier, renderCopyEditor, onAddFeatured, addFeaturedLabel, onReorder: reorder, selectedEntry, initialTierGroup, tierFilter }: {
+  useReaderLayout?: boolean;
   stats?: RecommendationStats;
   cohort?: Parameters<typeof homeCohortLabel>[0];
   cards: RecommendationCard[];
@@ -220,11 +222,14 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
   const { buckets: tierGroups, value: activeTierGroup, visible: visibleCards } =
     tierFilter ?? filterRecommendationTier(cards, localTier);
   if (!cards.length && !activeTierGroup && !onAddFeatured && !onModeChange) return null;
-  const groups = recommendationGroups.map(group => ({
+  const layout = useReaderLayout && mode === "auto" && !previousBuild && !onEdit && !onEditCopy && !reorder && !onEditTier
+    ? readerRecommendationLayout(visibleCards) : undefined;
+  const groups = layout?.groups ?? recommendationGroups.map(group => ({
     ...group, entries: visibleCards.filter(card => card.group === group.id),
   })).filter(group => group.entries.length > 0 || reorder || (group.id === "featured" && onAddFeatured && !activeTierGroup));
   const tierSources = new Map<RecommendationTier, RecommendationCard>();
   for (const card of visibleCards) {
+    if (card === layout?.alternate) continue;
     if (card.tier && !tierSources.has(card.tier)) tierSources.set(card.tier, card);
   }
   const jumpGroups = groups.filter(group => group.entries.length > 0);
@@ -265,7 +270,7 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
         {jumpGroups.map(({ id, label }) => <option key={id} value={"home-patch-" + id}>{label}</option>)}
       </select>}
       {showJumps && <nav className="home-patch-jumps" aria-label="跳到推荐分组">
-        {jumpGroups.map(({ id, label }) => <a key={id} href={"#home-patch-" + id}>{id === "reroll" ? "赌狗" : label}</a>)}
+        {jumpGroups.map(({ id, label }) => <a key={id} href={"#home-patch-" + id}>{!layout && id === "reroll" ? "赌狗" : label}</a>)}
       </nav>}
     </div>}
     <RecommendationSort className="home-patch-groups" move={reorder} canDrop={(teamId, group) =>
@@ -298,11 +303,12 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
               glyphId={listId + "-" + tier} defineGlyph={tierSources.get(tier) === card} />;
             const back = homeGuideReturn(home, cardId, team.id);
             const href = guideLink(rating.sectionId, entryTeamId ?? team.id, back);
+            const alternate = card === layout?.primary ? layout.alternate : undefined;
             const note = timing === "" || upgrade === "" ? "" : opening;
             const hasAdvice = Boolean(timing || upgrade) && !copyEditor;
             const pending = team.pilotApplied && team.publishedRosterNeedsReview;
             const ratingId = pending || rating.mean === undefined ? undefined : labelId + "-mean";
-            const shownStrategy = repeatsFormationLabel(label, strategy) ? undefined : strategy;
+            const shownStrategy = (layout && group !== card.group) || repeatsFormationLabel(label, strategy) ? undefined : strategy;
             return <article key={id} id={id} className="home-patch-card" data-tier={tier} data-sort-id={reorder ? team.id : undefined}
               data-sort-title={reorder ? title : undefined} data-owner-editing={!!edit || undefined} data-owner-rating={!!onEditTier || undefined}
               data-owner-selected={!!copyEditor || !!edit && selectedEntry === rating.sectionId + ":" + team.id || undefined}>
@@ -367,9 +373,13 @@ export function PatchRecommendationList({ stats, cohort, cards, home, mode, onMo
                   <GuideConditionIcon condition={condition} size={20} />{guideConditionName(condition)}
                 </a>)}
               </div>}
-              {stages.length > 0 && <nav className="home-patch-steps" aria-label={title + "的运营阶段"}>
+              {(stages.length > 0 || alternate) && <nav className="home-patch-steps" aria-label={title + "的运营阶段"}>
                 {stages.map(({ team: board, label }) => <a key={board.id} data-home-board={board.id}
                   href={guideLink(rating.sectionId, board.id, homeGuideReturn(home, cardId, board.id))}>{label}</a>)}
+                {alternate && <a data-home-board={alternate.team.id}
+                  href={guideLink(alternate.rating.sectionId, alternate.entryTeamId ?? alternate.team.id, back)}>
+                  佛耶戈来得早 · {alternate.title} ↗
+                </a>}
               </nav>}
             </article>;
           })}
